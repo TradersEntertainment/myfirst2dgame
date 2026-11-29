@@ -49,7 +49,7 @@ index 083aebf..11ae199 100644
  in 768 1 w
  ev 1805 footstep 1 x3fc00000 x42a501de xbeeb851f 37
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
-index cdd7d9c..8600160 100644
+index cdd7d9c..87395e2 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -12,7 +12,6 @@ namespace show_detail {
@@ -312,9 +312,9 @@ index cdd7d9c..8600160 100644
 +        // pass O round 3, the contact's burst (the director, after two juries: "a hit needs a burst that is bright and
 +        // brief"): a core about 0.30 m across (a glow quad shows about two thirds of its size across) at the brightest
 +        // level the lab allows under its gain (12: 1.44), so it draws as a cream-white disc; full from the contact step
-+        // through the hit-stop, gone within six steps after the freeze lets go (a hit with no freeze: after its fourth
-+        // step). It sits at burst_at: past the point, away from her, when the point is close in front of her body
-+        const float rel = static_cast<float>(h.release >= 0 ? h.release : (h.froze ? 14 : 4));   // (14: a freeze longer than the longest)
++        // through the hit-stop, gone within six steps after the freeze lets go (a hit with no freeze: held six steps).
++        // It sits at burst_at: past the point, away from her, when the point is close in front of her body
++        const float rel = static_cast<float>(h.release >= 0 ? h.release : (h.froze ? 14 : 6));   // (14: a freeze longer than the longest)
 +        const float t = a <= rel ? 0.0f : (a - rel) / 6.0f;
 +        if (t >= 1.0f) return m;
 +        m.pos = st::Vec3{h.burst_at.x, h.burst_at.y, -0.31f};
@@ -347,9 +347,9 @@ index cdd7d9c..8600160 100644
      const float tier = static_cast<float>(tier_);
      const float flare = (!hanging && link_age_ < 16) ? 1.0f - static_cast<float>(link_age_) / 16.0f : 0.0f;
 +    // pass O round 3 (the director: "the trail must be thin and short-lived and still visible"): the band is the line
-+    // the tip drew over its last moving steps (18: a sixth of a second of moving time; a hit-stop's steps do not age
++    // the tip drew over its last moving steps (20: a sixth of a second of moving time; a hit-stop's steps do not age
 +    // it), at most 1.1 m, brightest at the tip and fading to nothing; past it, the sparse wake
-+    constexpr float band_steps = 18.0f;
++    constexpr float band_steps = 20.0f;
 +    constexpr float band_max = 1.1f;
 +    bool in_band = true;
 +    float band_len = 0.0f;   // where the band ended (the wake starts there)
@@ -432,12 +432,12 @@ index cdd7d9c..8600160 100644
 +                // (pass O, the engine: "as thick as her arm and white in its core": a third thinner at its root, and its
 +                // levels down until the core keeps the hour's gold)
 +                if (band) {
-+                    // the band: 0.058 m quads at the root (a disc of about 4 cm: thinner than her arm; never over 6 cm),
-+                    // 0.036 at its end. Round 3 (the jury: "at the game's size the pole tip is a small dot"): the level
-+                    // first, not the width: bright at the tip (about 1 under the lab's gain), fading to nothing at its end
++                    // the band: 0.072 m quads at the root (a disc of about 5 cm: thinner than her arm; never over 6 cm),
++                    // 0.04 at its end. Round 3 (the jury: "at the game's size the pole tip is a small dot"): the level
++                    // first, not the width: bright at the tip (1 to 1.44 under the lab's gain), fading to nothing at its end
 +                    const float bu = 1.0f - band_f;
-+                    m.size = st::min_of(st::lerp(0.058f, 0.036f, bu) * (size_k / 1.3f) * root * (1.0f + 0.08f * (boost - 1.0f)), 0.06f);
-+                    m.intensity = st::min_of(5.0f * band_f * flick * int_k * boost * fade * fade, 12.0f) * show_glow_gain;
++                    m.size = st::min_of(st::lerp(0.072f, 0.04f, bu) * (size_k / 1.3f) * root * (1.0f + 0.08f * (boost - 1.0f)), 0.078f);
++                    m.intensity = st::min_of(7.0f * band_f * flick * int_k * boost * fade * fade, 12.0f) * show_glow_gain;
 +                } else {
 +                    // the wake: small embers, some all but out (a flicker of their own), dimmer toward the tail
 +                    const float on = noise(k * 5u + 1u, in.step / 4u);
@@ -550,8 +550,8 @@ index cdd7d9c..8600160 100644
 +                h.froze = true;          // (its own hit-stop begins within a few steps of the contact)
 +            } else if (h.froze && !in.frozen) {
 +                h.release = h.age;
-+            } else if (!h.froze && h.age > 4) {
-+                h.release = 4;           // a hit with no hit-stop
++            } else if (!h.froze && h.age > 6) {
++                h.release = 6;           // a hit with no hit-stop: held six steps (the strike reads at the game's size)
 +            }
 +        }
          if (h.age > 120) h.on = false;
@@ -2974,7 +2974,7 @@ index 0e350b1..3533266 100644
      run.move = 1.0f;
      for (std::int32_t i = 0; i < 60; ++i) lab.step(run);   // at full run
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index dfb04cc..a8e12ac 100644
+index dfb04cc..d5c24c8 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
 @@ -1171,6 +1171,8 @@ void test_figure_parts(Suite& s) {
@@ -3038,7 +3038,7 @@ index dfb04cc..a8e12ac 100644
      for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
      const float floor_y = lab.body().pos.y;
      const float stand = lab.figure().skeleton().hip_height;
-@@ -2181,6 +2195,134 @@ void test_figure_strike_wheel(Suite& s) {
+@@ -2181,6 +2195,177 @@ void test_figure_strike_wheel(Suite& s) {
               "and the staff stands again, its flame up, she upright");
  }
  
@@ -3098,8 +3098,43 @@ index dfb04cc..a8e12ac 100644
 +    stdemo::LabPose prev = lab.pose();
 +    bool was_frozen = false;
 +    st::Vec2 tip_was = lab.figure().pole_tip();
++    // pass O round 3: the contact's burst (a cream-white core at the lab's brightest level, full through the freeze,
++    // gone within six steps of its end) and its sparks (fast, bright, each out within twelve steps)
++    float burst_frozen_least = 1.0e9f;
++    float burst_after = 0.0f;
++    float burst_size = 0.0f;
++    std::int32_t sparks_at_contact = 0;
++    std::int32_t sparks_late = 0;
++    std::int32_t last_frozen = -1;
++    auto burst_now = [&lab](float& size) {
++        float best = 0.0f;
++        for (std::int32_t h = 0; h < stdemo::show_max_hits; ++h) {
++            const stdemo::ShowMote m = lab.breath_show().hit_glow(h, 16);
++            if (m.intensity > best) {
++                best = m.intensity;
++                size = m.size;
++            }
++        }
++        return best;
++    };
++    auto hot_sparks = [&lab]() {
++        std::int32_t n = 0;
++        for (std::int32_t q = 0; q < lab.breath_show().spark_count(); ++q) n += lab.breath_show().spark(q).intensity > 5.0f ? 1 : 0;
++        return n;
++    };
 +    for (std::int32_t i = 0; i < 70; ++i) {
 +        lab.step(i == 0 ? hit : (i < 3 ? LabInput() : LabInput()));
++        {
++            float size = 0.0f;
++            const float b = burst_now(size);
++            if (lab.frozen()) {
++                burst_frozen_least = st::min_of(burst_frozen_least, b);
++                burst_size = st::max_of(burst_size, size);
++                last_frozen = i;
++            } else if (last_frozen >= 0 && i > last_frozen + 6) {
++                burst_after = st::max_of(burst_after, b);
++            }
++        }
 +        const stdemo::FigureSkeleton& k = lab.figure().skeleton();
 +        for (std::size_t j = 0; j < 2; ++j) {
 +            worst_bone = st::max_of(worst_bone, std::fabs(st::length(k.knee[j] - k.hip[j]) - 0.46f));
@@ -3119,6 +3154,7 @@ index dfb04cc..a8e12ac 100644
 +                const float chest_d = st::length(st::Vec2{k.chest.x, k.chest.y} - at);
 +                bow = foot_d > hip_d + 0.6f && hand_d < chest_d - 0.25f;
 +                free_hand_off = !k.on_pole[0];
++                sparks_at_contact = hot_sparks();
 +            }
 +        }
 +        if (snapping) {
@@ -3144,6 +3180,7 @@ index dfb04cc..a8e12ac 100644
 +            shake_least = st::min_of(shake_least, most);
 +            ++frozen_pairs;
 +        }
++        if (contact_at >= 0 && i == contact_at + 13) sparks_late = hot_sparks();
 +        if (contact_at >= 0 && i == contact_at + 4) swing_at4 = std::fabs(lab.breath_show().point_swing(lab.world(), port));
 +        if (contact_at >= 0 && i > contact_at + 12 && lab.figure().move_phase() == stdemo::figure_move_none && lab.body().phase == st::BodyPhase::Airborne) {
 +            handed_back = true;
@@ -3162,6 +3199,12 @@ index dfb04cc..a8e12ac 100644
 +                 f3(static_cast<double>(shake_most)) + " m a frozen step");
 +    s.expect(worst_aim < 1.0e-4f, "the pole's end stays on the point on every aimed step (worst " + st::fmt_fixed(static_cast<double>(worst_aim), 5) + " m)");
 +    s.expect(swing_at4 > 0.30f, "the lantern is out on its swing within four steps of the contact (" + f3(static_cast<double>(swing_at4)) + " rad)");
++    s.expect(burst_frozen_least >= 11.0f && burst_frozen_least < 12.5f && burst_size >= 0.40f && burst_size <= 0.48f,
++             "the contact's burst: a core of " + f3(static_cast<double>(burst_size)) + " m at level " + f3(static_cast<double>(burst_frozen_least)) +
++                 " or more on every frozen step (the lab's brightest under its gain, never over 1.5 after it)");
++    s.expect(burst_after == 0.0f, "the burst is gone within six steps after the freeze lets go (" + f3(static_cast<double>(burst_after)) + " left)");
++    s.expect(sparks_at_contact >= 14 && sparks_at_contact <= 16 && sparks_late == 0,
++             "the burst throws " + st::fmt_int(sparks_at_contact) + " bright sparks, all out within twelve steps (" + st::fmt_int(sparks_late) + " left at +13)");
 +    s.expect(bow_most > 0.09f && bow_past < -0.01f,
 +             "the pole bows under the push through the freeze (" + f3(static_cast<double>(bow_most)) + " m) and snaps back past straight (" +
 +                 f3(static_cast<double>(bow_past)) + " m)");
@@ -3173,7 +3216,7 @@ index dfb04cc..a8e12ac 100644
  void test_figure_idle_acts(Suite& s) {
      // The first four seconds of rest beside a lamp are already alive (the motion sheet's window): she looks up to
      // the lamp with her whole trunk, shifts her weight and steps, her free hand goes to her scarf, the pole taps.
-@@ -3166,6 +3308,7 @@ int main(int argc, char** argv) {
+@@ -3166,6 +3351,7 @@ int main(int argc, char** argv) {
          {"figure_air_never_held", test_figure_air_never_held},
          {"figure_stop_brace", test_figure_stop_brace},
          {"figure_strike_wheel", test_figure_strike_wheel},
