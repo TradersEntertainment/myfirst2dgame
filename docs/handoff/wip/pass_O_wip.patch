@@ -1,0 +1,113 @@
+diff --git a/docs/handoff/reports/feel_lab__O_PROGRESS.md b/docs/handoff/reports/feel_lab__O_PROGRESS.md
+new file mode 100644
+index 0000000..6bb7ebf
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__O_PROGRESS.md
+@@ -0,0 +1,8 @@
++# Feel lab pass O — progress (the strike is a move)
++
++Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md.
++
++## Round 1
++- [x] 0. Brief read whole; previews/feel_lab/hit/new_5.jpg opened (the tuck with one arm solved to the lamp, held
++      through the freeze, the lantern still until she lets go). Pass N's tool (native/demo/build/gcc20/feel_tool, up to
++      date with the merged tree, git status clean) copied to /tmp/feel_tool_passN before any change.
+diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
+index 40cbdb2..c93dd11 100644
+--- a/native/demo/draw_breath.py
++++ b/native/demo/draw_breath.py
+@@ -14,6 +14,12 @@ Pass N adds two close strips, her figure at twice the size, over a window that s
+ steps, 6 m). --tool draws from another build of feel_tool (the jury's "before": the same script, the same crops);
+ --styles on draws only the style that is on, under the first name.
+ 
++Pass O (the strike as a move) adds S7 (the chain: three links of the long line, every 2nd step) and S8 (the landing
++that ends the long line, every 4th step), both at twice the scale, and makes the strips true to time: a cell in which
++nothing of her and nothing in view moved since the cell before is not drawn again; the cell before carries a small
++"\u00d7n" for the cells it stands for. A point light is not drawn (on the engine's emissive cards it does nothing).
++--look a:b:every:cx:cy:w:h:cell_w draws any window (named <Q>99.png) for looking at keys while authoring.
++
+ Drawn from the lab's own data only: the cards and statics of probe_feel.json and their pictures (draw_street.py), her
+ parts and zone 2's moving parts as engine shapes (draw_motion.py's outlines, in their tint darkened for the dusk), every
+ glow as an additive light (a sketch of the engine's emissive quads, not a lighting prediction). The camera is the lab's
+@@ -47,6 +53,11 @@ STRIPS = {
+     # pass N: the close strips (twice the scale of 1 to 4: 130 px a metre against 65)
+     5: (116, 162, 5.0, 3.3, 0.0, 2, 650, (53.6, 1.0)),   # one hit: the beginner's strike on post 1's lamp (contact 126)
+     6: (286, 380, 6.0, 4.0, 0.0, 4, 780, (56.0, 1.0)),   # the vault over bollard 1 (plant 294, release 329) onto post 2
++    # pass O: two more close strips at twice the scale. 7 the chain: three links of the long line (port 1206, bell 1238,
++    # port 1272), where the recoil of one hit is the wind-up of the next, every 2nd step; 8 the landing that ends the
++    # long line (touchdown 1761), every 4th step from four cells before it to the end of the rise
++    7: (1198, 1290, 5.0, 3.3, 0.0, 2, 650, (61.4, 1.55)),
++    8: (1745, 1849, 5.0, 3.3, 0.0, 4, 650, (82.3, 0.70)),
+ }
+ CELL_W = 390
+ GAP = 6
+@@ -199,7 +210,18 @@ def crop(img, cam, f, wm, hm, mid, cell_w=CELL_W, fixed=None):
+     return img.crop(box).resize((cell_w, cell_h), Image.LANCZOS)
+ 
+ 
+-def sheet(cells, font):
++def same_bodies(a, b, crop_box):
++    """Pass O (the strips true to time): nothing of her and nothing of the things in view moved between two dumps."""
++    if a['parts'] != b['parts']:
++        return False
++    x0, x1, y0, y1 = crop_box
++
++    def seen(w):
++        return [q for q in w if x0 - 1.0 <= q[2] <= x1 + 1.0 and y0 - 1.0 <= q[3] <= y1 + 1.0]
++    return seen(a['world']) == seen(b['world'])
++
++
++def sheet(cells, font, held=None):
+     n = len(cells)
+     cw, ch = cells[0].size
+     per_row = max(1, min(PER_ROW, (3200 - 2 * PAD + GAP) // (cw + GAP)))   # never wider than 3200 px
+@@ -212,6 +234,9 @@ def sheet(cells, font):
+         out.paste(c, (x, y))
+         d = ImageDraw.Draw(out)
+         d.text((x + 5, y + 3), str(i + 1), font=font, fill=(210, 204, 192))
++        if held and held[i] > 1:
++            # the cell stands for held[i] cells of the even step (a freeze in which nothing of her moved)
++            d.text((x + cw - 34, y + 3), '\u00d7%d' % held[i], font=font, fill=(236, 214, 150))
+     return out
+ 
+ 
+@@ -236,6 +261,12 @@ def main(argv):
+         elif argv[i] == '--tool':
+             tool = argv[i + 1]
+             i += 2
++        elif argv[i] == '--look':
++            # pass O, for looking while authoring: --look a:b:every:cx:cy:w:h:cell_w draws that window as strip 99
++            v = [float(t) for t in argv[i + 1].split(':')]
++            STRIPS[99] = (int(v[0]), int(v[1]), v[5], v[6], 0.0, int(v[2]), int(v[7]), (v[3], v[4]))
++            strips = [99]
++            i += 2
+         elif argv[i] == '--styles':
+             styles = tuple(argv[i + 1].split(','))
+             i += 2
+@@ -252,11 +283,25 @@ def main(argv):
+         for style, name in zip(styles, names):
+             d = dump(style, a, b, every, tool)
+             cells = []
++            held = []
++            prev = None
++            box = None
++            if fixed is not None:
++                box = (fixed[0] - wm / 2, fixed[0] + wm / 2, fixed[1] - hm / 2, fixed[1] + hm / 2)
+             for f in d['frames']:
++                fb = box
++                if fb is None:
++                    ground = f['cam'][1] - 2.6
++                    fb = (f['cam'][3] - wm / 2, f['cam'][3] + wm / 2, ground + mid - hm / 2, ground + mid + hm / 2)
++                if prev is not None and same_bodies(prev, f, fb):
++                    held[-1] += 1      # pass O: a cell in which nothing of her moved is not drawn again
++                    continue
+                 img, cam = frame_image(bd, f)
+                 cells.append(crop(img, cam, f, wm, hm, mid, cell_w, fixed))
++                held.append(1)
++                prev = f
+             path = os.path.join(out_dir, '%s%d.png' % (name, n))
+-            sheet(cells, font).save(path)
++            sheet(cells, font, held).save(path)
+             print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
+             if clips:
+                 os.makedirs(clips, exist_ok=True)

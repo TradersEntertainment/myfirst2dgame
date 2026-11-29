@@ -1,0 +1,35 @@
+diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
+new file mode 100644
+index 0000000..dc24b64
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
+@@ -0,0 +1,29 @@
++# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
++Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
++Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
++sees it; a card facing the camera cannot cover it): solve it and say how. (2) Stone and street are emissive pictures
++(nits per card); lights do nothing on them: every new picture carries its own light, graded as the stretch beside it.
++Jury hand-over: /tmp/east_r1/ F0..F5.png (draw_street.py --dressed frames, 1920 wide, no text): F0 x62, F1 86, F2 90,
++F3 94, F4 97, F5 97 + dark 1.65 m figure over the vault gap.
++Budget: 4 cores shared with another pass: <=2 build jobs, one render at a time, <=2 threads, long runs in background.
++Cache (link, 3.4 GB, never copy or delete): pipeline/previz/street/_cache.
++
++## Steps
++- [x] read the brief; looked at round-M stills breath_16/18/19 (s4)
++- [ ] build feel_tool (gcc20), draw today's frames at 86 90 94 97 and 62, look, write what they show
++- [x] feel_tool built (gcc20, 2 jobs); drawn today's frames: previews/feel_lab/strip_dressed_{62,86,90,94,97}_full.jpg
++## What today's frames show (before any change)
++- x 62 (finished stretch, the reference): houses full height, stone wall under the lane with kerb, posts pale.
++- x 86: house row to x 92 (screen ~1590 px), then the far card's hazy lower flank: a flat pink rectangle under a
++  ragged navy band; the stone ends at x 93 (1810 px), then bare boxes (end-wall top edge visible at right).
++- x 90: the row's tile ends like a knife at 1170 px (x 92); right of it the far card: hill flank, navy band with a
++  thin orange line, flat pink below; the street block (x 93-103) and the terrace are bare flat boxes.
++- x 94: same; pink flat fills ~60% of the frame between y -0.46 and the navy band; the terrace a bare box.
++- x 97 (camera rest over the gap): left 435 px garden of tile 3, then the pink flat over the whole gap; end wall card
++  (rubble, wrong picture: stage-1's pillar_e moved by hand) at 1690-1770; right of it NOTHING (the draw's canvas).
++- The engine's s4 stills (breath_16/18/19) show the same, and the pale area at the right is NOT the end wall's west
++  face: by projection (camera 97, z -0.81, tan_h 0.3892) the west face spans screen 1627-1693 px and is DARK in
++  breath_19; the pale band right of the wall's card (and the pale band 1715-1815 in breath_18) is the engine's sky
++  beyond the far card's raw east edge (x 162.8 at z 200 -> screen 960 + (162.8-cx)*11.12 = 1692 at cx 97, ~1708 at
++  cx 95.5). Both get solved: the view card covers that edge; the pier's west face gets a dark stone tint.
++- camera_x_hi = 97 (st_feel_lab.cpp): over the gap the camera stands still at x 97.
