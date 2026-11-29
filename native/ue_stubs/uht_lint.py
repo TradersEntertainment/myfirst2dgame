@@ -275,6 +275,7 @@ class Lint:
         prev_uprop = False
         pending_uprop_line = None
         depth = 0
+        big_plain = None     # the first plain member that holds project state by value: (line, declaration)
         for ln, t in body:
             s = t.strip()
             d0 = depth
@@ -282,6 +283,13 @@ class Lint:
             if d0 != 1:      # only direct members (depth 1 inside the class braces)
                 continue
             if s.startswith("UPROPERTY"):
+                if big_plain is not None:
+                    # PC round M (2026-11-29): C4309 in SunturnDirector.gen.cpp. UHT keeps a property's offset in
+                    # 16 bits; the probe's plain state before four UPROPERTY containers grew past 65535 bytes.
+                    # The mock compile cannot see generated code, so the order itself is the rule.
+                    self.err("uht-offset", "%s:%d" % (r, ln), "UPROPERTY() after the plain member '%s' (line %d): a reflected "
+                             "property's offset must fit in 16 bits and project state held by value before it can push it "
+                             "past 65535; declare every UPROPERTY before the plain C++ state" % (big_plain[1][:60], big_plain[0]))
                 prev_uprop = True
                 pending_uprop_line = ln
                 continue
@@ -299,6 +307,9 @@ class Lint:
                 continue
             if is_member:
                 decl = s.split("=")[0].rstrip(";").strip()
+                if big_plain is None and not decl.startswith("static") and \
+                        re.match(r"^(const\s+)?(FSunturn\w+|st::\w+|stdemo::\w+|std::\w+)\b[^*&]*$", decl):
+                    big_plain = (ln, decl)
                 if re.search(r"\bTObjectPtr\s*<", decl) or re.match(r"^(const\s+)?[UA][A-Z]\w*\s*\*", decl) or \
                         re.search(r"<\s*[UA][A-Z]\w*\s*\*", decl):
                     if not decl.startswith("static"):

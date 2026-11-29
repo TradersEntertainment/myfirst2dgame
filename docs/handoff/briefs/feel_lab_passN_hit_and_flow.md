@@ -100,3 +100,36 @@ build); the camera.
 ## Rules
 Never run a state-changing git command. At most 3 build jobs. Look at every picture you produce. Read only what a
 step needs.
+
+## Added by the director after PC round M (while round 1 was running): what the ENGINE shows
+The engine drew pass M for the first time (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/` in the main checkout
+`/home/user/myfirst2dgame`, read-only: open `breath_13_s3_answer_12.jpg`, `breath_15_s3_exhale.jpg`,
+`breath_zoom_vault_and_line.jpg`, `ribbon_x1_x1.5_x2_crop.jpg`, and `REPORT.md`'s section "How the breath
+looks"). The strips the juries see are drawn on Linux; **they must show what the engine shows, or the jury's
+score is about a picture nobody will play.** Round 2 (or round 1, if you read this in time) starts here:
+
+0. **Make the drafts honest first.** Draw the same marks with `draw_breath.py` and hold them beside the engine's
+   stills. Where the draft flatters (a soft wide ribbon where the engine has beads; a soft pool where the engine
+   has a hard disc; warm glows where the engine burns to white), change the DRAFT's drawing of a glow quad until
+   the two agree. Then judge your own work on honest drafts.
+1. **The ribbon's motes are too small for the engine:** at the present size the band is beaded; the helper's
+   trial at 1.5 times the size (`st_breath_show.cpp`, the mote's `m.size` line) merges them into one smooth band;
+   at 2 times the core burns out. Take 1.5.
+2. **Everything that glows burns to white** (the ribbon's core, the lamps, the sparks), so the hour's colour, which
+   is the game's meaning, is lost. Bring the levels down until a core keeps its hue, and give the breath's glows
+   ONE named gain (a constant in `st_breath_show.h`, default 1) that the next PC round can trial without
+   touching anything else.
+3. **The ribbon does not grow in the engine from link 4 to link 16** (about 2 to 3 m in every still: its length
+   is capped early). Item 3 of this brief asks for steps; the length itself must also keep growing visibly to
+   link 16. Stay within `lab_max_glows` 256 (B-030: the probe's state must not grow).
+4. **The exhale's flash reads as a solid dome** round her (a camera-facing disc cut by the lane). It must be
+   light on the stone: a short warm point light at her feet (the lab hands the shell lights; eight at most, six
+   lamps use six) and low glows that hug the lane, not one big disc.
+5. **Sparks read as still white dots** scattered over the frame, like dust. A spark has a direction: give each a
+   short tail of two or three fading glows along its velocity, a warm colour, a short life; fewer of them.
+6. **The pigeons read as grey leaves** (flat ovals). A bird in flight is a body and two wings that beat: three
+   small parts each is enough at this size.
+7. **The pole is straight in both vault stills** (`s2_vault_plant`, `s2_vault_release`): the bow does not show
+   at the marks. The plant must bend the pole visibly.
+8. A plain member of the lab that the shell's probe holds must not grow without need: the engine's property
+   table has a 64 KB limit behind it (`docs/BUGS.md` B-030).

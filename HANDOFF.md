@@ -893,3 +893,12 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   (`docs/handoff/briefs/feel_lab_passS2_east_end.md`: the street opens to the valley; one technical artist), and
   after it stage 2b, the iron (brief not written yet: meshes through cozykit, the lab's statics and moving parts
   by asset id, one shell line for a part's asset, the pack step must keep those meshes in the zip).
+- **29 Nov, late: PC ROUND M DONE** (`DIRECTOR_NOTES.md` §51; `docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/`).
+  MSVC took the new code; one build failure in UHT's generated code (a property's offset past 64 KB), fixed by
+  the helper (`60f899a`) and now guarded by a lint rule (`uht-offset` in `native/ue_stubs/uht_lint.py`, B-030).
+  Four records OK. **The owner's zip: `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_60f899a.zip`** (his eyes
+  only). Engine findings (ribbon beaded: motes x1.5; glows burn to white; the ribbon does not grow after link 4;
+  the exhale is a dome; sparks are dots; pigeons are leaves; no bow in the pole) are appended to pass N's brief
+  in the main checkout AND in the working copy: **when pass N closes, merge the main head into the working copy
+  first** (the helper's `SunturnDirector.h` fix and the lint are only in main), and remove the stale zone-3
+  caption. The helper left an idle waiter for the screen items (`feel_lab_roundM/SCREEN.md` if it fires).
