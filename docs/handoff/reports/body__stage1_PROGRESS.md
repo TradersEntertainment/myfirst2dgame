@@ -223,3 +223,212 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
 - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
 - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
 - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
+
+---
+# Items 6 to 8 on r3_e (the animator, round 1, 2026-11-29)
+Figure: `r3_e` (rest `pipeline/body/rest_r3_e.json`; the brass-and-leather woman in the long open teal coat, low ponytail,
+heeled boots). Scratch work in `/tmp/bm1/`.
+
+## Step A0 - the jury's "old" tool
+`/tmp/feel_tool_passO` exists (from step 0 above, untouched): kept.
+
+## Step A1 - strips 5 and 2 as she comes out of the recipe (before any authoring)
+Drawn: `nice -n 10 python native/demo/draw_breath.py /tmp/bm1/raw --body pipeline/body/rest_r3_e.json --strips 5,2 --styles on --names S`
+(S5 from the cache, S2: 37 sprites, ~4 min). Looked at whole and at 1.5-2x zooms (`/tmp/bm1/zoom.py`).
+What I see:
+- S2 at the game's size (1-8 the run, 13-26 the vault and its flight): she is a small teal coat with a pale face; her
+  dark trousers, boots and the corset vanish into the dusk (legs read only as a gap under the coat). The run reads as
+  a run in silhouette; the head and the coat carry her.
+- The coat: the generator weighted its lower tails to the THIGHS and, below the knee, to her FINGERS (thumb_03_l /
+  pinky_03_l, up to 40 % of a vertex: her hands hung beside the tails in the A-pose). So the tails follow the thighs as
+  boards and the hand bones: in the vault's flight (S2 13, 18, 22, 25) and the coil (S5 13-18) a flat teal wedge stands
+  out behind her hips where the raised hand drags the tail up. No bell, no swing of its own.
+- The free hand: flung back as a flat open paddle at every contact (S5 6-11); at her face in the recoil (S5 12-14).
+- The pole: the plain grey pole, on the lamp at the contact (S5 6-11).
+- Feet: on the lane in S5 1-4 and S2 1-8 as far as the game's size shows (to check close).
+Pops with her measures (pops_ceiling.awk; rebuilt gcc20 first): B 30 / 2 on, 32 / 4 off (ceiling 26 / 3); goal 7 / 0
+on, 8 / 0 off (0 / 0); showpiece 29 / 0 on, 48 / 16 off (49 / 14); A 14 / 0 (14 / 0). First cause looked at: goal #663,
+walk -> idle: her walk holds the hip 0.939 of her leg (pass O 0.961), the idle 0.962 of either: the hip rises 1.1 cm
+in one step and the planted knee jumps 5 cm (pass O: 4.7 cm, under 6 cm).
+
+## Step A2 - her coat and hair found by rule (pipeline/body/rig_extras.py)
+- The generator weighted her coat's tails to the thighs and, below the knee, to her FINGERS (thumb_03_l / pinky_03_l up
+  to 40 %: her hands hung beside the tails in its A-pose). Below 0.6 m the old band (leg weights > 90 %) never saw them.
+- New rule 3b (the tails rule), tried only when the closed-skirt rule finds nothing between the legs: the band takes
+  pelvis + legs + finger weights (none within 10 cm of a hand, above the ankles + 8 cm), Otsu as before, and it is a
+  coat when its outer cluster stands round her 15-35 cm under the crotch over >= 180 degrees, >= 4 cm further out than
+  the trousers, > 1000 vertices. r3_e: arc 270, 5.5 cm, 5321 vertices: found. The same figure with its coat cut off
+  (`--cut-coat`, a check of the rule): arc 120, 3.4 cm: no skirt. h1: the closed-skirt rule as before, and
+  `rest_h1.json` comes out byte-identical (checked with cmp).
+- Chains only where there is cloth: 7 of the 8 (no front chain: her coat is open in front); weights to the two present
+  chains round a vertex, wholly the nearer across the opening; a mesh patch (the generator's UV charts) that is mostly
+  coat is coat all through (no panel split between coat and trousers); no finger weight left on the coat (the
+  generator's share mixed back is its leg and pelvis weights only). 11177 vertices re-weighted, hem 0.314 m.
+  Picture: `previews/character/body/stage1_weights_r3_e.png` (looked at: tails and back one bell; front edges of the
+  opening coat; a few white patches are the thigh straps and the holster, which stay on the thigh).
+- Her ponytail: the old braid rule (hair hanging 8 cm under the shoulders) finds nothing: it is a short tied tail of
+  lumps from 1.55 to 1.35 m, 13-18 cm behind the head joint. New ponytail rule (only when no braid): head-weighted
+  vertices 13 cm behind the head joint, more than 300, hanging 10 cm below it: a chain of two bones (braid_01, 02) from
+  the tie to its end, blended into the head over its top quarter (620 vertices). The C++ aims them along the lab's own
+  braid (body_hair_apply, unchanged). h1 (a bun): 39 such vertices, no chain, file unchanged.
+- C++ (st_lab_body.{h,cpp}): a skirt of 2 to 8 chains (`BodySkirtRest::count`); two chains more than 50 degrees apart
+  are an opening's edges and the ring does not tie them; the roll at an edge from its one neighbour. New spring term
+  `trail_run_deg` (28): every chain tilts toward her back with her speed (the tails fly behind her); bell at a run 18 ->
+  14, cone 50 -> 40 (the tray in the air). First close look of the run (steps 262-290, /tmp/bm1/look/RUN99.png): the
+  tails fly behind her and swing; the ponytail rides behind her head; heeled boots on the lane.
+- The sprite's light (pipeline/body/wear.py setup_dusk): two cool rim suns from behind her (energy 4, 0.58/0.74/1.0),
+  against the camera: they light her edges only; her colours are not touched. draw_body.py's cache key carries the
+  light's name (`LIGHT = 'rim2'`).
+
+## Step A3 - the pops with her measures (motion repairs; the default figure byte-identical, checked every time)
+Reference for "the default stays as it is": the current tree's own figure-measures before my change
+(`/tmp/bm1/ref_def_{on,off}.txt`; note the glows counts there already differ from step 0's file: another pass).
+1. Stance in proportion: what a planted foot covers in the gait (0.84 m walking, 0.775 running) is pass O's metres;
+   scaled by her leg_scale (her walk had to lower her hip to reach: 0.939 of her leg against pass O's 0.961; the walk ->
+   idle switch then lifted it 1 cm in a step).
+2. A planted foot rolls slower in proportion to its ankle's height (her heeled boot: ankle 0.152 against 0.08: the
+   ankle swings 1.6 x further for the same roll; the roll toward flat at 0.16 rad a step threw it 3 cm in a step at
+   every walk -> idle).
+3. Tried and thrown away: a pass-N-style inertialisation of her knees and elbows (re-solved toward eased joints): it
+   doubled the pops (A 29, B 60), not kept.
+After 1 + 2: A 7 / 0 (14 / 0), B 27 / 2 on, 31 / 3 off (26 / 3), goal 0 / 0 (0 / 0), showpiece 32 / 1 on, 50 / 16 off
+(49 / 14). Slide 0. Digests unchanged.
+4. Her pelvis rises out of a sink eased (never more than a fifth of what is left in a step; was 1.1 cm a step).
+5. Her standing knees keep a little bend: the sink's reach 0.985 of her leg (pass O 0.996) and a planted foot's reach
+   0.987 (0.998): a leg at its full length throws its knee 5-7 cm at the least change (goal #353: a settling step lifted
+   a straight rear leg).
+6. The capsule coat's tail and flaps in proportion to her legs (links, anchors, the legs' radii x leg_scale): pass O's
+   on her shorter legs reached past the knees and were combed by the shins (B #1881, #3649 flap pops).
+7. The scarf's end goes with her neck a little more (carry 0.5 -> 0.7): after the freeze at #1431-1434 its link popped.
+   Tried and thrown away: her stance's feet apart x leg_scale (no gain, the showpiece worse), the scarf's links x
+   leg_scale (no change), a pace limit on the scarf (19 cloth pops).
+Every change is gated on "her measures are not the lab's own" (ms_.leg() != the default's, or the ankle 0.08), so the
+default figure is byte-identical (cmp of figure-measures on and off against the reference, after every change).
+**Result (her measures, pops_ceiling.awk green): A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0
+(0 / 0), showpiece 31 / 0 on, 49 / 14 off (49 / 14). Slide 0.00000. Four digests unchanged.**
+
+## Step A4 - her hands, free arm and gaze (item 7) and the staff (the owner's ask)
+- `st_lab_body.h: body_present_apply` (after the skirt's springs, before the braid; dump-bones calls it, `--present off`
+  for looking without): (1) a free arm (not on the pole) never at full length: its wrist drawn in to 0.86 of her arm
+  (a soft elbow, a counterweight, not a flung paddle) and kept 0.22 m off her face (9 cm ahead of / 7 cm above the head
+  joint; it is brought out and a little down); the arm re-solved with her lengths, its chain turned as a rigid subtree;
+  (2) her fused fingers: the finger bones (index/middle/ring/pinky 01-03) curl toward the palm, 62 degrees a joint on
+  the pole (the hand reads as holding), 22 off it (relaxed, in line with the forearm); (3) her gaze: from the snap to
+  the contact (dump-bones: the strike's Sweep while the pole is aimed or on the snap step, eased in at 0.35 a step and
+  out at 0.08) her head turns onto the pole's lit end (on the lamp), at most 40 degrees. Every bone keeps its length.
+  Tests (test_body.cpp `present`): lengths and rotations, a hand at her mouth taken off her face, the head onto the
+  point, the held hand's fingers curl, everything off = untouched.
+- The staff: `pipeline/body/wear.py: Staff` (draw_body.py `STAFF = True`, `--body-pole` for the plain pole; cache key
+  'staff2'). The generated piece (r3_staff/model_2k.glb, 12312 vertices) measured by its radius along its long axis:
+  shaft to u 0.70 (radius 0.0155 a unit), collar, clock u 0.775-0.925, lantern cage 0.925-1.0. Fitted at every cell:
+  the head and the shaft's thickness at 0.95 m a unit (clock 0.17 m across, shaft 1.5 cm: the pole's own), the shaft's
+  LENGTH alone stretched so that the cage's centre is the pole's tip (the flame burns in the cage) and the butt is its
+  foot; bent with the lab's pole (every vertex at its arc length along the pole's parts as drawn, the vault's plant and
+  the press at a contact bow it); the clock's face toward the camera (first fit had it edge-on: fixed, looked at,
+  /tmp/bm1/look/STF99.png). The dial's hand is the generated one, untouched.
+- Looked at: strike close 118-150 (/tmp/bm1/look/STR99.png): contact with the head on the lamp, held hands closed round
+  the staff, the free arm still behind her at the contact but bent; the staff's clock reads at close scale.
+
+## Step A5 - the jury's sixteen and the checks (round 1 ends)
+- Her eight: `nice -n 10 python native/demo/draw_breath.py /tmp/bm1/Q --body pipeline/body/rest_r3_e.json --body-samples 24
+  --strips 1,2,3,4,5,6,7,8 --styles on --names Q` (about 20 min, every sprite new: light rim2, staff2). The capsule eight:
+  `python native/demo/draw_breath.py /tmp/bm1/P --tool /tmp/feel_tool_passO --strips 1,2,3,4,5,6,7,8 --styles on --names P`.
+  Every replay ended on 8425b391d40eb753. All sixteen opened. `/tmp/body_m1/` holds Q1-Q8 and P1-P8 (PNG, nothing
+  else); her eight also as JPG in `previews/character/body/r3_e/`.
+- What I see in Q1-Q8: at the game's size (Q1-Q4) she reads by the teal coat and the pale face and blouse; the rim
+  outlines her trousers and boots thinly (better than the raw S2, still darker than the pale capsules). The run: the
+  tails fly behind her. In the air (Q2 13-26, Q6 13-24) the tails open behind and below her, no tray. The contact (Q5
+  6-11): the head on the lamp, the staff's cage on the lamp, the free arm still back (now bent, a hand not a paddle).
+  The catch (Q8 6-12): still a long low lunge, the rear knee reaches the stone late (Q8 13-16); the tails settle round
+  her at the kneel. The vault's flight (Q6 15-21): legs tucked to the side under a bunched coat: the weakest cells.
+  Feet on the lane in every grounded cell I zoomed (heels flat, no sinking).
+- Checks: `make -C native/demo test JOBS=2` green in gcc17, gcc20, clang17, clang20, asan (body: 8 tests, 135 checks);
+  `bash native/mock_compile.sh` all passed; the four digests unchanged with the default measures and with hers, breath
+  style on and off; the default figure's figure-measures byte-identical to the tree's own before my changes; her
+  pops at or under every ceiling (see Step A3); planted slide 0.00000 m.
+
+---
+# Items 6 to 8 on r3_e, round 2 (the animator, 2026-11-29)
+Round 1's jury (her body against the capsules): exciting 6 / 6 / 6, watch 6 / 6 / 6, landing 4 / 4 / 4. All three named
+the same: (1) the landing that ends the long line (S4, S8) has no weight: a long low lunge that slides, then a stiff
+upright walk with the staff stood up like a lamp post; (2) her legs fold into a seated knot under the coat in the
+vault's flight (S6 13-24) and the air strikes (S7 21-28, 33-36), the coat flaring as a stiff disc round her hips;
+(3) at the game's size her teal coat and dark hair sink into the dark stone (S2 13-16 / 25-37, S3 41-49); (4) the staff
+held dead upright beside her as a prop in the run's first cells (S5 1-4), and lost against her arm (S7 1-3, 13-16);
+(5) the first jump's landing nearly straight-kneed (S1 7-9). Scratch work in `/tmp/bm2/`.
+
+## Step B0 - what the record does at the landing (dump-bones 1700-1900)
+Touchdown 1761/1762 from 5.6 m/s; still from 1766 to 1798 (32 steps); from 1800 a walk at 1.5 m/s with the staff as a
+walking stick (its butt set down every stride: the rule's speed, not mine to change). Her hips in the catch: 0.55 m
+over the stone (the catch's key is in pass O's metres: kneel 0.56 m over the stone, which her 0.36 m thigh cannot
+bring down to a knee on the stone: the long lunge the jury saw; the knee reaches the stone only at #1793).
+
+## Step B1 - the landing that ends the long line, on her (st_lab_figure.cpp apply_move; her measures only)
+Every change below is gated on `her` (ms_.leg() != the default's): the default figure's figure-measures stay
+byte-identical (cmp against `/tmp/bm1/ref_def_{on,off}.txt`, checked after the change).
+- The catch's places in her metres: the rear knee ON the stone (0.055 m over it) half a leg (0.50 x leg_scale) behind
+  the front ankle; the rear shin laid back along the stone from it to the toes curled under (ankle at 0.8 of her ankle
+  height); her hips a thigh's length over the knee (0.95), the thigh a little forward; the staff's butt struck down
+  0.22 x leg_scale ahead of the front foot. (Pass O's 0.56 m kneel was over her 0.36 m thigh: the knee hovered.)
+- The weight of the fall: at the touchdown her trunk folds on over her front knee (spine 20-38 degrees forward, head
+  down 22), and comes up over the held beat (to 45 % by its end), upright through the rise.
+- The beat: the catch is held 22 steps (15 before), the rise is 16 steps (44): she is kneeling from #1765 to #1783,
+  rises #1783-1799 and is up as the record walks off at #1800 (before, the rise was only half done when she walked).
+- Looked at (`--look 1761:1805:4:82.4:0.35:2.4:2.0:500`, /tmp/bm2/look/L99.png): #1765-1789 folded low over the front
+  knee, rear knee down, the staff planted upright in both hands; #1793-1805 she straightens on her knee and rises.
+
+## Step B2 - her flight off the vault (apply_vault_flight, vault_key; her measures only)
+- The flight after the release: pass O's tuck (both thighs up, shins hanging back) read on her long coat as "a
+  bundle with a head on top". For her: a stride: the near thigh forward and a little up, its shin hanging under the
+  knee; the far leg long behind and below her (thigh 60 degrees under the horizontal, its shin on back, knee soft).
+- The pivot on the pole (u -> 1): her legs swing up long and nearly straight (thighs 34 / 14, shins 18 / -14 degrees)
+  and her trunk opens back (spine to 84-98 degrees) instead of a seated pike under an upright trunk.
+- Looked at (`--look 318:344:4:55.8:1.0:2.6:2.0:420` and `348:380:4:57.0:1.7`, /tmp/bm2/look/A99.png, B99.png): the
+  two legs read each with a knee and a boot, the far one long behind her.
+
+## Step B3 - her coat's cloth (st_lab_body: body_skirt_step; presentation only, no digest, no pops)
+- The trail is against her MOTION (her pelvis' eased velocity, its up-down part at `drag_lift` 0.35), not her heading:
+  rising the tails hang lower, at a stop they run on past her.
+- `world_drag` 0.15: that share of the damping is against the world, not her pelvis (the coat moved as one stiff piece
+  with her: the jury's "a board"). 0.30 was tried: the hem's ring parted 31 % at a sudden start (test bound 30 %).
+- The bell in the air 10 -> 4 degrees (the "disc" round her hips in the vault's flight); the ring three passes.
+- test_body green with these (h1).
+
+## Step B4 - her light at the game's size (wear.py setup_dusk, draw_body.py paste)
+- The fill 0.35 -> 0.70 and the rim suns 4 -> 6 (cool, from behind her); a faint cool halo of the dusk's sky round her
+  outline, under her sprite (4.5 cm wide at her depth, 42 %): the rim spilling past her edge. Her colours untouched.
+  Cache key LIGHT 'rim3'.
+
+## Pops after B1-B3 (her measures; pops_ceiling.awk green)
+A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiece 29 / 0 on, 49 / 14 off (49 / 14). Slide
+0.00000 m. Four digests unchanged. The default figure byte-identical.
+
+## Step B5 - the coil between the chain's hits (apply_move coil_key; her measures only)
+- Pass O's coil (both thighs forward, both shins folded back) is a seat under her coat (the jury's S7 33-36). Hers: the
+  near knee drawn up before her, its shin under it; the far leg long below and behind her, its knee soft.
+- Looked at (strip 7 drawn whole, /tmp/bm2/r1/S7.png, cells 9-39 at 0.75): in the coil (13-19) and the contacts
+  (21-31) each leg reads with its knee and boot below the hem; the far leg trails behind her at the contacts.
+- Pops after it (her measures): showpiece 30 / 0 on (49), 49 / 14 off (49 / 14); the rest as in B4's table; slide 0.
+- The halo toned down for the close strips (0.34, 3.8 cm).
+
+## Step B6 - the jury's sixteen (round 2)
+- Her eight: `nice -n 10 python native/demo/draw_breath.py /tmp/bm2/F --body pipeline/body/rest_r3_e.json --body-samples 24
+  --strips 1,2,3,4,5,6,7,8 --styles on --names P`; the capsule eight: `... /tmp/bm2/C --tool /tmp/feel_tool_passO
+  --strips 1,2,3,4,5,6,7,8 --styles on --names Q`. Copied to `/tmp/body_m2/` (P = her body now, Q = the capsules).
+- All sixteen drawn (every replay ended on 8425b391d40eb753) and opened. `/tmp/body_m2/` holds P1-P8 (her body) and Q1-Q8
+  (the capsules), PNG, nothing else. Her eight as JPG in `previews/character/body/r3_e/P1.jpg .. P8.jpg`; round 1's
+  eight (named Q there) moved to `previews/character/body/r3_e/round1/`.
+
+## Checks (round 2 ends)
+- `nice -n 10 make -C native/demo test JOBS=2`: green in gcc17, gcc20, clang17, clang20, asan (body: 8 tests, 135 checks).
+- `bash native/mock_compile.sh`: all passed.
+- The four digests 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753: unchanged with the default
+  measures and with hers, breath style on and off. The default figure's figure-measures byte-identical to the reference.
+- Her pops (pops_ceiling.awk green): A 7 / 0, B 13 / 1 on, 19 / 2 off, goal 0 / 0, showpiece 30 / 0 on, 49 / 14 off.
+  Planted slide 0.00000 m.
+
+## Not done this round (weak, named)
+- The walk-out after the catch is the record's 1.5 m/s walk with the staff as a walking stick: still upright; a change
+  of the walk's posture moves the goal record's pops (ceiling 0) and was not tried.
+- The jump from standing (S5 1-4) has no deeper wind-up: the rule's dip is 7 cm before take-off.
+- The staff can still line up with her striking arm in S7's first cells.

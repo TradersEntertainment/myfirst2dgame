@@ -25,7 +25,7 @@ import subprocess
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -34,10 +34,17 @@ import figure  # noqa: E402
 
 STATE = {'on': False, 'rest': None, 'tag': None, 'samples': 24, 'tool': None, 'frames': {}, 'sprites': {}, 'style': 'on'}
 MARGIN = 0.45          # metres round her bones and pole that the sprite's border keeps
+LIGHT = 'rim3'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
+HALO_RGB = (150, 178, 226)   # the halo round her outline (paste): the dusk's sky colour, how strong, how wide (m)
+HALO_LEVEL = 0.34
+HALO_M = 0.038
+STAFF = True           # the clock-headed staff in place of the plain pole (pipeline/body/wear.py Staff; --body-pole: the pole)
 
 
 def take_args(argv):
-    """Strips --body [rest], --body-samples n, --body-tool path from argv; with --body, replaces draw_breath's dump."""
+    """Strips --body [rest], --body-samples n, --body-tool path, --body-pole from argv; with --body, replaces
+    draw_breath's dump."""
+    global STAFF
     out = []
     i = 0
     while i < len(argv):
@@ -50,6 +57,8 @@ def take_args(argv):
         elif a == '--body-samples':
             STATE['samples'] = int(argv[i + 1])
             i += 1
+        elif a == '--body-pole':
+            STAFF = False
         elif a == '--body-tool':
             STATE['tool'] = os.path.abspath(argv[i + 1])
             i += 1
@@ -160,7 +169,7 @@ def _render(frames, style):
         cell = {'bones': {names[i]: bf['b'][i][:7] for i in range(len(names))}, 'pole': bf['pole'], 'tip': bf['lab']['pole_tip'],
                 'lights': bf['lights'], 'cam': [[float(v) for v in cam.p], _target(cam), BD_PROBE.probe['lab']['camera']['fov_v']],
                 'border': border}
-        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend)], sort_keys=True).encode()).hexdigest()[:16]
+        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend), LIGHT, STAFF and 'staff2'], sort_keys=True).encode()).hexdigest()[:16]
         out = os.path.join(cache, '%s_%05d_%s.png' % (style, f['step'], key))
         STATE['sprites'][(style, f['step'])] = (out, border)
         if not os.path.exists(out):
@@ -168,13 +177,23 @@ def _render(frames, style):
             cells.append(cell)
     if not cells:
         return
-    job = {'blend': blend, 'W': ds.W, 'H': ds.H, 'samples': STATE['samples'], 'cells': cells}
+    job = {'blend': blend, 'W': ds.W, 'H': ds.H, 'samples': STATE['samples'], 'cells': cells, 'staff': STAFF}
     jp = os.path.join(cache, 'job_%s.json' % style)
     with open(jp, 'w') as fh:
         json.dump(job, fh)
     print('[draw_body] rendering %d sprites (%s)' % (len(cells), STATE['tag']), flush=True)
     subprocess.run(['nice', '-n', '10', figure.PY, os.path.join(REPO, 'pipeline', 'body', 'wear.py'), 'sprites', jp], check=True,
                    stdout=subprocess.DEVNULL)
+
+
+def px_per_m(cam, bf):
+    """The frame's pixels a metre at her pelvis (her sprite's scale)."""
+    if bf is None:
+        return 60.0
+    p = bf['lab']['pelvis']
+    (ax, _), z = cam.project((p[0], p[1], p[2]))
+    (bx, _), _ = cam.project((p[0] + 1.0, p[1], p[2]))
+    return abs(bx - ax) if z > 0.1 else 60.0
 
 
 def _target(cam):
@@ -193,6 +212,17 @@ def paste(img, cam, f):
     sp = Image.open(path).convert('RGBA')
     if sp.size != (x1 - x0, y1 - y0):
         sp = sp.resize((x1 - x0, y1 - y0))
+    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    # (round 2, the jury: "at the game's size she melts into the dark stone": the dusk's sky behind her is a faint
+    # cool glow round her outline, under her sprite: the rim's light spilling past her edge; her colours untouched)
+    a = sp.split()[3].point(lambda v: 255 if v > 40 else 0)
+    px = max(2, int(round(HALO_M * px_per_m(cam, STATE['frames'].get((STATE['style'], f['step']))))))
+    halo_a = a.filter(ImageFilter.MaxFilter(2 * (px // 2) + 1)).filter(ImageFilter.GaussianBlur(px))
+    halo_a = halo_a.point(lambda v: int(v * HALO_LEVEL))
+    halo = Image.new('RGBA', sp.size, HALO_RGB + (0,))
+    halo.putalpha(halo_a)
+    layer.paste(halo, (x0, y0))
+    img.alpha_composite(layer)
     layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
     layer.paste(sp, (x0, y0))
     img.alpha_composite(layer)

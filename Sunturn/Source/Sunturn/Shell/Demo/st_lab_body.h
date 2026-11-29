@@ -71,9 +71,12 @@ constexpr std::int32_t body_skirt_bones = 3;      // per chain, belt to hem
 constexpr std::int32_t body_hair_max = 8;         // bones of a free braid's chain
 
 // The skirt's bones as the rest file gives them ("skirt" block, rig_extras.py). present false: the figure has no
-// skirt (a short jacket, a waistcoat) and every skirt call passes her through untouched.
+// skirt (a short jacket, a waistcoat) and every skirt call passes her through untouched. A closed skirt has eight
+// chains; a coat open in front (tails) has chains only where there is cloth (count < 8, in order round her): two chains
+// further apart than 50 degrees are the two edges of an opening and are not tied by the ring.
 struct BodySkirtRest {
     bool present = false;
+    std::int32_t count = 0;       // chains in use (the first `count` of the arrays)
     std::array<std::array<std::int32_t, body_skirt_bones>, body_skirt_chains> bone = {};
     // rest points per chain: [0] the root (the belt), [1..3] the ends of its three bones (the hem last)
     std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> point = {};
@@ -147,12 +150,20 @@ struct BodySkirtTuning {
     double freq_back = 1.4;
     double zeta = 0.5;            // one damping ratio per chain (not per bone)
     double bell_rest_deg = 6.0;   // the tilt outward at rest ...
-    double bell_run_deg = 18.0;   // ... plus this at her run speed ...
-    double bell_air_deg = 10.0;   // ... plus this in the air
+    double bell_run_deg = 14.0;   // ... plus this at her run speed ...
+    double bell_air_deg = 4.0;    // ... plus this in the air (round 2: 10 -> 4: with the drag below, 10 stood the hem
+                                  // out as a flat disc round her hips in the air: "a skirt on a doll")
+    double trail_run_deg = 28.0;  // every chain tilted toward her back by this at her run speed (the tails fly behind
+                                  // her; the drag of the air on the cloth)
     double run_speed = 4.8;       // m/s
+    double drag_lift = 0.35;      // round 2: the trail is against her MOTION (her pelvis' eased velocity), its up-down
+                                  // part taken at this share: rising, the tails hang lower; falling, they lift a little
+    double world_drag = 0.15;     // round 2: this share of the damping is against the world, not her pelvis: the cloth
+                                  // lags her starts and runs on past her stops (it swings forward and settles at a
+                                  // landing), where a damping against the pelvis alone moved it as one stiff piece
     double hang = 0.5;            // 0 rigid with the pelvis .. 1 hangs as at rest in the world whatever her pelvis does
     double ring_slack = 0.25;     // the hem's neighbours stay within this part of their rest spacing
-    double swing_max_deg = 50.0;  // a bone never swings further than this from its target direction (the weight of the
+    double swing_max_deg = 40.0;  // a bone never swings further than this from its target direction (the weight of the
                                   // cloth: without gravity in the springs a turn would throw a panel up over the belt)
     double thigh_margin = 0.02;   // m beyond the thighs' radius
     bool ring = true;             // the ring pass on (off: for looking at the springs alone)
@@ -164,6 +175,8 @@ struct BodySkirt {
     std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> prev = {};
     double speed = 0.0;           // her eased ground speed (m/s)
     double bell_deg = 0.0;        // the bell's tilt now
+    BodyV3 vel;                   // her pelvis' eased velocity (m/s, world)
+    BodyV3 last_pelvis;
     double ring_worst = 0.0;      // after the step: the hem's worst neighbour spacing off its spacing in the bell's shape (0.1 = 10 %)
 };
 // One lab step (dt s): the pose's skirt bones (placed rigidly with the pelvis by body_solve) are set from the springs.
@@ -177,6 +190,27 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
 // nothing happens.
 void body_hair_apply(const BodyRest& rest, const std::array<BodyV3, figure_chain_points>& chain, std::int32_t count,
                      BodyPose& pose);
+
+// ---- her hands, her free arm and her gaze (body stage 1, item 7): presentation after the solve ----
+// With fused fingers a hand has two attitudes: on the pole its fingers close round it (the finger bones curl toward the
+// palm), off it they are relaxed, a little curled, in line with the forearm. A free arm is a counterweight with a soft
+// elbow: it never reaches its full length (its wrist is drawn in to `free_reach` of the arm), and it keeps its hand
+// off her face (`face_clear` from it). From the snap to the contact her head turns onto the point she
+// strikes (`look_weight` 0..1 toward `look_at`, at most `look_most_deg` from where the lab holds it). Every bone keeps
+// its length; the arm's chain, the fingers and the head turn as rigid subtrees. Call after body_skirt_step and before
+// body_hair_apply (a braid hangs from the head as it is then).
+struct BodyPresent {
+    bool hands = true;
+    bool free_arm = true;
+    double curl_held_deg = 62.0;  // per finger joint, on the pole
+    double curl_free_deg = 22.0;  // per finger joint, off it
+    double free_reach = 0.86;     // of the arm's length
+    double face_clear = 0.22;     // m from her face (9 cm ahead of the head joint, 7 cm above it)
+    BodyV3 look_at;
+    double look_weight = 0.0;
+    double look_most_deg = 40.0;
+};
+void body_present_apply(const BodyRest& rest, const FigureSkeleton& sk, const BodyPresent& in, BodyPose& pose);
 
 // ---- small maths the tests and tools use ----
 BodyM3 body_mul(const BodyM3& a, const BodyM3& b);

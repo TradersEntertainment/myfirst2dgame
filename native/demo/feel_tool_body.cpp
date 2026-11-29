@@ -128,6 +128,8 @@ int cmd_dump_bones(int argc, char** argv) {
     tuning.ring = sk_parts == "all" || sk_parts == "ring";
     tuning.thighs = sk_parts == "all" || sk_parts == "thighs";
     stdemo::LabWorldView wv;
+    stdemo::BodyPresent present;
+    double look_w = 0.0;
     const double dt = static_cast<double>(st::body_step_dt);
     while (!rp.finished()) {
         rp.step(lab, nullptr);
@@ -139,6 +141,15 @@ int cmd_dump_bones(int argc, char** argv) {
         const bool air = lab.body().phase == st::BodyPhase::Airborne;
         const double speed = std::fabs(static_cast<double>(lab.body().vel.x));
         stdemo::body_skirt_step(rest, tuning, speed, air, dt, skirt, pose);
+        // her hands, her free arm and her gaze (item 7): from the snap to the contact her head is on the point (the
+        // pole's lit end, which the lab puts on it), eased in quickly and out slowly
+        {
+            const bool striking = lab.strike().phase == st::StrikePhase::Sweep && (fig.pole_aimed() || fig.snap_step());
+            look_w += ((striking ? 1.0 : 0.0) - look_w) * (striking ? 0.35 : 0.08);
+            present.look_weight = look_w;
+            present.look_at = stdemo::BodyV3{static_cast<double>(sk.pole_tip.x), static_cast<double>(sk.pole_tip.y) + pose.drop, static_cast<double>(sk.pole_tip.z)};
+            if (arg_of(argc, argv, "--present", "on") != "off") stdemo::body_present_apply(rest, sk, present, pose);
+        }
         const stdemo::FigureChain& br = fig.braid();
         std::array<stdemo::BodyV3, stdemo::figure_chain_points> chain = {};
         for (std::size_t k = 0; k < chain.size(); ++k) {

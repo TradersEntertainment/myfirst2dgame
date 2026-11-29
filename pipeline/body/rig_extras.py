@@ -25,6 +25,18 @@ THE SKIRT, BY RULE (a fused mesh: the generator gives one shell, coat and trouse
    distance within 2 cm of the threshold, and everything of the band from the crotch up (the coat over the hips: no
    seam where it hugs a hip), smoothed over the edges; its weights are that share of the skirt's and the rest of the
    generator's own.
+3b. A COAT THAT DOES NOT CLOSE BETWEEN THE LEGS (open in front, a vent behind: it hangs as tails at her sides and behind
+   each leg; r3_e) fails 3 and is found by the TAILS rule: in the band from the hem's height up (above the ankles + 8 cm:
+   never the boots' toes) the outer cluster below the crotch (15 to 35 cm under it) stands round her over an arc of at
+   least 180 degrees (six 30-degree bins of at least 15 vertices each), at least 4 cm further from the legs than the
+   trousers (the medians of the two clusters), and is large (more than 1000 vertices). Here the band takes every vertex
+   weighted to the pelvis, the legs AND the fingers (a generator weights a coat's tails to the hands that hung beside
+   them in its A-pose: r3_e's tails are up to 40 % thumb and little finger), but none within 10 cm of a hand; and the
+   generator's share that is mixed back into a skirt vertex is its leg and pelvis weights only (no finger weight is left
+   on the coat). The hem is the 1st percentile of the cluster's height (a stray vertex is not the hem). Chains only
+   where there is cloth: a 45-degree chain is made only if its sector holds cloth in the lower half of the coat; a
+   vertex is weighted to the two present chains round it, or wholly to the nearer one across an opening (the front).
+   Trousers, a short jacket, a waistcoat: no arc, no skirt (checked on r3_e with her coat cut off: `--cut-coat`).
 5. Eight chains at 45 degrees round her hip midpoint (0 her forward, 90 her left), three bones each from the belt to
    the hem, laid 1 cm inside the shell (the 75th percentile of the radius of the skirt's vertices at that angle and height), parented
    to the pelvis, never to the thighs. Each skirt vertex: the two nearest chains by angle, the two nearest bones along
@@ -81,6 +93,8 @@ def main():
     ap.add_argument('--tag', default=figure.TAG)
     ap.add_argument('--no-export', action='store_true')
     ap.add_argument('--no-picture', action='store_true')
+    ap.add_argument('--cut-coat', action='store_true', help='a check of the rule: her coat below the belt deleted first (no skirt must be found)')
+    ap.add_argument('--rule-only', action='store_true', help='print the rule\'s finding and stop (nothing written)')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     tag = args.tag
     with open(os.path.join(figure.WORK, tag + '_rest.json')) as f:
@@ -89,6 +103,8 @@ def main():
     arm = bpy.data.objects['rig']
     body = bpy.data.objects['body']
     me = body.data
+    if args.cut_coat:
+        cut_coat(body, rest)
     hb = {b['name']: np.array(b['head']) for b in rest['bones']}          # scene space
     hip_h = rest['hip_h']
     hip_mid = 0.5 * (hb['thigh_l'] + hb['thigh_r'])
@@ -128,20 +144,78 @@ def main():
     has_skirt = front >= 5 or back >= 5         # (a coat open in front has its skirt between the legs behind only)
     report['skirt_rule'] = {'otsu_threshold_m': round(thr, 4), 'outer_vertices': int(outer.sum()), 'between_legs_front': front,
                             'between_legs_back': back, 'crotch_y': round(crotch, 4), 'band_vertices': int(band.sum())}
+    tails = False
+    if not has_skirt:
+        # 3b. the tails rule (a coat open in front with a vent behind)
+        fing = [i for i, n in enumerate(names) if n.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]
+        fing_share = W[:, fing].sum(axis=1) / np.maximum(W.sum(axis=1), 1e-9)
+        hand_d = np.minimum.reduce([np.linalg.norm(co - hb['hand_' + s], axis=1) for s in 'lr'] +
+                                   [seg_dist(co, hb['hand_' + s], hb['middle_01_' + s] + 2.0 * (hb['middle_01_' + s] - hb['hand_' + s]))
+                                    for s in 'lr' if 'middle_01_' + s in hb])
+        band2 = (co[:, 1] < y_top) & (co[:, 1] > rest['ankle_h'] + 0.08) & (leg_share + fing_share > 0.9) & (leg_share > 0.3) & (hand_d > 0.10)
+        thr2 = otsu(d[band2]) if band2.sum() > 100 else 1e9
+        outer2 = band2 & (d > thr2)
+        for _ in range(3):
+            votes = np.zeros(nv)
+            count = np.zeros(nv)
+            np.add.at(votes, edges[:, 0], outer2[edges[:, 1]])
+            np.add.at(votes, edges[:, 1], outer2[edges[:, 0]])
+            np.add.at(count, edges[:, 0], 1)
+            np.add.at(count, edges[:, 1], 1)
+            outer2 = band2 & np.where(count > 0, votes / np.maximum(count, 1) > 0.5, outer2)
+        ang_all = np.degrees(np.arctan2(co[:, 2] - hip_mid[2], co[:, 0] - hip_mid[0])) % 360.0
+        low = outer2 & (co[:, 1] < crotch - 0.15) & (co[:, 1] > crotch - 0.35)
+        bins = np.histogram(ang_all[low], bins=12, range=(0.0, 360.0))[0]
+        arc = int((bins >= 15).sum()) * 30
+        gap = float(np.median(d[outer2]) - np.median(d[band2 & ~outer2])) if outer2.sum() > 20 and (band2 & ~outer2).sum() > 20 else 0.0
+        tails = arc >= 180 and gap >= 0.04 and int(outer2.sum()) > 1000
+        report['skirt_rule'].update({'tails_rule': {'otsu_threshold_m': round(thr2, 4), 'outer_vertices': int(outer2.sum()),
+                                                    'arc_deg_below_crotch': arc, 'outer_minus_trousers_m': round(gap, 4),
+                                                    'band_vertices': int(band2.sum()), 'found': bool(tails)}})
+        if tails:
+            has_skirt = True
+            band, outer, thr = band2, outer2, thr2
+            # the generator's mesh comes in patches (its UV charts): a patch of the band that is mostly coat (the outer
+            # cluster, or weighted to a finger far from the hands: the generator's own sign of a tail) is coat all
+            # through, so a panel that hugs a thigh is not split between coat and trousers
+            parent = np.arange(nv)
+
+            def root(x):
+                while parent[x] != x:
+                    parent[x] = parent[parent[x]]
+                    x = parent[x]
+                return x
+            for a0, b0 in edges:
+                ra, rb = root(int(a0)), root(int(b0))
+                if ra != rb:
+                    parent[ra] = rb
+            comp = np.array([root(i) for i in range(nv)])
+            sign = band & (outer | ((fing_share > 0.05) & (hand_d > 0.15)))
+            tot = np.bincount(comp, weights=band.astype(float), minlength=nv)
+            hit = np.bincount(comp, weights=sign.astype(float), minlength=nv)
+            patch_coat = band & (hit[comp] > 0.5 * np.maximum(tot[comp], 1.0))
+            report['skirt_rule']['tails_rule']['patches_wholly_coat'] = int(len(set(comp[patch_coat].tolist())))
+    if args.rule_only:
+        print('[rig_extras] rule:', json.dumps(report['skirt_rule']), flush=True)
+        return
     extra = []            # (name, parent name, head scene, tail scene)
     skirt_block = None
     skirt_w = {}          # vertex -> {group: weight}
     if has_skirt:
         S_idx = np.where(outer)[0]
-        y_hem = float(co[S_idx, 1].min())
+        y_hem = float(np.percentile(co[S_idx, 1], 1.0)) if tails else float(co[S_idx, 1].min())
         rel = co[S_idx] - hip_mid
         ang = np.degrees(np.arctan2(rel[:, 2], rel[:, 0])) % 360.0          # 0 forward (+x), 90 her left (+z)
         rad = np.hypot(rel[:, 0], rel[:, 2])
         ys = [y_top - j * (y_top - y_hem) / N_BONES for j in range(N_BONES + 1)]
         chains = []
+        present = []
         for c in range(N_CHAINS):
             a = c * 45.0
             da = np.abs((ang - a + 180.0) % 360.0 - 180.0)
+            if tails and int(((da < 22.5) & (co[S_idx, 1] < 0.5 * (y_top + y_hem))).sum()) < 30:
+                continue                    # (chains only where there is cloth: the open front has none)
+            present.append(c)
             pts = []
             for j, y in enumerate(ys):
                 sel = (da < 22.5) & (np.abs(co[S_idx, 1] - y) < 0.04)
@@ -162,6 +236,8 @@ def main():
             return t * t * (3.0 - 2.0 * t)
         band = band & (co[:, 1] >= y_hem - 0.005)          # (never below the hem: the calves are trousers)
         soft = band * np.maximum(smooth(thr - 0.02, thr + 0.02, d), smooth(crotch - 0.10, crotch + 0.02, co[:, 1]))
+        if tails:
+            soft = np.maximum(soft, (band & patch_coat).astype(float))
         for _ in range(3):
             acc = soft.copy()
             cnt = np.ones(nv)
@@ -180,6 +256,17 @@ def main():
             c0 = int(math.floor(a)) % N_CHAINS
             c1 = (c0 + 1) % N_CHAINS
             fa = a - math.floor(a)
+            if len(present) < N_CHAINS:
+                # the present chains round this vertex; across an opening (two neighbours more than 45 degrees apart)
+                # wholly to the nearer one
+                lo = max([p for p in present if p * 45.0 <= angr[k]], default=present[-1])
+                hi = min([p for p in present if p * 45.0 > angr[k]], default=present[0])
+                span = (hi - lo) % N_CHAINS * 45.0 or 360.0
+                off = (angr[k] - lo * 45.0) % 360.0
+                c0, c1 = lo, hi
+                fa = off / span
+                if span > 45.0:
+                    fa = 0.0 if off < span - off else 1.0
             t = (y_top - co[vi, 1]) / max(y_top - y_hem, 1e-6) * N_BONES - 0.5      # bone centres at 0, 1, 2
             t = min(max(t, 0.0), N_BONES - 1.0)
             j0 = int(math.floor(t))
@@ -197,13 +284,20 @@ def main():
             mix = {g: w * sv for g, w in ws.items()}
             gen = W[vi]
             gt = float(gen.sum())
+            if tails:                                           # (the generator's leg and pelvis weights only)
+                gen = np.where(np.isin(np.arange(len(names)), leg_cols), gen, 0.0)
+                gt = float(gen.sum())
+                if gt <= 0.0:
+                    sv = 1.0
             if sv < 1.0 and gt > 0.0:
                 for gi in np.nonzero(gen)[0]:
                     mix[names[gi]] = mix.get(names[gi], 0.0) + (1.0 - sv) * float(gen[gi]) / gt
             skirt_w[int(vi)] = mix
         skirt_block = {'chains': chains, 'thigh_radius': round(float(np.percentile(d[band & ~outer & (co[:, 1] > crotch - 0.25)], 90)), 4)
                        if (band & ~outer).sum() > 20 else 0.09,
-                       'rule': 'otsu on the distance from the leg axes; the outer cluster passes between the legs (front or back)'}
+                       'rule': ('otsu on the distance from the leg axes; the outer cluster stands round her below the crotch '
+                                '(tails: open in front, a vent behind); chains only where there is cloth') if tails else
+                       'otsu on the distance from the leg axes; the outer cluster passes between the legs (front or back)'}
         report['skirt'] = {'vertices_reweighted': len(skirt_w), 'vertices_all_skirt': int((soft > 0.99).sum()), 'hem_y': round(y_hem, 4), 'belt_y': round(y_top, 4),
                            'thigh_radius': skirt_block['thigh_radius']}
 
@@ -232,6 +326,38 @@ def main():
             hair_w[int(vi)] = {names_h[j0]: 1.0 - f, names_h[j1]: hair_w.get(int(vi), {}).get(names_h[j1], 0.0) + f}
         hair_block = {'bones': names_h}
         report['hair'] = {'vertices_reweighted': len(hair_w)}
+    else:
+        # a short tied ponytail (r3_e): hair weighted to the head that stands behind the skull (13 cm behind the head
+        # joint) and hangs at least 10 cm below the head joint, more than 300 vertices: a chain of two bones from its
+        # top (the tie) to its lowest point, weighted by height, blended into the head over its top quarter. A bun
+        # (h1) sits higher and passes untouched.
+        tail = (head_share > 0.6) & (co[:, 0] < hb['head'][0] - 0.13) & (co[:, 1] < hb['head'][1] + 0.06) & (co[:, 1] > sh_y - 0.08)
+        if tail.sum() > 300 and float(co[tail, 1].min()) < hb['head'][1] - 0.10:
+            report['hair_rule']['ponytail_vertices'] = int(tail.sum())      # (only when found: a bun's report is as before)
+            H = np.where(tail)[0]
+            low = co[H][np.argmin(co[H, 1])]
+            y_top = float(np.percentile(co[H, 1], 97.0))
+            topv = co[H][co[H, 1] > y_top - 0.02]
+            top = np.array([float(np.median(topv[:, 0])), y_top, float(np.median(co[H, 2]))])
+            low = np.array([float(np.median(co[H][co[H, 1] < low[1] + 0.03][:, 0])), float(low[1]), top[2]])
+            pts = [list(map(float, top + (low - top) * (k / 2.0))) for k in range(3)]
+            names_h = ['braid_01', 'braid_02']
+            for k in range(2):
+                extra.append((names_h[k], 'head' if k == 0 else names_h[k - 1], pts[k], pts[k + 1]))
+            span = max(top[1] - low[1], 1e-6)
+            for vi in H:
+                u = (top[1] - co[vi, 1]) / span                 # 0 at the tie .. 1 at the end
+                ws = {}
+                hd = min(max(1.0 - u / 0.25, 0.0), 1.0)         # the head over the top quarter
+                t = min(max(u * 2.0 - 0.5, 0.0), 1.0)
+                ws['braid_01'] = (1.0 - hd) * (1.0 - t)
+                ws['braid_02'] = (1.0 - hd) * t
+                if hd > 0.0:
+                    ws['head'] = hd
+                hair_w[int(vi)] = ws
+            hair_block = {'bones': names_h, 'kind': 'ponytail'}
+            report['hair'] = {'vertices_reweighted': len(hair_w), 'kind': 'ponytail', 'top': [round(v, 4) for v in top],
+                              'end': [round(v, 4) for v in low]}
 
     # ---------------------------------------------------------------- the bones in Blender
     bpy.context.view_layer.objects.active = arm
@@ -310,6 +436,26 @@ def main():
     # ---------------------------------------------------------------- the weights picture
     if not args.no_picture:
         picture(body, arm, tag, skirt_w, hair_w, outer, report)
+
+
+def cut_coat(body, rest):
+    """A check of the rule: delete what stands off her legs below the belt (her coat), leaving the trousers, boots and
+    guards: the figure must then pass through untouched."""
+    import bmesh
+    me = body.data
+    hb = {b['name']: np.array(b['head']) for b in rest['bones']}
+    co = np.array([S(body.matrix_world @ v.co) for v in me.vertices])
+    d = np.minimum.reduce([seg_dist(co, hb['thigh_' + s], hb['calf_' + s]) for s in 'lr'] +
+                          [seg_dist(co, hb['calf_' + s], hb['foot_' + s]) for s in 'lr'])
+    hand_d = np.minimum.reduce([np.linalg.norm(co - hb['hand_' + s], axis=1) for s in 'lr'])
+    kill = (co[:, 1] < rest['hip_h'] + 0.02) & (co[:, 1] > rest['ankle_h'] + 0.08) & (d > 0.105) & (hand_d > 0.15)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(kill)[0]], context='VERTS')
+    bm.to_mesh(me)
+    bm.free()
+    print('[rig_extras] --cut-coat: deleted', int(kill.sum()), 'vertices', flush=True)
 
 
 def picture(body, arm, tag, skirt_w, hair_w, outer, report):
