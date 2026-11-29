@@ -74,7 +74,43 @@ A 137/137 `687493cdf1204f21`, B 95/95 `e8476e68a6db4556`, goal 50/50 `34c1bfed92
      - **the strike points in the dark stretch,** which are less easy to find than round O's pale shapes.
    - Neither breaks the picture, so I am making the zip (next push).
 
-## The zip and the screen items
+## The zip (the kit inside)
 
-- **The zip:** follows in the next push of this file.
-- **The screen items:** not done yet, under their rules.
+**Sahip için, zip:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_38dff7e.zip` (**360 MB**): üretilmiş demirler ve taş zeminle. Yalnızca senin bakman için; eski zip'lerin hepsi `GONDERME_…` adını taşıyor.
+
+- **Before the cook:**
+  - `git status` was clean under `Content/Sunturn/Data` and `Source`.
+  - The code and data diff `3eaaf72..HEAD` was empty.
+  - `Gen/Meshes` (349) and the 11 music files went out and came back; the counts match.
+  - **`Gen/Backdrops` (132 files) and `Gen/Kit` stayed in.** `Gen/Kit` holds 51 folders: **51 meshes, 62 material
+    instances and 186 textures** (299 files).
+- **The cook:** `Paketle.bat arkadas`: **BASARILI**, `0.1.0+38dff7e`, 0 errors, 0 warnings. Build 43.75 s, cook
+  24.34 s, stage 47.78 s, BuildCookRun 117.63 s.
+- **The zip: `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_38dff7e.zip`, 359.6 MB (377,047,289 bytes), build
+  `38dff7e`; archive folder 483 MB. For the owner's eyes only.**
+  - It is 106 MB larger than round O's zip, which is the kit's 1024 px textures.
+- **Proof table** (`UnrealPak -List` over `Sunturn-Windows.utoc`, `.pak` and `global.utoc`):
+
+  | string | count |
+  |---|---:|
+  | `mus_` | 0 |
+  | `Characters/` | 0 |
+  | `Mannequin` | 0 |
+  | `T_UE_Logo` | 0 |
+  | `Gen/Exp` | 0 |
+  | `Gen/Meshes` | 0 |
+  | `Plugins/NNE` | 0 |
+  | onnxruntime / DirectML files | 0 |
+  | `Gen/Backdrops/bkd_gurup_` | 24 |
+  | `Gen/Backdrops/bkd_serit_` | 152 |
+  | **`Gen/Kit/pk_`** | **536** |
+  | the deleted orphan `pk_wall_garden_mx_en301` | 0 |
+  | `M_Sunturn_Card` | 1 |
+  | the Interchange glTF parents `MI_Default_*` (`/InterchangeAssets/gltf`) | 6 |
+
+- **Renamed:** `GONDERME_Gundondu_0.1.0_978e0bf.zip`. The only zip without `GONDERME_` is the new one.
+- **The smoke test** of the packaged exe needs the screen, so it is with the screen items.
+
+## The screen items
+
+Not done; they wait for ten idle minutes.
