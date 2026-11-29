@@ -15,6 +15,12 @@
 #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
 #   make -C native/demo street_previews  pass K: previews/feel_lab/street_behind_<x>.jpg, the engine camera's view with the
 #                                     backdrop cards (draw_street.py, needs the venv): the PC helper's reference
+#   make -C native/demo motion_sheets pass L (the living body): previews/feel_lab/motion/: the four motion strips of the figure
+#                                     (new_1..4.png) and of the body as it was drawn before pass L (old_1..4.png: the lab's
+#                                     Mannequin style), a clip per strip (new_<n>.mp4 at 60 frames a second, new_<n>_half.mp4
+#                                     at half speed, both_<n>.mp4: before | after), and the figure's measures (the largest
+#                                     slide of a planted foot, the aim's error, the three records' digests) as
+#                                     measures.txt (draw_motion.py; needs the venv and ffmpeg)
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
 #   make -C native/demo replay        regenerate Sunturn/Content/Sunturn/Data/probe_demo_replay.txt (gcc20)
 #   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
@@ -64,7 +70,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews street_previews clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -199,6 +205,12 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	 cmp -s $(BUILD)/$(1)/feel_b_trace_1.txt $(BUILD)/$(1)/feel_b_trace_r.txt || \
 	  (echo "*** --trace feel (phase B): the play-through twice and its record replayed traced differently in configuration $(1)"; exit 1)
 	@echo "        [$(1)] --trace feel (phase B): the play-through twice and its record replayed give byte-equal body, strike and feedback traces"
+	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** the living body's measures FAILED in configuration $(1) (a record did not replay under it)"; exit 1)
+	@grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures.txt && \
+	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt || \
+	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B and goal replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254; /'
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
@@ -251,6 +263,19 @@ feel_previews: $(BUILD)/gcc20/feel_tool
 	@$(PY) draw_feel.py --tool $(BUILD)/gcc20/feel_tool --data $(DATA) --out $(REPO)/previews/feel_lab
 	@$(BUILD)/gcc20/feel_tool dump-goal --data $(DATA) > $(BUILD)/goal.json && \
 	 $(PY) draw_goal.py --dump $(BUILD)/goal.json --out $(REPO)/previews/feel_lab/goal.png
+
+MOTION := $(REPO)/previews/feel_lab/motion
+
+motion_sheets: $(BUILD)/gcc20/feel_tool
+	@mkdir -p $(MOTION)
+	@$(BUILD)/gcc20/feel_tool dump-sheets --figure new --data $(DATA) > $(BUILD)/sheets_new.json
+	@$(BUILD)/gcc20/feel_tool dump-sheets --figure old --data $(DATA) > $(BUILD)/sheets_old.json
+	@$(PY) draw_motion.py strips --dump $(BUILD)/sheets_new.json --out $(MOTION) --prefix new_
+	@$(PY) draw_motion.py strips --dump $(BUILD)/sheets_old.json --out $(MOTION) --prefix old_
+	@$(PY) draw_motion.py clips --dump $(BUILD)/sheets_new.json --out $(MOTION) --prefix new_
+	@$(PY) draw_motion.py clips --dump $(BUILD)/sheets_new.json --other $(BUILD)/sheets_old.json --out $(MOTION) --prefix both_ --no-half
+	@$(BUILD)/gcc20/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) > $(MOTION)/measures.txt
+	@cat $(MOTION)/measures.txt
 
 clean:
 	rm -rf $(BUILD)

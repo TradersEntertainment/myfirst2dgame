@@ -48,6 +48,7 @@
 #include "Core/st_math.h"  // lint-allow(header): see above
 #include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
 #include "st_demo_replay.h"
+#include "st_lab_figure.h"
 #include "st_rumble_page.h"
 
 namespace stdemo {
@@ -63,13 +64,11 @@ constexpr std::int32_t feel_record_format_a = 1;
 constexpr std::int32_t feel_record_format_b = 2;             // phase B before B.1 (no stick lines)
 constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: events compared in the engine
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
-constexpr std::int32_t lab_max_parts = 24;                   // mannequin parts per frame
 constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
 constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
 constexpr std::int32_t lab_max_world_parts = 64;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
 constexpr std::int32_t lab_max_glows = 64;                   // flames, glints and flashes per frame
 constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
-constexpr std::int32_t lab_coat_links = 4;                   // the spring-chain coat tail
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
 // group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
@@ -191,8 +190,12 @@ struct LabStatic {
     bool shadows = false;
 };
 
-constexpr float lab_card_nits_front = 0.8f;   // measured in the engine (PC round K, 2026-11-28): at 0.8 the house row's mean
-constexpr float lab_card_nits_far = 0.8f;     // luminance matches the reference picture (34.3 against 33.1); 0.5 was the first guess
+// The cards' brightness, measured in the engine. PC round K (2026-11-28, before the dusk look): 0.8 (house row 34.3
+// against the reference picture's 33.1; 0.5 was the first guess). PC round K2 (2026-11-29, off-screen, under the
+// look below): the look moved the auto-exposure and 0.8 left the row at 24.3; 1.1 gives 30.6 against 30.9.
+// Provisional until an on-screen still has been compared with an off-screen one (pc_silent_path.md).
+constexpr float lab_card_nits_front = 1.1f;
+constexpr float lab_card_nits_far = 1.1f;
 constexpr float lab_backdrop_hour = 18.3f;    // pass K: the backdrop's hour (the sky table's "dusk" key)
 constexpr float lab_backdrop_end_hour = 20.6f;   // ...and where the goal's end slides (between blue hour and night)
 
@@ -369,32 +372,8 @@ struct LabFrameKeys {
     bool confirm = false;         // Enter: the page plays the current item (so does jump)
 };
 
-enum class PoseKind : std::uint8_t {
-    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut
-};
-
-enum class LabShape : std::uint8_t { Box, Cylinder, Sphere };
-enum class LabTint : std::uint8_t { Body, BodyFar, Coat, Pole, Brass, Chalk, Iron, Glass, Polish, Pigeon };
-
-// One engine shape of the mannequin: base = the bottom centre of the shape in its own frame (the
-// shell lifts centred shapes along their up axis), size in metres, roll = rotation in the play plane
-// (degrees, +X toward +Y: the shape's up axis points along (-sin roll, cos roll)).
-struct LabPart {
-    std::int32_t id = 0;
-    LabShape shape = LabShape::Box;
-    LabTint tint = LabTint::Body;
-    st::Vec3 base;
-    st::Vec3 size;
-    float roll_deg = 0.0f;
-};
-
-struct LabPose {
-    PoseKind kind = PoseKind::Idle;
-    st::Vec2 root;                // always the body's feet (no pose moves or delays the body)
-    float pelvis_drop = 0.0f;     // 2.3 landing pelvis drop shown now
-    std::int32_t count = 0;
-    std::array<LabPart, lab_max_parts> parts = {};
-};
+// PoseKind, LabShape, LabTint, LabPart, LabPose and CoatTail live in st_lab_figure.h since pass L (the living
+// body needs them; this header includes it).
 
 // J4 (pass J-2, "no statue"): the mannequin's own motion state. Presentation only: no rule, record, event or
 // digest reads it; it is driven by the body's state and events and advances once per lab step (it holds in a
@@ -429,12 +408,6 @@ struct LabMotion {
     std::int32_t land_age = 1000;
     std::int32_t nudge_age = 1000;   // phase A: the camera's hard-landing nudge (ACTION 6.3: 3 cm down, back over 10 steps)
     std::array<LabDust, lab_max_dust> dust = {};
-};
-
-struct CoatTail {
-    std::array<st::Vec2, lab_coat_links + 1> p = {};     // p[0] = the anchor at the back of the pelvis
-    std::array<st::Vec2, lab_coat_links + 1> prev = {};
-    bool ready = false;
 };
 
 // The still parts of zone 2 as engine shapes, all axis-aligned (feel_tool writes them into
@@ -728,8 +701,20 @@ public:
     std::uint64_t feel_hash() const { return feel_hash_; }
     const Strip& strip() const { return strip_; }
     const LabPose& pose() const { return pose_; }
-    const CoatTail& coat() const { return coat_; }
+    // The coat's back tail: the living body's (pass L) or, in the Mannequin style, the old single tail.
+    const CoatTail& coat() const { return figure_style_ == LabFigureStyle::Living ? figure_.tail() : coat_; }
     const LabMotion& motion() const { return motion_; }   // J4: the mannequin's presentation state
+    // Pass L: which drawing of her the lab makes (presentation only: the body, its events and every digest are
+    // the same under both). Living from the start; Mannequin is the body as it was drawn before pass L (the
+    // "before" of the motion sheets). Takes effect at once: the drawing starts again from her state.
+    void set_figure_style(LabFigureStyle style);
+    // Pass L: the run cap inside a breath (A7.6, st::BodyMotion::run_cap_bonus: st_breath writes it from phase C on).
+    // The lab has no breath, so it is 0 unless a tool sets it: the motion sheets and the figure's tests show the
+    // sprint of a full breath with it. Clamped to 0 .. run_cap_bonus_max; a restart clears it. Never called by the
+    // shell and never part of a record (a recorded session must not use it).
+    void set_run_cap_bonus(float bonus) { body_.run_cap_bonus = st::clamp_of(bonus, 0.0f, tuning_.p.run_cap_bonus_max); }
+    LabFigureStyle figure_style() const { return figure_style_; }
+    const LabFigure& figure() const { return figure_; }   // the living body's skeleton, feet and chains (tests, tools)
     const LabCameraView& camera() const { return camera_; }
     const LabMeasures& measures() const { return measures_; }
     std::uint32_t steps() const { return steps_; }
@@ -805,6 +790,10 @@ private:
     }
     void step_coat();
     void build_pose();
+    // Pass L: the pose kind from the body's state alone (ACTION 9.1; what build_pose always read), and one step
+    // of the living body (advance: false in a hit-stop: everything holds).
+    PoseKind read_pose_kind() const;
+    void step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance);
     // J4: once per step (not in a hit-stop): yaw, lean, squash, dust and the camera nudge from the body's state
     // and the step's events; then the pose crossfade build_pose computed is committed.
     void advance_motion(const st::BodyEvents& ev);
@@ -838,6 +827,8 @@ private:
     bool camera_switched_ = false;
     LabPose pose_;
     CoatTail coat_;
+    LabFigureStyle figure_style_ = LabFigureStyle::Living;   // pass L
+    LabFigure figure_;
     LabMotion motion_;
     LabGoal goal_;
     LabGoalEvent goal_event_;

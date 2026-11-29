@@ -1,0 +1,339 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
+#
+# Format 2 as written below, plus (R5, the designer 2026-11-28):
+#   counts <steps> <marks> <events> <retunes> <strike events> <stick presses>
+#   stick <step> <x> <y> <angle> <magnitude>
+#                                  the pad stick at a strike or plant press on that step (x right, y up;
+#                                  0 0 for keys), after its 'sev' lines; angle in degrees (0 right, -90
+#                                  straight down) and magnitude: stdemo::lab_stick_angle_deg / _magnitude.
+#                                  No rule reads it: it counts presses near the plant cone's edge.
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 2 (phase B: the strike and the plant).
+#
+# Format 1 (phase A) as written below, plus:
+#   hitstop on|reduced|off         ACTION 6.6 / A8.5: the hit-stop setting (only which steps freeze)
+#   tune strike.<key> <value>      the strike's numbers (feel.json "strike") and
+#   tune feedback.<key> <value>    the feedback's scalars (feel.json "feedback"), as body tunes
+#   counts <steps> <marks> <events> <retunes> <strike events>
+#   sev <step> <kind> <target> <contact> <point> <perfect> <x> <y>
+#                                  a strike event of that step (st_strike_events.h), after its 'ev' lines
+# Steps are lab steps: a hit-stop step (A8.1) is a step whose input is buffered and nothing moves.
+# Zone 2 is stdemo::default_strip()'s strike world (== probe_feel.json "strike"). A record starts
+# where the session began (zone 2's west end, x 52.9, for a phase B session).
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
+#
+# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
+# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
+#   sunturn_feel_replay 1          format and version (first line that is not a comment)
+#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
+#   session <word>                 "script", or when the owner's session began
+#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
+#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then
+#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none
+#   start <x> <y>                  her feet at the start (st::place_body)
+#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
+#                                  st::feel_defaults() with these fields changed
+#   counts <steps> <marks> <events> <retunes>
+#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
+#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
+#                                  P the press came from the pad, '-' none (in this order)
+#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
+#                                  a body event of that step, in order (st::BodyEvents)
+#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
+#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>
+#                                  is the choices from then on (every switch of keys 1-5, and F5)
+#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
+#   end <steps> <digest>           the last line: the step count and the final digest
+# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
+# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
+# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
+# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
+# -SunturnDemoReplay=<file>.
+
+sunturn_feel_replay 3
+strip defaults
+hitstop on
+session script
+feel cd29be44d1a30551
+preset 1+4
+start x42553333 xbeeb851f
+tunes 0
+counts 4122 24 60 0 35 21
+mark 0 b0_start 18954420f9e03c3d
+in 60 0 -
+mark 60 b1_copy f379f3fb2ab24a2d
+in 1 0 Ss
+stick 60 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 63 contact port pole_takes_copy 1 0 54 x3fdeb852
+sev 63 kindle pole none -1 0 54 x3fdeb852
+mark 104 b2_bounce_give d41decc8dcd1ed22
+in 32 -1 w
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 30 1 -
+ev 197 footstep 0 x4099999a x425708fa xbeeb851f 37
+mark 198 l1_run f0b72c4f67ac2458
+in 1 1 Jj
+ev 202 took_off 0 x41081768 x4257acd2 xbeeb851f -1
+in 35 1 j
+mark 234 l2_apex 6f99d103c73a642f
+in 1 1 dSs
+stick 238 0 0 0 0
+in 1 1 ds
+in 12 1 -
+sev 244 plant_latch iron none 4 0 x4260999a x3e0f5c29
+mark 250 l3_plant 43c37c31228fff7c
+ev 250 took_off 3 x40f4d833 x425f83e8 x3e8176b8 -1
+sev 250 plant_resolve iron plant_ordinary 4 0 x4260999a x3e0f5c29
+in 1 1 Ss
+stick 252 0 0 0 0
+in 1 1 s
+in 90 0 -
+sev 260 contact port flame_gives 6 0 x42653333 x3fdeb852
+sev 260 kindle port none 6 0 x42653333 x3fdeb852
+sev 260 hitch port none 6 0 x42653333 x3fdeb852
+mark 270 l4_spring 11ee8420650496a5
+ev 322 landed 0 x414edad2 x4268716e xbeeb851f 37
+mark 323 l5_landing 847b630713307640
+ev 327 footstep 1 x3f5b3826 x4268c319 xbeeb851f 37
+mark 344 b3_take_younger 36462a6aeec6abc8
+in 40 1 w
+in 18 0 -
+in 2 -1 w
+in 16 0 -
+in 8 -1 -
+in 1 -1 wSs
+stick 428 0 0 0 0
+in 1 -1 ws
+in 42 0 -
+ev 430 footstep 0 x3fb38018 x4269ffc8 xbeeb851f 37
+sev 431 contact port pole_takes_from_younger 6 0 x42653333 x3fdeb852
+sev 431 kindle pole none -1 0 x42653333 x3fdeb852
+mark 472 b4_iron aa189b49c0350fb7
+in 28 -1 w
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 1 0 Ss
+stick 536 0 0 0 0
+in 1 0 s
+in 40 0 -
+sev 539 contact iron iron 9 0 x426dcccd x3e0f5c29
+mark 578 b5_check_swing 989b6fb794299ad7
+in 168 1 w
+ev 602 footstep 1 x3fc00000 x4269c723 xbeeb851f 37
+ev 658 footstep 0 x3fc00000 x426c93fb xbeeb851f 37
+ev 714 footstep 1 x3fc00000 x426f60d3 xbeeb851f 37
+in 18 0 -
+in 1 0 Jj
+ev 764 took_off 0 x40f67d8f x427101b6 xbeeb851f -1
+in 1 0 j
+in 10 0 -
+in 1 0 Ss
+stick 776 0 0 0 0
+in 1 0 s
+in 44 0 -
+sev 779 check_swing living none -1 0 x4275999a xbeae147b
+ev 790 landed 0 x40ccacbe x427101b6 xbeeb851f 37
+mark 822 b6_give da77e43dd46794d6
+in 68 -1 w
+ev 829 footstep 0 x3fc00000 x4270aaf3 xbeeb851f 37
+ev 885 footstep 1 x3fc00000 x426dde1b xbeeb851f 37
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 1 0 Ss
+stick 926 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 929 contact port flame_gives 11 0 x42726666 x3fdeb852
+sev 929 kindle port none 11 0 x42726666 x3fdeb852
+mark 970 b7_bell 3f8aee72bfde4c89
+in 152 1 w
+ev 1019 footstep 0 x3fc00000 x42701b16 xbeeb851f 37
+ev 1075 footstep 1 x3fc00000 x4272e7ee xbeeb851f 37
+in 18 0 -
+in 1 0 Ss
+stick 1140 0 0 0 0
+in 1 0 s
+in 44 0 -
+sev 1143 contact bell bell 14 0 x42793333 x40028f5c
+mark 1186 b8_overwrite a32f113ff2405803
+in 118 1 w
+ev 1194 footstep 0 x3fc00000 x4275ac64 xbeeb851f 37
+ev 1250 footstep 1 x3fc00000 x4278793c xbeeb851f 37
+in 18 0 -
+in 1 0 Ss
+stick 1322 0 0 0 0
+in 1 0 s
+in 42 0 -
+sev 1325 contact port flame_gives 16 0 x427f999a x3fdeb852
+sev 1325 kindle port none 16 0 x427f999a x3fdeb852
+mark 1366 b9_perfect_refused 169701b81e7411fa
+in 44 1 w
+ev 1368 footstep 0 x3faaaaab x427b4a7f xbeeb851f 37
+in 18 0 -
+in 18 1 -
+in 1 1 Jj
+ev 1446 took_off 0 x41081768 x427f83ac xbeeb851f -1
+in 35 1 j
+in 10 1 -
+in 1 1 dSsP
+sev 1492 plant_latch iron none 19 0 x4284199a x3e0f5c29
+stick 1492 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+in 1 1 dsP
+in 46 1 -
+ev 1494 took_off 3 x4110402a x4283ad61 x3e8176b8 -1
+sev 1494 plant_resolve iron plant_perfect 19 1 x4284199a x3e0f5c29
+in 54 0 -
+ev 1572 landed 0 x4162d7c6 x42894703 xbeeb851f 37
+ev 1576 footstep 1 x3fb86913 x428970d3 xbeeb851f 37
+in 236 -1 w
+ev 1649 footstep 0 x3fc00000 x42881bb8 xbeeb851f 37
+ev 1705 footstep 1 x3fc00000 x4286b568 xbeeb851f 37
+ev 1761 footstep 0 x3fc00000 x42854f18 xbeeb851f 37
+ev 1817 footstep 1 x3fc00000 x4283e8c8 xbeeb851f 37
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 1 0 Ss
+stick 1866 0 0 0 0
+in 1 0 s
+in 40 0 -
+sev 1869 refuse port refused 21 0 x42866666 x3fdeb852
+mark 1908 b10_put_out 17a3e927ba9b8483
+in 106 -1 w
+ev 1949 footstep 0 x3fc00000 x428296fb xbeeb851f 37
+ev 2005 footstep 1 x3fc00000 x428130ab xbeeb851f 37
+in 18 0 -
+in 1 0 Cc
+in 85 0 c
+sev 2103 put_out port none 16 0 x427f999a x3fdeb852
+in 2 0 -
+mark 2120 b11_cap ec0a58b832cde236
+in 106 1 w
+ev 2166 footstep 0 x3fc00000 x4282185b xbeeb851f 37
+ev 2222 footstep 1 x3fc00000 x42837eab xbeeb851f 37
+in 18 0 -
+in 1 0 Cc
+sev 2244 cap pole none -1 0 x42839be5 x3f6b851e
+in 1 0 c
+in 26 0 -
+mark 2272 b12_dry_tock 5b1d33a884e21a68
+in 1 0 Ss
+stick 2272 0 0 0 0
+in 1 0 s
+in 40 0 -
+sev 2275 contact port dry_tock 21 0 x42866666 x3fdeb852
+mark 2314 b13_high_bell 44eb682eb3782cfc
+in 198 -1 w
+ev 2366 footstep 0 x3fc00000 x42825099 xbeeb851f 37
+ev 2422 footstep 1 x3fc00000 x4280ea49 xbeeb851f 37
+ev 2478 footstep 0 x3fc00000 x427f07de xbeeb851f 37
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 18 1 -
+in 1 1 Jj
+ev 2566 took_off 0 x41081768 x427f7983 xbeeb851f -1
+in 35 1 j
+in 1 1 dSs
+stick 2602 0 0 0 0
+in 1 1 ds
+in 52 1 -
+sev 2606 plant_latch iron none 19 0 x4284199a x3e0f5c29
+ev 2614 took_off 3 x40f4d833 x4283a84c x3e8176b8 -1
+sev 2614 plant_resolve iron plant_ordinary 19 0 x4284199a x3e0f5c29
+in 1 1 dSsP
+sev 2656 plant_latch iron none 20 0 x42866666 x3f70a3d7
+stick 2656 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+in 1 1 dsP
+ev 2657 took_off 3 x410f02cf x42865257 x3f89a241 -1
+sev 2657 plant_resolve iron plant_perfect 20 1 x42866666 x3f70a3d7
+in 36 1 -
+in 1 1 Ss
+stick 2694 0 0 0 0
+in 1 1 s
+in 96 1 -
+sev 2699 contact bell bell 25 0 70 x409947ae
+sev 2699 hitch bell none 25 0 70 x409947ae
+ev 2752 landed 2 15 x428d2a3c xbeeb851f 37
+ev 2752 rolled 0 x4087ef9e x428d2a3c xbeeb851f 37
+ev 2790 roll_ended 0 x4087ef9e x428fdafc xbeeb851f 37
+in 22 0 -
+ev 2795 footstep 1 x3fb33124 x429017c8 xbeeb851f 37
+mark 2814 b14_staircase 797201a307084aa1
+in 432 -1 w
+ev 2866 footstep 0 x3fc00000 x428ed579 xbeeb851f 37
+ev 2922 footstep 1 x3fc00000 x428d6f29 xbeeb851f 37
+ev 2978 footstep 0 x3fc00000 x428c08d9 xbeeb851f 37
+ev 3034 footstep 1 x3fc00000 x428aa289 xbeeb851f 37
+ev 3090 footstep 0 x3fc00000 x42893c39 xbeeb851f 37
+ev 3146 footstep 1 x3fc00000 x4287d5e9 xbeeb851f 37
+ev 3202 footstep 0 x3fc00000 x42866f99 xbeeb851f 37
+in 18 0 -
+in 18 1 -
+in 1 1 Jj
+ev 3282 took_off 0 x41081768 x42865e93 xbeeb851f -1
+in 35 1 j
+in 1 1 dSs
+stick 3318 0 0 0 0
+in 1 1 ds
+in 40 1 -
+sev 3322 plant_latch iron none 22 0 x428ab333 x3e0f5c29
+ev 3330 took_off 3 x40f4d833 x428a4a1e x3e8176b8 -1
+sev 3330 plant_resolve iron plant_ordinary 22 0 x428ab333 x3e0f5c29
+in 1 1 dSs
+sev 3360 plant_latch iron none 23 0 x428d0000 x3f70a3d7
+stick 3360 0 0 0 0
+in 1 1 ds
+in 48 1 -
+ev 3373 took_off 3 x40f1e760 x428cf429 x3f89a241 -1
+sev 3373 plant_resolve iron plant_ordinary 23 0 x428d0000 x3f70a3d7
+in 62 0 -
+ev 3447 landed 1 15 x42915c45 xbeeb851f 37
+mark 3472 b15_sign 1a194ae7f1e4655d
+in 126 -1 w
+ev 3479 footstep 1 x3fc00000 x429157f6 xbeeb851f 37
+ev 3535 footstep 0 x3fc00000 x428ff1a6 xbeeb851f 37
+ev 3591 footstep 1 x3fc00000 x428e8b56 xbeeb851f 37
+in 18 0 -
+in 2 1 w
+in 16 0 -
+in 1 0 Ss
+stick 3634 0 0 0 0
+in 1 0 s
+in 40 0 -
+sev 3637 contact sign sign 26 0 x42906666 x3fd851ec
+mark 3676 b16_seek 1202261a62eb66d3
+in 256 1 w
+ev 3723 footstep 0 x3fc00000 x428f9025 xbeeb851f 37
+ev 3779 footstep 1 x3fc00000 x4290f675 xbeeb851f 37
+ev 3835 footstep 0 x3fc00000 x42925cc5 xbeeb851f 37
+ev 3891 footstep 1 x3fc00000 x4293c315 xbeeb851f 37
+in 18 0 -
+in 1 0 Jj
+ev 3950 took_off 0 x40f67d8f x4294cd0d xbeeb851f -1
+in 3 0 j
+in 1 0 dSs
+stick 3954 0 0 0 0
+in 1 0 ds
+in 30 0 -
+in 1 0 Ss
+stick 3986 0 0 0 0
+in 1 0 s
+in 36 0 -
+sev 3996 whiff none none -1 0 x42981785 x3edb6656
+ev 4003 landed 0 x41176b24 x4294cd0d xbeeb851f 37
+mark 4024 b17_whiff b013e96a299700a2
+in 1 0 Ss
+stick 4024 0 0 0 0
+in 1 0 s
+in 96 0 -
+sev 4034 whiff none none -1 0 x429808d9 x3fcb7b28
+mark 4062 b18_end f32b49d85979130b
+end 4122 e8476e68a6db4556
