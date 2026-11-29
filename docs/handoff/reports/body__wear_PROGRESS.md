@@ -46,6 +46,17 @@ Scratch (rebuildable): `/tmp/sunturn_body_work/` (decoded GLB, rest JSON, .blend
    batch, rebuilt our dumper from scratch on the new sources (record replays to its digest), re-wrote the
    test poses (pass), drew the pole from the lab's bowed pole parts, moved the strike strip to 118-162 so the
    contact step 126 is a cell, and added the strip `kneel` (1572-1624). Looked at the new strike close.
-10. **Running.** Final batch on pass O: all seven h1 strips, the two PC stills (`--pc-ref`), h2's strike (from
-    h2's `rigged_export.glb`; its `rigged.glb` is in the PC's git-ignored `_big/`). Log
-    `/tmp/sunturn_body_work/run_final.log`. Next: look at all, write the report.
+10. **Done.** Final batch on pass O: seven h1 strips x two sizes (run, jump, strike 118-162, line, landing, vault,
+    roll 1572-1624, kneel 1756-1816 — the first "kneel" render was really the roll; renamed and the true catch on
+    one knee added), the two PC stills (`h1_pcref_rest.jpg`, `h1_pcref_126.jpg`; the rest still re-framed to show
+    her whole), h2's strike (game + close). Every file in `previews/character/body/` opened and looked at.
+11. **Done.** Report written: `docs/handoff/reports/body__wear_study.md` (Turkish lines, the one command, Q1-Q4,
+    faults by strip and cell, generator words, the solve and its three test poses, shell paragraph and PC test,
+    cloth/hair design, h2, what was not done).
+
+## State for a successor
+Everything is rebuilt by `cd /home/user/myfirst2dgame && nice -n 19 /opt/sunturn/venv/bin/python pipeline/body/strips.py`
+(+ `--pc-ref`, + `--tag h2 --source <abs>/pipeline/_explore/lale_round2/lale_r2_h2/rigged_export.glb --strips strike`).
+Checks: `/opt/sunturn/venv/bin/python pipeline/body/test_solve.py` (after a lab change: rebuild the dumper by deleting
+`/tmp/sunturn_body_build/obj`, then `test_solve.py --write`). Next work (not started): the C++ twin of `solve.py`,
+the lab taking the figure's measures, the skirt chains and springs, hand poses.

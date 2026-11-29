@@ -38,7 +38,8 @@ STRIPS = {
     'line': (286, 380, 8, 'uzun çizgi', 'the long line (plant, vault, strike), 286-380'),
     'landing': (496, 544, 4, 'iniş', 'the landing from 2.2 m, 496-544'),
     'vault': (2692, 2812, 10, 'sırıkla atlama', 'the second vault, 2692-2812'),
-    'kneel': (1572, 1624, 4, 'diz üstü karşılama', 'the catch on one knee after the long line, 1572-1624'),
+    'roll': (1572, 1624, 4, 'yuvarlanma', 'the roll after the long line, 1572-1624'),
+    'kneel': (1756, 1816, 5, 'diz üstü karşılama', 'the catch on one knee, the pole planted, 1756-1816'),
 }
 # size: (full frame width in px for the lab's 16.4 m, the crop window in metres (w, h))
 SIZES = {'game': (1920, (3.0, 2.6)), 'close': (4800, (2.6, 2.4))}
@@ -257,7 +258,9 @@ def pc_reference(args):
     px = f['sk']['pelvis'][0] - rest.hip_mid[0]              # the rest pose stood where she stands at 126
     rpos = [solve.add(h, (px, -0.46, 0.0)) for h in rest.head]
     far = [[(0.0, -50.0, 0.0), (0.0, -50.0, 0.1)]]
-    cells = [{'name': 'pcref_rest', 'step': 126, 'pos': rpos, 'rot': rest.rot, 'pole': far, 'cam': f['cam'], 'crop': crop},
+    fr = {'sk': {'pelvis': (px + rest.hip_mid[0], rest.hip_mid[1] - 0.46 + 0.05, 0.0)}}   # frame the whole rest figure
+    rcrop = crop_of(cam, fr, win)
+    cells = [{'name': 'pcref_rest', 'step': 126, 'pos': rpos, 'rot': rest.rot, 'pole': far, 'cam': f['cam'], 'crop': rcrop},
              {'name': 'pcref_126', 'step': 126, 'pos': pos, 'rot': rot, 'pole': pole, 'cam': f['cam'], 'crop': crop}]
     ppath = os.path.join(figure.WORK, 'poses_%s_pcref.json' % args.tag)
     with open(ppath, 'w') as fh:
@@ -266,7 +269,8 @@ def pc_reference(args):
     subprocess.run(['nice', '-n', '19', figure.PY, os.path.join(HERE, 'wear.py'), 'render', ppath, cell_dir], check=True,
                    stdout=subprocess.DEVNULL)
     for c in cells:
-        img = Image.new('RGBA', (crop[2] - crop[0], crop[3] - crop[1]), (120, 120, 120, 255))
+        cc = c['crop']
+        img = Image.new('RGBA', (cc[2] - cc[0], cc[3] - cc[1]), (120, 120, 120, 255))
         img.alpha_composite(Image.open(os.path.join(cell_dir, c['name'] + '.png')).convert('RGBA').resize(img.size))
         out = os.path.join(OUT, '%s_%s.jpg' % (args.tag, c['name']))
         img.convert('RGB').save(out, quality=92)
