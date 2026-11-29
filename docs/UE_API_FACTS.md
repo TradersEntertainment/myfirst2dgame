@@ -279,6 +279,7 @@ frame go out through whichever of two **UNVERIFIED candidates** compiles, chosen
 | `static bool FApp::HasFocus()` (`Misc/App.h`) | From memory; stops the motors on focus loss. Fallback: assume focus. | VERIFIED (real header 5.8.4, 2026-11-28; was candidate ``) |
 | `static bool UGameplayStatics::IsGamePaused(const UObject* WorldContextObject)` | Python `is_game_paused(world_context_object) -> bool` read 2026-11-27. Called unguarded (motors stop while paused). | VERIFIED (new) |
 | `EKeys::K`, `F`, `T`, `One`, `Two`, `Three`, `Four`, `Five`, `RightMouseButton` | Names stable since UE4. Bound by letter, not by physical position (a Turkish F keyboard moves them; ACTION 2.2 [?]). | KNOWN (new) |
+| `EKeys::R`, `LeftControl`, `MiddleMouseButton` (keys_defaults, 2026-11-29) | Names stable since UE4 (InputCoreTypes.h). Epic's online EKeys page is script-rendered and could not be read here; no PC build has compiled them yet. Bound by letter (R). | KNOWN (new; unverified until the keys_defaults PC round) |
 
 Mock compile: the normal runs (clang++/g++ x wide/format) and `fallback` compile the silent fallback (no
 candidate declared). `cand-a` (`-DSTUB_CANDIDATE_FORCE_FEEDBACK_A -DSTUB_CANDIDATE_APP_FOCUS`) compiles branch (a),
@@ -1951,6 +1952,9 @@ kind **struct** · module `InputCore` · include `InputCoreTypes.h` · class KNO
 | `static const FKey Four` | KNOWN |  | Blind choice 4 (jump length 2.5 m). [feel lab phase A close-out, 2026-11-27] |
 | `static const FKey Five` | KNOWN |  | Blind choice 5 (jump length 2.8 m). [feel lab phase A close-out, 2026-11-27] |
 | `static const FKey RightMouseButton` | KNOWN |  | Feel lab: cap. [feel lab phase 0, 2026-11-27] |
+| `static const FKey R` | KNOWN |  | Feel lab: back to the start, held 0.33 s. Unverified until the keys_defaults PC round builds it. [keys_defaults, 2026-11-29] |
+| `static const FKey LeftControl` | KNOWN |  | Feel lab: the one-key vault (down + strike). Unverified until the keys_defaults PC round builds it. [keys_defaults, 2026-11-29] |
+| `static const FKey MiddleMouseButton` | KNOWN |  | Feel lab: the one-key vault, like Left Ctrl. Unverified until the keys_defaults PC round builds it. [keys_defaults, 2026-11-29] |
 
 ### `FKeyBind`
 

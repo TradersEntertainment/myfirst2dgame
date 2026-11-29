@@ -184,6 +184,8 @@ THIRD_PARTY_POINTER = '<set when packaged>'
 # (WinPlatform.Automation.cs:209 has that line commented out); J, K, E, Space and Esc answered in the packaged
 # build (A / D, S and Shift were not driven by the test); session records land in
 # %LOCALAPPDATA%\Sunturn\Saved\SunturnFeel_<date>.txt.
+# The default keys (docs/handoff/briefs/keys_defaults.md, 2026-11-29): the keyboard lines show the one layout
+# (W A S D and round it, the mouse); R held, Left Ctrl, W and the middle mouse button are [unv] until the keys PC round.
 README_FRIENDS_LINES = [
     'Gündöndü — arkadaş denemesi {ver}',
     '(Hareket denemesi: koşma, zıplama, sırıkla vurma. Çok erken bir sürümdür; oyunun görüntüsü değildir.)',
@@ -195,9 +197,9 @@ README_FRIENDS_LINES = [
     'Hiç açılmazsa: Engine\\Extras\\Redist\\en-us klasöründeki vc_redist.x64.exe dosyasını bir kez çalıştırın.',
     'Gereken: Windows 10 ya da 11 (64 bit) ve DirectX 12 destekli bir ekran kartı.',
     '',
-    'Klavye: A / D koş · Shift yürü · Boşluk zıpla · J ya da sol fare vur · K ya da sağ fare başlık · S aşağı · E başa dön',
+    'Klavye: A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla · Shift yürü · R\'ye uzun bas: başa dön',
     'Oyun kolu (oyunu açmadan önce takın): sol çubuk koş · A zıpla · X vur · LB başlık · çubuk aşağı · B başa dön',
-    'Havadayken S + J: sırığı demire çakıp sıçrarsınız.',
+    'Havadayken S + sol tık (ya da Ctrl): sırığı demire çakıp sıçrarsınız.',
     '',
     'Oynadıktan sonra bir cümle yazarsanız çok seviniriz: en çok ne hoşunuza gitti, nerede takıldınız?',
     'Lütfen bu dosyayı başkasına göndermeyin.',
@@ -211,9 +213,9 @@ README_FRIENDS_LINES = [
     'If it does not start at all: run vc_redist.x64.exe once (folder Engine\\Extras\\Redist\\en-us).',
     'Needs: Windows 10 or 11 (64-bit) and a graphics card that supports DirectX 12.',
     '',
-    'Keyboard: A / D run · Shift walk · Space jump · J or left mouse strike · K or right mouse cap · S down · E restart',
+    'Keyboard: A / D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · Shift walk · hold R restart',
     'Gamepad (connect it before you start): left stick run · A jump · X strike · LB cap · stick down · B restart',
-    'In the air, S + J: plant the pole on iron and spring off it.',
+    'In the air, S + left click (or Ctrl): plant the pole on iron and spring off it.',
     '',
     'One sentence after you play would mean a lot: what did you like most, where did you get stuck?',
     'Please do not pass this file on.',

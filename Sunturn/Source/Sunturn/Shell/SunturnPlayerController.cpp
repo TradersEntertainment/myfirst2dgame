@@ -459,24 +459,35 @@ void ASunturnPlayerController::PollInput()
 	const bool bStickDown = st::stick_in_down_cone(RawStickX, RawStickY);
 	// The cap's LB counts only while the astrolabe is not raised (LB turns the sky then).
 	const bool bCapPadAllowed = !Pending.bAstrolabe;
-	bool bJumpNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || IsInputKeyDown(EKeys::SpaceBar);
+	// The default keys (docs/handoff/briefs/keys_defaults.md): one hand on W A S D and round it, the other on
+	// the mouse. W jumps too (the lab's jump only: the garden's W stays MoveY above). The vault key (Left Ctrl,
+	// the middle mouse button) is S held with a strike: it holds down and strike while held, and its press is a
+	// strike press. J and K keep working unshown.
+	const bool bVaultKeyNow = IsInputKeyDown(EKeys::LeftControl) || IsInputKeyDown(EKeys::MiddleMouseButton);
+	bool bJumpNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || IsInputKeyDown(EKeys::SpaceBar) ||
+		IsInputKeyDown(EKeys::W);
 	bool bStrikeNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || IsInputKeyDown(EKeys::J) ||
-		IsInputKeyDown(EKeys::LeftMouseButton);
-	bool bDownNow = bStickDown || IsInputKeyDown(EKeys::S);
+		IsInputKeyDown(EKeys::LeftMouseButton) || bVaultKeyNow;
+	bool bDownNow = bStickDown || IsInputKeyDown(EKeys::S) || bVaultKeyNow;
 	bool bCapNow = (IsInputKeyDown(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) || IsInputKeyDown(EKeys::K) ||
 		IsInputKeyDown(EKeys::RightMouseButton) || IsInputKeyDown(EKeys::F);
-	bool bHandsNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Right) || IsInputKeyDown(EKeys::E);
+	// Back to the start: pad B as before; on the keyboard R held (the director's stdemo::HoldToFire waits 0.33 s).
+	// E no longer does it in the lab (E stays the garden's interact above).
+	bool bHandsNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Right);
+	bool bBackKeyNow = IsInputKeyDown(EKeys::R);
 	bool bPadActionPressed = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) ||
 		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) ||
 		(WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) ||
 		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
-	bool bJumpEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) || WasInputKeyJustPressed(EKeys::SpaceBar);
+	bool bJumpEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) || WasInputKeyJustPressed(EKeys::SpaceBar) ||
+		WasInputKeyJustPressed(EKeys::W);
 	bool bStrikeEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) || WasInputKeyJustPressed(EKeys::J) ||
-		WasInputKeyJustPressed(EKeys::LeftMouseButton);
+		WasInputKeyJustPressed(EKeys::LeftMouseButton) || WasInputKeyJustPressed(EKeys::LeftControl) ||
+		WasInputKeyJustPressed(EKeys::MiddleMouseButton);
 	bool bCapEdge = (WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) ||
 		WasInputKeyJustPressed(EKeys::K) || WasInputKeyJustPressed(EKeys::RightMouseButton) ||
 		WasInputKeyJustPressed(EKeys::F);
-	bool bHandsEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right) || WasInputKeyJustPressed(EKeys::E);
+	bool bHandsEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
 	if (bReplayKeys)
 	{
 		// -SunturnDemoReplayKeys: the recorded levels stand in; edges come from their changes.
@@ -485,6 +496,7 @@ void ASunturnPlayerController::PollInput()
 		bDownNow = ReplayKeys.bDown;
 		bCapNow = ReplayKeys.bCap;
 		bHandsNow = ReplayKeys.bHands;
+		bBackKeyNow = false;
 		bJumpEdge = bJumpNow && !bReplayJumpPrev;
 		bStrikeEdge = bStrikeNow && !bReplayStrikePrev;
 		bCapEdge = bCapNow && !bReplayCapPrev;
@@ -503,6 +515,7 @@ void ASunturnPlayerController::PollInput()
 	Pending.bDown = bDownNow;
 	Pending.bCapHeld = bCapNow;
 	Pending.bHandsHeld = bHandsNow;
+	Pending.bBackKeyHeld = bBackKeyNow;
 	if (bJumpEdge) { Pending.bJumpPressed = true; }
 	if (bStrikeEdge) { Pending.bStrikePressed = true; }
 	if (bCapEdge) { Pending.bCapPressed = true; }

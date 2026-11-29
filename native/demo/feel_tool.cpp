@@ -439,10 +439,17 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     // never what it does (the owner finds the strike and the bounce unprompted).
     // Pass M: the vault's keys join them the same way, bare (koşarken S+J: "while running", S held with J; the
     // plant in the air is the same chord, so the line names the one condition and nothing it does).
-    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · J · K · S · koşarken S+J · Esc çıkış\", "
-         "\"1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json\"],\n";
-    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · J · K · S · S+J while running · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
-         "Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json\",\n";
+    // The default keys (docs/handoff/briefs/keys_defaults.md, 2026-11-29; the owner: "default klavye seçimleri pek
+    // akıllıca durmuyor"): ONE layout, the left hand on W A S D and round it, the right hand on the mouse, and the
+    // line now names every verb in the game's own words (vur, kapa, sırıkla atla; the director lifts decision 3 for
+    // the key line only: test no_teaching_text still bans everything else). Keys that work unshown: W (jump), F
+    // (cap), J, K, the arrows (run), the middle mouse button (the vault key, like Ctrl). R must be held 0.33 s
+    // ("uzun bas", not "basılı tut", which the test keeps banned). Each line fits the 1000-pixel panel: measured
+    // with ui.ttf, the Turkish lines 711 and 852 px at 17 px, the English 967 px at 13 px (968 inside the panel).
+    s += "    \"help\": [\"A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla\", "
+         "\"Shift yürü · R'ye uzun bas: başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 feel.json\"],\n";
+    s += "    \"help_en\": \"A/D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · "
+         "Shift walk · hold R restart · Esc quit · 1–5 setting · T rumble · F1 numbers\",\n";
     s += "    \"preset_changed\": \"ayar seçildi\",\n";
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
     s += "    \"zone2\": \"Bölge 2\",\n";

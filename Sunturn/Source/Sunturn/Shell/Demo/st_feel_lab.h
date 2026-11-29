@@ -485,6 +485,24 @@ private:
 // The move the lab reads: keyboard (-1, 0, +1) plus the shaped stick, clamped to -1..1.
 float lab_move(float keys_x, float stick_x);
 
+// The default keys (docs/handoff/briefs/keys_defaults.md): R takes her back to the start only after it has
+// been held for about a third of a second, so that a brush of the key does nothing. Runs once per frame in
+// the shell before the frame's LabInput is built; it fires once per hold (the frame the held time reaches
+// lab_back_hold_us) and the shell turns that frame into the lab's hands press, the same input pad B gives.
+// A record stores that press, never the key. Counted in whole microseconds like StickShaper.
+constexpr std::int64_t lab_back_hold_us = 330000;   // 0.33 s
+
+class HoldToFire {
+public:
+    // The key's level this frame and the frame's dt in seconds; true on the one frame the hold completes.
+    bool update(bool held, float dt);
+    void reset();
+
+private:
+    bool fired_ = false;            // this hold has fired; nothing more until the key is let go
+    std::int64_t held_us_ = 0;
+};
+
 // The frame's shell keys (edges) that are never part of a record.
 struct LabFrameKeys {
     std::int32_t preset = 0;      // 1 / 2: the run-up choice; 3 / 4 / 5: the jump-length choice
