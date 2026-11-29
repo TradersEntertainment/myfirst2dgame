@@ -107,3 +107,21 @@ judged against the drafts' descriptions in the brief.
 ## Section 6: the screen items
 
 They wait, under their rules (ten idle minutes, or the owner's own word).
+
+## Section 7: stage 2a (the street's east end): waiting on the import
+
+- **The pull:** HEAD `dd0b24a`. `Build.bat SunturnEditor`: **Succeeded, 0 errors, 0 warnings**, 28 s.
+- **The import needs the editor's tick.** Rule 2 forbids a visible editor while the owner is at the PC: he was active
+  15 s before I checked.
+- **The headless attempt:** I tried the import with the editor's command-line Python commandlet, hidden, under the
+  watchdog:
+  `UnrealEditor-Cmd.exe Sunturn.uproject -run=pythonscript -script="import sunturn_setup; sunturn_setup.run()" -unattended -nosplash -nosound`.
+  - The watchdog stayed clean: no window, no focus.
+  - **`sunturn_setup.run()` only wrote its header** (`Sunturn setup 1.0.0 starting (force=False, engine 5.8.4)` and
+    the five paths) **and returned.** The commandlet then reported `Python script executed successfully` and exited.
+  - So the setup apparently schedules its import on the editor's tick, which a commandlet never reaches. **Nothing
+    was imported.**
+  - A headless entry point that imports synchronously would make this possible next time.
+- **Next:** an idle waiter is running. When the PC has been idle for ten minutes, I open the editor for the import,
+  then do the rest of `feel_lab_pc_roundS2a.md` and the one final zip. **Until then the zip of record is pass O's:
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_84379a9.zip` (251.7 MB).**
