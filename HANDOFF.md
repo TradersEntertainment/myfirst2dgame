@@ -909,6 +909,21 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 16:20 UTC: THE BODY'S FOUNDATIONS ARE MERGED (`86fdda9`); THE KIT PASS RETURNED AND IS ONE
+  CLEAN COMMIT `2e79d93`** on the local branch `wt/east` (parent: main at `86fdda9`), its lab tests, mock compile
+  and `gate.sh --head` running in the background. **Merge it only if the output says `GATE_EXIT 0`.** A lesson of
+  this hour: the body foundations' gate came back RED in one step (mock-selftest, 35 of 51) and my merge command
+  did not look before it merged and pushed. The red was false (two gates at once shared
+  `/tmp/sunturn-stubs/selftest`; alone, in a folder of its own, 52 of 52 on `348c760`), and the kit commit gives
+  the selftest a folder per run; but a merge command must test the gate's exit code itself. The kit pass
+  (workflow `wf_67cb1825-08a`): all eight items built, eleven review findings, all repaired, none declined (the
+  result is in the session's task output; reports `docs/handoff/reports/playkit__engine_final.md` and
+  `_PROGRESS.md` in the commit); 50 lit meshes under `Sunturn/SourceAssets/meshes/kit/` (83 MB), 134 pieces in
+  the lab's data, `sunturn_setup.run_blocking()` for a headless import, a glow with an angle. Merging it with
+  the body foundations took two small conflicts (`native/demo/Makefile`, `draw_breath.py`: both sides kept).
+  **After the merge: send `docs/handoff/briefs/feel_lab_pc_roundKit.md` to the SECOND helper with a waiter**
+  (its report: `docs/handoff/pc_runs/<date>/feel_lab_roundKit/REPORT.md`); the first thing it proves is the
+  headless import and the axes of one lamp post.
 - **29 Nov, about 15:50 UTC: THE BODY'S FOUNDATIONS ARE BUILT** (the engineer's report is in the session; log and
   the new-figure recipe: `docs/handoff/reports/body__stage1_PROGRESS.md` in the commit). One clean commit `348c760`
   on the local branch `wt/feel-j` (parent: main at `0edf394`); lab tests, mock compile and `gate.sh --head` run in
