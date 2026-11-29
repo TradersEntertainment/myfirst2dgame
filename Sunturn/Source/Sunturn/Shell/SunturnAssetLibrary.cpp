@@ -2,6 +2,7 @@
 #include "Shell/SunturnAssetLibrary.h"
 
 #include "CoreMinimal.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInstance.h"
@@ -145,14 +146,17 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 	ManifestAudioPaths.Empty();
 	ManifestTexturePaths.Empty();
 	ManifestEnhancementPaths.Empty();
+	ManifestSkeletalPaths.Empty();
 	ManifestErrors.Reset();
 	MeshInfos.Empty();
 	Meshes.Empty();
 	Sounds.Empty();
 	Textures.Empty();
 	Materials.Empty();
+	Skeletals.Empty();
 	FailedSounds.Empty();
 	FailedTextures.Empty();
+	FailedSkeletals.Empty();
 	MissingIds.Reset();
 	Hits = 0;
 	Misses = 0;
@@ -214,6 +218,21 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 		if (!ObjectPath.IsEmpty())
 		{
 			ManifestTexturePaths.Add(Id, ObjectPath);
+		}
+	});
+	// Body stage 2: "skeletal": { "<id>": { "path": "...", "route": "fbx", "bones": 81 } } (optional: only with a body).
+	ForEachEntry(SunturnFiles::GetObjectField(&Root, "skeletal"), [this](const FString& Id, const st::json::Value& Entry)
+	{
+		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
+		if (!ObjectPath.IsEmpty())
+		{
+			ManifestSkeletalPaths.Add(Id, ObjectPath);
+			if (Diag != nullptr)
+			{
+				Diag->Info(FString::Printf(TEXT("manifest: skeletal %s at %s (route %s, %.0f bones as the editor counted them; -1: not counted)"),
+					*Id, *ObjectPath, *SunturnFiles::GetString(&Entry, "route", FString(TEXT("?"))),
+					double(SunturnFiles::GetNumber(&Entry, "bones", -1.0f))));
+			}
 		}
 	});
 
@@ -508,6 +527,36 @@ UTexture2D* USunturnAssetLibrary::ResolveTexture(const FString& ImageId)
 	++Hits;
 	Textures.Add(ImageId, Texture);
 	return Texture;
+}
+
+USkeletalMesh* USunturnAssetLibrary::ResolveSkeletal(const FString& AssetId)
+{
+	if (const TObjectPtr<USkeletalMesh>* Found = Skeletals.Find(AssetId))
+	{
+		return Found->Get();
+	}
+	if (FailedSkeletals.Contains(AssetId))
+	{
+		return nullptr;
+	}
+	USkeletalMesh* Mesh = nullptr;
+	if (const FString* ManifestPath = ManifestSkeletalPaths.Find(AssetId))
+	{
+		// LOAD_NoWarn | LOAD_Quiet: a missing asset is an expected case here (SunturnSkelTest's load).
+		Mesh = LoadObject<USkeletalMesh>(nullptr, **ManifestPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (Mesh == nullptr && Diag != nullptr)
+		{
+			Diag->Warn(FString::Printf(TEXT("skeletal %s: manifest path did not load (%s)"), *AssetId, **ManifestPath));
+		}
+	}
+	if (Mesh == nullptr)
+	{
+		FailedSkeletals.Add(AssetId);
+		return nullptr;
+	}
+	++Hits;
+	Skeletals.Add(AssetId, Mesh);
+	return Mesh;
 }
 
 UMaterialInterface* USunturnAssetLibrary::GetShapeMaterial()

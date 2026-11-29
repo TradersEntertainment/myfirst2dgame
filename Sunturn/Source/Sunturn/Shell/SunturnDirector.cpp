@@ -25,6 +25,7 @@
 #include "Shell/SunturnPlayerController.h"
 #include "Shell/SunturnProbeSky.h"
 #include "Shell/SunturnScenery.h"
+#include "Shell/SunturnBody.h"
 #include "Shell/SunturnSkelTest.h"
 #include "Shell/SunturnSkyRig.h"
 
@@ -382,6 +383,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		}
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);
+		ApplyBody();
 		Scenery->ApplyLights(Frame.Lights);
 		ApplyDemoVisuals();
 		Audio->ApplyAmbience(Frame.Ambience);
@@ -425,6 +427,31 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 
 	// 5. UI
 	BuildUi();
+}
+
+void ASunturnDirector::ApplyBody()
+{
+	// Body stage 2: the feel lab wears her body only when the manifest's skeletal mesh loads (the probe decided);
+	// the mesh is made the first time a frame shows her and posed every frame after (hidden in a frame without her);
+	// when it cannot be made or posed, the probe takes her body off and the next frame draws the capsule figure.
+	if (Frame.Body.bShown && !bBodyTried && AssetLibrary != nullptr)
+	{
+		bBodyTried = true;
+		BodyAssetId = Frame.Body.AssetId;
+		Body = SunturnBody::Spawn(this, SceneRoot.Get(), AssetLibrary->ResolveSkeletal(BodyAssetId), BodyAssetId, Diagnostics);
+	}
+	else if (Frame.Body.bShown && bBodyTried && Frame.Body.AssetId != BodyAssetId)
+	{
+		Diagnostics.Warn(FString::Printf(TEXT("body: the lab now wears %s but the game made %s: start the game again to change figures"),
+			*Frame.Body.AssetId, *BodyAssetId));
+		BodyAssetId = Frame.Body.AssetId;
+	}
+	// A mesh that loads but cannot be posed (or was not made) would leave her invisible: the capsules come back instead.
+	const bool bPosed = (Body != nullptr) && SunturnBody::Apply(Body.Get(), Frame.Body, Diagnostics);
+	if (Frame.Body.bShown && !bPosed)
+	{
+		Probe.RefuseBody(Diagnostics);   // logs once: "feel lab: body: <asset> not posable, the capsule figure ..."
+	}
 }
 
 void ASunturnDirector::HandleShellKeys(const FSunturnInput& Input)

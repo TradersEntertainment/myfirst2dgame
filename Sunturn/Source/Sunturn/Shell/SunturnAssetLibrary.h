@@ -24,6 +24,7 @@
 
 class FSunturnDiagnostics;
 class UMaterialInterface;
+class USkeletalMesh;
 class USoundBase;
 class UStaticMesh;
 class UTexture2D;
@@ -74,6 +75,10 @@ public:
 	FSunturnMeshRef ResolveMesh(const FString& AssetId);
 	USoundBase* ResolveSound(const FString& SoundId);
 	UTexture2D* ResolveTexture(const FString& ImageId);
+	// Body stage 2: a skinned figure the manifest lists in "skeletal" (gen_manifest.json, written by the setup's
+	// body import). nullptr when it is not listed or its path does not load (no convention, no placeholder: the
+	// feel lab then draws its capsule figure).
+	USkeletalMesh* ResolveSkeletal(const FString& AssetId);
 
 	// Engine material used for stand-in shapes (tinted through its "Color" parameter).
 	UMaterialInterface* GetShapeMaterial();
@@ -113,6 +118,7 @@ private:
 	TMap<FString, FString> ManifestAudioPaths;       // sound id -> object path
 	TMap<FString, FString> ManifestTexturePaths;     // image id -> object path (optional section)
 	TMap<FString, FString> ManifestEnhancementPaths; // name -> object path (only entries with ok=true)
+	TMap<FString, FString> ManifestSkeletalPaths;    // body stage 2: asset id -> object path ("skeletal", optional)
 	TArray<FString> ManifestErrors;
 
 	TMap<FString, FSunturnVecS> PlaceholderSizes;
@@ -132,8 +138,12 @@ private:
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UMaterialInterface>> Materials;
 
+	UPROPERTY()
+	TMap<FString, TObjectPtr<USkeletalMesh>> Skeletals;   // body stage 2
+
 	TSet<FString> FailedSounds;      // ids already reported missing (log once)
 	TSet<FString> FailedTextures;
+	TSet<FString> FailedSkeletals;   // body stage 2 (log once)
 	TArray<FString> MissingIds;
 	int32 Hits = 0;
 	int32 Misses = 0;

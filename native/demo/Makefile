@@ -51,7 +51,8 @@ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
 # stage 2 of the play line from generated pieces: the kit's pieces for the lab (cozykit/kit.py wrote them beside the
 # playkit manifest; the assets are in Sunturn/SourceAssets/meshes/kit/)
 KIT := $(REPO)/pipeline/playkit/out/lab_kit.json
-# body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses
+# body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses (body
+# stage 2: the game's figure is named by Data/body.json; wear_tests keeps h1 for the springs, it has a skirt)
 BODY_REST := $(REPO)/pipeline/body/rest_h1.json
 BODY_POSES := $(REPO)/pipeline/body/test_poses.json
 
@@ -131,12 +132,17 @@ $(BUILD)/$(1)/body_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_body.o
 	@echo "  LD  [$(1)] body_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
+$(BUILD)/$(1)/wear_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_wear.o
+	@echo "  LD  [$(1)] wear_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
 $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
-          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests
+          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests \
+          $(BUILD)/$(1)/wear_tests
 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
@@ -263,18 +269,21 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	    { echo "*** body stage 1: a record's digest moved with her measures in the lab (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
 	done
 	@echo "        [$(1)] body stage 1: with her measures in the lab (pipeline/body/rest_h1.json) the four records replay to the same four digests, breath style on and off"
+	@$(BUILD)/$(1)/wear_tests --data $(DATA) --repo $(REPO) --test-rest $(BODY_REST) > $(BUILD)/$(1)/wear_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/wear_test.log; echo "*** body stage 2 tests FAILED in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/wear_test.log | sed 's/^/        [$(1)] body stage 2 (the figure the game wears, Data\/body.json): /'
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
-         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d
+         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
 all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
-     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests)
+     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)

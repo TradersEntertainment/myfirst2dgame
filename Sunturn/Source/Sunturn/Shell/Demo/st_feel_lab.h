@@ -50,6 +50,7 @@
 #include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
 #include "st_breath_show.h"
 #include "st_demo_replay.h"
+#include "st_lab_body.h"
 #include "st_lab_figure.h"
 #include "st_rumble_page.h"
 
@@ -577,6 +578,20 @@ struct LabLight {
     float radius = 6.0f;
 };
 
+// Body stage 2 (docs/handoff/briefs/body_stage2_in_engine.md): the figure the game wears, as the shell poses it. Filled
+// by FeelLab::world_view when a body is set (FeelLab::set_body), else count is 0 and the shell draws the capsules. Bone i
+// is the i-th bone of her rest file (FeelLab::body_bone_names(), the rest file's order: parents first); every bone of
+// the file is listed, whatever chains the figure has (a bone that only rides its parent carries its parent's change).
+// Scene space; presentation only (no rule, record or digest reads it).
+constexpr std::int32_t lab_body_max_bones = 256;
+struct LabBodyView {
+    std::int32_t count = 0;       // bones listed (0: no body)
+    st::Vec3 pelvis;              // the pelvis bone's head, scene metres
+    // per bone, its change from rest (world rotation x rest rotation transposed, st_lab_body.h body_delta) as a unit
+    // quaternion w, x, y, z in scene axes; the engine turns the bone's own reference pose by it
+    std::array<std::array<float, 4>, lab_body_max_bones> delta = {};
+};
+
 struct LabWorldView {
     std::int32_t part_count = 0;
     std::array<LabPart, lab_max_world_parts> parts = {};
@@ -584,6 +599,7 @@ struct LabWorldView {
     std::array<LabGlow, lab_max_glows> glows = {};
     std::int32_t light_count = 0;
     std::array<LabLight, lab_max_lights> lights = {};
+    LabBodyView body;             // body stage 2
 };
 
 // One strike event with the lab step it happened on (0-based).
@@ -879,6 +895,16 @@ public:
     // Body stage 1: the living body takes a figure's measures (st_lab_body.h reads them from the figure's rest file);
     // presentation only, no digest moves. The figure starts again from her state on the next step.
     void set_figure_measures(const FigureMeasures& m) { figure_.set_measures(m); }
+    // Body stage 2: the figure the game wears. Set (a parsed rest file, st_lab_body.h): the lab takes her measures
+    // (set_figure_measures(figure_measures_of(rest))) and, every step from then on (a hit-stop included, as its cloth),
+    // runs her solve on the lab's exact frames, her coat's springs and her braid; world_view hands the shell the result
+    // (LabWorldView::body). Null: no body, pass O's measures again (the capsule figure as before). False (nothing
+    // changed, why says it): a rest file with more than lab_body_max_bones bones. Presentation only: no digest moves.
+    bool set_body(const BodyRest* rest, std::string& why);
+    bool has_body() const { return body_on_; }
+    const BodyRest& body_rest() const { return body_rest_; }
+    const BodyPose& body_pose() const { return body_pose_; }        // of the last step (world, scene space)
+    const std::vector<std::string>& body_bone_names() const { return body_names_; }
     const LabCameraView& camera() const { return camera_; }
     const LabMeasures& measures() const { return measures_; }
     std::uint32_t steps() const { return steps_; }
@@ -967,6 +993,9 @@ private:
     // of the living body (advance: false in a hit-stop: everything holds).
     PoseKind read_pose_kind() const;
     void step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance);
+    // Body stage 2: her pose from the lab's figure (after step_figure); springs: false only when the pose is made
+    // outside a step (set_body, a restart): the coat's springs and the braid are stepped once per lab step.
+    void step_body(bool springs);
     // J4: once per step (not in a hit-stop): yaw, lean, squash, dust and the camera nudge from the body's state
     // and the step's events; then the pose crossfade build_pose computed is committed.
     void advance_motion(const st::BodyEvents& ev);
@@ -1017,6 +1046,14 @@ private:
     std::vector<st::Vec3> kit_mark_;
     std::vector<std::uint8_t> kit_mark_has_;
     LabFigure figure_;
+    // body stage 2: the figure the game wears (set_body); presentation only
+    bool body_on_ = false;
+    bool body_restart_ = false;           // the figure was placed afresh this step (E, a void cut): the springs restart
+    BodyRest body_rest_;
+    std::vector<std::string> body_names_;
+    BodyPose body_pose_;
+    BodySkirt body_skirt_;
+    BodySkirtTuning body_skirt_tuning_;
     LabMotion motion_;
     LabGoal goal_;
     LabGoalEvent goal_event_;

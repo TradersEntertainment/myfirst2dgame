@@ -1,0 +1,7 @@
+{
+ "format": "sunturn-body/1",
+ "tag": "r3_e",
+ "asset": "body_r3_e",
+ "rest": "body/rest_r3_e.json",
+ "rest_source": "pipeline/body/rest_r3_e.json"
+}

@@ -180,8 +180,12 @@ class SetupTestBase(unittest.TestCase):
     def assertValidManifest(self, m):
         problems = importlib.import_module("sunturn_setup.manifest").validate(m)
         self.assertEqual(problems, [])
-        self.assertEqual(set(m), {"version", "engine_version", "generated_at", "meshes", "audio",
-                                  "enhancements", "errors"})
+        # body stage 2: "skeletal" only when a body was imported (BodyTests); every other manifest keeps these keys
+        self.assertEqual(set(m) - {"skeletal"}, {"version", "engine_version", "generated_at", "meshes", "audio",
+                                                 "enhancements", "errors"})
+        for bid, e in m.get("skeletal", {}).items():
+            self.assertTrue(e["path"].startswith("/Game/Sunturn/Gen/Body/%s/" % bid))
+            self.assertIn(e["route"], ("fbx", "glb"))
         self.assertEqual(m["version"], 1)
         self.assertRegex(m["engine_version"], r"^\d+\.\d+\.\d+$")
         self.assertRegex(m["generated_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
@@ -1332,6 +1336,111 @@ class BlockingRunTests(KitPieceTests):
         self.assertEqual(self._last_line(), (0, 0))
         SIM.run_until_idle()
         self.assertEqual(self.summary()[2], 0)
+
+
+class BodyTests(SetupTestBase):
+    """Body stage 2: the heroine's skinned body (SourceAssets/bodies/<id>.fbx and .glb, pipeline/cozykit/body.py) imports
+    as a SkeletalMesh into Gen/Body/<id>/ (cooked; the friends' cook keeps it), its routes tried in a fixed order, the
+    route and the bone count logged, and gen_manifest.json lists it in "skeletal"."""
+
+    BODIES = os.path.join(REPO, "Sunturn", "SourceAssets", "bodies")
+
+    def _add_body(self, routes=("fbx", "glb")):
+        names = sorted(f for f in os.listdir(self.BODIES) if f.endswith(".asset.json"))
+        self.assertTrue(names, "no body in Sunturn/SourceAssets/bodies (python -m cozykit.body ship)")
+        bid = names[0][:-len(".asset.json")]
+        dst = self.path("SourceAssets", "bodies")
+        os.makedirs(dst)
+        for r in routes:
+            shutil.copyfile(os.path.join(self.BODIES, bid + "." + r), os.path.join(dst, bid + "." + r))
+        return bid
+
+    def test_no_body_no_skeletal_section(self):
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertNotIn("skeletal", m)
+        self.assertNotIn("body ", self.log_text().replace("nobody", ""))
+
+    def test_body_imports_as_a_skeletal_mesh_by_the_first_route(self):
+        bid = self._add_body()
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        e = m["skeletal"][bid]
+        self.assertEqual(e["route"], "fbx")
+        self.assertEqual(e["path"], "/Game/Sunturn/Gen/Body/%s/%s.%s" % (bid, bid, bid))
+        self.assertEqual(e["bones"], -1)        # the fake has no Python call that counts them: the fallback
+        self.assertTrue(e["skeleton"].endswith("%s_Skeleton" % bid))
+        self.assertNotIn(bid, m["meshes"])
+        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + bid), [])
+        self.assertEqual([c for c in SIM.import_calls if c[1] == bid], [("assettools_default", bid)])   # the FBX only
+        log = self.log_text()
+        self.assertIn("body %s: routes fbx (%s.fbx), glb (%s.glb) (tried in this order)" % (bid, bid, bid), log)
+        self.assertRegex(log, r"body %s: route fbx made a SkeletalMesh with bones unknown \(/Game/Sunturn/Gen/Body/%s/" % (bid, bid))
+        self.assertIn("body %s: bone count no Python call answered (the game logs the count at start)" % bid, log)
+        self.assertRegex(log, r"kit textures %s: NormalGL_body \(compression TC_DEFAULT, srgb False" % bid)
+        # what her pictures came with is read, not assumed: the FBX route carries no ORM picture
+        self.assertRegex(log, r"body %s: route fbx made a SkeletalMesh .*; colour yes, normal yes, ORM no \(roughness and metal" % bid)
+        self.assertRegex(log, r"kit textures %s: NormalGL_body \(.*flip_green False" % bid)
+        # her normal map's green-channel fallback walks Gen/Body, as the kit's walks Gen/Kit
+        cards = importlib.import_module("sunturn_setup.cards")
+        self.assertEqual(cards.set_body_normal_flip(True), 1)
+        normal = [p for p in SIM.assets_under("/Game/Sunturn/Gen/Body/" + bid) if p.rsplit("/", 1)[-1].startswith("NormalGL_")]
+        self.assertEqual(len(normal), 1)
+        self.assertIs(SIM.assets[normal[0]].get_editor_property("flip_green_channel"), True)
+        self.assertEqual(cards.set_body_normal_flip(False), 1)
+        self.assertEqual(self.summary()[2], 0)
+        self.assertRegex(log, r"Sunturn setup finished: \d+ meshes, \d+ sounds, 0 errors, 1 skeletal \(%s\)" % bid)
+        # the next start: up to date, nothing imported, the entry carried
+        n_calls = len(SIM.import_calls)
+        m2 = self.run_setup()
+        self.assertEqual(m2["skeletal"][bid]["path"], e["path"])
+        self.assertEqual(len(SIM.import_calls), n_calls)
+        self.assertIn("body %s: routes fbx (%s.fbx), glb (%s.glb) (tried in this order); up to date" % (bid, bid, bid), self.log_text())
+
+    def test_second_route_when_the_first_makes_no_skeletal_mesh(self):
+        bid = self._add_body()
+        SIM.no_skeletal_ext = {"fbx"}
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertEqual(m["skeletal"][bid]["route"], "glb")
+        log = self.log_text()
+        self.assertIn("strategy fbx failed: import finished without a SkeletalMesh", log)
+        self.assertRegex(log, r"body %s: route glb made a SkeletalMesh" % bid)
+        self.assertRegex(log, r"body %s: route glb made a SkeletalMesh .*; colour yes, normal yes, ORM yes\n" % bid)
+        self.assertIn("by route glb (after fbx: import finished without a SkeletalMesh", log)
+        self.assertEqual(self.summary()[2], 0)
+
+    def test_no_route_makes_one(self):
+        bid = self._add_body()
+        SIM.no_skeletal_ext = {"fbx", "glb"}
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertNotIn("skeletal", m)
+        self.assertTrue(any(bid in x and "import failed" in x for x in m["errors"]))
+        self.assertEqual(self.summary()[2], 1)
+
+    def test_a_changed_route_imports_again(self):
+        bid = self._add_body()
+        self.run_setup()
+        n_calls = len(SIM.import_calls)
+        with open(self.path("SourceAssets", "bodies", bid + ".glb"), "ab") as fh:
+            fh.write(b"\0\0\0\0")
+        self.run_setup()
+        self.assertEqual(len(SIM.import_calls), n_calls + 1)
+
+    def test_blocking_run_imports_the_body(self):
+        bid = self._add_body()
+        runner = importlib.import_module("sunturn_setup.runner")
+        orig = runner._sleep
+        runner._sleep = lambda _s: None
+        try:
+            self.assertEqual(self.pkg.run_blocking(), 0)
+        finally:
+            runner._sleep = orig
+        m = self.manifest()
+        self.assertEqual(m["skeletal"][bid]["route"], "fbx")
+        self.assertIn("SunturnSetup: blocking run done, %d imported, 0 failed" % (len(self.mesh_ids) + len(self.audio_ids) + 1),
+                      self.log_text())
 
 
 class BackdropCardTests(SetupTestBase):

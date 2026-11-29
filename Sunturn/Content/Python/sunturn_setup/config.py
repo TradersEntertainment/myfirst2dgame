@@ -50,6 +50,17 @@ KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders w
 KIT_DATA_TEXTURES = (("NormalGL_", "TC_NORMALMAP", True), ("ORM_", "TC_MASKS", False))
 
 
+# Body stage 2: the heroine's skinned body (pipeline/cozykit/body.py writes SourceAssets/bodies/<assetId>.fbx and .glb:
+# one figure, two routes to the engine). One folder per body, BODY_ROOT/<assetId>/; under Gen, so it is cooked
+# (DirectoriesToAlwaysCook) and stays in place when the friends' cook moves Gen/Meshes out. The routes are tried in
+# this order, each with the project's default Interchange stack (an AssetImportTask without options: the import that
+# made a SkeletalMesh from a skinned FBX in PC rounds 7 and 11); the first that makes a SkeletalMesh wins and the log
+# names it with its bone count. gen_manifest.json lists it in "skeletal" (written only when there is one).
+BODY_ROOT = GEN_ROOT + "/Body"
+BODY_DIR = "bodies"                       # SourceAssets/<BODY_DIR>/
+BODY_ROUTES = ("fbx", "glb")              # file extension = route name, in the order they are tried
+
+
 def mesh_root_for(category):
     """The content root of a mesh by its SourceAssets/meshes/<set>/ folder."""
     if category in KIT_SETS:
@@ -131,6 +142,7 @@ class Paths(object):
         self.source_dir = os.path.join(project_dir, "SourceAssets")
         self.mesh_source_dir = os.path.join(self.source_dir, "meshes")
         self.audio_source_dir = os.path.join(self.source_dir, "audio")
+        self.body_source_dir = os.path.join(self.source_dir, BODY_DIR)   # body stage 2
         self.audio_manifest = os.path.join(self.audio_source_dir, "audio_manifest.json")
         self.data_dir = os.path.join(project_dir, "Content", "Sunturn", "Data")
         self.manifest_path = os.path.join(self.data_dir, "gen_manifest.json")

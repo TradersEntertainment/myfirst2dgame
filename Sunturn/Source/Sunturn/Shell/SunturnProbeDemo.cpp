@@ -32,6 +32,7 @@
 #include "Shell/Demo/st_demo.h"
 #include "Shell/Demo/st_demo_replay.h"
 #include "Shell/Demo/st_feel_lab.h"
+#include "Shell/Demo/st_lab_wear.h"
 
 #include <cmath>
 #include <cstddef>
@@ -1364,6 +1365,34 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	{
 		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
 	}
+	// ---- body stage 2: which figure the lab wears (Data/body.json and her rest file; decided by PlaceFeelBackdrop once
+	// the manifest is read: the lab wears her only when the engine has her mesh) ----
+	FeelWear = stdemo::LabWear();
+	FeelRestText.clear();
+	bFeelWearOk = false;
+	const FString WearPath = SunturnFiles::DataDir() / TEXT("body.json");
+	if (FPaths::FileExists(WearPath))
+	{
+		TArray<uint8> WearBytes;
+		std::vector<std::string> WearMessages;
+		if (FFileHelper::LoadFileToArray(WearBytes, *WearPath))
+		{
+			const std::string_view WearText(reinterpret_cast<const char*>(WearBytes.GetData()), static_cast<std::size_t>(WearBytes.Num()));
+			bFeelWearOk = stdemo::parse_lab_wear(WearText, FeelWear, WearMessages);
+		}
+		for (const std::string& Line : WearMessages)
+		{
+			Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+		}
+		const FString RestPath = SunturnFiles::DataDir() / SunturnFiles::Utf8ToString(FeelWear.rest);
+		TArray<uint8> RestBytes;
+		if (bFeelWearOk && FPaths::FileExists(RestPath) && FFileHelper::LoadFileToArray(RestBytes, *RestPath))
+		{
+			FeelRestText.assign(reinterpret_cast<const char*>(RestBytes.GetData()), static_cast<std::size_t>(RestBytes.Num()));
+		}
+		Diag.Info(FString::Printf(TEXT("feel lab: body.json names %s (asset %s, rest file %s: %d bytes)"), *SunturnFiles::Utf8ToString(FeelWear.tag),
+			*SunturnFiles::Utf8ToString(FeelWear.asset), *RestPath, static_cast<int32>(FeelRestText.size())));
+	}
 	// ---- pass K2: the street's look over the hour's sky (read only with a backdrop; F5 reloads it) ----
 	FeelLook = stdemo::LabLook();
 	std::vector<std::string> LookMessages;
@@ -1380,7 +1409,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	Status += TEXT("; feel lab strip (phases A and B)");
 }
 
-void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
+void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
 {
 	FeelCardEmission.Reset();
 	if (!bFeelLab)
@@ -1417,6 +1446,18 @@ void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunt
 		}
 		Diag.Info(FString::Printf(TEXT("feel lab: kit: %d moving pieces drawn as meshes by the lab"), static_cast<int32>(FeelLab.kit_parts_drawn())));
 	}
+	// ---- body stage 2: the lab wears her body only when the engine has her mesh (the manifest's "skeletal" path
+	// loads); otherwise no body, pass O's measures, the capsule figure as before ----
+	const FString BodyAsset = SunturnFiles::Utf8ToString(FeelWear.asset);
+	const bool bBodyMesh = bFeelWearOk && Library.ResolveSkeletal(BodyAsset) != nullptr;
+	std::vector<std::string> WearLines;
+	const bool bWorn = stdemo::lab_wear_body(FeelLab, bFeelWearOk, FeelWear, FeelRestText, bBodyMesh, WearLines);
+	for (const std::string& Line : WearLines)
+	{
+		Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+	}
+	FeelBodyAsset = bWorn ? BodyAsset : FString();
+	++FeelBodyRevision;
 	if (FeelCards.empty())
 	{
 		return;
@@ -1554,6 +1595,19 @@ void FSunturnProbe::SaveFeelSession()
 	}
 }
 
+void FSunturnProbe::RefuseBody(FSunturnDiagnostics& Diag)
+{
+	if (FeelBodyAsset.IsEmpty())
+	{
+		return;
+	}
+	std::string Unused;
+	FeelLab.set_body(nullptr, Unused);   // as lab_wear_body does when her mesh is missing: no body, pass O's measures
+	Diag.Warn(FString::Printf(TEXT("feel lab: body: %s not posable, the capsule figure (pass O's measures)"), *FeelBodyAsset));
+	FeelBodyAsset = FString();
+	++FeelBodyRevision;
+}
+
 void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 {
 	// ---- sky (the probe's own day table at the file's start hour; pass J-2: slid to dusk when every lamp burns) ----
@@ -1617,11 +1671,18 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	}
 
 	// ---- the mannequin: Tier 0 blocked poses and the coat tail, as engine shapes ----
+	// (body stage 2: with her body worn only the pole's parts; her body is the skeletal mesh, Out.Body below)
+	FeelLab.world_view(FeelWorld);
+	const bool bBodyShown = FeelWorld.body.count > 0 && !FeelBodyAsset.IsEmpty();
 	Out.Dynamics.Reset();
 	const stdemo::LabPose& Pose = FeelLab.pose();
 	for (int32 Index = 0; Index < Pose.count && Index < stdemo::lab_max_parts; ++Index)
 	{
 		const stdemo::LabPart& Part = Pose.parts[std::size_t(Index)];
+		if (bBodyShown && !stdemo::lab_part_drawn_with_body(Part))
+		{
+			continue;
+		}
 		FSunturnDynamicState State;
 		State.Id = 100 + Part.id;
 		State.AssetId = FeelShapeAsset(Part.shape);
@@ -1639,8 +1700,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 
 	// ---- phase B: zone 2's moving parts (lanterns, the bell, the signs swing; the pigeon), its light
 	// (flames in their hour's colour, the glints of A9.3, the 2-frame flash of 6.5) and the lamps' lights;
-	// the same shapes, glow quads and point lights the garden already draws ----
-	FeelLab.world_view(FeelWorld);
+	// the same shapes, glow quads and point lights the garden already draws (FeelWorld: filled above) ----
 	for (int32 Index = 0; Index < FeelWorld.part_count && Index < stdemo::lab_max_world_parts; ++Index)
 	{
 		const stdemo::LabPart& Part = FeelWorld.parts[std::size_t(Index)];
@@ -1697,6 +1757,29 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Light.SourceRadiusM = 0.02f;
 		Light.bShadows = false;
 		Out.Lights.Add(Light);
+	}
+
+	// ---- body stage 2: her pose for the director's SunturnBody (names only when the decision changed) ----
+	Out.Body.bShown = bBodyShown;
+	if (Out.Body.NamesRevision != FeelBodyRevision)
+	{
+		Out.Body.NamesRevision = FeelBodyRevision;
+		Out.Body.AssetId = FeelBodyAsset;
+		Out.Body.BoneNames.Reset();
+		for (const std::string& Name : FeelLab.body_bone_names())
+		{
+			Out.Body.BoneNames.Add(SunturnFiles::Utf8ToString(Name));
+		}
+	}
+	Out.Body.Deltas.Reset();
+	if (bBodyShown)
+	{
+		Out.Body.Pelvis = ToS(FeelWorld.body.pelvis);
+		for (int32 Index = 0; Index < FeelWorld.body.count && Index < stdemo::lab_body_max_bones; ++Index)
+		{
+			const std::array<float, 4>& D = FeelWorld.body.delta[std::size_t(Index)];
+			Out.Body.Deltas.Add(FSunturnQuatS(D[1], D[2], D[3], D[0]));   // the lab's w, x, y, z -> x, y, z, w
+		}
 	}
 }
 

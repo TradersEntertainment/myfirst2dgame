@@ -257,7 +257,7 @@ def cook_targets(repo, manifest_path):
         man = json.load(open(manifest_path, encoding='utf-8'))
     except (OSError, ValueError) as e:
         return None, 'cannot read %s: %s' % (manifest_path, e)
-    for key in ('meshes', 'audio', 'enhancements'):
+    for key in ('meshes', 'audio', 'enhancements', 'skeletal'):   # skeletal: body stage 2 (the heroine's body)
         for k, e in sorted((man.get(key) or {}).items()):
             if isinstance(e, dict) and e.get('path') and e.get('ok', True):
                 targets[e['path']] = '%s %s' % (key, k)

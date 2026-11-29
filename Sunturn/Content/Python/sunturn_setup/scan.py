@@ -3,6 +3,7 @@
 
 SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension
 SourceAssets/audio/**/*.wav|*.ogg     -> sound, id = file name without extension
+SourceAssets/bodies/<id>.fbx|.glb     -> body (body stage 2): one skinned figure, its files are its routes
 
 Each file gets a SHA-1 of its bytes. Saved/SunturnImportState.json remembers the
 hash of every file that was imported successfully; a file is imported again only
@@ -34,6 +35,7 @@ class SourceFile(object):
         self.sha1 = ""
         self.loop = None            # audio only: True/False/None (unknown)
         self.reason = ""            # why it is (re)imported
+        self.routes = []            # body only: [(route, abs path)] in config.BODY_ROUTES order
 
     def __repr__(self):
         return "SourceFile(%s %s %s)" % (self.kind, self.id, self.rel)
@@ -139,7 +141,36 @@ def scan_sources(paths, log):
             errors.append("cannot read %s: %s" % (f.rel, exc))
             f.sha1 = ""
     files = [f for f in files if f.sha1]
+    files.extend(scan_bodies(paths, log, errors))
     return files, errors
+
+
+def scan_bodies(paths, log, errors):
+    """Body stage 2: SourceAssets/bodies/<id>.<route> -> one SourceFile per id (kind "body"), its routes in the order
+    of config.BODY_ROUTES. rel is "bodies/<id>" (the state's key for all its files); the hash covers every route's
+    bytes, so a change to either file imports the figure again."""
+    groups = {}
+    exts = tuple("." + r for r in config.BODY_ROUTES)
+    for p in _walk(paths.body_source_dir, exts):
+        aid = os.path.splitext(os.path.basename(p))[0]
+        groups.setdefault(aid, {})[os.path.splitext(p)[1].lower().lstrip(".")] = p
+    out = []
+    for aid in sorted(groups):
+        if not _ID_RE.match(aid):
+            log.warn("body id %r is not lowercase [a-z0-9_]; importing anyway" % aid)
+        routes = [(r, groups[aid][r]) for r in config.BODY_ROUTES if r in groups[aid]]
+        f = SourceFile("body", aid, routes[0][1], "%s/%s" % (config.BODY_DIR, aid), config.BODY_DIR)
+        f.routes = routes
+        h = hashlib.sha1()
+        try:
+            for r, p in routes:
+                h.update(("%s:%s;" % (r, sha1_of(p))).encode("ascii"))
+        except Exception as exc:
+            errors.append("cannot read body %s: %s" % (aid, exc))
+            continue
+        f.sha1 = h.hexdigest()
+        out.append(f)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -228,12 +259,12 @@ def priority_sound_ids(paths, log):
 
 
 def order_jobs(todo, first_sound_ids):
-    """Meshes first, then the sounds named in first_sound_ids (in that order),
+    """Meshes (and bodies) first, then the sounds named in first_sound_ids (in that order),
     then every other sound (stable: keeps the path order of scan_sources)."""
     rank = dict((sid, i) for i, sid in enumerate(first_sound_ids))
 
     def key(f):
-        if f.kind == "mesh":
+        if f.kind in ("mesh", "body"):
             return (0, 0)
         if f.id in rank:
             return (1, rank[f.id])

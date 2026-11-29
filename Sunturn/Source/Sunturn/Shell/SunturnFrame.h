@@ -247,6 +247,20 @@ struct FSunturnUiCmd
 };
 
 // ---------------------------------------------------------------------------------------------
+// Body stage 2: the heroine's skeletal mesh, posed by the feel lab (Shell/Demo/st_feel_lab.h LabBodyView;
+// the director's SunturnBody draws it). Presentation only.
+// ---------------------------------------------------------------------------------------------
+struct FSunturnBodyState
+{
+	bool bShown = false;               // false: no body this frame (the lab's capsules are drawn; the mesh is hidden)
+	FString AssetId;                   // her id in gen_manifest.json "skeletal" (body_r3_e)
+	uint32 NamesRevision = 0;          // changes when AssetId / BoneNames change (they are written only then)
+	TArray<FString> BoneNames;         // the lab's order (her rest file's: parents first)
+	FSunturnVecS Pelvis;               // where her pelvis bone's head is (S, metres)
+	TArray<FSunturnQuatS> Deltas;      // per bone of BoneNames, its change from rest (S)
+};
+
+// ---------------------------------------------------------------------------------------------
 // Everything for one frame (mirrors st::FrameView)
 // ---------------------------------------------------------------------------------------------
 struct FSunturnFrame
@@ -261,4 +275,5 @@ struct FSunturnFrame
 	TArray<FSunturnAmbience> Ambience;
 	TArray<FSunturnUiCmd> Ui;
 	FSunturnRumbleState Rumble;                 // zeroed by the director before each simulation step
+	FSunturnBodyState Body;                     // body stage 2 (the feel lab with her body imported)
 };
