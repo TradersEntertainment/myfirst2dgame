@@ -41,5 +41,11 @@ Scratch (rebuildable): `/tmp/sunturn_body_work/` (decoded GLB, rest JSON, .blend
 8. **Done.** Automatic (heat) weights on the same bones (`--weights auto --tag h1auto`): 35 vertices unweighted
    and a sheet of shoe/trouser geometry drags behind the trailing foot along the ground in every cell
    (`h1auto_run_close.jpg`). Verdict: keep the generator's own rig and weights.
-9. **Running.** Final batch: all h1 strips + h2 strike (from h2's `rigged_export.glb`; its `rigged.glb` is in the
-   PC's git-ignored `_big/`), log `/tmp/sunturn_body_work/run_final.log`. Next: look at all, write the report.
+9. **Done.** Pass O merged under my feet (the strike as whole-body poses with a long bow at contact 126, the
+   catch on one knee after the long line, the pole drawn in four parts along its bow; 43 parts). Stopped the
+   batch, rebuilt our dumper from scratch on the new sources (record replays to its digest), re-wrote the
+   test poses (pass), drew the pole from the lab's bowed pole parts, moved the strike strip to 118-162 so the
+   contact step 126 is a cell, and added the strip `kneel` (1572-1624). Looked at the new strike close.
+10. **Running.** Final batch on pass O: all seven h1 strips, the two PC stills (`--pc-ref`), h2's strike (from
+    h2's `rigged_export.glb`; its `rigged.glb` is in the PC's git-ignored `_big/`). Log
+    `/tmp/sunturn_body_work/run_final.log`. Next: look at all, write the report.
