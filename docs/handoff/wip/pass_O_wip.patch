@@ -41,7 +41,7 @@ index 083aebf..38e9875 100644
  in 768 1 w
  ev 1805 footstep 1 x3fc00000 x42a501de xbeeb851f 37
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
-index cdd7d9c..c47aa0e 100644
+index cdd7d9c..f96577f 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -12,7 +12,6 @@ namespace show_detail {
@@ -274,8 +274,8 @@ index cdd7d9c..c47aa0e 100644
 -                m.intensity = st::min_of(st::lerp(4.6f, 1.7f, u) * flick * int_k * boost * fade * fade, 9.0f) * show_glow_gain;
 +                // (pass O, the engine: "as thick as her arm and white in its core": a third thinner at its root, and its
 +                // levels down until the core keeps the hour's gold)
-+                m.size = st::min_of(2.7f * sp, 0.30f) * (size_k / 1.3f) * root * (1.0f + 0.12f * (boost - 1.0f)) * (0.6f + 0.4f * fade);
-+                m.intensity = st::min_of(st::lerp(1.9f, 0.8f, u) * flick * int_k * boost * fade * fade, 4.5f) * show_glow_gain;
++                m.size = st::min_of(2.7f * sp, 0.20f) * (size_k / 1.3f) * root * (1.0f + 0.12f * (boost - 1.0f)) * (0.6f + 0.4f * fade);
++                m.intensity = st::min_of(st::lerp(1.9f, 0.55f, u) * flick * int_k * boost * fade * fade, 4.5f) * show_glow_gain;
              }
              ++mote_count_;
 -            if (next_mote <= rule_len) shown_len_ = next_mote;
@@ -702,7 +702,7 @@ index 65f0188..93786bd 100644
  
  struct LabLight {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 1175355..72cdfb3 100644
+index 1175355..951969b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -635,12 +635,21 @@ void LabFigure::advance(const FigureFrame& f) {
@@ -1132,8 +1132,8 @@ index 1175355..72cdfb3 100644
 +        }
 +        const bool moving = std::fabs(f.move) > 0.05f || !s.grounded;
 +        if ((mv_phase_ == figure_move_catch || mv_phase_ == figure_move_rise) && moving) begin_move(figure_move_out, 10);
-+        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? 16 : 8)) begin_move(figure_move_rise, 1);
-+        if (mv_phase_ == figure_move_rise && mv_age_ >= (land_size_ == 2 ? 60 : 30)) begin_move(figure_move_out, 18);
++        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? 10 : 8)) begin_move(figure_move_rise, 1);
++        if (mv_phase_ == figure_move_rise && mv_age_ >= (land_size_ == 2 ? 44 : 30)) begin_move(figure_move_out, 18);
 +    }
 +    if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
 +    if (mv_phase_ == figure_move_none) {
@@ -1394,7 +1394,7 @@ index 1175355..72cdfb3 100644
 +            }
 +            break;
 +        case figure_move_rise:
-+            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? 60.0f : 30.0f)));
++            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? 44.0f : 30.0f)));
 +            w = 1.0f;
 +            break;
 +        default:   // out: back into the solve's own pose

@@ -171,10 +171,10 @@ index 0000000..a73d612
 +from this brief.
 diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
 new file mode 100644
-index 0000000..329adac
+index 0000000..7b97d5f
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,74 @@
 +# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
 +Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
@@ -235,7 +235,14 @@ index 0000000..329adac
 +  visible flanks x0.55). Old frames 54/62/70 identical before/after the data change (checked with test pictures).
 +- [x] preview with test pictures (/tmp/claude-0/s2a/p1/): 97 reads as the brief's picture; fixed after looking: the
 +  house's windows showed the sky (dark rooms box inside), the gap right of the pier (beyond card)
-+- [ ] FINALS running in background: `bash pipeline/previz/street/_tmp/east_final.sh` (east front,band,view 100 px/m
++- [x] FINALS done (front 210 s, band 78 s, view 227 s, wall_e 240 s, kerb_e 12 s); cards appended (gurup 6),
++  cozykit.strip 24 cards (serit_0..16 byte-identical, GLBs too; only their sidecars' source_hash moved: the tool's
++  bytes changed), probe_feel regenerated (30 backdrop cards). Old frames 54/62/70 pixel-identical (with and w/o --sides).
++- [x] looked at 86/90/94/97 + F5: reads as the brief's picture. FOUND: a step at the x 92 seam in the terrace wall
++  (new render 30 % darker there: the last house shaded it; measured by leaving objects out). FIX: the house, rooms,
++  chimney and cypress cast no shadow / bounce (visible_shadow/diffuse off); match_seam() also matches row gain over
++  the last 0.5 m, fading over 0.6 m. Re-rendering front,band (log _tmp/east_render2.log), then assemble + cards again.
++- (was) FINALS running in background: `bash pipeline/previz/street/_tmp/east_final.sh` (east front,band,view 100 px/m
 +  64 spp, assemble; strip wall_e,kerb_e, assemble-east); prints ALLDONE in _tmp/east_final.out. If the machine
 +  restarted: run it again (it re-renders everything, ~25 min).
 +- then: `cd pipeline && python -m cozykit.cards --append-from ../previews/street/east/east.json && python -m cozykit.strip
@@ -756,10 +763,10 @@ index c9ae4a9..1ba5a10 100644
                              width=round(x1 - x0, 4), height=round(y1 - y0, 4), nits=NITS))
 diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
 new file mode 100644
-index 0000000..92e4b01
+index 0000000..781da2d
 --- /dev/null
 +++ b/pipeline/previz/street/east.py
-@@ -0,0 +1,496 @@
+@@ -0,0 +1,508 @@
 +"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
 +docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
 +
@@ -843,6 +850,10 @@ index 0000000..92e4b01
 +    sc = BD.build(samples)
 +    if not bare:
 +        add_east(sc)
++    drop = os.environ.get('EAST_DROP', '')           # development: leave named objects out (light tests)
++    for o in list(bpy.data.objects):
++        if drop and any(o.name.startswith(d) for d in drop.split(',')):
++            bpy.data.objects.remove(o)
 +    bpy.context.view_layer.update()
 +    return sc
 +
@@ -935,6 +946,14 @@ index 0000000..92e4b01
 +    made.append(B.box('east_chimney', (s(CHIMNEY_X), (top - 1.2 + ch_top) / 2, 4.6), (0.78, ch_top - top + 1.2, 0.7), m_ch))
 +    made.append(B.box('east_chimney_cap', (s(CHIMNEY_X), ch_top + 0.05, 4.6), (0.96, 0.1, 0.86), kerb_m))
 +    B.piece('env_cypress', 'east_cypress', (s(HOUSE_X[1] - 0.2), 0.0, 8.2), 40, 0.86)
++    # the old tile (x < 92) was lit without the house: it must not shade or bounce on what stands west of it, or the
++    # terrace wall steps by a third at the seam (measured: 2.56 against 3.62 at x 91-92, y 2.5-3.5)
++    for o in bpy.data.objects:
++        if o.name.startswith(('east_house', 'east_chimney', 'east_cypress')):
++            o.visible_shadow = False
++            o.visible_diffuse = False
++            o.visible_glossy = False
++            o.visible_transmission = False
 +    # ---- the parapet at the street's end: lime plaster over a rubble plinth (the terrace wall's own), a dressed
 +    # coping of the kerb's stone, a dark weep line under it; it returns into the last house
 +    tw_m = bpy.data.materials['terrace_plaster']
