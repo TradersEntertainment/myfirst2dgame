@@ -1,0 +1,5443 @@
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
+index 076c179..bccc0d0 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
+@@ -310,8 +310,8 @@ bool parse_body_rest(std::string_view text, BodyRest& out, std::vector<std::stri
+     // the coat skirt (rig_extras.py): eight chains of three bones, or none
+     if (const st::json::Value* sk = root.find("skirt")) {
+         const st::json::Value* chains = sk->find("chains");
+-        if (chains == nullptr || !chains->is_array() || chains->size() != static_cast<std::size_t>(body_skirt_chains)) {
+-            messages.push_back("rest: \"skirt\" needs eight chains");
++        if (chains == nullptr || !chains->is_array() || chains->size() < 2 || chains->size() > static_cast<std::size_t>(body_skirt_chains)) {
++            messages.push_back("rest: \"skirt\" needs two to eight chains");
+             return false;
+         }
+         if (const st::json::Value* r = sk->find("thigh_radius")) out.skirt.thigh_radius = r->as_double(0.09);
+@@ -340,6 +340,7 @@ bool parse_body_rest(std::string_view text, BodyRest& out, std::vector<std::stri
+                 }
+             }
+         }
++        out.skirt.count = static_cast<std::int32_t>(chains->size());
+         out.skirt.present = true;
+     }
+     // a free braid / ponytail (rig_extras.py), or none
+@@ -587,7 +588,14 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+     using namespace body_detail;
+     if (!rest.skirt.present || pose.pos.size() != rest.bones.size()) return;
+     const BodySkirtRest& sr = rest.skirt;
+-    const std::size_t nc = static_cast<std::size_t>(body_skirt_chains);
++    const std::size_t nc = static_cast<std::size_t>(sr.count > 0 ? sr.count : body_skirt_chains);
++    // the ring ties chain c to the next one round her unless they are the two edges of an opening (> 50 degrees apart)
++    auto tied = [&](std::size_t c) {
++        if (nc == static_cast<std::size_t>(body_skirt_chains)) return true;
++        const std::size_t e = (c + 1) % nc;
++        const double gap = std::fmod(sr.angle_deg[e] - sr.angle_deg[c] + 720.0, 360.0);
++        return gap > 0.0 && gap <= 50.0;
++    };
+     const std::size_t nj = static_cast<std::size_t>(body_skirt_bones);
+     const std::size_t pel = static_cast<std::size_t>(rest.pelvis);
+     const BodyM3 dp = body_delta(rest, pose, rest.pelvis);
+@@ -603,6 +611,9 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+     const double bell = t.bell_rest_deg + t.bell_run_deg * (run < 1.0 ? (run > 0.0 ? run : 0.0) : 1.0) + (air ? t.bell_air_deg : 0.0);
+     state.bell_deg += (bell - state.bell_deg) * (state.ready ? 1.0 - std::exp(-dt / 0.10) : 1.0);
+     const double tilt = state.bell_deg * pi / 180.0;
++    // the drag: toward her back, growing with her eased speed
++    const double trail = t.trail_run_deg * (run < 1.0 ? (run > 0.0 ? run : 0.0) : 1.0) * pi / 180.0;
++    const BodyV3 back_axis = norm(cross(BodyV3{0.0, -1.0, 0.0}, mul(fwh, -1.0)));
+     // each bone's target direction in the world now
+     std::array<std::array<BodyV3, body_skirt_bones>, body_skirt_chains> dir = {};
+     std::array<std::array<double, body_skirt_bones>, body_skirt_chains> len = {};
+@@ -616,6 +627,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+             len[c][j] = length(seg);
+             const BodyV3 r = turn(norm(seg), axis, tilt);
+             dir[c][j] = norm(lerp(body_apply(dp, r), body_apply(yaw_only, r), t.hang));
++            if (trail != 0.0) dir[c][j] = norm(turn(dir[c][j], back_axis, trail));
+         }
+     }
+     // the roots ride the pelvis
+@@ -674,6 +686,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+     for (std::int32_t it = 0; it < (t.ring ? 2 : 0); ++it) {
+         for (std::size_t j = 1; j <= nj; ++j) {
+             for (std::size_t c = 0; c < nc; ++c) {
++                if (!tied(c)) continue;
+                 const std::size_t e = (c + 1) % nc;
+                 const double d0 = length(sub(shape[e][j], shape[c][j]));
+                 const BodyV3 d = sub(state.x[e][j], state.x[c][j]);
+@@ -706,14 +719,16 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+     }
+     state.ring_worst = 0.0;
+     for (std::size_t c = 0; c < nc; ++c) {
++        if (!tied(c)) continue;
+         const std::size_t e = (c + 1) % nc;
+         const double d0 = length(sub(shape[e][nj], shape[c][nj]));
+         if (d0 > 1.0e-9) state.ring_worst = std::fmax(state.ring_worst, std::fabs(length(sub(state.x[e][nj], state.x[c][nj])) / d0 - 1.0));
+     }
+     // 4. the bones: each aims from its joint to the next, its roll from the ring's tangent there
+     for (std::size_t c = 0; c < nc; ++c) {
+-        const std::size_t cn = (c + 1) % nc;
+-        const std::size_t cp = (c + nc - 1) % nc;
++        // (the roll from the ring's tangent; at an opening's edge from the one neighbour it has)
++        const std::size_t cn = tied(c) ? (c + 1) % nc : c;
++        const std::size_t cp = tied((c + nc - 1) % nc) ? (c + nc - 1) % nc : c;
+         for (std::size_t j = 0; j < nj; ++j) {
+             const std::size_t bi = static_cast<std::size_t>(sr.bone[c][j]);
+             const BodyV3 aim_now = sub(state.x[c][j + 1], state.x[c][j]);
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
+index d66d97c..d65f4c4 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
+@@ -71,9 +71,12 @@ constexpr std::int32_t body_skirt_bones = 3;      // per chain, belt to hem
+ constexpr std::int32_t body_hair_max = 8;         // bones of a free braid's chain
+ 
+ // The skirt's bones as the rest file gives them ("skirt" block, rig_extras.py). present false: the figure has no
+-// skirt (a short jacket, a waistcoat) and every skirt call passes her through untouched.
++// skirt (a short jacket, a waistcoat) and every skirt call passes her through untouched. A closed skirt has eight
++// chains; a coat open in front (tails) has chains only where there is cloth (count < 8, in order round her): two chains
++// further apart than 50 degrees are the two edges of an opening and are not tied by the ring.
+ struct BodySkirtRest {
+     bool present = false;
++    std::int32_t count = 0;       // chains in use (the first `count` of the arrays)
+     std::array<std::array<std::int32_t, body_skirt_bones>, body_skirt_chains> bone = {};
+     // rest points per chain: [0] the root (the belt), [1..3] the ends of its three bones (the hem last)
+     std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> point = {};
+@@ -147,12 +150,14 @@ struct BodySkirtTuning {
+     double freq_back = 1.4;
+     double zeta = 0.5;            // one damping ratio per chain (not per bone)
+     double bell_rest_deg = 6.0;   // the tilt outward at rest ...
+-    double bell_run_deg = 18.0;   // ... plus this at her run speed ...
++    double bell_run_deg = 14.0;   // ... plus this at her run speed ...
+     double bell_air_deg = 10.0;   // ... plus this in the air
++    double trail_run_deg = 28.0;  // every chain tilted toward her back by this at her run speed (the tails fly behind
++                                  // her; the drag of the air on the cloth)
+     double run_speed = 4.8;       // m/s
+     double hang = 0.5;            // 0 rigid with the pelvis .. 1 hangs as at rest in the world whatever her pelvis does
+     double ring_slack = 0.25;     // the hem's neighbours stay within this part of their rest spacing
+-    double swing_max_deg = 50.0;  // a bone never swings further than this from its target direction (the weight of the
++    double swing_max_deg = 40.0;  // a bone never swings further than this from its target direction (the weight of the
+                                   // cloth: without gravity in the springs a turn would throw a panel up over the belt)
+     double thigh_margin = 0.02;   // m beyond the thighs' radius
+     bool ring = true;             // the ring pass on (off: for looking at the springs alone)
+diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
+index ac0f6a4..1fee3df 100644
+--- a/docs/handoff/reports/body__stage1_PROGRESS.md
++++ b/docs/handoff/reports/body__stage1_PROGRESS.md
+@@ -223,3 +223,30 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+ - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
+ - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
+ - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
++
++---
++# Items 6 to 8 on r3_e (the animator, round 1, 2026-11-29)
++Figure: `r3_e` (rest `pipeline/body/rest_r3_e.json`; the brass-and-leather woman in the long open teal coat, low ponytail,
++heeled boots). Scratch work in `/tmp/bm1/`.
++
++## Step A0 - the jury's "old" tool
++`/tmp/feel_tool_passO` exists (from step 0 above, untouched): kept.
++
++## Step A1 - strips 5 and 2 as she comes out of the recipe (before any authoring)
++Drawn: `nice -n 10 python native/demo/draw_breath.py /tmp/bm1/raw --body pipeline/body/rest_r3_e.json --strips 5,2 --styles on --names S`
++(S5 from the cache, S2: 37 sprites, ~4 min). Looked at whole and at 1.5-2x zooms (`/tmp/bm1/zoom.py`).
++What I see:
++- S2 at the game's size (1-8 the run, 13-26 the vault and its flight): she is a small teal coat with a pale face; her
++  dark trousers, boots and the corset vanish into the dusk (legs read only as a gap under the coat). The run reads as
++  a run in silhouette; the head and the coat carry her.
++- The coat: the generator weighted its lower tails to the THIGHS and, below the knee, to her FINGERS (thumb_03_l /
++  pinky_03_l, up to 40 % of a vertex: her hands hung beside the tails in the A-pose). So the tails follow the thighs as
++  boards and the hand bones: in the vault's flight (S2 13, 18, 22, 25) and the coil (S5 13-18) a flat teal wedge stands
++  out behind her hips where the raised hand drags the tail up. No bell, no swing of its own.
++- The free hand: flung back as a flat open paddle at every contact (S5 6-11); at her face in the recoil (S5 12-14).
++- The pole: the plain grey pole, on the lamp at the contact (S5 6-11).
++- Feet: on the lane in S5 1-4 and S2 1-8 as far as the game's size shows (to check close).
++Pops with her measures (pops_ceiling.awk; rebuilt gcc20 first): B 30 / 2 on, 32 / 4 off (ceiling 26 / 3); goal 7 / 0
++on, 8 / 0 off (0 / 0); showpiece 29 / 0 on, 48 / 16 off (49 / 14); A 14 / 0 (14 / 0). First cause looked at: goal #663,
++walk -> idle: her walk holds the hip 0.939 of her leg (pass O 0.961), the idle 0.962 of either: the hip rises 1.1 cm
++in one step and the planted knee jumps 5 cm (pass O: 4.7 cm, under 6 cm).
+diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
+index 6742e0c..d995d4e 100644
+--- a/native/demo/draw_body.py
++++ b/native/demo/draw_body.py
+@@ -34,6 +34,7 @@ import figure  # noqa: E402
+ 
+ STATE = {'on': False, 'rest': None, 'tag': None, 'samples': 24, 'tool': None, 'frames': {}, 'sprites': {}, 'style': 'on'}
+ MARGIN = 0.45          # metres round her bones and pole that the sprite's border keeps
++LIGHT = 'rim2'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
+ 
+ 
+ def take_args(argv):
+@@ -160,7 +161,7 @@ def _render(frames, style):
+         cell = {'bones': {names[i]: bf['b'][i][:7] for i in range(len(names))}, 'pole': bf['pole'], 'tip': bf['lab']['pole_tip'],
+                 'lights': bf['lights'], 'cam': [[float(v) for v in cam.p], _target(cam), BD_PROBE.probe['lab']['camera']['fov_v']],
+                 'border': border}
+-        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend)], sort_keys=True).encode()).hexdigest()[:16]
++        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend), LIGHT], sort_keys=True).encode()).hexdigest()[:16]
+         out = os.path.join(cache, '%s_%05d_%s.png' % (style, f['step'], key))
+         STATE['sprites'][(style, f['step'])] = (out, border)
+         if not os.path.exists(out):
+diff --git a/pipeline/body/out/r3_e/manifest.json b/pipeline/body/out/r3_e/manifest.json
+new file mode 100644
+index 0000000..1863c02
+--- /dev/null
++++ b/pipeline/body/out/r3_e/manifest.json
+@@ -0,0 +1,2635 @@
++{
++ "tag": "r3_e",
++ "glb": "r3_e_body.glb",
++ "bytes": 3206484,
++ "source": "/home/user/wt/feel-j/pipeline/_explore/lale_round3/r3_e/rigged_2k.glb",
++ "height_m": 1.66,
++ "scene_axes": "metres, +X right (her forward at rest), +Y up, +Z into the screen (her left)",
++ "unreal_axes": "Unreal = 100 (x, -z, y) cm; a rotation r becomes M r M^T",
++ "glb_axes": "glTF: +Y up, metres (the exporter's +Y up from Blender's +Z up)",
++ "bones": [
++  {
++   "name": "root",
++   "parent": null,
++   "head": [
++    0.022695,
++    0.0,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -0.3242,
++    0.0
++   ]
++  },
++  {
++   "name": "pelvis",
++   "parent": "root",
++   "head": [
++    0.022695,
++    0.872149,
++    0.003242
++   ],
++   "rot": [
++    0.9856551,
++    -0.1183539,
++    0.1203185,
++    -0.1183542,
++    0.0235142,
++    0.9926929,
++    -0.1203182,
++    -0.9926929,
++    0.009169
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -0.3242,
++    87.2149
++   ]
++  },
++  {
++   "name": "spine_01",
++   "parent": "pelvis",
++   "head": [
++    0.035664,
++    0.982383,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    1e-07,
++    0.0,
++    -0.0,
++    7e-07,
++    0.9999998,
++    0.0,
++    -0.9999999,
++    5e-07
++   ],
++   "head_unreal_cm": [
++    3.5664,
++    -0.3242,
++    98.2383
++   ]
++  },
++  {
++   "name": "spine_02",
++   "parent": "spine_01",
++   "head": [
++    0.035664,
++    1.048317,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    1e-07,
++    -0.0,
++    -0.0,
++    7e-07,
++    0.9999998,
++    0.0,
++    -0.9999999,
++    5e-07
++   ],
++   "head_unreal_cm": [
++    3.5664,
++    -0.3242,
++    104.8317
++   ]
++  },
++  {
++   "name": "spine_03",
++   "parent": "spine_02",
++   "head": [
++    0.035664,
++    1.118555,
++    0.003242
++   ],
++   "rot": [
++    0.9878048,
++    0.1097564,
++    -0.1104316,
++    0.1097561,
++    0.0121958,
++    0.9938836,
++    0.1104318,
++    -0.9938837,
++    4e-07
++   ],
++   "head_unreal_cm": [
++    3.5664,
++    -0.3242,
++    111.8555
++   ]
++  },
++  {
++   "name": "spine_04",
++   "parent": "spine_03",
++   "head": [
++    0.031717,
++    1.154082,
++    0.003242
++   ],
++   "rot": [
++    0.9878048,
++    0.1097563,
++    -0.1104315,
++    0.1097559,
++    0.0121958,
++    0.9938836,
++    0.1104317,
++    -0.9938837,
++    4e-07
++   ],
++   "head_unreal_cm": [
++    3.1717,
++    -0.3242,
++    115.4082
++   ]
++  },
++  {
++   "name": "spine_05",
++   "parent": "spine_04",
++   "head": [
++    0.022695,
++    1.235273,
++    0.003242
++   ],
++   "rot": [
++    0.9953346,
++    0.0681444,
++    -0.0683037,
++    0.0681441,
++    0.004666,
++    0.9976645,
++    0.0683039,
++    -0.9976644,
++    3e-07
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -0.3242,
++    123.5273
++   ]
++  },
++  {
++   "name": "neck_01",
++   "parent": "spine_05",
++   "head": [
++    0.003242,
++    1.403867,
++    0.003242
++   ],
++   "rot": [
++    0.8711344,
++    -0.3350512,
++    0.3589784,
++    -0.3350508,
++    0.1288661,
++    0.9333458,
++    -0.3589787,
++    -0.9333456,
++    3e-07
++   ],
++   "head_unreal_cm": [
++    0.3242,
++    -0.3242,
++    140.3867
++   ]
++  },
++  {
++   "name": "neck_02",
++   "parent": "neck_01",
++   "head": [
++    0.019772,
++    1.446845,
++    0.003242
++   ],
++   "rot": [
++    0.8711337,
++    -0.3350515,
++    0.3589799,
++    -0.3350521,
++    0.1288667,
++    0.9333453,
++    -0.3589792,
++    -0.9333454,
++    2e-07
++   ],
++   "head_unreal_cm": [
++    1.9772,
++    -0.3242,
++    144.6845
++   ]
++  },
++  {
++   "name": "head",
++   "parent": "neck_02",
++   "head": [
++    0.035664,
++    1.488164,
++    0.003242
++   ],
++   "rot": [
++    0.871134,
++    -0.3350517,
++    0.3589788,
++    -0.3350512,
++    0.1288663,
++    0.9333457,
++    -0.3589792,
++    -0.9333454,
++    2e-07
++   ],
++   "head_unreal_cm": [
++    3.5664,
++    -0.3242,
++    148.8164
++   ]
++  },
++  {
++   "name": "clavicle_l",
++   "parent": "spine_05",
++   "head": [
++    0.035664,
++    1.358477,
++    0.048633
++   ],
++   "rot": [
++    0.9146491,
++    -0.0731568,
++    -0.3975736,
++    -0.0731583,
++    0.9372937,
++    -0.3407761,
++    0.3975733,
++    0.3407761,
++    0.8519429
++   ],
++   "head_unreal_cm": [
++    3.5664,
++    -4.8633,
++    135.8477
++   ]
++  },
++  {
++   "name": "upperarm_l",
++   "parent": "clavicle_l",
++   "head": [
++    -0.009727,
++    1.31957,
++    0.145899
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635811,
++    -0.1108976,
++    -0.0635821,
++    0.5072428,
++    -0.8594545,
++    0.110897,
++    0.8594542,
++    0.4990389
++   ],
++   "head_unreal_cm": [
++    -0.9727,
++    -14.5899,
++    131.957
++   ]
++  },
++  {
++   "name": "lowerarm_l",
++   "parent": "upperarm_l",
++   "head": [
++    -0.035664,
++    1.118555,
++    0.262617
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543687,
++    0.0257592,
++    0.6336784,
++    -0.7731676,
++    -0.0543692,
++    0.7731671,
++    0.6318671
++   ],
++   "head_unreal_cm": [
++    -3.5664,
++    -26.2617,
++    111.8555
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_l",
++   "parent": "lowerarm_l",
++   "head": [
++    -0.03222,
++    1.06957,
++    0.302649
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543689,
++    0.0257594,
++    0.6336784,
++    -0.7731676,
++    -0.0543693,
++    0.7731671,
++    0.6318671
++   ],
++   "head_unreal_cm": [
++    -3.222,
++    -30.2649,
++    106.957
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_l",
++   "parent": "lowerarm_l",
++   "head": [
++    -0.028775,
++    1.020586,
++    0.342682
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543689,
++    0.0257594,
++    0.6336785,
++    -0.7731676,
++    -0.0543693,
++    0.7731671,
++    0.6318672
++   ],
++   "head_unreal_cm": [
++    -2.8775,
++    -34.2682,
++    102.0586
++   ]
++  },
++  {
++   "name": "hand_l",
++   "parent": "lowerarm_l",
++   "head": [
++    -0.02533,
++    0.971601,
++    0.382714
++   ],
++   "rot": [
++    0.9983736,
++    0.0180712,
++    0.0540663,
++    0.0180704,
++    0.7991913,
++    -0.6008052,
++    -0.0540667,
++    0.6008047,
++    0.797565
++   ],
++   "head_unreal_cm": [
++    -2.533,
++    -38.2714,
++    97.1601
++   ]
++  },
++  {
++   "name": "index_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.008903,
++    0.947407,
++    0.417959
++   ],
++   "rot": [
++    0.9272882,
++    0.1070841,
++    0.3587046,
++    0.1070837,
++    0.8422951,
++    -0.5282728,
++    -0.3587047,
++    0.5282724,
++    0.7695835
++   ],
++   "head_unreal_cm": [
++    -0.8903,
++    -41.7959,
++    94.7407
++   ]
++  },
++  {
++   "name": "index_01_l",
++   "parent": "index_metacarpal_l",
++   "head": [
++    0.01464,
++    0.912735,
++    0.46847
++   ],
++   "rot": [
++    0.9795355,
++    0.0511607,
++    0.1946594,
++    0.05116,
++    0.8720998,
++    -0.4866465,
++    -0.1946596,
++    0.4866461,
++    0.8516353
++   ],
++   "head_unreal_cm": [
++    1.464,
++    -46.847,
++    91.2735
++   ]
++  },
++  {
++   "name": "index_02_l",
++   "parent": "index_01_l",
++   "head": [
++    0.020454,
++    0.8982,
++    0.493905
++   ],
++   "rot": [
++    0.9667785,
++    0.1038171,
++    0.2335829,
++    0.1038154,
++    0.6755752,
++    -0.7299458,
++    -0.2335837,
++    0.7299452,
++    0.6423538
++   ],
++   "head_unreal_cm": [
++    2.0454,
++    -49.3905,
++    89.82
++   ]
++  },
++  {
++   "name": "index_03_l",
++   "parent": "index_02_l",
++   "head": [
++    0.026268,
++    0.880032,
++    0.509894
++   ],
++   "rot": [
++    0.9667784,
++    0.1038173,
++    0.233583,
++    0.1038156,
++    0.6755746,
++    -0.7299463,
++    -0.2335838,
++    0.7299457,
++    0.6423531
++   ],
++   "head_unreal_cm": [
++    2.6268,
++    -50.9894,
++    88.0032
++   ]
++  },
++  {
++   "name": "middle_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.018245,
++    0.949556,
++    0.416044
++   ],
++   "rot": [
++    0.9832617,
++    0.0520745,
++    0.1745974,
++    0.0520737,
++    0.8379918,
++    -0.5431926,
++    -0.1745978,
++    0.5431921,
++    0.8212537
++   ],
++   "head_unreal_cm": [
++    -1.8245,
++    -41.6044,
++    94.9556
++   ]
++  },
++  {
++   "name": "middle_01_l",
++   "parent": "middle_metacarpal_l",
++   "head": [
++    -0.005708,
++    0.910555,
++    0.47501
++   ],
++   "rot": [
++    0.9930788,
++    0.0332209,
++    0.1126516,
++    0.0332201,
++    0.8405418,
++    -0.5407273,
++    -0.1126519,
++    0.5407268,
++    0.833621
++   ],
++   "head_unreal_cm": [
++    -0.5708,
++    -47.501,
++    91.0555
++   ]
++  },
++  {
++   "name": "middle_02_l",
++   "parent": "middle_01_l",
++   "head": [
++    -0.002075,
++    0.893113,
++    0.5019
++   ],
++   "rot": [
++    0.9907376,
++    0.064835,
++    0.1193101,
++    0.0648346,
++    0.5461577,
++    -0.8351697,
++    -0.1193105,
++    0.8351692,
++    0.5368958
++   ],
++   "head_unreal_cm": [
++    -0.2075,
++    -50.19,
++    89.3113
++   ]
++  },
++  {
++   "name": "middle_03_l",
++   "parent": "middle_02_l",
++   "head": [
++    0.000832,
++    0.872765,
++    0.514981
++   ],
++   "rot": [
++    0.9907376,
++    0.0648355,
++    0.1193103,
++    0.0648347,
++    0.5461561,
++    -0.8351707,
++    -0.1193108,
++    0.8351702,
++    0.5368941
++   ],
++   "head_unreal_cm": [
++    0.0832,
++    -51.4981,
++    87.2765
++   ]
++  },
++  {
++   "name": "thumb_01_l",
++   "parent": "hand_l",
++   "head": [
++    0.004466,
++    0.93163,
++    0.409604
++   ],
++   "rot": [
++    0.7126126,
++    0.3059276,
++    0.6313408,
++    0.3059263,
++    0.6743373,
++    -0.6720703,
++    -0.6313416,
++    0.6720693,
++    0.3869501
++   ],
++   "head_unreal_cm": [
++    0.4466,
++    -40.9604,
++    93.163
++   ]
++  },
++  {
++   "name": "thumb_02_l",
++   "parent": "thumb_01_l",
++   "head": [
++    0.026995,
++    0.907648,
++    0.423412
++   ],
++   "rot": [
++    0.8346035,
++    0.2894459,
++    0.4686765,
++    0.2894436,
++    0.4934695,
++    -0.8201892,
++    -0.4686781,
++    0.820188,
++    0.3280734
++   ],
++   "head_unreal_cm": [
++    2.6995,
++    -42.3412,
++    90.7648
++   ]
++  },
++  {
++   "name": "thumb_03_l",
++   "parent": "thumb_02_l",
++   "head": [
++    0.04153,
++    0.882212,
++    0.433586
++   ],
++   "rot": [
++    0.8346024,
++    0.2894448,
++    0.4686792,
++    0.2894456,
++    0.4934713,
++    -0.8201874,
++    -0.4686788,
++    0.8201873,
++    0.3280742
++   ],
++   "head_unreal_cm": [
++    4.153,
++    -43.3586,
++    88.2212
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.032861,
++    0.940823,
++    0.420041
++   ],
++   "rot": [
++    0.986576,
++    -0.0548614,
++    -0.1538095,
++    -0.0548622,
++    0.7757825,
++    -0.628611,
++    0.1538092,
++    0.6286106,
++    0.7623588
++   ],
++   "head_unreal_cm": [
++    -3.2861,
++    -42.0041,
++    94.0823
++   ]
++  },
++  {
++   "name": "pinky_01_l",
++   "parent": "pinky_metacarpal_l",
++   "head": [
++    -0.042045,
++    0.903288,
++    0.465563
++   ],
++   "rot": [
++    0.9991388,
++    -0.0215229,
++    -0.0354664,
++    -0.0215232,
++    0.4619215,
++    -0.8866597,
++    0.0354661,
++    0.8866593,
++    0.4610608
++   ],
++   "head_unreal_cm": [
++    -4.2045,
++    -46.5563,
++    90.3288
++   ]
++  },
++  {
++   "name": "pinky_02_l",
++   "parent": "pinky_01_l",
++   "head": [
++    -0.042772,
++    0.885119,
++    0.47501
++   ],
++   "rot": [
++    0.9985281,
++    -0.0294292,
++    -0.0455493,
++    -0.02943,
++    0.4114104,
++    -0.910975,
++    0.0455487,
++    0.9109746,
++    0.4099391
++   ],
++   "head_unreal_cm": [
++    -4.2772,
++    -47.501,
++    88.5119
++   ]
++  },
++  {
++   "name": "pinky_03_l",
++   "parent": "pinky_02_l",
++   "head": [
++    -0.043499,
++    0.870584,
++    0.481551
++   ],
++   "rot": [
++    0.9985281,
++    -0.0294292,
++    -0.0455491,
++    -0.0294298,
++    0.4114103,
++    -0.910975,
++    0.0455486,
++    0.9109746,
++    0.4099391
++   ],
++   "head_unreal_cm": [
++    -4.3499,
++    -48.1551,
++    87.0584
++   ]
++  },
++  {
++   "name": "ring_metacarpal_l",
++   "parent": "hand_l",
++   "head": [
++    -0.02533,
++    0.946795,
++    0.418515
++   ],
++   "rot": [
++    0.9999998,
++    4e-07,
++    0.0,
++    -3e-07,
++    0.8219591,
++    -0.5695466,
++    -3e-07,
++    0.5695463,
++    0.8219591
++   ],
++   "head_unreal_cm": [
++    -2.533,
++    -41.8515,
++    94.6795
++   ]
++  },
++  {
++   "name": "ring_01_l",
++   "parent": "ring_metacarpal_l",
++   "head": [
++    -0.02533,
++    0.907648,
++    0.47501
++   ],
++   "rot": [
++    0.9984813,
++    0.0182228,
++    0.0519875,
++    0.0182221,
++    0.7813313,
++    -0.6238506,
++    -0.0519877,
++    0.6238502,
++    0.7798128
++   ],
++   "head_unreal_cm": [
++    -2.533,
++    -47.501,
++    90.7648
++   ]
++  },
++  {
++   "name": "ring_02_l",
++   "parent": "ring_01_l",
++   "head": [
++    -0.023877,
++    0.890206,
++    0.496812
++   ],
++   "rot": [
++    0.9970505,
++    0.0383415,
++    0.0664823,
++    0.0383409,
++    0.5015658,
++    -0.8642696,
++    -0.0664826,
++    0.8642691,
++    0.4986167
++   ],
++   "head_unreal_cm": [
++    -2.3877,
++    -49.6812,
++    89.0206
++   ]
++  },
++  {
++   "name": "ring_03_l",
++   "parent": "ring_02_l",
++   "head": [
++    -0.022423,
++    0.871311,
++    0.507713
++   ],
++   "rot": [
++    0.9970505,
++    0.0383412,
++    0.0664822,
++    0.038341,
++    0.5015668,
++    -0.864269,
++    -0.0664824,
++    0.8642685,
++    0.4986177
++   ],
++   "head_unreal_cm": [
++    -2.2423,
++    -50.7713,
++    87.1311
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_l",
++   "parent": "upperarm_l",
++   "head": [
++    -0.018372,
++    1.252565,
++    0.184805
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635814,
++    -0.1108974,
++    -0.0635819,
++    0.5072415,
++    -0.8594552,
++    0.1108971,
++    0.8594549,
++    0.4990376
++   ],
++   "head_unreal_cm": [
++    -1.8372,
++    -18.4805,
++    125.2565
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_l",
++   "parent": "upperarm_l",
++   "head": [
++    -0.027018,
++    1.18556,
++    0.223711
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635813,
++    -0.1108974,
++    -0.0635819,
++    0.5072422,
++    -0.8594549,
++    0.1108971,
++    0.8594545,
++    0.4990384
++   ],
++   "head_unreal_cm": [
++    -2.7018,
++    -22.3711,
++    118.556
++   ]
++  },
++  {
++   "name": "clavicle_r",
++   "parent": "spine_05",
++   "head": [
++    0.035664,
++    1.358476,
++    -0.042148
++   ],
++   "rot": [
++    0.0826875,
++    -0.9173113,
++    -0.3894901,
++    -0.9173114,
++    0.0826894,
++    -0.3894891,
++    0.38949,
++    0.3894894,
++    -0.8346224
++   ],
++   "head_unreal_cm": [
++    3.5664,
++    4.2148,
++    135.8476
++   ]
++  },
++  {
++   "name": "upperarm_r",
++   "parent": "clavicle_r",
++   "head": [
++    -0.009727,
++    1.313086,
++    -0.139414
++   ],
++   "rot": [
++    0.9736037,
++    -0.1979697,
++    -0.1135923,
++    -0.1979694,
++    -0.48477,
++    -0.8519422,
++    0.1135928,
++    0.8519422,
++    -0.5111654
++   ],
++   "head_unreal_cm": [
++    -0.9727,
++    13.9414,
++    131.3086
++   ]
++  },
++  {
++   "name": "lowerarm_r",
++   "parent": "upperarm_r",
++   "head": [
++    -0.035664,
++    1.118555,
++    -0.256133
++   ],
++   "rot": [
++    0.9874974,
++    0.142051,
++    0.0683358,
++    0.1420515,
++    -0.6139875,
++    -0.7764279,
++    -0.068335,
++    0.776428,
++    -0.6264893
++   ],
++   "head_unreal_cm": [
++    -3.5664,
++    25.6133,
++    111.8555
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_r",
++   "parent": "lowerarm_r",
++   "head": [
++    -0.031238,
++    1.068262,
++    -0.296713
++   ],
++   "rot": [
++    0.9874974,
++    0.1420511,
++    0.0683357,
++    0.1420515,
++    -0.6139874,
++    -0.7764279,
++    -0.0683351,
++    0.776428,
++    -0.6264892
++   ],
++   "head_unreal_cm": [
++    -3.1238,
++    29.6713,
++    106.8262
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_r",
++   "parent": "lowerarm_r",
++   "head": [
++    -0.026811,
++    1.01797,
++    -0.337294
++   ],
++   "rot": [
++    0.9874974,
++    0.1420511,
++    0.0683358,
++    0.1420515,
++    -0.6139879,
++    -0.7764276,
++    -0.068335,
++    0.7764277,
++    -0.6264896
++   ],
++   "head_unreal_cm": [
++    -2.6811,
++    33.7294,
++    101.797
++   ]
++  },
++  {
++   "name": "hand_r",
++   "parent": "lowerarm_r",
++   "head": [
++    -0.022385,
++    0.967677,
++    -0.377874
++   ],
++   "rot": [
++    0.9578851,
++    0.2756904,
++    0.0803149,
++    0.2756909,
++    -0.8047231,
++    -0.5257515,
++    -0.0803134,
++    0.525752,
++    -0.8468374
++   ],
++   "head_unreal_cm": [
++    -2.2385,
++    37.7874,
++    96.7677
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.030504,
++    0.943996,
++    -0.41475
++   ],
++   "rot": [
++    0.8077872,
++    -0.5606191,
++    -0.1821682,
++    -0.5606186,
++    -0.635137,
++    -0.5313258,
++    0.1821702,
++    0.5313253,
++    -0.8273489
++   ],
++   "head_unreal_cm": [
++    -3.0504,
++    41.475,
++    94.3996
++   ]
++  },
++  {
++   "name": "pinky_01_r",
++   "parent": "pinky_metacarpal_r",
++   "head": [
++    -0.040406,
++    0.915116,
++    -0.45972
++   ],
++   "rot": [
++    0.9750845,
++    -0.2076237,
++    -0.0781134,
++    -0.2076237,
++    -0.7301837,
++    -0.6509405,
++    0.078114,
++    0.6509407,
++    -0.7550982
++   ],
++   "head_unreal_cm": [
++    -4.0406,
++    45.972,
++    91.5116
++   ]
++  },
++  {
++   "name": "pinky_02_r",
++   "parent": "pinky_01_r",
++   "head": [
++    -0.042659,
++    0.896344,
++    -0.481496
++   ],
++   "rot": [
++    0.9976221,
++    -0.0594373,
++    -0.0348792,
++    -0.0594374,
++    -0.4859309,
++    -0.8719735,
++    0.0348792,
++    0.8719735,
++    -0.4883078
++   ],
++   "head_unreal_cm": [
++    -4.2659,
++    48.1496,
++    89.6344
++   ]
++  },
++  {
++   "name": "pinky_03_r",
++   "parent": "pinky_02_r",
++   "head": [
++    -0.04341,
++    0.877572,
++    -0.492008
++   ],
++   "rot": [
++    0.9976221,
++    -0.0594372,
++    -0.0348792,
++    -0.0594373,
++    -0.4859299,
++    -0.8719741,
++    0.0348791,
++    0.8719741,
++    -0.4883068
++   ],
++   "head_unreal_cm": [
++    -4.341,
++    49.2008,
++    87.7572
++   ]
++  },
++  {
++   "name": "ring_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.023259,
++    0.94729,
++    -0.412825
++   ],
++   "rot": [
++    0.996583,
++    -0.0797224,
++    -0.0215891,
++    -0.0797219,
++    -0.8601608,
++    -0.5037531,
++    0.0215905,
++    0.5037534,
++    -0.8635771
++   ],
++   "head_unreal_cm": [
++    -2.3259,
++    41.2825,
++    94.729
++   ]
++  },
++  {
++   "name": "ring_01_r",
++   "parent": "ring_metacarpal_r",
++   "head": [
++    -0.024638,
++    0.915116,
++    -0.46798
++   ],
++   "rot": [
++    0.9999998,
++    -9e-07,
++    2e-07,
++    -4e-07,
++    -0.8106794,
++    -0.5854897,
++    8e-07,
++    0.5854902,
++    -0.8106788
++   ],
++   "head_unreal_cm": [
++    -2.4638,
++    46.798,
++    91.5116
++   ]
++  },
++  {
++   "name": "ring_02_r",
++   "parent": "ring_01_r",
++   "head": [
++    -0.024638,
++    0.895593,
++    -0.495012
++   ],
++   "rot": [
++    0.9933335,
++    0.0966607,
++    0.0628075,
++    0.0966613,
++    -0.4015852,
++    -0.9107059,
++    -0.0628069,
++    0.910706,
++    -0.4082507
++   ],
++   "head_unreal_cm": [
++    -2.4638,
++    49.5012,
++    89.5593
++   ]
++  },
++  {
++   "name": "ring_03_r",
++   "parent": "ring_02_r",
++   "head": [
++    -0.023136,
++    0.873817,
++    -0.504773
++   ],
++   "rot": [
++    0.9933335,
++    0.0966605,
++    0.0628075,
++    0.096661,
++    -0.4015833,
++    -0.9107068,
++    -0.0628069,
++    0.9107069,
++    -0.4082488
++   ],
++   "head_unreal_cm": [
++    -2.3136,
++    50.4773,
++    87.3817
++   ]
++  },
++  {
++   "name": "middle_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.016148,
++    0.948696,
++    -0.410684
++   ],
++   "rot": [
++    0.8193367,
++    0.5498446,
++    0.162351,
++    0.5498451,
++    -0.6734428,
++    -0.4941099,
++    -0.1623497,
++    0.4941107,
++    -0.8541054
++   ],
++   "head_unreal_cm": [
++    -1.6148,
++    41.0684,
++    94.8696
++   ]
++  },
++  {
++   "name": "middle_01_r",
++   "parent": "middle_metacarpal_r",
++   "head": [
++    -0.005115,
++    0.915115,
++    -0.468731
++   ],
++   "rot": [
++    0.9660135,
++    0.2463997,
++    0.0781317,
++    0.2464001,
++    -0.7863965,
++    -0.5664511,
++    -0.0781309,
++    0.5664516,
++    -0.8203824
++   ],
++   "head_unreal_cm": [
++    -0.5115,
++    46.8731,
++    91.5115
++   ]
++  },
++  {
++   "name": "middle_02_r",
++   "parent": "middle_01_r",
++   "head": [
++    -0.002111,
++    0.89334,
++    -0.500268
++   ],
++   "rot": [
++    0.9728166,
++    0.1970784,
++    0.1216031,
++    0.197079,
++    -0.4288299,
++    -0.8816259,
++    -0.1216024,
++    0.8816261,
++    -0.4560124
++   ],
++   "head_unreal_cm": [
++    -0.2111,
++    50.0268,
++    89.334
++   ]
++  },
++  {
++   "name": "middle_03_r",
++   "parent": "middle_02_r",
++   "head": [
++    0.000892,
++    0.871564,
++    -0.511531
++   ],
++   "rot": [
++    0.9728167,
++    0.1970783,
++    0.1216029,
++    0.1970786,
++    -0.428829,
++    -0.8816264,
++    -0.1216026,
++    0.8816266,
++    -0.4560114
++   ],
++   "head_unreal_cm": [
++    0.0892,
++    51.1531,
++    87.1564
++   ]
++  },
++  {
++   "name": "index_metacarpal_r",
++   "parent": "hand_r",
++   "head": [
++    -0.007263,
++    0.946075,
++    -0.413055
++   ],
++   "rot": [
++    0.4079941,
++    0.8457228,
++    0.3439378,
++    0.8457232,
++    -0.2081769,
++    -0.4913388,
++    -0.3439369,
++    0.4913398,
++    -0.8001821
++   ],
++   "head_unreal_cm": [
++    -0.7263,
++    41.3055,
++    94.6075
++   ]
++  },
++  {
++   "name": "index_01_r",
++   "parent": "index_metacarpal_r",
++   "head": [
++    0.014408,
++    0.915115,
++    -0.463475
++   ],
++   "rot": [
++    0.8300727,
++    0.5340566,
++    0.1605067,
++    0.5340573,
++    -0.6784661,
++    -0.504446,
++    -0.1605044,
++    0.5044471,
++    -0.8483927
++   ],
++   "head_unreal_cm": [
++    1.4408,
++    46.3475,
++    91.5115
++   ]
++  },
++  {
++   "name": "index_02_r",
++   "parent": "index_01_r",
++   "head": [
++    0.019665,
++    0.898596,
++    -0.491257
++   ],
++   "rot": [
++    0.9065677,
++    0.3737287,
++    0.196116,
++    0.3737291,
++    -0.4949179,
++    -0.784463,
++    -0.196115,
++    0.7844633,
++    -0.5883495
++   ],
++   "head_unreal_cm": [
++    1.9665,
++    49.1257,
++    89.8596
++   ]
++  },
++  {
++   "name": "index_03_r",
++   "parent": "index_02_r",
++   "head": [
++    0.024921,
++    0.877571,
++    -0.507026
++   ],
++   "rot": [
++    0.9065681,
++    0.3737279,
++    0.1961157,
++    0.373728,
++    -0.4949165,
++    -0.7844644,
++    -0.1961153,
++    0.7844646,
++    -0.5883477
++   ],
++   "head_unreal_cm": [
++    2.4921,
++    50.7026,
++    87.7571
++   ]
++  },
++  {
++   "name": "thumb_01_r",
++   "parent": "hand_r",
++   "head": [
++    0.002394,
++    0.938393,
++    -0.402653
++   ],
++   "rot": [
++    0.3894676,
++    0.6977528,
++    0.6012119,
++    0.6977524,
++    0.2025669,
++    -0.6871012,
++    -0.6012127,
++    0.6871005,
++    -0.4079649
++   ],
++   "head_unreal_cm": [
++    0.2394,
++    40.2653,
++    93.8393
++   ]
++  },
++  {
++   "name": "thumb_02_r",
++   "parent": "thumb_01_r",
++   "head": [
++    0.023419,
++    0.914365,
++    -0.41692
++   ],
++   "rot": [
++    0.6264672,
++    0.6112366,
++    0.4836615,
++    0.6112362,
++    -0.0002068,
++    -0.7914481,
++    -0.4836622,
++    0.7914476,
++    -0.373739
++   ],
++   "head_unreal_cm": [
++    2.3419,
++    41.692,
++    91.4365
++   ]
++  },
++  {
++   "name": "thumb_03_r",
++   "parent": "thumb_02_r",
++   "head": [
++    0.039938,
++    0.887333,
++    -0.429685
++   ],
++   "rot": [
++    0.6264672,
++    0.6112365,
++    0.4836615,
++    0.6112362,
++    -0.0002068,
++    -0.7914481,
++    -0.4836622,
++    0.7914476,
++    -0.3737389
++   ],
++   "head_unreal_cm": [
++    3.9938,
++    42.9685,
++    88.7333
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_r",
++   "parent": "upperarm_r",
++   "head": [
++    -0.018372,
++    1.248242,
++    -0.17832
++   ],
++   "rot": [
++    0.9736036,
++    -0.1979703,
++    -0.1135923,
++    -0.1979698,
++    -0.4847706,
++    -0.8519418,
++    0.1135932,
++    0.8519418,
++    -0.511166
++   ],
++   "head_unreal_cm": [
++    -1.8372,
++    17.832,
++    124.8242
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_r",
++   "parent": "upperarm_r",
++   "head": [
++    -0.027018,
++    1.183398,
++    -0.217227
++   ],
++   "rot": [
++    0.9736036,
++    -0.1979702,
++    -0.1135922,
++    -0.1979696,
++    -0.4847699,
++    -0.8519423,
++    0.1135933,
++    0.8519422,
++    -0.5111653
++   ],
++   "head_unreal_cm": [
++    -2.7018,
++    21.7227,
++    118.3398
++   ]
++  },
++  {
++   "name": "thigh_r",
++   "parent": "pelvis",
++   "head": [
++    0.022695,
++    0.85918,
++    -0.100508
++   ],
++   "rot": [
++    0.9907985,
++    0.1049165,
++    0.0855231,
++    0.1049169,
++    -0.1960533,
++    -0.9749644,
++    -0.0855207,
++    0.9749653,
++    -0.2052564
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    10.0508,
++    85.918
++   ]
++  },
++  {
++   "name": "calf_r",
++   "parent": "thigh_r",
++   "head": [
++    0.055117,
++    0.489571,
++    -0.178321
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198635,
++    -0.185568,
++    -0.2198628,
++    -0.1432863,
++    -0.9649506,
++    0.1855697,
++    0.9649507,
++    -0.1855682
++   ],
++   "head_unreal_cm": [
++    5.5117,
++    17.8321,
++    48.9571
++   ]
++  },
++  {
++   "name": "foot_r",
++   "parent": "calf_r",
++   "head": [
++    -0.009727,
++    0.152383,
++    -0.243165
++   ],
++   "rot": [
++    0.5855875,
++    0.6216217,
++    0.5202665,
++    0.6216208,
++    0.0675688,
++    -0.7803987,
++    -0.5202647,
++    0.7804006,
++    -0.3468442
++   ],
++   "head_unreal_cm": [
++    -0.9727,
++    24.3165,
++    15.2383
++   ]
++  },
++  {
++   "name": "ball_r",
++   "parent": "foot_r",
++   "head": [
++    0.068086,
++    0.035664,
++    -0.29504
++   ],
++   "rot": [
++    0.5855873,
++    0.6216219,
++    0.5202665,
++    0.621621,
++    0.0675687,
++    -0.7803985,
++    -0.5202648,
++    0.7804004,
++    -0.3468445
++   ],
++   "head_unreal_cm": [
++    6.8086,
++    29.504,
++    3.5664
++   ]
++  },
++  {
++   "name": "calf_twist_02_r",
++   "parent": "calf_r",
++   "head": [
++    0.033503,
++    0.377175,
++    -0.199935
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198638,
++    -0.185568,
++    -0.2198629,
++    -0.1432865,
++    -0.9649505,
++    0.1855699,
++    0.9649506,
++    -0.1855685
++   ],
++   "head_unreal_cm": [
++    3.3503,
++    19.9935,
++    37.7175
++   ]
++  },
++  {
++   "name": "calf_twist_01_r",
++   "parent": "calf_r",
++   "head": [
++    0.011888,
++    0.264779,
++    -0.22155
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198637,
++    -0.185568,
++    -0.2198628,
++    -0.1432864,
++    -0.9649505,
++    0.1855699,
++    0.9649506,
++    -0.1855683
++   ],
++   "head_unreal_cm": [
++    1.1888,
++    22.155,
++    26.4779
++   ]
++  },
++  {
++   "name": "thigh_twist_01_r",
++   "parent": "thigh_r",
++   "head": [
++    0.033503,
++    0.735977,
++    -0.126445
++   ],
++   "rot": [
++    0.9907985,
++    0.1049167,
++    0.0855232,
++    0.1049171,
++    -0.1960532,
++    -0.9749644,
++    -0.0855209,
++    0.9749653,
++    -0.2052564
++   ],
++   "head_unreal_cm": [
++    3.3503,
++    12.6445,
++    73.5977
++   ]
++  },
++  {
++   "name": "thigh_twist_02_r",
++   "parent": "thigh_r",
++   "head": [
++    0.04431,
++    0.612774,
++    -0.152383
++   ],
++   "rot": [
++    0.9907985,
++    0.1049167,
++    0.0855231,
++    0.104917,
++    -0.1960531,
++    -0.9749645,
++    -0.0855209,
++    0.9749653,
++    -0.2052563
++   ],
++   "head_unreal_cm": [
++    4.431,
++    15.2383,
++    61.2774
++   ]
++  },
++  {
++   "name": "thigh_l",
++   "parent": "pelvis",
++   "head": [
++    0.022695,
++    0.85918,
++    0.113476
++   ],
++   "rot": [
++    0.9939309,
++    0.0691834,
++    0.0855234,
++    0.069182,
++    0.2113236,
++    -0.9749646,
++    -0.0855235,
++    0.9749636,
++    0.205255
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -11.3476,
++    85.918
++   ]
++  },
++  {
++   "name": "calf_l",
++   "parent": "thigh_l",
++   "head": [
++    0.055117,
++    0.48957,
++    0.191289
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543741,
++    -0.1861774,
++    -0.154376,
++    0.1972464,
++    -0.9681228,
++    0.1861768,
++    0.9681219,
++    0.1675589
++   ],
++   "head_unreal_cm": [
++    5.5117,
++    -19.1289,
++    48.957
++   ]
++  },
++  {
++   "name": "foot_l",
++   "parent": "calf_l",
++   "head": [
++    -0.009726,
++    0.152383,
++    0.249648
++   ],
++   "rot": [
++    0.7745411,
++    0.3381878,
++    0.5345227,
++    0.3381872,
++    0.4927192,
++    -0.8017837,
++    -0.5345221,
++    0.8017828,
++    0.2672611
++   ],
++   "head_unreal_cm": [
++    -0.9726,
++    -24.9648,
++    15.2383
++   ]
++  },
++  {
++   "name": "ball_l",
++   "parent": "foot_l",
++   "head": [
++    0.068086,
++    0.035665,
++    0.288554
++   ],
++   "rot": [
++    0.7745412,
++    0.3381876,
++    0.5345227,
++    0.3381874,
++    0.4927191,
++    -0.8017837,
++    -0.5345219,
++    0.801783,
++    0.2672611
++   ],
++   "head_unreal_cm": [
++    6.8086,
++    -28.8554,
++    3.5665
++   ]
++  },
++  {
++   "name": "calf_twist_02_l",
++   "parent": "calf_l",
++   "head": [
++    0.033503,
++    0.377175,
++    0.210742
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543739,
++    -0.1861774,
++    -0.154376,
++    0.1972462,
++    -0.9681228,
++    0.1861766,
++    0.9681219,
++    0.1675587
++   ],
++   "head_unreal_cm": [
++    3.3503,
++    -21.0742,
++    37.7175
++   ]
++  },
++  {
++   "name": "calf_twist_01_l",
++   "parent": "calf_l",
++   "head": [
++    0.011888,
++    0.264779,
++    0.230195
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543739,
++    -0.1861773,
++    -0.154376,
++    0.1972461,
++    -0.9681229,
++    0.1861765,
++    0.968122,
++    0.1675587
++   ],
++   "head_unreal_cm": [
++    1.1888,
++    -23.0195,
++    26.4779
++   ]
++  },
++  {
++   "name": "thigh_twist_01_l",
++   "parent": "thigh_l",
++   "head": [
++    0.033503,
++    0.735977,
++    0.139414
++   ],
++   "rot": [
++    0.9939309,
++    0.0691835,
++    0.0855234,
++    0.069182,
++    0.2113238,
++    -0.9749645,
++    -0.0855236,
++    0.9749635,
++    0.2052552
++   ],
++   "head_unreal_cm": [
++    3.3503,
++    -13.9414,
++    73.5977
++   ]
++  },
++  {
++   "name": "thigh_twist_02_l",
++   "parent": "thigh_l",
++   "head": [
++    0.04431,
++    0.612774,
++    0.165351
++   ],
++   "rot": [
++    0.9939309,
++    0.0691835,
++    0.0855234,
++    0.069182,
++    0.2113236,
++    -0.9749646,
++    -0.0855236,
++    0.9749636,
++    0.205255
++   ],
++   "head_unreal_cm": [
++    4.431,
++    -16.5351,
++    61.2774
++   ]
++  },
++  {
++   "name": "skirt_1_1",
++   "parent": "pelvis",
++   "head": [
++    0.157187,
++    0.91918,
++    0.140976
++   ],
++   "rot": [
++    0.7071065,
++    0.6930407,
++    0.1403392,
++    2e-07,
++    0.1984691,
++    -0.9801071,
++    -0.7071084,
++    0.6930407,
++    0.1403391
++   ],
++   "head_unreal_cm": [
++    15.7187,
++    -14.0976,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_1_2",
++   "parent": "skirt_1_1",
++   "head": [
++    0.18605,
++    0.717601,
++    0.169839
++   ],
++   "rot": [
++    0.7071065,
++    0.701327,
++    0.0902268,
++    1e-07,
++    0.1275997,
++    -0.9918257,
++    -0.7071084,
++    0.701327,
++    0.0902269
++   ],
++   "head_unreal_cm": [
++    18.605,
++    -16.9839,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_1_3",
++   "parent": "skirt_1_2",
++   "head": [
++    0.204388,
++    0.516021,
++    0.188177
++   ],
++   "rot": [
++    0.7071064,
++    0.6978137,
++    0.114265,
++    2e-07,
++    0.1615948,
++    -0.9868572,
++    -0.7071085,
++    0.6978136,
++    0.114265
++   ],
++   "head_unreal_cm": [
++    20.4388,
++    -18.8177,
++    51.6021
++   ]
++  },
++  {
++   "name": "skirt_2_1",
++   "parent": "pelvis",
++   "head": [
++    0.022695,
++    0.91918,
++    0.214809
++   ],
++   "rot": [
++    0.9999986,
++    1e-07,
++    0.0,
++    1e-07,
++    0.1339362,
++    -0.9909897,
++    4.6e-06,
++    0.9909862,
++    0.1339361
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -21.4809,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_2_2",
++   "parent": "skirt_2_1",
++   "head": [
++    0.022695,
++    0.717601,
++    0.242053
++   ],
++   "rot": [
++    0.9999986,
++    1e-07,
++    -0.0,
++    1e-07,
++    0.2360945,
++    -0.9717299,
++    4.5e-06,
++    0.9717264,
++    0.236094
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -24.2053,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_2_3",
++   "parent": "skirt_2_2",
++   "head": [
++    0.022695,
++    0.516021,
++    0.291029
++   ],
++   "rot": [
++    0.9999986,
++    1e-07,
++    0.0,
++    1e-07,
++    0.1425372,
++    -0.9897894,
++    4.5e-06,
++    0.9897857,
++    0.1425371
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    -29.1029,
++    51.6021
++   ]
++  },
++  {
++   "name": "skirt_3_1",
++   "parent": "pelvis",
++   "head": [
++    -0.07878,
++    0.91918,
++    0.107959
++   ],
++   "rot": [
++    0.7071153,
++    -0.7017874,
++    -0.0867169,
++    -1e-06,
++    0.1226365,
++    -0.9924517,
++    0.7070999,
++    0.7017872,
++    0.0867169
++   ],
++   "head_unreal_cm": [
++    -7.878,
++    -10.7959,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_3_2",
++   "parent": "skirt_3_1",
++   "head": [
++    -0.096393,
++    0.717601,
++    0.125572
++   ],
++   "rot": [
++    0.7071154,
++    -0.691699,
++    -0.1468933,
++    -1e-06,
++    0.2077367,
++    -0.9781847,
++    0.7070998,
++    0.691699,
++    0.1468933
++   ],
++   "head_unreal_cm": [
++    -9.6393,
++    -12.5572,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_3_3",
++   "parent": "skirt_3_2",
++   "head": [
++    -0.126664,
++    0.516021,
++    0.155843
++   ],
++   "rot": [
++    0.7071153,
++    -0.6934484,
++    -0.1384002,
++    -9e-07,
++    0.1957259,
++    -0.9806585,
++    0.7070999,
++    0.6934483,
++    0.1384002
++   ],
++   "head_unreal_cm": [
++    -12.6664,
++    -15.5843,
++    51.6021
++   ]
++  },
++  {
++   "name": "skirt_4_1",
++   "parent": "pelvis",
++   "head": [
++    -0.098415,
++    0.91918,
++    0.006484
++   ],
++   "rot": [
++    3.6e-06,
++    -0.9999888,
++    -0.0048269,
++    8e-07,
++    0.0048267,
++    -0.9999883,
++    1.0000092,
++    -1e-07,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -9.8415,
++    -0.6484,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_4_2",
++   "parent": "skirt_4_1",
++   "head": [
++    -0.099388,
++    0.717601,
++    0.006484
++   ],
++   "rot": [
++    3.7e-06,
++    -0.9973141,
++    -0.0732495,
++    8e-07,
++    0.0732493,
++    -0.9973137,
++    1.0000092,
++    -1e-07,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -9.9388,
++    -0.6484,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_4_3",
++   "parent": "skirt_4_2",
++   "head": [
++    -0.114193,
++    0.516021,
++    0.006484
++   ],
++   "rot": [
++    3.6e-06,
++    -0.9923769,
++    -0.1232432,
++    8e-07,
++    0.123243,
++    -0.9923766,
++    1.0000092,
++    -1e-07,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -11.4193,
++    -0.6484,
++    51.6021
++   ]
++  },
++  {
++   "name": "skirt_5_1",
++   "parent": "pelvis",
++   "head": [
++    -0.081725,
++    0.91918,
++    -0.097936
++   ],
++   "rot": [
++    -0.7071164,
++    -0.7004853,
++    -0.0966146,
++    2e-06,
++    0.1366372,
++    -0.9906214,
++    0.7071003,
++    -0.7004851,
++    -0.0966146
++   ],
++   "head_unreal_cm": [
++    -8.1725,
++    9.7936,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_5_2",
++   "parent": "skirt_5_1",
++   "head": [
++    -0.101385,
++    0.717601,
++    -0.117596
++   ],
++   "rot": [
++    -0.7071165,
++    -0.6939662,
++    -0.1357379,
++    2e-06,
++    0.1919652,
++    -0.981402,
++    0.7071002,
++    -0.6939663,
++    -0.135738
++   ],
++   "head_unreal_cm": [
++    -10.1385,
++    11.7596,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_5_3",
++   "parent": "skirt_5_2",
++   "head": [
++    -0.129266,
++    0.516021,
++    -0.145477
++   ],
++   "rot": [
++    -0.7071166,
++    -0.6978098,
++    -0.1143469,
++    2e-06,
++    0.1617141,
++    -0.9868379,
++    0.7071001,
++    -0.6978101,
++    -0.1143469
++   ],
++   "head_unreal_cm": [
++    -12.9266,
++    14.5477,
++    51.6021
++   ]
++  },
++  {
++   "name": "skirt_6_1",
++   "parent": "pelvis",
++   "head": [
++    0.022695,
++    0.91918,
++    -0.20408
++   ],
++   "rot": [
++    -0.9999984,
++    -1e-07,
++    -0.0,
++    -1.5e-06,
++    0.2049678,
++    -0.9787681,
++    4.2e-06,
++    -0.9787657,
++    -0.2049689
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    20.408,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_6_2",
++   "parent": "skirt_6_1",
++   "head": [
++    0.022695,
++    0.717601,
++    -0.246294
++   ],
++   "rot": [
++    -0.9999984,
++    1e-07,
++    0.0,
++    -1.4e-06,
++    0.2183432,
++    -0.9758714,
++    4e-06,
++    -0.975869,
++    -0.2183443
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    24.6294,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_6_3",
++   "parent": "skirt_6_2",
++   "head": [
++    0.022695,
++    0.516021,
++    -0.291396
++   ],
++   "rot": [
++    -0.9999984,
++    -2e-07,
++    0.0,
++    -1.5e-06,
++    0.1473722,
++    -0.9890805,
++    4.2e-06,
++    -0.9890782,
++    -0.1473735
++   ],
++   "head_unreal_cm": [
++    2.2695,
++    29.1396,
++    51.6021
++   ]
++  },
++  {
++   "name": "skirt_7_1",
++   "parent": "pelvis",
++   "head": [
++    0.167339,
++    0.91918,
++    -0.13816
++   ],
++   "rot": [
++    -0.7071069,
++    0.6900759,
++    0.1542573,
++    4e-07,
++    0.218153,
++    -0.9759145,
++    -0.7071071,
++    -0.6900759,
++    -0.1542574
++   ],
++   "head_unreal_cm": [
++    16.7339,
++    13.816,
++    91.918
++   ]
++  },
++  {
++   "name": "skirt_7_2",
++   "parent": "skirt_7_1",
++   "head": [
++    0.199201,
++    0.717601,
++    -0.170022
++   ],
++   "rot": [
++    -0.707107,
++    0.6979088,
++    0.1136804,
++    3e-07,
++    0.1607686,
++    -0.986992,
++    -0.707107,
++    -0.6979089,
++    -0.1136804
++   ],
++   "head_unreal_cm": [
++    19.9201,
++    17.0022,
++    71.7601
++   ]
++  },
++  {
++   "name": "skirt_7_3",
++   "parent": "skirt_7_2",
++   "head": [
++    0.222419,
++    0.516021,
++    -0.19324
++   ],
++   "rot": [
++    -0.7071071,
++    0.7022975,
++    0.0823288,
++    4e-07,
++    0.1164307,
++    -0.9931988,
++    -0.7071069,
++    -0.7022978,
++    -0.0823288
++   ],
++   "head_unreal_cm": [
++    22.2419,
++    19.324,
++    51.6021
++   ]
++  },
++  {
++   "name": "braid_01",
++   "parent": "head",
++   "head": [
++    -0.151864,
++    1.542717,
++    -0.004653
++   ],
++   "rot": [
++    -5e-07,
++    -0.9960317,
++    0.0889966,
++    -6e-07,
++    -0.0889965,
++    -0.9960318,
++    0.999999,
++    -0.0,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -15.1864,
++    0.4653,
++    154.2717
++   ]
++  },
++  {
++   "name": "braid_02",
++   "parent": "braid_01",
++   "head": [
++    -0.143397,
++    1.447963,
++    -0.004653
++   ],
++   "rot": [
++    -6e-07,
++    -0.9960317,
++    0.0889966,
++    -6e-07,
++    -0.0889965,
++    -0.9960318,
++    0.999999,
++    -1e-07,
++    0.0
++   ],
++   "head_unreal_cm": [
++    -14.3397,
++    0.4653,
++    144.7963
++   ]
++  }
++ ],
++ "skirt": true,
++ "hair": true,
++ "extras": {
++  "tag": "r3_e",
++  "vertices": 33540,
++  "skirt_rule": {
++   "otsu_threshold_m": 0.0893,
++   "outer_vertices": 3906,
++   "between_legs_front": 0,
++   "between_legs_back": 1,
++   "crotch_y": 0.7392,
++   "band_vertices": 9877,
++   "tails_rule": {
++    "otsu_threshold_m": 0.1163,
++    "outer_vertices": 5321,
++    "arc_deg_below_crotch": 270,
++    "outer_minus_trousers_m": 0.0549,
++    "band_vertices": 14866,
++    "found": true,
++    "patches_wholly_coat": 48
++   }
++  },
++  "skirt": {
++   "vertices_reweighted": 11177,
++   "vertices_all_skirt": 8915,
++   "hem_y": 0.3144,
++   "belt_y": 0.9192,
++   "thigh_radius": 0.1123
++  },
++  "hair_rule": {
++   "free_hair_vertices": 0,
++   "ponytail_vertices": 620
++  },
++  "hair": {
++   "vertices_reweighted": 620,
++   "kind": "ponytail",
++   "top": [
++    -0.1519,
++    1.5427,
++    -0.0047
++   ],
++   "end": [
++    -0.1349,
++    1.3532,
++    -0.0047
++   ]
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/pipeline/body/rest_r3_e.json b/pipeline/body/rest_r3_e.json
+new file mode 100644
+index 0000000..18b912d
+--- /dev/null
++++ b/pipeline/body/rest_r3_e.json
+@@ -0,0 +1,2339 @@
++{
++ "source": "/home/user/wt/feel-j/pipeline/_explore/lale_round3/r3_e/rigged_2k.glb",
++ "height": 1.66,
++ "scale_from_file": 1.6600000663956203,
++ "weights": "own",
++ "bones": [
++  {
++   "name": "root",
++   "parent": -1,
++   "head": [
++    0.022695,
++    0.0,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  {
++   "name": "pelvis",
++   "parent": 0,
++   "head": [
++    0.022695,
++    0.872149,
++    0.003242
++   ],
++   "rot": [
++    0.9856551,
++    -0.1183539,
++    0.1203185,
++    -0.1183542,
++    0.0235142,
++    0.9926929,
++    -0.1203182,
++    -0.9926929,
++    0.009169
++   ]
++  },
++  {
++   "name": "spine_01",
++   "parent": 1,
++   "head": [
++    0.035664,
++    0.982383,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    1e-07,
++    0.0,
++    -0.0,
++    7e-07,
++    0.9999998,
++    0.0,
++    -0.9999999,
++    5e-07
++   ]
++  },
++  {
++   "name": "spine_02",
++   "parent": 2,
++   "head": [
++    0.035664,
++    1.048317,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    1e-07,
++    -0.0,
++    -0.0,
++    7e-07,
++    0.9999998,
++    0.0,
++    -0.9999999,
++    5e-07
++   ]
++  },
++  {
++   "name": "spine_03",
++   "parent": 3,
++   "head": [
++    0.035664,
++    1.118555,
++    0.003242
++   ],
++   "rot": [
++    0.9878048,
++    0.1097564,
++    -0.1104316,
++    0.1097561,
++    0.0121958,
++    0.9938836,
++    0.1104318,
++    -0.9938837,
++    4e-07
++   ]
++  },
++  {
++   "name": "spine_04",
++   "parent": 4,
++   "head": [
++    0.031717,
++    1.154082,
++    0.003242
++   ],
++   "rot": [
++    0.9878048,
++    0.1097563,
++    -0.1104315,
++    0.1097559,
++    0.0121958,
++    0.9938836,
++    0.1104317,
++    -0.9938837,
++    4e-07
++   ]
++  },
++  {
++   "name": "spine_05",
++   "parent": 5,
++   "head": [
++    0.022695,
++    1.235273,
++    0.003242
++   ],
++   "rot": [
++    0.9953346,
++    0.0681444,
++    -0.0683037,
++    0.0681441,
++    0.004666,
++    0.9976645,
++    0.0683039,
++    -0.9976644,
++    3e-07
++   ]
++  },
++  {
++   "name": "neck_01",
++   "parent": 6,
++   "head": [
++    0.003242,
++    1.403867,
++    0.003242
++   ],
++   "rot": [
++    0.8711344,
++    -0.3350512,
++    0.3589784,
++    -0.3350508,
++    0.1288661,
++    0.9333458,
++    -0.3589787,
++    -0.9333456,
++    3e-07
++   ]
++  },
++  {
++   "name": "neck_02",
++   "parent": 7,
++   "head": [
++    0.019772,
++    1.446845,
++    0.003242
++   ],
++   "rot": [
++    0.8711337,
++    -0.3350515,
++    0.3589799,
++    -0.3350521,
++    0.1288667,
++    0.9333453,
++    -0.3589792,
++    -0.9333454,
++    2e-07
++   ]
++  },
++  {
++   "name": "head",
++   "parent": 8,
++   "head": [
++    0.035664,
++    1.488164,
++    0.003242
++   ],
++   "rot": [
++    0.871134,
++    -0.3350517,
++    0.3589788,
++    -0.3350512,
++    0.1288663,
++    0.9333457,
++    -0.3589792,
++    -0.9333454,
++    2e-07
++   ]
++  },
++  {
++   "name": "clavicle_l",
++   "parent": 6,
++   "head": [
++    0.035664,
++    1.358477,
++    0.048633
++   ],
++   "rot": [
++    0.9146491,
++    -0.0731568,
++    -0.3975736,
++    -0.0731583,
++    0.9372937,
++    -0.3407761,
++    0.3975733,
++    0.3407761,
++    0.8519429
++   ]
++  },
++  {
++   "name": "upperarm_l",
++   "parent": 10,
++   "head": [
++    -0.009727,
++    1.31957,
++    0.145899
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635811,
++    -0.1108976,
++    -0.0635821,
++    0.5072428,
++    -0.8594545,
++    0.110897,
++    0.8594542,
++    0.4990389
++   ]
++  },
++  {
++   "name": "lowerarm_l",
++   "parent": 11,
++   "head": [
++    -0.035664,
++    1.118555,
++    0.262617
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543687,
++    0.0257592,
++    0.6336784,
++    -0.7731676,
++    -0.0543692,
++    0.7731671,
++    0.6318671
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_l",
++   "parent": 12,
++   "head": [
++    -0.03222,
++    1.06957,
++    0.302649
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543689,
++    0.0257594,
++    0.6336784,
++    -0.7731676,
++    -0.0543693,
++    0.7731671,
++    0.6318671
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_l",
++   "parent": 12,
++   "head": [
++    -0.028775,
++    1.020586,
++    0.342682
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543689,
++    0.0257594,
++    0.6336785,
++    -0.7731676,
++    -0.0543693,
++    0.7731671,
++    0.6318672
++   ]
++  },
++  {
++   "name": "hand_l",
++   "parent": 12,
++   "head": [
++    -0.02533,
++    0.971601,
++    0.382714
++   ],
++   "rot": [
++    0.9983736,
++    0.0180712,
++    0.0540663,
++    0.0180704,
++    0.7991913,
++    -0.6008052,
++    -0.0540667,
++    0.6008047,
++    0.797565
++   ]
++  },
++  {
++   "name": "index_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.008903,
++    0.947407,
++    0.417959
++   ],
++   "rot": [
++    0.9272882,
++    0.1070841,
++    0.3587046,
++    0.1070837,
++    0.8422951,
++    -0.5282728,
++    -0.3587047,
++    0.5282724,
++    0.7695835
++   ]
++  },
++  {
++   "name": "index_01_l",
++   "parent": 16,
++   "head": [
++    0.01464,
++    0.912735,
++    0.46847
++   ],
++   "rot": [
++    0.9795355,
++    0.0511607,
++    0.1946594,
++    0.05116,
++    0.8720998,
++    -0.4866465,
++    -0.1946596,
++    0.4866461,
++    0.8516353
++   ]
++  },
++  {
++   "name": "index_02_l",
++   "parent": 17,
++   "head": [
++    0.020454,
++    0.8982,
++    0.493905
++   ],
++   "rot": [
++    0.9667785,
++    0.1038171,
++    0.2335829,
++    0.1038154,
++    0.6755752,
++    -0.7299458,
++    -0.2335837,
++    0.7299452,
++    0.6423538
++   ]
++  },
++  {
++   "name": "index_03_l",
++   "parent": 18,
++   "head": [
++    0.026268,
++    0.880032,
++    0.509894
++   ],
++   "rot": [
++    0.9667784,
++    0.1038173,
++    0.233583,
++    0.1038156,
++    0.6755746,
++    -0.7299463,
++    -0.2335838,
++    0.7299457,
++    0.6423531
++   ]
++  },
++  {
++   "name": "middle_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.018245,
++    0.949556,
++    0.416044
++   ],
++   "rot": [
++    0.9832617,
++    0.0520745,
++    0.1745974,
++    0.0520737,
++    0.8379918,
++    -0.5431926,
++    -0.1745978,
++    0.5431921,
++    0.8212537
++   ]
++  },
++  {
++   "name": "middle_01_l",
++   "parent": 20,
++   "head": [
++    -0.005708,
++    0.910555,
++    0.47501
++   ],
++   "rot": [
++    0.9930788,
++    0.0332209,
++    0.1126516,
++    0.0332201,
++    0.8405418,
++    -0.5407273,
++    -0.1126519,
++    0.5407268,
++    0.833621
++   ]
++  },
++  {
++   "name": "middle_02_l",
++   "parent": 21,
++   "head": [
++    -0.002075,
++    0.893113,
++    0.5019
++   ],
++   "rot": [
++    0.9907376,
++    0.064835,
++    0.1193101,
++    0.0648346,
++    0.5461577,
++    -0.8351697,
++    -0.1193105,
++    0.8351692,
++    0.5368958
++   ]
++  },
++  {
++   "name": "middle_03_l",
++   "parent": 22,
++   "head": [
++    0.000832,
++    0.872765,
++    0.514981
++   ],
++   "rot": [
++    0.9907376,
++    0.0648355,
++    0.1193103,
++    0.0648347,
++    0.5461561,
++    -0.8351707,
++    -0.1193108,
++    0.8351702,
++    0.5368941
++   ]
++  },
++  {
++   "name": "thumb_01_l",
++   "parent": 15,
++   "head": [
++    0.004466,
++    0.93163,
++    0.409604
++   ],
++   "rot": [
++    0.7126126,
++    0.3059276,
++    0.6313408,
++    0.3059263,
++    0.6743373,
++    -0.6720703,
++    -0.6313416,
++    0.6720693,
++    0.3869501
++   ]
++  },
++  {
++   "name": "thumb_02_l",
++   "parent": 24,
++   "head": [
++    0.026995,
++    0.907648,
++    0.423412
++   ],
++   "rot": [
++    0.8346035,
++    0.2894459,
++    0.4686765,
++    0.2894436,
++    0.4934695,
++    -0.8201892,
++    -0.4686781,
++    0.820188,
++    0.3280734
++   ]
++  },
++  {
++   "name": "thumb_03_l",
++   "parent": 25,
++   "head": [
++    0.04153,
++    0.882212,
++    0.433586
++   ],
++   "rot": [
++    0.8346024,
++    0.2894448,
++    0.4686792,
++    0.2894456,
++    0.4934713,
++    -0.8201874,
++    -0.4686788,
++    0.8201873,
++    0.3280742
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.032861,
++    0.940823,
++    0.420041
++   ],
++   "rot": [
++    0.986576,
++    -0.0548614,
++    -0.1538095,
++    -0.0548622,
++    0.7757825,
++    -0.628611,
++    0.1538092,
++    0.6286106,
++    0.7623588
++   ]
++  },
++  {
++   "name": "pinky_01_l",
++   "parent": 27,
++   "head": [
++    -0.042045,
++    0.903288,
++    0.465563
++   ],
++   "rot": [
++    0.9991388,
++    -0.0215229,
++    -0.0354664,
++    -0.0215232,
++    0.4619215,
++    -0.8866597,
++    0.0354661,
++    0.8866593,
++    0.4610608
++   ]
++  },
++  {
++   "name": "pinky_02_l",
++   "parent": 28,
++   "head": [
++    -0.042772,
++    0.885119,
++    0.47501
++   ],
++   "rot": [
++    0.9985281,
++    -0.0294292,
++    -0.0455493,
++    -0.02943,
++    0.4114104,
++    -0.910975,
++    0.0455487,
++    0.9109746,
++    0.4099391
++   ]
++  },
++  {
++   "name": "pinky_03_l",
++   "parent": 29,
++   "head": [
++    -0.043499,
++    0.870584,
++    0.481551
++   ],
++   "rot": [
++    0.9985281,
++    -0.0294292,
++    -0.0455491,
++    -0.0294298,
++    0.4114103,
++    -0.910975,
++    0.0455486,
++    0.9109746,
++    0.4099391
++   ]
++  },
++  {
++   "name": "ring_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.02533,
++    0.946795,
++    0.418515
++   ],
++   "rot": [
++    0.9999998,
++    4e-07,
++    0.0,
++    -3e-07,
++    0.8219591,
++    -0.5695466,
++    -3e-07,
++    0.5695463,
++    0.8219591
++   ]
++  },
++  {
++   "name": "ring_01_l",
++   "parent": 31,
++   "head": [
++    -0.02533,
++    0.907648,
++    0.47501
++   ],
++   "rot": [
++    0.9984813,
++    0.0182228,
++    0.0519875,
++    0.0182221,
++    0.7813313,
++    -0.6238506,
++    -0.0519877,
++    0.6238502,
++    0.7798128
++   ]
++  },
++  {
++   "name": "ring_02_l",
++   "parent": 32,
++   "head": [
++    -0.023877,
++    0.890206,
++    0.496812
++   ],
++   "rot": [
++    0.9970505,
++    0.0383415,
++    0.0664823,
++    0.0383409,
++    0.5015658,
++    -0.8642696,
++    -0.0664826,
++    0.8642691,
++    0.4986167
++   ]
++  },
++  {
++   "name": "ring_03_l",
++   "parent": 33,
++   "head": [
++    -0.022423,
++    0.871311,
++    0.507713
++   ],
++   "rot": [
++    0.9970505,
++    0.0383412,
++    0.0664822,
++    0.038341,
++    0.5015668,
++    -0.864269,
++    -0.0664824,
++    0.8642685,
++    0.4986177
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_l",
++   "parent": 11,
++   "head": [
++    -0.018372,
++    1.252565,
++    0.184805
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635814,
++    -0.1108974,
++    -0.0635819,
++    0.5072415,
++    -0.8594552,
++    0.1108971,
++    0.8594549,
++    0.4990376
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_l",
++   "parent": 11,
++   "head": [
++    -0.027018,
++    1.18556,
++    0.223711
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635813,
++    -0.1108974,
++    -0.0635819,
++    0.5072422,
++    -0.8594549,
++    0.1108971,
++    0.8594545,
++    0.4990384
++   ]
++  },
++  {
++   "name": "clavicle_r",
++   "parent": 6,
++   "head": [
++    0.035664,
++    1.358476,
++    -0.042148
++   ],
++   "rot": [
++    0.0826875,
++    -0.9173113,
++    -0.3894901,
++    -0.9173114,
++    0.0826894,
++    -0.3894891,
++    0.38949,
++    0.3894894,
++    -0.8346224
++   ]
++  },
++  {
++   "name": "upperarm_r",
++   "parent": 37,
++   "head": [
++    -0.009727,
++    1.313086,
++    -0.139414
++   ],
++   "rot": [
++    0.9736037,
++    -0.1979697,
++    -0.1135923,
++    -0.1979694,
++    -0.48477,
++    -0.8519422,
++    0.1135928,
++    0.8519422,
++    -0.5111654
++   ]
++  },
++  {
++   "name": "lowerarm_r",
++   "parent": 38,
++   "head": [
++    -0.035664,
++    1.118555,
++    -0.256133
++   ],
++   "rot": [
++    0.9874974,
++    0.142051,
++    0.0683358,
++    0.1420515,
++    -0.6139875,
++    -0.7764279,
++    -0.068335,
++    0.776428,
++    -0.6264893
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_r",
++   "parent": 39,
++   "head": [
++    -0.031238,
++    1.068262,
++    -0.296713
++   ],
++   "rot": [
++    0.9874974,
++    0.1420511,
++    0.0683357,
++    0.1420515,
++    -0.6139874,
++    -0.7764279,
++    -0.0683351,
++    0.776428,
++    -0.6264892
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_r",
++   "parent": 39,
++   "head": [
++    -0.026811,
++    1.01797,
++    -0.337294
++   ],
++   "rot": [
++    0.9874974,
++    0.1420511,
++    0.0683358,
++    0.1420515,
++    -0.6139879,
++    -0.7764276,
++    -0.068335,
++    0.7764277,
++    -0.6264896
++   ]
++  },
++  {
++   "name": "hand_r",
++   "parent": 39,
++   "head": [
++    -0.022385,
++    0.967677,
++    -0.377874
++   ],
++   "rot": [
++    0.9578851,
++    0.2756904,
++    0.0803149,
++    0.2756909,
++    -0.8047231,
++    -0.5257515,
++    -0.0803134,
++    0.525752,
++    -0.8468374
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.030504,
++    0.943996,
++    -0.41475
++   ],
++   "rot": [
++    0.8077872,
++    -0.5606191,
++    -0.1821682,
++    -0.5606186,
++    -0.635137,
++    -0.5313258,
++    0.1821702,
++    0.5313253,
++    -0.8273489
++   ]
++  },
++  {
++   "name": "pinky_01_r",
++   "parent": 43,
++   "head": [
++    -0.040406,
++    0.915116,
++    -0.45972
++   ],
++   "rot": [
++    0.9750845,
++    -0.2076237,
++    -0.0781134,
++    -0.2076237,
++    -0.7301837,
++    -0.6509405,
++    0.078114,
++    0.6509407,
++    -0.7550982
++   ]
++  },
++  {
++   "name": "pinky_02_r",
++   "parent": 44,
++   "head": [
++    -0.042659,
++    0.896344,
++    -0.481496
++   ],
++   "rot": [
++    0.9976221,
++    -0.0594373,
++    -0.0348792,
++    -0.0594374,
++    -0.4859309,
++    -0.8719735,
++    0.0348792,
++    0.8719735,
++    -0.4883078
++   ]
++  },
++  {
++   "name": "pinky_03_r",
++   "parent": 45,
++   "head": [
++    -0.04341,
++    0.877572,
++    -0.492008
++   ],
++   "rot": [
++    0.9976221,
++    -0.0594372,
++    -0.0348792,
++    -0.0594373,
++    -0.4859299,
++    -0.8719741,
++    0.0348791,
++    0.8719741,
++    -0.4883068
++   ]
++  },
++  {
++   "name": "ring_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.023259,
++    0.94729,
++    -0.412825
++   ],
++   "rot": [
++    0.996583,
++    -0.0797224,
++    -0.0215891,
++    -0.0797219,
++    -0.8601608,
++    -0.5037531,
++    0.0215905,
++    0.5037534,
++    -0.8635771
++   ]
++  },
++  {
++   "name": "ring_01_r",
++   "parent": 47,
++   "head": [
++    -0.024638,
++    0.915116,
++    -0.46798
++   ],
++   "rot": [
++    0.9999998,
++    -9e-07,
++    2e-07,
++    -4e-07,
++    -0.8106794,
++    -0.5854897,
++    8e-07,
++    0.5854902,
++    -0.8106788
++   ]
++  },
++  {
++   "name": "ring_02_r",
++   "parent": 48,
++   "head": [
++    -0.024638,
++    0.895593,
++    -0.495012
++   ],
++   "rot": [
++    0.9933335,
++    0.0966607,
++    0.0628075,
++    0.0966613,
++    -0.4015852,
++    -0.9107059,
++    -0.0628069,
++    0.910706,
++    -0.4082507
++   ]
++  },
++  {
++   "name": "ring_03_r",
++   "parent": 49,
++   "head": [
++    -0.023136,
++    0.873817,
++    -0.504773
++   ],
++   "rot": [
++    0.9933335,
++    0.0966605,
++    0.0628075,
++    0.096661,
++    -0.4015833,
++    -0.9107068,
++    -0.0628069,
++    0.9107069,
++    -0.4082488
++   ]
++  },
++  {
++   "name": "middle_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.016148,
++    0.948696,
++    -0.410684
++   ],
++   "rot": [
++    0.8193367,
++    0.5498446,
++    0.162351,
++    0.5498451,
++    -0.6734428,
++    -0.4941099,
++    -0.1623497,
++    0.4941107,
++    -0.8541054
++   ]
++  },
++  {
++   "name": "middle_01_r",
++   "parent": 51,
++   "head": [
++    -0.005115,
++    0.915115,
++    -0.468731
++   ],
++   "rot": [
++    0.9660135,
++    0.2463997,
++    0.0781317,
++    0.2464001,
++    -0.7863965,
++    -0.5664511,
++    -0.0781309,
++    0.5664516,
++    -0.8203824
++   ]
++  },
++  {
++   "name": "middle_02_r",
++   "parent": 52,
++   "head": [
++    -0.002111,
++    0.89334,
++    -0.500268
++   ],
++   "rot": [
++    0.9728166,
++    0.1970784,
++    0.1216031,
++    0.197079,
++    -0.4288299,
++    -0.8816259,
++    -0.1216024,
++    0.8816261,
++    -0.4560124
++   ]
++  },
++  {
++   "name": "middle_03_r",
++   "parent": 53,
++   "head": [
++    0.000892,
++    0.871564,
++    -0.511531
++   ],
++   "rot": [
++    0.9728167,
++    0.1970783,
++    0.1216029,
++    0.1970786,
++    -0.428829,
++    -0.8816264,
++    -0.1216026,
++    0.8816266,
++    -0.4560114
++   ]
++  },
++  {
++   "name": "index_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.007263,
++    0.946075,
++    -0.413055
++   ],
++   "rot": [
++    0.4079941,
++    0.8457228,
++    0.3439378,
++    0.8457232,
++    -0.2081769,
++    -0.4913388,
++    -0.3439369,
++    0.4913398,
++    -0.8001821
++   ]
++  },
++  {
++   "name": "index_01_r",
++   "parent": 55,
++   "head": [
++    0.014408,
++    0.915115,
++    -0.463475
++   ],
++   "rot": [
++    0.8300727,
++    0.5340566,
++    0.1605067,
++    0.5340573,
++    -0.6784661,
++    -0.504446,
++    -0.1605044,
++    0.5044471,
++    -0.8483927
++   ]
++  },
++  {
++   "name": "index_02_r",
++   "parent": 56,
++   "head": [
++    0.019665,
++    0.898596,
++    -0.491257
++   ],
++   "rot": [
++    0.9065677,
++    0.3737287,
++    0.196116,
++    0.3737291,
++    -0.4949179,
++    -0.784463,
++    -0.196115,
++    0.7844633,
++    -0.5883495
++   ]
++  },
++  {
++   "name": "index_03_r",
++   "parent": 57,
++   "head": [
++    0.024921,
++    0.877571,
++    -0.507026
++   ],
++   "rot": [
++    0.9065681,
++    0.3737279,
++    0.1961157,
++    0.373728,
++    -0.4949165,
++    -0.7844644,
++    -0.1961153,
++    0.7844646,
++    -0.5883477
++   ]
++  },
++  {
++   "name": "thumb_01_r",
++   "parent": 42,
++   "head": [
++    0.002394,
++    0.938393,
++    -0.402653
++   ],
++   "rot": [
++    0.3894676,
++    0.6977528,
++    0.6012119,
++    0.6977524,
++    0.2025669,
++    -0.6871012,
++    -0.6012127,
++    0.6871005,
++    -0.4079649
++   ]
++  },
++  {
++   "name": "thumb_02_r",
++   "parent": 59,
++   "head": [
++    0.023419,
++    0.914365,
++    -0.41692
++   ],
++   "rot": [
++    0.6264672,
++    0.6112366,
++    0.4836615,
++    0.6112362,
++    -0.0002068,
++    -0.7914481,
++    -0.4836622,
++    0.7914476,
++    -0.373739
++   ]
++  },
++  {
++   "name": "thumb_03_r",
++   "parent": 60,
++   "head": [
++    0.039938,
++    0.887333,
++    -0.429685
++   ],
++   "rot": [
++    0.6264672,
++    0.6112365,
++    0.4836615,
++    0.6112362,
++    -0.0002068,
++    -0.7914481,
++    -0.4836622,
++    0.7914476,
++    -0.3737389
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_r",
++   "parent": 38,
++   "head": [
++    -0.018372,
++    1.248242,
++    -0.17832
++   ],
++   "rot": [
++    0.9736036,
++    -0.1979703,
++    -0.1135923,
++    -0.1979698,
++    -0.4847706,
++    -0.8519418,
++    0.1135932,
++    0.8519418,
++    -0.511166
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_r",
++   "parent": 38,
++   "head": [
++    -0.027018,
++    1.183398,
++    -0.217227
++   ],
++   "rot": [
++    0.9736036,
++    -0.1979702,
++    -0.1135922,
++    -0.1979696,
++    -0.4847699,
++    -0.8519423,
++    0.1135933,
++    0.8519422,
++    -0.5111653
++   ]
++  },
++  {
++   "name": "thigh_r",
++   "parent": 1,
++   "head": [
++    0.022695,
++    0.85918,
++    -0.100508
++   ],
++   "rot": [
++    0.9907985,
++    0.1049165,
++    0.0855231,
++    0.1049169,
++    -0.1960533,
++    -0.9749644,
++    -0.0855207,
++    0.9749653,
++    -0.2052564
++   ]
++  },
++  {
++   "name": "calf_r",
++   "parent": 64,
++   "head": [
++    0.055117,
++    0.489571,
++    -0.178321
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198635,
++    -0.185568,
++    -0.2198628,
++    -0.1432863,
++    -0.9649506,
++    0.1855697,
++    0.9649507,
++    -0.1855682
++   ]
++  },
++  {
++   "name": "foot_r",
++   "parent": 65,
++   "head": [
++    -0.009727,
++    0.152383,
++    -0.243165
++   ],
++   "rot": [
++    0.5855875,
++    0.6216217,
++    0.5202665,
++    0.6216208,
++    0.0675688,
++    -0.7803987,
++    -0.5202647,
++    0.7804006,
++    -0.3468442
++   ]
++  },
++  {
++   "name": "ball_r",
++   "parent": 66,
++   "head": [
++    0.068086,
++    0.035664,
++    -0.29504
++   ],
++   "rot": [
++    0.5855873,
++    0.6216219,
++    0.5202665,
++    0.621621,
++    0.0675687,
++    -0.7803985,
++    -0.5202648,
++    0.7804004,
++    -0.3468445
++   ]
++  },
++  {
++   "name": "calf_twist_02_r",
++   "parent": 65,
++   "head": [
++    0.033503,
++    0.377175,
++    -0.199935
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198638,
++    -0.185568,
++    -0.2198629,
++    -0.1432865,
++    -0.9649505,
++    0.1855699,
++    0.9649506,
++    -0.1855685
++   ]
++  },
++  {
++   "name": "calf_twist_01_r",
++   "parent": 65,
++   "head": [
++    0.011888,
++    0.264779,
++    -0.22155
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198637,
++    -0.185568,
++    -0.2198628,
++    -0.1432864,
++    -0.9649505,
++    0.1855699,
++    0.9649506,
++    -0.1855683
++   ]
++  },
++  {
++   "name": "thigh_twist_01_r",
++   "parent": 64,
++   "head": [
++    0.033503,
++    0.735977,
++    -0.126445
++   ],
++   "rot": [
++    0.9907985,
++    0.1049167,
++    0.0855232,
++    0.1049171,
++    -0.1960532,
++    -0.9749644,
++    -0.0855209,
++    0.9749653,
++    -0.2052564
++   ]
++  },
++  {
++   "name": "thigh_twist_02_r",
++   "parent": 64,
++   "head": [
++    0.04431,
++    0.612774,
++    -0.152383
++   ],
++   "rot": [
++    0.9907985,
++    0.1049167,
++    0.0855231,
++    0.104917,
++    -0.1960531,
++    -0.9749645,
++    -0.0855209,
++    0.9749653,
++    -0.2052563
++   ]
++  },
++  {
++   "name": "thigh_l",
++   "parent": 1,
++   "head": [
++    0.022695,
++    0.85918,
++    0.113476
++   ],
++   "rot": [
++    0.9939309,
++    0.0691834,
++    0.0855234,
++    0.069182,
++    0.2113236,
++    -0.9749646,
++    -0.0855235,
++    0.9749636,
++    0.205255
++   ]
++  },
++  {
++   "name": "calf_l",
++   "parent": 72,
++   "head": [
++    0.055117,
++    0.48957,
++    0.191289
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543741,
++    -0.1861774,
++    -0.154376,
++    0.1972464,
++    -0.9681228,
++    0.1861768,
++    0.9681219,
++    0.1675589
++   ]
++  },
++  {
++   "name": "foot_l",
++   "parent": 73,
++   "head": [
++    -0.009726,
++    0.152383,
++    0.249648
++   ],
++   "rot": [
++    0.7745411,
++    0.3381878,
++    0.5345227,
++    0.3381872,
++    0.4927192,
++    -0.8017837,
++    -0.5345221,
++    0.8017828,
++    0.2672611
++   ]
++  },
++  {
++   "name": "ball_l",
++   "parent": 74,
++   "head": [
++    0.068086,
++    0.035665,
++    0.288554
++   ],
++   "rot": [
++    0.7745412,
++    0.3381876,
++    0.5345227,
++    0.3381874,
++    0.4927191,
++    -0.8017837,
++    -0.5345219,
++    0.801783,
++    0.2672611
++   ]
++  },
++  {
++   "name": "calf_twist_02_l",
++   "parent": 73,
++   "head": [
++    0.033503,
++    0.377175,
++    0.210742
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543739,
++    -0.1861774,
++    -0.154376,
++    0.1972462,
++    -0.9681228,
++    0.1861766,
++    0.9681219,
++    0.1675587
++   ]
++  },
++  {
++   "name": "calf_twist_01_l",
++   "parent": 73,
++   "head": [
++    0.011888,
++    0.264779,
++    0.230195
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543739,
++    -0.1861773,
++    -0.154376,
++    0.1972461,
++    -0.9681229,
++    0.1861765,
++    0.968122,
++    0.1675587
++   ]
++  },
++  {
++   "name": "thigh_twist_01_l",
++   "parent": 72,
++   "head": [
++    0.033503,
++    0.735977,
++    0.139414
++   ],
++   "rot": [
++    0.9939309,
++    0.0691835,
++    0.0855234,
++    0.069182,
++    0.2113238,
++    -0.9749645,
++    -0.0855236,
++    0.9749635,
++    0.2052552
++   ]
++  },
++  {
++   "name": "thigh_twist_02_l",
++   "parent": 72,
++   "head": [
++    0.04431,
++    0.612774,
++    0.165351
++   ],
++   "rot": [
++    0.9939309,
++    0.0691835,
++    0.0855234,
++    0.069182,
++    0.2113236,
++    -0.9749646,
++    -0.0855236,
++    0.9749636,
++    0.205255
++   ]
++  },
++  {
++   "name": "skirt_1_1",
++   "parent": 1,
++   "head": [
++    0.157187,
++    0.91918,
++    0.140976
++   ],
++   "rot": [
++    0.7071065,
++    0.6930407,
++    0.1403392,
++    2e-07,
++    0.1984691,
++    -0.9801071,
++    -0.7071084,
++    0.6930407,
++    0.1403391
++   ]
++  },
++  {
++   "name": "skirt_1_2",
++   "parent": 80,
++   "head": [
++    0.18605,
++    0.717601,
++    0.169839
++   ],
++   "rot": [
++    0.7071065,
++    0.701327,
++    0.0902268,
++    1e-07,
++    0.1275997,
++    -0.9918257,
++    -0.7071084,
++    0.701327,
++    0.0902269
++   ]
++  },
++  {
++   "name": "skirt_1_3",
++   "parent": 81,
++   "head": [
++    0.204388,
++    0.516021,
++    0.188177
++   ],
++   "rot": [
++    0.7071064,
++    0.6978137,
++    0.114265,
++    2e-07,
++    0.1615948,
++    -0.9868572,
++    -0.7071085,
++    0.6978136,
++    0.114265
++   ]
++  },
++  {
++   "name": "skirt_2_1",
++   "parent": 1,
++   "head": [
++    0.022695,
++    0.91918,
++    0.214809
++   ],
++   "rot": [
++    0.9999986,
++    1e-07,
++    0.0,
++    1e-07,
++    0.1339362,
++    -0.9909897,
++    4.6e-06,
++    0.9909862,
++    0.1339361
++   ]
++  },
++  {
++   "name": "skirt_2_2",
++   "parent": 83,
++   "head": [
++    0.022695,
++    0.717601,
++    0.242053
++   ],
++   "rot": [
++    0.9999986,
++    1e-07,
++    -0.0,
++    1e-07,
++    0.2360945,
++    -0.9717299,
++    4.5e-06,
++    0.9717264,
++    0.236094
++   ]
++  },
++  {
++   "name": "skirt_2_3",
++   "parent": 84,
++   "head": [
++    0.022695,
++    0.516021,
++    0.291029
++   ],
++   "rot": [
++    0.9999986,
++    1e-07,
++    0.0,
++    1e-07,
++    0.1425372,
++    -0.9897894,
++    4.5e-06,
++    0.9897857,
++    0.1425371
++   ]
++  },
++  {
++   "name": "skirt_3_1",
++   "parent": 1,
++   "head": [
++    -0.07878,
++    0.91918,
++    0.107959
++   ],
++   "rot": [
++    0.7071153,
++    -0.7017874,
++    -0.0867169,
++    -1e-06,
++    0.1226365,
++    -0.9924517,
++    0.7070999,
++    0.7017872,
++    0.0867169
++   ]
++  },
++  {
++   "name": "skirt_3_2",
++   "parent": 86,
++   "head": [
++    -0.096393,
++    0.717601,
++    0.125572
++   ],
++   "rot": [
++    0.7071154,
++    -0.691699,
++    -0.1468933,
++    -1e-06,
++    0.2077367,
++    -0.9781847,
++    0.7070998,
++    0.691699,
++    0.1468933
++   ]
++  },
++  {
++   "name": "skirt_3_3",
++   "parent": 87,
++   "head": [
++    -0.126664,
++    0.516021,
++    0.155843
++   ],
++   "rot": [
++    0.7071153,
++    -0.6934484,
++    -0.1384002,
++    -9e-07,
++    0.1957259,
++    -0.9806585,
++    0.7070999,
++    0.6934483,
++    0.1384002
++   ]
++  },
++  {
++   "name": "skirt_4_1",
++   "parent": 1,
++   "head": [
++    -0.098415,
++    0.91918,
++    0.006484
++   ],
++   "rot": [
++    3.6e-06,
++    -0.9999888,
++    -0.0048269,
++    8e-07,
++    0.0048267,
++    -0.9999883,
++    1.0000092,
++    -1e-07,
++    0.0
++   ]
++  },
++  {
++   "name": "skirt_4_2",
++   "parent": 89,
++   "head": [
++    -0.099388,
++    0.717601,
++    0.006484
++   ],
++   "rot": [
++    3.7e-06,
++    -0.9973141,
++    -0.0732495,
++    8e-07,
++    0.0732493,
++    -0.9973137,
++    1.0000092,
++    -1e-07,
++    0.0
++   ]
++  },
++  {
++   "name": "skirt_4_3",
++   "parent": 90,
++   "head": [
++    -0.114193,
++    0.516021,
++    0.006484
++   ],
++   "rot": [
++    3.6e-06,
++    -0.9923769,
++    -0.1232432,
++    8e-07,
++    0.123243,
++    -0.9923766,
++    1.0000092,
++    -1e-07,
++    0.0
++   ]
++  },
++  {
++   "name": "skirt_5_1",
++   "parent": 1,
++   "head": [
++    -0.081725,
++    0.91918,
++    -0.097936
++   ],
++   "rot": [
++    -0.7071164,
++    -0.7004853,
++    -0.0966146,
++    2e-06,
++    0.1366372,
++    -0.9906214,
++    0.7071003,
++    -0.7004851,
++    -0.0966146
++   ]
++  },
++  {
++   "name": "skirt_5_2",
++   "parent": 92,
++   "head": [
++    -0.101385,
++    0.717601,
++    -0.117596
++   ],
++   "rot": [
++    -0.7071165,
++    -0.6939662,
++    -0.1357379,
++    2e-06,
++    0.1919652,
++    -0.981402,
++    0.7071002,
++    -0.6939663,
++    -0.135738
++   ]
++  },
++  {
++   "name": "skirt_5_3",
++   "parent": 93,
++   "head": [
++    -0.129266,
++    0.516021,
++    -0.145477
++   ],
++   "rot": [
++    -0.7071166,
++    -0.6978098,
++    -0.1143469,
++    2e-06,
++    0.1617141,
++    -0.9868379,
++    0.7071001,
++    -0.6978101,
++    -0.1143469
++   ]
++  },
++  {
++   "name": "skirt_6_1",
++   "parent": 1,
++   "head": [
++    0.022695,
++    0.91918,
++    -0.20408
++   ],
++   "rot": [
++    -0.9999984,
++    -1e-07,
++    -0.0,
++    -1.5e-06,
++    0.2049678,
++    -0.9787681,
++    4.2e-06,
++    -0.9787657,
++    -0.2049689
++   ]
++  },
++  {
++   "name": "skirt_6_2",
++   "parent": 95,
++   "head": [
++    0.022695,
++    0.717601,
++    -0.246294
++   ],
++   "rot": [
++    -0.9999984,
++    1e-07,
++    0.0,
++    -1.4e-06,
++    0.2183432,
++    -0.9758714,
++    4e-06,
++    -0.975869,
++    -0.2183443
++   ]
++  },
++  {
++   "name": "skirt_6_3",
++   "parent": 96,
++   "head": [
++    0.022695,
++    0.516021,
++    -0.291396
++   ],
++   "rot": [
++    -0.9999984,
++    -2e-07,
++    0.0,
++    -1.5e-06,
++    0.1473722,
++    -0.9890805,
++    4.2e-06,
++    -0.9890782,
++    -0.1473735
++   ]
++  },
++  {
++   "name": "skirt_7_1",
++   "parent": 1,
++   "head": [
++    0.167339,
++    0.91918,
++    -0.13816
++   ],
++   "rot": [
++    -0.7071069,
++    0.6900759,
++    0.1542573,
++    4e-07,
++    0.218153,
++    -0.9759145,
++    -0.7071071,
++    -0.6900759,
++    -0.1542574
++   ]
++  },
++  {
++   "name": "skirt_7_2",
++   "parent": 98,
++   "head": [
++    0.199201,
++    0.717601,
++    -0.170022
++   ],
++   "rot": [
++    -0.707107,
++    0.6979088,
++    0.1136804,
++    3e-07,
++    0.1607686,
++    -0.986992,
++    -0.707107,
++    -0.6979089,
++    -0.1136804
++   ]
++  },
++  {
++   "name": "skirt_7_3",
++   "parent": 99,
++   "head": [
++    0.222419,
++    0.516021,
++    -0.19324
++   ],
++   "rot": [
++    -0.7071071,
++    0.7022975,
++    0.0823288,
++    4e-07,
++    0.1164307,
++    -0.9931988,
++    -0.7071069,
++    -0.7022978,
++    -0.0823288
++   ]
++  },
++  {
++   "name": "braid_01",
++   "parent": 9,
++   "head": [
++    -0.151864,
++    1.542717,
++    -0.004653
++   ],
++   "rot": [
++    -5e-07,
++    -0.9960317,
++    0.0889966,
++    -6e-07,
++    -0.0889965,
++    -0.9960318,
++    0.999999,
++    -0.0,
++    0.0
++   ]
++  },
++  {
++   "name": "braid_02",
++   "parent": 101,
++   "head": [
++    -0.143397,
++    1.447963,
++    -0.004653
++   ],
++   "rot": [
++    -6e-07,
++    -0.9960317,
++    0.0889966,
++    -6e-07,
++    -0.0889965,
++    -0.9960318,
++    0.999999,
++    -1e-07,
++    0.0
++   ]
++  }
++ ],
++ "hip_h": 0.85918,
++ "ankle_h": 0.152383,
++ "skirt": {
++  "chains": [
++   {
++    "angle_deg": 45.0,
++    "bones": [
++     "skirt_1_1",
++     "skirt_1_2",
++     "skirt_1_3"
++    ],
++    "points": [
++     [
++      0.157187,
++      0.91918,
++      0.140976
++     ],
++     [
++      0.18605,
++      0.717601,
++      0.169839
++     ],
++     [
++      0.204388,
++      0.516021,
++      0.188177
++     ],
++     [
++      0.227728,
++      0.314442,
++      0.211517
++     ]
++    ]
++   },
++   {
++    "angle_deg": 90.0,
++    "bones": [
++     "skirt_2_1",
++     "skirt_2_2",
++     "skirt_2_3"
++    ],
++    "points": [
++     [
++      0.022695,
++      0.91918,
++      0.214809
++     ],
++     [
++      0.022695,
++      0.717601,
++      0.242053
++     ],
++     [
++      0.022695,
++      0.516021,
++      0.291029
++     ],
++     [
++      0.022695,
++      0.314442,
++      0.320058
++     ]
++    ]
++   },
++   {
++    "angle_deg": 135.0,
++    "bones": [
++     "skirt_3_1",
++     "skirt_3_2",
++     "skirt_3_3"
++    ],
++    "points": [
++     [
++      -0.07878,
++      0.91918,
++      0.107959
++     ],
++     [
++      -0.096393,
++      0.717601,
++      0.125572
++     ],
++     [
++      -0.126664,
++      0.516021,
++      0.155843
++     ],
++     [
++      -0.155113,
++      0.314442,
++      0.184292
++     ]
++    ]
++   },
++   {
++    "angle_deg": 180.0,
++    "bones": [
++     "skirt_4_1",
++     "skirt_4_2",
++     "skirt_4_3"
++    ],
++    "points": [
++     [
++      -0.098415,
++      0.91918,
++      0.006484
++     ],
++     [
++      -0.099388,
++      0.717601,
++      0.006484
++     ],
++     [
++      -0.114193,
++      0.516021,
++      0.006484
++     ],
++     [
++      -0.139227,
++      0.314442,
++      0.006484
++     ]
++    ]
++   },
++   {
++    "angle_deg": 225.0,
++    "bones": [
++     "skirt_5_1",
++     "skirt_5_2",
++     "skirt_5_3"
++    ],
++    "points": [
++     [
++      -0.081725,
++      0.91918,
++      -0.097936
++     ],
++     [
++      -0.101385,
++      0.717601,
++      -0.117596
++     ],
++     [
++      -0.129266,
++      0.516021,
++      -0.145477
++     ],
++     [
++      -0.152623,
++      0.314442,
++      -0.168834
++     ]
++    ]
++   },
++   {
++    "angle_deg": 270.0,
++    "bones": [
++     "skirt_6_1",
++     "skirt_6_2",
++     "skirt_6_3"
++    ],
++    "points": [
++     [
++      0.022695,
++      0.91918,
++      -0.20408
++     ],
++     [
++      0.022695,
++      0.717601,
++      -0.246294
++     ],
++     [
++      0.022695,
++      0.516021,
++      -0.291396
++     ],
++     [
++      0.022695,
++      0.314442,
++      -0.321431
++     ]
++    ]
++   },
++   {
++    "angle_deg": 315.0,
++    "bones": [
++     "skirt_7_1",
++     "skirt_7_2",
++     "skirt_7_3"
++    ],
++    "points": [
++     [
++      0.167339,
++      0.91918,
++      -0.13816
++     ],
++     [
++      0.199201,
++      0.717601,
++      -0.170022
++     ],
++     [
++      0.222419,
++      0.516021,
++      -0.19324
++     ],
++     [
++      0.239128,
++      0.314442,
++      -0.209949
++     ]
++    ]
++   }
++  ],
++  "thigh_radius": 0.1123,
++  "rule": "otsu on the distance from the leg axes; the outer cluster stands round her below the crotch (tails: open in front, a vent behind); chains only where there is cloth"
++ },
++ "hair": {
++  "bones": [
++   "braid_01",
++   "braid_02"
++  ],
++  "kind": "ponytail"
++ },
++ "extras": {
++  "tag": "r3_e",
++  "vertices": 33540,
++  "skirt_rule": {
++   "otsu_threshold_m": 0.0893,
++   "outer_vertices": 3906,
++   "between_legs_front": 0,
++   "between_legs_back": 1,
++   "crotch_y": 0.7392,
++   "band_vertices": 9877,
++   "tails_rule": {
++    "otsu_threshold_m": 0.1163,
++    "outer_vertices": 5321,
++    "arc_deg_below_crotch": 270,
++    "outer_minus_trousers_m": 0.0549,
++    "band_vertices": 14866,
++    "found": true,
++    "patches_wholly_coat": 48
++   }
++  },
++  "skirt": {
++   "vertices_reweighted": 11177,
++   "vertices_all_skirt": 8915,
++   "hem_y": 0.3144,
++   "belt_y": 0.9192,
++   "thigh_radius": 0.1123
++  },
++  "hair_rule": {
++   "free_hair_vertices": 0,
++   "ponytail_vertices": 620
++  },
++  "hair": {
++   "vertices_reweighted": 620,
++   "kind": "ponytail",
++   "top": [
++    -0.1519,
++    1.5427,
++    -0.0047
++   ],
++   "end": [
++    -0.1349,
++    1.3532,
++    -0.0047
++   ]
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/pipeline/body/rig_extras.py b/pipeline/body/rig_extras.py
+index 6d04605..61297a0 100644
+--- a/pipeline/body/rig_extras.py
++++ b/pipeline/body/rig_extras.py
+@@ -25,6 +25,18 @@ THE SKIRT, BY RULE (a fused mesh: the generator gives one shell, coat and trouse
+    distance within 2 cm of the threshold, and everything of the band from the crotch up (the coat over the hips: no
+    seam where it hugs a hip), smoothed over the edges; its weights are that share of the skirt's and the rest of the
+    generator's own.
++3b. A COAT THAT DOES NOT CLOSE BETWEEN THE LEGS (open in front, a vent behind: it hangs as tails at her sides and behind
++   each leg; r3_e) fails 3 and is found by the TAILS rule: in the band from the hem's height up (above the ankles + 8 cm:
++   never the boots' toes) the outer cluster below the crotch (15 to 35 cm under it) stands round her over an arc of at
++   least 180 degrees (six 30-degree bins of at least 15 vertices each), at least 4 cm further from the legs than the
++   trousers (the medians of the two clusters), and is large (more than 1000 vertices). Here the band takes every vertex
++   weighted to the pelvis, the legs AND the fingers (a generator weights a coat's tails to the hands that hung beside
++   them in its A-pose: r3_e's tails are up to 40 % thumb and little finger), but none within 10 cm of a hand; and the
++   generator's share that is mixed back into a skirt vertex is its leg and pelvis weights only (no finger weight is left
++   on the coat). The hem is the 1st percentile of the cluster's height (a stray vertex is not the hem). Chains only
++   where there is cloth: a 45-degree chain is made only if its sector holds cloth in the lower half of the coat; a
++   vertex is weighted to the two present chains round it, or wholly to the nearer one across an opening (the front).
++   Trousers, a short jacket, a waistcoat: no arc, no skirt (checked on r3_e with her coat cut off: `--cut-coat`).
+ 5. Eight chains at 45 degrees round her hip midpoint (0 her forward, 90 her left), three bones each from the belt to
+    the hem, laid 1 cm inside the shell (the 75th percentile of the radius of the skirt's vertices at that angle and height), parented
+    to the pelvis, never to the thighs. Each skirt vertex: the two nearest chains by angle, the two nearest bones along
+@@ -81,6 +93,8 @@ def main():
+     ap.add_argument('--tag', default=figure.TAG)
+     ap.add_argument('--no-export', action='store_true')
+     ap.add_argument('--no-picture', action='store_true')
++    ap.add_argument('--cut-coat', action='store_true', help='a check of the rule: her coat below the belt deleted first (no skirt must be found)')
++    ap.add_argument('--rule-only', action='store_true', help='print the rule\'s finding and stop (nothing written)')
+     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
+     tag = args.tag
+     with open(os.path.join(figure.WORK, tag + '_rest.json')) as f:
+@@ -89,6 +103,8 @@ def main():
+     arm = bpy.data.objects['rig']
+     body = bpy.data.objects['body']
+     me = body.data
++    if args.cut_coat:
++        cut_coat(body, rest)
+     hb = {b['name']: np.array(b['head']) for b in rest['bones']}          # scene space
+     hip_h = rest['hip_h']
+     hip_mid = 0.5 * (hb['thigh_l'] + hb['thigh_r'])
+@@ -128,20 +144,78 @@ def main():
+     has_skirt = front >= 5 or back >= 5         # (a coat open in front has its skirt between the legs behind only)
+     report['skirt_rule'] = {'otsu_threshold_m': round(thr, 4), 'outer_vertices': int(outer.sum()), 'between_legs_front': front,
+                             'between_legs_back': back, 'crotch_y': round(crotch, 4), 'band_vertices': int(band.sum())}
++    tails = False
++    if not has_skirt:
++        # 3b. the tails rule (a coat open in front with a vent behind)
++        fing = [i for i, n in enumerate(names) if n.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]
++        fing_share = W[:, fing].sum(axis=1) / np.maximum(W.sum(axis=1), 1e-9)
++        hand_d = np.minimum.reduce([np.linalg.norm(co - hb['hand_' + s], axis=1) for s in 'lr'] +
++                                   [seg_dist(co, hb['hand_' + s], hb['middle_01_' + s] + 2.0 * (hb['middle_01_' + s] - hb['hand_' + s]))
++                                    for s in 'lr' if 'middle_01_' + s in hb])
++        band2 = (co[:, 1] < y_top) & (co[:, 1] > rest['ankle_h'] + 0.08) & (leg_share + fing_share > 0.9) & (leg_share > 0.3) & (hand_d > 0.10)
++        thr2 = otsu(d[band2]) if band2.sum() > 100 else 1e9
++        outer2 = band2 & (d > thr2)
++        for _ in range(3):
++            votes = np.zeros(nv)
++            count = np.zeros(nv)
++            np.add.at(votes, edges[:, 0], outer2[edges[:, 1]])
++            np.add.at(votes, edges[:, 1], outer2[edges[:, 0]])
++            np.add.at(count, edges[:, 0], 1)
++            np.add.at(count, edges[:, 1], 1)
++            outer2 = band2 & np.where(count > 0, votes / np.maximum(count, 1) > 0.5, outer2)
++        ang_all = np.degrees(np.arctan2(co[:, 2] - hip_mid[2], co[:, 0] - hip_mid[0])) % 360.0
++        low = outer2 & (co[:, 1] < crotch - 0.15) & (co[:, 1] > crotch - 0.35)
++        bins = np.histogram(ang_all[low], bins=12, range=(0.0, 360.0))[0]
++        arc = int((bins >= 15).sum()) * 30
++        gap = float(np.median(d[outer2]) - np.median(d[band2 & ~outer2])) if outer2.sum() > 20 and (band2 & ~outer2).sum() > 20 else 0.0
++        tails = arc >= 180 and gap >= 0.04 and int(outer2.sum()) > 1000
++        report['skirt_rule'].update({'tails_rule': {'otsu_threshold_m': round(thr2, 4), 'outer_vertices': int(outer2.sum()),
++                                                    'arc_deg_below_crotch': arc, 'outer_minus_trousers_m': round(gap, 4),
++                                                    'band_vertices': int(band2.sum()), 'found': bool(tails)}})
++        if tails:
++            has_skirt = True
++            band, outer, thr = band2, outer2, thr2
++            # the generator's mesh comes in patches (its UV charts): a patch of the band that is mostly coat (the outer
++            # cluster, or weighted to a finger far from the hands: the generator's own sign of a tail) is coat all
++            # through, so a panel that hugs a thigh is not split between coat and trousers
++            parent = np.arange(nv)
++
++            def root(x):
++                while parent[x] != x:
++                    parent[x] = parent[parent[x]]
++                    x = parent[x]
++                return x
++            for a0, b0 in edges:
++                ra, rb = root(int(a0)), root(int(b0))
++                if ra != rb:
++                    parent[ra] = rb
++            comp = np.array([root(i) for i in range(nv)])
++            sign = band & (outer | ((fing_share > 0.05) & (hand_d > 0.15)))
++            tot = np.bincount(comp, weights=band.astype(float), minlength=nv)
++            hit = np.bincount(comp, weights=sign.astype(float), minlength=nv)
++            patch_coat = band & (hit[comp] > 0.5 * np.maximum(tot[comp], 1.0))
++            report['skirt_rule']['tails_rule']['patches_wholly_coat'] = int(len(set(comp[patch_coat].tolist())))
++    if args.rule_only:
++        print('[rig_extras] rule:', json.dumps(report['skirt_rule']), flush=True)
++        return
+     extra = []            # (name, parent name, head scene, tail scene)
+     skirt_block = None
+     skirt_w = {}          # vertex -> {group: weight}
+     if has_skirt:
+         S_idx = np.where(outer)[0]
+-        y_hem = float(co[S_idx, 1].min())
++        y_hem = float(np.percentile(co[S_idx, 1], 1.0)) if tails else float(co[S_idx, 1].min())
+         rel = co[S_idx] - hip_mid
+         ang = np.degrees(np.arctan2(rel[:, 2], rel[:, 0])) % 360.0          # 0 forward (+x), 90 her left (+z)
+         rad = np.hypot(rel[:, 0], rel[:, 2])
+         ys = [y_top - j * (y_top - y_hem) / N_BONES for j in range(N_BONES + 1)]
+         chains = []
++        present = []
+         for c in range(N_CHAINS):
+             a = c * 45.0
+             da = np.abs((ang - a + 180.0) % 360.0 - 180.0)
++            if tails and int(((da < 22.5) & (co[S_idx, 1] < 0.5 * (y_top + y_hem))).sum()) < 30:
++                continue                    # (chains only where there is cloth: the open front has none)
++            present.append(c)
+             pts = []
+             for j, y in enumerate(ys):
+                 sel = (da < 22.5) & (np.abs(co[S_idx, 1] - y) < 0.04)
+@@ -162,6 +236,8 @@ def main():
+             return t * t * (3.0 - 2.0 * t)
+         band = band & (co[:, 1] >= y_hem - 0.005)          # (never below the hem: the calves are trousers)
+         soft = band * np.maximum(smooth(thr - 0.02, thr + 0.02, d), smooth(crotch - 0.10, crotch + 0.02, co[:, 1]))
++        if tails:
++            soft = np.maximum(soft, (band & patch_coat).astype(float))
+         for _ in range(3):
+             acc = soft.copy()
+             cnt = np.ones(nv)
+@@ -180,6 +256,17 @@ def main():
+             c0 = int(math.floor(a)) % N_CHAINS
+             c1 = (c0 + 1) % N_CHAINS
+             fa = a - math.floor(a)
++            if len(present) < N_CHAINS:
++                # the present chains round this vertex; across an opening (two neighbours more than 45 degrees apart)
++                # wholly to the nearer one
++                lo = max([p for p in present if p * 45.0 <= angr[k]], default=present[-1])
++                hi = min([p for p in present if p * 45.0 > angr[k]], default=present[0])
++                span = (hi - lo) % N_CHAINS * 45.0 or 360.0
++                off = (angr[k] - lo * 45.0) % 360.0
++                c0, c1 = lo, hi
++                fa = off / span
++                if span > 45.0:
++                    fa = 0.0 if off < span - off else 1.0
+             t = (y_top - co[vi, 1]) / max(y_top - y_hem, 1e-6) * N_BONES - 0.5      # bone centres at 0, 1, 2
+             t = min(max(t, 0.0), N_BONES - 1.0)
+             j0 = int(math.floor(t))
+@@ -197,13 +284,20 @@ def main():
+             mix = {g: w * sv for g, w in ws.items()}
+             gen = W[vi]
+             gt = float(gen.sum())
++            if tails:                                           # (the generator's leg and pelvis weights only)
++                gen = np.where(np.isin(np.arange(len(names)), leg_cols), gen, 0.0)
++                gt = float(gen.sum())
++                if gt <= 0.0:
++                    sv = 1.0
+             if sv < 1.0 and gt > 0.0:
+                 for gi in np.nonzero(gen)[0]:
+                     mix[names[gi]] = mix.get(names[gi], 0.0) + (1.0 - sv) * float(gen[gi]) / gt
+             skirt_w[int(vi)] = mix
+         skirt_block = {'chains': chains, 'thigh_radius': round(float(np.percentile(d[band & ~outer & (co[:, 1] > crotch - 0.25)], 90)), 4)
+                        if (band & ~outer).sum() > 20 else 0.09,
+-                       'rule': 'otsu on the distance from the leg axes; the outer cluster passes between the legs (front or back)'}
++                       'rule': ('otsu on the distance from the leg axes; the outer cluster stands round her below the crotch '
++                                '(tails: open in front, a vent behind); chains only where there is cloth') if tails else
++                       'otsu on the distance from the leg axes; the outer cluster passes between the legs (front or back)'}
+         report['skirt'] = {'vertices_reweighted': len(skirt_w), 'vertices_all_skirt': int((soft > 0.99).sum()), 'hem_y': round(y_hem, 4), 'belt_y': round(y_top, 4),
+                            'thigh_radius': skirt_block['thigh_radius']}
+ 
+@@ -232,6 +326,38 @@ def main():
+             hair_w[int(vi)] = {names_h[j0]: 1.0 - f, names_h[j1]: hair_w.get(int(vi), {}).get(names_h[j1], 0.0) + f}
+         hair_block = {'bones': names_h}
+         report['hair'] = {'vertices_reweighted': len(hair_w)}
++    else:
++        # a short tied ponytail (r3_e): hair weighted to the head that stands behind the skull (13 cm behind the head
++        # joint) and hangs at least 10 cm below the head joint, more than 300 vertices: a chain of two bones from its
++        # top (the tie) to its lowest point, weighted by height, blended into the head over its top quarter. A bun
++        # (h1) sits higher and passes untouched.
++        tail = (head_share > 0.6) & (co[:, 0] < hb['head'][0] - 0.13) & (co[:, 1] < hb['head'][1] + 0.06) & (co[:, 1] > sh_y - 0.08)
++        if tail.sum() > 300 and float(co[tail, 1].min()) < hb['head'][1] - 0.10:
++            report['hair_rule']['ponytail_vertices'] = int(tail.sum())      # (only when found: a bun's report is as before)
++            H = np.where(tail)[0]
++            low = co[H][np.argmin(co[H, 1])]
++            y_top = float(np.percentile(co[H, 1], 97.0))
++            topv = co[H][co[H, 1] > y_top - 0.02]
++            top = np.array([float(np.median(topv[:, 0])), y_top, float(np.median(co[H, 2]))])
++            low = np.array([float(np.median(co[H][co[H, 1] < low[1] + 0.03][:, 0])), float(low[1]), top[2]])
++            pts = [list(map(float, top + (low - top) * (k / 2.0))) for k in range(3)]
++            names_h = ['braid_01', 'braid_02']
++            for k in range(2):
++                extra.append((names_h[k], 'head' if k == 0 else names_h[k - 1], pts[k], pts[k + 1]))
++            span = max(top[1] - low[1], 1e-6)
++            for vi in H:
++                u = (top[1] - co[vi, 1]) / span                 # 0 at the tie .. 1 at the end
++                ws = {}
++                hd = min(max(1.0 - u / 0.25, 0.0), 1.0)         # the head over the top quarter
++                t = min(max(u * 2.0 - 0.5, 0.0), 1.0)
++                ws['braid_01'] = (1.0 - hd) * (1.0 - t)
++                ws['braid_02'] = (1.0 - hd) * t
++                if hd > 0.0:
++                    ws['head'] = hd
++                hair_w[int(vi)] = ws
++            hair_block = {'bones': names_h, 'kind': 'ponytail'}
++            report['hair'] = {'vertices_reweighted': len(hair_w), 'kind': 'ponytail', 'top': [round(v, 4) for v in top],
++                              'end': [round(v, 4) for v in low]}
+ 
+     # ---------------------------------------------------------------- the bones in Blender
+     bpy.context.view_layer.objects.active = arm
+@@ -312,6 +438,26 @@ def main():
+         picture(body, arm, tag, skirt_w, hair_w, outer, report)
+ 
+ 
++def cut_coat(body, rest):
++    """A check of the rule: delete what stands off her legs below the belt (her coat), leaving the trousers, boots and
++    guards: the figure must then pass through untouched."""
++    import bmesh
++    me = body.data
++    hb = {b['name']: np.array(b['head']) for b in rest['bones']}
++    co = np.array([S(body.matrix_world @ v.co) for v in me.vertices])
++    d = np.minimum.reduce([seg_dist(co, hb['thigh_' + s], hb['calf_' + s]) for s in 'lr'] +
++                          [seg_dist(co, hb['calf_' + s], hb['foot_' + s]) for s in 'lr'])
++    hand_d = np.minimum.reduce([np.linalg.norm(co - hb['hand_' + s], axis=1) for s in 'lr'])
++    kill = (co[:, 1] < rest['hip_h'] + 0.02) & (co[:, 1] > rest['ankle_h'] + 0.08) & (d > 0.105) & (hand_d > 0.15)
++    bm = bmesh.new()
++    bm.from_mesh(me)
++    bm.verts.ensure_lookup_table()
++    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(kill)[0]], context='VERTS')
++    bm.to_mesh(me)
++    bm.free()
++    print('[rig_extras] --cut-coat: deleted', int(kill.sum()), 'vertices', flush=True)
++
++
+ def picture(body, arm, tag, skirt_w, hair_w, outer, report):
+     """Front, side and back of the rest figure: each skirt vertex in its chain's hue, darker down the chain; free hair
+     in yellow; the trousers kept on the generator's leg weights in grey-blue; the rest of her pale grey."""
+diff --git a/pipeline/body/wear.py b/pipeline/body/wear.py
+index a7c466f..12f0e62 100644
+--- a/pipeline/body/wear.py
++++ b/pipeline/body/wear.py
+@@ -287,6 +287,19 @@ def setup_dusk(js):
+         o = bpy.data.objects.new(name, l)
+         sc.collection.objects.link(o)
+         o.rotation_euler = rot
++    # body stage 1, items 6-8: the cool rim (the dusk's sky behind her, from both sides and above): her dark trousers,
++    # boots and corset are cut out of the dusk by a thin cool edge, so she reads at the game's size; her colours are not
++    # touched (the rim lights her edges only: it comes from behind her, against the camera)
++    for name, dx in (('rim_l', -0.75), ('rim_r', 0.75)):
++        l = bpy.data.lights.new(name, 'SUN')
++        l.energy = js.get('rim', 4.0)
++        l.color = (0.58, 0.74, 1.0)
++        l.angle = math.radians(6)
++        o = bpy.data.objects.new(name, l)
++        sc.collection.objects.link(o)
++        o.rotation_mode = 'QUATERNION'
++        # its light travels toward the camera (scene -Z = Blender -Y), sideways by dx and a little down
++        o.rotation_quaternion = Vector((dx, -1.0, -0.35)).normalized().to_track_quat('-Z', 'Y')
+     cam = bpy.data.cameras.new('cam')
+     co = bpy.data.objects.new('cam', cam)
+     sc.collection.objects.link(co)
+diff --git a/tools/workflows/sunturn-body-motion.js b/tools/workflows/sunturn-body-motion.js
+index 8aebb18..741da4d 100644
+--- a/tools/workflows/sunturn-body-motion.js
++++ b/tools/workflows/sunturn-body-motion.js
+@@ -13,6 +13,7 @@ const TAG = (args && args.tag) || 'h1'
+ const REST = (args && args.rest) || `pipeline/body/rest_${TAG}.json`
+ const WHO = (args && args.who) || 'the generated figure the owner chose'
+ const BRIEF = WT + '/docs/handoff/briefs/body_stage1_measures_and_bones.md'
++const EXTRA = (args && args.extra) || ''
+ 
+ const ANIM_SCHEMA = {
+   type: 'object',
+@@ -59,6 +60,7 @@ function animatorPrompt(round, newSet, oldSet, juryWords) {
+   let p = `You are the animator-engineer who puts the game's motion on the heroine's generated body. ${COMMON}\n\n` +
+     `The heroine is ${WHO} (tag \`${TAG}\`, rest file ${REST}). Your brief is ${BRIEF}: read it whole; your part is "The motion on her body", items 6 to 8; where it says "her coat" read "her clothes and her hair, whatever this figure wears" (a figure with a short jacket has no skirt to bell; her long hair is then the line that moves). Read ${WT}/docs/handoff/reports/body__stage1_PROGRESS.md whole (the log of the engineers before you: it holds the exact commands that pose her and draw a strip with her body in the game's frame, and the recipe by which this figure was brought in) and docs/handoff/reports/body__wear_study.md (what breaks when the motion meets a real body).\n\n`
+   if (round === 1) {
++    if (EXTRA) p += `What the director saw when this figure was first put on the motion, and what he asks beyond the brief:\n${EXTRA}\n\n`
+     p += `This is round 1. Before you change anything: check that /tmp/feel_tool_passO exists (the capsule figure's tool, the jury's "old" version); if it does not, build the lab's tool from the untouched working copy and copy it there. Then draw strip 5 and strip 2 with her body as they come out now, open them, and write what you see in the progress file before you plan. Known from the test body: the free hand is a flat open paddle at contacts and at her mouth in the recoil; in the catch she reaches forward with both arms and her knee reaches the stone late; in the air a skirt stands out as a flat tray; at the game's size a dark figure is lost on the dusk backdrop (the body's light needs a cool rim so that she reads); with a generated figure's measures the pops counts exceed their ceilings.\n\n`
+   } else {
+     p += `This is round 2. Round 1's jury did not give 8. Their words, viewer by viewer:\n${juryWords}\n\nWork on what they named, in the brief's terms; do not start over.\n\n`
