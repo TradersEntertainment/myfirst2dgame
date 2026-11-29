@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt
-index 083aebf..38e9875 100644
+index 083aebf..11ae199 100644
 --- a/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt
 +++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt
 @@ -59,7 +59,7 @@ feel 8ad66e329df63af0
@@ -7,7 +7,7 @@ index 083aebf..38e9875 100644
  start x42553333 xbeeb851f
  tunes 0
 -counts 3726 21 75 0 53 31
-+counts 3726 28 75 0 53 31
++counts 3726 29 75 0 53 31
  mark 0 s0_start 18954420f9e03c3d
  in 60 0 -
  mark 60 s1_beginner f379f3fb2ab24a2d
@@ -21,7 +21,15 @@ index 083aebf..38e9875 100644
  ev 161 landed 0 x40e84a6d x425475d2 xbeeb851f 37
  mark 188 s1_exhale 374515be59079dfa
  mark 200 s2_vault b3bb5ed408dce287
-@@ -196,6 +199,7 @@ sev 1346 plant_latch iron none 19 0 x4284199a x3e0f5c29
+@@ -95,6 +98,7 @@ stick 294 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+ in 1 1 dsP
+ mark 296 s2_vault_plant 239740eba4d5713a
+ in 76 1 -
++mark 314 s2_vault_bow 7a5b4bc251f22d6a
+ sev 317 vault_tick none none -1 0 x425c6f7b xbeeb851f
+ ev 321 footstep 0 x4099999a x425d1353 xbeeb851f 37
+ ev 329 took_off 3 x4123e2ab x425e5b03 xbeeb851f -1
+@@ -196,6 +200,7 @@ sev 1346 plant_latch iron none 19 0 x4284199a x3e0f5c29
  stick 1346 0 0 0 0
  in 1 1 ds
  in 8 1 -
@@ -29,7 +37,7 @@ index 083aebf..38e9875 100644
  ev 1354 took_off 3 x4110402a x428433d2 x3e8176b8 -1
  sev 1354 plant_resolve iron plant_perfect 19 1 x4284199a x3e0f5c29
  in 1 1 Ss
-@@ -298,7 +302,10 @@ sev 1713 hitch sign none 32 0 x42a1999a x3fcb851f
+@@ -298,7 +303,10 @@ sev 1713 hitch sign none 32 0 x42a1999a x3fcb851f
  mark 1722 s3_answer_16 a4433580edcbd653
  in 42 0 -
  ev 1760 landed 1 x416832d7 x42a497ba xbeeb851f 37
@@ -41,7 +49,7 @@ index 083aebf..38e9875 100644
  in 768 1 w
  ev 1805 footstep 1 x3fc00000 x42a501de xbeeb851f 37
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
-index cdd7d9c..ecbe12e 100644
+index cdd7d9c..19613c3 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -12,7 +12,6 @@ namespace show_detail {
@@ -278,8 +286,8 @@ index cdd7d9c..ecbe12e 100644
 +        for (const Hit& h : hits_) {
 +            if (!h.on || h.age > 24) continue;
 +            const float d = st::length(at - h.at);
-+            const float near = 1.0f - st::smoothstep(10.0f, 24.0f, static_cast<float>(h.age));
-+            k = st::min_of(k, 1.0f - near * (1.0f - st::smoothstep(0.18f, 0.42f, d)));
++            const float fresh = 1.0f - st::smoothstep(10.0f, 24.0f, static_cast<float>(h.age));
++            k = st::min_of(k, 1.0f - fresh * (1.0f - st::smoothstep(0.18f, 0.42f, d)));
 +        }
 +        return k;
 +    };
@@ -1946,7 +1954,7 @@ index 1175355..8e7c1b6 100644
 +
  }  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-index 995fc13..a1c3017 100644
+index 995fc13..bc46335 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 @@ -89,7 +89,7 @@
@@ -2025,7 +2033,7 @@ index 995fc13..a1c3017 100644
  struct FigureSpring {
      float x = 0.0f;
      float v = 0.0f;
-@@ -290,6 +330,14 @@ public:
+@@ -290,6 +330,15 @@ public:
      // A step on which she is not advanced (a hit-stop): the next advances come out of the freeze at an easing pace
      // (pass N: a hand that leaves a held pose at full speed is a pop).
      void hold() { held_ = 1; }
@@ -2033,14 +2041,15 @@ index 995fc13..a1c3017 100644
 +    // out by its last step; her cloth and hair go on moving). freeze_left: the frozen steps still to come after this
 +    // one. With the style off it is hold().
 +    void hold_step(const FigureFrame& f, std::int32_t freeze_left);
-+    std::int32_t move_phase() const { return mv_phase_; }   // figure_move_* (pass O; tests and the strips)
++    std::int32_t move_phase() const { return mv_phase_; }
++    float strike_bow() const { return bow_; }               // pass O round 2: m of the strike's bow at the pole's middle (tests)   // figure_move_* (pass O; tests and the strips)
 +    // The snap's steps, from the press to the contact step: her hands may move fast there (the pops measure leaves
 +    // them out on these steps, as the brief allows; nothing else)
 +    bool snap_step() const { return mv_phase_ == figure_move_snap || (mv_phase_ == figure_move_contact && mv_age_ == 0); }
      // The frame's parts: out.count and out.parts (kind, root and pelvis_drop are the caller's).
      void write_parts(LabPose& out) const;
  
-@@ -343,6 +391,11 @@ private:
+@@ -343,6 +392,11 @@ private:
      void settle_pops();
      void apply_recoil(const FigureFrame& f, const Situation& s);
      void apply_vault_flight(const FigureFrame& f, const Situation& s);
@@ -2052,7 +2061,7 @@ index 995fc13..a1c3017 100644
  
      bool ready_ = false;
      std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
-@@ -557,7 +610,51 @@ private:
+@@ -557,7 +611,51 @@ private:
      float recoil_turn_to_ = 0.0f;
      st::Vec2 recoil_push_;
      std::int32_t recoil_left_ = 0;           // advanced steps the snap is still held out before it rebounds
@@ -2169,10 +2178,10 @@ index b9684be..794f113 100644
 +   light. It becomes iron and glass at stage 2b: leave it.
 diff --git a/docs/handoff/reports/feel_lab__O_PROGRESS.md b/docs/handoff/reports/feel_lab__O_PROGRESS.md
 new file mode 100644
-index 0000000..2cfa5c8
+index 0000000..71acf05
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__O_PROGRESS.md
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,162 @@
 +# Feel lab pass O — progress (the strike is a move)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md.
@@ -2285,6 +2294,56 @@ index 0000000..2cfa5c8
 +  and the pulse add to it: S8 cells 1-5); the lab's own 6.5 flash (kind Flash, level 10, kept by test_feel_b) is still a
 +  white ball on a plant's latch (S6 cells 23-24): the breath layer's ring and flash are gone, that one is not mine to
 +  drop without the director.
++
++## Round 2 (the jury of round 1 gave 6; all three took this pass's version, Q, as the better)
++What they named, and what is done about it (in the brief's terms):
++- [x] R2-1 "fat beaded ropes of orange balls that hang and hide her" (all three): the ribbon (BreathShow::build_motes) is
++      now a thin band for its first 0.9 m (0.058 m quads at the root, 0.036 at its end, 0.024 m apart: a disc about 4 cm
++      across, thinner than her arm) and past it a sparse wake of small embers (0.03-0.042 m, 0.07-0.14 m apart, jittered
++      off the line, flickering), which carries the length on to link 16 (item 6) without beads. show_max_motes 74. The
++      strands thinner (0.024 m, half the amplitude). The ribbon gives way over her body (a capsule from her feet +0.25
++      to +1.55 m: 15 % inside) and over the thing struck for 24 steps after a hit (clear_of). The tier's root widening
++      down from 0.12 to 0.05 a tier.
++- [x] R2-2 "a glowing ring floating over her head for the whole walk-off" (viewer 3): it was the ribbon re-grown from
++      the pole's tip while she knelt (the path kept filling after the landing's embers fell) and then hung by the
++      exhale as a knot. BreathShow::fallen_: after the landing's embers fall nothing more is kept or hung until she
++      leaves the ground or a new breath starts. Gone (looked at 1800-1830 and S8).
++- [x] R2-3 "she hangs frozen in the same pose (strip 5 frames 6-12)... a freeze looks like a stall": the freeze is now
++      the blow going in. On the contact step the lab authors press_kin_ (the contact key pressed all the way: hips 9 cm
++      further at the point and 3 cm down, trunk 7 deg further over, head down on the point, front knee 20 deg higher,
++      striking arm folding 9 cm, free arm flung 16-26 deg further back); hold_step blends to it over the frozen steps
++      (eased out) with the old shake on top; the aim's steps go on from it. The pole bows under the push (LabFigure::bow_:
++      0.05 m on the contact step, loading to 0.12 m through the freeze with a fast quiver), then a spring (46 rad/s,
++      damping 0.24) snaps it back straight and past it as she is thrown off: "the snap of the pole at contact" (viewer 2).
++      The pole is drawn as a chain of four parts along its bow (figure_part_pole_bow 40..42; lab_max_parts and
++      figure_part_count 40 -> 43, which item 5 needed too; the probe's LabPose array grows by 3 parts).
++      The recoil is sharper: its blend over 5 steps (was 7), the pole's rebound 48 deg (was 35).
++- [x] R2-4 "the struck lamp and her body under a white ball (strip 7)": a point close in front of her chest (post 3's
++      port from above at 1206) cannot take the bow: contact_key rears her back from it (hips 0.2 m off it, trunk upright
++      and back, no press): a jab. The lab's own 6.5 flash, with the style on, is a 0.13 m quad in a warm flame colour at
++      level 3 (it was 0.18 m, white, level 10; the style off keeps it and test_feel_b's 2-frame count); the struck lamp's
++      leap smaller (flame 0.3 x leap, was 0.6; the glass glow 0.13-0.20 m, was 0.20-0.34), the contact flash 0.22 m (was
++      0.30); the contact's sparks leave the point already spread 5-17 cm along their way (no clump), and are 0.048 m.
++- [x] R2-5 "the landing is soft: she barely crouches before she is upright and strolling" (viewer 3): the catch is held
++      15 steps (was 10); when the script walks off before the rise is done she goes on rising as she walks, over 30 steps
++      (was 10). Seen in S8: the kneel holds cells 6-12, she rises through 13-18 while stepping off.
++- [x] The director's item 9 (left by round 1): lab_glow_gain = 0.12 (st_feel_lab.h) applied in st_feel_lab.cpp's
++      add_glow to every glow the lab hands the shell; show_glow_gain stays 1. feel_tool figure-measures now reports the
++      busiest step's glow count and the highest level under the gain and FAILS above 1.5 or at the cap (runs in make
++      test for all four records, both styles). The exhale's lamp swell capped at the core's 12 (1.44 under the gain; it
++      reached 1.8). draw_breath.py draws under the gain (GLOW_EXPOSURE = 1.1 / 0.12: the same pictures as round 1, which
++      were already calibrated to the K_0.12 stills); an older build's dump (no "glow_gain" field) is put under the same
++      gain, so old and new are drawn alike.
++- [x] Item 5 (the vault's plant and pivot): apply_move's figure_move_vault (9): the plant a lunge on her planted feet,
++      trunk forward (68 deg), both hands high on the pole (her right hand 0.47 m out at 72 deg, her left 0.26 m further up
++      the pole); the pivot: she rides it up (her hips up to 0.25 m over the solve's, toward her hands' height), hands
++      down at her hips on the pole under her, legs leading in a pike; the pole bowed (pass M's bend, now drawn as four
++      parts along a sine). Blend-in 9 steps, out 12 after the release. Looked at 290-340 every 2nd.
++- [x] Mark s2_vault_bow at step 314 (vault step 20, the deepest bow). 29 marks now. Play, events and the end digest
++      unchanged (the record gains one mark line and its count; the text one still line).
++- Measures now (style on / off): A 14+0 / 14+0, B 15+2 / 25+3, goal 0 / 0, the showpiece 28+1 / 49+14 (round 1: 27+1;
++      the one more is at the s4 vault's plant, 3531, the left hand after the plant's freeze). Planted-foot slide 0.00000.
++      Busiest glows: the showpiece 231 (step 1689), B 173; highest level 1.44 everywhere.
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
 index 40cbdb2..12f7a8d 100644
 --- a/native/demo/draw_breath.py
@@ -2495,7 +2554,7 @@ index 40cbdb2..12f7a8d 100644
              if clips:
                  os.makedirs(clips, exist_ok=True)
 diff --git a/native/demo/feel_playthrough_breath.txt b/native/demo/feel_playthrough_breath.txt
-index cd08944..a94fbde 100644
+index cd08944..effac95 100644
 --- a/native/demo/feel_playthrough_breath.txt
 +++ b/native/demo/feel_playthrough_breath.txt
 @@ -15,7 +15,10 @@ to the player as a number (A7.10).
@@ -2509,7 +2568,15 @@ index cd08944..a94fbde 100644
    1.342 s  landed light 7.26 m/s at x 53.12 y -0.46
               pattern landing low 0.15 high 0.00
    1.550 s  breath exhale 1 link (landed)
-@@ -114,6 +117,7 @@ to the player as a number (A7.10).
+@@ -27,6 +30,7 @@ to the player as a number (A7.10).
+              hit-stop granted (1): the world holds, the flame moves on
+   [still s2_vault_plant at 2.467 s, x 54.35 y -0.46]
+              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.00
++  [still s2_vault_bow at 2.617 s, x 54.95 y -0.46]
+   2.642 s  vault_tick at x 55.11 y -0.46
+              pattern vault_tick low 0.00 high 0.15
+   2.742 s  took_off launch vy 10.24 at x 55.59 y -0.46
+@@ -114,6 +118,7 @@ to the player as a number (A7.10).
    10.883 s  took_off jump vy 8.51 at x 63.87 y -0.46
    10.883 s  breath kept over a landing (5 links)
    11.217 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
@@ -2517,7 +2584,7 @@ index cd08944..a94fbde 100644
    11.283 s  took_off launch vy 9.02 at x 66.10 y 0.25
    11.283 s  plant_resolve iron plant_perfect perfect (bollard_3.top) in the air at x 66.05 y 0.14
               pattern plant_perfect low 0.45 high 0.50
-@@ -207,9 +211,12 @@ to the player as a number (A7.10).
+@@ -207,9 +212,12 @@ to the player as a number (A7.10).
    [still s3_answer_16 at 14.350 s, x 80.46 y 1.57]
    14.667 s  landed hard 14.51 m/s at x 82.30 y -0.46
               pattern landing low 0.70 high 0.20
@@ -2531,7 +2598,7 @@ index cd08944..a94fbde 100644
  == 4. the vault gap east of the signs: an ordinary vault over the 3.0 m gap, then a perfect one to the upper landing 3.6 m out   [mark s4_vault_gap]
    21.700 s  took_off jump vy 8.51 at x 92.62 y -0.46
 diff --git a/native/demo/feel_script_b.cpp b/native/demo/feel_script_b.cpp
-index 8635532..8b7fc08 100644
+index 8635532..b98e5e6 100644
 --- a/native/demo/feel_script_b.cpp
 +++ b/native/demo/feel_script_b.cpp
 @@ -123,6 +123,10 @@ void PlaythroughB::frame(const stdemo::LabInput& in) {
@@ -2545,13 +2612,14 @@ index 8635532..8b7fc08 100644
      const std::int32_t frozen_now = lab_.measures().frozen_steps - frozen_before;
      if (frozen_now > 0) {
          if (frozen_seen_ == 0) {
-@@ -825,6 +829,10 @@ void PlaythroughB::flow(std::vector<Beat>& beats, float x_stop, std::int32_t max
+@@ -825,6 +829,11 @@ void PlaythroughB::flow(std::vector<Beat>& beats, float x_stop, std::int32_t max
  
  std::int32_t PlaythroughB::play_breath() {
      breath_verbose_ = true;
 +    // pass O: the stills of the close strips' key pictures (steps of this play, which is deterministic; feel lab pass O)
-+    due_steps_ = {128u, 134u, 142u, 1349u, 1763u, 1771u, 1791u};
-+    due_names_ = {"s1_contact_2", "s1_contact_8", "s1_contact_16", "s3_bollard_hit_2", "s3_landing_2", "s3_landing_10", "s3_landing_30"};
++    // (round 2: s2_vault_bow, the vault's pivot at the pole's deepest bow, vault step 20)
++    due_steps_ = {128u, 134u, 142u, 313u, 1349u, 1763u, 1771u, 1791u};
++    due_names_ = {"s1_contact_2", "s1_contact_8", "s1_contact_16", "s2_vault_bow", "s3_bollard_hit_2", "s3_landing_2", "s3_landing_10", "s3_landing_30"};
 +    due_next_ = 0;
      auto pt = [&](std::string_view id) { return point_index(id); };
      line("Sunturn - the feel lab strip, pass M stage M-1: the showpiece of the breath (tek nefes), played as a fluent");
@@ -2721,19 +2789,46 @@ index 0e350b1..3533266 100644
      run.move = 1.0f;
      for (std::int32_t i = 0; i < 60; ++i) lab.step(run);   // at full run
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index dfb04cc..3c4e4cc 100644
+index dfb04cc..a8e12ac 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
-@@ -1184,7 +1184,7 @@ void test_figure_parts(Suite& s) {
-             longest = st::max_of(longest, q.size.y);
+@@ -1171,6 +1171,8 @@ void test_figure_parts(Suite& s) {
+     bool finite = true;
+     bool ids = true;
+     float longest = 0.0f;
++    float pole_most = 0.0f;
++    float pole_least = 10.0f;
+     for (std::int32_t i = 0; i < 4200; ++i) {
+         lab.step(figure_stream(i));
+         const stdemo::LabPose& p = lab.pose();
+@@ -1181,15 +1183,22 @@ void test_figure_parts(Suite& s) {
+             same_shape = same_shape && q.shape == shape[static_cast<std::size_t>(k)];
+             finite = finite && std::isfinite(q.base.x) && std::isfinite(q.base.y) && std::isfinite(q.base.z) && std::isfinite(q.roll_deg) &&
+                      q.size.x > 0.0f && q.size.y > 0.0f && q.size.z > 0.0f;
+-            longest = st::max_of(longest, q.size.y);
++            if (k != stdemo::figure_part_pole && k < stdemo::figure_part_pole_bow) longest = st::max_of(longest, q.size.y);
          }
++        // (pass O: the pole is drawn as four parts along its bow: their lengths together are the pole's)
++        float pole = p.parts[static_cast<std::size_t>(stdemo::figure_part_pole)].size.y;
++        for (std::int32_t k = stdemo::figure_part_pole_bow; k < stdemo::figure_part_pole_bow + 3; ++k) pole += p.parts[static_cast<std::size_t>(k)].size.y;
++        pole_most = st::max_of(pole_most, pole);
++        pole_least = st::min_of(pole_least, pole);
      }
 -    s.expect(stdemo::figure_part_count <= stdemo::lab_max_parts && stdemo::lab_max_parts == 40, "the cap on parts is 40 and the figure fits it");
+-    s.expect(count, "exactly 40 parts on every step");
 +    s.expect(stdemo::figure_part_count <= stdemo::lab_max_parts && stdemo::lab_max_parts == 43, "the cap on parts is 43 (pass O: the pole as a bow of four) and the figure fits it");
-     s.expect(count, "exactly 40 parts on every step");
++    s.expect(count, "exactly 43 parts on every step");
      s.expect(ids, "every part's id is its place in the list");
      s.expect(same_shape, "every id keeps one shape for good");
-@@ -1799,9 +1799,11 @@ void test_figure_continuity(Suite& s) {
+     s.expect(finite, "every part is finite with a positive size");
+-    s.expect(longest > 1.79f && longest < 1.81f, "the longest part is the pole, 1.8 m (" + f3(static_cast<double>(longest)) + ")");
++    s.expect(pole_least > 1.75f && pole_most > 1.79f && pole_most < 1.86f && longest < 0.9f,
++             "the pole's four parts are the pole, 1.8 m (" + f3(static_cast<double>(pole_least)) + " .. " + f3(static_cast<double>(pole_most)) +
++                 "), every other part shorter than 0.9 m (" + f3(static_cast<double>(longest)) + ")");
+ }
+ 
+ void test_figure_bones(Suite& s) {
+@@ -1799,9 +1808,11 @@ void test_figure_continuity(Suite& s) {
  void test_figure_holds_and_aims(Suite& s) {
      // A8.2: in a hit-stop everything holds but the fire: every part of the figure too. ACTION 9.2: on the
      // contact step and through the freeze the pole's hooded end is on the struck point, exactly; on a plant's
@@ -2746,7 +2841,7 @@ index dfb04cc..3c4e4cc 100644
      for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
      LabInput hit;
      hit.strike_pressed = true;
-@@ -2118,8 +2120,11 @@ void test_figure_strike_wheel(Suite& s) {
+@@ -2118,8 +2129,11 @@ void test_figure_strike_wheel(Suite& s) {
      // the aim held three steps past the freeze, then one wheel of the pole led by its own weight (forward and
      // down first, under her hand, up behind her and over), never fast, never under the floor; her knees give
      // under it; the staff stands again.
@@ -2758,7 +2853,7 @@ index dfb04cc..3c4e4cc 100644
      for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
      const float floor_y = lab.body().pos.y;
      const float stand = lab.figure().skeleton().hip_height;
-@@ -2181,6 +2186,126 @@ void test_figure_strike_wheel(Suite& s) {
+@@ -2181,6 +2195,134 @@ void test_figure_strike_wheel(Suite& s) {
               "and the staff stands again, its flame up, she upright");
  }
  
@@ -2813,6 +2908,8 @@ index dfb04cc..3c4e4cc 100644
 +    bool free_hand_off = false;
 +    bool handed_back = false;
 +    float worst_bone = 0.0f;
++    float bow_most = 0.0f;
++    float bow_past = 0.0f;
 +    stdemo::LabPose prev = lab.pose();
 +    bool was_frozen = false;
 +    st::Vec2 tip_was = lab.figure().pole_tip();
@@ -2849,6 +2946,8 @@ index dfb04cc..3c4e4cc 100644
 +        ang_was = tip_angle();
 +        tip_was = lab.figure().pole_tip();
 +        if (lab.figure().pole_aimed() && lab.strike().last_choice.point == port) worst_aim = st::max_of(worst_aim, st::length(lab.figure().pole_tip() - at));
++        if (lab.frozen()) bow_most = st::max_of(bow_most, lab.figure().strike_bow());
++        if (contact_at >= 0 && i > contact_at + 8 && bow_most > 0.0f) bow_past = st::min_of(bow_past, lab.figure().strike_bow());
 +        if (lab.frozen() && was_frozen) {
 +            float most = 0.0f;
 +            for (std::int32_t q = 0; q < 18; ++q) {
@@ -2872,11 +2971,15 @@ index dfb04cc..3c4e4cc 100644
 +    s.expect(least_step > 0.05f, "no step of the snap is held (its least move " + f3(static_cast<double>(least_step)) + " m)");
 +    s.expect(bow, "the contact is one bow: the rear foot far from the point, the hips driven at it, the striking hand out past her chest");
 +    s.expect(free_hand_off, "her free hand is off the pole at the contact (thrown back)");
-+    s.expect(frozen_pairs >= 4 && shake_least > 0.0005f && shake_most < 0.06f,
-+             "the freeze is held but not dead: her body moves " + f3(static_cast<double>(shake_least)) + " .. " + f3(static_cast<double>(shake_most)) +
-+                 " m a frozen step");
++    // (round 2: through the freeze she presses on into the blow, the most on its first steps: up to 9 cm a step)
++    s.expect(frozen_pairs >= 4 && shake_least > 0.0005f && shake_most < 0.09f,
++             "the freeze is held but not dead: she presses on into the blow and shakes, her body moves " + f3(static_cast<double>(shake_least)) + " .. " +
++                 f3(static_cast<double>(shake_most)) + " m a frozen step");
 +    s.expect(worst_aim < 1.0e-4f, "the pole's end stays on the point on every aimed step (worst " + st::fmt_fixed(static_cast<double>(worst_aim), 5) + " m)");
 +    s.expect(swing_at4 > 0.30f, "the lantern is out on its swing within four steps of the contact (" + f3(static_cast<double>(swing_at4)) + " rad)");
++    s.expect(bow_most > 0.09f && bow_past < -0.01f,
++             "the pole bows under the push through the freeze (" + f3(static_cast<double>(bow_most)) + " m) and snaps back past straight (" +
++                 f3(static_cast<double>(bow_past)) + " m)");
 +    s.expect(handed_back, "the move hands her back to the solve before she lands");
 +    s.expect(worst_bone < 0.002f, "her bones keep their lengths through the move (worst " + st::fmt_fixed(static_cast<double>(worst_bone), 4) + " m)");
 +    (void)strip;
@@ -2885,7 +2988,7 @@ index dfb04cc..3c4e4cc 100644
  void test_figure_idle_acts(Suite& s) {
      // The first four seconds of rest beside a lamp are already alive (the motion sheet's window): she looks up to
      // the lamp with her whole trunk, shifts her weight and steps, her free hand goes to her scarf, the pole taps.
-@@ -3166,6 +3291,7 @@ int main(int argc, char** argv) {
+@@ -3166,6 +3308,7 @@ int main(int argc, char** argv) {
          {"figure_air_never_held", test_figure_air_never_held},
          {"figure_stop_brace", test_figure_stop_brace},
          {"figure_strike_wheel", test_figure_strike_wheel},
