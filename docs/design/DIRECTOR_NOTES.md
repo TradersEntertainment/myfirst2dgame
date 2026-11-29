@@ -1859,3 +1859,30 @@ capsule could carry and an arm cannot); the gaze.
 6. **The engine's side is stage 2 of the body** (one posed skeletal mesh; the import through the headless entry
    the kit pass builds; two stills on the PC to prove the axes): after the kit pass is merged, because both edit
    the shell.
+
+## 58. The owner rejects the plain heroine; round 3 asks for a striking adult woman, within a stated limit (2026-11-29)
+
+**His words** on seeing `lale_r2_h1` on the game's motion: *"ya bu hiç olmadı; tripodan daha seksi bi model bul,
+ama çok açık olmasın, ama hatları dikkat çekici olsun, ama fazla değil; sınırı bil"* (this will not do at all;
+find a more attractive figure from the generator; not revealing; her lines should catch the eye, but not too much;
+know the limit). **What I saw** when I opened round 2's sheet again: six figures of one mould: a shapeless man's
+overcoat, greying hair in a bun, a grave face. That mould was my own brief ("grave, quiet", no make-up, a heavy
+coat). It is withdrawn: taste is his.
+
+**Rulings.**
+1. **She is striking by her silhouette and her face:** a defined waist, long legs, fitted clothes, long hair that
+   moves. She is an adult of about thirty, fully clothed, with a modest neckline. The limit is written into the
+   round (`docs/design/character/lale_r3_gen.json`, `the_limit`) and binds the helper: a figure that comes back
+   revealing, exaggerated, or reading as a teenager or a doll is retried once or dropped, never kept.
+2. **Four outfits of one woman** (a belted coat with a flared skirt: the tulip he once asked to see; a short
+   leather jacket; a long coat cut into three free panels with a woven sash, after the region's old three-skirted
+   robe; a waistcoat over a shirt); **two are rigged; he chooses**, from the sheet and from strips of both on the
+   game's motion. 16 calls at the very most; his typed word in the first helper's window; it replaces the "ters
+   lale" round.
+3. **The silhouette serves the game as well as his eye:** legs that read in every pose, a waist that turns, hair
+   as a second moving line. The overcoat hid all three; the capsule figure's long legs had given the first.
+4. **The tone holds.** An adult story does not need a drab woman. What stays out is glamour: no posing for the
+   camera, no camera on her body, no costume that reveals. Her weight in the story is what she does and loses.
+5. **The body's stage 1 is narrowed to its foundations** (frames, measures as data, the solve's twin, the coat's
+   and the hair's bones, drafts with a body), built so that another figure is one path away; the motion on her
+   body and the jury wait for the figure he chooses.

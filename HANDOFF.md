@@ -909,6 +909,19 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 15:10 UTC: THE OWNER REJECTED THE ROUND 2 HEROINE; ROUND 3 WAITS FOR HIS TYPED WORD**
+  (`DIRECTOR_NOTES.md` §58). He wants a more attractive figure, not revealing, "know the limit". Prepared and
+  pushed: `docs/design/character/lale_r3_gen.json` (one adult woman, four outfits, `the_limit` binding, two rigs,
+  16 calls at most), PC brief `docs/handoff/briefs/lale_round3_pc.md`; the FIRST helper was told and asks him for:
+  "Lale 3. tur (yeni figür) için en fazla 16 Tripo çağrısına onay veriyorum." Signals on the branch:
+  `pipeline/_explore/lale_round3/`, `previews/character/lale_r3_adaylar.jpg` (a waiter watches). When the rigged
+  figures land: put both on the motion with the foundations' recipe (end of
+  `docs/handoff/reports/body__stage1_PROGRESS.md`), show the owner strips of both, he chooses; then the motion on
+  her body and the jury (`tools/workflows/sunturn-body-stage1.js` from its Motion phase: write a short script
+  that starts there). **The body workflow `wf_b46074e3-d81` was STOPPED** (it would have authored poses for the
+  rejected figure). **Running instead in `/home/user/wt/feel-j`: one engineer on the foundations only** (items 1
+  to 5 of `body_stage1_measures_and_bones.md`, figure-independent, `lale_r2_h1` as the test body); its backup
+  loop is the same (`backup3.sh ... feel-j Body .body1_base`).
 - **29 Nov, about 14:40 UTC: THE BODY STUDY IS DONE; THE BODY'S STAGE 1 RUNS BESIDE THE KIT PASS**
   (`DIRECTOR_NOTES.md` §57). The study: the lab's joints drive the generated figure `lale_r2_h1` by her own rig;
   strips `previews/character/body/` (three shown to the owner as drafts); code `pipeline/body/`. **Running:
