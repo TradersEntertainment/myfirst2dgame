@@ -909,6 +909,22 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 22:00 UTC: THE BODY'S STAGE 2 IS MERGED (`51fd4cd`, gate green on `6104cff`) AND PC ROUND BODY
+  IS WITH THE SECOND HELPER** (brief `docs/handoff/briefs/feel_lab_pc_roundBody.md`; a waiter watches for
+  `docs/handoff/pc_runs/<date>/feel_lab_roundBody/REPORT.md`). Workflow `wf_4b371a8f-6eb`: nine review findings,
+  five repaired, the conflict over the animator's body files resolved at the merge (the animator's rest file and
+  manifest kept; her body re-exported in `BODY_WORK=/tmp/sunturn_body_work_merge` and shipped again: 103 bones;
+  reference stills re-rendered). What it gives: `pipeline/cozykit/body.py` (ship, check),
+  `Sunturn/SourceAssets/bodies/body_r3_e.{fbx,glb,asset.json}`, the setup's skeletal import into
+  `/Game/Sunturn/Gen/Body/`, `Data/body.json`, `FeelLab::set_body`, `Shell/SunturnBody.{h,cpp}`, `wear_tests`.
+  **Every time the animator's pass changes her bones (the third round runs now): keep the animator's
+  `pipeline/body/rest_r3_e.json` and `out/r3_e/`, then in a work folder of its own run `wear.py rest`,
+  `rig_extras.py`, `python -m cozykit.body ship --tag r3_e` and `check` (from `pipeline/`), `feel_tool dump-bones
+  <showpiece> --from 1 --to 128 --body Data/body/rest_r3_e.json` and `body_pcref.py --steps 126,128`, then the
+  suite; restore the two animator's files if only their absolute "source" path changed.** Known wart: that
+  "source" field holds an absolute path of whichever working copy ran the recipe; it should be repository-relative.
+  In the PC round the motion is round 2's (the leaning strike); her pole is still the lab's plain pole: the staff
+  with a clock enters the game in the next stage (the final report of stage 2 says where a staff's mesh hooks in).
 - **29 Nov, about 21:00 UTC: THE MOTION PASS ON `r3_e` IS MERGED (`ef48f73`, gate green; jury 6.0 / 6.0 twice,
   not signed; `DIRECTOR_NOTES.md` §62) AND A THIRD AUTHORING ROUND RUNS** (workflow `wf_3a03541d-603`,
   `tools/workflows/sunturn-body-motion.js`, in `/home/user/wt/feel-j` reset to `ef48f73`; base file
