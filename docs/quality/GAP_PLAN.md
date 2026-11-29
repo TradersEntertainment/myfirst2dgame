@@ -298,3 +298,13 @@ technology-production §5, with the household count from Q12).
 | Pigeon | a dark lump on the floor | a pale breast, a head that moves: the check-swing's cause must be seen |
 | Crowns | taken for decoration by a fresh eye | a crown that can be planted on looks like a seat |
 | Unlit lamps at dusk | only the lit lamp is found at once | a glint on unlit glass (the street's rule too) |
+
+## Feel lab pass S: what the stone cards do not do yet (brief feel_lab_passS_strip_stone.md, 2026-11-29)
+
+| Row | Seen | Wanted |
+|---|---|---|
+| Tops as cards | the lane's tops, steps and ledge are still one tinted cube each (cards stand upright) | cards that lie flat: the tops painted as cobbles and the kerb's worn upper face |
+| Light on the wall | the stone cards carry their own dusk light and take neither the lab's lamps nor her shadow | the lamps' pools on the wall and on the wet lane |
+| Foreground | nothing between the camera and the lane | an out-of-focus layer at the frame's lower edge (railings, plants, a chain) |
+| The cut's sides | the side faces of the blocks at the cut in the lane (x 51.4, 52.4) stay flat dark | stone there too (a card cannot turn; needs a side card or a real mesh) |
+| The street's middle | a pale cloudy wall in the middle of the street's own picture | street round 4 |

@@ -2,6 +2,9 @@
 
 usage: /opt/sunturn/venv/bin/python native/demo/draw_street.py [x ...]      (default 35 54 62 70)
 writes previews/feel_lab/street_behind_<x>.jpg (1920 x 1080).
+       ... draw_street.py --dressed [x ...]   (pass S; default 35 42 54 62 70)
+writes previews/feel_lab/strip_dressed_<x>.jpg (the view beside the engine's round-L still nearest to x) and
+strip_dressed_<x>_full.jpg (the view alone, 1920 x 1080).
 
 Drawn from the lab's own data only: probe_feel.json ("backdrop" cards, "statics", "lab".camera, the HUD's
 words), the strip's solid blocks (feel_tool dump-strip, for the height she stands at) and the picture tiles
@@ -26,20 +29,33 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data')
 BACKDROP = os.path.join(REPO, 'pipeline', 'backdrop', 'gurup', 'backdrop.json')
+STRIP = os.path.join(REPO, 'pipeline', 'backdrop', 'serit', 'backdrop.json')     # pass S: the strip's stone cards
+STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_lab_roundL')
+# Pass S: the engine's stills of round L and the camera x each was taken at, found by matching each still's house
+# row against these composites (x 28..86 in 0.5 m steps; best normalised correlation, see feel_lab__S_PROGRESS.md)
+STILL_X = {'body_03_l1_run.jpg': 53.0, 'body_04_l2_apex.jpg': 54.5, 'body_07_l5_landing.jpg': 57.5,
+           'body_08_b3_take_younger.jpg': 58.0, 'goal_end_plate.jpg': 66.5}
+NEAR = 1.5     # cards nearer than this (the strip's own faces) are drawn after the strip's shapes
 OUT = os.path.join(REPO, 'previews', 'feel_lab')
 W, H = 1920, 1080
 DUSK = 0.8
 
 
-def card_files(street='gurup'):
-    with open(BACKDROP, encoding='utf-8') as f:
-        doc = json.load(f)
-    n = {}
+def card_files():
+    """asset id -> picture file, for the street's tiles (bkd_gurup_<layer>_<n>) and, pass S, the strip's own
+    faces (bkd_serit_<n>, cozykit/strip.py): the ids cozykit/cards.py gives."""
     out = {}
-    for t in doc['tiles']:
-        k = n.get(t['layer'], 0)
-        n[t['layer']] = k + 1
-        out['bkd_%s_%s_%d' % (street, t['layer'], k)] = os.path.join(os.path.dirname(BACKDROP), t['file'])
+    for street, path in (('gurup', BACKDROP), ('serit', STRIP)):
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding='utf-8') as f:
+            doc = json.load(f)
+        n = {}
+        for t in doc['tiles']:
+            k = n.get(t['layer'], 0)
+            n[t['layer']] = k + 1
+            aid = 'bkd_%s_%d' % (street, k) if t['layer'] == 'strip' else 'bkd_%s_%s_%d' % (street, t['layer'], k)
+            out[aid] = os.path.join(os.path.dirname(path), t['file'])
     return out
 
 
@@ -92,13 +108,20 @@ def hexrgb(h, k=1.0):
     return tuple(int(min(255, int(h[i:i + 2], 16) * k)) for i in (0, 2, 4))
 
 
-def draw_box(dr, cam, pos, scale, tint, k=DUSK):
+# Pass S: the lane's top skin (a 1 cm cube) in the composites with the dusk engine's own response, measured in round K2
+# for #313D44 (it came out (27, 27.4, 27.7)): per channel, so the tops can be judged against the kerb card under them.
+K2_RESPONSE = (27.0 / 49.0, 27.4 / 61.0, 27.7 / 68.0)
+
+
+def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None):
     cx, y0, cz = pos
     w, h, d = scale
     x0, x1, y1 = cx - w / 2, cx + w / 2, y0 + h
     z0, z1 = cz - d / 2, cz + d / 2
     col = hexrgb(tint, k)
     top = hexrgb(tint, k * 1.08)
+    if response is not None:
+        col = top = tuple(int(min(255, c * r)) for c, r in zip(hexrgb(tint), response))
     front = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
     lid = [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]
     for face, c in ((lid, top), (front, col)):
@@ -119,44 +142,85 @@ def feet_y(blocks, x):
     return -0.46 if best is None else best
 
 
+def render(x, probe, strip, files, cards, fonts, dressed=False):
+    """The engine camera's view at x (PIL RGBA, W x H) and the feet height used."""
+    font_t, font_u = fonts
+    cam_p = probe['lab']['camera']
+    texts = probe['texts']
+    fy = feet_y(strip['blocks'], x)
+    cam = Cam(x, fy, cam_p)
+    canvas = Image.new('RGBA', (W, H), (20, 22, 30, 255))
+    far = [c for c in cards if c['z'] >= NEAR]
+    near = [c for c in cards if c['z'] < NEAR]
+    for c in far:
+        if c['asset'] in files and os.path.exists(files[c['asset']]):
+            draw_card(canvas, cam, c, files[c['asset']])
+    dr = ImageDraw.Draw(canvas)
+    statics = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
+    statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
+    for s in statics:
+        skin = dressed and abs(s['scale'][1] - 0.01) < 1e-6
+        draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'), response=K2_RESPONSE if skin else None)
+    # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts
+    for c in near:
+        if c['asset'] in files and os.path.exists(files[c['asset']]):
+            draw_card(canvas, cam, c, files[c['asset']])
+    dr = ImageDraw.Draw(canvas)
+    # the posts, bollards and their brass stand on the lane behind the faces' plane, never under a face card:
+    # drawn again so a card's flat quad (a sketch has no depth test) never covers them
+    for s in statics:
+        if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
+            draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
+    # the figure: a 0.45 x 1.7 m box in the body's tint, on the play plane
+    draw_box(dr, cam, (x, fy, 0.0), (0.45, 1.7, 0.3), probe['looks']['body'], k=0.9)
+    # the HUD's first lines as the shell draws them at dusk (cream on the picture)
+    dr.text((48, 30), texts['title'], font=font_t, fill=(244, 233, 208))
+    dr.text((48, 72), texts['not_game'] + '   ' + texts['title_en'] + ' · ' + texts['not_game_en'], font=font_u,
+            fill=(244, 233, 208))
+    return canvas, fy
+
+
 def main(argv):
-    xs = [float(a) for a in argv] or [35.0, 54.0, 62.0, 70.0]
+    dressed = '--dressed' in argv
+    argv = [a for a in argv if a != '--dressed']
+    xs = [float(a) for a in argv] or ([35.0, 42.0, 54.0, 62.0, 70.0] if dressed else [35.0, 54.0, 62.0, 70.0])
     with open(os.path.join(DATA, 'probe_feel.json'), encoding='utf-8') as f:
         probe = json.load(f)
     tool = os.path.join(HERE, 'build', 'gcc20', 'feel_tool')
     strip = json.loads(subprocess.check_output([tool, 'dump-strip']))
     files = card_files()
     cards = sorted(probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
-    cam_p = probe['lab']['camera']
-    texts = probe['texts']
     try:
-        font_t = ImageFont.truetype(os.path.join(DATA, 'fonts', 'title.ttf'), 30)
-        font_u = ImageFont.truetype(os.path.join(DATA, 'fonts', 'ui.ttf'), 15)
+        fonts = (ImageFont.truetype(os.path.join(DATA, 'fonts', 'title.ttf'), 30),
+                 ImageFont.truetype(os.path.join(DATA, 'fonts', 'ui.ttf'), 15))
     except OSError:
-        font_t = font_u = ImageFont.load_default()
+        fonts = (ImageFont.load_default(), ImageFont.load_default())
+    font_u = fonts[1]
     os.makedirs(OUT, exist_ok=True)
     for x in xs:
-        fy = feet_y(strip['blocks'], x)
-        cam = Cam(x, fy, cam_p)
-        canvas = Image.new('RGBA', (W, H), (20, 22, 30, 255))
-        for c in cards:
-            if c['asset'] in files and os.path.exists(files[c['asset']]):
-                draw_card(canvas, cam, c, files[c['asset']])
+        canvas, fy = render(x, probe, strip, files, cards, fonts, dressed)
         dr = ImageDraw.Draw(canvas)
-        statics = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
-        statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
-        for s in statics:
-            draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
-        # the figure: a 0.45 x 1.7 m box in the body's tint, on the play plane
-        draw_box(dr, cam, (x, fy, 0.0), (0.45, 1.7, 0.3), probe['looks']['body'], k=0.9)
-        # the HUD's first lines as the shell draws them at dusk (cream on the picture)
-        dr.text((48, 30), texts['title'], font=font_t, fill=(244, 233, 208))
-        dr.text((48, 72), texts['not_game'] + '   ' + texts['title_en'] + ' · ' + texts['not_game_en'], font=font_u,
-                fill=(244, 233, 208))
         dr.text((W - 360, H - 30), 'reference x = %g m (feet y %.2f) - draw_street.py' % (x, fy), font=font_u, fill=(200, 200, 200))
-        out = os.path.join(OUT, 'street_behind_%d.jpg' % int(round(x)))
-        canvas.convert('RGB').save(out, 'JPEG', quality=90)
-        print('wrote %s' % os.path.relpath(out, REPO))
+        if not dressed:
+            out = os.path.join(OUT, 'street_behind_%d.jpg' % int(round(x)))
+            canvas.convert('RGB').save(out, 'JPEG', quality=90)
+            print('wrote %s' % os.path.relpath(out, REPO))
+            continue
+        # pass S: beside the engine's still of round L nearest to x (the strip as boxes, before this pass)
+        name = min(STILL_X, key=lambda k: abs(STILL_X[k] - x)) if STILL_X else None
+        pair = Image.new('RGB', (W, H // 2 + 40), (16, 16, 18))
+        pair.paste(canvas.convert('RGB').resize((W // 2, H // 2), Image.LANCZOS), (0, 40))
+        pd = ImageDraw.Draw(pair)
+        pd.text((12, 10), 'pass S (drawn, not lit): x %g, the strip wears the wall' % x, font=font_u, fill=(230, 222, 200))
+        if name:
+            still = Image.open(os.path.join(STILLS, name)).convert('RGB').resize((W // 2, H // 2), Image.LANCZOS)
+            pair.paste(still, (W // 2, 40))
+            pd.text((W // 2 + 12, 10), 'engine, round L: %s (camera x ~%g)' % (name, STILL_X[name]), font=font_u, fill=(230, 222, 200))
+        out = os.path.join(OUT, 'strip_dressed_%d.jpg' % int(round(x)))
+        pair.save(out, 'JPEG', quality=90)
+        full = os.path.join(OUT, 'strip_dressed_%d_full.jpg' % int(round(x)))
+        canvas.convert('RGB').save(full, 'JPEG', quality=90)
+        print('wrote %s (+ _full)' % os.path.relpath(out, REPO))
     return 0
 
 

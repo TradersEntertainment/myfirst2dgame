@@ -1,0 +1,311 @@
+{
+ "about": "Sunturn feel lab pass S: the strip's front faces as the street's wall (cozykit/strip.py from previews/street/strip/strip.json). Metres: +X right, +Y up, z behind the play lane (the faces are at z -0.8).",
+ "tiles": [
+  {
+   "file": "serit_0.jpg",
+   "layer": "strip",
+   "rect": [
+    26,
+    26.6,
+    -4.0,
+    4
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    60,
+    800
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_1.jpg",
+   "layer": "strip",
+   "rect": [
+    26.6,
+    30.6,
+    -4.0,
+    0
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    400,
+    400
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_2.jpg",
+   "layer": "strip",
+   "rect": [
+    30.6,
+    31,
+    -4.0,
+    0.6
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    40,
+    460
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_3.jpg",
+   "layer": "strip",
+   "rect": [
+    31,
+    32.2,
+    -4.0,
+    0
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    120,
+    400
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_4.jpg",
+   "layer": "strip",
+   "rect": [
+    32.2,
+    32.45,
+    -4.0,
+    0.18
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    25,
+    418
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_5.jpg",
+   "layer": "strip",
+   "rect": [
+    32.45,
+    32.7,
+    -4.0,
+    0.36
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    25,
+    436
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_6.jpg",
+   "layer": "strip",
+   "rect": [
+    32.7,
+    34,
+    -4.0,
+    0.54
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    130,
+    454
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_7.jpg",
+   "layer": "strip",
+   "rect": [
+    34,
+    35.6,
+    -4.0,
+    1.74
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    160,
+    574
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_8.jpg",
+   "layer": "strip",
+   "rect": [
+    35.6,
+    45.8,
+    -4.0,
+    -0.46
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    1020,
+    354
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_9.jpg",
+   "layer": "strip",
+   "rect": [
+    37.5,
+    38.9,
+    1.5,
+    1.74
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    140,
+    24
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_10.jpg",
+   "layer": "strip",
+   "rect": [
+    41.2,
+    42.2,
+    1.5,
+    1.74
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    100,
+    24
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_11.jpg",
+   "layer": "strip",
+   "rect": [
+    45.8,
+    47,
+    -4.0,
+    0.14
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    120,
+    414
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_12.jpg",
+   "layer": "strip",
+   "rect": [
+    47,
+    48,
+    -4.0,
+    1.14
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    100,
+    514
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_13.jpg",
+   "layer": "strip",
+   "rect": [
+    48,
+    50.2,
+    -4.0,
+    -0.46
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    220,
+    354
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_14.jpg",
+   "layer": "strip",
+   "rect": [
+    50.2,
+    51.4,
+    -4.0,
+    -0.46
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    120,
+    354
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_15.jpg",
+   "layer": "strip",
+   "rect": [
+    51.4,
+    52.4,
+    -4.0,
+    -0.46
+   ],
+   "z": 0.59,
+   "ppm": 100.0,
+   "px": [
+    100,
+    354
+   ],
+   "how": "the back of the cut in the lane, darker: cut from previews/street/strip/strip.json at its own place"
+  },
+  {
+   "file": "serit_16.jpg",
+   "layer": "strip",
+   "rect": [
+    52.4,
+    93,
+    -4.0,
+    -0.46
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    4060,
+    354
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_17.jpg",
+   "layer": "strip",
+   "rect": [
+    93,
+    93.6,
+    -4.0,
+    6
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    60,
+    1000
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  }
+ ]
+}
