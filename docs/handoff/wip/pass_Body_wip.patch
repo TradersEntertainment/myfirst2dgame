@@ -265,7 +265,7 @@ index d66d97c..ef7c869 100644
  BodyM3 body_mul(const BodyM3& a, const BodyM3& b);
  BodyM3 body_transpose(const BodyM3& a);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 1d03043..2186e39 100644
+index 1d03043..64a486b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -818,6 +818,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
@@ -422,11 +422,83 @@ index 1d03043..2186e39 100644
          const st::Vec2 anchor = v2(a3);
          const st::Vec2 rest = st::normalized(st::Vec2{0.10f * pf.x, -1.0f});
          FigureChain& c = flap_[k];
+@@ -5032,6 +5052,8 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+         return true;
+     };
+     const float ground_s = s.air ? seconds_to_ground(f.collision, b.pos, b.vel, f.tuning->p.fall_gravity, 1.0f) : 0.0f;
++    const bool her = ms_.leg() != FigureMeasures{}.leg();   // body stage 1: a figure of her own measures (the default stays as it was)
++    const float rise_len = her ? 16.0f : 44.0f;              // the whole catch's rise, in steps
+ 
+     // ---- the phase ----
+     if (vault) {
+@@ -5095,13 +5117,26 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+             land_knee_ = st::Vec3{px - mv_fx_ * 0.04f, land_ground_ + 0.07f, 0.0f};
+             land_rear_ = st::Vec3{land_knee_.x - mv_fx_ * 0.40f, land_ground_ + 0.10f, 0.0f};
+             land_butt_ = st::Vec3{(land_size_ == 2 ? fa.x + mv_fx_ * 0.18f : b.pos.x + mv_fx_ * 0.32f), land_ground_, 0.0f};
++            if (her) {
++                // (body stage 1, round 2, a figure of her own measures: the catch in her metres. Her rear knee goes to
++                // the stone a thigh's length under her kneeling hips, her shin lies back along the stone from it, her
++                // toes curled under: the knee is ON the stone from the first steps, not a long lunge that kneels late)
++                const float ls = ms_.leg_scale();
++                const float kx = fa.x - mv_fx_ * 0.50f * ls;
++                land_knee_ = st::Vec3{kx, land_ground_ + 0.055f, 0.0f};
++                const float drop = ms_.ankle_h * 0.80f - 0.055f;
++                land_rear_ = st::Vec3{kx - mv_fx_ * std::sqrt(st::max_of(ms_.shin_len * ms_.shin_len - drop * drop, 0.01f)), land_ground_ + ms_.ankle_h * 0.80f, 0.0f};
++                land_butt_ = st::Vec3{(land_size_ == 2 ? fa.x + mv_fx_ * 0.22f * ls : b.pos.x + mv_fx_ * 0.32f * ls), land_ground_, 0.0f};
++            }
+         }
+         const bool moving = std::fabs(f.move) > 0.05f || !s.grounded;
+         // (round 2, the jury: "she barely crouches before she is upright and strolling again": the catch is held for a
+         // beat, and when she walks off before the rise is done she goes on rising as she walks, over a third of a second)
++        // (her measures, round 2's jury: "a deep crouch held for a beat, then she rises": the catch is held longer and
++        // the rise is quicker, done as she walks off)
+         if ((mv_phase_ == figure_move_catch || mv_phase_ == figure_move_rise) && moving) begin_move(figure_move_out, land_size_ == 2 ? 30 : 12);
+-        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? 15 : 8)) begin_move(figure_move_rise, 1);
+-        if (mv_phase_ == figure_move_rise && mv_age_ >= (land_size_ == 2 ? 44 : 30)) begin_move(figure_move_out, 18);
++        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? (her ? 22 : 15) : 8)) begin_move(figure_move_rise, 1);
++        if (mv_phase_ == figure_move_rise && static_cast<float>(mv_age_) >= (land_size_ == 2 ? rise_len : 30.0f)) begin_move(figure_move_out, 18);
+     }
+     if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
+     if (mv_phase_ == figure_move_none) {
+@@ -5265,10 +5300,22 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+         const float e = st::smoothstep(0.0f, 1.0f, rise);
+         if (land_size_ == 2) {
+             const st::Vec3 fa = sk_.ankle[fr];
+-            const st::Vec3 kneel{fa.x - fx * 0.44f, land_ground_ + 0.56f, 0.0f};
++            st::Vec3 kneel{fa.x - fx * 0.44f, land_ground_ + 0.56f, 0.0f};
++            if (her) {
++                // (her measures: the hips a thigh's length over the knee on the stone, the thigh a little forward)
++                kneel = st::Vec3{land_knee_.x + fx * 0.31f * ms_.thigh_len, land_knee_.y + 0.95f * ms_.thigh_len, 0.0f};
++            }
+             const st::Vec3 hips = st::lerp(kneel, p0, e);
+             A.q.pelvis = st::Vec3{hips.x - feet.x, hips.y - feet.y, solve.pelvis.z};
+-            A.spine(93.0f, 90.0f, st::lerp(86.0f, 91.0f, e), st::lerp(84.0f, 95.0f, e), st::lerp(80.0f, 97.0f, e));
++            if (her) {
++                // the weight of the fall: at the touchdown her trunk folds on over her front knee, her head down; over
++                // the held beat it comes up, and she rises upright
++                const float imp = (mv_phase_ == figure_move_catch ? 1.0f - 0.55f * st::smoothstep(5.0f, 22.0f, static_cast<float>(mv_age_)) : 0.45f) * (1.0f - e);
++                A.spine(93.0f - 20.0f * imp, 90.0f - 32.0f * imp, st::lerp(86.0f, 91.0f, e) - 38.0f * imp, st::lerp(84.0f, 95.0f, e) - 36.0f * imp,
++                        st::lerp(80.0f, 97.0f, e) - 22.0f * imp);
++            } else {
++                A.spine(93.0f, 90.0f, st::lerp(86.0f, 91.0f, e), st::lerp(84.0f, 95.0f, e), st::lerp(80.0f, 97.0f, e));
++            }
+             A.step_to(fr, st::Vec2{fa.x, fa.y}, st::Vec2{1.0f, 0.3f});
+             // the rear foot: from its place behind the knee it steps up to where the solve stands it (lifted, an arc)
+             const float u = st::smoothstep(0.15f, 0.6f, rise);
+@@ -5419,7 +5466,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+             break;
+         }
+         case figure_move_rise:
+-            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? 44.0f : 30.0f)));
++            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? rise_len : 30.0f)));
+             w = 1.0f;
+             break;
+         default:   // out: back into the solve's own pose
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index ac0f6a4..3fc9557 100644
+index ac0f6a4..f1c601f 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -223,3 +223,126 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+@@ -223,3 +223,142 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
  - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
  - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
  - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
@@ -553,6 +625,22 @@ index ac0f6a4..3fc9557 100644
 +  `bash native/mock_compile.sh` all passed; the four digests unchanged with the default measures and with hers, breath
 +  style on and off; the default figure's figure-measures byte-identical to the tree's own before my changes; her
 +  pops at or under every ceiling (see Step A3); planted slide 0.00000 m.
++
++---
++# Items 6 to 8 on r3_e, round 2 (the animator, 2026-11-29)
++Round 1's jury (her body against the capsules): exciting 6 / 6 / 6, watch 6 / 6 / 6, landing 4 / 4 / 4. All three named
++the same: (1) the landing that ends the long line (S4, S8) has no weight: a long low lunge that slides, then a stiff
++upright walk with the staff stood up like a lamp post; (2) her legs fold into a seated knot under the coat in the
++vault's flight (S6 13-24) and the air strikes (S7 21-28, 33-36), the coat flaring as a stiff disc round her hips;
++(3) at the game's size her teal coat and dark hair sink into the dark stone (S2 13-16 / 25-37, S3 41-49); (4) the staff
++held dead upright beside her as a prop in the run's first cells (S5 1-4), and lost against her arm (S7 1-3, 13-16);
++(5) the first jump's landing nearly straight-kneed (S1 7-9). Scratch work in `/tmp/bm2/`.
++
++## Step B0 - what the record does at the landing (dump-bones 1700-1900)
++Touchdown 1761/1762 from 5.6 m/s; still from 1766 to 1798 (32 steps); from 1800 a walk at 1.5 m/s with the staff as a
++walking stick (its butt set down every stride: the rule's speed, not mine to change). Her hips in the catch: 0.55 m
++over the stone (the catch's key is in pass O's metres: kneel 0.56 m over the stone, which her 0.36 m thigh cannot
++bring down to a knee on the stone: the long lunge the jury saw; the knee reaches the stone only at #1793).
 diff --git a/docs/handoff/reports/body__stage1_final.md b/docs/handoff/reports/body__stage1_final.md
 new file mode 100644
 index 0000000..0b74ecb
