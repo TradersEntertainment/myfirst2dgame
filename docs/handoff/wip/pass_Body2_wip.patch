@@ -2756,10 +2756,10 @@ index a755036..1edd2d0 100644
  	int32 Misses = 0;
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
 new file mode 100644
-index 0000000..fa63b9a
+index 0000000..a4c21d1
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,219 @@
 +// SunturnBody.cpp - see SunturnBody.h. Every engine call here follows SunturnSkelTest.cpp (PC rounds 7 and 11).
 +#include "Shell/SunturnBody.h"
 +
@@ -2794,6 +2794,7 @@ index 0000000..fa63b9a
 +		int32 Pelvis = INDEX_NONE;      // the mesh's pelvis bone
 +		FQuat Yaw = FQuat::Identity;    // -SunturnBodyYaw (G) and its inverse
 +		FQuat YawInverse = FQuat::Identity;
++		bool bRestOnly = false;         // -SunturnBodyRest: every bone at its reference (the PC brief's rest still)
 +		bool bVisible = false;
 +	};
 +	FBodyMap Map;
@@ -2893,6 +2894,7 @@ index 0000000..fa63b9a
 +		Map = FBodyMap();
 +		Map.Yaw = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(YawDeg));
 +		Map.YawInverse = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(-YawDeg));
++		Map.bRestOnly = FParse::Param(FCommandLine::Get(), TEXT("SunturnBodyRest"));
 +		Component->SetRelativeRotation(FRotator(0.0, double(YawDeg), 0.0));
 +		Component->RegisterComponent();
 +		Component->SetSkinnedAssetAndUpdate(Mesh, true);
@@ -2904,8 +2906,8 @@ index 0000000..fa63b9a
 +		{
 +			Names += (Index > 0 ? TEXT(", ") : TEXT("")) + Ref.GetBoneName(Index).ToString();
 +		}
-+		Diag.Info(FString::Printf(TEXT("body: %s, mesh %s, %d bones (%s ...), yaw %.0f (-SunturnBodyYaw)"), *AssetId, *Mesh->GetPathName(), Ref.GetNum(),
-+			*Names, double(YawDeg)));
++		Diag.Info(FString::Printf(TEXT("body: %s, mesh %s, %d bones (%s ...), yaw %.0f (-SunturnBodyYaw)%s"), *AssetId, *Mesh->GetPathName(), Ref.GetNum(),
++			*Names, double(YawDeg), Map.bRestOnly ? TEXT(", -SunturnBodyRest: every bone at its reference, only the pelvis' place from the lab") : TEXT("")));
 +		return Component;
 +	}
 +
@@ -2943,7 +2945,7 @@ index 0000000..fa63b9a
 +			const int32 Parent = Ref.GetParentIndex(M);
 +			const FTransform Carried = (Parent == INDEX_NONE) ? RefPose[M] : RefPose[M] * Map.Comp[Parent];
 +			const int32 J = Map.FrameOf[M];
-+			if (J == INDEX_NONE || J >= Body.Deltas.Num())
++			if (J == INDEX_NONE || J >= Body.Deltas.Num() || Map.bRestOnly)
 +			{
 +				Map.Comp[M] = Carried;
 +			}
@@ -2979,10 +2981,10 @@ index 0000000..fa63b9a
 +}
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.h b/Sunturn/Source/Sunturn/Shell/SunturnBody.h
 new file mode 100644
-index 0000000..9168891
+index 0000000..d13a044
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnBody.h
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,36 @@
 +// SunturnBody.h - body stage 2: the heroine's body in the game, one skeletal mesh posed by the feel lab's numbers.
 +//
 +// The lab (Shell/Demo/st_feel_lab.h) solves her bones every step and hands the frame (FSunturnBodyState) her pelvis
@@ -2998,6 +3000,8 @@ index 0000000..9168891
 +//     place less the pelvis bone's component offset.
 +// -SunturnBodyYaw=<deg> (default 0): a yaw of the whole mesh, for the PC round only, if the import turned her (the axes
 +// stills of the PC brief show it); the lab's changes are turned with it (G^-1 q G) so the pose stays the lab's.
++// -SunturnBodyRest: every bone at its reference pose (the unposed mesh), only the pelvis' place from the lab: the PC
++// brief's rest still (previews/character/body/<tag>/pcref_rest.jpg).
 +#pragma once
 +
 +#include "CoreMinimal.h"
@@ -3308,12 +3312,186 @@ index af64f07..3df8645 100644
  }
  
  bool FSunturnProbe::LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag)
+diff --git a/docs/handoff/briefs/feel_lab_pc_roundBody.md b/docs/handoff/briefs/feel_lab_pc_roundBody.md
+new file mode 100644
+index 0000000..f884327
+--- /dev/null
++++ b/docs/handoff/briefs/feel_lab_pc_roundBody.md
+@@ -0,0 +1,168 @@
++# PC round brief, the heroine's body (stage 2): she stands in the game as one posed skeletal mesh
++
++For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-29 for the director by the
++engineer of body stage 2 (`docs/handoff/briefs/body_stage2_in_engine.md`; report `docs/handoff/reports/body__stage2_final.md`).
++How the game is started: `docs/handoff/briefs/pc_silent_path.md` (**binding**: its rules, its launch line, its
++watchdog, never `-log`, `-nosound` on every start). The import and the zip follow `docs/handoff/briefs/feel_lab_pc_roundK.md`
++(sections 2.2 and 5) as round S did. Previous round: `docs/handoff/pc_runs/2026-11-29/feel_lab_roundKit/` (its frame
++rate, its replays, its import lines).
++Write your report to `docs/handoff/pc_runs/<date>/feel_lab_roundBody/REPORT.md`, stills next to it. **Push the report
++as soon as sections 2 to 5 are done**; the zip and the screen items follow in later pushes of the same file.
++
++**Sahip için (Türkçe, önce bunu okuyun):**
++1. Oyundaki beyaz kapsül kukla yerine sizin seçtiğiniz Lale (r3_e: pirinç ve deri, uzun turkuaz palto) geliyor: tek
++   bir iskeletli beden, laboratuvarın her adımda hesapladığı duruşla oynatılıyor. Sırık, alevi ve kurdele aynı kalıyor.
++2. Yardımcı onu motora alacak, oyunu derleyecek, önce iki fotoğrafla yönlerin doğru olduğunu kanıtlayacak (dik mi,
++   sağa mı bakıyor, ayakları taşta mı), sonra dört kaydı oynatacak; hepsi ekranınıza, klavyenize dokunmadan.
++3. Zip yalnızca o doğru görünürse hazırlanır. Sizden istenen: zip gelince bir tur oynayın ve tek cümle yazın:
++   "bu kadın benim seçtiğim Lale mi, akşamda okunuyor mu?"
++
++**Three Turkish lines for the owner first** in your report (whether the import, the build and the four replays were
++clean; whether she stands upright facing right with her feet on the stone; the zip's path and size if one was made).
++
++**Nothing below has run in the engine.** Linux: the lab's suite in five configurations (with the new `wear_tests`), the
++mock compile, the editor setup's tests (83) and the gate (working-tree mode, see the final report) are green; the four
++records replay byte for byte to the digests below, with her body worn and without it.
++
++## 1. What is new
++| where | what |
++|---|---|
++| `Sunturn/SourceAssets/bodies/body_r3_e.fbx`, `.glb`, `.asset.json` | **her body in two routes**: the FBX of her rig written by Blender with round 11's settings (4.1 MB: base colour and normal pictures embedded; no ORM) and the glTF exactly as the recipe exported it (3.2 MB: base colour, normal, ORM); one sidecar (cozykit-body/1). 80 bones (UE mannequin names), 57 026 triangles, 1.66 m, no skirt or braid bones yet (the animator's coat tails and ponytail come with a later export: nothing in the code depends on how many) |
++| `Content/Python/sunturn_setup/` (`config.py`, `scan.py`, `importer.py`, `bodies.py` new, `manifest.py`, `runner.py`) | `SourceAssets/bodies/<id>.*` imports as a **SkeletalMesh** into **`/Game/Sunturn/Gen/Body/<id>/`**; the routes are tried **in this order: fbx, then glb**, each an `AssetImportTask` with the project's default Interchange stack (no options; how rounds 7 and 11 made a SkeletalMesh from a skinned FBX); the first that leaves a SkeletalMesh wins. `gen_manifest.json` gains `"skeletal": {"body_r3_e": {"path", "route", "bones", "skeleton"}}` (only when a body is imported) |
++| `Content/Sunturn/Data/body.json`, `Data/body/rest_r3_e.json` | which figure the game wears (tag `r3_e`, asset `body_r3_e`) and her rest file (a byte copy of the one Blender wrote) |
++| `Shell/Demo/st_feel_lab.*`, `st_lab_wear.*` (new) | the lab wears her when her mesh is imported: her measures, and every step her solve, coat springs and braid; its world view hands the shell her pelvis and each bone's change from rest |
++| `Shell/SunturnBody.*` (new), `SunturnDirector.*`, `SunturnProbe.h`, `SunturnProbeDemo.cpp`, `SunturnAssetLibrary.*`, `SunturnFrame.h` | one `UPoseableMeshComponent` posed every frame exactly as SunturnSkelTest's dump mode posed a mesh in round 11 (against the mesh's own parents); with her mesh imported the lab's capsules are not drawn, the pole, its flame and the ribbon are; without it the capsules as before. Two switches for this round only: `-SunturnBodyRest` (the unposed mesh, only her place from the lab) and `-SunturnBodyYaw=<deg>` (a turn of the whole mesh, if the import turned her) |
++| `tools/version.py cook-check` | also checks the `"skeletal"` paths are cooked |
++No rule and no number of `feel.json` changed; `probe_feel.json` is unchanged; the four records' digests are unchanged.
++
++## 2. Pull, import, build
++1. Close the editor. Pull.
++2. **The import, silent (no editor window)**, as round Kit: hidden, under the watchdog, never `-log`:
++   ```
++   Start-Process -WindowStyle Hidden -Wait -FilePath "<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" -ArgumentList '"<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound'
++   ```
++   The **last line** of `Saved/Logs/SunturnSetup.log` must be `... INFO  SunturnSetup: blocking run done, <N> imported, 0 failed`
++   with N >= 1; the line before it `Sunturn setup finished: <m> meshes, <s> sounds, 0 errors, 1 skeletal (body_r3_e) (...)`.
++   Copy, for the body, every line that starts with `body body_r3_e` or names `body_r3_e`. Expect, in this order:
++   - `body body_r3_e: routes fbx (body_r3_e.fbx), glb (body_r3_e.glb) (tried in this order)`;
++   - `body body_r3_e (bodies/body_r3_e): strategy fbx (new)`;
++   - **`body body_r3_e: route fbx made a SkeletalMesh with <n> bones (/Game/Sunturn/Gen/Body/body_r3_e/...); skeleton ...; <k> textures (...), <m> materials (...); lit`**
++     (`<n>`: 81 expected for the FBX route, her 80 bones plus the armature's own bone `rig`, as round 11 saw `lale_rig`;
++     if the line says `bones unknown`, the Python call that counts them did not answer: the game's log gives the count,
++     section 3), then `body body_r3_e: bone count <how>` and `body body_r3_e: in the folder: <classes>` (expect
++     SkeletalMesh x1, Skeleton x1, PhysicsAsset x1, MaterialInstanceConstant, Texture2D);
++   - `kit textures body_r3_e: NormalGL_... (compression ..., srgb False, ...)` (her normal picture as data, the kit's rule);
++   - `body body_r3_e (bodies/body_r3_e): imported as ... by route fbx`.
++   **Report which route made the mesh and the bone count** (the brief's question). If the FBX route failed, the log
++   says `strategy fbx failed: <why>` and the glb route follows: copy both. If neither made one: the setup's error line,
++   and stop before section 3 (the game then draws the capsules; section 7 still runs).
++   Report the parent material path of her material instance(s) and whether her textures came in (the FBX route carries
++   base colour and normal only; the glb route also roughness and metal).
++3. `Sunturn\Derle.bat`. Expected **0 errors, 0 warnings**; report every one (text, file, line). Fix a compile error
++   only with the smallest change and report it as a diff; do not change a number, a rule or a test.
++
++## 3. The axes, proved with two stills (before anything else is judged)
++Two silent replays of the showpiece, `-SunturnDemoReplay=feel_playthrough_breath_replay.txt`:
++1. **The rest still**: with `-SunturnBodyRest` added. Keep its picture at the mark `s0_start` as `body_rest.jpg`.
++2. **The posed still**: without it (this is also section 4's showpiece replay). Keep its picture at the mark
++   `s1_contact_2` as `body_128.jpg` (the first strike's contact, held: step 128, two steps after the contact of 126).
++From each start's `Saved\Logs\Sunturn.log` copy every line beginning `feel lab: body` and `body:`. Expect:
++`feel lab: body.json names r3_e (asset body_r3_e, rest file ...: 21615 bytes)`,
++`feel lab: body: the lab wears r3_e (body_r3_e, 80 bones, skirt no, braid bones 0); her measures in the lab`,
++`body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/..., <n> bones (rig, root, pelvis, ...)`,
++`body: mesh <n> bones, the lab names 80, 80 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (...)`,
++and six reference-pose lines. **The reference pose in component space must read, within 1 cm** (Unreal = 100 (x, -z, y)
++of her rest file; the FBX's armature bone at the origin):
++| bone | expected X, Y, Z (cm) |
++|---|---|
++| pelvis | 2.3, -0.3, 87.2 |
++| head | 3.6, -0.3, 148.8 |
++| thigh_l | 2.3, -11.3, 85.9 |
++| thigh_r | 2.3, 10.1, 85.9 |
++| hand_r | -2.2, 37.8, 96.8 |
++| foot_l | -1.0, -25.0, 15.2 |
++(Her up is +Z, her front +X, her left -Y.) Then put each still beside its reference, one picture each, engine left:
++`body_rest_vs.jpg` = `body_rest.jpg` (cropped round her) | `previews/character/body/r3_e/pcref_rest.jpg`, and
++`body_128_vs.jpg` = `body_128.jpg` (cropped round her) | `previews/character/body/r3_e/pcref_128.jpg` (and
++`pcref_126.jpg`, the contact itself, for the shape). **The references are rendered in Blender with real depth** (Cycles,
++her alone, the lab's camera of that step, a plain studio light; posed from the same numbers the game gets, by the
++shell's own rule); the numbers written under them are the Unreal-axes place and change from rest of pelvis, head and
++hand_r. The `_draft.jpg` pictures beside them are the draft tool's, **painter's order** (her picture pasted over the
++street): not a depth test, do not judge her against the lane from them.
++The rest still must show: **she stands upright** (head up), **facing +X** (screen right: her face and the coat's front
++toward the right), in the A-pose of the unposed mesh, **her soles about 2.6 cm under the lane's top** (the lab's idle
++pelvis is that much lower than her rest pelvis; under the stone's edge is right, floating is wrong). The posed still
++must show the reference's long bow: her right hand forward high on the pole, the left arm thrown back, the trailing leg
++long, **the pole's head at the lamp** (the flame there).
++If she lies down, stands on her head, faces the camera or away (you see her front or back, not her side) or faces left,
++**stop and report**: the axes are wrong and nothing else can be judged. If she is upright but turned about the vertical
++by a clean angle (90, 180 or 270 degrees), one more pair of starts with `-SunturnBodyYaw=<the angle that turns her back>`
++(positive turns her front from +X toward +Y, the camera's side being +Y) and report both; the director changes the code.
++If the reference-pose numbers above differ by more than 1 cm but the stills look right, report the numbers and go on.
++
++## 4. The four replays against their digests (silent)
++`-SunturnDemoReplay=<record>`, one start each, never with `-SunturnDemoReplayKeys` (the showpiece's is section 3's
++second start). A `687493cdf1204f21` (17 marks, events 137/137), B `e8476e68a6db4556` (19 marks, 95/95), goal
++`34c1bfed92fb8254` (8 marks, 50/50), the showpiece `feel_playthrough_breath_replay.txt` `8425b391d40eb753` (29 marks,
++128/128). A mismatch is a real fault: report the first bad mark and the `replay event MISMATCH` lines around it; fix
++nothing. Also copy one `body: <n> bones written, <x> us per frame ...` line of each (round 11: about 10 us).
++
++## 5. The frame rate
++**Three** silent starts at the zone-2 start: `-SunturnShot=10 -SunturnShotName=Body_start_<n> -SunturnShotQuit`,
++n = 1, 2, 3. The frame rate is **the median of the three** (give all three), beside round Kit's median **101.5**
++(106.6, 94.7, 101.5). From each `Sunturn.log` copy the `feel lab: body` lines (as section 3).
++
++## 6. Stills at the showpiece's marks beside the drafts (silent: the replay's own pictures)
++From section 3's posed replay keep, as JPEG q90, the pictures at `s1_contact_2`, `s2_vault_bow`, `s2_bar`,
++`s3_answer_12`, `s3_landing_10`. Beside each (engine left) its draft `previews/character/body/r3_e/marks/<mark>_draft.jpg`
++(draw_breath.py with her body: **painter's order, not depth**) in one picture `body_<mark>.jpg`.
++
++### The questions the engine must answer
++One plain line each, with the still's name where you saw it:
++1. **Does she read at the game's size against the dusk?** Give the **mean brightness of her figure's patch** (the pixels
++   of her coat and body in `Body_start_1.jpg`, 0-255 sRGB, the mean of R, G, B) **beside the mean of the lit lane's patch
++   next to her** (the stone under the lamp nearest her), and the same two numbers at `s3_answer_12`. The director decides
++   from them whether she needs a fill light of her own (round 11 needed one: the sun is behind the play plane).
++2. **Do coat and hair move or tear?** Her coat has no bones of its own yet (the recipe found no skirt on her): it moves
++   with her legs and hips through the generator's skin. In the run, the vault and the landing (`s2_vault_bow`,
++   `s3_landing_10`), does the coat fold with her legs, or tear, stretch into long spikes or show the legs through it?
++   Does the ponytail ride the head?
++3. **Do her hands meet the pole?** At `s1_contact_2` and `s2_bar`: is the right hand on the shaft (within a hand's
++   width), and where is the left? (Linux: her arms fall short of the lab's grip by up to 5.6 cm in the strips.)
++4. **Anything torn, flipped or popping**: a limb bent backwards, a hand turned inside out, vertices pulled away, the
++   figure jumping between frames? Name the still.
++
++## 7. A missing body falls back (one start, silent)
++Close the editor. In `Content/Sunturn/Data/gen_manifest.json` rename the key `"body_r3_e"` **inside `"skeletal"`** to
++`"body_r3_e_off"` (the key only, its object unchanged). One start: `-SunturnShot=10 -SunturnShotName=Body_fallback
++-SunturnShotQuit`. Expect in `Sunturn.log`: `feel lab: body: body_r3_e is not imported (gen_manifest.json "skeletal"
++does not list it): the capsule figure, pass O's measures`, and no `body: body_r3_e, mesh ...` line. The still must
++show the pale capsule figure of before, its pole and flame. Put the key back (check with `git diff` that the file is
++unchanged), and say so.
++
++## 8. The owner's zip, as round S made it (silent) - **only if she looks right**
++Only when section 3 proved the axes and section 6's questions 2 and 4 found nothing torn. Otherwise list it as not done
++and why. `feel_lab_pc_roundK.md` section 5 (steps 1 to 4, 6, 7): `Gen/Meshes` and the 11 `mus_*` out and back (count
++both sides), **`Gen/Backdrops`, `Gen/Kit` and `Gen/Body` stay**, `Paketle.bat arkadas`; the cook check
++(`SunturnCookCheck.txt`) must list 0 missing (it now also checks the `"skeletal"` path); the proof table with the new
++row **`Gen/Body/body_r3_e` > 0 (report the count of its files: expect a SkeletalMesh, a Skeleton, a PhysicsAsset, her
++material instance(s) and textures)**, proved from the container listing; the zip's full path, size and build id; older
++zips renamed `GONDERME_...`. Smoke test as round S (the lab opens at dusk, she stands at the start, not the capsules).
++**The zip is for the owner's own eyes.**
++
++## 9. Needs the screen (rule 2 of the silent path; keys only under rule 1; `-nosound` at night)
++Only when the PC has been idle ten minutes; otherwise list as not done. A waiter on idle time may start them.
++**New rule, from round M's screen run:** a window of the game's process is not yet the game. Before the first
++key and before the first still that is kept, the capture itself must be proved to be the game's own frame (for
++example the HUD's dark top band and the lane's pale top at the expected rows of the picture); a capture that
++fails the proof is deleted unread and no key is sent. Wait for that proof up to 90 seconds, then give up.
++1. F1's frame-rate line at x 54 and x 72 beside round Kit's.
++2. A run, a jump and one strike on post 1's bar, captured every frame for half a second: does her body follow the
++   motion without a pop, the coat fold, the hands stay on the pole?
++3. The new zip's first start from a fresh folder (Space, J, Esc). Delete the folder after the game has exited.
++
++## 10. The report
++`REPORT.md`: the three Turkish lines; the import lines (route, bone count); the build card; section 3's verdict on the
++axes with the two pictures and the reference-pose numbers; the four replays; the frame rate; section 6's stills and
++four answers (with the brightness numbers); section 7's fallback; the zip with its proof table, or why not; what of
++section 9 was done and what waits; every deviation. Leave nothing running except a waiter you say you left.
 diff --git a/docs/handoff/reports/body__stage2_PROGRESS.md b/docs/handoff/reports/body__stage2_PROGRESS.md
 new file mode 100644
-index 0000000..f2919da
+index 0000000..cb13bb0
 --- /dev/null
 +++ b/docs/handoff/reports/body__stage2_PROGRESS.md
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,187 @@
 +# The heroine's body, stage 2 — progress (she stands in the game: one skeletal mesh posed by the lab's numbers)
 +
 +Brief: `docs/handoff/briefs/body_stage2_in_engine.md`. Working copy: `/home/user/wt/east` (base 5a66de5). Machine rules:
@@ -3400,8 +3578,210 @@ index 0000000..f2919da
 +blocking run). The strict fake gained `Skeleton`, `SkeletalMesh` (skeleton read-only) and a skinned import (the
 +layout rounds 7 and 11 saw for an FBX; assumed the same for a skinned GLB).
 +
++## Item 2 — which figure the game wears is data (done)
++`Sunturn/Content/Sunturn/Data/body.json` (written by `cozykit.body ship`) names tag, asset, rest file (relative to
++Data) and the rest file's source (relative to the repository). `Shell/Demo/st_lab_wear.{h,cpp}` (new, portable):
++`parse_lab_wear`, `lab_wear_body` (the one decision: worn only when the data file reads, the rest file parses and the
++engine has her mesh; otherwise `set_body(nullptr)`: no body, pass O's measures), `lab_part_drawn_with_body` (with her
++body the shell keeps only the pole's parts of the lab's pose: Pole and Brass tints, which are the pole's alone).
++The suite proves `Data/body/rest_r3_e.json` byte-equal to `pipeline/body/rest_r3_e.json` (wear_tests data_file).
++
++## Item 3 — the lab hands the shell her pose (done)
++`st_feel_lab.{h,cpp}` (NOT st_lab_figure / st_lab_body: the animator's files are untouched):
++- `FeelLab::set_body(const BodyRest*, why)`: her measures (`set_figure_measures(figure_measures_of(rest))`), her rest
++  kept, her bone names in rest order; null: no body, `FigureMeasures()` (pass O) again; refused (nothing changed) over
++  `lab_body_max_bones` = 256 bones;
++- `FeelLab::step_body(springs)`: the calls of feel_tool dump-bones in the same order (body_solve on the exact frames with
++  the lab figure's leg and ankle, body_skirt_step at |vel.x| and the airborne flag with st::body_step_dt, body_hair_apply
++  along the lab's braid lowered by the drop); run at the end of EVERY step (a hit-stop included), and without the
++  springs at a restart and in set_body; the springs restart where the figure is placed afresh (E, a void cut's return:
++  `body_restart_`, as the lab's coat);
++- `LabWorldView::body` (`LabBodyView`: count, the pelvis bone's head, per bone the change from rest as w, x, y, z
++  floats; 4 112 bytes) filled by `world_view` in phase A and B; `body_bone_names()` gives the fixed order.
++Every bone of the rest file is listed (a bone that only rides its parent carries its parent's change): nothing depends
++on the number of chains; the animator's extra chains arrive with a re-exported rest file and need no code here.
++Budgets (B-030): LabWorldView 16 044 -> 20 156 bytes, FeelLab 44 200 bytes (both plain state of the probe, which the
++director keeps after all its UPROPERTYs; the new UPROPERTY `Body` sits with the others before the plain state).
++
++## Item 4 — the shell poses one skeletal mesh (built; not run: Unreal cannot run here)
++- `Shell/SunturnBody.{h,cpp}` (new): `Spawn` (a `UPoseableMeshComponent` exactly as SunturnSkelTest's pose/dump mode
++  makes one) and `Apply` (each frame: the name map once per revision; component space parent first: a listed bone =
++  (Q_U x its reference component rotation, its place carried by its parent, its reference scale), any other bone
++  follows its parent at its reference; `BoneSpaceTransforms[b] = Comp[b].GetRelativeTransform(Comp[parent])` against
++  the mesh's own parents (round 11: absorbs the FBX armature bone with scale 100); `MarkRefreshTransformDirty`; the
++  component at the lab's pelvis less the pelvis bone's component offset; hidden in a frame without her). Logs the
++  mesh's bones, the names found / missing, the reference pose of six bones (the axes check) and the cost every 600
++  frames. Switches for the PC round only: `-SunturnBodyYaw=<deg>` (0), `-SunturnBodyRest` (the unposed mesh).
++- `SunturnFrame.h`: `FSunturnBodyState` (shown, asset id, names with a revision, pelvis, deltas) in `FSunturnFrame`.
++- `SunturnAssetLibrary`: reads the optional `"skeletal"` section; `ResolveSkeletal(id)` (LoadObject<USkeletalMesh>,
++  kept by a UPROPERTY map, no placeholder).
++- `SunturnProbe.h` / `SunturnProbeDemo.cpp`: LoadFeelLab reads `body.json` and her rest file; PlaceFeelBackdrop (after
++  the manifest, also on F5) decides through `lab_wear_body` with `ResolveSkeletal(asset) != nullptr`; DrawFeelLab fills
++  the world view first, draws only the pole's parts of the pose when her body is shown, and writes `Out.Body`.
++- `SunturnDirector.{h,cpp}`: `UPROPERTY TObjectPtr<UPoseableMeshComponent> Body` (beside SkelTest, before the plain
++  state), `ApplyBody()` after `ApplyDynamics` (both the live and the replay path): spawned once, the first frame with her.
++- Fallback: with the asset missing (or no body.json, or a broken rest file) the lab is never given a body: the pose,
++  the world view and the digest are those of before, step for step (wear_tests fallback).
++- `bash native/mock_compile.sh` on the four changed files: all PASS in the four modes, uht_lint 0 errors.
++
++### The Unreal calls this pass adds (each with the place whose pattern it follows)
++C++ (all compiled by the mock against the facts' stubs; none run):
++| call | where | pattern |
++|---|---|---|
++| `NewObject<UPoseableMeshComponent>(Host)` | SunturnBody.cpp Spawn | SunturnSkelTest.cpp Spawn (pose / dump mode) |
++| `SetMobility(EComponentMobility::Movable)`, `SetupAttachment(Parent)`, `RegisterComponent()`, `SetSkinnedAssetAndUpdate(Mesh, true)` | Spawn | SunturnSkelTest.cpp Spawn |
++| `SetRelativeRotation(FRotator(0.0, Yaw, 0.0))`, `SetRelativeLocation(FVector)` | Spawn, Apply | SunturnSkelTest.cpp Spawn / Update |
++| `SetCollisionEnabled(ECollisionEnabled::NoCollision)` | Spawn | SunturnScenery.cpp:275 (there on a UStaticMeshComponent; here on a UPoseableMeshComponent: a UPrimitiveComponent member, NEW on this class) |
++| `SetVisibility(bool)` | Spawn, Apply | SunturnScenery.cpp:314 (there on a UStaticMeshComponent; NEW on this class) |
++| `GetSkinnedAsset()->GetRefSkeleton()`, `GetRefBonePose()`, `GetNum()`, `GetParentIndex()`, `FindBoneIndex(FName(*Name))`, `GetBoneName(i).ToString()` | Apply, PrepareMap | SunturnSkelTest.cpp PrepareDump / Update |
++| `BoneSpaceTransforms[i] = ...`, `MarkRefreshTransformDirty()` | Apply | SunturnSkelTest.cpp ApplyDumpFrame |
++| `FTransform * FTransform`, `GetRelativeTransform`, `GetLocation`, `GetRotation`, `GetScale3D`, `FTransform(FQuat, FVector, FVector)` | Apply, PrepareMap | SunturnSkelTest.cpp PrepareDump / ApplyDumpFrame |
++| `FQuat * FQuat`, `FQuat::RotateVector`, `FQuat(FVector::ZAxisVector, rad)`, `FQuat::Identity`, `FMath::DegreesToRadians` | Spawn, Apply | SunturnSkelTest.cpp RotateBone / ApplyDumpFrame / FDump |
++| `GetRotation().Rotator().ToString()`, `GetLocation().ToString()`, `GetScale3D().ToString()` | PrepareMap (log) | SunturnSkelTest.cpp PrepareDump |
++| `TArray::Init(INDEX_NONE, N)`, `SetNum` | PrepareMap | SunturnSkelTest.cpp PrepareDump |
++| `FVector - FVector` | Apply | SunturnCameraRig.cpp:31 |
++| `FPlatformTime::Seconds()` | Apply (cost line) | SunturnSkelTest.cpp Update |
++| `FParse::Value(FCommandLine::Get(), ...)` + `SunturnFiles::ParseFloat`; `FParse::Param(FCommandLine::Get(), ...)` | Spawn | SunturnSkelTest.cpp ReadFloat; SunturnDirector.cpp (SunturnNoHud) |
++| `LoadObject<USkeletalMesh>(nullptr, *Path, nullptr, LOAD_NoWarn \| LOAD_Quiet)` | SunturnAssetLibrary ResolveSkeletal | SunturnSkelTest.cpp Spawn |
++| `Mesh->GetPathName()` | Spawn (log) | SunturnSkelTest.cpp (Anim->GetPathName()) |
++| `UPROPERTY() TObjectPtr<UPoseableMeshComponent> Body` | SunturnDirector.h | SunturnDirector.h SkelTest |
++| `UPROPERTY() TMap<FString, TObjectPtr<USkeletalMesh>> Skeletals` | SunturnAssetLibrary.h | its own Meshes / Textures maps |
++| `FPaths::FileExists`, `FFileHelper::LoadFileToArray` | SunturnProbeDemo.cpp LoadFeelLab | SunturnAssetLibrary.cpp LoadManifest; SunturnProbeDemo.cpp (feel.json) |
++Editor Python:
++| call | where | status |
++|---|---|---|
++| `AssetImportTask` with no options through `AssetTools.import_asset_tasks` for a skinned .fbx / .glb | importer.BodyJob | the existing make_task / run_task (VERIFIED for a skinned FBX: rounds 7, 11); for a skinned GLB never seen |
++| `isinstance(x, unreal.SkeletalMesh)`, `x.get_editor_property("skeleton")` | bodies.describe_skeletal | facts: SkeletalMesh (python), skeleton read-only VERIFIED |
++| `unreal.AnimPoseExtensions.get_reference_pose(skeleton)`, `.get_bone_names(pose)` | bodies.bone_count | NEW, UNSURE (facts entry added as UNSURE), inside a try; fallback "bones unknown" |
++| `EditorAssetLibrary.save_loaded_asset`, the registry listing, the kit's sRGB rule | bodies.after_body_import | existing, VERIFIED |
++
++## Item 5 — two reference stills for the PC (done; looked at)
++`pipeline/cozykit/body_pcref.py` (new, bpy): poses her rig the way SunturnBody.cpp poses the mesh (the pelvis' place
++and each bone's change from rest alone, parent first) - NOT from the solve's positions - and renders with Cycles (2
++threads, 32 samples), **in Blender with real depth**, through the lab's camera of that step, a plain studio light, her
++alone with the lab's pole. Data: `feel_tool dump-bones <showpiece> --from 1 --to 128 --body Data/body/rest_r3_e.json`
++(the suite proves these are the world view's numbers). Run: `BODY_WORK=/tmp/sunturn_body_work_stage2
++/opt/sunturn/venv/bin/python pipeline/cozykit/body_pcref.py --tag r3_e --dump <bones.json> --out
++previews/character/body/r3_e --rest-step 1 --steps 126,128` (6 min).
++In `previews/character/body/r3_e/`: `pcref_rest.jpg` (every change the identity, the pelvis where the lab's is at step 1:
++the unposed mesh, upright, facing +X; her soles 2.6 cm under the lab's standing lane, because the idle's pelvis is lower
++than her rest pelvis), `pcref_126.jpg` (the first strike's contact), `pcref_128.jpg` (the mark `s1_contact_2`, the
++nearest the PC can hold: two steps later, frozen), each a close-up through the lab's camera (3x, a window of the
++1920 x 1080 frame round her) and `_game.jpg` (the whole frame), the Unreal-axes place and change of pelvis, head and
++hand_r written under each, `pcref_numbers.json`. The check written beside the posed ones: posed from the changes alone
++every bone is within 0.018 mm (126) / 0.013 mm (128) of the solve's own bone (the root bone left out: no skin).
++The draft tool's pictures (draw_breath.py --body, **painter's order: her sprite pasted over the street, not a depth
++test; not for judging her against the lane**): `pcref_126_128_draft.jpg` (steps 126 and 128: the pole's head on the
++lamp, the free arm thrown back) and `pcref_step1_draft.jpg` (step 1 as the solve poses her; the draft tool cannot draw
++the unposed mesh).
++Looked at: rest upright, A-pose, facing +X (screen right), the coat long; 126 / 128 the long bow, right hand forward on
++the pole near its upper third, left arm back, the trailing leg long, the pole's foot below and behind; no torn limb.
++
 +## Next
-+Item 2 (data file, done with item 1a) and item 3: the lab hands the shell her pose.
++Items 6 (the suite: running), 7 (the PC brief), 8 (the final report), the gate.
+diff --git a/docs/handoff/reports/body__stage2_final.md b/docs/handoff/reports/body__stage2_final.md
+new file mode 100644
+index 0000000..e7cd8ac
+--- /dev/null
++++ b/docs/handoff/reports/body__stage2_final.md
+@@ -0,0 +1,97 @@
++# The heroine's body, stage 2 — she stands in the game as one posed skeletal mesh (final report)
++
++**Sahibine (Türkçe):**
++1. Seçtiğiniz Lale (r3_e) artık oyunun bir varlığı: iskeletiyle birlikte motora iki yoldan (FBX önce, glTF sonra)
++   girecek; laboratuvar her adımda onun duruşunu hesaplayıp oyuna veriyor, oyun kapsül kuklanın yerine onu çiziyor.
++   Sırık, alevi ve kurdele olduğu gibi kaldı; hiçbir kural, vuruş noktası ve dört kaydın hiçbiri değişmedi.
++2. Bedeni motora girmezse oyun eskisi gibi kapsül kuklayı çizer (testle kanıtlandı). Paltonun etekleri ve at kuyruğu
++   için henüz kemik yok (animatör öğretiyor); geldiğinde yeniden dışa aktarılınca kod değişmeden çalışır.
++3. Hiçbiri motorda çalışmadı: PC turu (`feel_lab_pc_roundBody.md`) önce iki fotoğrafla yönleri kanıtlayacak (dik mi,
++   sağa mı bakıyor, ayakları taşta mı), zip ancak o doğru görünürse hazırlanacak.
++
++From the body stage-2 engineer, 2026-11-29. Brief `docs/handoff/briefs/body_stage2_in_engine.md`. Progress log
++`body__stage2_PROGRESS.md` (every step, every command). PC brief `docs/handoff/briefs/feel_lab_pc_roundBody.md`.
++
++## What the shell does now (ten lines)
++1. At load, the probe reads `Data/body.json` (the figure: `r3_e`, asset `body_r3_e`, rest file `body/rest_r3_e.json`) and the rest file's text.
++2. After the manifest, it asks the asset library for the `"skeletal"` mesh `body_r3_e` (LoadObject<USkeletalMesh>, kept by a UPROPERTY map).
++3. `stdemo::lab_wear_body` decides: data file read, rest file parsed, mesh loaded -> `FeelLab::set_body` (her measures; her pose every step); else no body, pass O's measures.
++4. Every lab step (a hit-stop included) the lab solves her bones, steps her coat's springs and her braid (none on r3_e yet).
++5. `DrawFeelLab` fills the world view first; with her body shown it draws, of the lab's pose, only the pole's parts.
++6. It writes `Frame.Body`: shown, asset id, bone names (only when they change), her pelvis, each bone's change from rest (scene space).
++7. The director makes one `UPoseableMeshComponent` (SunturnBody::Spawn, SunturnSkelTest's way) the first frame she is shown.
++8. Each frame SunturnBody::Apply maps the names once, composes the reference pose parent first, turns each listed bone's reference component rotation by the lab's change (in Unreal's axes), carries every position from its parent.
++9. It writes every bone against the mesh's own parent (the FBX's armature bone included), marks the pose dirty, and puts the component so her pelvis bone is where the lab's pelvis is.
++10. Without her mesh, nothing of this runs: the capsules are drawn as before; `-SunturnBodyRest` / `-SunturnBodyYaw=` exist for the PC round's axes stills only.
++
++## What stands where
++| item | where | state |
++|---|---|---|
++| 0 her export | recipe of stage 1 with `BODY_WORK=/tmp/sunturn_body_work_stage2`: `pipeline/body/rest_r3_e.json` (80 bones, no skirt, no braid), `pipeline/body/out/r3_e/` (GLB 3.2 MB + manifest), `previews/character/body/stage1_weights_r3_e.png` | done, looked at |
++| 1 her body as an asset | `pipeline/cozykit/body.py` (`ship`, `check`); `Sunturn/SourceAssets/bodies/body_r3_e.{fbx,glb,asset.json}` (4.1 / 3.2 MB) | built; `check` ok; the FBX re-imported into Blender: 80 bones within 0.001 mm |
++| 1 the import | `sunturn_setup`: `config.py` (`BODY_ROOT` `/Game/Sunturn/Gen/Body`, `BODY_ROUTES` fbx, glb), `scan.py` (`scan_bodies`), `importer.py` (`BodyJob`), `bodies.py` (new), `manifest.py` (`"skeletal"`), `runner.py`; `tools/version.py` cook-check | fake-unreal tests 83 OK (6 new `BodyTests`) |
++| 2 the data file | `Data/body.json`, `Data/body/rest_r3_e.json`; `Shell/Demo/st_lab_wear.{h,cpp}` | byte-equal copy proved by `wear_tests` |
++| 3 the lab's pose | `st_feel_lab.{h,cpp}`: `set_body`, `step_body`, `LabBodyView` in `LabWorldView`, `body_bone_names` | `wear_tests` |
++| 4 the shell | `SunturnBody.{h,cpp}` (new), `SunturnDirector.{h,cpp}`, `SunturnProbe.h`, `SunturnProbeDemo.cpp`, `SunturnAssetLibrary.{h,cpp}`, `SunturnFrame.h` | mock compile green; not run |
++| 5 reference stills | `pipeline/cozykit/body_pcref.py`; `previews/character/body/r3_e/pcref_{rest,126,128}{,_game}.jpg`, `pcref_numbers.json`, drafts `pcref_126_128_draft.jpg`, `pcref_step1_draft.jpg`, `marks/<mark>_draft.jpg` | looked at |
++| 6 tests | `native/demo/test_wear.cpp` (target `wear_tests` in every configuration); `pipeline/tests/test_setup.py` `BodyTests`; fake `unreal` gains `Skeleton`, `SkeletalMesh`, a skinned import | green |
++| 7 PC brief | `docs/handoff/briefs/feel_lab_pc_roundBody.md` | written |
++| facts | `docs/ue_api_facts.json`: `unreal.AnimPoseExtensions` added as UNSURE (editor Python, bone count only, with a fallback) | |
++
++## Every Unreal call this pass adds, with the place whose pattern it follows
++C++ (compiled by the mock against the facts' stubs; none has run):
++- `NewObject<UPoseableMeshComponent>(Host)`, `SetMobility(EComponentMobility::Movable)`, `SetupAttachment`, `RegisterComponent`,
++  `SetSkinnedAssetAndUpdate(Mesh, true)`, `SetRelativeRotation(FRotator(0.0, Yaw, 0.0))`, `SetRelativeLocation` — SunturnSkelTest.cpp Spawn / Update.
++- `SetCollisionEnabled(ECollisionEnabled::NoCollision)` — SunturnScenery.cpp:275 (there on a UStaticMeshComponent; on a
++  UPoseableMeshComponent it is the same UPrimitiveComponent member, **new on this class**).
++- `SetVisibility(bool)` — SunturnScenery.cpp:314 (there on a UStaticMeshComponent; **new on this class**).
++- `GetSkinnedAsset()->GetRefSkeleton()`, `FReferenceSkeleton::GetRefBonePose / GetNum / GetParentIndex / FindBoneIndex(FName(*s)) / GetBoneName`,
++  `BoneSpaceTransforms[i] = ...`, `MarkRefreshTransformDirty()` — SunturnSkelTest.cpp PrepareDump / ApplyDumpFrame.
++- `FTransform * FTransform`, `GetRelativeTransform`, `GetLocation`, `GetRotation`, `GetScale3D`, `FTransform(FQuat, FVector, FVector)`,
++  `FQuat * FQuat`, `FQuat::RotateVector`, `FQuat(FVector::ZAxisVector, rad)`, `FQuat::Identity`, `FMath::DegreesToRadians`,
++  `Rotator().ToString()`, `FVector::ToString()`, `TArray::Init`, `SetNum` — SunturnSkelTest.cpp.
++- `FVector - FVector` — SunturnCameraRig.cpp:31. `FPlatformTime::Seconds()` — SunturnSkelTest.cpp Update.
++- `FParse::Value(FCommandLine::Get(), ...)` + `SunturnFiles::ParseFloat`; `FParse::Param(FCommandLine::Get(), ...)` — SunturnSkelTest.cpp ReadFloat; SunturnDirector.cpp (`SunturnNoHud`).
++- `LoadObject<USkeletalMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet)`, `GetPathName()` — SunturnSkelTest.cpp Spawn.
++- `UPROPERTY() TObjectPtr<UPoseableMeshComponent> Body` (director, before the plain state: B-030) — SunturnDirector.h `SkelTest`;
++  `UPROPERTY() TMap<FString, TObjectPtr<USkeletalMesh>> Skeletals` (library) — its own `Meshes` / `Textures` maps.
++- `FPaths::FileExists`, `FFileHelper::LoadFileToArray` — SunturnAssetLibrary.cpp LoadManifest; SunturnProbeDemo.cpp (feel.json).
++Editor Python:
++- an `AssetImportTask` with no options for a skinned `.fbx` / `.glb` (the existing `make_task` / `run_task`) — VERIFIED for a
++  skinned FBX in rounds 7 and 11; a skinned non-meshopt GLB has never been imported on the engine.
++- `isinstance(m, unreal.SkeletalMesh)`, `m.get_editor_property("skeleton")` — facts VERIFIED (SkeletalMesh python, skeleton read-only).
++- **`unreal.AnimPoseExtensions.get_reference_pose(skeleton)` / `.get_bone_names(pose)` — NOT verified (UNSURE in the facts),
++  only for the bone count of the setup's log line, inside a try; fallback "bones unknown" (the game logs the verified count).**
++
++## Where her staff with a clock would hook in (next stage)
++The pole is the lab's (`LabTint::Pole` / `Brass` parts, ids 36..42, `lab_part_drawn_with_body`). A staff mesh would be a
++second component beside `Body` in SunturnBody (or a static mesh placement in `DrawFeelLab`) placed on the lab's pole line
++(`FigureSkeleton::pole_foot` / `pole_tip`, which the world view could hand over as it hands the pelvis), and
++`lab_part_drawn_with_body` would then keep nothing of the pole. Nothing of that is built.
++
++## Checks (2026-11-29)
++(filled at the end of the pass; see the progress log)
++
++## Unverified until the PC round
++- Every line of the shell and of the editor's body import: nothing ran in Unreal.
++- Which route makes her SkeletalMesh (FBX expected; the skinned GLB has never been tried on the engine), its bone count
++  (81 expected with the FBX's armature bone), her materials (the FBX carries base colour and normal only, no ORM).
++- The axes: that the mesh's component space is Unreal = 100 (x, -z, y) of her rest file (round 11 says so for a Blender
++  FBX with the same settings; the PC brief's two stills and six reference-pose numbers prove it or not).
++- Whether `SetCollisionEnabled` and `SetVisibility` behave on a UPoseableMeshComponent as on a static mesh (they are
++  UPrimitiveComponent / USceneComponent members; the mock declares them there).
++- The skinned mesh's bounds: the component moves with her pelvis, but a limb far from her reference pose could be
++  culled at the frame's edge (no bounds scale is set: no verified call for it).
++- Whether `unreal.AnimPoseExtensions` exists in 5.8.4's Python.
++- Her look at the game's size against the dusk (round 11 needed a fill light: the sun is behind the play plane).
++
++## What is weak
++- Her coat has no bones: the recipe found no skirt on r3_e, so the long coat moves only with her legs and hips through
++  the generator's skin; in the vault and the lunge it may stretch or show the legs through it (the PC brief asks).
++- The pops ceilings are exceeded with her measures (stage 1's finding, unchanged): with her body worn the lab's figure
++  takes her measures, and its single-step pops rise above pass N's ceilings; the animator's motion pass repairs that.
++- Her arms fall short of the lab's grips by up to 5.6 cm in the strips (13 cm at #1082): hands near, not on, the pole.
++- The FBX route is first because it is the verified one, but it brings no ORM picture (roughness / metal at the
++  importer's defaults); the GLB route would bring all three, unverified.
++- `SunturnBody` keeps its mapping at namespace scope (as SunturnSkelTest does): one body per process.
++- A change of figure needs a restart of the game (F5 re-decides the lab's body, the mesh is made once).
 diff --git a/docs/ue_api_facts.json b/docs/ue_api_facts.json
 index aa17ff8..b2cd572 100644
 --- a/docs/ue_api_facts.json
@@ -7962,10 +8342,10 @@ index 0000000..120ee00
 +    sys.exit(main())
 diff --git a/pipeline/cozykit/body_pcref.py b/pipeline/cozykit/body_pcref.py
 new file mode 100644
-index 0000000..a6380e9
+index 0000000..84a4a5c
 --- /dev/null
 +++ b/pipeline/cozykit/body_pcref.py
-@@ -0,0 +1,299 @@
+@@ -0,0 +1,302 @@
 +"""Body stage 2, item 5: the PC round's reference stills of her body, rendered in Blender with real depth.
 +
 +usage (the venv's python: bpy; Cycles on 2 threads, one render at a time):
@@ -8157,13 +8537,13 @@ index 0000000..a6380e9
 +    """The numbers beside the still (a band under it), written with PIL."""
 +    from PIL import Image, ImageDraw, ImageFont
 +    im = Image.open(path).convert('RGB')
-+    size = max(14, im.width // 90)
++    size = 16
 +    try:
 +        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', size)
 +    except OSError:
 +        font = ImageFont.load_default()
 +    band = (size + 6) * len(lines) + 12
-+    out = Image.new('RGB', (im.width, im.height + band), (18, 18, 20))
++    out = Image.new('RGB', (max(im.width, 1300), im.height + band), (18, 18, 20))
 +    out.paste(im, (0, 0))
 +    d = ImageDraw.Draw(out)
 +    for k, ln in enumerate(lines):
@@ -8201,7 +8581,9 @@ index 0000000..a6380e9
 +        deltas = [(1.0, 0.0, 0.0, 0.0)] * len(names) if is_rest else [tuple(v[7:11]) for v in b]
 +        pelvis_at = tuple(b[pi][0:3])
 +        pose = shell_pose(rest, deltas, pelvis_at)
-+        worst = 0.0 if is_rest else max(math.dist(pose[n][0], tuple(b[i][0:3])) for i, n in enumerate(names))
++        # (the root bone is left out: the solve keeps it where the rest has it, the shell moves it with the mesh; it
++        # carries no skin)
++        worst = 0.0 if is_rest else max(math.dist(pose[n][0], tuple(b[i][0:3])) for i, n in enumerate(names) if n != 'root')
 +        pose_armature(arm, pose)
 +        for k, o in enumerate(pole):
 +            segs = fr['pole']
@@ -8222,6 +8604,7 @@ index 0000000..a6380e9
 +        ground.scale = (3.0, 1.2, 1.0)
 +        ground.hide_render = not is_rest
 +        place_camera(co, fr['cam'])
++        bpy.context.view_layer.update()        # the camera's matrix before projecting through it
 +        # the close-up window: her bones and the pole through the lab's camera, with a margin
 +        pts = [Vector(S(pose[n][0])) for n in names] + [Vector(S(p)) for seg in fr['pole'] for p in seg]
 +        uv = [world_to_camera_view(sc, co, p) for p in pts]
