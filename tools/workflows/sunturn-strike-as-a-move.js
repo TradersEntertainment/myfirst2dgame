@@ -47,7 +47,7 @@ const VIEW_SCHEMA = {
 
 function animatorPrompt(round, newSet, oldSet, juryWords) {
   const dir = `/tmp/mv_o${round}`
-  let p = `You are the animator-engineer of pass O of the feel lab of a side-view action game (an Unreal C++ project whose logic is portable C++ tested natively on Linux; Unreal cannot run here). Your working copy is ${WT}: work only there, never run a state-changing git command (no add, commit, checkout, stash, reset), at most 3 build jobs (JOBS=3).\n\n`
+  let p = `You are the animator-engineer of pass O of the feel lab of a side-view action game (an Unreal C++ project whose logic is portable C++ tested natively on Linux; Unreal cannot run here). Your working copy is ${WT}: work only there, never run a state-changing git command (no add, commit, checkout, stash, reset), at most 2 build jobs (JOBS=2): this machine has 4 cores and a second pass (a technical artist rendering backgrounds in /home/user/wt/east) works beside you; do not touch that folder. Run anything that may take more than five minutes in the background and wait for it; a slow test is not a failed test.\n\n`
   p += `Your brief is ${BRIEF}. Read it whole before anything else; it is binding, and its order of work is the order of work. It names what to read next. Open the picture it names (previews/feel_lab/hit/new_5.jpg) before you write a line.\n\n`
   if (round === 1) {
     p += `This is round 1. Before you change anything, build and copy native/demo/build/gcc20/feel_tool to /tmp/feel_tool_passN (the jury's "old" version).\n\n`
@@ -57,7 +57,7 @@ function animatorPrompt(round, newSet, oldSet, juryWords) {
   p += `How you work: you cannot see motion, only pictures you draw. So for every key of every move, draw it large and look at it (native/demo/draw_breath.py; add what you need to it), then every 2nd step through the move, before you call it built. A pose you have not looked at is not built. Author poses as poses of her whole body (the brief says why offsets over the jump's tuck failed).\n\n`
   p += `Hand-over for the jury: the folder ${dir}/ with sixteen PNGs and nothing else: ${newSet}1.png to ${newSet}8.png are the version as it stands when you finish, ${oldSet}1.png to ${oldSet}8.png are the old version (drawn from /tmp/feel_tool_passN with your new drawing script: the same steps, crops and scale; style on in both). No text in a picture except the small cell index and the "×n" mark of a held cell. Open all sixteen before you hand over.\n\n`
   p += `Keep ${WT}/docs/handoff/reports/feel_lab__O_PROGRESS.md current after every step (what is built, what is checked, what is weak), so that a successor could go on from it if you stopped.\n\n`
-  p += `Before you finish the round: make -C native/demo test JOBS=3 green in five configurations, bash native/mock_compile.sh green, the four records' digests unchanged under both styles. Your final message is the structured result; write it in plain complete sentences.`
+  p += `Before you finish the round: make -C native/demo test JOBS=2 green in five configurations, bash native/mock_compile.sh green, the four records' digests unchanged under both styles. Your final message is the structured result; write it in plain complete sentences.`
   return p
 }
 

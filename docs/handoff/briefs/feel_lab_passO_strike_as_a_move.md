@@ -125,12 +125,15 @@ strips from it with your new script.
 ## What must not move
 The rules. All four records replay byte for byte to their digests (A `687493cdf1204f21`, B `e8476e68a6db4556`,
 goal `34c1bfed92fb8254`, the showpiece `8425b391d40eb753`), with the style on and off. A planted foot does not
-slide. `Shell/SunturnProbeDemo.cpp` is not touched. The pops' ceilings (`native/demo/pops_ceiling.awk`) only go
+slide. One thing you may add to the data: **marks in the showpiece's script at the steps of your close strips' key
+pictures** (the contact, the recoil's far point, the catch of the landing, the plant's deepest bow). In the engine a
+mark is a still, so the next PC round will show the same moments your strips show. The play, its events and its
+end digest stay byte for byte; report the new count of marks and their names and steps. `Shell/SunturnProbeDemo.cpp` is not touched. The pops' ceilings (`native/demo/pops_ceiling.awk`) only go
 down; the snap of item 1 is a fast move on purpose, so exempt exactly its steps from the count for her hands and
 the pole, and nothing else. Portable code rules of `docs/TECH_SPEC.md` in `Shell/Demo/`.
 
 ## Done when
-`make -C native/demo test JOBS=3` green in five configurations and `bash native/mock_compile.sh` green; the four
+`make -C native/demo test JOBS=2` green in five configurations and `bash native/mock_compile.sh` green; the four
 digests unchanged under both styles; you have opened every strip you hand over and compared each new close strip
 with the picture this brief asks for; `docs/handoff/reports/feel_lab__O_PROGRESS.md` kept current after every
 step, ending with what you still see as weak.
@@ -143,5 +146,5 @@ back (the hang after a link, a hit-stop's length), do not change it: write it do
 for the director and the owner's hand.
 
 ## Rules
-Never run a state-changing git command. At most 3 build jobs. Look at every picture you produce. Read only what a
-step needs.
+Never run a state-changing git command. At most 2 build jobs (the machine has 4 cores and a second pass runs
+beside you). Look at every picture you produce. Read only what a step needs.

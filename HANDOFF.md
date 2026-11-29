@@ -895,10 +895,12 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   `/home/user/wt/feel-j`), and **pass S stage 2a**, the east end (`docs/handoff/briefs/feel_lab_passS2_east_end.md`,
   one technical artist on Opus, its own working copy). **PC round N** goes to the second helper with
   `docs/handoff/briefs/feel_lab_pc_roundN.md` (the engine's first look at the hits, a gain trial, the owner's
-  zip); its report feeds pass O's second round. After 2a: stage 2b, the iron (brief not written yet: meshes
-  through cozykit, the lab's statics and moving parts by asset id, one shell line for a part's asset, struck
-  iron as moving parts, a glow quad with its own width and height, the pack step must keep those meshes in the
-  zip). A question kept for the owner's hand: hang or bounce after a hit in the air (§52 ruling 4).
+  zip); its report feeds pass O's second round. After 2a: stage 2b, the iron (`docs/handoff/briefs/feel_lab_passS2b_iron.md`: meshes through cozykit, the
+  lab's statics and moving parts by asset id, struck iron as moving parts, a glow quad with its own width and
+  height, the pack step must keep those meshes in the zip; its workflow script is not written). After O: pass P,
+  small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
+  blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
+  at most, each told to use 2 jobs.
 - **29 Nov, late: PC ROUND M DONE** (`DIRECTOR_NOTES.md` §51; `docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/`).
   MSVC took the new code; one build failure in UHT's generated code (a property's offset past 64 KB), fixed by
   the helper (`60f899a`) and now guarded by a lint rule (`uht-offset` in `native/ue_stubs/uht_lint.py`, B-030).
