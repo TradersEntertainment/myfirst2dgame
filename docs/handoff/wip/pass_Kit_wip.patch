@@ -1,0 +1,157 @@
+diff --git a/docs/handoff/briefs/play_line_kit_engine.md b/docs/handoff/briefs/play_line_kit_engine.md
+index df617e4..335cf28 100644
+--- a/docs/handoff/briefs/play_line_kit_engine.md
++++ b/docs/handoff/briefs/play_line_kit_engine.md
+@@ -23,7 +23,14 @@ is presentation: what is drawn where the rule already has its things.
+    `Sunturn/Content/Python/sunturn_setup/` imports them; `tools/` and the pack step carry them into the owner's
+    zip): a set of their own (`Sunturn/SourceAssets/meshes/kit/`), a sidecar profile of their own, and **lit
+    materials** (base colour, normal, roughness and metal from the piece's own textures; the cards stay emissive).
+-   Each file under 8 MB. The mirrored and turned ground tiles are **baked as assets of their own** in the pipeline:
++   Each file under 8 MB. **The import must run with no editor window** (added by the director after PC round O,
++   `docs/handoff/pc_runs/2026-11-29/feel_lab_roundO/REPORT.md` section 7): the helper could not import stage 2a's
++   new cards while the owner was at his PC, because `sunturn_setup.run()` schedules its work on the editor's tick
++   and the command-line commandlet (`UnrealEditor-Cmd.exe <project> -run=pythonscript -script="..."`) never
++   ticks: only the header line was written and nothing was imported. Give `sunturn_setup` a second entry point
++   that does the same import synchronously, start to end, in one call, for that commandlet; keep the ticked one
++   as it is; the PC brief's import step uses the synchronous one on the silent path and says what its log must
++   end with. The mirrored and turned ground tiles are **baked as assets of their own** in the pipeline:
+    no negative scale reaches the engine. While you are in `pipeline/playkit/`: run `build.sh` end to end once (it
+    never ran as one) and repair it; darken the bell from verdigris to an old dark bronze by code; cut the burner's
+    leftover fragment out of `pk_lantern_a`.
+diff --git a/docs/handoff/reports/playkit__engine_PROGRESS.md b/docs/handoff/reports/playkit__engine_PROGRESS.md
+new file mode 100644
+index 0000000..85fc4de
+--- /dev/null
++++ b/docs/handoff/reports/playkit__engine_PROGRESS.md
+@@ -0,0 +1,29 @@
++# The play line from generated pieces, stage 2 — progress
++
++Brief: `docs/handoff/briefs/play_line_kit_engine.md`. Working copy `/home/user/wt/east` (base dd0b24a).
++Baseline before any change: `make -C native/demo test JOBS=2` green in five configurations (1 min 3 s).
++
++## Step log
++- Read the brief, stage 1's report and its two pictures; read the card road end to end (cards.py, bkd sidecars,
++  sunturn_setup config/scan/importer/cards/materials/manifest/runner, SunturnProbeDemo.cpp PlaceFeelBackdrop and
++  DrawFeelLab, SunturnScenery statics/dynamics, SunturnDirectorDemo glows, Paketle.bat + tools/version.py cook-check,
++  Config/DefaultGame.ini DirectoriesToAlwaysCook /Game/Sunturn/Gen).
++- Item 1, playkit (`pipeline/playkit/fit.py`):
++  - the burner's leftover: located by measuring the cage's faces by radius and height (a ring r 0.06-0.12 m standing
++    on the cage's top plate, z 3.535-3.589 in the piece frame, inside both lanterns: b is the same cage turned);
++    cut with the burner. The plate (z >= 3.589) and the frame stay.
++  - the bell: `darken_bell` gives pk_bell its own material and base-colour image, luminance laid on a dark bronze
++    ramp with 12 % of the original hue's departure from grey (mean sRGB 0.33 0.34 0.28 -> 0.29 0.21 0.12). Looked at
++    the texture before / after (scratch).
++  - `build.sh` gains the stage-2 kit step (`python -m cozykit.kit`). **Running end to end now** from an empty
++    `_cache` (log: scratchpad build_sh_run1.log), started 2026-11-29 ~13:55.
++
++## Design decisions (so far)
++- Kit assets: set `kit`, ids = the playkit asset ids (`pk_*`), folder `Sunturn/SourceAssets/meshes/kit/`, profile
++  `kit` (lit: base colour, normal, metallic-roughness from the piece; no emissive), imported into
++  `/Game/Sunturn/Gen/Kit/<id>/` (not `Meshes`: the friends' cook moves `Gen/Meshes` out; `Gen/Kit` stays, like
++  `Gen/Backdrops`). Lit materials = the glTF importer's own (Epic's stock glTF material instances), like the cards'
++  first path.
++
++## Unreal calls added (kept as I add them)
++(none yet)
+diff --git a/pipeline/playkit/build.sh b/pipeline/playkit/build.sh
+index c1bd449..dfedfe0 100755
+--- a/pipeline/playkit/build.sh
++++ b/pipeline/playkit/build.sh
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env bash
+-# playkit stage 1: rebuild everything (decode, table, fit, ground, check sheet, per-piece renders, frames, export,
+-# composites). From the repository root:   bash pipeline/playkit/build.sh
++# playkit: rebuild everything (decode, table, fit, ground, check sheet, per-piece renders, frames, export,
++# composites; stage 2: the kit as the project's assets, cozykit/kit.py). From the repository root:
++#   bash pipeline/playkit/build.sh
+ # Every Blender step runs under nice -n 19 with one thread (common.THREADS), one at a time. ~45 min on 1 CPU thread.
+ # SUNTURN_RENDER_DEVICE=GPU uses a GPU when there is one. SAMPLES_FRAME / SAMPLES_PIECE override the sample counts.
+ set -euo pipefail
+@@ -26,3 +27,6 @@ for x in $XS; do $NICE $PY -B -m playkit.render ground $x $SF; done
+ $NICE $PY -B -m playkit.export
+ $PY -B -m playkit.compose $XS
+ $PY -B -m playkit.compose --ground $XS
++# stage 2: the kit as assets of the project (Sunturn/SourceAssets/meshes/kit/, sidecars, the mirrored ground baked,
++# pipeline/playkit/out/lab_kit.json for feel_tool probe-json); pure Python, no Blender
++$PY -B -m cozykit.kit
+diff --git a/pipeline/playkit/fit.py b/pipeline/playkit/fit.py
+index 056e02d..c144b82 100644
+--- a/pipeline/playkit/fit.py
++++ b/pipeline/playkit/fit.py
+@@ -199,6 +199,10 @@ class Lamp:
+         inhead = (ce[:, 2] >= h0) & (ce[:, 2] <= h1 + 0.01)
+         r = np.hypot(ce[:, 0], ce[:, 1])
+         burner = inhead & (r < 0.075) & (ce[:, 2] > 3.20) & (ce[:, 2] < 3.60)      # the vase-shaped burner and its stem
++        # stage 2: the burner's top collar (a ring r 0.06-0.12 standing on the cage's top plate, z 3.535-3.589: the
++        # fragment stage 1 left inside pk_lantern_a, and inside pk_lantern_b, the same cage turned) goes with it; the
++        # plate itself (z >= 3.589) and the frame (r >= 0.20 at that height) stay
++        burner |= inhead & (r >= 0.055) & (r < 0.125) & (ce[:, 2] > 3.53) & (ce[:, 2] < 3.589)
+         stem = inhead & (r < LAMP['stem_r']) & ~burner & (ce[:, 2] < LAMP['roof'])
+         roof = inhead & (ce[:, 2] >= LAMP['roof'])
+         if not finial:
+@@ -221,6 +225,50 @@ def arm_bell(src_bell, name):
+     return keep_faces(src_bell, ~bell_mask(ce), name)
+ 
+ 
++# Stage 2 (brief play_line_kit_engine, item 1): the bell from verdigris to an old dark bronze, by code. The bell gets a
++# material and a base colour image of its own (the gallows' arms keep the bracket's texture); every pixel's luminance
++# is laid on a dark bronze ramp, and a little of the original hue's departure from grey stays (a trace of patina in
++# the hollows). The image is sRGB as stored (Blender's pixels of a byte image are the file's values / 255).
++BRONZE_LO = np.array([0.055, 0.041, 0.028], np.float32)     # the ramp's dark end (sRGB)
++BRONZE_HI = np.array([0.50, 0.37, 0.22], np.float32)       # its bright end, a worn edge
++PATINA_KEEP = 0.12
++
++
++def bronze_pixels(px):
++    """px: (h, w, 4) sRGB floats. Returns the recoloured copy (alpha kept)."""
++    rgb = px[..., :3]
++    lum = rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
++    t = np.clip(lum / max(float(np.percentile(lum, 98)), 1e-3), 0.0, 1.0) ** 1.6
++    out = px.copy()
++    grey = lum[..., None]
++    out[..., :3] = np.clip(BRONZE_LO + (BRONZE_HI - BRONZE_LO) * t[..., None] + PATINA_KEEP * (rgb - grey), 0.0, 1.0)
++    return out
++
++
++def darken_bell(ob):
++    """Give ob (the bell) its own material and base colour image, recoloured to dark bronze. Returns a note."""
++    img = bl.base_image(ob)
++    if img is None:
++        return 'verdigris bronze as generated (no base colour image found: not darkened)'
++    mat = ob.data.materials[0].copy()
++    mat.name = 'pk_bell_bronze'
++    ob.data.materials[0] = mat
++    own = img.copy()
++    own.name = 'pk_bell_bronze_base'
++    for n in mat.node_tree.nodes:
++        if n.type == 'TEX_IMAGE' and n.image == img:
++            n.image = own
++    px = bl.image_pixels(own)
++    before = px[..., :3].reshape(-1, 3).mean(0)
++    out = bronze_pixels(px)
++    own.pixels.foreach_set(out.ravel())
++    own.update()
++    own.pack()
++    after = out[..., :3].reshape(-1, 3).mean(0)
++    return ('darkened by code from verdigris (mean sRGB %.2f %.2f %.2f) to an old dark bronze (%.2f %.2f %.2f)'
++            % (before[0], before[1], before[2], after[0], after[1], after[2]))
++
++
+ def bell_mask(ce):
+     dx = ce[:, 0] - BELLB['axis_x']
+     body = (ce[:, 2] < 0.405) & (np.abs(dx) < 0.125)
+@@ -397,12 +445,11 @@ def build():
+     ce_b, _, _ = bl.face_arrays(src_bell)
+     bell = keep_faces(src_bell, bell_mask(ce_b), 'pk_bell')
+     xform(bell, lambda co: np.column_stack([(co[:, 0] - BELLB['axis_x']) * s_bell, co[:, 1] * s_bell, (co[:, 2] - BELLB['hang_z']) * s_bell]))
+-    co = bl.coords(bell)
+-    body = co[co[:, 2] > -0.30 * s_bell / 1.47 - 0.2]
++    bronze = darken_bell(bell)
+     done(bell, 'pk_bell', 'bell', ['env_bell_bracket'], [0.0, 0.0], dict(bell=[0.0, -bshape['pivot_above']]),
+          dict(bell=[0.0, round(float((BELLB['bell_mid'] - BELLB['hang_z']) * s_bell), 3)],
+               mouth_y=round(float((0.22 - BELLB['hang_z']) * s_bell), 3), width=round(float(0.214 * s_bell), 3)),
+-         moving=True, note='bell, clapper, pull chain and ring and the hanger link, at %.2f; verdigris bronze as generated' % s_bell)
++         moving=True, note='bell, clapper, pull chain and ring and the hanger link, at %.2f; %s' % (s_bell, bronze))
+     for t in table['things']:
+         if t['kind'] != 'bell':
+             continue
