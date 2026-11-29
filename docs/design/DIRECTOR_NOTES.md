@@ -1580,3 +1580,30 @@ Silent except for the import's editor window (allowed: the PC had been idle for 
   strike's hook, the ribbon's steps, the pops driven to zero by a test, the vault's silhouette, and the body's
   named weak moments of pass L2. Then pass S stage 2. The gate stays 8 for both the body and the breath; the
   owner's own eyes on the build are the judge that counts.
+
+## 51. PC round M: the breath runs in the engine; what the engine shows that the drafts did not (2026-11-29) — `docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/REPORT.md`
+- **Build:** the new portable code compiled without a warning. The build failed once in Unreal's generated code:
+  a reflected property's offset must fit in 16 bits, and the probe's plain state before four `UPROPERTY`
+  containers had grown past 65535 bytes. The helper moved the four declarations (`60f899a`); second build clean.
+  **The mock compile cannot see generated code: the order is now a lint rule with a planted case** (B-030).
+- **Records:** all four replay to their digests, the showpiece included (`8425b391d40eb753`, 21 marks, events
+  128/128). The start still equals round S2's (wall 13.5, house 30.6, lane top 27.0); 134.5 fps off-screen.
+- **What I saw in the engine's stills** (`breath_13`, `breath_15`, the zoom sheet):
+  - the ribbon is there and reads as a band behind the pole's tip; at the committed size it is beaded, **1.5
+    times the size merges it** (the helper's trial); its core is burnt to white, so is every lamp and spark:
+    **the hour's colour, the game's meaning, is lost in the glow levels**;
+  - **it does not grow from link 4 to link 16** (capped at about 2.5 m): the viewers' "it should rise" was truer
+    of the engine than of the drafts;
+  - the exhale's flash is a **solid dome** round her, not light on stone; sparks are still white dots; the
+    pigeons are grey leaves; the pole does not bow in the vault;
+  - her vault against the pale sky at the bare east end reads better as a figure than anything in front of the
+    houses: the east end's brief (the street opens to the valley) is the right picture;
+  - what the frame is still made of: a pale doll among white rods and white boxes in front of a good street.
+    **The iron (stage 2b) and her real figure will change this frame more than any light.**
+- **The drafts flattered.** The jury of pass M judged Linux drawings with soft warm ribbons. From now on a
+  pass's drafts are held against the engine's stills of the same marks before a jury sees them (added to pass
+  N's brief with the eight engine findings).
+- **The owner's zip:** `Gundondu_0.1.0_60f899a.zip` (252 MB), for his eyes; the screen items wait on an idle
+  waiter.
+- A caption at the bottom left still says zone 3 is not built; the long line and the vault gap now stand in
+  it. It goes at pass N's merge.
