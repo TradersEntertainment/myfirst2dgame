@@ -909,6 +909,22 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 18:05 UTC: THE OWNER APPROVED ROUND 3b; `r3_e` CAME BACK AND WAS SHOWN TO HIM** (our own
+  figure in the spirit of his found model: a laced corset over an open-collar blouse, a long teal coat that hangs
+  free, brass shoulder and knee guards, boots, hair tied back, an A-pose with empty hands; preview
+  `pipeline/_explore/lale_round3/r3_e/model_preview.webp`). He had sent the page of his found model
+  (`docs/design/character/lale_r3b_gen.json`, `owner_reference`: a public page of the generator's studio; not
+  readable from here; the helper reads its licence line on the PC; **which way the helper took, text only or the
+  page as reference, is not known here until its report or manifest arrives: read it before anything of `r3_e`
+  goes into a build**). Still to come from the helper: `r3_staff`, the rig of `r3_e` (a waiter watches for
+  `pipeline/_explore/lale_round3/r3_e/rigged*`), the sheet `previews/character/lale_r3e.jpg`. **When the rig is on
+  the branch:** in `/home/user/wt/feel-j` (reset to the main head) the recipe at the end of
+  `docs/handoff/reports/body__stage1_PROGRESS.md` with tag `r3_e`, LOOK at the weights picture and one strip, show
+  the owner her on the motion, then `tools/workflows/sunturn-body-motion.js` with
+  `{wt, tag: 'r3_e', rest: 'pipeline/body/rest_r3_e.json', who}`. Also on the branch, from the helper at the
+  owner's own request in its window: `pipeline/_explore/lale_round3/owner_upload_dressed/` (his FIRST upload,
+  which he then told me was the wrong file, dressed in Blender): a derivative of a public model of unknown
+  licence; it is in `_explore` only, goes into no build, and should leave the tree before any public release.
 - **29 Nov, about 17:30 UTC: PC ROUND KIT IS IN (iron good, the wall hidden by the lab's blocks, NO zip); THE
   OWNER SENT A FOUND MODEL AND ASKED FOR A STAFF WITH A CLOCK** (`DIRECTOR_NOTES.md` §60). The owner's zip stays
   `Gundondu_0.1.0_978e0bf.zip`. **Running in `/home/user/wt/east` (reset to `2bd5a01`; base in
