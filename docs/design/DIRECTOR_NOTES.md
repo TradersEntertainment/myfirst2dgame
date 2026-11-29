@@ -1833,3 +1833,29 @@ stone built by code and laid on the lab's blocks as pictures. That is the owner'
 round on the stone cards: the wall, the tops, the blocks and the pier are rebuilt as generated geometry under real
 light (stage 2 of the play line); the valley is a painting that has not been painted yet (DIRECTION_V2 §4.6d): a
 pass of its own, logged in `docs/quality/GAP_PLAN.md`.
+
+## 57. The body study: the motion carries the generated heroine; her measures are the figure's from now on (2026-11-29)
+
+`docs/handoff/reports/body__wear_study.md`; strips `previews/character/body/` (three were shown to the owner as
+drafts). **What I saw:** at the game's size she reads as a woman in a long coat, with weight; in the run and the
+jump she is plainly better than the capsules; pass O's long bow at the contact carries onto a real body. **What
+breaks** (the study names strip and cell): proportion first (the capsule figure's legs are 0.91 m against her
+0.71, so the pole's head lands under the lamp, planted poles sink, limbs lock, the kneel is lost); the coat (its
+skirt is weighted to the thighs: a board in front, a flap behind, no bell); the hands (fused fingers; gestures a
+capsule could carry and an arm cannot); the gaze.
+
+**Rulings.**
+1. **The heroine the owner sees is `lale_r2_h1`** (round 2's first pick: the single-breasted coat, the bun, a
+   plain adult face), driven by her own generated 80-joint rig and weights. `h2`'s first strike is rendered should
+   he prefer her. The "ters lale" figure stays his to ask for; the study's §3a holds the words for the generator
+   (separated fingers, a free skirt shell, a free braid, an A-pose) for that day.
+2. **The lab's figure takes her measures.** The capsule figure's long legs were a stylisation no body we own has;
+   she is a naturalistic adult (DIRECTION_V2). Every pose is authored again on her body; the rule does not move.
+3. **One set of numbers.** The solve gets a C++ twin in the lab; its dump drives the Blender drafts and, in the
+   next stage, the game's bones. A draft of her body is the game's pose, not a relative of it.
+4. **The bell of the coat is ours:** eight chains of three bones on the pelvis, springs in the portable code.
+5. **The next jury sees her body** (`tools/workflows/sunturn-body-stage1.js`, brief
+   `docs/handoff/briefs/body_stage1_measures_and_bones.md`), gate 8, against pass O's capsule figure.
+6. **The engine's side is stage 2 of the body** (one posed skeletal mesh; the import through the headless entry
+   the kit pass builds; two stills on the PC to prove the axes): after the kit pass is merged, because both edit
+   the shell.

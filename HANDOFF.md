@@ -909,6 +909,19 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 14:40 UTC: THE BODY STUDY IS DONE; THE BODY'S STAGE 1 RUNS BESIDE THE KIT PASS**
+  (`DIRECTOR_NOTES.md` §57). The study: the lab's joints drive the generated figure `lale_r2_h1` by her own rig;
+  strips `previews/character/body/` (three shown to the owner as drafts); code `pipeline/body/`. **Running:
+  workflow `wf_b46074e3-d81` (`tools/workflows/sunturn-body-stage1.js`, brief
+  `docs/handoff/briefs/body_stage1_measures_and_bones.md`) in `/home/user/wt/feel-j` (reset to `3a278af`; base in
+  `/home/user/wt/.body1_base`):** an engineer (frames, her measures, the solve's C++ twin, the coat's bones and
+  springs, drafts with her body), then an animator (every pose on her body), then three blind viewers, two rounds
+  at most. Its backup: `backup3.sh 1 11 feel-j Body .body1_base` (restart with `12 22` while the pass is open).
+  It must not touch the shell, `st_feel_lab`'s strip data, `pipeline/playkit`, `cozykit` or `sunturn_setup` (the
+  kit pass edits those); both passes add a small hook to `native/demo/draw_breath.py` and lines to the lab's
+  Makefile and `feel_tool`: expect small conflicts at the second merge. **Order of merging: whichever returns
+  first; merge main into the other working copy before its clean commit.** Then: PC round Kit; the body's stage 2
+  (the engine's side); pass P. A waiter watches round O's report for stage 2a's import or the final zip.
 - **29 Nov, about 13:50 UTC (the clock here; the entries below guessed the hour a little late): STAGE 2a IS MERGED;
   THE KIT GOES INTO THE GAME** Stage 2a: gate green on `53fd046`, merged as `dd0b24a`, pushed; the second helper was
   told "stage 2a is merged" and does `feel_lab_pc_roundS2a.md` inside round O, then ONE zip (a fallback zip of pass
