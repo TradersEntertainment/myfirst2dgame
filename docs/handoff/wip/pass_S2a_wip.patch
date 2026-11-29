@@ -35,30 +35,40 @@ index 0000000..dc24b64
 +- camera_x_hi = 97 (st_feel_lab.cpp): over the gap the camera stands still at x 97.
 diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
 new file mode 100644
-index 0000000..e7b69fe
+index 0000000..d0442e2
 --- /dev/null
 +++ b/pipeline/previz/street/east.py
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,404 @@
 +"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
 +docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
 +
-+    python -m previz.street.east --part front      (then band, far: ONE render at a time)
-+    python -m previz.street.east --assemble        (grade: previews/street/east/{layer_front_4.png, layer_far_2.jpg,
++    python -m previz.street.east --part front      (then band, view: ONE render at a time)
++    python -m previz.street.east --assemble        (grade: previews/street/east/{layer_front_4.png, layer_view_1.jpg,
 +                                                    east.json})
 +    python -m previz.street.east --test            (every part small in one process, then assemble)
 +
 +The light, the world and the grade are the backdrop's own (backdrop.build(): the round-3 dusk, the long street;
-+backdrop.grade_card for the front tile, post.grade with the far camera's settings for the far card), so the new tile
-+continues layer_front_3.png at x 92 and the new far card continues layer_far_1.jpg. What this module adds stands
-+EAST of game x 92 only (scene x 34.5); nothing west of it is moved, so the existing tiles stay what they are.
++backdrop.grade_card for the front tile, post.grade with a far-camera setting for the view), so the new tile continues
++layer_front_3.png at x 92 and the view is graded as the far card is. What this module adds stands EAST of game x 92
++(scene x 34.5); nothing west of it is moved, so the existing tiles stay what they are.
 +
-+  front : orthographic, looking north, game x RENDER_GX, y 0..12 (front and ground objects), as backdrop 'front'
++  front : orthographic, looking north, game x RENDER_GX, y 0..12 (front and ground objects), as backdrop 'front':
++          the row's last house (a cumba house turned side-on, a cypress behind it) and the parapet of the
++          street's end, lime over rubble with a dressed coping, 1 m over the lane
 +  band  : orthographic, 30 deg down, the ground under the tile, y -3.5..0, as backdrop 'band'
-+  far   : the far card's own camera (scene x -5.2, y 2.9, 21 m before the lane, the same lens and pixel grid as
-+          layer_far_1.jpg), its frame shifted east to far-x FAR_X: the valley, the far quarter of the town and the
-+          mountains beyond the parapet, placed at z 199.5 (half a metre before the old far card)
++  view  : what stands beyond the parapet as the game camera sees it at its rest over the vault gap (x 97, 2.6 m
++          over the terrace, 21 m before the lane): the land falling away, the valley, the far quarter of the town on
++          its far slope with its tower and a few lit windows, the mountains low in the middle and high to the right,
++          the dusk sky. Rendered through the rectangle VIEW (game x, y) of the plane z VIEW_Z with a level camera,
++          so the picture IS that rectangle: one opaque card at z VIEW_Z (layer 'far' in the lab's list).
++          Why so near (z 3.5, a metre behind the parapet): the finished stretch's frames (x 54, 62, 70) see the old
++          far card through every gap above the roofs (fy 11..43), so the far card cannot change; a card this near is
++          out of every frame west of camera x 85 and its west edge stays behind the last house (its chimney stack
++          and the cypress) from camera x 85 to 97. The price: during the 11 m walk to the rest the view slides as a
++          near layer.
 +
-+Game x = scene x + 57.5. render.py, post.py, backdrop.py and strip.py produce what they did.
++Game x = scene x + 57.5; game y = scene y; the lane plane game z 0 = scene z 0. render.py, post.py, backdrop.py and
++strip.py produce what they did.
 +"""
 +import argparse
 +import json
@@ -80,21 +90,21 @@ index 0000000..e7b69fe
 +Y_BAND = 3.5
 +EXR = os.path.join(C.HERE, '_tmp', 'east')            # git-ignored (pipeline/**/_tmp/)
 +OUT = os.path.join(C.PIPE, '..', 'previews', 'street', 'east')
-+# the far card's camera (backdrop.FAR): 3200 px across tan -0.5..0.5, rows tan 0.45..-0.25; the east card uses
-+# the same pixel grid, columns FAR_COL0 .. FAR_COL0 + FAR_W of it (beyond 3200: further east than the old card)
-+FAR_COL0 = 1712
-+FAR_W = 2240
-+FAR_PX_PER_TAN = 3200
-+FAR_Z = 199.5                     # the new far card stands half a metre before the old one (no z-fight)
++# the view: the game camera at rest over the gap (probe_feel.json lab.camera: 21 m before the lane, 2.6 m over her
++# feet; the terrace top is y 0.14), and the card's rectangle on the plane z VIEW_Z
++CAM_X, CAM_Y, CAM_D = 97.0, 0.14 + 2.6, 21.0
++VIEW_Z = 3.5
++VIEW = (94.5, 110.0, -1.5, 11.5)  # x0, x1, y0, y1 (game metres on z VIEW_Z)
++VIEW_PPM = 100
++# what the front tile adds (game x)
++HOUSE_X = (92.3, 96.0)            # the row's last house, side-on
++CHIMNEY_X = 94.35                 # its chimney stack (covers the view card's west edge, see above)
++PARAPET_X0 = 95.4
++PARAPET_TOP = 0.55                # scene y (game y): 1.0 m over the lane (-0.46)
 +
 +
 +def s(x):
 +    return x - OFFSET
-+
-+
-+def far_u(col):
-+    """tan x of a far-camera column (the old far card's grid)"""
-+    return col / FAR_PX_PER_TAN - 0.5
 +
 +
 +# ------------------------------------------------------------------------------------------------
@@ -110,25 +120,169 @@ index 0000000..e7b69fe
 +    return sc
 +
 +
-+PROBE = os.environ.get('EAST_PROBE', '')
++def smooth(e0, e1, x):
++    t = np.clip((np.asarray(x, np.float64) - e0) / (e1 - e0), 0.0, 1.0)
++    return t * t * (3 - 2 * t)
++
++
++def valley_y(x, z):
++    """The land beyond the parapet (scene x, z -> y): it falls steeply from the street's foot, lies in a valley
++    floor ~70 m down, and rises again to the far slope where the town's far quarter stands."""
++    x = np.asarray(x, np.float64)
++    z = np.asarray(z, np.float64)
++    near = -0.6 - 44.0 * smooth(4.0, 70.0, z) ** 0.8
++    floor = -30.0 * smooth(60.0, 700.0, z)
++    far = 92.0 * smooth(900.0, 2300.0, z) + 25.0 * smooth(2300.0, 3200.0, z)
++    y = near + floor + far
++    y += (6.0 * np.sin(x * 0.0041 + z * 0.0017) + 3.0 * np.sin(x * 0.013 - z * 0.006) + 1.5 * np.sin(x * 0.037 + z * 0.021)) \
++        * smooth(40.0, 300.0, z)
++    # the far ridge: an uneven skyline of low hills, not a ruled line
++    y += (38.0 * np.sin(x * 0.0021 + 0.7) + 21.0 * np.sin(x * 0.0057 + 2.1) + 9.0 * np.sin(x * 0.017)) * smooth(1600.0, 3200.0, z)
++    return y
++
++
++def terrain_mesh(name, xr, zr, nx, nz, fn, mat, zpow=2.0):
++    from .r3 import _mesh_ob
++    xs = np.linspace(*xr, nx + 1)
++    zs = zr[0] + (zr[1] - zr[0]) * np.linspace(0, 1, nz + 1) ** zpow
++    X, Z = np.meshgrid(xs, zs)
++    Y = fn(X, Z)
++    verts = np.stack([X, Y, Z], -1).reshape(-1, 3)
++    faces = []
++    for j in range(nz):
++        for i in range(nx):
++            a = j * (nx + 1) + i
++            faces.append((a, a + 1, a + nx + 2, a + nx + 1))
++    return _mesh_ob(name, verts, faces, mat)
 +
 +
 +def add_east(sc):
++    import bpy
 +    from . import build as B
-+    if PROBE == 'pieces':        # development: candidate last houses side by side
-+        B.piece('env_house_stone', 'pr_a', (s(95.0), 0.0, 4.5), 90, 0.8)
-+        B.piece('env_house_plaster_stair', 'pr_b', (s(101.0), 0.0, 4.5), -90, 0.8)
-+        B.piece('env_house_cumba', 'pr_c', (s(107.0), 0.0, 4.5), 90, 0.8)
-+        B.piece('env_cypress', 'pr_d', (s(110.0), 0.0, 4.5), 0, 0.9)
-+        return
++    from . import r3 as R3
++    from . import strip as ST
++    rng = random.Random(2911)
++    made = []
++    # ---- the terrace wall behind the gardens ends inside the last house (a boolean: its texture stays put)
++    tw = bpy.data.objects.get('terrace_wall')
++    if tw is not None:
++        cut = B.box('east_tw_cut', (s(HOUSE_X[0] + 1.2) + 50.0, 1.55, 8.4), (100.0, 8.0, 3.0), B.mat_simple('east_cut', '#000000'))
++        cut.hide_render = True
++        cut.visible_camera = False
++        md = tw.modifiers.new('east_end', 'BOOLEAN')
++        md.operation = 'DIFFERENCE'
++        md.object = cut
++    # ---- the street floor on to the parapet: cobbles, the kerb's line, the pavement along the parapet
++    sm = bpy.data.materials.get('stones_wet')
++    if sm is not None:
++        R3.cobbles('east_cobbles', (s(93.0), s(113.0)), (-5.0, 1.5), 0.0, sm, seed=41, gutter=(1.12, 1.5), frustum=False)
++        R3.cobbles('east_cobbles_pave', (s(93.0), s(113.0)), (1.76, 2.45), 0.09, sm, seed=42, size=(0.07, 0.12), frustum=False,
++                   sunk=0.04, arc=0.0)
++    bed = bpy.data.materials.get('bed_wet') or B.mat_simple('east_bed', '#221E1A', rough=0.4)
++    made.append(B.quad('east_lane_bed', [(s(92.5), 0.0, -14), (s(114), 0.0, -14), (s(114), 0.0, 2.5), (s(92.5), 0.0, 2.5)], bed))
++    kerb_m = bpy.data.materials['kerb']
++    x = s(93.0)
++    while x < s(113.0):
++        ln = rng.uniform(0.45, 1.1)
++        if rng.random() > 0.06:
++            B.box('east_kerb_%.1f' % x, (x + ln / 2, 0.05 + rng.uniform(-0.02, 0.02), 1.62 + rng.uniform(-0.03, 0.03)),
++                  (ln - 0.03, 0.1, 0.22), kerb_m, rot_deg=rng.uniform(-1.5, 1.5))
++        x += ln
++    B.leaves('east_leaves_k', 60, (s(93.0), s(112.0)), (1.75, 2.45), y=0.135, seed=71, size=(0.07, 0.13))
++    B.leaves('east_leaves_g', 50, (s(93.0), s(112.0)), (1.0, 1.5), y=0.02, seed=72, size=(0.08, 0.14))
++    # ---- the row's last house, side-on (its cumba toward the valley), a chimney stack on its ridge, a cypress
++    hx = 0.5 * (HOUSE_X[0] + HOUSE_X[1])
++    house = B.piece('env_house_cumba', 'east_house', (s(hx) + 0.71, 0.0, 5.25), 90, (0.8, 0.76, 1.14))
++    bpy.context.view_layer.update()
++    from mathutils import Vector
++    bb = [house.matrix_world @ Vector(c) for c in house.bound_box]
++    top = max(v.z for v in bb)
++    xs_ = [v.x + OFFSET for v in bb]
++    print('[east] last house x %.2f..%.2f, top %.2f' % (min(xs_), max(xs_), top), flush=True)
++    m_ch = B.mat_plaster('east_chimney', '#6E665C', stain='#3A342E', scale=2.0)
++    ch_top = 9.7
++    made.append(B.box('east_chimney', (s(CHIMNEY_X), (top - 1.2 + ch_top) / 2, 4.6), (0.78, ch_top - top + 1.2, 0.7), m_ch))
++    made.append(B.box('east_chimney_cap', (s(CHIMNEY_X), ch_top + 0.05, 4.6), (0.96, 0.1, 0.86), kerb_m))
++    B.piece('env_cypress', 'east_cypress', (s(HOUSE_X[1] - 0.2), 0.0, 8.2), 40, 0.86)
++    # ---- the parapet at the street's end: lime plaster over a rubble plinth (the terrace wall's own), a dressed
++    # coping of the kerb's stone, a dark weep line under it; it returns into the last house
++    tw_m = bpy.data.materials['terrace_plaster']
++    px0, px1 = s(PARAPET_X0), s(113.0)
++    made.append(B.box('east_parapet', ((px0 + px1) / 2, (PARAPET_TOP - 0.1) / 2, 2.72), (px1 - px0, PARAPET_TOP - 0.1, 0.4), tw_m))
++    x = px0 - 0.02
++    k = 0
++    while x < px1:
++        ln = rng.uniform(0.7, 1.3)
++        ob = B.box('east_coping_%d' % k, (x + ln / 2, PARAPET_TOP - 0.05 + rng.uniform(-0.006, 0.006), 2.71),
++                   (ln - 0.012, 0.1, 0.5), kerb_m, rot_deg=rng.uniform(-0.4, 0.4))
++        ST.bevelled(ob, 0.015, 2)
++        x += ln
++        k += 1
++    # ---- beyond the parapet (the view only: everything here stands beyond z 12 or is hidden from the front)
++    mtn = bpy.data.objects.get('mountain')
++    if mtn is not None:                         # the range opens behind the gap and stands up again to the right
++        me = mtn.data
++        co = np.zeros(len(me.vertices) * 3)
++        me.vertices.foreach_get('co', co)
++        co = co.reshape(-1, 3)
++        w = smooth(-450.0, -120.0, co[:, 0]) * (1.0 - smooth(650.0, 1150.0, co[:, 0]))
++        co[:, 2] *= 1.0 - 0.82 * w
++        me.vertices.foreach_set('co', co.reshape(-1))
++        me.update()
++    land_m = B.mat_plaster('east_land', '#5C5547', stain='#1C1E17', scale=0.012)    # scrub and bare soil, km-sized
++    val = terrain_mesh('east_valley', (-2500.0, 3200.0), (4.0, 5200.0), 240, 150, valley_y, land_m, zpow=2.2)
++    val.pass_index = 5          # the land takes the mountains' air (post.py index 5: its own share, toward their blue)
++    # the town's far quarter on the far slope: blocks of houses, the tower, a few lit windows; cypresses
++    houses = ['env_hill_block_a', 'env_hill_block_b', 'env_hill_block_a', 'env_hill_block_b']
++    cam_sx = s(CAM_X)
++
++    def place(tan_x, z):
++        x = cam_sx + tan_x * (z + CAM_D)
++        return x, float(valley_y(x, z))
++    qrng = random.Random(77)
++    lit = []
++    spots = [(0.268, 1010.0), (0.296, 1090.0), (0.322, 990.0), (0.35, 1150.0), (0.376, 1040.0), (0.404, 1200.0),
++             (0.43, 1000.0), (0.458, 1120.0), (0.486, 1060.0), (0.514, 1180.0), (0.31, 1300.0), (0.37, 1340.0),
++             (0.44, 1290.0), (0.5, 1360.0)]
++    for i, (tx, z) in enumerate(spots):
++        x, y = place(tx, z)
++        pid = houses[i % len(houses)]
++        ob = B.piece(pid, 'east_far_%d' % i, (x, y - 2.0, z), qrng.uniform(-12, 12), qrng.uniform(0.85, 1.1), unique=True)
++        lit.append(ob)
++    x, y = place(0.282, 1060.0)
++    tower = B.piece('env_clock_tower', 'east_tower', (x, y - 1.0, 1060.0), 8, 1.5, unique=True)
++    tower.pass_index = 3
++    bpy.context.view_layer.update()
++    for k, ob in enumerate(lit):
++        B.far_windows(ob, 'east_win_%d' % k, seed=90 + k, share=0.12, cell=1.6)
++    ty_ = [(y - CAM_Y) / (z + CAM_D) for (tx, z) in spots for (_, y) in [place(tx, z)]]
++    print('[east] far quarter: %d blocks, tan y %.3f..%.3f (parapet at %.3f)' % (
++        len(spots), min(ty_), max(ty_), (PARAPET_TOP - CAM_Y) / (2.5 + CAM_D)), flush=True)
++    for i in range(44):                 # cypresses among the houses and down the slopes
++        tx = qrng.choice((qrng.uniform(0.25, 0.54), qrng.uniform(0.25, 0.54), qrng.uniform(-0.06, 0.24)))
++        z = qrng.uniform(600.0, 1500.0)
++        x, y = place(tx, z)
++        B.piece('env_cypress', 'east_cyp_%d' % i, (x, y - 0.5, z), qrng.uniform(0, 360), qrng.uniform(1.0, 1.5))
++    for i in range(220):                # olive terraces: rows of dark crowns along the contour
++        row = qrng.randrange(9)
++        z = 620.0 + row * 85.0 + qrng.uniform(-6, 6)
++        tx = qrng.uniform(-0.06, 0.56)
++        x, y = place(tx, z)
++        B.piece('env_olive_tree', 'east_olv_%d' % i, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.6, 2.4))
++    return made
 +
 +
 +# ------------------------------------------------------------------------------------------------
 +# cameras
 +# ------------------------------------------------------------------------------------------------
-+def set_far(sc, width):
++def view_tans():
++    D = VIEW_Z + CAM_D
++    x0, x1, y0, y1 = VIEW
++    return (x0 - CAM_X) / D, (x1 - CAM_X) / D, (y0 - CAM_Y) / D, (y1 - CAM_Y) / D
++
++
++def set_view(sc, ppm):
 +    from .build import S2B
-+    from . import backdrop as BD
 +    cam = sc.camera
 +    cd = cam.data
 +    sc.render.use_border = False
@@ -137,35 +291,41 @@ index 0000000..e7b69fe
 +    cd.type = 'PERSP'
 +    cd.sensor_fit = 'HORIZONTAL'
 +    cd.sensor_width = 36.0
-+    u0, u1 = far_u(FAR_COL0), far_u(FAR_COL0 + FAR_W)
++    u0, u1, t0, t1 = view_tans()
 +    half = (u1 - u0) / 2
 +    cd.lens = 18.0 / half
-+    t0, t1 = BD.FAR['ty']
 +    cd.shift_x = (u0 + u1) / 2 / (2 * half)
 +    cd.shift_y = (t0 + t1) / 2 / (2 * half)
-+    cam.location = S2B((BD.FAR['x'], BD.FAR['y'], -BD.GAME_CAM['dist']))
++    cam.location = S2B((s(CAM_X), CAM_Y, -CAM_D))
 +    cam.rotation_euler = (math.radians(90), 0, 0)
 +    cd.clip_start, cd.clip_end = 0.3, 9000.0
-+    sc.render.resolution_x = width
-+    sc.render.resolution_y = int(round(width * (t1 - t0) / (u1 - u0)))
++    x0, x1, y0, y1 = VIEW
++    sc.render.resolution_x = int(round((x1 - x0) * ppm))
++    sc.render.resolution_y = int(round((y1 - y0) * ppm))
 +    sc.render.resolution_percentage = 100
 +
 +
-+def render_parts(parts, ppm, far_w, samples, test=False, bare=False):
++def render_parts(parts, ppm, view_ppm, samples, test=False, bare=False):
 +    import bpy
 +    from . import backdrop as BD
 +    os.makedirs(EXR, exist_ok=True)
 +    t0 = time.time()
 +    sc = build(samples, bare)
 +    kinds = BD.classify(bpy)
++    for n, k in list(kinds.items()):                       # the valley's own objects belong to the view only
++        if n.startswith(('east_valley', 'east_far_', 'east_tower', 'east_cyp_', 'east_win_', 'east_olv_')):
++            kinds[n] = 'far'
 +    sc.cycles.samples = C.samples(samples)
 +    print('[east] built in %.0f s' % (time.time() - t0), flush=True)
 +    BD.SX = (s(RENDER_GX[0]), s(RENDER_GX[1]))
 +    for p in parts:
 +        t1 = time.time()
-+        if p == 'far':
-+            BD.set_part(bpy, 'far', 64, kinds)        # visibility of the kinds; the camera is set again below
-+            set_far(sc, far_w)
++        if p == 'view':
++            BD.set_part(bpy, 'far', 64, kinds)        # the far kinds only; the camera is set again below
++            hill = bpy.data.objects.get('hill')       # the town's hill stands west of the street's end: not in view
++            if hill is not None:
++                hill.visible_camera = False
++            set_view(sc, view_ppm)
 +        else:
 +            BD.set_part(bpy, p, ppm, kinds)
 +        sc.render.filepath = os.path.join(EXR, ('test_' if test else '') + p + '.exr')
@@ -177,29 +337,44 @@ index 0000000..e7b69fe
 +# ------------------------------------------------------------------------------------------------
 +# grading (numpy only)
 +# ------------------------------------------------------------------------------------------------
-+def east_far_lights():
-+    """backdrop.far_lights() with the frame-relative left/right of the painted sky moved to this card's columns
-+    (the old card's gradient, evaluated at the east card's own first and last column)."""
-+    from . import backdrop as BD
++def view_lights():
++    """post.grade's dusk settings for the view: the frame-relative pieces (the painted sky's left/right colours and
++    its horizon row, the clouds' band) moved from the round-3 frame (tan x -0.389..0.389, y -0.138..0.300) to this
++    camera's rectangle, so the sky stands where it stands in the round-3 frame for the same directions; vignette,
++    lane darkening and plume off (as backdrop.far_lights)."""
 +    from . import post as P
-+    Lx = BD.far_lights()
++    from .render import LIGHTS
++    Lx = json.loads(json.dumps(LIGHTS['gurup']))
++    u0, u1, t0, t1 = view_tans()
++    r3_top, r3_h, r3_w = 0.300, 0.438, 0.389
++
++    def v_of(v_r3):
++        return (t1 - (r3_top - v_r3 * r3_h)) / (t1 - t0)
 +    sp = Lx['sky_paint']
-+    a = FAR_COL0 / (FAR_PX_PER_TAN - 1)
-+    b = (FAR_COL0 + FAR_W - 1) / (FAR_PX_PER_TAN - 1)
++    sp['horizon_v'] = v_of(LIGHTS['gurup']['sky_paint']['horizon_v'])
++    Lx['clouds']['y'] = v_of(LIGHTS['gurup']['clouds']['y'])
++    Lx['clouds']['half'] = LIGHTS['gurup']['clouds']['half'] * r3_h / (t1 - t0)
++    a = (u0 + r3_w) / (2 * r3_w)
++    b = (u1 + r3_w) / (2 * r3_w)
 +
 +    def hexof(lin3):
 +        v = np.clip(P.to_srgb(np.clip(np.asarray(lin3, np.float32), 0, None)), 0, 1)
 +        return '#%02X%02X%02X' % tuple(int(round(c * 255)) for c in v)
 +    for lo, hi in (('low_left', 'low_right'), ('top_left', 'top_right')):
-+        L0, L1 = P.lin(sp[lo]), P.lin(sp[hi])
++        L0, L1 = P.lin(LIGHTS['gurup']['sky_paint'][lo]), P.lin(LIGHTS['gurup']['sky_paint'][hi])
 +        sp[lo], sp[hi] = hexof(L0 + (L1 - L0) * a), hexof(L0 + (L1 - L0) * b)
 +    if sp.get('pale'):
 +        x0, x1 = sp['pale']['x']
 +        sp['pale']['x'] = ((x0 - a) / (b - a), (x1 - a) / (b - a))
++        v0, v1 = sp['pale']['v']
++        sp['pale']['v'] = (v_of(v0), v_of(v1))
++    Lx['vignette'] = 0.0
++    Lx['lane'] = None
++    Lx['plume'] = None
 +    return Lx
 +
 +
-+def assemble(ppm, test=False):
++def assemble(ppm, view_ppm, test=False):
 +    from PIL import Image
 +    from . import post as P
 +    from . import backdrop as BD
@@ -215,35 +390,55 @@ index 0000000..e7b69fe
 +    A = np.concatenate([fa, np.ones_like(ba)], 0)
 +    g = np.random.default_rng(31).normal(0, 0.012, S.shape[:2]).astype(np.float32)
 +    S = np.clip(S + g[..., None], 0, 1)
++    c0 = int(round((TILE_GX[0] - RENDER_GX[0]) * ppm))
 +    rgba = np.concatenate([S, A[..., None]], -1)
 +    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'front_render.png'))
-+    far_jpg = os.path.join(OUT, pre + 'far_render.jpg')
-+    P.grade(os.path.join(EXR, pre + 'far.exr'), far_jpg, 'gurup', east_far_lights(), {})
-+    print('[east] assembled', flush=True)
++    Image.fromarray((rgba[:, c0:] * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'layer_front_4.png'))
++    view_jpg = os.path.join(OUT, pre + 'layer_view_1.jpg')
++    P.grade(os.path.join(EXR, pre + 'view.exr'), view_jpg, 'gurup', view_lights(), {})
++    vw = Image.open(view_jpg)
++    x0, x1, y0, y1 = VIEW
++    tiles = [dict(file=pre + 'layer_front_4.png', layer='front', rect=[TILE_GX[0], TILE_GX[1], -Y_BAND, Y_TOP], z=2.5, ppm=ppm,
++                  px=[S.shape[1] - c0, S.shape[0]],
++                  how='the row\'s end (previz/street/east.py): Blender Cycles, orthographic camera looking north as '
++                      'backdrop.py front + band, round-3 dusk light, %s; alpha = geometry; graded with backdrop.grade_card; '
++                      'it continues layer_front_3.png at x %g' % ('test' if test else '64 spp + OIDN', SEAM)),
++             dict(file=pre + 'layer_view_1.jpg', layer='far', rect=[x0, x1, y0, y1], z=VIEW_Z, ppm=view_ppm, px=list(vw.size),
++                  how='the view beyond the parapet (previz/street/east.py): Blender Cycles, the game camera at its rest '
++                      'over the vault gap (x %g, y %.2f, %g m before the lane, level) through this rectangle of the plane '
++                      'z %g; only what stands beyond z 12 (the land falling to the valley, the far quarter, the mountains); '
++                      'sky, haze and grade by post.grade (view_lights)' % (CAM_X, CAM_Y, CAM_D, VIEW_Z))]
++    meta = dict(about='Sunturn street backdrop, the east end (feel lab pass S stage 2a): tiles to append to '
++                      'pipeline/backdrop/gurup/backdrop.json. Metres: +X right, +Y up, z behind the play lane.',
++                game_x_minus_scene_x=OFFSET, tiles=tiles)
++    with open(os.path.join(OUT, pre + 'east.json'), 'w', encoding='utf-8', newline='\n') as f:
++        json.dump(meta, f, indent=1, ensure_ascii=False)
++        f.write('\n')
++    print('[east] assembled: front %dx%d, view %dx%d' % (S.shape[1] - c0, S.shape[0], vw.size[0], vw.size[1]), flush=True)
 +
 +
 +def main():
 +    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 +    ap = argparse.ArgumentParser()
-+    ap.add_argument('--part', default=None, help='front | band | far (comma list in one process)')
++    ap.add_argument('--part', default=None, help='front | band | view (comma list in one process)')
 +    ap.add_argument('--ppm', type=int, default=100)
-+    ap.add_argument('--far-w', type=int, default=FAR_W)
++    ap.add_argument('--view-ppm', type=int, default=VIEW_PPM)
 +    ap.add_argument('--samples', type=int, default=64)
 +    ap.add_argument('--assemble', action='store_true')
-+    ap.add_argument('--test', action='store_true', help='front,band,far small (20 px/m, far 560 px, 16 spp) + assemble')
++    ap.add_argument('--test', action='store_true', help='front,band,view small (20 px/m, 16 spp) + assemble')
 +    ap.add_argument('--bare', action='store_true', help='test only: without the east additions')
-+    ap.add_argument('--test-parts', default='front,band,far')
++    ap.add_argument('--test-parts', default='front,band,view')
 +    ap.add_argument('--test-ppm', type=int, default=20)
 +    a = ap.parse_args(argv)
 +    if a.test:
-+        render_parts(a.test_parts.split(','), a.test_ppm, FAR_W // 4, 16 if a.samples == 64 else a.samples, test=True, bare=a.bare)
-+        if a.test_parts == 'front,band,far':
-+            assemble(a.test_ppm, test=True)
++        render_parts(a.test_parts.split(','), a.test_ppm, a.test_ppm, 16 if a.samples == 64 else a.samples, test=True, bare=a.bare)
++        if a.test_parts == 'front,band,view':
++            assemble(a.test_ppm, a.test_ppm, test=True)
 +        return
 +    if a.part:
-+        render_parts(a.part.split(','), a.ppm, a.far_w, a.samples)
++        render_parts(a.part.split(','), a.ppm, a.view_ppm, a.samples)
 +    if a.assemble:
-+        assemble(a.ppm)
++        assemble(a.ppm, a.view_ppm)
 +
 +
 +if __name__ == '__main__':
