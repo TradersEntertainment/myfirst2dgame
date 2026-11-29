@@ -1,0 +1,32 @@
+gate: mode worktree, HEAD 3627555, tree /home/user/wt/east, jobs 2, nice 10, python /opt/sunturn/venv/bin/python
+  tree           ... green (0 s)
+  snapshot       ... green (1 s)
+  core           ... green (464 s)
+  mock           ... green (22 s)
+  mock-selftest  ... green (103 s)
+  setup          ... green (3 s)
+  data           ... green (1 s)
+  sim-check      ... green (7 s)
+  sim-clips      ... green (1 s)
+  solve          ... green (2 s)
+  assets         ... green (0 s)
+  toolchain      ... green (0 s)
+
+| step | result | seconds | what |
+|---|---|---:|---|
+| tree | green | 0 | needed files in HEAD |
+| snapshot | green | 1 | Source+native == HEAD |
+| core | green | 464 | lint + 6 configs |
+| mock | green | 22 | shell vs stubs |
+| mock-selftest | green | 103 | mutations caught |
+| setup | green | 3 | editor setup tests |
+| data | green | 1 | schemas + V1..V18 |
+| sim-check | green | 7 | st_sim --check-data |
+| sim-clips | green | 1 | st_sim --check-clips |
+| solve | green | 2 | st_sim --solve-all |
+| assets | green | 0 | cozykit validate |
+| toolchain | green | 0 | pins vs PC report |
+| **total** | **green** | 604 | mode worktree, HEAD 3627555 |
+
+gate: logs in /tmp/s2a_gate_r2/sunturn-gate-run.zjP5Lw/gate-logs
+EXIT 0

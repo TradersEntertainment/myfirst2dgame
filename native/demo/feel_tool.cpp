@@ -155,6 +155,13 @@ const char* dusk_chalk = "#CFC9BD";
 // at the zone-1 start; its collision keeps its 6 m (the strip's collision is written from the blocks, not from the
 // statics), and no body reaches above 3.1 m there (feet 0 + the 1.3 m jump + her 1.7 m), so nothing invisible is met.
 constexpr double end_wall_drawn_top = 4.0;
+// Pass S stage 2a: the east end wall (x 103 - 103.6) is drawn as a gate pier, up to y 4.3 (under its cap card,
+// cozykit/strip.py), so it no longer runs out of the frame's top; its collision keeps its 6 m. Beside it nobody
+// stands higher than the upper landing (0.14) + the 1.3 m jump + her 1.7 m = 3.14 m (the vault's arc ends on the
+// landings, 1.5 m short of the wall). Its static is dark stone: the game camera, west of it, sees its west face,
+// which no card can cover (the round-M stills): a shaded flank of the pier, not a pale slab.
+constexpr double east_wall_drawn_top = 4.3;
+const char* east_wall_tint = "#2E2A25";
 
 // Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values were
 // chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
@@ -374,7 +381,8 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
             const stdemo::LabCard& c = cards[i];
             s += "    {\"asset\": \"" + c.asset + "\", \"x\": " + num(static_cast<double>(c.x)) + ", \"y\": " + num(static_cast<double>(c.y)) +
                  ", \"z\": " + num(static_cast<double>(c.z)) + ", \"width\": " + num(static_cast<double>(c.width)) + ", \"height\": " +
-                 num(static_cast<double>(c.height)) + ", \"nits\": " + num(static_cast<double>(c.nits)) + "}" + (i + 1 < cards.size() ? "," : "") + "\n";
+                 num(static_cast<double>(c.height)) + ", \"nits\": " + num(static_cast<double>(c.nits)) +
+                 (c.facing == "front" ? std::string() : ", \"facing\": \"" + c.facing + "\"") + "}" + (i + 1 < cards.size() ? "," : "") + "\n";
         }
         s += "  ],\n";
     }
@@ -393,12 +401,13 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
         const double cz = 0.5 * (static_cast<double>(b.z0) + static_cast<double>(b.z1));
         const double w = static_cast<double>(b.x1) - static_cast<double>(b.x0);
         const bool west_end = b.solid && b.x1 <= strip.zone1_x0 && static_cast<double>(b.y1) > end_wall_drawn_top;
-        const double top = west_end ? end_wall_drawn_top : static_cast<double>(b.y1);   // drawn top (presentation)
+        const bool east_end = dusk && b.solid && b.x0 >= strip.zone3_x1 && static_cast<double>(b.y1) > east_wall_drawn_top;
+        const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
         const double h = top - static_cast<double>(b.y0);
         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
         items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
                         num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
-                        "], \"tint\": \"" + (dusk ? look_tint_dusk(b.look) : look_tint(b.look)) + "\"}");
+                        "], \"tint\": \"" + (east_end ? east_wall_tint : (dusk ? look_tint_dusk(b.look) : look_tint(b.look))) + "\"}");
         if (dusk && b.solid && b.look != stdemo::StripLook::Void) {
             // the lane's top: a 1 cm wet-stone skin over the block's top (presentation; the collision is the block's)
             items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(top - 0.006) +

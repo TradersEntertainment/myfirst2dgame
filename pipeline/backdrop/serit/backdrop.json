@@ -295,17 +295,379 @@
    "layer": "strip",
    "rect": [
     93,
-    93.6,
+    103,
     -4.0,
-    6
+    -0.46
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    1000,
+    354
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_18.jpg",
+   "layer": "strip",
+   "rect": [
+    93.5,
+    97.5,
+    -0.46,
+    0.14
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    400,
+    60
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_19.jpg",
+   "layer": "strip",
+   "rect": [
+    100.5,
+    101.1,
+    -0.46,
+    -0.21
    ],
    "z": -0.81,
    "ppm": 100.0,
    "px": [
     60,
-    1000
+    25
    ],
    "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_20.jpg",
+   "layer": "strip",
+   "rect": [
+    101.1,
+    103,
+    -0.46,
+    0.14
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    190,
+    60
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_21.jpg",
+   "layer": "strip",
+   "rect": [
+    102.84,
+    103.76,
+    4.3,
+    4.45
+   ],
+   "z": -0.82,
+   "ppm": 100.0,
+   "px": [
+    92,
+    15
+   ],
+   "how": "a stone of the gate pier proud of its face: cut from previews/street/strip/strip.json at its own place"
+  },
+  {
+   "file": "serit_22.jpg",
+   "layer": "strip",
+   "rect": [
+    102.93,
+    103.67,
+    4.45,
+    4.63
+   ],
+   "z": -0.82,
+   "ppm": 100.0,
+   "px": [
+    74,
+    18
+   ],
+   "how": "a stone of the gate pier proud of its face: cut from previews/street/strip/strip.json at its own place"
+  },
+  {
+   "file": "serit_23.jpg",
+   "layer": "strip",
+   "rect": [
+    102.95,
+    103.65,
+    -0.46,
+    0.34
+   ],
+   "z": -0.82,
+   "ppm": 100.0,
+   "px": [
+    70,
+    80
+   ],
+   "how": "a stone of the gate pier proud of its face: cut from previews/street/strip/strip.json at its own place"
+  },
+  {
+   "file": "serit_24.jpg",
+   "layer": "strip",
+   "rect": [
+    103,
+    103.6,
+    -4.0,
+    4.3
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    60,
+    830
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_25.jpg",
+   "layer": "strip",
+   "rect": [
+    103.6,
+    106.6,
+    -4.0,
+    -0.46
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    300,
+    354
+   ],
+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+  },
+  {
+   "file": "serit_26.jpg",
+   "layer": "strip",
+   "rect": [
+    78.7,
+    93,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    1430,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": -0.454
+  },
+  {
+   "file": "serit_27.jpg",
+   "layer": "strip",
+   "rect": [
+    93,
+    93.5,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    50,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": -0.454
+  },
+  {
+   "file": "serit_28.jpg",
+   "layer": "strip",
+   "rect": [
+    97.5,
+    100.5,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    300,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": -0.454
+  },
+  {
+   "file": "serit_29.jpg",
+   "layer": "strip",
+   "rect": [
+    93.5,
+    97.5,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    400,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": 0.146
+  },
+  {
+   "file": "serit_30.jpg",
+   "layer": "strip",
+   "rect": [
+    100.5,
+    101.1,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    60,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": -0.204
+  },
+  {
+   "file": "serit_31.jpg",
+   "layer": "strip",
+   "rect": [
+    101.1,
+    103,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    190,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": 0.146
+  },
+  {
+   "file": "serit_32.jpg",
+   "layer": "strip",
+   "rect": [
+    103.6,
+    106.6,
+    -0.81,
+    1.21
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    300,
+    202
+   ],
+   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
+   "facing": "up",
+   "y": -0.454
+  },
+  {
+   "file": "serit_33.jpg",
+   "layer": "strip",
+   "rect": [
+    -0.81,
+    1.21,
+    -0.46,
+    0.146
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    202,
+    61
+   ],
+   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
+   "facing": "west",
+   "x": 93.49
+  },
+  {
+   "file": "serit_34.jpg",
+   "layer": "strip",
+   "rect": [
+    -0.81,
+    1.21,
+    -0.46,
+    -0.204
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    202,
+    26
+   ],
+   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
+   "facing": "west",
+   "x": 100.49
+  },
+  {
+   "file": "serit_35.jpg",
+   "layer": "strip",
+   "rect": [
+    -0.81,
+    1.21,
+    -0.21,
+    0.146
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    202,
+    36
+   ],
+   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
+   "facing": "west",
+   "x": 101.09
+  },
+  {
+   "file": "serit_36.jpg",
+   "layer": "strip",
+   "rect": [
+    -0.81,
+    1.21,
+    0.14,
+    4.3
+   ],
+   "z": -0.81,
+   "ppm": 100.0,
+   "px": [
+    202,
+    416
+   ],
+   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
+   "facing": "west",
+   "x": 102.99
+  },
+  {
+   "file": "serit_37.png",
+   "layer": "strip",
+   "rect": [
+    78.7,
+    107.2,
+    -0.46,
+    0.7
+   ],
+   "z": 1.22,
+   "ppm": 100.0,
+   "px": [
+    2850,
+    116
+   ],
+   "how": "the lane's back (pass S2a round 2): the raised pavement's kerb face and the parapet, cut-out"
   }
  ]
 }

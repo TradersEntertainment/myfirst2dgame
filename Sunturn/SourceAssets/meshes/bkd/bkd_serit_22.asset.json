@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "backdrop",
+  "assetId": "bkd_serit_22",
+  "set": "bkd",
+  "category": "backdrop",
+  "tags": [
+    "backdrop",
+    "strip",
+    "serit"
+  ],
+  "default_layer": "close",
+  "sway": "none",
+  "file": "bkd_serit_22.glb",
+  "fileBytes": 2668,
+  "glb_sha1": "931bb82f4c4af38057b09db6a2744d4d36e4b1fb",
+  "bounds": {
+    "min": [
+      -0.37,
+      0,
+      0
+    ],
+    "max": [
+      0.37,
+      0.18,
+      0
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.74,
+    0.18,
+    0
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2,
+  "budget": 12,
+  "materials": [
+    "emit_card"
+  ],
+  "textures": [
+    {
+      "name": "bkd_serit_22_picture",
+      "mime": "image/jpeg",
+      "size": [
+        76,
+        20
+      ],
+      "bytes": 880
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/bkd/bkd_serit_22.jpg",
+  "generator": "pipeline/cozykit/cards.py",
+  "source_hash": "0d154b7d3aed17cfa743616ef6332319d785d3f0",
+  "kit_version": "1.0",
+  "notes": "strip tile serit_22.jpg: rect x 102.93..103.67 y 4.45..4.63 m at z -0.82 behind the lane, 100.0 px/m, 74x18 px, opaque; padded 74x18 -> 76x20 with its edge pixels (UVs exclude the padding)"
+}

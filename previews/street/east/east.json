@@ -1,0 +1,57 @@
+{
+ "about": "Sunturn street backdrop, the east end (feel lab pass S stage 2a): tiles to append to pipeline/backdrop/gurup/backdrop.json (a tile of the same file name replaces the one there, in place). Metres: +X right, +Y up, z behind the play lane.",
+ "game_x_minus_scene_x": 57.5,
+ "tiles": [
+  {
+   "file": "layer_front_3.png",
+   "layer": "front",
+   "rect": [
+    69.75,
+    92.0,
+    -3.5,
+    12.0
+   ],
+   "z": 2.5,
+   "ppm": 100,
+   "px": [
+    2225,
+    1550
+   ],
+   "how": "the street's tile (backdrop.py) to x 79.2, a crossfade to x 79.4, beyond: the east end's render (previz/street/east.py round 2: the same world with the row's rooms lit, a house on the upper terrace, the terrace wall's coping), graded with backdrop.grade_card"
+  },
+  {
+   "file": "layer_front_4.png",
+   "layer": "front",
+   "rect": [
+    92.0,
+    112.0,
+    -3.5,
+    12.0
+   ],
+   "z": 2.5,
+   "ppm": 100,
+   "px": [
+    2000,
+    1550
+   ],
+   "how": "the row's end (previz/street/east.py): Blender Cycles, orthographic camera looking north as backdrop.py front + band, round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with backdrop.grade_card; one render with layer_front_3.png's new part (no seam at x 92)"
+  },
+  {
+   "file": "layer_view_1.jpg",
+   "layer": "far",
+   "rect": [
+    94.5,
+    110.0,
+    -1.5,
+    11.5
+   ],
+   "z": 3.5,
+   "ppm": 100,
+   "px": [
+    1550,
+    1300
+   ],
+   "how": "the view beyond the parapet (previz/street/east.py): Blender Cycles, the game camera at its rest over the vault gap (x 97, y 2.74, 21 m before the lane, level) through this rectangle of the plane z 3.5; only what stands beyond z 12 (the land falling to the valley, the far quarter, the mountains); sky, haze and grade by post.grade (view_lights)"
+  }
+ ]
+}

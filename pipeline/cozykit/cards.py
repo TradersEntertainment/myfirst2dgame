@@ -5,6 +5,8 @@ usage (from pipeline/, with the venv's python: needs pillow):
                           [--out <root>] [--no-catalog]
     --copy-from F  first copy F and every tile it names into the folder of --json (the artist's
                    previews/street/backdrop/backdrop.json -> pipeline/backdrop/gurup/), then build
+    --append-from E  then append the tiles of E (pass S2a: previews/street/east/east.json, the east end) after
+                   the tiles already there, copying their pictures (ids already given do not change)
     --out R        write meshes / previews under R instead of the repository (tests)
     --no-catalog   do not merge the bkd_* entries into Content/Sunturn/Data/assets.json
 
@@ -115,11 +117,33 @@ def picture(path, max_px):
     return raw, mime, w, h, wp, hp, has_alpha, '; '.join(notes)
 
 
-def card_glb(aid, width, height, img, mime, u1, v1, masked):
-    """The card's GLB bytes. Positions in glTF space (S = (G.x, G.y, -G.z)); front = +Z in G."""
+FACINGS = ('front', 'up', 'west', 'east')
+
+
+def card_glb(aid, width, height, img, mime, u1, v1, masked, facing='front'):
+    """The card's GLB bytes. Positions in glTF space (S = (G.x, G.y, -G.z)); front = +Z in G.
+    Pass S2a round 2, facing (the tile's "facing", default front; the picture's corners BL, BR, TR, TL):
+      front: upright toward the camera, origin the middle of the lower edge (x -w/2..w/2, y 0..h);
+      up:    flat toward the sky, origin the middle of the NEAR edge, x -w/2..w/2, S z 0..h (the picture's top row
+             is the far edge);
+      west:  upright side-on toward -x, origin its near foot, S z 0..w (the picture's left column is the far edge
+             as the camera, standing west of it, sees it), y 0..h;
+      east:  the same toward +x (its left column is the near edge)."""
     hw = width / 2.0
-    pos = [-hw, 0.0, 0.0, hw, 0.0, 0.0, hw, height, 0.0, -hw, height, 0.0]
-    nrm = [0.0, 0.0, 1.0] * 4
+    if facing == 'up':
+        pos = [-hw, 0.0, 0.0, hw, 0.0, 0.0, hw, 0.0, -height, -hw, 0.0, -height]
+        nrm = [0.0, 1.0, 0.0] * 4
+    elif facing == 'west':
+        pos = [0.0, 0.0, -width, 0.0, 0.0, 0.0, 0.0, height, 0.0, 0.0, height, -width]
+        nrm = [-1.0, 0.0, 0.0] * 4
+    elif facing == 'east':
+        pos = [0.0, 0.0, 0.0, 0.0, 0.0, -width, 0.0, height, -width, 0.0, height, 0.0]
+        nrm = [1.0, 0.0, 0.0] * 4
+    elif facing == 'front':
+        pos = [-hw, 0.0, 0.0, hw, 0.0, 0.0, hw, height, 0.0, -hw, height, 0.0]
+        nrm = [0.0, 0.0, 1.0] * 4
+    else:
+        raise CardError('%s: facing %r is not one of %s' % (aid, facing, FACINGS))
     uv = [0.0, v1, u1, v1, u1, 0.0, 0.0, 0.0]          # glTF UV: v = 0 at the top of the image
     mat = {'name': SLOT,
            'pbrMetallicRoughness': {'baseColorFactor': [0.0, 0.0, 0.0, 1.0], 'metallicFactor': 0.0,
@@ -198,10 +222,17 @@ def build(json_path, street='gurup', out_root=None, catalog=True, log=print):
         img, mime, w, h, wp, hp, alpha, note = picture(src, P.tex_max_px)
         x0, x1, y0, y1 = [float(v) for v in t['rect']]
         width, height = x1 - x0, y1 - y0
-        raw = card_glb(aid, width, height, img, mime, w / float(wp), h / float(hp), alpha)
-        notes = ('%s tile %s: rect x %.2f..%.2f y %.2f..%.2f m at z %.2f behind the lane, %s px/m, %dx%d px%s%s'
-                 % (t['layer'], t['file'], x0, x1, y0, y1, float(t.get('z', 0.0)), t.get('ppm'), w, h,
-                    ', cut-out alpha' if alpha else ', opaque', ('; ' + note) if note else ''))
+        facing = t.get('facing', 'front')
+        raw = card_glb(aid, width, height, img, mime, w / float(wp), h / float(hp), alpha, facing)
+        if facing == 'front':
+            notes = ('%s tile %s: rect x %.2f..%.2f y %.2f..%.2f m at z %.2f behind the lane, %s px/m, %dx%d px%s%s'
+                     % (t['layer'], t['file'], x0, x1, y0, y1, float(t.get('z', 0.0)), t.get('ppm'), w, h,
+                        ', cut-out alpha' if alpha else ', opaque', ('; ' + note) if note else ''))
+        else:
+            notes = ('%s tile %s, lying %s: rect %.2f..%.2f x %.2f..%.2f m (%s), %s px/m, %dx%d px%s%s'
+                     % (t['layer'], t['file'], facing, x0, x1, y0, y1,
+                        'x by z, at y %.3f' % float(t.get('y', 0.0)) if facing == 'up' else 'z by y, at x %.3f' % float(t.get('x', 0.0)),
+                        t.get('ppm'), w, h, ', cut-out alpha' if alpha else ', opaque', ('; ' + note) if note else ''))
         size_reason = None
         if len(raw) > P.size_guide_bytes:
             size_reason = 'one picture tile at the artist\'s pixels per metre (no rescaling)'
@@ -273,6 +304,34 @@ def copy_from(src_json, dst_json, log=print):
     log('copied %s and %d tiles into %s' % (src_json, len(keep), paths.rel_to_repo(ddir)))
 
 
+def append_from(src_json, dst_json, log=print):
+    """Pass S stage 2a: append the tiles of another artist's json (previews/street/east/east.json: the street's east
+    end) to the working backdrop.json, after the tiles already there (a tile of the same file name is replaced in
+    place), and copy their pictures. The ids of the tiles already there do not change (n counts per layer in file
+    order, and the new tiles come last)."""
+    with open(src_json, encoding='utf-8') as f:
+        add = json.load(f)
+    with open(dst_json, encoding='utf-8') as f:
+        doc = json.load(f)
+    sdir = os.path.dirname(os.path.abspath(src_json))
+    ddir = os.path.dirname(os.path.abspath(dst_json))
+    names = [t['file'] for t in add.get('tiles', [])]
+    if not names:
+        raise CardError('%s has no tiles' % src_json)
+    tiles = doc.get('tiles', [])
+    for t in add['tiles']:
+        same = [i for i, u in enumerate(tiles) if u['file'] == t['file']]
+        if same:
+            tiles[same[0]] = t
+        else:
+            tiles.append(t)
+        shutil.copyfile(os.path.join(sdir, t['file']), os.path.join(ddir, t['file']))
+    doc['tiles'] = tiles
+    with open(dst_json, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(doc, f, indent=1, ensure_ascii=False)
+    log('appended %d tiles of %s to %s' % (len(names), src_json, paths.rel_to_repo(dst_json)))
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
 
@@ -287,10 +346,13 @@ def main(argv=None):
     street = opt('--street', 'gurup')
     out_root = opt('--out')
     src = opt('--copy-from')
+    more = opt('--append-from')
     catalog = '--no-catalog' not in argv
     try:
         if src:
             copy_from(src, json_path)
+        if more:
+            append_from(more, json_path)
         ids, errors = build(json_path, street, out_root, catalog)
     except (CardError, OSError, ValueError, KeyError) as e:
         print('cards: %s' % e)

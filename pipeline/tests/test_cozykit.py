@@ -333,5 +333,47 @@ class IngestTests(TmpCase):
             self.assertEqual(sha1(outs[0] + ext), sha1(outs[1] + ext), 'ingest bytes differ: ' + ext)
 
 
+class CardFacingTests(unittest.TestCase):
+    """Pass S2a round 2: a backdrop card's quad may lie flat (a top) or stand side-on (a flank); its single-sided
+    face must look where the camera is (the winding agrees with the normal), its origin where the lab places it."""
+
+    def quad(self, facing):
+        from cozykit import cards
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new('RGB', (8, 4), (90, 80, 70)).save(buf, 'JPEG')
+        g = glb.read_glb(cards.card_glb('bkd_test_%s' % facing, 2.0, 1.0, buf.getvalue(), 'image/jpeg', 1.0, 1.0, False, facing))
+        prim = g.json['meshes'][0]['primitives'][0]
+        pos, _ = g.accessor(prim['attributes']['POSITION'])
+        nrm, _ = g.accessor(prim['attributes']['NORMAL'])
+        idx, _ = g.accessor(prim['indices'])
+        p = [tuple(pos[3 * i:3 * i + 3]) for i in range(len(pos) // 3)]
+        return p, tuple(nrm[0:3]), idx
+
+    def winding(self, p, idx):
+        a, b, c = p[idx[0]], p[idx[1]], p[idx[2]]
+        u = [b[i] - a[i] for i in range(3)]
+        v = [c[i] - a[i] for i in range(3)]
+        return (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+
+    def test_facings(self):
+        # glTF space: S = (G.x, G.y, -G.z); the camera stands at S z -21 (G z +21), above, and west of the flanks
+        want = {'front': (0.0, 0.0, 1.0), 'up': (0.0, 1.0, 0.0), 'west': (-1.0, 0.0, 0.0), 'east': (1.0, 0.0, 0.0)}
+        for facing, n in want.items():
+            p, nrm, idx = self.quad(facing)
+            self.assertEqual(tuple(round(v, 6) for v in nrm), n, facing)
+            w = self.winding(p, idx)
+            self.assertGreater(sum(w[i] * n[i] for i in range(3)), 0.0, facing + ': the winding faces away from its normal')
+        p, _, _ = self.quad('up')
+        self.assertEqual(sorted(set(round(v[2], 6) for v in p)), [-1.0, 0.0])      # near edge at the origin, depth into S +z
+        self.assertEqual(sorted(set(round(v[0], 6) for v in p)), [-1.0, 1.0])      # width along x, centred
+        p, _, _ = self.quad('west')
+        self.assertEqual(sorted(set(round(v[2], 6) for v in p)), [-2.0, 0.0])      # width = depth along S +z
+        self.assertEqual(sorted(set(round(v[1], 6) for v in p)), [0.0, 1.0])
+        from cozykit import cards
+        with self.assertRaises(cards.CardError):
+            cards.card_glb('bkd_bad', 1.0, 1.0, b'', 'image/jpeg', 1.0, 1.0, False, 'down')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

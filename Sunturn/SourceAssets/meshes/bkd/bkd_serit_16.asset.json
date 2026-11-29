@@ -12,8 +12,8 @@
   "default_layer": "close",
   "sway": "none",
   "file": "bkd_serit_16.glb",
-  "fileBytes": 452596,
-  "glb_sha1": "2a1384f16de44ca6b696b826104275d1b348c2fd",
+  "fileBytes": 451900,
+  "glb_sha1": "54b72c2932b8db323300e96bee5e381de67feea4",
   "bounds": {
     "min": [
       -20.3,
@@ -52,13 +52,13 @@
         4060,
         356
       ],
-      "bytes": 450845
+      "bytes": 450151
     }
   ],
   "sockets": {},
   "preview": "previews/assets/bkd/bkd_serit_16.jpg",
   "generator": "pipeline/cozykit/cards.py",
-  "source_hash": "91936c3d207e99a3e5aec7c7195291dce740e932",
+  "source_hash": "1b1e8255b707bea6f447bc464620a2e7b7bbeb37",
   "kit_version": "1.0",
   "notes": "strip tile serit_16.jpg: rect x 52.40..93.00 y -4.00..-0.46 m at z -0.81 behind the lane, 100.0 px/m, 4060x354 px, opaque; padded 4060x354 -> 4060x356 with its edge pixels (UVs exclude the padding)"
 }

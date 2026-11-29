@@ -58,7 +58,7 @@
   "sockets": {},
   "preview": "previews/assets/bkd/bkd_gurup_far_0.jpg",
   "generator": "pipeline/cozykit/cards.py",
-  "source_hash": "de951484a42a1784ec633a87aae36db93ca82db7",
+  "source_hash": "e0a9d780ab96a514d2ed881c2cc7e6336e3a7a2f",
   "kit_version": "1.0",
   "notes": "far tile layer_far_1.jpg: rect x -58.20..162.80 y -52.35..102.35 m at z 200.00 behind the lane, 14.48 px/m, 3200x2240 px, opaque"
 }
