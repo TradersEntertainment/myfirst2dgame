@@ -53,7 +53,7 @@ manifest as `fitted_features`); check sheet with the rule points as red crosses:
   (struts hang below the panes), its pane band's middle is 2.20 by construction.
 - **Lamp post (plain) — fits** (same column and lantern, no finial, no arm: no crown and no bracket to find).
 - **Lantern — fits** (the lamp post's own cage, two turns). The panes of this piece were already open; the panes
-  that came back **white** are the wall lantern's: those are cut on the door lamps (2,0xx faces by colour: lum > 0.5,
+  that came back **white** are the wall lantern's: those are cut on the door lamps (2,326 faces by colour: lum > 0.5,
   saturation < 0.1, inside the lantern).
 - **Bollard — fits, one piece.** `env_bollard_chain` at 0.857 (0.60 m), its rounded top is the cap (0.600), three
   turns. It is **rubble stone with an iron ring, not cast iron with a brass cap** as the S2b picture wants: it
@@ -61,11 +61,11 @@ manifest as `fitted_features`); check sheet with the rule points as red crosses:
 - **Bell — fits, joined from two pieces.** `env_bell_bracket` cut at the hanger link: bell, clapper, pull chain and
   ring move (scale 1.47: body 0.315 wide, its centre exactly 0.28 under the pivot). Its bracket arm goes on a post
   made from the lamp post's foot and shaft (gallows), at the rule's offsets (0.6 / 1.2 / -0.6); the arm's straight
-  bar is lengthened (by 0.14 m and 0.74 m: the high bell's 1.2 m arm has a stretched texture on that bar, not seen at
+  bar is lengthened (by 0.08 m and 0.68 m: the high bell's 1.2 m arm has a stretched texture on that bar, not seen at
   game size). The bell is **verdigris green**, as generated, not dark bronze.
 - **Sign — fits, joined from two pieces.** `env_shop_sign` cut at its chains: the board (0.60 x 0.29 at 0.75; the
   lab's is 0.52 x 0.34) and its two chains move; the chains are lengthened to the rule's drop by stacking copies of
-  the piece's own chain (2 to 9 copies; board centres within 9 mm of the rule). Posts: **sign_1 and sign_2 share one
+  the piece's own chain (5 to 9 copies; board centres within 9 mm of the rule). Posts: **sign_1 and sign_2 share one
   post at x 72.95** (arms both ways, straight bar lengthened); sign_3's post at 77.5 (west), sign_4's at 81.2 (east).
   The first try gave sign_1 its own post at 71.8: with post 6 (70.5) and the high bell's post (71.2) it made a fence
   of three posts in 1.3 m (seen in the first frame_70); fixed.
