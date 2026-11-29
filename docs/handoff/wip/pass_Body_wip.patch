@@ -307,7 +307,7 @@ index d66d97c..a04221f 100644
  BodyM3 body_mul(const BodyM3& a, const BodyM3& b);
  BodyM3 body_transpose(const BodyM3& a);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 1d03043..6b7a140 100644
+index 1d03043..4e530ae 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -818,6 +818,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
@@ -520,7 +520,26 @@ index 1d03043..6b7a140 100644
      }
      if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
      if (mv_phase_ == figure_move_none) {
-@@ -5265,10 +5307,22 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5226,8 +5268,16 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+             A.seg(4, hd, head_up);
+         }
+         if (s.air) {
+-            A.leg(0, 10.0f, -115.0f, -60.0f);
+-            A.leg(1, -25.0f, -145.0f, -60.0f);
++            if (her) {
++                // (her measures, round 2's jury: "legs bunched up and lost under the coat": both thighs forward and
++                // both shins folded back is a seat under a long coat. Hers: the near knee drawn up before her, its
++                // shin under it; the far leg long below and behind her, its knee soft: a body gathered to spring)
++                A.leg(0, 18.0f, -95.0f, -50.0f);
++                A.leg(1, -112.0f, -132.0f, -70.0f);
++            } else {
++                A.leg(0, 10.0f, -115.0f, -60.0f);
++                A.leg(1, -25.0f, -145.0f, -60.0f);
++            }
+         }
+         const FigureSkeleton t = A.build();
+         const float to_next = A.local_to(t.shoulder[0], next);
+@@ -5265,10 +5315,22 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          const float e = st::smoothstep(0.0f, 1.0f, rise);
          if (land_size_ == 2) {
              const st::Vec3 fa = sk_.ankle[fr];
@@ -545,7 +564,7 @@ index 1d03043..6b7a140 100644
              A.step_to(fr, st::Vec2{fa.x, fa.y}, st::Vec2{1.0f, 0.3f});
              // the rear foot: from its place behind the knee it steps up to where the solve stands it (lifted, an arc)
              const float u = st::smoothstep(0.15f, 0.6f, rise);
-@@ -5309,12 +5363,24 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5309,12 +5371,24 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          // her hips rise over her hands as she rides it (at most 0.25 m over the solve's own)
          const float lift = st::clamp_of(solve_sk.hand[1].y + 0.10f - solve_sk.pelvis.y, 0.0f, 0.25f) * e;
          A.q.pelvis = st::Vec3{solve.pelvis.x + fx * 0.04f * e, solve.pelvis.y + lift, solve.pelvis.z};
@@ -573,7 +592,7 @@ index 1d03043..6b7a140 100644
              for (std::size_t i = 5; i <= 8; ++i) A.q.ang[i] = A.q.ang[i] + wrap_pi(L.q.ang[i] - A.q.ang[i]) * e;
              for (std::size_t j = 0; j < 2; ++j) A.q.pitch[j] = A.q.pitch[j] + wrap_pi(L.q.pitch[j] - A.q.pitch[j]) * e;
          }
-@@ -5419,7 +5485,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5419,7 +5493,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              break;
          }
          case figure_move_rise:
@@ -583,10 +602,10 @@ index 1d03043..6b7a140 100644
              break;
          default:   // out: back into the solve's own pose
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index ac0f6a4..be92ae2 100644
+index ac0f6a4..84e0ee7 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -223,3 +223,182 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+@@ -223,3 +223,195 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
  - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
  - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
  - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
@@ -769,6 +788,19 @@ index ac0f6a4..be92ae2 100644
 +## Pops after B1-B3 (her measures; pops_ceiling.awk green)
 +A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiece 29 / 0 on, 49 / 14 off (49 / 14). Slide
 +0.00000 m. Four digests unchanged. The default figure byte-identical.
++
++## Step B5 - the coil between the chain's hits (apply_move coil_key; her measures only)
++- Pass O's coil (both thighs forward, both shins folded back) is a seat under her coat (the jury's S7 33-36). Hers: the
++  near knee drawn up before her, its shin under it; the far leg long below and behind her, its knee soft.
++- Looked at (strip 7 drawn whole, /tmp/bm2/r1/S7.png, cells 9-39 at 0.75): in the coil (13-19) and the contacts
++  (21-31) each leg reads with its knee and boot below the hem; the far leg trails behind her at the contacts.
++- Pops after it (her measures): showpiece 30 / 0 on (49), 49 / 14 off (49 / 14); the rest as in B4's table; slide 0.
++- The halo toned down for the close strips (0.34, 3.8 cm).
++
++## Step B6 - the jury's sixteen (round 2)
++- Her eight: `nice -n 10 python native/demo/draw_breath.py /tmp/bm2/F --body pipeline/body/rest_r3_e.json --body-samples 24
++  --strips 1,2,3,4,5,6,7,8 --styles on --names P`; the capsule eight: `... /tmp/bm2/C --tool /tmp/feel_tool_passO
++  --strips 1,2,3,4,5,6,7,8 --styles on --names Q`. Copied to `/tmp/body_m2/` (P = her body now, Q = the capsules).
 diff --git a/docs/handoff/reports/body__stage1_final.md b/docs/handoff/reports/body__stage1_final.md
 new file mode 100644
 index 0000000..0b74ecb
@@ -850,7 +882,7 @@ index 0000000..0b74ecb
 +- A few small white patches in the weights picture (her thigh straps and holster) stay on the thighs by design.
 +- The generated mesh's fingers are fused: the curl makes a mitten-fist, not fingers.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
-index 6742e0c..1d9940a 100644
+index 6742e0c..444d889 100644
 --- a/native/demo/draw_body.py
 +++ b/native/demo/draw_body.py
 @@ -25,7 +25,7 @@ import subprocess
@@ -868,8 +900,8 @@ index 6742e0c..1d9940a 100644
  MARGIN = 0.45          # metres round her bones and pole that the sprite's border keeps
 +LIGHT = 'rim3'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
 +HALO_RGB = (150, 178, 226)   # the halo round her outline (paste): the dusk's sky colour, how strong, how wide (m)
-+HALO_LEVEL = 0.42
-+HALO_M = 0.045
++HALO_LEVEL = 0.34
++HALO_M = 0.038
 +STAFF = True           # the clock-headed staff in place of the plain pole (pipeline/body/wear.py Staff; --body-pole: the pole)
  
  
