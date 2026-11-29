@@ -232,10 +232,10 @@ index 0000000..6b4f74c
 +from this brief.
 diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
 new file mode 100644
-index 0000000..8b23fd9
+index 0000000..7661976
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,138 @@
 +# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
 +Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
@@ -364,6 +364,16 @@ index 0000000..8b23fd9
 +- [x] draw_street.py: card_corners per facing, painter's order back -> tops -> flanks -> faces, posts clipped by
 +  the back card's outline.
 +- [ ] test chain at 100 px/m 16 spp (running: _tmp log /tmp/claude-0/s2a/r2/t_strip100.log)
++- [x] test chain at 100 px/m 16 spp: drawn (/tmp/claude-0/s2a/r2/d2): reads as the brief's picture; frames 54/62/70
++  pixel-identical to round 1's references once the wall patch starts at x 78.0 (MID_BLEND: a JPEG block boundary
++  of serit_16; at 77.9 the tile's last 8-px block changed by +-1). Tuned after looking: window panes less saturated,
++  no lime patches on the wall (blotches), flanks lighter (they face the afterglow), view haze far 0.44 / mountain
++  0.4, DEEP_AIR 0.52, the land's contour bands and hedge lines painted in deep_air, groves beyond z 760.
++- [ ] FINALS running in background: `bash pipeline/previz/street/_tmp/east_final2.sh` (strip round2 parts, assemble,
++  east front/band/view, assemble; ~35 min; prints ALLDONE). If the machine restarted: run it again.
++  Then: `cd pipeline && python -m cozykit.cards --append-from ../previews/street/east/east.json && python -m cozykit.strip
++  && make -C ../native/demo probe_feel`, draw the jury frames into /tmp/east_r2/, tests, gate, PC brief, report.
++  NOTE: pipeline/backdrop/serit + SourceAssets bkd_serit_* + assets.json currently hold the TEST pictures' cards.
 diff --git a/docs/handoff/reports/feel_lab__S2a_final.md b/docs/handoff/reports/feel_lab__S2a_final.md
 new file mode 100644
 index 0000000..aeb5e8c
@@ -505,10 +515,10 @@ index 0000000..aa6dfa1
 +gate: logs in /tmp/s2a_gate/sunturn-gate-run.PX5dGg/gate-logs
 +EXIT 0
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
-index 7085983..0a00d91 100644
+index 7085983..9aa193e 100644
 --- a/native/demo/draw_street.py
 +++ b/native/demo/draw_street.py
-@@ -5,6 +5,10 @@ writes previews/feel_lab/street_behind_<x>.jpg (1920 x 1080).
+@@ -5,6 +5,13 @@ writes previews/feel_lab/street_behind_<x>.jpg (1920 x 1080).
         ... draw_street.py --dressed [x ...]   (pass S; default 35 42 54 62 70)
  writes previews/feel_lab/strip_dressed_<x>.jpg (the view beside the engine's round-L still nearest to x) and
  strip_dressed_<x>_full.jpg (the view alone, 1920 x 1080).
@@ -516,10 +526,13 @@ index 7085983..0a00d91 100644
 +writes <dir>/frame_<x>.png only (pass S stage 2a, the jury's frames): the view with no words on it; --fig puts
 +her stand-in (a 0.45 m wide box of height h, feet at x, y) in place of the body-tinted box; --sides also draws the
 +side faces of the strip's blocks the camera sees (the end wall's west face, the steps' flanks), darker.
++Pass S2a round 2: cards may lie ("facing": "up" for the lane's tops, "west" for the flanks the camera sees; see
++cozykit/cards.py); they are drawn in their planes, in a painter's order (the lane's back card, the tops lowest first,
++the flanks, the faces); a post standing behind the lane's back card shows only above that card's outline.
  
  Drawn from the lab's own data only: probe_feel.json ("backdrop" cards, "statics", "lab".camera, the HUD's
  words), the strip's solid blocks (feel_tool dump-strip, for the height she stands at) and the picture tiles
-@@ -86,15 +90,28 @@ def perspective_coeffs(dst, src):
+@@ -86,15 +93,28 @@ def perspective_coeffs(dst, src):
      return np.linalg.solve(np.array(a, dtype=float), np.array(b, dtype=float)).tolist()
  
  
@@ -554,7 +567,7 @@ index 7085983..0a00d91 100644
      dst = [cam.project(c)[0] for c in corners]
      coeffs = perspective_coeffs(dst, [(0, 0), (pw, 0), (pw, ph), (0, ph)])
      layer = pic.transform((W, H), Image.PERSPECTIVE, coeffs, Image.BILINEAR)
-@@ -103,6 +120,20 @@ def draw_card(canvas, cam, card, path):
+@@ -103,6 +123,20 @@ def draw_card(canvas, cam, card, path):
      canvas.alpha_composite(Image.fromarray(a))
  
  
@@ -575,7 +588,7 @@ index 7085983..0a00d91 100644
  def hexrgb(h, k=1.0):
      h = h.lstrip('#')
      return tuple(int(min(255, int(h[i:i + 2], 16) * k)) for i in (0, 2, 4))
-@@ -113,7 +144,10 @@ def hexrgb(h, k=1.0):
+@@ -113,7 +147,10 @@ def hexrgb(h, k=1.0):
  K2_RESPONSE = (27.0 / 49.0, 27.4 / 61.0, 27.7 / 68.0)
  
  
@@ -587,7 +600,7 @@ index 7085983..0a00d91 100644
      cx, y0, cz = pos
      w, h, d = scale
      x0, x1, y1 = cx - w / 2, cx + w / 2, y0 + h
-@@ -124,7 +158,15 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None):
+@@ -124,7 +161,15 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None):
          col = top = tuple(int(min(255, c * r)) for c, r in zip(hexrgb(tint), response))
      front = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
      lid = [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]
@@ -604,7 +617,7 @@ index 7085983..0a00d91 100644
          pts = []
          for q in face:
              (sx, sy), zc = cam.project(q)
-@@ -142,7 +184,7 @@ def feet_y(blocks, x):
+@@ -142,7 +187,7 @@ def feet_y(blocks, x):
      return -0.46 if best is None else best
  
  
@@ -613,7 +626,7 @@ index 7085983..0a00d91 100644
      """The engine camera's view at x (PIL RGBA, W x H) and the feet height used."""
      font_t, font_u = fonts
      cam_p = probe['lab']['camera']
-@@ -160,19 +202,47 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
+@@ -160,19 +205,47 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
      statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
      for s in statics:
          skin = dressed and abs(s['scale'][1] - 0.01) < 1e-6
@@ -668,7 +681,7 @@ index 7085983..0a00d91 100644
      # the HUD's first lines as the shell draws them at dusk (cream on the picture)
      dr.text((48, 30), texts['title'], font=font_t, fill=(244, 233, 208))
      dr.text((48, 72), texts['not_game'] + '   ' + texts['title_en'] + ' · ' + texts['not_game_en'], font=font_u,
-@@ -182,7 +252,20 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
+@@ -182,7 +255,20 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
  
  def main(argv):
      dressed = '--dressed' in argv
@@ -690,7 +703,7 @@ index 7085983..0a00d91 100644
      xs = [float(a) for a in argv] or ([35.0, 42.0, 54.0, 62.0, 70.0] if dressed else [35.0, 54.0, 62.0, 70.0])
      with open(os.path.join(DATA, 'probe_feel.json'), encoding='utf-8') as f:
          probe = json.load(f)
-@@ -198,7 +281,13 @@ def main(argv):
+@@ -198,7 +284,13 @@ def main(argv):
      font_u = fonts[1]
      os.makedirs(OUT, exist_ok=True)
      for x in xs:
@@ -775,9 +788,18 @@ index 0e350b1..07800c7 100644
      // the end hour is presentation: two labs, the same steps, the same digest
      {
 diff --git a/pipeline/backdrop/gurup/backdrop.json b/pipeline/backdrop/gurup/backdrop.json
-index ed85116..d0ffe74 100644
+index ed85116..8ff69aa 100644
 --- a/pipeline/backdrop/gurup/backdrop.json
 +++ b/pipeline/backdrop/gurup/backdrop.json
+@@ -51,7 +51,7 @@
+     2225,
+     1550
+    ],
+-   "how": "Blender Cycles, orthographic camera looking north (level above y 0, tilted 30 deg down for the ground below y 0), round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with post.py's dusk curve as one strip, then cut"
++   "how": "the street's tile (backdrop.py) to x 79.2, a crossfade to x 79.4, beyond: the east end's render (previz/street/east.py round 2: the same world with the row's rooms lit, a house on the upper terrace, the terrace wall's coping), graded with backdrop.grade_card"
+   },
+   {
+    "file": "layer_far_1.jpg",
 @@ -69,6 +69,40 @@
      2240
     ],
@@ -798,7 +820,7 @@ index ed85116..d0ffe74 100644
 +    2000,
 +    1550
 +   ],
-+   "how": "the row's end (previz/street/east.py): Blender Cycles, orthographic camera looking north as backdrop.py front + band, round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with backdrop.grade_card; it continues layer_front_3.png at x 92"
++   "how": "the row's end (previz/street/east.py): Blender Cycles, orthographic camera looking north as backdrop.py front + band, round-3 dusk light, 64 spp + OIDN; alpha = geometry; graded with backdrop.grade_card; one render with layer_front_3.png's new part (no seam at x 92)"
 +  },
 +  {
 +   "file": "layer_view_1.jpg",
@@ -810,10 +832,10 @@ index ed85116..d0ffe74 100644
 +    11.5
 +   ],
 +   "z": 3.5,
-+   "ppm": 100,
++   "ppm": 40,
 +   "px": [
-+    1550,
-+    1300
++    620,
++    520
 +   ],
 +   "how": "the view beyond the parapet (previz/street/east.py): Blender Cycles, the game camera at its rest over the vault gap (x 97, y 2.74, 21 m before the lane, level) through this rectangle of the plane z 3.5; only what stands beyond z 12 (the land falling to the valley, the far quarter, the mountains); sky, haze and grade by post.grade (view_lights)"
    }
@@ -1522,7 +1544,7 @@ index eb3ad9a..80470ab 100644
      except (CardError, OSError, ValueError, KeyError) as e:
          print('cards: %s' % e)
 diff --git a/pipeline/cozykit/strip.py b/pipeline/cozykit/strip.py
-index c9ae4a9..86c9d64 100644
+index c9ae4a9..e121b98 100644
 --- a/pipeline/cozykit/strip.py
 +++ b/pipeline/cozykit/strip.py
 @@ -35,6 +35,13 @@ GAP_DARK = 0.55            # the stone inside the cut in the lane
@@ -1534,7 +1556,7 @@ index c9ae4a9..86c9d64 100644
 +# pass S2a round 2: cards that lie (cozykit.cards "facing"): the tops the camera looks down on, the west flanks it sees
 +TOP_LIFT = 0.006           # a top card lies this far over its block's top (the 1 cm top skin reaches +4 mm)
 +TOP_MAX = 3.0              # a block whose top is higher than this is seen from below (the gate pier): no top card
-+FLANK_SHADE = (0.78, 0.72, 0.64)   # a west flank: out of the south sky, toward the afterglow (darker, a little warm)
++FLANK_SHADE = (0.9, 0.84, 0.76)    # a west flank: out of the south sky, toward the afterglow (darker, a little warm)
 +FLANK_LIP = 0.12           # m: the edge course along a low flank's top (the kerb picture's stone)
  DEFAULT_SRC = os.path.join(paths.REPO, 'previews', 'street', 'strip', 'strip.json')
  DEFAULT_TOOL = os.path.join(paths.REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
@@ -1822,10 +1844,10 @@ index c9ae4a9..86c9d64 100644
          print('strip: %s' % e)
 diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
 new file mode 100644
-index 0000000..c493dbb
+index 0000000..c341ce6
 --- /dev/null
 +++ b/pipeline/previz/street/east.py
-@@ -0,0 +1,849 @@
+@@ -0,0 +1,872 @@
 +"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
 +docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
 +
@@ -1893,7 +1915,7 @@ index 0000000..c493dbb
 +# card's dark flank); the land beyond the parapet (object index LAND_INDEX) is taken further, by depth, toward the
 +# painted sky's own colour at the horizon, so the valley dissolves into the dusk as a deep valley does
 +LAND_INDEX = 6
-+DEEP_AIR = dict(d0=550.0, d1=6000.0, amt=0.66, near_dark=0.38)   # round 2: less (the fields must show)
++DEEP_AIR = dict(d0=550.0, d1=6000.0, amt=0.52, near_dark=0.3)   # round 2: less (the fields must show)
 +# ---- pass S2a round 2 (the jury: "no warm light anywhere after F0", "the flat terrace wall", "the blue polygon in
 +# the sky gap"): the front render reaches west to FRONT_W and replaces layer_front_3.png from REPLACE_W on (the
 +# finished stretch's frame at x 70 sees the house tiles to x 79.15); a few rooms of the row are lit (a curtain, a
@@ -1906,12 +1928,12 @@ index 0000000..c493dbb
 +# lit panes: name, game x0, x1, y0, y1 (the window's opening as the tiles show it), colour, nits, curtain phase,
 +# spill watts (an area light at the pane, facing the street)
 +LIT_PANES = [
-+    ('bdF_door', 81.72, 82.48, 3.18, 5.28, '#FFAA5E', 62.0, 0.2, 520.0),
-+    ('bdF_up_r', 83.90, 84.68, 3.90, 5.32, '#FFB87A', 40.0, 0.7, 260.0),
-+    ('bdF_low_r', 83.55, 84.99, 1.05, 2.28, '#FFA058', 55.0, 1.3, 620.0),
-+    ('last_up', 93.62, 94.28, 4.12, 5.72, '#FFAA5E', 58.0, 0.5, 380.0),
-+    ('last_low', 93.58, 94.28, 0.98, 2.52, '#FF9A52', 24.0, 1.1, 160.0),
-+    ('t4_door', 86.70, 87.32, 5.52, 7.12, '#FFB878', 50.0, 0.9, 0.0),
++    ('bdF_door', 81.72, 82.48, 3.18, 5.28, '#F0B07C', 50.0, 0.2, 520.0),
++    ('bdF_up_r', 83.90, 84.68, 3.90, 5.32, '#EDBC92', 30.0, 0.7, 260.0),
++    ('bdF_low_r', 83.55, 84.99, 1.05, 2.28, '#EEA878', 44.0, 1.3, 620.0),
++    ('last_up', 93.62, 94.28, 4.12, 5.72, '#F0B07C', 46.0, 0.5, 380.0),
++    ('last_low', 93.58, 94.28, 0.98, 2.52, '#E89E70', 20.0, 1.1, 160.0),
++    ('t4_door', 86.70, 87.32, 5.52, 7.12, '#EDB888', 40.0, 0.9, 0.0),
 +]
 +T4 = ('env_house_stone', 87.0, 3.1, 10.8, (0.75, 0.75, 0.72))      # piece, game x, y, z, scale
 +LANTERN = (92.78, 2.42)            # game x, y of the last house's wall lantern (on its street face)
@@ -2049,6 +2071,9 @@ index 0000000..c493dbb
 +        me.update()
 +        mtn.data.materials.clear()
 +        mtn.data.materials.append(mat_range('east_range'))
++    es = bpy.data.objects.get('earth_shadow')            # its shadow reaches the range's near foot too (no lit patch)
++    if es is not None:
++        es.scale[1] *= 10000.0 / 7000.0
 +    land_m = mat_land('east_land')       # round 2: fields, groves and scrub, not one flat colour
 +    val = terrain_mesh('east_valley', (-2500.0, 3200.0), (4.0, 5200.0), 240, 150, valley_y, land_m, zpow=2.2)
 +    val.pass_index = LAND_INDEX  # its own index: assemble() gives the land the valley's deep air (see deep_air)
@@ -2104,11 +2129,11 @@ index 0000000..c493dbb
 +    k = 0
 +    for g in range(11):
 +        tx = qrng.choice((qrng.uniform(-0.07, -0.01), qrng.uniform(0.22, 0.56), qrng.uniform(0.26, 0.5)))
-+        zc = qrng.uniform(560.0, 1250.0)
++        zc = qrng.uniform(760.0, 1350.0)
 +        for i in range(qrng.randint(8, 18)):
 +            z = zc + qrng.gauss(0.0, 28.0)
 +            x, y = place(tx + qrng.gauss(0.0, 0.012), z)
-+            o = B.piece('env_olive_tree', 'east_olv_%d' % k, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.3, 2.2))
++            o = B.piece('env_olive_tree', 'east_olv_%d' % k, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.0, 1.6))
 +            o.pass_index = 0
 +            k += 1
 +    for r in range(5):
@@ -2219,7 +2244,7 @@ index 0000000..c493dbb
 +    r = nt.nodes.new('ShaderNodeValToRGB')
 +    cr = r.color_ramp
 +    cr.interpolation = 'CONSTANT'
-+    pal = ['#3B3628', '#4E4430', '#2A2A20', '#5A4E3A', '#34332A', '#463E30', '#26261E']
++    pal = ['#3E3828', '#66573A', '#23241B', '#76664A', '#2E2F25', '#55493A', '#1E1F18']
 +    cr.elements[0].color = (*srgb(pal[0]), 1)
 +    cr.elements[1].position = 0.999
 +    cr.elements[1].color = (*srgb(pal[-1]), 1)
@@ -2496,6 +2521,9 @@ index 0000000..c493dbb
 +    Lx['vignette'] = 0.0
 +    Lx['lane'] = None
 +    Lx['plume'] = None
++    # round 2: a little less aerial haze than the far card (the fields and the range must hold some form: "one flat
++    # pink gradient"); still lighter with distance, still toward the sky's low colour
++    Lx['haze'] = dict(Lx['haze'], far=0.44, mountain=0.4)
 +    return Lx
 +
 +
@@ -2532,6 +2560,23 @@ index 0000000..c493dbb
 +    t = np.clip(np.log(np.maximum(depth, A['d0']) / A['d0']) / np.log(A['d1'] / A['d0']), 0, 1)
 +    k = (m * A['amt'] * t)[..., None]
 +    shade = 1.0 - (m * A['near_dark'] * (1.0 - t))[..., None]           # the near valley lies in its own shadow
++    # round 2 (the jury: "one flat pink gradient haze"): the land's own structure as a painter puts it in -- terraces
++    # and field strips as bands along the contours (log depth), their edges wandering across the view, a dark hedge
++    # line at some of them; strongest in the middle distance, gone in the far haze and in the near shadow
++    xs = np.arange(w, dtype=np.float64)[None, :] / w
++    ld = np.log(np.maximum(depth, 1.0)).astype(np.float64)
++    rng = np.random.default_rng(29)
++    wob = gaussian_filter(rng.normal(0, 1, w), w / 40.0)
++    wob = (wob / (np.abs(wob).max() + 1e-6))[None, :]
++    ph = ld * 12.0 + 1.6 * wob + 0.9 * np.sin(xs * 7.0)
++    strip = 0.5 + 0.5 * np.sin(ph)
++    tone = gaussian_filter(rng.normal(0, 1, (8, 24)), 1.0)
++    from PIL import Image as _I
++    tone = np.asarray(_I.fromarray(tone.astype(np.float32)).resize((w, h), _I.BILINEAR), np.float64)
++    hedge = np.clip(1.0 - np.abs(np.sin(ph * 0.5)) / 0.06, 0, 1) * (tone > 0.2)
++    mid = np.clip(1.0 - np.abs(np.log(np.maximum(depth, 1.0) / 1100.0)) / 1.2, 0, 1) * m
++    mod = 1.0 + mid * (0.3 * (strip - 0.5) * 2.0 + 0.1 * np.clip(tone, -1.5, 1.5) - 0.38 * hedge)
++    img = img * mod[..., None].astype(np.float32)
 +    out = img * shade * (1 - k) + band[None] * k
 +    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(jpg, quality=92)
 +
@@ -2676,7 +2721,7 @@ index 0000000..c493dbb
 +if __name__ == '__main__':
 +    main()
 diff --git a/pipeline/previz/street/strip.py b/pipeline/previz/street/strip.py
-index db125f0..0c6f3fa 100644
+index db125f0..7abf24b 100644
 --- a/pipeline/previz/street/strip.py
 +++ b/pipeline/previz/street/strip.py
 @@ -39,8 +39,13 @@ PARTS = {                           # game x0, x1, y0, y1
@@ -2693,7 +2738,7 @@ index db125f0..0c6f3fa 100644
  # The wall faces only the dusk sky (the street's lamps and windows are behind it): straight from the render it
  # sits at the dark lane band's level and bluer than the houses' ground floors. Before the shared grade it gets
  # this exposure and white balance (linear), so it reads as the houses' own masonry at dusk and stays below them.
-@@ -61,6 +66,55 @@ DRAINS = [(33.3, -1.9), (45.6, -2.3), (57.2, -1.7), (71.0, -2.1), (86.4, -1.8)]
+@@ -61,6 +66,56 @@ DRAINS = [(33.3, -1.9), (45.6, -2.3), (57.2, -1.7), (71.0, -2.1), (86.4, -1.8)]
  RINGS = [(40.1, -1.05), (64.6, -1.25), (82.2, -0.95)]
  PLASTER = [(36.0, -0.9, 1.9, 1.3), (55.6, -1.3, 2.3, 1.5), (66.8, -0.5, 1.4, 1.0), (91.0, -1.6, 1.7, 1.2)]
  ROOTS = [(31.6, -0.25, 1.5), (47.4, -0.6, 1.1), (63.2, -0.75, 1.7), (73.9, -0.7, 0.9), (90.2, -0.7, 1.3)]
@@ -2719,11 +2764,12 @@ index db125f0..0c6f3fa 100644
 +# flanks the camera sees are cut from built faces (FLANK_*). The finished stretch's frames (x 54, 62, 70) see the
 +# wall to x 77.86: wall_m is a patch over the old picture from MID_BLEND[0], crossfaded to MID_BLEND[1].
 +MID_GX = (77.6, 110.6)
-+MID_BLEND = (77.9, 78.15)
++MID_BLEND = (78.0, 78.25)            # starts on a JPEG block boundary of serit_16 (x 52.4 + 8 px k) east of
++                                   # what frame 70 sees (77.86): its tile compresses the same blocks as before
 +SEGMENTS_M = [(76.8, 102.98, (0.19, 0.34)), (103.62, 107.6, (0.2, 0.34))]
 +DRAINS_M = [(86.4, -1.8), (99.0, -1.95)]
 +RINGS_M = [(82.2, -0.95)]
-+PLASTER_M = [(91.0, -1.6, 1.7, 1.2), (97.6, -1.5, 1.5, 1.1), (84.3, -2.6, 1.2, 0.8)]
++PLASTER_M = []                     # round 2: no lime patches (the jury read them as dark blotches)
 +ROOTS_M = [(90.2, -0.7, 1.3), (101.7, -0.62, 1.2)]
 +PLINTH_E = (102.95, 103.65, -0.46, 0.34)                 # the pier's plinth course, proud of its face
 +CAPS_M = [(102.84, 103.76, PIER_TOP, PIER_TOP + 0.15),   # the cap: a projecting slab and a block on it
@@ -2749,7 +2795,7 @@ index db125f0..0c6f3fa 100644
  
  
  def s(x):
-@@ -227,12 +281,13 @@ def mat_mortar(name):
+@@ -227,12 +282,13 @@ def mat_mortar(name):
  # ------------------------------------------------------------------------------------------------
  # geometry
  # ------------------------------------------------------------------------------------------------
@@ -2764,7 +2810,7 @@ index db125f0..0c6f3fa 100644
      rng = np.random.default_rng(seed)
      verts, faces, crown, rnd = [], [], [], []
      y = y0
-@@ -303,9 +358,10 @@ def bevelled(ob, w=0.012, seg=2):
+@@ -303,9 +359,10 @@ def bevelled(ob, w=0.012, seg=2):
      return ob
  
  
@@ -2777,7 +2823,7 @@ index db125f0..0c6f3fa 100644
      y = y0
      k = 0
      row = 0
-@@ -367,7 +423,7 @@ def root(name, gx, gy, length, mat, rng):
+@@ -367,7 +424,7 @@ def root(name, gx, gy, length, mat, rng):
      return obs
  
  
@@ -2786,7 +2832,7 @@ index db125f0..0c6f3fa 100644
      import bpy
      from . import backdrop as BD
      from . import build as B
-@@ -455,11 +511,347 @@ def build_wall(samples):
+@@ -455,11 +512,347 @@ def build_wall(samples):
          md.limit_method = 'NONE'
          x += ln
          k += 1
@@ -3134,7 +3180,7 @@ index db125f0..0c6f3fa 100644
  def set_camera(sc, part, ppm):
      from .build import S2B
      x0, x1, y0, y1 = PARTS[part]
-@@ -481,15 +873,15 @@ def set_camera(sc, part, ppm):
+@@ -481,15 +874,15 @@ def set_camera(sc, part, ppm):
  
  def render_parts(parts, ppm, samples, test=False):
      import bpy
@@ -3153,7 +3199,7 @@ index db125f0..0c6f3fa 100644
          print('[strip] rendering %s %dx%d, %d spp' % (p, sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples), flush=True)
          bpy.ops.render.render(write_still=True)
          print('[strip] %s rendered in %.0f s' % (p, time.time() - t1), flush=True)
-@@ -498,7 +890,7 @@ def render_parts(parts, ppm, samples, test=False):
+@@ -498,7 +891,7 @@ def render_parts(parts, ppm, samples, test=False):
  # ------------------------------------------------------------------------------------------------
  # grading and assembly (numpy only)
  # ------------------------------------------------------------------------------------------------
@@ -3162,7 +3208,7 @@ index db125f0..0c6f3fa 100644
      """A multiplier field: the wall darkens toward its foot (damp), with streaks under the drains and rust under
      the rings. Rows from y1 (top) down to y0, columns from game x0."""
      from scipy.ndimage import gaussian_filter
-@@ -511,13 +903,13 @@ def damp(h, w, y0, y1, x0, ppm, seed=5):
+@@ -511,13 +904,13 @@ def damp(h, w, y0, y1, x0, ppm, seed=5):
      patches = patches / (patches.std() + 1e-6)
      from PIL import Image
      pz = np.asarray(Image.fromarray(patches.astype(np.float32)).resize((w, h), Image.BILINEAR))
@@ -3179,7 +3225,7 @@ index db125f0..0c6f3fa 100644
          dy = np.clip((y - 0.08 - Y) / 0.6, 0, 1)
          k *= 1.0 - 0.12 * (Y < y - 0.08) * np.exp(-((X - x) / 0.04) ** 2) * (1 - dy)
      return k.astype(np.float32)
-@@ -586,6 +978,154 @@ def assemble(ppm, test=False):
+@@ -586,6 +979,154 @@ def assemble(ppm, test=False):
      print('[strip] assembled: wall %dx%d, kerb %dx%d' % (W, H, kerb.shape[1], kerb.shape[0]), flush=True)
  
  
@@ -3334,7 +3380,7 @@ index db125f0..0c6f3fa 100644
  def main():
      argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
      ap = argparse.ArgumentParser()
-@@ -596,7 +1136,25 @@ def main():
+@@ -596,7 +1137,25 @@ def main():
      ap.add_argument('--test', action='store_true', help='every part at 20 px/m, 16 spp, then assemble')
      ap.add_argument('--test-ppm', type=int, default=20)
      ap.add_argument('--window', default=None, help='test only: x0,x1 (game) for the wall and the kerb, at --test-ppm')
@@ -3360,7 +3406,7 @@ index db125f0..0c6f3fa 100644
      if a.test:
          parts = ['wall', 'pillar_w', 'pillar_e', 'kerb']
          if a.window:
-@@ -614,6 +1172,8 @@ def main():
+@@ -614,6 +1173,8 @@ def main():
          render_parts(parts, a.ppm, a.samples)
      if a.assemble:
          assemble(a.ppm)
