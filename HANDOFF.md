@@ -834,4 +834,19 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   here: when pass L2 closes, merge the main head INTO the working copy first, then run tests and the gate
   there). Owed on the PC when he is away: the on-screen / off-screen pair, F1, the zip's first start, hand
   stills, a recording.
+- **29 Nov, later: THE FABLE MODEL'S WEEKLY LIMIT IS SPENT** (the session's `rate_limit_info.status` reads
+  `rejected`; it resets 5 Dec 00:00 UTC). Pass L2's second animator failed on it ("You've hit your Fable limit ...
+  Switch to another model to continue"). **From here every sub-agent is started with `model: 'opus'`** (the owner's
+  first word was "Opus agents"; the workflow scripts inherited the session's model until now). If this session
+  itself stops answering, the owner switches its model to Opus in the model picker. The owner wrote "devam"
+  after being asked whether to go on when the allowance ends: read as "go on".
+  **Pass L2 round 1: the jury gave 7.0 / 7.0 again** (moves mean 6.8; lowest: about-face 5.3, idle 6.3, walk,
+  both jumps and the strike 6.7; all three viewers: "specific moments that look wrong", none "the drawing is too
+  simple"). Four animator rounds in all have stood at 7: the method (agents hand-building procedural motion
+  from strips) has reached its ceiling. Not signed. Its work is in `/home/user/wt/feel-j` (text patch
+  `docs/handoff/wip/feel_L2_wip.patch` on the branch) and is being merged; **merge the main head into the working
+  copy first (the coat), then tests, mock compile, gate.** Next, in this order, one Opus agent at a time: pass S
+  stage 1 (`docs/handoff/briefs/feel_lab_passS_strip_stone.md`), pass M (`tools/workflows/sunturn-breath.js`, add
+  `model: 'opus'` to every `agent()`), and for the body a new base: captured human motion under the procedural
+  layer (to be written up in `DIRECTOR_NOTES.md`).
 
