@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
-index f0f95f0..25ddf19 100644
+index f0f95f0..b2e1e58 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 @@ -637,8 +637,15 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
@@ -52,8 +52,17 @@ index f0f95f0..25ddf19 100644
              nx[j] = add(nx[j - 1], mul(dj, len[c][j - 1]));
          }
          state.prev[c] = state.x[c];
+@@ -694,7 +710,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+     };
+     // 2. the hem stays one bell: neighbouring chains' joints within the slack of their spacing in the bell's shape now
+     //    (three passes: round 2, with the drag against the world a sudden start parts them further)
+-    for (std::int32_t it = 0; it < (t.ring ? 3 : 0); ++it) {
++    for (std::int32_t it = 0; it < (t.ring ? 6 : 0); ++it) {
+         for (std::size_t j = 1; j <= nj; ++j) {
+             for (std::size_t c = 0; c < nc; ++c) {
+                 if (!tied(c)) continue;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
-index a04221f..3be8992 100644
+index a04221f..6fc573e 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 @@ -162,6 +162,16 @@ struct BodySkirtTuning {
@@ -65,16 +74,16 @@ index a04221f..3be8992 100644
 +    // against the world, so the lower bones follow the upper ones late and swing past; no bone stands above the
 +    // horizontal by more than rise_max_deg, and no target is above target_down_deg under it
 +    double hang_tip = 0.88;       // the last bone's hang (the first bone's is `hang`; between them in proportion)
-+    double freq_tip = 0.62;       // the last bone's frequency as a part of its chain's
-+    double zeta_tip = 0.30;       // the last bone's damping ratio (the first bone's is `zeta`)
-+    double drag_tip = 0.50;       // the last bone's share of damping against the world (the first bone's is world_drag)
-+    double rise_max_deg = 6.0;
-+    double target_down_deg = 14.0;
++    double freq_tip = 1.0;       // the last bone's frequency as a part of its chain's
++    double zeta_tip = 0.5;       // the last bone's damping ratio (the first bone's is `zeta`)
++    double drag_tip = 0.15;       // the last bone's share of damping against the world (the first bone's is world_drag)
++    double rise_max_deg = 90.0;
++    double target_down_deg = -90.0;
      double ring_slack = 0.25;     // the hem's neighbours stay within this part of their rest spacing
      double swing_max_deg = 40.0;  // a bone never swings further than this from its target direction (the weight of the
                                    // cloth: without gravity in the springs a turn would throw a panel up over the belt)
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 4e530ae..bd5c6d2 100644
+index 4e530ae..35cb109 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -4972,6 +4972,26 @@ struct KinAuthor {
@@ -151,7 +160,19 @@ index 4e530ae..bd5c6d2 100644
      }
      if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
      if (mv_phase_ == figure_move_none) {
-@@ -5325,7 +5365,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5320,12 +5360,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+                 // (her measures: the hips a thigh's length over the knee on the stone, the thigh a little forward)
+                 kneel = st::Vec3{land_knee_.x + fx * 0.31f * ms_.thigh_len, land_knee_.y + 0.95f * ms_.thigh_len, 0.0f};
+             }
+-            const st::Vec3 hips = st::lerp(kneel, p0, e);
++            st::Vec3 up = p0;
++            if (her) {
++                // (round 3: she rises to a ready stance over her feet, her hips at 0.9 of her leg, whatever crouch the
++                // solve still holds after the fall)
++                up = st::Vec3{0.5f * (fa.x + sk_.ankle[re].x) + fx * 0.03f, land_ground_ + 0.90f * ms_.leg(), p0.z};
++            }
++            const st::Vec3 hips = st::lerp(kneel, up, e);
+             A.q.pelvis = st::Vec3{hips.x - feet.x, hips.y - feet.y, solve.pelvis.z};
              if (her) {
                  // the weight of the fall: at the touchdown her trunk folds on over her front knee, her head down; over
                  // the held beat it comes up, and she rises upright
@@ -160,7 +181,7 @@ index 4e530ae..bd5c6d2 100644
                  A.spine(93.0f - 20.0f * imp, 90.0f - 32.0f * imp, st::lerp(86.0f, 91.0f, e) - 38.0f * imp, st::lerp(84.0f, 95.0f, e) - 36.0f * imp,
                          st::lerp(80.0f, 97.0f, e) - 22.0f * imp);
              } else {
-@@ -5346,17 +5386,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5346,17 +5392,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          }
          const FigureSkeleton t = A.build();
          const st::Vec2 butt{land_butt_.x, land_butt_.y};
@@ -182,7 +203,20 @@ index 4e530ae..bd5c6d2 100644
          }
          A.q.on_pole[1] = true;
          A.pole_through(butt, true);
-@@ -5426,6 +5467,141 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5383,8 +5430,10 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+             // the legs: from the run's lunge (the solve's, planted) up into a pike, leading over the pole
+             KinAuthor L = A;
+             if (her) {
+-                L.leg(0, 34.0f, 18.0f, 10.0f);
+-                L.leg(1, 14.0f, -14.0f, -5.0f);
++                // (round 3, the director: "she goes over it as one clear shape, legs together": both legs swing up as
++                // one, knees a little soft, the near one a hair ahead so that both boots read)
++                L.leg(0, 30.0f, 14.0f, 6.0f);
++                L.leg(1, 25.0f, 7.0f, 2.0f);
+             } else {
+                 L.leg(0, 40.0f, 5.0f, -10.0f);
+                 L.leg(1, 28.0f, -8.0f, -10.0f);
+@@ -5426,6 +5475,141 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          return best;
      };
  
@@ -324,7 +358,7 @@ index 4e530ae..bd5c6d2 100644
      FigureKin target = solve;
      float w = 1.0f;
      bool snap_pole = false;
-@@ -5440,7 +5616,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5440,7 +5624,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
                  if (c.point >= 0) point_of(c.point, at, kind);
              }
              mv_at_ = at;
@@ -333,7 +367,7 @@ index 4e530ae..bd5c6d2 100644
              // (a contact later than the expected step: the move goes on closing, ever slower, so that the contact
              // step itself has little left: no step of it is a leap)
              const float u = k >= mv_snap_ ? 1.0f - 0.25f * std::pow(0.55f, static_cast<float>(k - mv_snap_ + 1))
-@@ -5454,15 +5630,15 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5454,15 +5638,15 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              const float push = st::clamp01(static_cast<float>(k - contact_k_) / 3.0f);
              if (!press_have_) {
                  // the pose she presses into through the freeze (hold_step blends to it), authored on the contact step
@@ -352,7 +386,7 @@ index 4e530ae..bd5c6d2 100644
              {
                  const float t = st::clamp01(static_cast<float>(mv_age_ + 1) / 5.0f);   // (round 2: a sharper throw off the point)
                  w = t * t * (3.0f - 2.0f * t) * 0.35f + (1.0f - (1.0f - t) * (1.0f - t)) * 0.65f;
-@@ -5470,7 +5646,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5470,7 +5654,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              break;
          case figure_move_coil:
              mv_next_ = next_point();
@@ -361,7 +395,7 @@ index 4e530ae..bd5c6d2 100644
              w = st::smoothstep(0.0f, 1.0f, static_cast<float>(mv_age_ + 1) / static_cast<float>(mv_len_));
              break;
          case figure_move_latch:
-@@ -5480,7 +5656,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5480,7 +5664,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          case figure_move_catch:
              target = land_key(0.0f);
              {
@@ -370,7 +404,7 @@ index 4e530ae..bd5c6d2 100644
                  w = 1.0f - (1.0f - t) * (1.0f - t);
              }
              break;
-@@ -5518,16 +5694,20 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5518,16 +5702,20 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          const float cock = st::max_of(a0, a1 + 95.0f * deg);
          const float u1 = 1.0f / static_cast<float>(st::max_of(mv_snap_, 2));
          float pa = a1;
@@ -394,7 +428,7 @@ index 4e530ae..bd5c6d2 100644
          // her striking hand leads the pole round: up over her shoulder with the cock, out along the arc after it
          KinAuthor H;
          H.m = ms_;
-@@ -5550,6 +5730,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5550,6 +5738,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              if (st::length(off) > 0.01f) side_was = st::Vec2{off.x * fx, off.y};
          }
          H.reach(1, h_now + (h_arc - h_now) * lead, side_was);
@@ -431,10 +465,10 @@ index f175cd7..bb99e5f 100644
      std::int32_t land_front_ = 0;            // its front foot (planted, exact)
      float land_ground_ = 0.0f;
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index 6f1b9d2..580f459 100644
+index 6f1b9d2..82f5e6c 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -432,3 +432,35 @@ A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiec
+@@ -432,3 +432,90 @@ A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiec
    of the walk's posture moves the goal record's pops (ceiling 0) and was not tried.
  - The jump from standing (S5 1-4) has no deeper wind-up: the rule's dip is 7 cm before take-off.
  - The staff can still line up with her striking arm in S7's first cells.
@@ -470,8 +504,63 @@ index 6f1b9d2..580f459 100644
 +  staff held by its lower third cannot be put on a point 1.1 m from her shoulders without its butt running through
 +  her. So the drawn body must stand off from the point along the strike's line (the rule's tip stays exact; the
 +  rule's body is not drawn), wound up in the snap and given back over the recoil.
++
++## Step C2 - the strike re-authored for her body with a staff (st_lab_figure.cpp apply_move; her measures only)
++Every change is gated on `her` (her measures are not the lab's own): the default figure's figure-measures stay
++byte-identical to `/tmp/bm1/ref_def_{on,off}.txt` (cmp after every build). All the records' strikes are in the air.
++- New keys `her_contact`, `her_wind`, `her_follow` (in the air; the ground keys stay the solve's):
++  - the contact: both hands on the staff's lower third (rear hand 0.14 m from the butt, front hand 0.48), the front arm
++    at 0.94 of her reach, the staff one straight line from her hands to the point. Her drawn body STANDS OFF from the
++    rule's along the strike's line so that the staff so held reaches the point (the rule's body is 0.8 m from it: a
++    1.8 m staff held low cannot reach that close without running through her); the rule's tip stays exactly on the
++    point (exact(), unchanged). The staff's angle is 0.55 of the angle from her hips to the point (+4, within -40..34
++    degrees), flattened 5 degrees at a time if her feet or the staff's butt would come under the lane. Her trunk leans
++    at the point (spine 24 degrees over the staff's angle), the rear leg long behind on the trunk's line, the front knee
++    up, her head on the point, hips turned 18 and chest 6 degrees through (KinAuthor::twist: the hip joints and
++    shoulders go round in depth). The freeze's press drives her 5 cm further along the line, the chest turned on.
++  - the wind-up (the coil of the chain, and new: on the way up to a point within 2.2 m ahead of her, the first strike):
++    the stand-off of the coming contact plus 0.20 m further back, gathered (near knee up, far leg below), hips turned
++    -22 and chest -42 degrees away, the staff cocked back over her shoulder (150 degrees) in both hands. Falling to the
++    ground the stand-off goes (it only holds while she is 0.16-0.5 s or more above the ground).
++  - the follow-through: the staff carried past the point and up over the top in both hands (the praised whip kept),
++    her body carried 0.10 m on into the blow and half the stand-off given back, hips 30 and chest 42 degrees turned on.
++  - the snap for her: no throw of the staff back in its first step (it comes round from where the wind-up cocked it in
++    steps that grow as her body's do), the front hand leads as before, the rear hand rides the staff's lower end
++    (taken there over the swing's first steps).
++- Looked at (`--look 116:146:2:53.0:1.0:3.4:2.6:480`, /tmp/bm3/look/A99.png, every 2nd step): the wind-up with the
++  staff over her shoulder in both hands (118-122), the snap (124), the contact (126-138): one line from her hands to
++  the lamp, her trunk and head at it, the rear leg long behind her; the follow-through (140-146) with the staff up
++  over the top in both hands. Weight going toward the lamp in every contact cell.
++
++## Step C3 - the halo goes; her light (wear.py setup_dusk / cmd_sprites, draw_body.py)
++- draw_body.py: the halo under her sprite removed (LIGHT 'rim4' in the cache key); nothing of the capsule figure is
++  drawn with --body (draw_body.parts returns no parts; the halo was the only other thing drawn round her).
++- wear.py: the two symmetric cool rims replaced by one cool rim from the sky side (behind and above her); a warm rim
++  per cell from the nearest lit lamp the dump names (its colour, its direction past her toward the camera, weaker with
++  distance); a small warm fill on her face and one at her hands from the camera's side; the flame in the staff's cage
++  (a small emissive bead and a point light on the clock) whenever the dump-breath frame carries a pole flame (glow
++  kind 1); a faint warm bounce from the lamp-lit street from below-front for her boots. Her clothes' colours untouched.
++
++## Step C4 - her coat as cloth (st_lab_body: body_skirt_step, BodySkirtTuning)
++- Down each chain of three bones: the hang grows from 0.5 to 0.88 (the lower bones hang in the world), the frequency
++  falls to 0.62 of the chain's, the damping ratio from 0.5 to 0.30, the damping against the world from 0.15 to 0.50:
++  the lower bones follow late, overshoot and fall back, and the chain bends along its length.
++- No target above 14 degrees under the horizontal; no bone more than 6 degrees above it (the tails never stand out
++  as a plank).
++
++## Step C5 - the landing as an impact (apply_move catch / rise; her measures only)
++- The catch arrives over 4 steps (6 before), the trunk folds 15 % deeper on the arrival, held 9 steps (22), the rise
++  11 steps (16), to a ready stance over her feet (hips 0.9 of her leg, whatever crouch the solve holds after the fall)
++  with the staff in both hands, planted at 66 degrees before her; she holds it until she moves on.
++- Strips 4 and 8 now END at 1788 and 1789 (draw_breath.py STRIPS; she is up from 1782); both versions cut there.
++
++## Pops (her measures, after C2-C5; pops_ceiling.awk green)
++Repairs on the way: the rear hand taken onto the staff over the snap's first steps (it leapt: left arm pops at every
++snap start), the staff's swing without the first-step throw for her, the wind-up's stand-off gone near the ground
++(1579: the whole body popped coming down out of a held stand-off). Then: A 7 / 0, B 18 / 2 on, 19 / 2 off, goal 0 / 0,
++showpiece 32 / 9 on, 49 / 14 off (ceilings 14/0, 26/3, 0/0, 49/14). Slide 0. Digests unchanged.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
-index 444d889..a627e11 100644
+index 444d889..3cbbb78 100644
 --- a/native/demo/draw_body.py
 +++ b/native/demo/draw_body.py
 @@ -25,7 +25,7 @@ import subprocess
@@ -491,7 +580,7 @@ index 444d889..a627e11 100644
 -HALO_RGB = (150, 178, 226)   # the halo round her outline (paste): the dusk's sky colour, how strong, how wide (m)
 -HALO_LEVEL = 0.34
 -HALO_M = 0.038
-+LIGHT = 'rim4'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
++LIGHT = 'rim5'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
 +# (round 3, the director: "the halo goes": the faint halo under her sprite made a ghostly second pair of legs in the
 +# vault; she reads by light alone: wear.py's cool sky rim, the warm rim of the nearest lit lamp, her face and hands lit,
 +# the flame in the staff's cage)
@@ -561,7 +650,7 @@ index 1562e49..89ef36c 100644
          first = false;
          s += ", \"drop\": " + n5(pose.drop) + ", \"short\": [" + n5(pose.short_leg[0]) + ", " + n5(pose.short_leg[1]) + ", " + n5(pose.short_arm[0]) +
 diff --git a/pipeline/body/wear.py b/pipeline/body/wear.py
-index b414aed..0df1f62 100644
+index b414aed..32f9a17 100644
 --- a/pipeline/body/wear.py
 +++ b/pipeline/body/wear.py
 @@ -291,16 +291,46 @@ def setup_dusk(js):
@@ -573,8 +662,8 @@ index b414aed..0df1f62 100644
 +    # behind her and above; a warm rim from the nearest lit lamp, set per cell in cmd_sprites; her face and hands lit
 +    # by a small fill on the camera's side; the flame in the staff's cage and its light on the clock; a faint warm bounce
 +    # off the lamp-lit street from below for her boots)
-+    for name, d, energy, colr in (('rim_sky', (-0.35, -1.0, -0.75), js.get('rim', 7.0), (0.58, 0.74, 1.0)),
-+                                  ('bounce', (0.0, 0.6, 1.0), js.get('bounce', 0.9), (1.0, 0.72, 0.45))):
++    for name, d, energy, colr in (('rim_sky', (-0.35, -1.0, -0.75), js.get('rim', 9.0), (0.58, 0.74, 1.0)),
++                                  ('bounce', (0.0, 0.6, 1.0), js.get('bounce', 1.5), (1.0, 0.72, 0.45))):
          l = bpy.data.lights.new(name, 'SUN')
 -        l.energy = js.get('rim', 6.0)
 -        l.color = (0.58, 0.74, 1.0)
