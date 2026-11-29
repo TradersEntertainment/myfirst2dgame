@@ -1,9 +1,9 @@
 diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
 new file mode 100644
-index 0000000..dc24b64
+index 0000000..b191050
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,48 @@
 +# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
 +Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
@@ -33,12 +33,235 @@ index 0000000..dc24b64
 +  beyond the far card's raw east edge (x 162.8 at z 200 -> screen 960 + (162.8-cx)*11.12 = 1692 at cx 97, ~1708 at
 +  cx 95.5). Both get solved: the view card covers that edge; the pier's west face gets a dark stone tint.
 +- camera_x_hi = 97 (st_feel_lab.cpp): over the gap the camera stands still at x 97.
++## Plan (decided after tests 0-7; code pipeline/previz/street/east.py, renders in pipeline/previz/street/_tmp/east/)
++- Measured (tools in my scratch: farmask.py): the finished stretch's frames x 54/62/70 see the OLD far card through
++  the gaps above the roofs at far-y 11..43 over most far-x: the far card cannot change without changing them, and the
++  far card's mountain fills the upper frame at x 97 (no sky behind her). So the view is its own card, NEAR: z 3.5,
++  rect x 94.5..110, y -1.5..11.5 (100 px/m), rendered by Cycles with the game camera at rest (x 97, y 2.74, 21 m,
++  level) through that rectangle. It is out of every frame with camera x < 85, and its west edge (apparent x
++  94.1..94.6 on the house plane for camera 85..97) stays behind the last house + its chimney stack + a cypress.
++  Price: on the 11 m walk to the rest it slides like a near layer. Layer 'far' in backdrop.json (C++ knows
++  front/far only) -> bkd_gurup_far_1, nits 1.1.
++- Front tile layer_front_4.png x 92..112 (z 2.5): the backdrop world + the row's last house (env_house_cumba side-on,
++  x 92.3-96.0, top 8.0), chimney stack to 9.7, cypress, terrace wall cut by a boolean inside the house, cobbles /
++  kerb / pavement on to the parapet, the parapet (terrace plaster over plinth, kerb-stone coping, top y 0.55).
++- View: valley terrain (index 6, own "deep air" in assemble: darker near, dissolving into the horizon sky far),
++  mountain range flattened in the middle (behind the gap) and standing to the right with its alpenglow, far
++  quarter of 14 house blocks + tower at 1-1.4 km low over the parapet (tan y -0.078..-0.042), 51 lit windows,
++  cypresses, olives; sky = post.grade with view_lights() (the round-3 sky remapped to this camera's directions).
++- [x] tests 0-7 (20-60 px/m, 16 spp) looked at; t7: sky behind the gap, valley pale far / dark near, town lit.
++- [ ] strip: wall_e/kerb_e parts (x 95..105) + east pier; cozykit.strip from two pictures; C++ east pier drawn top
++- [ ] finals (one at a time, background), backdrop.json + cards, draw_street (--clean, figure, side faces)
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index 576bdc0..cff5113 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -155,6 +155,13 @@ const char* dusk_chalk = "#CFC9BD";
+ // at the zone-1 start; its collision keeps its 6 m (the strip's collision is written from the blocks, not from the
+ // statics), and no body reaches above 3.1 m there (feet 0 + the 1.3 m jump + her 1.7 m), so nothing invisible is met.
+ constexpr double end_wall_drawn_top = 4.0;
++// Pass S stage 2a: the east end wall (x 103 - 103.6) is drawn as a gate pier, up to y 4.3 (under its cap card,
++// cozykit/strip.py), so it no longer runs out of the frame's top; its collision keeps its 6 m. Beside it nobody
++// stands higher than the upper landing (0.14) + the 1.3 m jump + her 1.7 m = 3.14 m (the vault's arc ends on the
++// landings, 1.5 m short of the wall). Its static is dark stone: the game camera, west of it, sees its west face,
++// which no card can cover (the round-M stills): a shaded flank of the pier, not a pale slab.
++constexpr double east_wall_drawn_top = 4.3;
++const char* east_wall_tint = "#2E2A25";
+ 
+ // Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values were
+ // chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
+@@ -393,12 +400,13 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+         const double cz = 0.5 * (static_cast<double>(b.z0) + static_cast<double>(b.z1));
+         const double w = static_cast<double>(b.x1) - static_cast<double>(b.x0);
+         const bool west_end = b.solid && b.x1 <= strip.zone1_x0 && static_cast<double>(b.y1) > end_wall_drawn_top;
+-        const double top = west_end ? end_wall_drawn_top : static_cast<double>(b.y1);   // drawn top (presentation)
++        const bool east_end = dusk && b.solid && b.x0 >= strip.zone3_x1 && static_cast<double>(b.y1) > east_wall_drawn_top;
++        const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
+         const double h = top - static_cast<double>(b.y0);
+         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
+         items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
+                         num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
+-                        "], \"tint\": \"" + (dusk ? look_tint_dusk(b.look) : look_tint(b.look)) + "\"}");
++                        "], \"tint\": \"" + (east_end ? east_wall_tint : (dusk ? look_tint_dusk(b.look) : look_tint(b.look))) + "\"}");
+         if (dusk && b.solid && b.look != stdemo::StripLook::Void) {
+             // the lane's top: a 1 cm wet-stone skin over the block's top (presentation; the collision is the block's)
+             items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(top - 0.006) +
+diff --git a/pipeline/cozykit/cards.py b/pipeline/cozykit/cards.py
+index eb3ad9a..0bba271 100644
+--- a/pipeline/cozykit/cards.py
++++ b/pipeline/cozykit/cards.py
+@@ -5,6 +5,8 @@ usage (from pipeline/, with the venv's python: needs pillow):
+                           [--out <root>] [--no-catalog]
+     --copy-from F  first copy F and every tile it names into the folder of --json (the artist's
+                    previews/street/backdrop/backdrop.json -> pipeline/backdrop/gurup/), then build
++    --append-from E  then append the tiles of E (pass S2a: previews/street/east/east.json, the east end) after
++                   the tiles already there, copying their pictures (ids already given do not change)
+     --out R        write meshes / previews under R instead of the repository (tests)
+     --no-catalog   do not merge the bkd_* entries into Content/Sunturn/Data/assets.json
+ 
+@@ -273,6 +275,34 @@ def copy_from(src_json, dst_json, log=print):
+     log('copied %s and %d tiles into %s' % (src_json, len(keep), paths.rel_to_repo(ddir)))
+ 
+ 
++def append_from(src_json, dst_json, log=print):
++    """Pass S stage 2a: append the tiles of another artist's json (previews/street/east/east.json: the street's east
++    end) to the working backdrop.json, after the tiles already there (a tile of the same file name is replaced in
++    place), and copy their pictures. The ids of the tiles already there do not change (n counts per layer in file
++    order, and the new tiles come last)."""
++    with open(src_json, encoding='utf-8') as f:
++        add = json.load(f)
++    with open(dst_json, encoding='utf-8') as f:
++        doc = json.load(f)
++    sdir = os.path.dirname(os.path.abspath(src_json))
++    ddir = os.path.dirname(os.path.abspath(dst_json))
++    names = [t['file'] for t in add.get('tiles', [])]
++    if not names:
++        raise CardError('%s has no tiles' % src_json)
++    tiles = doc.get('tiles', [])
++    for t in add['tiles']:
++        same = [i for i, u in enumerate(tiles) if u['file'] == t['file']]
++        if same:
++            tiles[same[0]] = t
++        else:
++            tiles.append(t)
++        shutil.copyfile(os.path.join(sdir, t['file']), os.path.join(ddir, t['file']))
++    doc['tiles'] = tiles
++    with open(dst_json, 'w', encoding='utf-8', newline='\n') as f:
++        json.dump(doc, f, indent=1, ensure_ascii=False)
++    log('appended %d tiles of %s to %s' % (len(names), src_json, paths.rel_to_repo(dst_json)))
++
++
+ def main(argv=None):
+     argv = list(sys.argv[1:] if argv is None else argv)
+ 
+@@ -287,10 +317,13 @@ def main(argv=None):
+     street = opt('--street', 'gurup')
+     out_root = opt('--out')
+     src = opt('--copy-from')
++    more = opt('--append-from')
+     catalog = '--no-catalog' not in argv
+     try:
+         if src:
+             copy_from(src, json_path)
++        if more:
++            append_from(more, json_path)
+         ids, errors = build(json_path, street, out_root, catalog)
+     except (CardError, OSError, ValueError, KeyError) as e:
+         print('cards: %s' % e)
+diff --git a/pipeline/cozykit/strip.py b/pipeline/cozykit/strip.py
+index c9ae4a9..20ee19d 100644
+--- a/pipeline/cozykit/strip.py
++++ b/pipeline/cozykit/strip.py
+@@ -35,6 +35,7 @@ GAP_DARK = 0.55            # the stone inside the cut in the lane
+ NITS = 1.8                 # measured in the engine (PC round S, 2026-11-29): at the house row's 1.1 the wall came out at
+                            # half the composite's brightness (7.2 against 13.7); 1.8 gives 13.5. The street cards stay 1.1.
+ JOINT_DARK = 0.55          # the kerb's end against a lower step: a joint, 1 cm
++CAP_PROUD = 0.01           # pass S2a: a cap card stands this much further forward than its face's card
+ DEFAULT_SRC = os.path.join(paths.REPO, 'previews', 'street', 'strip', 'strip.json')
+ DEFAULT_TOOL = os.path.join(paths.REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
+ DEFAULT_PROBE = os.path.join(paths.REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'probe_feel.json')
+@@ -88,31 +89,62 @@ def neighbour_top(fs, x, side_of, eps=1e-3):
+     return best
+ 
+ 
++def pictures(src_doc, src_dir):
++    """[(wall, kerb, wall rect, kerb x0, valid rects)]: the wall picture and, pass S stage 2a, the east one
++    (strip.json "wall_e" / "kerb_e", previz/street/strip.py --assemble-east). A face is cut from the first picture
++    whose rendered parts hold it whole, so the faces of the old stretch keep their old picture byte for byte."""
++    import numpy as np
++    from PIL import Image
++    out = []
++    for wk, kk in (('wall', 'kerb'), ('wall_e', 'kerb_e')):
++        if wk not in src_doc:
++            continue
++        wall = np.asarray(Image.open(os.path.join(src_dir, src_doc[wk]['file'])).convert('RGB'), np.float32) / 255.0
++        kerb = np.asarray(Image.open(os.path.join(src_dir, src_doc[kk]['file'])).convert('RGB'), np.float32) / 255.0
++        out.append((wall, kerb, src_doc[wk]['rect'], src_doc[kk]['rect'][0], src_doc[wk]['valid']))
++    return out
++
++
++def in_valid(valid, x0, x1, y0, y1):
++    probe = [(x, y0 + (y1 - y0) * k / 40.0) for x in (x0, 0.5 * (x0 + x1), x1) for k in range(41)]
++    return all(any(v[0] - 1e-6 <= x <= v[1] + 1e-6 and v[2] - 1e-6 <= y <= v[3] + 1e-6 for v in valid) for x, y in probe)
++
++
++def caps(src_doc):
++    """[('cap', x0, x1, y0, y1, None)] pass S stage 2a: stones that stand proud of a face (the gate pier's cap)."""
++    return [('cap',) + tuple(float(v) for v in c['rect']) + (None,) for c in src_doc.get('caps', [])]
++
++
+ def cut(src_doc, src_dir, fs):
+     """[(tile image, face)] the pictures for every face."""
+     import numpy as np
+-    from PIL import Image
+     ppm = float(src_doc['ppm'])
+-    wall = np.asarray(Image.open(os.path.join(src_dir, src_doc['wall']['file'])).convert('RGB'), np.float32) / 255.0
+-    kerb = np.asarray(Image.open(os.path.join(src_dir, src_doc['kerb']['file'])).convert('RGB'), np.float32) / 255.0
+-    wx0, wx1, wy0, wy1 = src_doc['wall']['rect']
+-    kx0 = src_doc['kerb']['rect'][0]
+-    valid = src_doc['wall']['valid']
++    pics = pictures(src_doc, src_dir)
++    pier = src_doc.get('pier', {}).get('x')
+     out = []
+     for f in fs:
+         kind, x0, x1, y0, y1, z = f
+-        probe = [(x, y0 + (y1 - y0) * k / 40.0) for x in (x0, 0.5 * (x0 + x1), x1) for k in range(41)]
+-        if not all(any(v[0] - 1e-6 <= x <= v[1] + 1e-6 and v[2] - 1e-6 <= y <= v[3] + 1e-6 for v in valid) for x, y in probe):
+-            raise StripError('%s x %.2f..%.2f y %.2f..%.2f lies outside the wall picture\'s rendered parts %s' % (kind, x0, x1, y0, y1, valid))
++        src = [p for p in pics if in_valid(p[4], x0, x1, y0, y1)]
++        if not src:
++            raise StripError('%s x %.2f..%.2f y %.2f..%.2f lies outside the wall pictures\' rendered parts %s' % (
++                kind, x0, x1, y0, y1, [p[4] for p in pics]))
++        wall, kerb, (wx0, wx1, wy0, wy1), kx0, valid = src[0]
+         c0, c1 = int(round((x0 - wx0) * ppm)), int(round((x1 - wx0) * ppm))
+         r0, r1 = int(round((wy1 - y1) * ppm)), int(round((wy1 - y0) * ppm))
+         tile = wall[r0:r1, c0:c1].copy()
+         if kind == 'gap':
+             tile *= GAP_DARK
++        elif kind == 'cap' or (pier and x0 >= pier[0] - 1e-3 and x1 <= pier[1] + 1e-3):
++            pass                                                # the pier carries its own dressed blocks and cap
+         else:
+             kc0, kc1 = int(round((x0 - kx0) * ppm)), int(round((x1 - kx0) * ppm))
+             kr = min(kerb.shape[0], tile.shape[0])
++            keep = tile[:kr].copy()
+             tile[:kr] = kerb[:kr, kc0:kc1]                     # its worn lip at the face's top
++            for k2, a0, a1, b0, b1, _z in fs:                  # pass S2a: where a face stands on this one, no kerb
++                if k2 == 'face' and abs(b0 - y1) < 1e-3 and a1 > x0 and a0 < x1:
++                    q0, q1 = int(round((max(a0, x0) - x0) * ppm)), int(round((min(a1, x1) - x0) * ppm))
++                    tile[:kr, q0:q1] = keep[:, q0:q1]
+             jw = max(1, int(round(0.01 * ppm)))
+             for side, x in (('left', x0), ('right', x1)):
+                 nb = neighbour_top(fs, x, side)
+@@ -150,6 +182,13 @@ def main(argv=None):
+         with open(src, encoding='utf-8') as f:
+             sdoc = json.load(f)
+         fs = faces(strip['blocks'], pdoc['statics'], strip['collision'].get('voids', []))
++        cs = caps(sdoc)
++        for c in cs:                                            # a cap stands proud of the face it crowns
++            under = [f for f in fs if f[0] == 'face' and f[1] <= 0.5 * (c[1] + c[2]) <= f[2]]
++            if not under:
++                raise StripError('cap x %.2f..%.2f crowns no face' % (c[1], c[2]))
++            fs.append(c[:5] + (under[0][5] - CAP_PROUD,))
++        fs.sort(key=lambda f: (f[1], f[3]))
+         tiles, ppm = cut(sdoc, os.path.dirname(src), fs)
+         os.makedirs(DEST, exist_ok=True)
+         for fn in os.listdir(DEST):
+@@ -163,7 +202,8 @@ def main(argv=None):
+             tl.append(dict(file=fn, layer='strip', rect=[round(x0, 4), round(x1, 4), round(y0, 4), round(y1, 4)], z=zc, ppm=ppm,
+                            px=[int(img.shape[1]), int(img.shape[0])],
+                            how='%s: cut from %s at its own place%s' % (
+-                               'the strip\'s block front' if kind == 'face' else 'the back of the cut in the lane, darker',
++                               {'face': 'the strip\'s block front', 'gap': 'the back of the cut in the lane, darker',
++                                'cap': 'the gate pier\'s cap stone, proud of its face'}[kind],
+                                os.path.relpath(src, paths.REPO), ', the kerb along its top' if kind == 'face' else '')))
+             lab.append(dict(asset=cards.card_id(STREET, 'strip', n), x=round(0.5 * (x0 + x1), 4), y=round(y0, 4), z=zc,
+                             width=round(x1 - x0, 4), height=round(y1 - y0, 4), nits=NITS))
 diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
 new file mode 100644
-index 0000000..d0442e2
+index 0000000..051ba26
 --- /dev/null
 +++ b/pipeline/previz/street/east.py
-@@ -0,0 +1,404 @@
+@@ -0,0 +1,464 @@
 +"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
 +docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
 +
@@ -101,6 +324,11 @@ index 0000000..d0442e2
 +CHIMNEY_X = 94.35                 # its chimney stack (covers the view card's west edge, see above)
 +PARAPET_X0 = 95.4
 +PARAPET_TOP = 0.55                # scene y (game y): 1.0 m over the lane (-0.46)
++# the valley's deep air: post.grade hazes every far thing at most 56 % toward 42 % of the sky's horizon colour (the far
++# card's dark flank); the land beyond the parapet (object index LAND_INDEX) is taken further, by depth, toward the
++# painted sky's own colour at the horizon, so the valley dissolves into the dusk as a deep valley does
++LAND_INDEX = 6
++DEEP_AIR = dict(d0=550.0, d1=5000.0, amt=0.88, near_dark=0.45)
 +
 +
 +def s(x):
@@ -226,12 +454,12 @@ index 0000000..d0442e2
 +        me.vertices.foreach_get('co', co)
 +        co = co.reshape(-1, 3)
 +        w = smooth(-450.0, -120.0, co[:, 0]) * (1.0 - smooth(650.0, 1150.0, co[:, 0]))
-+        co[:, 2] *= 1.0 - 0.82 * w
++        co[:, 2] = co[:, 2] * (1.0 - w) - 80.0 * w
 +        me.vertices.foreach_set('co', co.reshape(-1))
 +        me.update()
-+    land_m = B.mat_plaster('east_land', '#5C5547', stain='#1C1E17', scale=0.012)    # scrub and bare soil, km-sized
++    land_m = B.mat_plaster('east_land', '#3B382F', stain='#121410', scale=0.012)    # scrub and bare soil, km-sized
 +    val = terrain_mesh('east_valley', (-2500.0, 3200.0), (4.0, 5200.0), 240, 150, valley_y, land_m, zpow=2.2)
-+    val.pass_index = 5          # the land takes the mountains' air (post.py index 5: its own share, toward their blue)
++    val.pass_index = LAND_INDEX  # its own index: assemble() gives the land the valley's deep air (see deep_air)
 +    # the town's far quarter on the far slope: blocks of houses, the tower, a few lit windows; cypresses
 +    houses = ['env_hill_block_a', 'env_hill_block_b', 'env_hill_block_a', 'env_hill_block_b']
 +    cam_sx = s(CAM_X)
@@ -253,8 +481,23 @@ index 0000000..d0442e2
 +    tower = B.piece('env_clock_tower', 'east_tower', (x, y - 1.0, 1060.0), 8, 1.5, unique=True)
 +    tower.pass_index = 3
 +    bpy.context.view_layer.update()
++    # a few lit windows: small warm panes on the blocks' fronts (one in five a little cooler: a lamp, a stair light)
++    from mathutils import Vector
++    warm = B.mat_emit('east_win_warm', '#FFB45E', 260.0)
++    cool = B.mat_emit('east_win_cool', '#FFD7A8', 180.0)
++    nwin = 0
 +    for k, ob in enumerate(lit):
-+        B.far_windows(ob, 'east_win_%d' % k, seed=90 + k, share=0.12, cell=1.6)
++        bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
++        x0_, x1_ = min(v.x for v in bb), max(v.x for v in bb)
++        zf = min(v.y for v in bb) - 0.3
++        y0_, y1_ = min(v.z for v in bb), max(v.z for v in bb)
++        for j in range(qrng.randint(2, 5)):
++            wx = qrng.uniform(x0_ + 2.0, x1_ - 2.0)
++            wy = qrng.uniform(y0_ + 2.5, y0_ + 0.75 * (y1_ - y0_))
++            o = B.box('east_win_%d_%d' % (k, j), (wx, wy, zf), (1.1, 1.4, 0.2), cool if qrng.random() < 0.2 else warm)
++            o.visible_shadow = False
++            nwin += 1
++    print('[east] %d lit windows in the far quarter' % nwin, flush=True)
 +    ty_ = [(y - CAM_Y) / (z + CAM_D) for (tx, z) in spots for (_, y) in [place(tx, z)]]
 +    print('[east] far quarter: %d blocks, tan y %.3f..%.3f (parapet at %.3f)' % (
 +        len(spots), min(ty_), max(ty_), (PARAPET_TOP - CAM_Y) / (2.5 + CAM_D)), flush=True)
@@ -263,12 +506,13 @@ index 0000000..d0442e2
 +        z = qrng.uniform(600.0, 1500.0)
 +        x, y = place(tx, z)
 +        B.piece('env_cypress', 'east_cyp_%d' % i, (x, y - 0.5, z), qrng.uniform(0, 360), qrng.uniform(1.0, 1.5))
-+    for i in range(220):                # olive terraces: rows of dark crowns along the contour
++    for i in range(110):                # olive terraces: rows of crowns along the contour, in the valley's air
 +        row = qrng.randrange(9)
 +        z = 620.0 + row * 85.0 + qrng.uniform(-6, 6)
 +        tx = qrng.uniform(-0.06, 0.56)
 +        x, y = place(tx, z)
-+        B.piece('env_olive_tree', 'east_olv_%d' % i, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.6, 2.4))
++        o = B.piece('env_olive_tree', 'east_olv_%d' % i, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.1, 1.6))
++        o.pass_index = 0
 +    return made
 +
 +
@@ -374,6 +618,43 @@ index 0000000..d0442e2
 +    return Lx
 +
 +
++def display_of(scene_rgb, Lx):
++    """post.grade's step 6 (exposure, ACES-like curve, contrast, saturation, split tone) without bloom, vignette
++    or grain: the display colour post.grade gives a scene radiance."""
++    from . import post as P
++    y = P.aces(scene_rgb * Lx['exposure'])
++    G = Lx['grade']
++    y = np.clip((y - 0.18) * G['contrast'] + 0.18, 0, 1)
++    lum = (y * np.array([0.2126, 0.7152, 0.0722])).sum(-1, keepdims=True)
++    y = lum + (y - lum) * G['sat']
++    sh = np.clip(1 - lum / 0.25, 0, 1)
++    hi = np.clip((lum - 0.6) / 0.4, 0, 1)
++    y = y * (1 - G['shadow_amt'] * sh) + P.lin(G['shadow']) * G['shadow_amt'] * sh * 0.6
++    y = y * (1 - G['high_amt'] * hi) + P.lin(G['high']) * G['high_amt'] * hi
++    return P.to_srgb(y)
++
++
++def deep_air(exr, jpg, Lx):
++    """The land (object index LAND_INDEX) of the graded view taken by depth toward the painted sky's colour just
++    above the horizon, column by column (DEEP_AIR: 0 at d0, amt at d1, log in between)."""
++    from PIL import Image
++    from scipy.ndimage import gaussian_filter
++    from . import post as P
++    rgb, alpha, depth, idx = P.load(exr, index=True)
++    h, w = depth.shape
++    img = np.asarray(Image.open(jpg).convert('RGB'), np.float32) / 255.0
++    sky = display_of(P.paint_sky(h, w, Lx), Lx)
++    row = int(Lx['sky_paint']['horizon_v'] * h)
++    band = sky[max(0, row - max(2, h // 60)):max(1, row)].mean(0)            # (w, 3): just above the horizon
++    m = gaussian_filter((np.abs(idx - LAND_INDEX) < 0.5).astype(np.float32), 1.0 * w / 1920.0) * np.clip(alpha, 0, 1)
++    A = DEEP_AIR
++    t = np.clip(np.log(np.maximum(depth, A['d0']) / A['d0']) / np.log(A['d1'] / A['d0']), 0, 1)
++    k = (m * A['amt'] * t)[..., None]
++    shade = 1.0 - (m * A['near_dark'] * (1.0 - t))[..., None]           # the near valley lies in its own shadow
++    out = img * shade * (1 - k) + band[None] * k
++    Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(jpg, quality=92)
++
++
 +def assemble(ppm, view_ppm, test=False):
 +    from PIL import Image
 +    from . import post as P
@@ -395,7 +676,9 @@ index 0000000..d0442e2
 +    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'front_render.png'))
 +    Image.fromarray((rgba[:, c0:] * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'layer_front_4.png'))
 +    view_jpg = os.path.join(OUT, pre + 'layer_view_1.jpg')
-+    P.grade(os.path.join(EXR, pre + 'view.exr'), view_jpg, 'gurup', view_lights(), {})
++    Lv = view_lights()
++    P.grade(os.path.join(EXR, pre + 'view.exr'), view_jpg, 'gurup', Lv, {})
++    deep_air(os.path.join(EXR, pre + 'view.exr'), view_jpg, Lv)
 +    vw = Image.open(view_jpg)
 +    x0, x1, y0, y1 = VIEW
 +    tiles = [dict(file=pre + 'layer_front_4.png', layer='front', rect=[TILE_GX[0], TILE_GX[1], -Y_BAND, Y_TOP], z=2.5, ppm=ppm,
@@ -443,3 +726,257 @@ index 0000000..d0442e2
 +
 +if __name__ == '__main__':
 +    main()
+diff --git a/pipeline/previz/street/strip.py b/pipeline/previz/street/strip.py
+index db125f0..b7a72be 100644
+--- a/pipeline/previz/street/strip.py
++++ b/pipeline/previz/street/strip.py
+@@ -39,8 +39,13 @@ PARTS = {                           # game x0, x1, y0, y1
+     'pillar_w': (25.6, 27.0, 2.0, 4.2),     # the west end wall (x 26 - 26.6) is drawn to y 4
+     'pillar_e': (92.6, 94.0, 2.0, 6.2),     # the east end wall (x 93 - 93.6) to y 6
+     'kerb': (24.0, 96.0, KERB_Y - 0.04, KERB_Y + KERB_H + 0.04),
++    # pass S stage 2a: the east end (the street block, the vault's terrace and landings, the gate pier at x 103)
++    'wall_e': (95.0, 105.0, -4.0, 4.7),
++    'kerb_e': (95.0, 105.0, KERB_Y - 0.04, KERB_Y + KERB_H + 0.04),
+ }
++EAST_PARTS = ('wall_e', 'kerb_e')
+ EXR = os.path.join(C.CACHE, 'strip')
++EXR_E = os.path.join(C.HERE, '_tmp', 'strip_east')      # pass S2a: the east parts' renders (git-ignored, not the shared cache)
+ # The wall faces only the dusk sky (the street's lamps and windows are behind it): straight from the render it
+ # sits at the dark lane band's level and bluer than the houses' ground floors. Before the shared grade it gets
+ # this exposure and white balance (linear), so it reads as the houses' own masonry at dusk and stays below them.
+@@ -61,6 +66,19 @@ DRAINS = [(33.3, -1.9), (45.6, -2.3), (57.2, -1.7), (71.0, -2.1), (86.4, -1.8)]
+ RINGS = [(40.1, -1.05), (64.6, -1.25), (82.2, -0.95)]
+ PLASTER = [(36.0, -0.9, 1.9, 1.3), (55.6, -1.3, 2.3, 1.5), (66.8, -0.5, 1.4, 1.0), (91.0, -1.6, 1.7, 1.2)]
+ ROOTS = [(31.6, -0.25, 1.5), (47.4, -0.6, 1.1), (63.2, -0.75, 1.7), (73.9, -0.7, 0.9), (90.2, -0.7, 1.3)]
++# pass S stage 2a (brief docs/handoff/briefs/feel_lab_passS2_east_end.md): the wall on to the strip's new east end. The
++# old picture (x 24..96) is kept pixel for pixel; the east picture (wall_e.jpg, x 92..105) takes the old one's
++# columns up to EAST_BLEND[0], crossfades over EAST_BLEND, and is the new render beyond.
++EAST_GX = (92.0, 105.0)
++EAST_BLEND = (95.3, 96.0)
++SEGMENTS_E = [(96.6, 100.4, (0.18, 0.31)), (100.4, 102.98, (0.22, 0.4)), (103.62, 105.6, (0.2, 0.34))]
++PIER_E = (103.0, 103.6)            # the gate pier: the end wall's face (the strip's block x 103 - 103.6)
++PIER_TOP = 4.3                     # feel_tool draws the end wall to this height (east_wall_drawn_top)
++CAP_E = (102.84, 103.76, PIER_TOP, PIER_TOP + 0.24)   # its cap stone, proud on three sides (a card of its own)
++DRAINS_E = [(99.0, -1.95)]         # the gap's own drain
++PLASTER_E = [(97.6, -1.5, 1.5, 1.1)]
++ROOTS_E = [(101.7, -0.62, 1.2)]
++_KERB_END = [None]                 # where build_wall's kerb course stopped (the east kerb goes on from there)
+ 
+ 
+ def s(x):
+@@ -367,7 +385,7 @@ def root(name, gx, gy, length, mat, rng):
+     return obs
+ 
+ 
+-def build_wall(samples):
++def build_wall(samples, east=False):
+     import bpy
+     from . import backdrop as BD
+     from . import build as B
+@@ -455,11 +473,60 @@ def build_wall(samples):
+         md.limit_method = 'NONE'
+         x += ln
+         k += 1
++    _KERB_END[0] = x
+     print('[strip] kerb stones: %d' % k, flush=True)
++    if east:
++        build_east(dict(stones=m_st, mortar=m_mo, dressed=m_dr, kerb=m_kb, plaster=m_pl, hole=m_hole, bark=m_bark, ground=m_gr))
+     bpy.context.view_layer.update()
+     return sc
+ 
+ 
++def build_east(M):
++    """Pass S stage 2a: the wall from x 96.6 to the strip's east end: rubble (its own stone sizes), the gate pier
++    in dressed blocks with its cap, the gap's drain, a lime patch, a root, the kerb course on from where it stopped.
++    Its own random streams, so nothing west of x 96.6 changes."""
++    from . import build as B
++    rng = random.Random(2911)
++    B.quad('strip_bed_e', [(s(96.4), -4.6, FACE_Z), (s(EAST_GX[1] + 1), -4.6, FACE_Z),
++                           (s(EAST_GX[1] + 1), KERB_Y + 0.5, FACE_Z), (s(96.4), KERB_Y + 0.5, FACE_Z)], M['mortar'])
++    B.quad('strip_ground_e', [(s(96.0), -4.6, -14.0), (s(EAST_GX[1] + 4), -4.6, -14.0),
++                              (s(EAST_GX[1] + 4), -4.6, FACE_Z), (s(96.0), -4.6, FACE_Z)], M['ground'])
++    holes = [(PIER_E[0] - 0.02, PIER_E[1] + 0.02, -9, 9)] + [(x - 0.34, x + 0.34, y - 0.27, y + 0.27) for x, y in DRAINS_E]
++    stones = 0
++    for i, (x0, x1, course) in enumerate(SEGMENTS_E):
++        ob, n = rubble('strip_rubble_e%d' % i, x0, x1, -4.6, PIER_TOP + 0.6, M['stones'], 300 + i, course, holes)
++        stones += n
++    nd = dressed_course('strip_pier_e', PIER_E[0], PIER_E[1], -4.6, PIER_TOP, M['dressed'], rng, course=(0.32, 0.42),
++                        length=(0.6, 0.6), proud=0.03)
++    cap = B.box('strip_cap_e', (s(0.5 * (CAP_E[0] + CAP_E[1])), 0.5 * (CAP_E[2] + CAP_E[3]), FACE_Z - 0.09 + 0.25),
++                (CAP_E[1] - CAP_E[0] - 0.02, CAP_E[3] - CAP_E[2] - 0.01, 0.5), M['kerb'])
++    bevelled(cap, 0.03, 3)
++    for k, (x, y) in enumerate(DRAINS_E):
++        w, h = 0.28, 0.18
++        B.box('strip_drain_e%d' % k, (s(x), y, FACE_Z - 0.004), (w, h, 0.004), M['hole'])
++        for j, (dx, dy, sw, sh) in enumerate(((0, h / 2 + 0.05, w + 0.2, 0.1), (0, -h / 2 - 0.045, w + 0.24, 0.09),
++                                              (-w / 2 - 0.05, 0, 0.1, h), (w / 2 + 0.05, 0, 0.1, h))):
++            bevelled(B.box('strip_drainf_e%d_%d' % (k, j), (s(x + dx), y + dy, FACE_Z - 0.03 + 0.1), (sw, sh, 0.2), M['dressed']), 0.01, 2)
++    for k, (x, y, w, h) in enumerate(PLASTER_E):
++        ngon('strip_plaster_e%d' % k, x, y, w, h, FACE_Z - 0.048, M['plaster'], rng)
++    for k, (x, y, ln) in enumerate(ROOTS_E):
++        root('strip_root_e%d' % k, x, y, ln, M['bark'], rng)
++    x = _KERB_END[0] if _KERB_END[0] is not None else GX[1] + 0.6
++    k = 0
++    while x < EAST_GX[1] + 0.6:
++        ln = rng.uniform(0.55, 1.3)
++        hh = KERB_H + rng.uniform(-0.003, 0.002)
++        ob = B.box('strip_kerb_e%d' % k, (s(x + ln / 2), KERB_Y + hh / 2, FACE_Z - 0.03 + 0.17), (ln - 0.008, hh, 0.34), M['kerb'],
++                   rot_deg=rng.uniform(-0.35, 0.35))
++        md = ob.modifiers.new('wear', 'BEVEL')
++        md.width = rng.uniform(0.018, 0.03)
++        md.segments = 3
++        md.limit_method = 'NONE'
++        x += ln
++        k += 1
++    print('[strip] east: %d rubble stones, %d pier blocks, %d kerb stones' % (stones, nd, k), flush=True)
++
++
+ def set_camera(sc, part, ppm):
+     from .build import S2B
+     x0, x1, y0, y1 = PARTS[part]
+@@ -481,15 +548,15 @@ def set_camera(sc, part, ppm):
+ 
+ def render_parts(parts, ppm, samples, test=False):
+     import bpy
+-    os.makedirs(EXR, exist_ok=True)
++    os.makedirs(EXR_E if all(p in EAST_PARTS for p in parts) else EXR, exist_ok=True)
+     t0 = time.time()
+-    sc = build_wall(samples)
++    sc = build_wall(samples, east=any(p in EAST_PARTS for p in parts))
+     sc.cycles.samples = C.samples(samples)
+     print('[strip] built in %.0f s' % (time.time() - t0), flush=True)
+     for p in parts:
+         t1 = time.time()
+         set_camera(sc, p, ppm)
+-        sc.render.filepath = os.path.join(EXR, ('test_' if test else '') + p + '.exr')
++        sc.render.filepath = os.path.join(EXR_E if p in EAST_PARTS else EXR, ('test_' if test else '') + p + '.exr')
+         print('[strip] rendering %s %dx%d, %d spp' % (p, sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples), flush=True)
+         bpy.ops.render.render(write_still=True)
+         print('[strip] %s rendered in %.0f s' % (p, time.time() - t1), flush=True)
+@@ -498,7 +565,7 @@ def render_parts(parts, ppm, samples, test=False):
+ # ------------------------------------------------------------------------------------------------
+ # grading and assembly (numpy only)
+ # ------------------------------------------------------------------------------------------------
+-def damp(h, w, y0, y1, x0, ppm, seed=5):
++def damp(h, w, y0, y1, x0, ppm, seed=5, drains=None, rings=None):
+     """A multiplier field: the wall darkens toward its foot (damp), with streaks under the drains and rust under
+     the rings. Rows from y1 (top) down to y0, columns from game x0."""
+     from scipy.ndimage import gaussian_filter
+@@ -513,11 +580,11 @@ def damp(h, w, y0, y1, x0, ppm, seed=5):
+     pz = np.asarray(Image.fromarray(patches.astype(np.float32)).resize((w, h), Image.BILINEAR))
+     k = low[:, None] * (1.0 - 0.07 * np.clip(pz, -1.5, 2.0))
+     X, Y = np.meshgrid(xs, ys)
+-    for x, y in DRAINS:                                      # the wet tongue under a drain mouth
++    for x, y in (DRAINS if drains is None else drains):     # the wet tongue under a drain mouth
+         dy = np.clip((y - 0.1 - Y) / 1.3, 0, 1)
+         wid = 0.1 + 0.12 * dy
+         k *= 1.0 - 0.32 * (Y < y - 0.08) * np.exp(-((X - x) / wid) ** 2) * (1 - dy) ** 0.7
+-    for x, y in RINGS:                                       # a faint rust run under a ring
++    for x, y in (RINGS if rings is None else rings):        # a faint rust run under a ring
+         dy = np.clip((y - 0.08 - Y) / 0.6, 0, 1)
+         k *= 1.0 - 0.12 * (Y < y - 0.08) * np.exp(-((X - x) / 0.04) ** 2) * (1 - dy)
+     return k.astype(np.float32)
+@@ -586,6 +653,80 @@ def assemble(ppm, test=False):
+     print('[strip] assembled: wall %dx%d, kerb %dx%d' % (W, H, kerb.shape[1], kerb.shape[0]), flush=True)
+ 
+ 
++def assemble_east(ppm, test=False):
++    """Pass S stage 2a: wall_e.jpg and kerb_e.jpg (game x EAST_GX), the old pictures' own pixels up to EAST_BLEND[0],
++    a crossfade over EAST_BLEND, the east render (same gain, white balance, grade, damp and grain recipe) beyond;
++    strip.json gains "wall_e", "kerb_e", "pier" and "caps" (its other keys are left as they are)."""
++    from PIL import Image
++    from . import post as P
++    from .backdrop import grade_card
++    from .render import LIGHTS
++    Lx = LIGHTS['gurup']
++    pre = 'test_' if test else ''
++    GAIN = (WALL_GAIN * np.asarray(WALL_WB, np.float32)).astype(np.float32)
++    jpath = os.path.join(OUT, 'strip.json')
++    with open(jpath, encoding='utf-8') as f:
++        meta = json.load(f)
++    if int(meta['ppm']) != ppm:
++        raise SystemExit('strip.json is at %s px/m, the east parts at %d' % (meta['ppm'], ppm))
++    old = np.asarray(Image.open(os.path.join(OUT, meta['wall']['file'])).convert('RGB'), np.float32) / 255.0
++    oldk = np.asarray(Image.open(os.path.join(OUT, meta['kerb']['file'])).convert('RGB'), np.float32) / 255.0
++    ox0 = meta['wall']['rect'][0]
++    W = int(round((EAST_GX[1] - EAST_GX[0]) * ppm))
++    H = int(round((CANVAS_Y[1] - CANVAS_Y[0]) * ppm))
++    ca, cb = int(round((EAST_GX[0] - ox0) * ppm)), int(round((GX[1] - ox0) * ppm))       # the old columns we keep
++    b0, b1 = int(round((EAST_BLEND[0] - EAST_GX[0]) * ppm)), int(round((EAST_BLEND[1] - EAST_GX[0]) * ppm))
++    wgt = np.ones(W, np.float32)                       # weight of the OLD picture per column
++    wgt[b0:b1] = np.linspace(1.0, 0.0, b1 - b0)
++    wgt[b1:] = 0.0
++    # the wall
++    canvas = np.zeros((H, W, 3), np.float32)
++    rgb, al, _ = P.load(os.path.join(EXR_E, pre + 'wall_e.exr'))
++    x0, x1, y0, y1 = PARTS['wall_e']
++    g, _ = grade_card(rgb * GAIN, np.ones_like(al), Lx, ppm)
++    g = g * damp(g.shape[0], g.shape[1], y0, y1, x0, ppm, seed=6, drains=DRAINS_E, rings=[])[..., None]
++    gr = np.random.default_rng(13).normal(0, 0.012, g.shape[:2]).astype(np.float32)
++    g = np.clip(g + gr[..., None], 0, 1)
++    c0 = int(round((x0 - EAST_GX[0]) * ppm))
++    r0 = int(round((CANVAS_Y[1] - y1) * ppm))
++    canvas[r0:r0 + g.shape[0], c0:c0 + g.shape[1]] = g[:, :W - c0]
++    keep = old[:, ca:cb]                                   # old columns x 92..96 (all rows of the old canvas)
++    n = keep.shape[1]
++    canvas[:, :n] = keep * wgt[None, :n, None] + canvas[:, :n] * (1 - wgt[None, :n, None])
++    Image.fromarray((np.clip(canvas, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, pre + 'wall_e.jpg'), quality=93, subsampling=0)
++    # the kerb
++    rgb, al, _ = P.load(os.path.join(EXR_E, pre + 'kerb_e.exr'))
++    x0, x1, y0, y1 = PARTS['kerb_e']
++    g, _ = grade_card(rgb * GAIN, np.ones_like(al), Lx, ppm)
++    r_top = int(round((y1 - (KERB_Y + KERB_H)) * ppm))
++    kerb = g[r_top:r_top + int(round(KERB_H * ppm))]
++    rows = np.ones(kerb.shape[0], np.float32) * KERB_LIFT
++    rows[:max(1, int(round(0.02 * ppm)))] *= 1.3
++    rows[-max(1, int(round(0.01 * ppm))):] *= 0.7
++    kerb = np.clip(kerb * rows[:, None, None], 0, 1)
++    gk = np.random.default_rng(14).normal(0, 0.012, kerb.shape[:2]).astype(np.float32)
++    kerb = np.clip(kerb + gk[..., None], 0, 1)
++    kc = np.zeros((oldk.shape[0], W, 3), np.float32)
++    kc[:, c0:] = kerb[:, :W - c0]
++    kk = oldk[:, ca:cb]
++    kc[:, :n] = kk * wgt[None, :n, None] + kc[:, :n] * (1 - wgt[None, :n, None])
++    Image.fromarray((np.clip(kc, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, pre + 'kerb_e.jpg'), quality=93, subsampling=0)
++    meta['wall_e'] = dict(file=pre + 'wall_e.jpg', rect=[EAST_GX[0], EAST_GX[1], CANVAS_Y[0], CANVAS_Y[1]], px=[W, H],
++                          valid=[[EAST_GX[0], GX[1], CANVAS_Y[0], PARTS['wall'][3]], [x0, EAST_GX[1], PARTS['wall_e'][2], PARTS['wall_e'][3]]],
++                          how='pass S stage 2a: wall.jpg\'s own pixels to x %g, a crossfade to x %g, beyond: the east render '
++                              '(build_east: rubble, the gate pier, the gap\'s drain), graded as wall.jpg' % EAST_BLEND)
++    meta['kerb_e'] = dict(file=pre + 'kerb_e.jpg', rect=[EAST_GX[0], EAST_GX[1], 0.0, KERB_H], px=[W, int(kc.shape[0])])
++    meta['pier'] = dict(x=list(PIER_E), top=PIER_TOP, about='the end wall drawn as a gate pier: its face carries the '
++                                                               'pier\'s own dressed blocks, no kerb')
++    meta['caps'] = [dict(rect=list(CAP_E), about='the gate pier\'s cap stone, proud of its face on three sides')]
++    if test:
++        jpath = os.path.join(OUT, 'test_strip_e.json')
++    with open(jpath, 'w', encoding='utf-8', newline='\n') as f:
++        json.dump(meta, f, indent=1, ensure_ascii=False)
++        f.write('\n')
++    print('[strip] east assembled: wall_e %dx%d, kerb_e %dx%d' % (W, H, W, kc.shape[0]), flush=True)
++
++
+ def main():
+     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+     ap = argparse.ArgumentParser()
+@@ -596,7 +737,13 @@ def main():
+     ap.add_argument('--test', action='store_true', help='every part at 20 px/m, 16 spp, then assemble')
+     ap.add_argument('--test-ppm', type=int, default=20)
+     ap.add_argument('--window', default=None, help='test only: x0,x1 (game) for the wall and the kerb, at --test-ppm')
++    ap.add_argument('--assemble-east', action='store_true', help='pass S2a: wall_e.jpg, kerb_e.jpg from the wall_e/kerb_e '
++                                                                  'renders and the old pictures; strip.json gains them')
++    ap.add_argument('--test-east', action='store_true', help='pass S2a: wall_e,kerb_e at 100 px/m, 16 spp (test_ files)')
+     a = ap.parse_args(argv)
++    if a.test_east:
++        render_parts(['wall_e', 'kerb_e'], a.ppm, 16, test=True)
++        return
+     if a.test:
+         parts = ['wall', 'pillar_w', 'pillar_e', 'kerb']
+         if a.window:
+@@ -614,6 +761,8 @@ def main():
+         render_parts(parts, a.ppm, a.samples)
+     if a.assemble:
+         assemble(a.ppm)
++    if a.assemble_east:
++        assemble_east(a.ppm)
+ 
+ 
+ if __name__ == '__main__':
