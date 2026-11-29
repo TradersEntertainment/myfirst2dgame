@@ -931,10 +931,10 @@ index 96d3d3b..1921aaa 100644
 +   table has a 64 KB limit behind it (`docs/BUGS.md` B-030).
 diff --git a/docs/handoff/reports/feel_lab__N_PROGRESS.md b/docs/handoff/reports/feel_lab__N_PROGRESS.md
 new file mode 100644
-index 0000000..e1af5b4
+index 0000000..62ad795
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__N_PROGRESS.md
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,63 @@
 +# Feel lab pass N — progress (the hit and the flow)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passN_hit_and_flow.md.
@@ -943,16 +943,61 @@ index 0000000..e1af5b4
 +- [x] 0. Brief read; pass M's tool built as it stood and kept at /tmp/feel_tool_passM (the jury's "old" frames).
 +      Pops before (figure-measures, style on): A 18 (0.22 m), B 34+3 cloth (0.44 m), goal 2 (0.10 m), showpiece 99+13
 +      cloth (1.15 m, right hand, step 1669); off: showpiece 85+14.
-+- [~] 1. Pops. Looked at every step round step 1669 (strip drawn by /tmp/feelN/popstrip.py): the tuck's pole goes to a
-+      plant's latch in one step (mode 6 -> 3, aimed), both hands drop a metre. Most of the large ones are the same
-+      family: an aim taken in one step (a sweep's contact retargeted, a latch), a hand taken on/off the pole, the first
-+      step out of a hit-stop. Written: LabFigure::settle_pops() (st_lab_figure.cpp), a pop filter after the solve:
-+      inertialisation of her hands and the pole's two ends (pelvis-relative; a jump is a change of pace over 2.5 cm a
-+      step, carried as an offset that eases out, critically damped at 26 rad/s); the arms solved again (lengths kept,
-+      the elbow's side coming round at 0.12 rad a step); the right hand stays on the pole (the pole comes to it); an
-+      aimed pole keeps its point exact and TURNS ABOUT IT to pass through her hand (the hand never leaps to an aim);
-+      out of a hit-stop (LabFigure::hold(), called by the lab on held steps) the drawn hands move 5, 10, 20, 40 cm
-+      on the first four steps at most. The solve's own state is kept apart (raw_sk_): the next solve starts from it.
++- [x] 1. Pops, first cut (round 1). Every step round the largest was drawn and looked at (/tmp/feelN/popstrip.py:
++      40 steps, each at 1/120 s; step 1669: the tuck's pole goes to a plant's latch in one step, both hands drop a
++      metre). The families: an aim taken in one step (a sweep's contact retargeted, a latch), a hand taken on/off the
++      pole, a change of the pole's mode, the first step out of a hit-stop. Written: LabFigure::settle_pops()
++      (st_lab_figure.cpp), after the solve, on her hands and the pole's two ends (pelvis-relative):
++      - on a step on which the HOLD changes (the pole's mode, except into a sweep, whose thrust is the solve's own;
++        an aim taken or let go; a hand onto or off the pole) what the points add to their pace is carried as an
++        offset that eases out (critically damped, 26 rad/s). Designed moves are never touched (an earlier generic
++        filter that caught any change of pace broke the take-off, the pivot and the post: it was thrown away);
++      - out of a hit-stop the drawn hands start again from stillness: 5, 10, 20, 40 cm a step at most
++        (LabFigure::hold(), called by the lab on a held step);
++      - an aimed pole keeps its point exact and turns about it to pass through her hand; a pole butt that stands
++        still in the world (a staff, a post, the walking staff's plant) stays and the pole turns about it;
++      - the arms are solved again only where the hand was moved (elsewhere the solve's own elbow, exactly); the
++        elbow's side comes round 0.12 rad a step at most; the right hand stays on the pole (the pole comes to it).
++      The solve's own state is kept apart (raw_sk_): the next solve starts from it, so the rules and every pass-L
++      test of the solve see what they saw.
++      Pops now (style on / off): A 14 / 14 (was 18), B 26+3 / 25+3 (was 34+3), goal 0 / 0 (was 2), showpiece 49+13 /
++      49+14 (was 99+13 / 85+14); the largest 1.15 m -> 0.49 m. NOT zero: the legs (A's thigh 0.22 m, step 3748),
++      the spine (1118, 1206, 1642: the trunk at a sweep's contact), the cloth, and the sweeps whose contact the
++      wind-up did not foresee are left.
++- [x] 2. The count as a test: native/demo/pops_ceiling.awk, run in all five configurations after figure-measures
++      with the style on and off (Makefile); a ceiling per record, at today's counts; it may only come down.
++- [x] 3. The hit (BreathShow::begin_hit / hit_glow / point_flare; st_feel_lab world_view): on every contact and
++      latch, a ring of 16 motes opens from the contact in the hour of the flame she carries (a capped pole: pale
++      iron, dimmer) and is gone in 24 steps (it opens through the hit-stop); a short flash at the contact; the
++      contact's sparks thrown along the pole's travel (a 40-degree fan) and the link's spit aimed the same way. By
++      kind: a lamp's glass flares and its flame leaps and settles (0.27 s); a sign kicks round its bracket the way the
++      pole went and rattles back (3 Hz, 0.45 s); a bell swings out and its mouth shows a warm light; a lantern rocks;
++      a bollard's brass cap flashes and a ring of dust opens at its foot (0.4 s); a post's iron flashes. Drawn as
++      kind Ribbon (the 6.5 flash keeps its kind and two frames: test_feel_b).
++- [x] 4. The first strike: the ribbon runs on 0.5 m past the rule's length as a fading wake and is brighter and
++      wider from the first link; a small exhale of sparks at the landing for 1-2 links; her body sighs (FigureFrame
++      exhale_links: shoulders up as she draws it, then down below rest, the chest sinks, the head dips, 1.4 s).
++- [x] 5. The steps of the build-up (no hue, nothing counted): at 4, 8, 12, 16 a pulse runs the ribbon tip to tail;
++      from 4 wider at the root and embers shed as it goes that float and linger (more at each step); from 8 a second
++      fine strand winds about it, from 12 a third.
++- [ ] 6. The vault as three pictures: NOT done this round (S6 shows pass M's vault, unchanged but for the ring at
++      the bar).
++- [x] 7. draw_breath.py: S5 (116-162 every 2nd, 5 m fixed window round her and post 1's lamp, 130 px/m), S6 (286-380
++      every 4th, 6 m), --tool, --styles; sheets wrap to stay under 3200 px. Jury: /tmp/mv_n1 (Q = now, P = pass M
++      from /tmp/feel_tool_passM; style on in both). All twelve opened.
++- [x] 8. make -C native/demo test JOBS=3 green (5 configurations, the pops ceiling included); bash
++      native/mock_compile.sh green. Digests unchanged under both styles (A 687493cdf1204f21, B e8476e68a6db4556,
++      goal 34c1bfed92fb8254, showpiece 8425b391d40eb753); planted-foot slide 0.00000 m everywhere.
++
++## Weak (what I still see, round 1)
++- Pops are halved, not gone: legs, spine and cloth untouched; sweeps retargeted at contact still jump.
++- S1 (the beginner's strike at the strip's scale) is hard to tell from pass M at a glance: the ring and the wake are
++  small at 65 px/m. S5 (twice the scale) shows the difference; S6 (the vault) is the same as pass M until the bar.
++- The contact silhouette in her (the pole at full reach, one line foot-hip-shoulder-tip, the hold through the
++  hit-stop, the follow-through by kind) is not built; the vault's plant / pivot / release not built.
++- The hanging ribbon of a long breath (S4) still reads as a bright knot at its head for half a second.
++- At contact on a lamp the lamp's flare and the contact flash merge into one white blob for 3-4 cells; the ring
++  only reads after the freeze.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 17689bb..967d95a 100644
 --- a/native/demo/Makefile
@@ -1121,6 +1166,21 @@ index d3614ad..1238370 100644
                      c.save(os.path.join(tmp, '%04d.png' % k))
                  mp4 = os.path.join(clips, 'S%d_%s.mp4' % (n, style))
                  subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(tmp, '%04d.png'),
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index 7dce772..79ce972 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -1750,7 +1750,9 @@ int cmd_dump_breath(int argc, char** argv) {
+              num(static_cast<double>(c.pos.y)) + ", " + num(static_cast<double>(c.pos.z)) + ", " + num(static_cast<double>(c.target.x)) + ", " +
+              num(static_cast<double>(c.target.y)) + ", " + num(static_cast<double>(c.target.z)) + ", " + num(static_cast<double>(c.fov_v)) + "], \"feet\": [" +
+              num(static_cast<double>(lab.body().pos.x)) + ", " + num(static_cast<double>(lab.body().pos.y)) + "], \"links\": " + st::fmt_int(lab.breath().links) +
+-             ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"parts\": [";
++             ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"phase\": [" +
++             st::fmt_int(static_cast<std::int32_t>(lab.strike().phase)) + ", " + st::fmt_int(lab.strike().phase_steps) + ", " +
++             st::fmt_int(lab.feedback_out().frozen ? 1 : 0) + ", " + st::fmt_int(static_cast<std::int32_t>(lab.body().phase)) + "], \"parts\": [";
+         first = false;
+         for (std::int32_t k = 0; k < pose.count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(pose.parts[static_cast<std::size_t>(k)]);
+         s += "], \"world\": [";
 diff --git a/native/demo/pops_ceiling.awk b/native/demo/pops_ceiling.awk
 new file mode 100644
 index 0000000..d967641
