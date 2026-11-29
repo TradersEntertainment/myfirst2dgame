@@ -923,7 +923,14 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   size, nothing hides her, no ball stays; not juried). Pass O is ONE clean commit `a20cf91` on the local branch
   `wt/feel-j` (parent: main at `4e5f1cc`); the lab's tests, the mock compile and `gate.sh --head` run on it. If
   green: in main commit the studies' files, `git merge a20cf91`, push, send `feel_lab_pc_roundO.md` to the
-  second helper with a waiter. `/home/user/wt/.feel_o_base` is removed so that the backup loop leaves pass O alone. One PC round for pass O and stage 2a together if 2a returns in time.
+  second helper with a waiter. `/home/user/wt/.feel_o_base` is removed so that the backup loop leaves pass O alone.
+  **13:20 UTC: DONE.** Gate green on `a20cf91`; merged into main as `a5ec4b5`, pushed; `DIRECTOR_NOTES.md` §55.
+  **PC round O is with the second helper** (brief `feel_lab_pc_roundO.md`; it pushes
+  `docs/handoff/pc_runs/<date>/feel_lab_roundO/REPORT.md` after its sections 2 to 4; a background waiter here
+  watches for that file). The helper was told: before the zip, fetch once more; if stage 2a's PC brief is on the
+  branch AND a message from here says "stage 2a is merged", do its items in the same round and make one zip.
+  The main checkout's `feel_tool` is rebuilt with pass O (the two studies read it). `/home/user/wt/feel-j` is free
+  for pass P (hang or bounce; reset it to the main head first). One PC round for pass O and stage 2a together if 2a returns in time.
 - **29 Nov, about 12:30 UTC: THE OWNER'S ORDER: EVERY OBJECT FROM GENERATED PIECES; THE BODY ON THE MOTION**
   (`DIRECTOR_NOTES.md` §54; now a rule in `CLAUDE.md`). He watched the game on his PC: the lamps and posts are
   "lines", the figure "very bad", the movement "close to right"; everything on the screen, the ground included,
