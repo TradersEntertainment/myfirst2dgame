@@ -117,11 +117,165 @@ index d66d97c..d65f4c4 100644
                                    // cloth: without gravity in the springs a turn would throw a panel up over the belt)
      double thigh_margin = 0.02;   // m beyond the thighs' radius
      bool ring = true;             // the ring pass on (off: for looking at the springs alone)
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+index 1d03043..5892af3 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+@@ -818,6 +818,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+     // how far she travels over a planted foot (walking 0.84 m of a 1.4 m cycle, running 0.775 m of 2.5 m, the
+     // sprint 0.65 m; the first strides push a little longer), and the part of the cycle that is at her speed now
+     s.stance = st::lerp(0.84f, 0.775f, s.run) - 0.125f * s.sprint + 0.06f * drive_.x * s.run;
++    // body stage 1 (items 6-8): what a planted foot covers is in pass O's metres; a shorter leg covers it in
++    // proportion (more of her cycle in the air, the hip not lowered to reach)
++    s.stance *= ms_.leg_scale();
+     s.duty = st::clamp_of(s.stance / (2.0f * s.stride), 0.22f, 0.68f);
+     // a step up or down (garden steps) is climbed over a few steps: her feet stay exact, the pelvis follows
+     if (ready_ && s.grounded && was_ground) {
+@@ -1192,15 +1195,18 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+     const float w_lean = act_w_[static_cast<std::size_t>(figure_act_lean)];
+     const float w_crouch = act_w_[static_cast<std::size_t>(figure_act_crouch)];
+     const float w_stretch = act_w_[static_cast<std::size_t>(figure_act_stretch)];
++    // (body stage 1: her stance in proportion to her legs - pass O's feet apart on a shorter leg are a straddle
++    // with both knees locked)
++    const float stance_k = ms_.leg() == FigureMeasures{}.leg() ? 1.0f : ms_.leg_scale();
+     auto home_x = [&](std::int32_t i) {
+         const bool on_back = weight_target_ < 0.0f;
+         // (the idle's acts, pass L2: leaning on the staff the foot that carries her stands under her and the
+         // other is crossed behind it, on its toe; crouched, her left foot is ahead, the knee she rests her
+         // forearm on, and her right foot back on its ball; for the stretch she stands square)
+-        if (w_crouch > 0.35f) return root_x + fwd * (i == 0 ? 0.20f : -0.27f);
+-        if (w_lean > 0.35f) return root_x + fwd * (i == stance_lead_ ? 0.05f : -0.13f);
+-        if (w_stretch > 0.35f) return root_x + fwd * (i == stance_lead_ ? 0.17f : -0.15f);
+-        return root_x + fwd * (i == stance_lead_ ? (on_back ? 0.165f : 0.085f) : (on_back ? -0.055f : -0.17f));
++        if (w_crouch > 0.35f) return root_x + fwd * stance_k * (i == 0 ? 0.20f : -0.27f);
++        if (w_lean > 0.35f) return root_x + fwd * stance_k * (i == stance_lead_ ? 0.05f : -0.13f);
++        if (w_stretch > 0.35f) return root_x + fwd * stance_k * (i == stance_lead_ ? 0.17f : -0.15f);
++        return root_x + fwd * stance_k * (i == stance_lead_ ? (on_back ? 0.165f : 0.085f) : (on_back ? -0.055f : -0.17f));
+     };
+     // the way a foot points at rest: the leading (far) foot nearly along the lane, the other turned out toward the
+     // camera; her hips' own turn lies between the two. A planted foot keeps its direction until it lifts (pass L2):
+@@ -1724,7 +1730,10 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
+             }
+         }
+         if (ft.planted) {
+-            ft.pitch = approach(ft.pitch, pitch_target, 0.16f);
++            // (body stage 1: a planted foot rolls about its heel or its ball; a higher ankle - a heeled boot - moves
++            // further for the same roll, so it rolls slower in proportion: the ankle's pace is the same as pass O's)
++            const float roll_rate = ms_.ankle_h == 0.08f ? 0.16f : 0.16f * std::hypot(heel_back, 0.08f) / std::hypot(heel_back, ms_.ankle_h);
++            ft.pitch = approach(ft.pitch, pitch_target, roll_rate);
+         }
+         ft.overreach = false;
+     }
+@@ -2689,7 +2698,9 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+     // A planted foot holds: where a leg could not reach its plant (a long first stride, a change of pace), the
+     // pelvis comes down to it (a foot behind her first lifts its heel as far as it goes).
+     if (s.grounded) {
+-        const float reach = (ms_.thigh_len + ms_.shin_len) * 0.996f;
++        // (body stage 1: a figure of her own measures keeps a little bend in a standing knee - a leg held at its full
++        // length throws its knee far at the least change of the hip or the foot)
++        const float reach = (ms_.thigh_len + ms_.shin_len) * (ms_.leg() == FigureMeasures{}.leg() ? 0.996f : 0.985f);
+         float sink = 0.0f;
+         for (std::int32_t i = 0; i < 2; ++i) {
+             const FigureFoot& ft = feet_[static_cast<std::size_t>(i)];
+@@ -2722,7 +2733,11 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+             }
+         }
+         // it comes down as far as the feet ask at once (a planted foot holds), and rises again at a pace
+-        sink_ = st::min_of(st::max_of(sink, sink_ - 0.011f), 0.26f);
++        // (body stage 1: a figure of her own measures rises out of it eased, never more than a fifth of what is left in
++        // a step: with shorter legs the sink comes and goes at every change of pace, and a rise of 1.1 cm in a step
++        // throws a near-straight knee 7 cm)
++        const float rise = ms_.leg() == FigureMeasures{}.leg() ? 0.011f : st::min_of(0.011f * ms_.leg_scale(), 0.2f * (sink_ - sink));
++        sink_ = st::min_of(st::max_of(sink, sink_ - rise), 0.26f);
+         pelvis.y -= sink_;
+     } else {
+         sink_ = st::max_of(sink_ - 0.011f, 0.0f);
+@@ -2794,6 +2809,8 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+         const st::Vec3 bend = knee_fwd + pb.u * 0.25f + pb.s * (side * 0.12f);
+         st::Vec3 goal;
+         float pitch = ft.pitch;
++        // (body stage 1: her own measures keep the planted knee a little bent, as the sink does)
++        const float plant_reach = ms_.leg() == FigureMeasures{}.leg() ? 0.998f : 0.987f;
+         // the foot's own frame: its toe along its own forward, pitched
+         auto foot_axes = [&ff, &up](float pt, st::Vec3& toe_out, st::Vec3& up_out) {
+             toe_out = ff * std::cos(pt) + up * std::sin(pt);
+@@ -2818,7 +2835,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+                 } else {
+                     goal = flat + ff * ball_fwd - toe * ball_fwd + sole_up * ms_.ankle_h;
+                 }
+-                if (st::length(goal - hip) <= (ms_.thigh_len + ms_.shin_len) * 0.998f || pitch < -68.0f * deg || ft.sliding) break;
++                if (st::length(goal - hip) <= (ms_.thigh_len + ms_.shin_len) * plant_reach || pitch < -68.0f * deg || ft.sliding) break;
+                 pitch -= 2.5f * deg;
+             }
+             solve_two_bone(hip, goal, ms_.thigh_len, ms_.shin_len, bend, knee, end);
+@@ -4345,10 +4362,13 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+             braid_.z = st::lerp(braid_.z, a3.z - (braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
+         }
+     }
++    // (body stage 1: the scarf's end, the coat's tail and flaps in proportion to her legs: pass O's links and radii
++    // on a shorter figure reach past her knees and are combed by her shins at every step)
++    const float cs = ms_.leg() == FigureMeasures{}.leg() ? 1.0f : ms_.leg_scale();
+     // ---- the scarf's free end: light, from the back of her neck; it flutters in her wake ----
+     {
+         ChainLook look;
+-        look.link = 0.125f;
++        look.link = 0.125f * cs;
+         look.drag = 0.952f;
+         look.stiff = 0.6f;
+         look.straight = 0.02f;
+@@ -4380,7 +4400,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+     // ---- the coat's back tail: wool, soft in its links (the hem lags a take-off, slaps on a landing) ----
+     {
+         ChainLook look;
+-        look.link = 0.15f;
++        look.link = 0.15f * cs;
+         look.drag = 0.948f;
+         look.stiff = 0.4f;
+         look.straight = 0.035f;   // (wool: it swings in a curve, it never kinks like a limb)
+@@ -4394,11 +4414,11 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+         legs.dir = bounds ? -fdir : 0.0f;
+         legs.most = 0.018f;
+         for (std::size_t k = 0; k < 2; ++k) {
+-            legs.add(sk.hip[k], sk.knee[k], 0.085f);
+-            legs.add(sk.knee[k], sk.ankle[k], 0.070f);
++            legs.add(sk.hip[k], sk.knee[k], 0.085f * cs);
++            legs.add(sk.knee[k], sk.ankle[k], 0.070f * cs);
+         }
+-        legs.add(pelvis_back, pelvis_back - pu * 0.12f, 0.0f);
+-        const st::Vec3 a3 = sk.pelvis + pu * 0.045f - pf * 0.135f;
++        legs.add(pelvis_back, pelvis_back - pu * (0.12f * cs), 0.0f);
++        const st::Vec3 a3 = sk.pelvis + pu * (0.045f * cs) - pf * (0.135f * cs);
+         const st::Vec2 anchor = v2(a3);
+         const st::Vec2 rest = st::normalized(st::Vec2{-0.28f * pf.x, -1.0f});
+         if (!tail_.ready || !chain_finite(tail_.p.data(), lab_coat_links + 1)) {
+@@ -4427,7 +4447,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+     for (std::int32_t i = 0; i < 2; ++i) {
+         const std::size_t k = static_cast<std::size_t>(i);
+         ChainLook look;
+-        look.link = 0.20f;
++        look.link = 0.20f * cs;
+         look.drag = 0.94f;
+         look.stiff = 0.5f;
+         look.straight = 0.0f;
+@@ -4440,10 +4460,10 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+         Bound thigh;
+         thigh.dir = bounds ? fdir : 0.0f;
+         thigh.most = 0.014f;   // (a thigh that is suddenly somewhere else, a settling foot landing, combs the flap over: it never flicks it)
+-        thigh.add(sk.hip[k] + pu * 0.06f, sk.knee[k], 0.088f);
+-        thigh.add(sk.knee[k], sk.ankle[k], 0.070f);
++        thigh.add(sk.hip[k] + pu * (0.06f * cs), sk.knee[k], 0.088f * cs);
++        thigh.add(sk.knee[k], sk.ankle[k], 0.070f * cs);
+         const float side = i == 0 ? 1.0f : -1.0f;
+-        const st::Vec3 a3 = sk.hip[k] + pf * 0.105f + pu * 0.075f + ps * (side * 0.02f);
++        const st::Vec3 a3 = sk.hip[k] + pf * (0.105f * cs) + pu * (0.075f * cs) + ps * (side * 0.02f);
+         const st::Vec2 anchor = v2(a3);
+         const st::Vec2 rest = st::normalized(st::Vec2{0.10f * pf.x, -1.0f});
+         FigureChain& c = flap_[k];
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index ac0f6a4..1fee3df 100644
+index ac0f6a4..4a55614 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -223,3 +223,30 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+@@ -223,3 +223,73 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
  - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
  - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
  - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
@@ -152,6 +306,49 @@ index ac0f6a4..1fee3df 100644
 +on, 8 / 0 off (0 / 0); showpiece 29 / 0 on, 48 / 16 off (49 / 14); A 14 / 0 (14 / 0). First cause looked at: goal #663,
 +walk -> idle: her walk holds the hip 0.939 of her leg (pass O 0.961), the idle 0.962 of either: the hip rises 1.1 cm
 +in one step and the planted knee jumps 5 cm (pass O: 4.7 cm, under 6 cm).
++
++## Step A2 - her coat and hair found by rule (pipeline/body/rig_extras.py)
++- The generator weighted her coat's tails to the thighs and, below the knee, to her FINGERS (thumb_03_l / pinky_03_l up
++  to 40 %: her hands hung beside the tails in its A-pose). Below 0.6 m the old band (leg weights > 90 %) never saw them.
++- New rule 3b (the tails rule), tried only when the closed-skirt rule finds nothing between the legs: the band takes
++  pelvis + legs + finger weights (none within 10 cm of a hand, above the ankles + 8 cm), Otsu as before, and it is a
++  coat when its outer cluster stands round her 15-35 cm under the crotch over >= 180 degrees, >= 4 cm further out than
++  the trousers, > 1000 vertices. r3_e: arc 270, 5.5 cm, 5321 vertices: found. The same figure with its coat cut off
++  (`--cut-coat`, a check of the rule): arc 120, 3.4 cm: no skirt. h1: the closed-skirt rule as before, and
++  `rest_h1.json` comes out byte-identical (checked with cmp).
++- Chains only where there is cloth: 7 of the 8 (no front chain: her coat is open in front); weights to the two present
++  chains round a vertex, wholly the nearer across the opening; a mesh patch (the generator's UV charts) that is mostly
++  coat is coat all through (no panel split between coat and trousers); no finger weight left on the coat (the
++  generator's share mixed back is its leg and pelvis weights only). 11177 vertices re-weighted, hem 0.314 m.
++  Picture: `previews/character/body/stage1_weights_r3_e.png` (looked at: tails and back one bell; front edges of the
++  opening coat; a few white patches are the thigh straps and the holster, which stay on the thigh).
++- Her ponytail: the old braid rule (hair hanging 8 cm under the shoulders) finds nothing: it is a short tied tail of
++  lumps from 1.55 to 1.35 m, 13-18 cm behind the head joint. New ponytail rule (only when no braid): head-weighted
++  vertices 13 cm behind the head joint, more than 300, hanging 10 cm below it: a chain of two bones (braid_01, 02) from
++  the tie to its end, blended into the head over its top quarter (620 vertices). The C++ aims them along the lab's own
++  braid (body_hair_apply, unchanged). h1 (a bun): 39 such vertices, no chain, file unchanged.
++- C++ (st_lab_body.{h,cpp}): a skirt of 2 to 8 chains (`BodySkirtRest::count`); two chains more than 50 degrees apart
++  are an opening's edges and the ring does not tie them; the roll at an edge from its one neighbour. New spring term
++  `trail_run_deg` (28): every chain tilts toward her back with her speed (the tails fly behind her); bell at a run 18 ->
++  14, cone 50 -> 40 (the tray in the air). First close look of the run (steps 262-290, /tmp/bm1/look/RUN99.png): the
++  tails fly behind her and swing; the ponytail rides behind her head; heeled boots on the lane.
++- The sprite's light (pipeline/body/wear.py setup_dusk): two cool rim suns from behind her (energy 4, 0.58/0.74/1.0),
++  against the camera: they light her edges only; her colours are not touched. draw_body.py's cache key carries the
++  light's name (`LIGHT = 'rim2'`).
++
++## Step A3 - the pops with her measures (motion repairs; the default figure byte-identical, checked every time)
++Reference for "the default stays as it is": the current tree's own figure-measures before my change
++(`/tmp/bm1/ref_def_{on,off}.txt`; note the glows counts there already differ from step 0's file: another pass).
++1. Stance in proportion: what a planted foot covers in the gait (0.84 m walking, 0.775 running) is pass O's metres;
++   scaled by her leg_scale (her walk had to lower her hip to reach: 0.939 of her leg against pass O's 0.961; the walk ->
++   idle switch then lifted it 1 cm in a step).
++2. A planted foot rolls slower in proportion to its ankle's height (her heeled boot: ankle 0.152 against 0.08: the
++   ankle swings 1.6 x further for the same roll; the roll toward flat at 0.16 rad a step threw it 3 cm in a step at
++   every walk -> idle).
++3. Tried and thrown away: a pass-N-style inertialisation of her knees and elbows (re-solved toward eased joints): it
++   doubled the pops (A 29, B 60), not kept.
++After 1 + 2: A 7 / 0 (14 / 0), B 27 / 2 on, 31 / 3 off (26 / 3), goal 0 / 0 (0 / 0), showpiece 32 / 1 on, 50 / 16 off
++(49 / 14). Slide 0. Digests unchanged.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
 index 6742e0c..d995d4e 100644
 --- a/native/demo/draw_body.py
