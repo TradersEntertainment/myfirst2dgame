@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
-index c4ec1b4..ecffee5 100644
+index c4ec1b4..792a6b9 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -4,6 +4,7 @@
@@ -85,21 +85,21 @@ index c4ec1b4..ecffee5 100644
 +    if (!h.on) return m;
 +    const float a = static_cast<float>(h.age);
 +    const float lit_k = h.lit ? 1.0f : 0.55f;
-+    constexpr std::int32_t ring_n = 10;
++    constexpr std::int32_t ring_n = 16;   // (a ring of sixteen motes: it reads as a ring at the game camera's 21 m)
 +    if (j < ring_n) {
 +        // the ring: it opens from the contact and is gone within a fifth of a second (24 steps)
 +        constexpr float ring_len = 24.0f;
 +        if (a >= ring_len) return m;
 +        const float t = a / ring_len;
 +        const float open = 1.0f - (1.0f - t) * (1.0f - t);
-+        const float rad = 0.07f + 0.48f * open;
++        const float rad = 0.10f + 0.62f * open;
 +        const float ang = 6.28318531f * (static_cast<float>(j) + 0.5f) / static_cast<float>(ring_n);
 +        m.pos = st::Vec3{h.at.x + rad * std::cos(ang), h.at.y + rad * std::sin(ang), -0.30f};
-+        m.size = 0.085f - 0.035f * t;
++        m.size = 0.12f - 0.05f * t;
 +        m.r = h.r;
 +        m.g = h.g;
 +        m.b = h.b;
-+        m.intensity = 6.5f * lit_k * (1.0f - t) * (1.0f - t);
++        m.intensity = 9.0f * lit_k * (1.0f - t);
 +        return m;
 +    }
 +    if (j == ring_n) {
@@ -107,11 +107,11 @@ index c4ec1b4..ecffee5 100644
 +        if (a >= 8.0f) return m;
 +        const float t = a / 8.0f;
 +        m.pos = st::Vec3{h.at.x, h.at.y, -0.31f};
-+        m.size = 0.18f + 0.30f * (1.0f - t);
++        m.size = 0.10f + 0.14f * (1.0f - t);
 +        m.r = st::lerp(1.0f, h.r, 0.5f);
 +        m.g = st::lerp(1.0f, h.g, 0.5f);
 +        m.b = st::lerp(1.0f, h.b, 0.5f);
-+        m.intensity = 10.0f * lit_k * (1.0f - t);
++        m.intensity = 6.0f * lit_k * (1.0f - t);
 +        return m;
 +    }
 +    if (h.kind == 3 && j > ring_n) {
@@ -217,7 +217,7 @@ index c4ec1b4..ecffee5 100644
 -                m.size = st::lerp(0.12f, 0.05f, u) * size_k * (1.0f + 0.12f * (boost - 1.0f));
 -                m.intensity = st::lerp(7.0f, 2.4f, u) * flick * int_k * boost;
 +                // wider at the root from the first step on (the root: where it leaves the pole)
-+                const float root = 1.0f + 0.22f * tier * (1.0f - u) * (1.0f - u);
++                const float root = hanging ? 1.0f : 1.0f + 0.12f * tier * (1.0f - u) * (1.0f - u);
 +                m.size = st::lerp(0.12f, 0.05f, u) * size_k * root * (1.0f + 0.12f * (boost - 1.0f)) * (0.6f + 0.4f * fade);
 +                m.intensity = st::lerp(7.0f, 2.4f, u) * flick * int_k * boost * fade * fade;
              }
@@ -424,7 +424,7 @@ index c4ec1b4..ecffee5 100644
  
  float BreathShow::lamp_swell(std::int32_t lamp) const {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
-index 7abdef3..015524e 100644
+index 7abdef3..6b401ed 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
 @@ -42,6 +42,9 @@ namespace stdemo {
@@ -433,7 +433,7 @@ index 7abdef3..015524e 100644
  constexpr std::int32_t show_max_motes = 40;      // motes drawn along the ribbon (one every 0.0625 m of 2.5 m)
 +constexpr std::int32_t show_max_strand = 16;     // pass N: motes of each fine strand beside it (from link 8, 12)
 +constexpr std::int32_t show_max_hits = 6;        // pass N: hits answered at once (the ring, the struck thing's answer)
-+constexpr std::int32_t show_hit_glows = 14;      // pass N: glows of one hit (its ring, its flash, its dust)
++constexpr std::int32_t show_hit_glows = 20;      // pass N: glows of one hit (its ring, its flash, its dust)
  constexpr std::int32_t show_max_sparks = 96;     // falling sparks (the exhaled ribbon, each link's spit, the bursts)
  constexpr std::int32_t show_max_birds = 7;       // the answer's pigeons
  constexpr std::int32_t show_max_chain = 16;      // lamps remembered in the order she lit them in one breath
@@ -518,7 +518,7 @@ index 7abdef3..015524e 100644
      float flash_g_ = 0.5f;
      float flash_b_ = 0.18f;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index d1a7da2..aef3aba 100644
+index d1a7da2..6465e50 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -2520,6 +2520,7 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
@@ -547,11 +547,11 @@ index d1a7da2..aef3aba 100644
 +                // pass N: struck, the glass flares and the flame leaps before it settles to its hour's glow
 +                const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
 +                const st::Vec3 flame_up{flame.x, flame.y + 0.10f * leap, flame.z};
-+                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 1.4f * leap), r, g, b, 6.0f * (1.0f + 1.5f * swell + 1.2f * leap));
++                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.9f * leap), r, g, b, 6.0f * (1.0f + 1.5f * swell + 0.8f * leap));
 +                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap), 1.0f, 0.85f, 0.6f, 12.0f);
 +                if (leap > 0.01f) {
-+                    add_glow(LabGlowKind::Flash, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.34f + 0.40f * leap, st::lerp(1.0f, r, 0.4f),
-+                             st::lerp(1.0f, g, 0.4f), st::lerp(1.0f, b, 0.4f), 9.0f * leap);
++                    add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.26f + 0.20f * leap, st::lerp(1.0f, r, 0.4f),
++                             st::lerp(1.0f, g, 0.4f), st::lerp(1.0f, b, 0.4f), 5.0f * leap);
 +                }
                  if (v.light_count < lab_max_lights) {
                      LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
@@ -565,7 +565,7 @@ index d1a7da2..aef3aba 100644
 +            if (ring > 0.01f) {
 +                const float a = swing_of(i);
 +                const st::Vec3 mouth{pivot.x + 0.44f * std::sin(a), pivot.y - 0.44f * std::cos(a), z - 0.16f};
-+                add_glow(LabGlowKind::Flash, mouth, 0.22f + 0.22f * ring, 1.0f, 0.86f, 0.55f, 7.0f * ring);
++                add_glow(LabGlowKind::Ribbon, mouth, 0.22f + 0.22f * ring, 1.0f, 0.86f, 0.55f, 7.0f * ring);
 +            }
          } else if (p.kind == st::StrikeKind::Sign) {
              const st::Vec2 pivot{p.at.x + sh.x, -0.46f + 2.6f + sh.y};
@@ -577,39 +577,31 @@ index d1a7da2..aef3aba 100644
 +        if (p.kind == st::StrikeKind::Iron && breath_style_ == LabBreathStyle::On) {
 +            // pass N: struck iron flashes (a bollard's brass cap, a post's bar, bracket or crown)
 +            const float cap = show_.point_flare(pi);
-+            if (cap > 0.01f) add_glow(LabGlowKind::Flash, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.22f + 0.30f * cap, 1.0f, 0.90f, 0.62f, 11.0f * cap);
++            if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.22f + 0.30f * cap, 1.0f, 0.90f, 0.62f, 11.0f * cap);
 +        }
      }
      // the pigeon (a body and a head; it hops when the pole is gathered near it)
      if (!world_.living.empty()) {
-@@ -3513,6 +3535,13 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3513,6 +3535,14 @@ void FeelLab::world_view(LabWorldView& v) const {
      // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
      // shed it (a capped pole: a faint grey trail, no glow), its sparks, a perfect vault's burst; the answer's pigeons
      if (breath_style_ == LabBreathStyle::On) {
 +        // pass N (first: they must never be the glows that do not fit): each hit's ring, flash and a bollard's dust
++        // (drawn as the breath's own light, kind Ribbon: the 6.5 flash keeps its kind and its two frames)
 +        for (std::int32_t h = 0; h < show_max_hits; ++h) {
 +            for (std::int32_t j = 0; j < show_hit_glows; ++j) {
 +                const ShowMote m = show_.hit_glow(h, j);
-+                if (m.intensity > 0.0f) add_glow(m.dust ? LabGlowKind::Dust : LabGlowKind::Flash, m.pos, m.size, m.r, m.g, m.b, m.intensity);
++                if (m.intensity > 0.0f) add_glow(m.dust ? LabGlowKind::Dust : LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
 +            }
 +        }
          for (std::int32_t i = 0; i < show_.mote_count(); ++i) {
              const ShowMote& m = show_.mote(i);
              if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index c67a55c..7356111 100644
+index c67a55c..92a5e26 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -17,6 +17,8 @@
- 
- #include <array>
- #include <cmath>
-+#include <cstdio>
-+#include <cstdlib>
- #include <cstddef>
- #include <cstdint>
- 
-@@ -631,7 +633,10 @@ void LabFigure::advance(const FigureFrame& f) {
+@@ -631,7 +631,10 @@ void LabFigure::advance(const FigureFrame& f) {
      Rig t;
      pose_targets(f, s, t);
      blend_channels(s, t);
@@ -620,7 +612,7 @@ index c67a55c..7356111 100644
      step_chains(f, s);
      emit_parts(f, s);
      prev_pos_ = f.body->pos;
-@@ -2351,6 +2356,16 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -2351,6 +2354,16 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
  
      // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
      // lifts her head toward what she lit (and the pole comes round, its foot to the stone: the idle's wheel, below)
@@ -637,7 +629,7 @@ index c67a55c..7356111 100644
      if (f.exhale_size >= 2 && f.exhale_age < 200 && s.grounded) {
          const float a = static_cast<float>(f.exhale_age);
          const float e = st::smoothstep(4.0f, 26.0f, a) * (1.0f - st::smoothstep(120.0f, 200.0f, a));
-@@ -3686,6 +3701,171 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3686,6 +3699,162 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      }
  }
  
@@ -795,21 +787,12 @@ index c67a55c..7356111 100644
 +        pop_[2].off_v = st::Vec3{};
 +        pop_[3].off_v = st::Vec3{};
 +    }
-+    if (std::getenv("POPDBG") != nullptr) {
-+        std::fprintf(stderr, "age %u pf %.2f pt %.2f aimed %d on %d%d mode %d | h0 raw %.2f %.2f drawn %.2f %.2f off %.2f | e0 raw %.2f %.2f drawn %.2f %.2f | sh0 %.2f %.2f | h1 raw %.2f %.2f drawn %.2f %.2f | e1 raw %.2f %.2f drawn %.2f %.2f sh1 %.2f %.2f\n",
-+            age_, double(st::length(pop_[2].off)), double(st::length(pop_[3].off)), pole_aimed_ ? 1 : 0, raw.on_pole[0] ? 1 : 0, raw.on_pole[1] ? 1 : 0, pole_mode_,
-+            double(raw.hand[0].x - base.x), double(raw.hand[0].y - base.y), double(sk.hand[0].x - base.x), double(sk.hand[0].y - base.y), double(st::length(pop_[0].off)),
-+            double(raw.elbow[0].x - base.x), double(raw.elbow[0].y - base.y), double(sk.elbow[0].x - base.x), double(sk.elbow[0].y - base.y),
-+            double(raw.shoulder[0].x - base.x), double(raw.shoulder[0].y - base.y),
-+            double(raw.hand[1].x - base.x), double(raw.hand[1].y - base.y), double(sk.hand[1].x - base.x), double(sk.hand[1].y - base.y),
-+            double(raw.elbow[1].x - base.x), double(raw.elbow[1].y - base.y), double(sk.elbow[1].x - base.x), double(sk.elbow[1].y - base.y), double(raw.shoulder[1].x - base.x), double(raw.shoulder[1].y - base.y));
-+    }
 +}
 +
  // -------------------------------------------------------------------------------------------------
  // Cloth and hair
  // -------------------------------------------------------------------------------------------------
-@@ -4124,29 +4304,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4124,29 +4293,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
      // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
      {
          const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
@@ -905,6 +888,47 @@ index 4513660..acd263a 100644
      // ---- the result ----
      FigureSkeleton sk_;
      std::array<st::Vec3, 3> pelvis_b_ = {};  // forward, up, side of the pelvis, the waist, the chest, the head
+diff --git a/docs/handoff/briefs/feel_lab_passN_hit_and_flow.md b/docs/handoff/briefs/feel_lab_passN_hit_and_flow.md
+index 96d3d3b..1921aaa 100644
+--- a/docs/handoff/briefs/feel_lab_passN_hit_and_flow.md
++++ b/docs/handoff/briefs/feel_lab_passN_hit_and_flow.md
+@@ -100,3 +100,36 @@ build); the camera.
+ ## Rules
+ Never run a state-changing git command. At most 3 build jobs. Look at every picture you produce. Read only what a
+ step needs.
++
++## Added by the director after PC round M (while round 1 was running): what the ENGINE shows
++The engine drew pass M for the first time (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/` in the main checkout
++`/home/user/myfirst2dgame`, read-only: open `breath_13_s3_answer_12.jpg`, `breath_15_s3_exhale.jpg`,
++`breath_zoom_vault_and_line.jpg`, `ribbon_x1_x1.5_x2_crop.jpg`, and `REPORT.md`'s section "How the breath
++looks"). The strips the juries see are drawn on Linux; **they must show what the engine shows, or the jury's
++score is about a picture nobody will play.** Round 2 (or round 1, if you read this in time) starts here:
++
++0. **Make the drafts honest first.** Draw the same marks with `draw_breath.py` and hold them beside the engine's
++   stills. Where the draft flatters (a soft wide ribbon where the engine has beads; a soft pool where the engine
++   has a hard disc; warm glows where the engine burns to white), change the DRAFT's drawing of a glow quad until
++   the two agree. Then judge your own work on honest drafts.
++1. **The ribbon's motes are too small for the engine:** at the present size the band is beaded; the helper's
++   trial at 1.5 times the size (`st_breath_show.cpp`, the mote's `m.size` line) merges them into one smooth band;
++   at 2 times the core burns out. Take 1.5.
++2. **Everything that glows burns to white** (the ribbon's core, the lamps, the sparks), so the hour's colour, which
++   is the game's meaning, is lost. Bring the levels down until a core keeps its hue, and give the breath's glows
++   ONE named gain (a constant in `st_breath_show.h`, default 1) that the next PC round can trial without
++   touching anything else.
++3. **The ribbon does not grow in the engine from link 4 to link 16** (about 2 to 3 m in every still: its length
++   is capped early). Item 3 of this brief asks for steps; the length itself must also keep growing visibly to
++   link 16. Stay within `lab_max_glows` 256 (B-030: the probe's state must not grow).
++4. **The exhale's flash reads as a solid dome** round her (a camera-facing disc cut by the lane). It must be
++   light on the stone: a short warm point light at her feet (the lab hands the shell lights; eight at most, six
++   lamps use six) and low glows that hug the lane, not one big disc.
++5. **Sparks read as still white dots** scattered over the frame, like dust. A spark has a direction: give each a
++   short tail of two or three fading glows along its velocity, a warm colour, a short life; fewer of them.
++6. **The pigeons read as grey leaves** (flat ovals). A bird in flight is a body and two wings that beat: three
++   small parts each is enough at this size.
++7. **The pole is straight in both vault stills** (`s2_vault_plant`, `s2_vault_release`): the bow does not show
++   at the marks. The plant must bend the pole visibly.
++8. A plain member of the lab that the shell's probe holds must not grow without need: the engine's property
++   table has a 64 KB limit behind it (`docs/BUGS.md` B-030).
 diff --git a/docs/handoff/reports/feel_lab__N_PROGRESS.md b/docs/handoff/reports/feel_lab__N_PROGRESS.md
 new file mode 100644
 index 0000000..e1af5b4
@@ -929,15 +953,210 @@ index 0000000..e1af5b4
 +      aimed pole keeps its point exact and TURNS ABOUT IT to pass through her hand (the hand never leaps to an aim);
 +      out of a hit-stop (LabFigure::hold(), called by the lab on held steps) the drawn hands move 5, 10, 20, 40 cm
 +      on the first four steps at most. The solve's own state is kept apart (raw_sk_): the next solve starts from it.
-diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index 7dce772..09fd55e 100644
---- a/native/demo/feel_tool.cpp
-+++ b/native/demo/feel_tool.cpp
-@@ -1831,6 +1831,7 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
-                 if (lab.event_at(k).e.kind == st::BodyEventKind::Respawned) placed = true;
-             }
-             pops.feed(lab.pose(), placed, steps);
-+            if (std::getenv("POPDBG") != nullptr) std::fprintf(stderr, "STEP %u\n", steps);
-             for (std::int32_t i = 0; i < 2; ++i) {
-                 const stdemo::FigureFoot& ft = lab.figure().foot(i);
-                 if (ft.planted && !ft.sliding) {
+diff --git a/native/demo/Makefile b/native/demo/Makefile
+index 17689bb..967d95a 100644
+--- a/native/demo/Makefile
++++ b/native/demo/Makefile
+@@ -237,6 +237,11 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures.txt || \
+ 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
+ 	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B, goal and the showpiece (pass M) replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753; /'
++	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) --breath-style off > $(BUILD)/$(1)/figure_measures_off.txt 2>&1 || \
++	  (cat $(BUILD)/$(1)/figure_measures_off.txt; echo "*** the living body's measures (breath style off) FAILED in configuration $(1)"; exit 1)
++	@cat $(BUILD)/$(1)/figure_measures.txt $(BUILD)/$(1)/figure_measures_off.txt | awk -f pops_ceiling.awk || \
++	  (echo "*** pass N: her single-step pops over 6 cm rose above their ceilings in configuration $(1) (pops_ceiling.awk)"; exit 1)
++	@echo "        [$(1)] pass N: single-step pops over 6 cm at or under their ceilings in A, B, goal and the showpiece, breath style on and off (pops_ceiling.awk)"
+ 
+ -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
+diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
+index d3614ad..1238370 100644
+--- a/native/demo/draw_breath.py
++++ b/native/demo/draw_breath.py
+@@ -1,13 +1,19 @@
+ """draw_breath.py - pass M stage M-2: the breath's sheets, drawn as the screen over the dusk backdrop (draw_street.py's
+ way), from the showpiece record (feel_playthrough_breath_replay.txt) replayed by the lab itself (`feel_tool dump-breath`).
+ 
+-usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4] [--clips <dir>]
++usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>]
++                                                             [--tool <feel_tool>] [--styles on,off]
+ writes <out_dir>/<Q>1.png .. <Q>4.png (the breath's layer and her body's heat ON) and <P>1.png .. <P>4.png (both OFF):
+ the four strips of the brief, S1 the beginner's breath, S2 the vault and the upper route, S3 the long line with its two
+ answers, S4 the exhale. Consecutive cells 1/15 s apart (every 8th lab step), left to right and row by row; the same
+ record, steps, crop, scale and backdrop under both; a small frame index in each cell and no other text. With --clips,
+ an MP4 per strip and style at 30 frames a second (every 4th step) for the owner.
+ 
++Pass N adds two close strips, her figure at twice the size, over a window that stands still in the world: S5 one hit
++(the beginner's strike, every 2nd step for 48 steps, 5 m round her and the lamp), S6 the vault (every 4th step for 96
++steps, 6 m). --tool draws from another build of feel_tool (the jury's "before": the same script, the same crops);
++--styles on draws only the style that is on, under the first name.
++
+ Drawn from the lab's own data only: the cards and statics of probe_feel.json and their pictures (draw_street.py), her
+ parts and zone 2's moving parts as engine shapes (draw_motion.py's outlines, in their tint darkened for the dusk), every
+ glow as an additive light (a sketch of the engine's emissive quads, not a lighting prediction). The camera is the lab's
+@@ -31,12 +37,16 @@ REPO = ds.REPO
+ RECORD = os.path.join(ds.DATA, 'feel_playthrough_breath_replay.txt')
+ TOOL = os.path.join(HERE, 'build', 'gcc20', 'feel_tool')
+ EVERY = 8
+-# (from step, to step, crop width m, crop height m, how far above the camera's ground the crop's middle is)
++# (from step, to step, crop width m, crop height m, how far above the camera's ground the crop's middle is,
++#  every n-th step, the cell's width in pixels, a fixed window's middle in the world (x, y) or None: the camera's)
+ STRIPS = {
+-    1: (116, 260, 6.0, 3.6, 1.45),    # round 2: from the jump (the idle start cut)
+-    2: (268, 556, 6.4, 6.2, 2.75),
+-    3: (1196, 1580, 6.4, 4.8, 2.1),
+-    4: (1716, 1900, 6.4, 4.4, 1.85),  # round 2: the long walk-out cut (ends as the last embers die)
++    1: (116, 260, 6.0, 3.6, 1.45, 8, 390, None),    # round 2: from the jump (the idle start cut)
++    2: (268, 556, 6.4, 6.2, 2.75, 8, 390, None),
++    3: (1196, 1580, 6.4, 4.8, 2.1, 8, 390, None),
++    4: (1716, 1900, 6.4, 4.4, 1.85, 8, 390, None),  # round 2: the long walk-out cut (ends as the last embers die)
++    # pass N: the close strips (twice the scale of 1 to 4: 130 px a metre against 65)
++    5: (116, 162, 5.0, 3.3, 0.0, 2, 650, (53.6, 1.0)),   # one hit: the beginner's strike on post 1's lamp (contact 126)
++    6: (286, 380, 6.0, 4.0, 0.0, 4, 780, (56.0, 1.0)),   # the vault over bollard 1 (plant 294, release 329) onto post 2
+ }
+ CELL_W = 390
+ GAP = 6
+@@ -45,8 +55,8 @@ PER_ROW = 8
+ DUSK_TINT = 0.80
+ 
+ 
+-def dump(style, a, b, every):
+-    out = subprocess.check_output([TOOL, 'dump-breath', RECORD, '--style', style, '--from', str(a), '--to', str(b),
++def dump(style, a, b, every, tool=None):
++    out = subprocess.check_output([tool or TOOL, 'dump-breath', RECORD, '--style', style, '--from', str(a), '--to', str(b),
+                                    '--every', str(every)])
+     d = json.loads(out)
+     if not d['replay_ok']:
+@@ -160,25 +170,29 @@ def frame_image(bd, f):
+     return add_glows(img, cam, f['glows']), cam
+ 
+ 
+-def crop(img, cam, f, wm, hm, mid):
+-    ground = f['cam'][1] - 2.6
+-    cx, cy = cam.project((f['cam'][3], ground + mid, 0.0))[0]
++def crop(img, cam, f, wm, hm, mid, cell_w=CELL_W, fixed=None):
++    if fixed is None:
++        ground = f['cam'][1] - 2.6
++        cx, cy = cam.project((f['cam'][3], ground + mid, 0.0))[0]
++    else:
++        cx, cy = cam.project((fixed[0], fixed[1], 0.0))[0]
+     ppm = cam.fpx / 21.0
+     wpx, hpx = wm * ppm, hm * ppm
+     box = (int(round(cx - wpx / 2)), int(round(cy - hpx / 2)), int(round(cx + wpx / 2)), int(round(cy + hpx / 2)))
+-    cell_h = int(round(CELL_W * hm / wm))
+-    return img.crop(box).resize((CELL_W, cell_h), Image.LANCZOS)
++    cell_h = int(round(cell_w * hm / wm))
++    return img.crop(box).resize((cell_w, cell_h), Image.LANCZOS)
+ 
+ 
+ def sheet(cells, font):
+     n = len(cells)
+-    rows = (n + PER_ROW - 1) // PER_ROW
+-    ch = cells[0].size[1]
+-    cols = min(n, PER_ROW)
+-    out = Image.new('RGB', (2 * PAD + cols * CELL_W + (cols - 1) * GAP, 2 * PAD + rows * ch + (rows - 1) * GAP), (14, 14, 16))
++    cw, ch = cells[0].size
++    per_row = max(1, min(PER_ROW, (3200 - 2 * PAD + GAP) // (cw + GAP)))   # never wider than 3200 px
++    rows = (n + per_row - 1) // per_row
++    cols = min(n, per_row)
++    out = Image.new('RGB', (2 * PAD + cols * cw + (cols - 1) * GAP, 2 * PAD + rows * ch + (rows - 1) * GAP), (14, 14, 16))
+     for i, c in enumerate(cells):
+-        x = PAD + (i % PER_ROW) * (CELL_W + GAP)
+-        y = PAD + (i // PER_ROW) * (ch + GAP)
++        x = PAD + (i % per_row) * (cw + GAP)
++        y = PAD + (i // per_row) * (ch + GAP)
+         out.paste(c, (x, y))
+         d = ImageDraw.Draw(out)
+         d.text((x + 5, y + 3), str(i + 1), font=font, fill=(210, 204, 192))
+@@ -190,6 +204,8 @@ def main(argv):
+     names = ('Q', 'P')
+     strips = [1, 2, 3, 4]
+     clips = None
++    tool = None
++    styles = ('on', 'off')
+     i = 1
+     while i < len(argv):
+         if argv[i] == '--names':
+@@ -201,6 +217,12 @@ def main(argv):
+         elif argv[i] == '--clips':
+             clips = argv[i + 1]
+             i += 2
++        elif argv[i] == '--tool':
++            tool = argv[i + 1]
++            i += 2
++        elif argv[i] == '--styles':
++            styles = tuple(argv[i + 1].split(','))
++            i += 2
+         else:
+             raise SystemExit('unknown argument %s' % argv[i])
+     os.makedirs(out_dir, exist_ok=True)
+@@ -210,24 +232,24 @@ def main(argv):
+         font = ImageFont.load_default()
+     bd = Backdrops()
+     for n in strips:
+-        a, b, wm, hm, mid = STRIPS[n]
+-        for style, name in (('on', names[0]), ('off', names[1])):
+-            d = dump(style, a, b, EVERY)
++        a, b, wm, hm, mid, every, cell_w, fixed = STRIPS[n]
++        for style, name in zip(styles, names):
++            d = dump(style, a, b, every, tool)
+             cells = []
+             for f in d['frames']:
+                 img, cam = frame_image(bd, f)
+-                cells.append(crop(img, cam, f, wm, hm, mid))
++                cells.append(crop(img, cam, f, wm, hm, mid, cell_w, fixed))
+             path = os.path.join(out_dir, '%s%d.png' % (name, n))
+             sheet(cells, font).save(path)
+             print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
+             if clips:
+                 os.makedirs(clips, exist_ok=True)
+-                dc = dump(style, a, b, 4)
++                dc = dump(style, a, b, 4, tool)
+                 tmp = os.path.join(clips, '_frames_%s_%d' % (style, n))
+                 os.makedirs(tmp, exist_ok=True)
+                 for k, f in enumerate(dc['frames']):
+                     img, cam = frame_image(bd, f)
+-                    c = crop(img, cam, f, wm, hm, mid).resize((CELL_W * 2, int(round(CELL_W * 2 * hm / wm))) , Image.LANCZOS)
++                    c = crop(img, cam, f, wm, hm, mid, cell_w, fixed).resize((CELL_W * 2, int(round(CELL_W * 2 * hm / wm))), Image.LANCZOS)
+                     c.save(os.path.join(tmp, '%04d.png' % k))
+                 mp4 = os.path.join(clips, 'S%d_%s.mp4' % (n, style))
+                 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', os.path.join(tmp, '%04d.png'),
+diff --git a/native/demo/pops_ceiling.awk b/native/demo/pops_ceiling.awk
+new file mode 100644
+index 0000000..d967641
+--- /dev/null
++++ b/native/demo/pops_ceiling.awk
+@@ -0,0 +1,33 @@
++# pops_ceiling.awk - pass N (the hit and the flow): the living body's single-step pops over 6 cm, per record, must not
++# rise above their ceilings (body parts, cloth and hair), with the breath's style on and off. Read: the output of
++# `feel_tool figure-measures` (both styles, one after the other). The goal of pass N is 0 everywhere; each ceiling
++# comes down as the pops are taken out, never up (docs/handoff/reports/feel_lab__N_PROGRESS.md).
++# Before pass N (pass M as it stood): A 18 / 0, B 34 / 3, goal 2 / 0, the showpiece 99 / 14.
++BEGIN {
++    body["feel_playthrough_A_replay.txt"] = 14;      cloth["feel_playthrough_A_replay.txt"] = 0
++    body["feel_playthrough_B_replay.txt"] = 26;      cloth["feel_playthrough_B_replay.txt"] = 3
++    body["feel_playthrough_goal_replay.txt"] = 0;    cloth["feel_playthrough_goal_replay.txt"] = 0
++    body["feel_playthrough_breath_replay.txt"] = 49; cloth["feel_playthrough_breath_replay.txt"] = 14
++    bad = 0
++    seen = 0
++}
++/^  feel_playthrough_.*_replay\.txt:/ { rec = $1; sub(/:$/, "", rec); next }
++/single-step pops over 6 cm/ {
++    line = $0
++    sub(/.*after\): /, "", line)
++    split(line, w, " ")
++    nb = w[1] + 0
++    sub(/.*parts, /, "", line)
++    split(line, c, " ")
++    nc = c[1] + 0
++    seen++
++    if (!(rec in body)) { print "pops_ceiling: unknown record " rec; bad = 1; next }
++    if (nb > body[rec] || nc > cloth[rec]) {
++        print "pops_ceiling: " rec ": " nb " body / " nc " cloth over the ceiling " body[rec] " / " cloth[rec]
++        bad = 1
++    }
++}
++END {
++    if (seen != 8) { print "pops_ceiling: expected 8 records' pops (4 records x 2 styles), read " seen; bad = 1 }
++    exit bad
++}
