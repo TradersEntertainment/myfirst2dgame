@@ -33,3 +33,218 @@ index 0000000..dc24b64
 +  beyond the far card's raw east edge (x 162.8 at z 200 -> screen 960 + (162.8-cx)*11.12 = 1692 at cx 97, ~1708 at
 +  cx 95.5). Both get solved: the view card covers that edge; the pier's west face gets a dark stone tint.
 +- camera_x_hi = 97 (st_feel_lab.cpp): over the gap the camera stands still at x 97.
+diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
+new file mode 100644
+index 0000000..e7b69fe
+--- /dev/null
++++ b/pipeline/previz/street/east.py
+@@ -0,0 +1,209 @@
++"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
++docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
++
++    python -m previz.street.east --part front      (then band, far: ONE render at a time)
++    python -m previz.street.east --assemble        (grade: previews/street/east/{layer_front_4.png, layer_far_2.jpg,
++                                                    east.json})
++    python -m previz.street.east --test            (every part small in one process, then assemble)
++
++The light, the world and the grade are the backdrop's own (backdrop.build(): the round-3 dusk, the long street;
++backdrop.grade_card for the front tile, post.grade with the far camera's settings for the far card), so the new tile
++continues layer_front_3.png at x 92 and the new far card continues layer_far_1.jpg. What this module adds stands
++EAST of game x 92 only (scene x 34.5); nothing west of it is moved, so the existing tiles stay what they are.
++
++  front : orthographic, looking north, game x RENDER_GX, y 0..12 (front and ground objects), as backdrop 'front'
++  band  : orthographic, 30 deg down, the ground under the tile, y -3.5..0, as backdrop 'band'
++  far   : the far card's own camera (scene x -5.2, y 2.9, 21 m before the lane, the same lens and pixel grid as
++          layer_far_1.jpg), its frame shifted east to far-x FAR_X: the valley, the far quarter of the town and the
++          mountains beyond the parapet, placed at z 199.5 (half a metre before the old far card)
++
++Game x = scene x + 57.5. render.py, post.py, backdrop.py and strip.py produce what they did.
++"""
++import argparse
++import json
++import math
++import os
++import random
++import sys
++import time
++
++import numpy as np
++
++from . import common as C
++
++OFFSET = 57.5
++SEAM = 92.0                       # game x where layer_front_3.png ends and the new tile starts
++RENDER_GX = (90.0, 112.0)         # the front and band renders (2 m west of the seam: to check the join)
++TILE_GX = (SEAM, 112.0)
++Y_TOP = 12.0
++Y_BAND = 3.5
++EXR = os.path.join(C.HERE, '_tmp', 'east')            # git-ignored (pipeline/**/_tmp/)
++OUT = os.path.join(C.PIPE, '..', 'previews', 'street', 'east')
++# the far card's camera (backdrop.FAR): 3200 px across tan -0.5..0.5, rows tan 0.45..-0.25; the east card uses
++# the same pixel grid, columns FAR_COL0 .. FAR_COL0 + FAR_W of it (beyond 3200: further east than the old card)
++FAR_COL0 = 1712
++FAR_W = 2240
++FAR_PX_PER_TAN = 3200
++FAR_Z = 199.5                     # the new far card stands half a metre before the old one (no z-fight)
++
++
++def s(x):
++    return x - OFFSET
++
++
++def far_u(col):
++    """tan x of a far-camera column (the old far card's grid)"""
++    return col / FAR_PX_PER_TAN - 0.5
++
++
++# ------------------------------------------------------------------------------------------------
++# the world east of x 92
++# ------------------------------------------------------------------------------------------------
++def build(samples, bare=False):
++    import bpy
++    from . import backdrop as BD
++    sc = BD.build(samples)
++    if not bare:
++        add_east(sc)
++    bpy.context.view_layer.update()
++    return sc
++
++
++PROBE = os.environ.get('EAST_PROBE', '')
++
++
++def add_east(sc):
++    from . import build as B
++    if PROBE == 'pieces':        # development: candidate last houses side by side
++        B.piece('env_house_stone', 'pr_a', (s(95.0), 0.0, 4.5), 90, 0.8)
++        B.piece('env_house_plaster_stair', 'pr_b', (s(101.0), 0.0, 4.5), -90, 0.8)
++        B.piece('env_house_cumba', 'pr_c', (s(107.0), 0.0, 4.5), 90, 0.8)
++        B.piece('env_cypress', 'pr_d', (s(110.0), 0.0, 4.5), 0, 0.9)
++        return
++
++
++# ------------------------------------------------------------------------------------------------
++# cameras
++# ------------------------------------------------------------------------------------------------
++def set_far(sc, width):
++    from .build import S2B
++    from . import backdrop as BD
++    cam = sc.camera
++    cd = cam.data
++    sc.render.use_border = False
++    sc.render.use_crop_to_border = False
++    cd.dof.use_dof = False
++    cd.type = 'PERSP'
++    cd.sensor_fit = 'HORIZONTAL'
++    cd.sensor_width = 36.0
++    u0, u1 = far_u(FAR_COL0), far_u(FAR_COL0 + FAR_W)
++    half = (u1 - u0) / 2
++    cd.lens = 18.0 / half
++    t0, t1 = BD.FAR['ty']
++    cd.shift_x = (u0 + u1) / 2 / (2 * half)
++    cd.shift_y = (t0 + t1) / 2 / (2 * half)
++    cam.location = S2B((BD.FAR['x'], BD.FAR['y'], -BD.GAME_CAM['dist']))
++    cam.rotation_euler = (math.radians(90), 0, 0)
++    cd.clip_start, cd.clip_end = 0.3, 9000.0
++    sc.render.resolution_x = width
++    sc.render.resolution_y = int(round(width * (t1 - t0) / (u1 - u0)))
++    sc.render.resolution_percentage = 100
++
++
++def render_parts(parts, ppm, far_w, samples, test=False, bare=False):
++    import bpy
++    from . import backdrop as BD
++    os.makedirs(EXR, exist_ok=True)
++    t0 = time.time()
++    sc = build(samples, bare)
++    kinds = BD.classify(bpy)
++    sc.cycles.samples = C.samples(samples)
++    print('[east] built in %.0f s' % (time.time() - t0), flush=True)
++    BD.SX = (s(RENDER_GX[0]), s(RENDER_GX[1]))
++    for p in parts:
++        t1 = time.time()
++        if p == 'far':
++            BD.set_part(bpy, 'far', 64, kinds)        # visibility of the kinds; the camera is set again below
++            set_far(sc, far_w)
++        else:
++            BD.set_part(bpy, p, ppm, kinds)
++        sc.render.filepath = os.path.join(EXR, ('test_' if test else '') + p + '.exr')
++        print('[east] rendering %s %dx%d, %d spp' % (p, sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples), flush=True)
++        bpy.ops.render.render(write_still=True)
++        print('[east] %s rendered in %.0f s' % (p, time.time() - t1), flush=True)
++
++
++# ------------------------------------------------------------------------------------------------
++# grading (numpy only)
++# ------------------------------------------------------------------------------------------------
++def east_far_lights():
++    """backdrop.far_lights() with the frame-relative left/right of the painted sky moved to this card's columns
++    (the old card's gradient, evaluated at the east card's own first and last column)."""
++    from . import backdrop as BD
++    from . import post as P
++    Lx = BD.far_lights()
++    sp = Lx['sky_paint']
++    a = FAR_COL0 / (FAR_PX_PER_TAN - 1)
++    b = (FAR_COL0 + FAR_W - 1) / (FAR_PX_PER_TAN - 1)
++
++    def hexof(lin3):
++        v = np.clip(P.to_srgb(np.clip(np.asarray(lin3, np.float32), 0, None)), 0, 1)
++        return '#%02X%02X%02X' % tuple(int(round(c * 255)) for c in v)
++    for lo, hi in (('low_left', 'low_right'), ('top_left', 'top_right')):
++        L0, L1 = P.lin(sp[lo]), P.lin(sp[hi])
++        sp[lo], sp[hi] = hexof(L0 + (L1 - L0) * a), hexof(L0 + (L1 - L0) * b)
++    if sp.get('pale'):
++        x0, x1 = sp['pale']['x']
++        sp['pale']['x'] = ((x0 - a) / (b - a), (x1 - a) / (b - a))
++    return Lx
++
++
++def assemble(ppm, test=False):
++    from PIL import Image
++    from . import post as P
++    from . import backdrop as BD
++    from .render import LIGHTS
++    Lx = LIGHTS['gurup']
++    pre = 'test_' if test else ''
++    os.makedirs(OUT, exist_ok=True)
++    rgb, al, _ = P.load(os.path.join(EXR, pre + 'front.exr'))
++    fs, fa = BD.grade_card(rgb, al, Lx, ppm)
++    rb, ab, _ = P.load(os.path.join(EXR, pre + 'band.exr'))
++    bs, ba = BD.grade_card(rb, ab, Lx, ppm, band=True)
++    S = np.concatenate([fs, bs], 0)
++    A = np.concatenate([fa, np.ones_like(ba)], 0)
++    g = np.random.default_rng(31).normal(0, 0.012, S.shape[:2]).astype(np.float32)
++    S = np.clip(S + g[..., None], 0, 1)
++    rgba = np.concatenate([S, A[..., None]], -1)
++    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, pre + 'front_render.png'))
++    far_jpg = os.path.join(OUT, pre + 'far_render.jpg')
++    P.grade(os.path.join(EXR, pre + 'far.exr'), far_jpg, 'gurup', east_far_lights(), {})
++    print('[east] assembled', flush=True)
++
++
++def main():
++    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--part', default=None, help='front | band | far (comma list in one process)')
++    ap.add_argument('--ppm', type=int, default=100)
++    ap.add_argument('--far-w', type=int, default=FAR_W)
++    ap.add_argument('--samples', type=int, default=64)
++    ap.add_argument('--assemble', action='store_true')
++    ap.add_argument('--test', action='store_true', help='front,band,far small (20 px/m, far 560 px, 16 spp) + assemble')
++    ap.add_argument('--bare', action='store_true', help='test only: without the east additions')
++    ap.add_argument('--test-parts', default='front,band,far')
++    ap.add_argument('--test-ppm', type=int, default=20)
++    a = ap.parse_args(argv)
++    if a.test:
++        render_parts(a.test_parts.split(','), a.test_ppm, FAR_W // 4, 16 if a.samples == 64 else a.samples, test=True, bare=a.bare)
++        if a.test_parts == 'front,band,far':
++            assemble(a.test_ppm, test=True)
++        return
++    if a.part:
++        render_parts(a.part.split(','), a.ppm, a.far_w, a.samples)
++    if a.assemble:
++        assemble(a.ppm)
++
++
++if __name__ == '__main__':
++    main()
