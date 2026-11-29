@@ -32,5 +32,14 @@ Scratch (rebuildable): `/tmp/sunturn_body_work/` (decoded GLB, rest JSON, .blend
    Faults of the figure seen so far: coat front panel rides the forward thigh as a stiff board (run close 1-4),
    back skirt lifts with the trailing thigh (run close 8-10), trailing foot short of the ground (leg 8.7 cm short
    at #280), hands are paddles (no grip).
-7. **Running.** All six strips x two sizes, final solve (`strips.py --samples 16 --force`, background, ~25 min).
-   Next: look at every strip; the auto-weights trial (`--weights auto --tag h1auto`); h2's strike strip; report.
+7. **Done.** All twelve h1 strips rendered and looked at (constant drop). New faults: the pole's head 0.16 m under
+   the lamp at contact (strike close 4-7), the planted pole's butt sinks into the ground in the vault (line close
+   5-6), she sits on her heels in the deep landing crouch (landing close 7-12; a constant pelvis drop), coat
+   skirt as a flat apron over raised thighs (strike close 9, line close 10-11, vault close 8-10), the off-pole
+   hand open beside her face (strike close 4-5). Solve change: the pelvis drop is now proportional to the lab's
+   hip height (`drop = (fig_hip/lab_hip - 1) * hip_height`); tests re-written, pass.
+8. **Done.** Automatic (heat) weights on the same bones (`--weights auto --tag h1auto`): 35 vertices unweighted
+   and a sheet of shoe/trouser geometry drags behind the trailing foot along the ground in every cell
+   (`h1auto_run_close.jpg`). Verdict: keep the generator's own rig and weights.
+9. **Running.** Final batch: all h1 strips + h2 strike (from h2's `rigged_export.glb`; its `rigged.glb` is in the
+   PC's git-ignored `_big/`), log `/tmp/sunturn_body_work/run_final.log`. Next: look at all, write the report.

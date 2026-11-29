@@ -220,7 +220,10 @@ def solve(rest, lab, drop=None):
     n = len(rest.bones)
     ix = rest.index
     if drop is None:
-        drop = rest.hip_h - LAB_HIP_H                         # < 0: the figure's legs are shorter than the lab's
+        # < 0: the figure's legs are shorter than the lab's. The pelvis comes down in proportion to how high the lab
+        # holds it above her feet (a constant drop sat her on her heels in a deep landing crouch: landing 7-12)
+        hh = lab.get('hip_height', LAB_HIP_H)
+        drop = (rest.hip_h / LAB_HIP_H - 1.0) * max(hh, 0.0)
     dv = (0.0, drop, 0.0)
     up_shift = (0.0, rest.ankle_h - LAB_ANKLE_H, 0.0)         # the ankle sits higher above the sole on the figure
     fr = lab_frames(lab)

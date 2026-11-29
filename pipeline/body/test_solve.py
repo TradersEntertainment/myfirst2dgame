@@ -68,6 +68,7 @@ def rest_check(rest):
     lab['neck'] = solve.add(lab['chest'], (0.0, 0.21, 0.0))
     lab['head'] = solve.add(lab['neck'], (0.0, 0.19, 0.0))
     lab['head_yaw'] = 0.0
+    lab['hip_height'] = solve.LAB_HIP_H
     drop = rest.hip_h - solve.LAB_HIP_H
     for key, bone, ofs in (('hip', 'thigh', solve.LAB_ANKLE_H - rest.ankle_h), ('knee', 'calf', solve.LAB_ANKLE_H - rest.ankle_h),
                            ('ankle', 'foot', solve.LAB_ANKLE_H - rest.ankle_h),
@@ -115,7 +116,7 @@ def main():
         for s in STEPS:
             k = frames[s]['sk']
             lab = {key: k[key] for key in ('pelvis', 'waist', 'chest', 'neck', 'head', 'hip', 'knee', 'ankle', 'toe', 'shoulder',
-                                          'elbow', 'hand', 'grip', 'head_yaw', 'pole_foot', 'pole_tip')}
+                                          'elbow', 'hand', 'grip', 'head_yaw', 'pole_foot', 'pole_tip', 'hip_height')}
             lab['on_pole'] = [bool(v) for v in k['on_pole']]
             exp, _ = expected(rest, lab)
             poses.append({'step': s, 'lab': lab, 'expect': exp})

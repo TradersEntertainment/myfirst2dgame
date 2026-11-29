@@ -214,6 +214,38 @@ def build(args):
         json.dump(report, fh, indent=1)
 
 
+def pc_reference(args):
+    """The two stills of the smallest PC test: the rest pose (every delta identity) and the lab's step 126 (the
+    strike's contact, test pose 2), both from the lab's camera at step 126, the figure alone on grey."""
+    with open(os.path.join(figure.WORK, args.tag + '_rest.json')) as fh:
+        rest = solve.Rest(json.load(fh))
+    f = run_dump(126, 126)[126]
+    W, win = SIZES['close']
+    H = int(round(W * 9 / 16))
+    cam = Cam(f['cam'], W, H)
+    crop = crop_of(cam, f, win)
+    pos, rot, info = solve.solve(rest, lab_of(f))
+    dv = (0.0, info['drop'], 0.0)
+    pole = [solve.add(f['sk']['pole_foot'], dv), solve.add(f['sk']['pole_tip'], dv)]
+    px = f['sk']['pelvis'][0] - rest.hip_mid[0]              # the rest pose stood where she stands at 126
+    rpos = [solve.add(h, (px, -0.46, 0.0)) for h in rest.head]
+    far = [(0.0, -50.0, 0.0), (0.0, -50.0, 0.1)]
+    cells = [{'name': 'pcref_rest', 'step': 126, 'pos': rpos, 'rot': rest.rot, 'pole': far, 'cam': f['cam'], 'crop': crop},
+             {'name': 'pcref_126', 'step': 126, 'pos': pos, 'rot': rot, 'pole': pole, 'cam': f['cam'], 'crop': crop}]
+    ppath = os.path.join(figure.WORK, 'poses_%s_pcref.json' % args.tag)
+    with open(ppath, 'w') as fh:
+        json.dump({'tag': args.tag, 'W': W, 'H': H, 'samples': args.samples, 'force': True, 'cells': cells}, fh)
+    cell_dir = os.path.join(figure.WORK, 'cells_' + args.tag)
+    subprocess.run(['nice', '-n', '19', figure.PY, os.path.join(HERE, 'wear.py'), 'render', ppath, cell_dir], check=True,
+                   stdout=subprocess.DEVNULL)
+    for c in cells:
+        img = Image.new('RGBA', (crop[2] - crop[0], crop[3] - crop[1]), (120, 120, 120, 255))
+        img.alpha_composite(Image.open(os.path.join(cell_dir, c['name'] + '.png')).convert('RGBA').resize(img.size))
+        out = os.path.join(OUT, '%s_%s.jpg' % (args.tag, c['name']))
+        img.convert('RGB').save(out, quality=92)
+        print('[strips]', out, flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--strips', default=','.join(STRIPS))
@@ -224,7 +256,9 @@ def main():
     ap.add_argument('--samples', type=int, default=24)
     ap.add_argument('--prepare', action='store_true')
     ap.add_argument('--force', action='store_true')
-    build(ap.parse_args())
+    ap.add_argument('--pc-ref', action='store_true', help='only the two stills of the PC axis test')
+    a = ap.parse_args()
+    pc_reference(a) if a.pc_ref else build(a)
 
 
 if __name__ == '__main__':

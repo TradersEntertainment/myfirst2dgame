@@ -76,7 +76,9 @@ def placements(table, fit):
             out.append(('pk_bell', (px + pv[0], C.G + pv[1], z), t['id'], 'bell'))
         elif k == 'sign':
             sp = next(s for s in fit['sign_posts'] if s['id'] == t['id'])
-            out.append(('pk_signpost_' + t['id'], (sp['post_x'], C.G, z), t['id'], 'sign_post'))
+            if sp['asset'] not in prev.setdefault('signposts', set()):
+                prev['signposts'].add(sp['asset'])
+                out.append((sp['asset'], (sp['post_x'], C.G, z), t['id'], 'sign_post'))
             out.append(('pk_board_' + t['id'], (t['at_x'], C.G + t['moving'][0]['pivot'][1], z), t['id'], 'board'))
     for i, d in enumerate(table['door_lamps']):
         out.append(('pk_door_lamp_' + 'ab'[i % 2], (d['foot'][0], C.G, d['z']), d['id'], 'door_lamp'))

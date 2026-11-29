@@ -460,31 +460,47 @@ def build():
              dict(board=[round(float((bco[:, 0].min() + bco[:, 0].max()) / 2), 3), round(float((bco[:, 2].min() + bco[:, 2].max()) / 2), 3)],
                   board_size=[round(float(bco[:, 0].max() - bco[:, 0].min()), 3), round(float(bco[:, 2].max() - bco[:, 2].min()), 3)]),
              moving=True, note='board at %.2f; its two chains lengthened to %.2f m by %d copies of the piece\'s own chain' % (s_sign, extra + chain_len, n))
-    # posts for the signs: the arm's wall post 0.35 m from the board's centre; west or east by the seeded choice
+    # posts for the signs. sign_1 and sign_2 (x 72.2 / 73.7) share one post between them at x 72.95, as the lab's
+    # own comment has it, with the shop sign's arm both ways (its straight bar lengthened): one post for two signs
+    # keeps x 70.5 - 72 from becoming a fence (post 6, the high bell's post at 71.2). sign_3 and sign_4 each get a
+    # post 0.40 m from the board's centre: west of sign_3 (clear of bollard 6), east of sign_4 (clear of the lane
+    # bell's post at 79.4).
     sign_posts = []
-    for t in table['things']:
-        if t['kind'] != 'sign':
-            continue
-        # west, east, west, east along the strip: sign_1's post stays clear of the high bell's (x 71.2) and the
-        # pair sign_1 / sign_2 stands apart (posts at 71.8 and 74.1), a row of posts is not a row of copies
-        side = -1 if len(sign_posts) % 2 == 0 else 1
-        pivot_rel = t['moving'][0]['pivot'][1]
+    signs = {t['id']: t for t in table['things'] if t['kind'] == 'sign'}
+    wall_off = (SIGNP['wall_x'] - SIGNP['board_cx']) * s_sign
+    groups = [('pair_1_2', ['sign_1', 'sign_2'], None), ('sign_3', ['sign_3'], -1), ('sign_4', ['sign_4'], 1)]
+    for gid, ids, side in groups:
+        ts = [signs[i] for i in ids]
+        pivot_rel = ts[0]['moving'][0]['pivot'][1]
         arm_z = pivot_rel + (SIGNP['bar_z'] - SIGNP['chain_top']) * s_sign
-        wall_off = (SIGNP['wall_x'] - SIGNP['board_cx']) * s_sign
-        col = lamp.column('sg_' + t['id'], arm_z + 0.14, seeded_pick(t['id'] + 'y', 4) * 90, False, 0.6)
-        top = lamp.collar_top('sg_top_' + t['id'], arm_z + 0.12)
-        a = bl.duplicate(arm_src['B'], 'sg_arm_' + t['id'])
-        place_arm(a, SIGNP['wall_x'], SIGNP['bar_z'], -0.45, s_sign, 0.0, arm_z, False)
-        # arm's wall post at x 0 on the post's face: shift by the column's half width toward the board
-        xform(a, lambda co: co + np.array([-0.05, 0.0, 0.0], np.float32))
-        if side < 0:
-            mirror_x(a)
-        ob = join([col, top, a], 'pk_signpost_' + t['id'])
-        post_dx = side * (wall_off + 0.05)          # the post's x relative to the sign's x
-        sign_posts.append(dict(id=t['id'], post_x=round(t['at_x'] + post_dx, 3)))
-        done(ob, 'pk_signpost_' + t['id'], 'sign_post', ['env_lamp_post', 'env_shop_sign'], [0.0, 0.0],
-             dict(board_pivot=[round(-post_dx, 3), pivot_rel]), dict(arm_bar=[0.0, round(arm_z, 3)]),
-             note='a post %.2f m %s of the sign, the shop sign\'s own arm at %.2f' % (abs(post_dx), 'east' if side > 0 else 'west', s_sign))
+        if side is None:
+            post_x = round(0.5 * (ts[0]['at_x'] + ts[1]['at_x']), 3)
+        else:
+            post_x = round(ts[0]['at_x'] + side * (wall_off + 0.05), 3)
+        col = lamp.column('sg_' + gid, arm_z + 0.14, seeded_pick(gid + 'y', 4) * 90, False, 0.6)
+        top = lamp.collar_top('sg_top_' + gid, arm_z + 0.12)
+        parts = [col, top]
+        rule = {}
+        stretched = []
+        for t in ts:
+            dx = t['at_x'] - post_x                     # the board's pivot relative to the post
+            a = bl.duplicate(arm_src['B'], 'sg_arm_' + t['id'])
+            extra = max(0.0, (abs(dx) - 0.05) / s_sign - (SIGNP['wall_x'] - SIGNP['board_cx']))
+            if extra > 0:
+                xform(a, lambda co, e=extra: stretch_x(co, SIGNP['stretch'][0], SIGNP['stretch'][1], e))
+            place_arm(a, SIGNP['wall_x'], SIGNP['bar_z'], -0.45, s_sign, 0.0, arm_z, False)
+            xform(a, lambda co: co + np.array([-0.05, 0.0, 0.0], np.float32))
+            if dx > 0:
+                mirror_x(a)
+            parts.append(a)
+            rule[t['id'] + '.board_pivot'] = [round(dx, 3), pivot_rel]
+            stretched.append(round(extra * s_sign, 3))
+            sign_posts.append(dict(id=t['id'], post_x=post_x, asset='pk_signpost_' + gid))
+        ob = join(parts, 'pk_signpost_' + gid)
+        done(ob, 'pk_signpost_' + gid, 'sign_post', ['env_lamp_post', 'env_shop_sign'], [0.0, 0.0], rule,
+             dict(arm_bar=[0.0, round(arm_z, 3)]),
+             note='post at x %.2f carrying %s; the shop sign\'s arm at %.2f, its straight bar lengthened by %s m'
+                  % (post_x, ' and '.join(ids), s_sign, stretched))
 
     # --- door lamps (zone 3 dressing, no rule point) ----------------------------------------------------
     lm, pm, plate = wla_masks(src_wla)
