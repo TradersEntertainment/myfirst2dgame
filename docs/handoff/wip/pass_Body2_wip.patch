@@ -2621,6 +2621,693 @@ index 0000000..acaf130
 +bool lab_part_drawn_with_body(const LabPart& part);
 +
 +}  // namespace stdemo
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.cpp b/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.cpp
+index 010d363..ed2e3e9 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.cpp
+@@ -2,6 +2,7 @@
+ #include "Shell/SunturnAssetLibrary.h"
+ 
+ #include "CoreMinimal.h"
++#include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
+ #include "Engine/Texture2D.h"
+ #include "Materials/MaterialInstance.h"
+@@ -145,14 +146,17 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
+ 	ManifestAudioPaths.Empty();
+ 	ManifestTexturePaths.Empty();
+ 	ManifestEnhancementPaths.Empty();
++	ManifestSkeletalPaths.Empty();
+ 	ManifestErrors.Reset();
+ 	MeshInfos.Empty();
+ 	Meshes.Empty();
+ 	Sounds.Empty();
+ 	Textures.Empty();
+ 	Materials.Empty();
++	Skeletals.Empty();
+ 	FailedSounds.Empty();
+ 	FailedTextures.Empty();
++	FailedSkeletals.Empty();
+ 	MissingIds.Reset();
+ 	Hits = 0;
+ 	Misses = 0;
+@@ -216,6 +220,21 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
+ 			ManifestTexturePaths.Add(Id, ObjectPath);
+ 		}
+ 	});
++	// Body stage 2: "skeletal": { "<id>": { "path": "...", "route": "fbx", "bones": 81 } } (optional: only with a body).
++	ForEachEntry(SunturnFiles::GetObjectField(&Root, "skeletal"), [this](const FString& Id, const st::json::Value& Entry)
++	{
++		const FString ObjectPath = SunturnFiles::GetString(&Entry, "path", FString());
++		if (!ObjectPath.IsEmpty())
++		{
++			ManifestSkeletalPaths.Add(Id, ObjectPath);
++			if (Diag != nullptr)
++			{
++				Diag->Info(FString::Printf(TEXT("manifest: skeletal %s at %s (route %s, %.0f bones as the editor counted them; -1: not counted)"),
++					*Id, *ObjectPath, *SunturnFiles::GetString(&Entry, "route", FString(TEXT("?"))),
++					double(SunturnFiles::GetNumber(&Entry, "bones", -1.0f))));
++			}
++		}
++	});
+ 
+ 	// "enhancements": { "<name>": { "ok": true, "path": "..." } } - only ok entries are kept.
+ 	// Names in the contract: glow, tint_opaque, painterly_post, particles, sky_dome, water, wind_foliage.
+@@ -510,6 +529,36 @@ UTexture2D* USunturnAssetLibrary::ResolveTexture(const FString& ImageId)
+ 	return Texture;
+ }
+ 
++USkeletalMesh* USunturnAssetLibrary::ResolveSkeletal(const FString& AssetId)
++{
++	if (const TObjectPtr<USkeletalMesh>* Found = Skeletals.Find(AssetId))
++	{
++		return Found->Get();
++	}
++	if (FailedSkeletals.Contains(AssetId))
++	{
++		return nullptr;
++	}
++	USkeletalMesh* Mesh = nullptr;
++	if (const FString* ManifestPath = ManifestSkeletalPaths.Find(AssetId))
++	{
++		// LOAD_NoWarn | LOAD_Quiet: a missing asset is an expected case here (SunturnSkelTest's load).
++		Mesh = LoadObject<USkeletalMesh>(nullptr, **ManifestPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
++		if (Mesh == nullptr && Diag != nullptr)
++		{
++			Diag->Warn(FString::Printf(TEXT("skeletal %s: manifest path did not load (%s)"), *AssetId, **ManifestPath));
++		}
++	}
++	if (Mesh == nullptr)
++	{
++		FailedSkeletals.Add(AssetId);
++		return nullptr;
++	}
++	++Hits;
++	Skeletals.Add(AssetId, Mesh);
++	return Mesh;
++}
++
+ UMaterialInterface* USunturnAssetLibrary::GetShapeMaterial()
+ {
+ 	const FString Key = TEXT("__shape_material");
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.h b/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.h
+index a755036..1edd2d0 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnAssetLibrary.h
+@@ -24,6 +24,7 @@
+ 
+ class FSunturnDiagnostics;
+ class UMaterialInterface;
++class USkeletalMesh;
+ class USoundBase;
+ class UStaticMesh;
+ class UTexture2D;
+@@ -74,6 +75,10 @@ public:
+ 	FSunturnMeshRef ResolveMesh(const FString& AssetId);
+ 	USoundBase* ResolveSound(const FString& SoundId);
+ 	UTexture2D* ResolveTexture(const FString& ImageId);
++	// Body stage 2: a skinned figure the manifest lists in "skeletal" (gen_manifest.json, written by the setup's
++	// body import). nullptr when it is not listed or its path does not load (no convention, no placeholder: the
++	// feel lab then draws its capsule figure).
++	USkeletalMesh* ResolveSkeletal(const FString& AssetId);
+ 
+ 	// Engine material used for stand-in shapes (tinted through its "Color" parameter).
+ 	UMaterialInterface* GetShapeMaterial();
+@@ -113,6 +118,7 @@ private:
+ 	TMap<FString, FString> ManifestAudioPaths;       // sound id -> object path
+ 	TMap<FString, FString> ManifestTexturePaths;     // image id -> object path (optional section)
+ 	TMap<FString, FString> ManifestEnhancementPaths; // name -> object path (only entries with ok=true)
++	TMap<FString, FString> ManifestSkeletalPaths;    // body stage 2: asset id -> object path ("skeletal", optional)
+ 	TArray<FString> ManifestErrors;
+ 
+ 	TMap<FString, FSunturnVecS> PlaceholderSizes;
+@@ -132,8 +138,12 @@ private:
+ 	UPROPERTY()
+ 	TMap<FString, TObjectPtr<UMaterialInterface>> Materials;
+ 
++	UPROPERTY()
++	TMap<FString, TObjectPtr<USkeletalMesh>> Skeletals;   // body stage 2
++
+ 	TSet<FString> FailedSounds;      // ids already reported missing (log once)
+ 	TSet<FString> FailedTextures;
++	TSet<FString> FailedSkeletals;   // body stage 2 (log once)
+ 	TArray<FString> MissingIds;
+ 	int32 Hits = 0;
+ 	int32 Misses = 0;
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
+new file mode 100644
+index 0000000..fa63b9a
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
+@@ -0,0 +1,217 @@
++// SunturnBody.cpp - see SunturnBody.h. Every engine call here follows SunturnSkelTest.cpp (PC rounds 7 and 11).
++#include "Shell/SunturnBody.h"
++
++#include "CoreMinimal.h"
++#include "Components/PoseableMeshComponent.h"
++#include "Components/SceneComponent.h"
++#include "Engine/EngineTypes.h"
++#include "Engine/SkeletalMesh.h"
++#include "GameFramework/Actor.h"
++#include "HAL/PlatformTime.h"
++#include "Misc/CommandLine.h"
++#include "Misc/Parse.h"
++#include "ReferenceSkeleton.h"
++#include "UObject/UObjectGlobals.h"
++
++#include "Shell/SunturnDiagnostics.h"
++#include "Shell/SunturnFiles.h"
++#include "Shell/SunturnFrame.h"
++#include "Shell/SunturnSpace.h"
++
++namespace
++{
++	// The mapping of the frame's bones onto the mesh, made once per name list (SunturnSkelTest's FDump).
++	struct FBodyMap
++	{
++		bool bReady = false;
++		uint32 Revision = 0xFFFFFFFFu;
++		int32 NumBones = 0;             // the mesh's
++		TArray<int32> FrameOf;          // mesh bone -> frame bone (INDEX_NONE: follows its parent at its reference)
++		TArray<FTransform> RefComp;     // mesh bone -> component-space reference transform
++		TArray<FTransform> Comp;        // scratch: mesh bone -> component-space transform this frame
++		int32 Pelvis = INDEX_NONE;      // the mesh's pelvis bone
++		FQuat Yaw = FQuat::Identity;    // -SunturnBodyYaw (G) and its inverse
++		FQuat YawInverse = FQuat::Identity;
++		bool bVisible = false;
++	};
++	FBodyMap Map;
++
++	// Per-frame cost of the pose write, averaged and logged every 600 frames (SunturnSkelTest's cost line).
++	double CostSum = 0.0;
++	int32 CostFrames = 0;
++
++	float ReadFloat(const TCHAR* Key, float Default)
++	{
++		FString Text;
++		float Value = Default;
++		if (FParse::Value(FCommandLine::Get(), Key, Text))
++		{
++			SunturnFiles::ParseFloat(Text, Value);
++		}
++		return Value;
++	}
++
++	void PrepareMap(const FReferenceSkeleton& Ref, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag)
++	{
++		const TArray<FTransform>& RefPose = Ref.GetRefBonePose();
++		const int32 N = Ref.GetNum();
++		Map.NumBones = N;
++		Map.RefComp.SetNum(N);
++		for (int32 Index = 0; Index < N; ++Index)
++		{
++			const int32 Parent = Ref.GetParentIndex(Index);
++			Map.RefComp[Index] = (Parent == INDEX_NONE) ? RefPose[Index] : RefPose[Index] * Map.RefComp[Parent];
++		}
++		Map.Comp = Map.RefComp;
++		Map.FrameOf.Init(INDEX_NONE, N);
++		FString Missing;
++		int32 Found = 0;
++		for (int32 J = 0; J < Body.BoneNames.Num(); ++J)
++		{
++			const int32 M = Ref.FindBoneIndex(FName(*Body.BoneNames[J]));
++			if (M == INDEX_NONE)
++			{
++				Missing += (Missing.IsEmpty() ? TEXT("") : TEXT(", ")) + Body.BoneNames[J];
++			}
++			else
++			{
++				Map.FrameOf[M] = J;
++				++Found;
++			}
++		}
++		FString Extra;
++		for (int32 M = 0; M < N; ++M)
++		{
++			if (Map.FrameOf[M] == INDEX_NONE)
++			{
++				const FTransform& T = Map.RefComp[M];
++				Extra += FString::Printf(TEXT("%s%s (follows its parent; reference location %s scale %s)"), Extra.IsEmpty() ? TEXT("") : TEXT(", "),
++					*Ref.GetBoneName(M).ToString(), *T.GetLocation().ToString(), *T.GetScale3D().ToString());
++			}
++		}
++		Map.Pelvis = Ref.FindBoneIndex(FName(TEXT("pelvis")));
++		Map.Revision = Body.NamesRevision;
++		Map.bReady = Map.Pelvis != INDEX_NONE && Found > 0;
++		Diag.Info(FString::Printf(TEXT("body: mesh %d bones, the lab names %d, %d found; lab bones not in the mesh: %s; mesh bones the lab does not name: %s"),
++			N, Body.BoneNames.Num(), Found, Missing.IsEmpty() ? TEXT("none") : *Missing, Extra.IsEmpty() ? TEXT("none") : *Extra));
++		// The reference pose in component space: the PC brief's axes check (her up is +Z, her front +X, her left -Y).
++		for (const TCHAR* Name : { TEXT("pelvis"), TEXT("head"), TEXT("thigh_l"), TEXT("thigh_r"), TEXT("hand_r"), TEXT("foot_l") })
++		{
++			const int32 M = Ref.FindBoneIndex(FName(Name));
++			if (M != INDEX_NONE)
++			{
++				Diag.Info(FString::Printf(TEXT("body: reference pose %s at %s cm (component space), rotation %s"), Name,
++					*Map.RefComp[M].GetLocation().ToString(), *Map.RefComp[M].GetRotation().Rotator().ToString()));
++			}
++		}
++		if (!Map.bReady)
++		{
++			Diag.Warn(TEXT("body: the mesh has no pelvis bone or none of the lab's bones: not posed"));
++		}
++	}
++}
++
++namespace SunturnBody
++{
++	UPoseableMeshComponent* Spawn(AActor* Host, USceneComponent* Parent, USkeletalMesh* Mesh, const FString& AssetId, FSunturnDiagnostics& Diag)
++	{
++		if (Host == nullptr || Parent == nullptr || Mesh == nullptr)
++		{
++			Diag.Warn(FString::Printf(TEXT("body: %s not spawned (no mesh)"), *AssetId));
++			return nullptr;
++		}
++		UPoseableMeshComponent* Component = NewObject<UPoseableMeshComponent>(Host);
++		if (Component == nullptr)
++		{
++			return nullptr;
++		}
++		Component->SetMobility(EComponentMobility::Movable);
++		Component->SetupAttachment(Parent);
++		const float YawDeg = ReadFloat(TEXT("SunturnBodyYaw="), 0.0f);
++		Map = FBodyMap();
++		Map.Yaw = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(YawDeg));
++		Map.YawInverse = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(-YawDeg));
++		Component->SetRelativeRotation(FRotator(0.0, double(YawDeg), 0.0));
++		Component->RegisterComponent();
++		Component->SetSkinnedAssetAndUpdate(Mesh, true);
++		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++		Component->SetVisibility(false);
++		const FReferenceSkeleton& Ref = Mesh->GetRefSkeleton();
++		FString Names;
++		for (int32 Index = 0; Index < Ref.GetNum() && Index < 6; ++Index)
++		{
++			Names += (Index > 0 ? TEXT(", ") : TEXT("")) + Ref.GetBoneName(Index).ToString();
++		}
++		Diag.Info(FString::Printf(TEXT("body: %s, mesh %s, %d bones (%s ...), yaw %.0f (-SunturnBodyYaw)"), *AssetId, *Mesh->GetPathName(), Ref.GetNum(),
++			*Names, double(YawDeg)));
++		return Component;
++	}
++
++	void Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag)
++	{
++		if (Component == nullptr || Component->GetSkinnedAsset() == nullptr)
++		{
++			return;
++		}
++		if (!Body.bShown)
++		{
++			if (Map.bVisible)
++			{
++				Component->SetVisibility(false);
++				Map.bVisible = false;
++			}
++			return;
++		}
++		const FReferenceSkeleton& Ref = Component->GetSkinnedAsset()->GetRefSkeleton();
++		const TArray<FTransform>& RefPose = Ref.GetRefBonePose();
++		if (Map.Revision != Body.NamesRevision || Map.NumBones != Ref.GetNum())
++		{
++			PrepareMap(Ref, Body, Diag);
++		}
++		const int32 N = Ref.GetNum();
++		if (!Map.bReady || Component->BoneSpaceTransforms.Num() != N || Map.RefComp.Num() != N)
++		{
++			return;
++		}
++		const double Start = FPlatformTime::Seconds();
++		// Component space, parent first: a listed bone turned by the lab's change (q_U * reference rotation), its place
++		// carried by its parent; any other bone follows its parent at its reference.
++		for (int32 M = 0; M < N; ++M)
++		{
++			const int32 Parent = Ref.GetParentIndex(M);
++			const FTransform Carried = (Parent == INDEX_NONE) ? RefPose[M] : RefPose[M] * Map.Comp[Parent];
++			const int32 J = Map.FrameOf[M];
++			if (J == INDEX_NONE || J >= Body.Deltas.Num())
++			{
++				Map.Comp[M] = Carried;
++			}
++			else
++			{
++				const FQuat Q = Map.YawInverse * SunturnSpace::Rotation(Body.Deltas[J]) * Map.Yaw;
++				Map.Comp[M] = FTransform(Q * Map.RefComp[M].GetRotation(), Carried.GetLocation(), Map.RefComp[M].GetScale3D());
++			}
++		}
++		for (int32 M = 0; M < N; ++M)
++		{
++			const int32 Parent = Ref.GetParentIndex(M);
++			Component->BoneSpaceTransforms[M] = (Parent == INDEX_NONE) ? Map.Comp[M] : Map.Comp[M].GetRelativeTransform(Map.Comp[Parent]);
++		}
++		Component->MarkRefreshTransformDirty();
++		// Her pelvis where the lab's is: the component's place = the pelvis' place less the pelvis bone's (turned) offset.
++		Component->SetRelativeLocation(SunturnSpace::Position(Body.Pelvis) - Map.Yaw.RotateVector(Map.Comp[Map.Pelvis].GetLocation()));
++		if (!Map.bVisible)
++		{
++			Component->SetVisibility(true);
++			Map.bVisible = true;
++		}
++		CostSum += FPlatformTime::Seconds() - Start;
++		++CostFrames;
++		if (CostFrames >= 600)
++		{
++			Diag.Info(FString::Printf(TEXT("body: %d bones written, %.1f us per frame (average of %d frames); pelvis at %s cm"), N,
++				1.0e6 * CostSum / double(CostFrames), CostFrames, *SunturnSpace::Position(Body.Pelvis).ToString()));
++			CostSum = 0.0;
++			CostFrames = 0;
++		}
++	}
++}
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.h b/Sunturn/Source/Sunturn/Shell/SunturnBody.h
+new file mode 100644
+index 0000000..9168891
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/SunturnBody.h
+@@ -0,0 +1,34 @@
++// SunturnBody.h - body stage 2: the heroine's body in the game, one skeletal mesh posed by the feel lab's numbers.
++//
++// The lab (Shell/Demo/st_feel_lab.h) solves her bones every step and hands the frame (FSunturnBodyState) her pelvis
++// and each bone's change from rest, in scene space, the bones named in a fixed order. This file only applies them,
++// the way SunturnSkelTest's dump mode (PC round 11) wrote a pose into a UPoseableMeshComponent:
++//   - once per name list: every frame bone is found in the mesh by name (FReferenceSkeleton::FindBoneIndex) and the
++//     mesh's reference pose is composed into component space (RefPose[b] * Comp[parent]);
++//   - each frame, parent first: a bone the frame lists gets its reference component rotation turned by the lab's change
++//     (converted to Unreal's axes by SunturnSpace::Rotation), its place carried by its parent (its reference offset);
++//     a bone the frame does not list (the FBX armature's own root bone) follows its parent at its reference; every
++//     BoneSpaceTransforms entry is the bone against the mesh's OWN parent (Comp.GetRelativeTransform(ParentComp));
++//   - the component sits where the lab's pelvis is (Unreal = 100 (x, -z, y)): its relative location is the pelvis'
++//     place less the pelvis bone's component offset.
++// -SunturnBodyYaw=<deg> (default 0): a yaw of the whole mesh, for the PC round only, if the import turned her (the axes
++// stills of the PC brief show it); the lab's changes are turned with it (G^-1 q G) so the pose stays the lab's.
++#pragma once
++
++#include "CoreMinimal.h"
++
++class AActor;
++class FSunturnDiagnostics;
++class UPoseableMeshComponent;
++class USceneComponent;
++class USkeletalMesh;
++struct FSunturnBodyState;
++
++namespace SunturnBody
++{
++	// Creates the posed mesh (hidden until the first frame with a body) or returns nullptr and logs why.
++	UPoseableMeshComponent* Spawn(AActor* Host, USceneComponent* Parent, USkeletalMesh* Mesh, const FString& AssetId, FSunturnDiagnostics& Diag);
++
++	// Poses it from this frame's body state; hides it when the frame has no body.
++	void Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag);
++}
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp b/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
+index 43b03b6..2a591fe 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
+@@ -25,6 +25,7 @@
+ #include "Shell/SunturnPlayerController.h"
+ #include "Shell/SunturnProbeSky.h"
+ #include "Shell/SunturnScenery.h"
++#include "Shell/SunturnBody.h"
+ #include "Shell/SunturnSkelTest.h"
+ #include "Shell/SunturnSkyRig.h"
+ 
+@@ -382,6 +383,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
+ 		}
+ 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
+ 		Scenery->ApplyDynamics(Frame.Dynamics);
++		ApplyBody();
+ 		Scenery->ApplyLights(Frame.Lights);
+ 		ApplyDemoVisuals();
+ 		Audio->ApplyAmbience(Frame.Ambience);
+@@ -427,6 +429,28 @@ void ASunturnDirector::Tick(float DeltaSeconds)
+ 	BuildUi();
+ }
+ 
++void ASunturnDirector::ApplyBody()
++{
++	// Body stage 2: the feel lab wears her body only when the manifest's skeletal mesh loads (the probe decided);
++	// the mesh is made the first time a frame shows her and posed every frame after (hidden in a frame without her).
++	if (Frame.Body.bShown && !bBodyTried && AssetLibrary != nullptr)
++	{
++		bBodyTried = true;
++		BodyAssetId = Frame.Body.AssetId;
++		Body = SunturnBody::Spawn(this, SceneRoot.Get(), AssetLibrary->ResolveSkeletal(BodyAssetId), BodyAssetId, Diagnostics);
++	}
++	else if (Frame.Body.bShown && bBodyTried && Frame.Body.AssetId != BodyAssetId)
++	{
++		Diagnostics.Warn(FString::Printf(TEXT("body: the lab now wears %s but the game made %s: start the game again to change figures"),
++			*Frame.Body.AssetId, *BodyAssetId));
++		BodyAssetId = Frame.Body.AssetId;
++	}
++	if (Body != nullptr)
++	{
++		SunturnBody::Apply(Body.Get(), Frame.Body, Diagnostics);
++	}
++}
++
+ void ASunturnDirector::HandleShellKeys(const FSunturnInput& Input)
+ {
+ 	const bool bAnyKey = Input.bToggleOverlay || Input.bCycleQuality || Input.bReloadData || Input.bWriteReport;
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirector.h b/Sunturn/Source/Sunturn/Shell/SunturnDirector.h
+index 60fcf8a..221a388 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnDirector.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnDirector.h
+@@ -28,6 +28,7 @@ class ASunturnPlayerController;
+ class UCameraComponent;
+ class UInstancedStaticMeshComponent;
+ class UMaterialInstanceDynamic;
++class UPoseableMeshComponent;
+ class USceneComponent;
+ class USkinnedMeshComponent;
+ class UStaticMeshComponent;
+@@ -77,6 +78,8 @@ private:
+ 	// The light maquette's glow quads and motes (SunturnDirectorDemo.cpp).
+ 	void ApplyDemoVisuals();
+ 	void ClearDemoVisuals();
++	// Body stage 2: the heroine's skeletal mesh, posed by the feel lab (Shell/SunturnBody.h).
++	void ApplyBody();
+ 	// The replay of the scripted play-through (-SunturnDemoReplay=<file>, -SunturnDemoReplayKeys;
+ 	// SunturnDirectorDemo.cpp): one recorded update per rendered frame, a still picture and a capture
+ 	// at every mark, the quit at the end.
+@@ -115,6 +118,11 @@ private:
+ 	UPROPERTY()
+ 	TObjectPtr<USkinnedMeshComponent> SkelTest;
+ 
++	// Body stage 2 (Shell/SunturnBody.h): her posed mesh; made the first time a frame has her body, null before.
++	// (Kept with the other UPROPERTYs before the plain state: docs/BUGS.md B-030.)
++	UPROPERTY()
++	TObjectPtr<UPoseableMeshComponent> Body;
++
+ 	// ---- the light maquette's visuals (UPROPERTYs kept before the large plain state: see below) ----
+ 	UPROPERTY()
+ 	TMap<int32, TObjectPtr<UStaticMeshComponent>> DemoGlowComps;
+@@ -168,6 +176,8 @@ private:
+ 	TArray<TPair<FString, float>> Kf1Tuning;   // -SunturnKf1Ev= / Sky= / SkyLum= / Halo=
+ 	bool bKf1Rayleigh = false;           // -SunturnKf1Rayleigh=r,g,b
+ 	bool bSkelQuitPlanned = false;       // EXPERIMENT: the skeleton test's burst asked to quit
++	bool bBodyTried = false;             // body stage 2: SunturnBody::Spawn was called (once a game)
++	FString BodyAssetId;                 // ... for this skeletal mesh id
+ 	FLinearColor Kf1Rayleigh = FLinearColor(1.0f, 1.0f, 1.0f);
+ 
+ 	// (the light maquette's UPROPERTY containers DemoGlowComps / DemoGlowMids / DemoMoteComps / DemoMoteMids are
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnFrame.h b/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
+index f87969f..de981bc 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
+@@ -246,6 +246,20 @@ struct FSunturnUiCmd
+ 	float LetterSpacingPx = 0.0f;
+ };
+ 
++// ---------------------------------------------------------------------------------------------
++// Body stage 2: the heroine's skeletal mesh, posed by the feel lab (Shell/Demo/st_feel_lab.h LabBodyView;
++// the director's SunturnBody draws it). Presentation only.
++// ---------------------------------------------------------------------------------------------
++struct FSunturnBodyState
++{
++	bool bShown = false;               // false: no body this frame (the lab's capsules are drawn; the mesh is hidden)
++	FString AssetId;                   // her id in gen_manifest.json "skeletal" (body_r3_e)
++	uint32 NamesRevision = 0;          // changes when AssetId / BoneNames change (they are written only then)
++	TArray<FString> BoneNames;         // the lab's order (her rest file's: parents first)
++	FSunturnVecS Pelvis;               // where her pelvis bone's head is (S, metres)
++	TArray<FSunturnQuatS> Deltas;      // per bone of BoneNames, its change from rest (S)
++};
++
+ // ---------------------------------------------------------------------------------------------
+ // Everything for one frame (mirrors st::FrameView)
+ // ---------------------------------------------------------------------------------------------
+@@ -261,4 +275,5 @@ struct FSunturnFrame
+ 	TArray<FSunturnAmbience> Ambience;
+ 	TArray<FSunturnUiCmd> Ui;
+ 	FSunturnRumbleState Rumble;                 // zeroed by the director before each simulation step
++	FSunturnBodyState Body;                     // body stage 2 (the feel lab with her body imported)
+ };
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
+index 1b6e25f..c48b623 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
+@@ -15,6 +15,7 @@
+ #include "Shell/Demo/st_demo.h"   // the light maquette's portable logic (no Unreal headers)
+ #include "Shell/Demo/st_demo_replay.h"   // its replay records (no Unreal headers)
+ #include "Shell/Demo/st_feel_lab.h"      // the feel lab strip, phase A (no Unreal headers)
++#include "Shell/Demo/st_lab_wear.h"      // body stage 2: which figure the lab wears (no Unreal headers)
+ 
+ class FSunturnDiagnostics;
+ class USunturnAssetLibrary;
+@@ -115,7 +116,10 @@ public:
+ 	// Stage 2 (the kit): also places the kit's static pieces (probe_feel.json "kit") whose meshes the manifest lists,
+ 	// the pale stand-in of every piece it does not list, and tells the lab which moving pieces to draw as meshes; the
+ 	// cards the kit's ground covers are left out when every ground piece is there.
+-	void PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
++	// Body stage 2: also decides whether the lab wears her body (Data/body.json, read by Load): only when the
++	// manifest's "skeletal" mesh loads (the library caches it for the director's SunturnBody); otherwise the lab keeps
++	// its capsule figure with pass O's measures.
++	void PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
+ 
+ 	// -SunturnHour=<h> on the command line.
+ 	void SetHour(float NewHour);
+@@ -332,4 +336,10 @@ private:
+ 	TMap<FString, FString> FeelTexts;    // probe_feel.json "texts" (Turkish first, *_en English)
+ 	TArray<FString> FeelHelp;
+ 	TMap<FString, FString> FeelLooks;    // probe_feel.json "looks": mannequin tints
++	// ---- body stage 2: the figure the lab wears (Data/body.json; decided in PlaceFeelBackdrop) ----
++	stdemo::LabWear FeelWear;            // the data file's figure
++	bool bFeelWearOk = false;            // body.json read and parsed
++	std::string FeelRestText;            // her rest file's text (empty: not read)
++	FString FeelBodyAsset;               // her skeletal mesh's id while the lab wears her (empty: the capsules)
++	uint32 FeelBodyRevision = 0;         // bumped at every decision (the frame's bone names are written then)
+ };
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+index af64f07..3df8645 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+@@ -32,6 +32,7 @@
+ #include "Shell/Demo/st_demo.h"
+ #include "Shell/Demo/st_demo_replay.h"
+ #include "Shell/Demo/st_feel_lab.h"
++#include "Shell/Demo/st_lab_wear.h"
+ 
+ #include <cmath>
+ #include <cstddef>
+@@ -1364,6 +1365,34 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+ 	{
+ 		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+ 	}
++	// ---- body stage 2: which figure the lab wears (Data/body.json and her rest file; decided by PlaceFeelBackdrop once
++	// the manifest is read: the lab wears her only when the engine has her mesh) ----
++	FeelWear = stdemo::LabWear();
++	FeelRestText.clear();
++	bFeelWearOk = false;
++	const FString WearPath = SunturnFiles::DataDir() / TEXT("body.json");
++	if (FPaths::FileExists(WearPath))
++	{
++		TArray<uint8> WearBytes;
++		std::vector<std::string> WearMessages;
++		if (FFileHelper::LoadFileToArray(WearBytes, *WearPath))
++		{
++			const std::string_view WearText(reinterpret_cast<const char*>(WearBytes.GetData()), static_cast<std::size_t>(WearBytes.Num()));
++			bFeelWearOk = stdemo::parse_lab_wear(WearText, FeelWear, WearMessages);
++		}
++		for (const std::string& Line : WearMessages)
++		{
++			Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
++		}
++		const FString RestPath = SunturnFiles::DataDir() / SunturnFiles::Utf8ToString(FeelWear.rest);
++		TArray<uint8> RestBytes;
++		if (bFeelWearOk && FPaths::FileExists(RestPath) && FFileHelper::LoadFileToArray(RestBytes, *RestPath))
++		{
++			FeelRestText.assign(reinterpret_cast<const char*>(RestBytes.GetData()), static_cast<std::size_t>(RestBytes.Num()));
++		}
++		Diag.Info(FString::Printf(TEXT("feel lab: body.json names %s (asset %s, rest file %s: %d bytes)"), *SunturnFiles::Utf8ToString(FeelWear.tag),
++			*SunturnFiles::Utf8ToString(FeelWear.asset), *RestPath, static_cast<int32>(FeelRestText.size())));
++	}
+ 	// ---- pass K2: the street's look over the hour's sky (read only with a backdrop; F5 reloads it) ----
+ 	FeelLook = stdemo::LabLook();
+ 	std::vector<std::string> LookMessages;
+@@ -1380,7 +1409,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+ 	Status += TEXT("; feel lab strip (phases A and B)");
+ }
+ 
+-void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
++void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
+ {
+ 	FeelCardEmission.Reset();
+ 	if (!bFeelLab)
+@@ -1417,6 +1446,18 @@ void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunt
+ 		}
+ 		Diag.Info(FString::Printf(TEXT("feel lab: kit: %d moving pieces drawn as meshes by the lab"), static_cast<int32>(FeelLab.kit_parts_drawn())));
+ 	}
++	// ---- body stage 2: the lab wears her body only when the engine has her mesh (the manifest's "skeletal" path
++	// loads); otherwise no body, pass O's measures, the capsule figure as before ----
++	const FString BodyAsset = SunturnFiles::Utf8ToString(FeelWear.asset);
++	const bool bBodyMesh = bFeelWearOk && Library.ResolveSkeletal(BodyAsset) != nullptr;
++	std::vector<std::string> WearLines;
++	const bool bWorn = stdemo::lab_wear_body(FeelLab, bFeelWearOk, FeelWear, FeelRestText, bBodyMesh, WearLines);
++	for (const std::string& Line : WearLines)
++	{
++		Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
++	}
++	FeelBodyAsset = bWorn ? BodyAsset : FString();
++	++FeelBodyRevision;
+ 	if (FeelCards.empty())
+ 	{
+ 		return;
+@@ -1617,11 +1658,18 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 	}
+ 
+ 	// ---- the mannequin: Tier 0 blocked poses and the coat tail, as engine shapes ----
++	// (body stage 2: with her body worn only the pole's parts; her body is the skeletal mesh, Out.Body below)
++	FeelLab.world_view(FeelWorld);
++	const bool bBodyShown = FeelWorld.body.count > 0 && !FeelBodyAsset.IsEmpty();
+ 	Out.Dynamics.Reset();
+ 	const stdemo::LabPose& Pose = FeelLab.pose();
+ 	for (int32 Index = 0; Index < Pose.count && Index < stdemo::lab_max_parts; ++Index)
+ 	{
+ 		const stdemo::LabPart& Part = Pose.parts[std::size_t(Index)];
++		if (bBodyShown && !stdemo::lab_part_drawn_with_body(Part))
++		{
++			continue;
++		}
+ 		FSunturnDynamicState State;
+ 		State.Id = 100 + Part.id;
+ 		State.AssetId = FeelShapeAsset(Part.shape);
+@@ -1639,8 +1687,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 
+ 	// ---- phase B: zone 2's moving parts (lanterns, the bell, the signs swing; the pigeon), its light
+ 	// (flames in their hour's colour, the glints of A9.3, the 2-frame flash of 6.5) and the lamps' lights;
+-	// the same shapes, glow quads and point lights the garden already draws ----
+-	FeelLab.world_view(FeelWorld);
++	// the same shapes, glow quads and point lights the garden already draws (FeelWorld: filled above) ----
+ 	for (int32 Index = 0; Index < FeelWorld.part_count && Index < stdemo::lab_max_world_parts; ++Index)
+ 	{
+ 		const stdemo::LabPart& Part = FeelWorld.parts[std::size_t(Index)];
+@@ -1698,6 +1745,29 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 		Light.bShadows = false;
+ 		Out.Lights.Add(Light);
+ 	}
++
++	// ---- body stage 2: her pose for the director's SunturnBody (names only when the decision changed) ----
++	Out.Body.bShown = bBodyShown;
++	if (Out.Body.NamesRevision != FeelBodyRevision)
++	{
++		Out.Body.NamesRevision = FeelBodyRevision;
++		Out.Body.AssetId = FeelBodyAsset;
++		Out.Body.BoneNames.Reset();
++		for (const std::string& Name : FeelLab.body_bone_names())
++		{
++			Out.Body.BoneNames.Add(SunturnFiles::Utf8ToString(Name));
++		}
++	}
++	Out.Body.Deltas.Reset();
++	if (bBodyShown)
++	{
++		Out.Body.Pelvis = ToS(FeelWorld.body.pelvis);
++		for (int32 Index = 0; Index < FeelWorld.body.count && Index < stdemo::lab_body_max_bones; ++Index)
++		{
++			const std::array<float, 4>& D = FeelWorld.body.delta[std::size_t(Index)];
++			Out.Body.Deltas.Add(FSunturnQuatS(D[1], D[2], D[3], D[0]));   // the lab's w, x, y, z -> x, y, z, w
++		}
++	}
+ }
+ 
+ bool FSunturnProbe::LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag)
 diff --git a/docs/handoff/reports/body__stage2_PROGRESS.md b/docs/handoff/reports/body__stage2_PROGRESS.md
 new file mode 100644
 index 0000000..f2919da
@@ -2757,6 +3444,63 @@ index aa17ff8..b2cd572 100644
    {
     "name": "unreal.StaticMeshEditorSubsystem",
     "kind": "class",
+diff --git a/native/demo/Makefile b/native/demo/Makefile
+index a6955a3..6f2f5a4 100644
+--- a/native/demo/Makefile
++++ b/native/demo/Makefile
+@@ -51,7 +51,8 @@ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
+ # stage 2 of the play line from generated pieces: the kit's pieces for the lab (cozykit/kit.py wrote them beside the
+ # playkit manifest; the assets are in Sunturn/SourceAssets/meshes/kit/)
+ KIT := $(REPO)/pipeline/playkit/out/lab_kit.json
+-# body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses
++# body stage 1: the test body's rest file (its bones, the measures the lab takes) and the solve's reference poses (body
++# stage 2: the game's figure is named by Data/body.json; wear_tests keeps h1 for the springs, it has a skirt)
+ BODY_REST := $(REPO)/pipeline/body/rest_h1.json
+ BODY_POSES := $(REPO)/pipeline/body/test_poses.json
+ 
+@@ -131,12 +132,17 @@ $(BUILD)/$(1)/body_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_body.o
+ 	@echo "  LD  [$(1)] body_tests"
+ 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+ 
++$(BUILD)/$(1)/wear_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_wear.o
++	@echo "  LD  [$(1)] wear_tests"
++	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
++
+ $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+ 	@echo "  LD  [$(1)] feel_tool"
+ 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+ 
+ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
+-          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests
++          $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests \
++          $(BUILD)/$(1)/wear_tests
+ 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
+ 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
+ 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
+@@ -263,18 +269,21 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	    { echo "*** body stage 1: a record's digest moved with her measures in the lab (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
+ 	done
+ 	@echo "        [$(1)] body stage 1: with her measures in the lab (pipeline/body/rest_h1.json) the four records replay to the same four digests, breath style on and off"
++	@$(BUILD)/$(1)/wear_tests --data $(DATA) --repo $(REPO) --test-rest $(BODY_REST) > $(BUILD)/$(1)/wear_test.log 2>&1 || \
++	  (cat $(BUILD)/$(1)/wear_test.log; echo "*** body stage 2 tests FAILED in configuration $(1)"; exit 1)
++	@tail -n 1 $(BUILD)/$(1)/wear_test.log | sed 's/^/        [$(1)] body stage 2 (the figure the game wears, Data\/body.json): /'
+ 
+ -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
+          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
+          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
+-         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d
++         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d
+ endef
+ 
+ $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
+ 
+ all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
+-     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests)
++     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests)
+ 
+ lint:
+ 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
 diff --git a/native/demo/test_wear.cpp b/native/demo/test_wear.cpp
 new file mode 100644
 index 0000000..34a429d
@@ -7216,6 +7960,311 @@ index 0000000..120ee00
 +
 +if __name__ == '__main__':
 +    sys.exit(main())
+diff --git a/pipeline/cozykit/body_pcref.py b/pipeline/cozykit/body_pcref.py
+new file mode 100644
+index 0000000..a6380e9
+--- /dev/null
++++ b/pipeline/cozykit/body_pcref.py
+@@ -0,0 +1,299 @@
++"""Body stage 2, item 5: the PC round's reference stills of her body, rendered in Blender with real depth.
++
++usage (the venv's python: bpy; Cycles on 2 threads, one render at a time):
++  BODY_WORK=<the recipe's folder> python pipeline/cozykit/body_pcref.py --tag r3_e --dump <bones.json> --out <dir>
++      [--rest-step 1] [--steps 126,128] [--samples 32]
++
++<bones.json> is `feel_tool dump-bones <the showpiece record> --from 1 --to 128 --body <Data/body/rest_<tag>.json>`: per
++step every bone's world head and rotation and its change from rest, as the lab hands them to the game (the suite's
++wear_tests proves the lab's world view equals these numbers step for step).
++
++Nothing here uses the dump's positions to pose her: she is posed the way the shell poses the skeletal mesh
++(Shell/SunturnBody.cpp), from the pelvis' place and each bone's change from rest alone: parent first, a bone's rotation
++= its change x its rest rotation, its head carried by its parent (parent's head + parent's change x the rest offset),
++the whole figure moved so that the pelvis bone's head is where the lab says. The dump's own positions are only the
++check: the largest distance between a bone posed so and the solve's bone is written beside the stills.
++The rest still: every change the identity (the unposed mesh), her pelvis where the lab's is at --rest-step.
++
++For each still: <out>/pcref_<name>.jpg (a close-up of her alone through the lab's camera: the same perspective, a
++window of the 1920 x 1080 frame round her, rendered at 3x), <out>/pcref_<name>_game.jpg (the whole 1920 x 1080 frame,
++her alone on a plain ground), a panel beside each with three bones in Unreal's axes, and <out>/pcref_numbers.json.
++The pole is the lab's (thin cylinders along the parts the dump gives). The light is a plain studio light, not the dusk:
++these stills prove the axes and the pose, not the look.
++"""
++import json
++import math
++import os
++import sys
++
++import bpy
++from bpy_extras.object_utils import world_to_camera_view
++from mathutils import Matrix, Quaternion, Vector
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = os.path.dirname(os.path.dirname(HERE))
++sys.path.insert(0, os.path.join(REPO, 'pipeline', 'body'))
++import figure  # noqa: E402
++from wear import S, m3_blender, order  # noqa: E402
++
++W, H = 1920, 1080
++CLOSE_SCALE = 3
++BONES_SHOWN = ('pelvis', 'head', 'hand_r')
++M = ((1, 0, 0), (0, 0, -1), (0, 1, 0))          # scene -> Unreal axes
++
++
++def qmul(a, b):
++    w1, x1, y1, z1 = a
++    w2, x2, y2, z2 = b
++    return (w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
++            w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2)
++
++
++def m3_of_q(q):
++    w, x, y, z = q
++    return ((1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)),
++            (2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)),
++            (2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)))
++
++
++def mv(m, v):
++    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
++
++
++def mm(a, b):
++    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
++
++
++def to_unreal_q(q):
++    """A scene rotation's quaternion in Unreal's axes (SunturnSpace::Rotation: (x, -z, y), w kept)."""
++    return (q[0], q[1], -q[3], q[2])
++
++
++def to_unreal_p(p):
++    return tuple(100.0 * c for c in mv(M, p))
++
++
++def shell_pose(rest, deltas, pelvis_at):
++    """Shell/SunturnBody.cpp's pose in scene space: {name: (head, world rotation 3x3)}."""
++    names = [b['name'] for b in rest['bones']]
++    out = {}
++    for i, b in enumerate(rest['bones']):
++        rr = (tuple(b['rot'][0:3]), tuple(b['rot'][3:6]), tuple(b['rot'][6:9]))
++        d = m3_of_q(deltas[i])
++        if b['parent'] < 0:
++            head = tuple(b['head'])
++        else:
++            pb = rest['bones'][b['parent']]
++            ph, _pr = out[pb['name']]
++            pd = m3_of_q(deltas[b['parent']])
++            off = tuple(b['head'][k] - pb['head'][k] for k in range(3))
++            head = tuple(ph[k] + mv(pd, off)[k] for k in range(3))
++        out[b['name']] = (head, mm(d, rr))
++    p0 = out['pelvis'][0]
++    shift = tuple(pelvis_at[k] - p0[k] for k in range(3))
++    return {n: (tuple(h[k] + shift[k] for k in range(3)), r) for n, (h, r) in ((n, out[n]) for n in names)}
++
++
++def pose_armature(arm, pose):
++    world = {}
++    for b in order(arm):
++        h, r = pose[b.name]
++        R = m3_blender(tuple(r[i][j] for i in range(3) for j in range(3))).to_4x4()
++        R.translation = Vector(S(h))
++        world[b.name] = R
++    for b in order(arm):
++        pb = arm.pose.bones[b.name]
++        if b.parent is None:
++            pb.matrix_basis = b.matrix_local.inverted() @ world[b.name]
++        else:
++            rel = b.parent.matrix_local.inverted() @ b.matrix_local
++            pb.matrix_basis = rel.inverted() @ world[b.parent.name].inverted() @ world[b.name]
++    bpy.context.view_layer.update()
++
++
++def studio(samples):
++    sc = bpy.context.scene
++    sc.render.engine = 'CYCLES'
++    sc.cycles.device = 'CPU'
++    sc.cycles.samples = samples
++    sc.cycles.use_denoising = True
++    sc.render.threads_mode = 'FIXED'
++    sc.render.threads = 2
++    sc.render.film_transparent = False
++    sc.render.image_settings.file_format = 'JPEG'
++    sc.render.image_settings.quality = 90
++    sc.view_settings.view_transform = 'AgX' if 'AgX' in [i.identifier for i in
++                                                          sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Filmic'
++    world = bpy.data.worlds.new('studio')
++    sc.world = world
++    world.use_nodes = True
++    bg = world.node_tree.nodes['Background']
++    bg.inputs[0].default_value = (0.42, 0.44, 0.47, 1.0)
++    bg.inputs[1].default_value = 0.8
++    key = bpy.data.lights.new('key', 'SUN')
++    key.energy = 2.6
++    key.angle = math.radians(12)
++    ko = bpy.data.objects.new('key', key)
++    sc.collection.objects.link(ko)
++    ko.rotation_euler = (math.radians(55), 0, math.radians(-25))   # from the camera's side (Blender -Y), above
++    cam = bpy.data.cameras.new('cam')
++    co = bpy.data.objects.new('cam', cam)
++    sc.collection.objects.link(co)
++    sc.camera = co
++    mat = bpy.data.materials.new('pole')
++    mat.use_nodes = True
++    mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.16, 0.11, 0.07, 1)
++    pole = []
++    for k in range(6):
++        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.018, depth=1.0)
++        o = bpy.context.active_object
++        o.name = 'pole_%d' % k
++        o.data.materials.append(mat)
++        pole.append(o)
++    gm = bpy.data.materials.new('ground')
++    gm.use_nodes = True
++    gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.30, 0.28, 0.26, 1)
++    bpy.ops.mesh.primitive_plane_add(size=1.0)
++    ground = bpy.context.active_object
++    ground.name = 'ground'
++    ground.data.materials.append(gm)
++    return sc, co, pole, ground
++
++
++def place_camera(co, cam):
++    p = Vector(S(cam[0:3]))
++    t = Vector(S(cam[3:6]))
++    co.location = p
++    co.rotation_mode = 'QUATERNION'
++    co.rotation_quaternion = (t - p).to_track_quat('-Z', 'Z')
++    co.data.sensor_fit = 'VERTICAL'
++    co.data.angle_y = math.radians(cam[6])
++    co.data.clip_start = 0.5
++    co.data.clip_end = 200
++
++
++def render(sc, path, scale, border):
++    sc.render.resolution_x, sc.render.resolution_y = W, H
++    sc.render.resolution_percentage = 100 * scale
++    sc.render.use_border = border is not None
++    sc.render.use_crop_to_border = border is not None
++    if border is not None:
++        x0, y0, x1, y1 = border
++        sc.render.border_min_x, sc.render.border_max_x = x0 / W, x1 / W
++        sc.render.border_min_y, sc.render.border_max_y = 1.0 - y1 / H, 1.0 - y0 / H
++    sc.render.filepath = path
++    bpy.ops.render.render(write_still=True)
++
++
++def panel(path, lines):
++    """The numbers beside the still (a band under it), written with PIL."""
++    from PIL import Image, ImageDraw, ImageFont
++    im = Image.open(path).convert('RGB')
++    size = max(14, im.width // 90)
++    try:
++        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', size)
++    except OSError:
++        font = ImageFont.load_default()
++    band = (size + 6) * len(lines) + 12
++    out = Image.new('RGB', (im.width, im.height + band), (18, 18, 20))
++    out.paste(im, (0, 0))
++    d = ImageDraw.Draw(out)
++    for k, ln in enumerate(lines):
++        d.text((10, im.height + 6 + k * (size + 6)), ln, fill=(230, 226, 214), font=font)
++    out.save(path, quality=90)
++
++
++def main(argv):
++    def opt(name, default=None):
++        return argv[argv.index(name) + 1] if name in argv else default
++    tag = opt('--tag', figure.TAG)
++    out_dir = os.path.abspath(opt('--out'))
++    samples = int(opt('--samples', '32'))
++    rest_step = int(opt('--rest-step', '1'))
++    steps = [int(s) for s in opt('--steps', '126').split(',')]
++    with open(opt('--dump')) as f:
++        dump = json.load(f)
++    with open(figure.rest_path(tag)) as f:
++        rest = json.load(f)
++    names = [b['name'] for b in rest['bones']]
++    if dump['names'] != names:
++        raise SystemExit('body_pcref: the dump\'s bones are not the rest file\'s')
++    frames = {fr['step']: fr for fr in dump['frames']}
++    os.makedirs(out_dir, exist_ok=True)
++    bpy.ops.wm.open_mainfile(filepath=os.path.join(figure.WORK, tag + '_rig.blend'))
++    arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
++    sc, co, pole, ground = studio(samples)
++    pi = names.index('pelvis')
++    rest_pelvis = rest['bones'][pi]['head']
++    numbers = {'tag': tag, 'dump': os.path.basename(opt('--dump')), 'stills': {}}
++    jobs = [('rest', rest_step, True)] + [(str(s), s, False) for s in steps]
++    for name, step, is_rest in jobs:
++        fr = frames[step]
++        b = fr['b']
++        deltas = [(1.0, 0.0, 0.0, 0.0)] * len(names) if is_rest else [tuple(v[7:11]) for v in b]
++        pelvis_at = tuple(b[pi][0:3])
++        pose = shell_pose(rest, deltas, pelvis_at)
++        worst = 0.0 if is_rest else max(math.dist(pose[n][0], tuple(b[i][0:3])) for i, n in enumerate(names))
++        pose_armature(arm, pose)
++        for k, o in enumerate(pole):
++            segs = fr['pole']
++            if k >= len(segs):
++                o.hide_render = True
++                continue
++            o.hide_render = False
++            a, c = Vector(S(segs[k][0])), Vector(S(segs[k][1]))
++            dvec = c - a
++            o.location = (a + c) * 0.5
++            o.rotation_mode = 'QUATERNION'
++            o.rotation_quaternion = dvec.to_track_quat('Z', 'Y')
++            o.scale = (1, 1, max(dvec.length, 1e-4))
++        # the lane under her feet: the lab's ankles less her ankle height (the standing ground at the rest step)
++        ank = fr['lab']['ankle']
++        ground_y = min(ank[0][1], ank[1][1]) - rest['ankle_h']
++        ground.location = Vector(S((pelvis_at[0], ground_y, 0.0)))
++        ground.scale = (3.0, 1.2, 1.0)
++        ground.hide_render = not is_rest
++        place_camera(co, fr['cam'])
++        # the close-up window: her bones and the pole through the lab's camera, with a margin
++        pts = [Vector(S(pose[n][0])) for n in names] + [Vector(S(p)) for seg in fr['pole'] for p in seg]
++        uv = [world_to_camera_view(sc, co, p) for p in pts]
++        xs = [u.x * W for u in uv]
++        ys = [(1.0 - u.y) * H for u in uv]
++        m = 0.25 * (max(ys) - min(ys))
++        x0, x1 = max(0.0, min(xs) - m), min(float(W), max(xs) + m)
++        y0, y1 = max(0.0, min(ys) - m), min(float(H), max(ys) + m)
++        close = os.path.join(out_dir, 'pcref_%s.jpg' % name)
++        game = os.path.join(out_dir, 'pcref_%s_game.jpg' % name)
++        render(sc, close, CLOSE_SCALE, (x0, y0, x1, y1))
++        render(sc, game, 1, None)
++        info = {'step': step, 'rest': is_rest, 'pelvis_scene_m': pelvis_at, 'camera': fr['cam'],
++                'window_px_of_1920x1080': [round(x0), round(y0), round(x1), round(y1)],
++                'posed_from_changes_worst_mm': round(1000.0 * worst, 3), 'bones_unreal': {}}
++        lines = ['%s: %s, showpiece step %d (%s); Blender, real depth (Cycles), her alone, the lab\'s camera %s' % (
++            tag, 'REST (every change the identity)' if is_rest else 'posed', step,
++            'frozen' if fr['frozen'] else ('air' if fr['air'] else 'ground'), [round(v, 3) for v in fr['cam']])]
++        for n in BONES_SHOWN:
++            i = names.index(n)
++            h, _r = pose[n]
++            q = deltas[i]
++            pu = to_unreal_p(h)
++            qu = to_unreal_q(q)
++            info['bones_unreal'][n] = {'pos_cm': [round(v, 2) for v in pu], 'change_wxyz': [round(v, 4) for v in qu]}
++            lines.append('%-7s Unreal %8.2f %8.2f %8.2f cm   change from rest (w, x, y, z) %7.4f %7.4f %7.4f %7.4f' % (
++                (n,) + tuple(pu) + tuple(qu)))
++        if is_rest:
++            sink = (pelvis_at[1] - rest_pelvis[1]) - ground_y
++            info['rest_feet_vs_lane_m'] = round(sink, 4)
++            lines.append('unposed: the soles stand %+.3f m from the lab\'s standing lane (its pelvis is at the idle\'s height)' % sink)
++        else:
++            lines.append('posed from the pelvis and the changes alone (as the shell does): every bone within %.3f mm of the solve' % (1000.0 * worst))
++        for p in (close, game):
++            panel(p, lines)
++        numbers['stills'][name] = info
++        print('[pcref]', name, info, flush=True)
++    with open(os.path.join(out_dir, 'pcref_numbers.json'), 'w') as f:
++        json.dump(numbers, f, indent=1)
++
++
++if __name__ == '__main__':
++    main(sys.argv[1:])
 diff --git a/pipeline/tests/fake_unreal/unreal.py b/pipeline/tests/fake_unreal/unreal.py
 index 553cf8c..4b58591 100644
 --- a/pipeline/tests/fake_unreal/unreal.py
