@@ -171,10 +171,10 @@ index 0000000..6b4f74c
 +from this brief.
 diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
 new file mode 100644
-index 0000000..7b97d5f
+index 0000000..d491fc9
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,83 @@
 +# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
 +Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
@@ -249,12 +249,21 @@ index 0000000..7b97d5f
 +  && make -C ../native/demo probe_feel` (twice is harmless), draw the jury frames, tests, gate, PC brief, report.
 +- NOTE: the workflow harness commits my working copy as "wip: pass S2a (snapshot N)"; test_* pictures got committed
 +  that way: delete previews/street/east/test_* and previews/street/strip/test_* before the end.
++- [x] front,band re-rendered (224 s / 83 s), assembled: seam row gain 0.98..1.04; cards + strip + probe again; old
++  frames 54/62/70 pixel-identical again; seam at x 92 looked at (invisible).
++- [x] jury folder /tmp/east_r1/F0..F5.png (1920x1080, no words; F0 = x 62, F1-F4 = 86/90/94/97, F5 = 97 with a dark
++  1.65 m stand-in at x 99.3, feet 1.5); all six opened. Copies: previews/feel_lab/east/jury_r1_F*.jpg; PC composites
++  previews/feel_lab/east/frame_<x>.jpg for x 82..97.
++- [x] PC brief docs/handoff/briefs/feel_lab_pc_roundS2a.md; final report docs/handoff/reports/feel_lab__S2a_final.md
++- [x] make -C native/demo test JOBS=2: all five configurations green, digests 687493cdf1204f21, e8476e68a6db4556,
++  34c1bfed92fb8254, 8425b391d40eb753 unchanged
++- [x] gate (worktree, GATE_JOBS=2, GATE_TMP=/tmp/s2a_gate): all 12 steps green, 671 s (docs/handoff/reports/feel_lab__S2a_gate.txt). DONE (round 1).
 diff --git a/docs/handoff/reports/feel_lab__S2a_final.md b/docs/handoff/reports/feel_lab__S2a_final.md
 new file mode 100644
-index 0000000..5b133b1
+index 0000000..aeb5e8c
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_final.md
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,96 @@
 +# Feel lab pass S, stage 2a (the east end opens to the valley) — final report
 +
 +Brief: `docs/handoff/briefs/feel_lab_passS2_east_end.md`. PC brief: `docs/handoff/briefs/feel_lab_pc_roundS2a.md`.
@@ -327,8 +336,9 @@ index 0000000..5b133b1
 +  pass (with and without `--sides`); `serit_0..16.jpg` and the 21 old GLBs unchanged byte for byte (only their
 +  sidecars' `source_hash` moved, because cards.py's own bytes changed).
 +- Jury frames F0-F5 opened and compared with the brief's picture (see the progress file's notes).
-+- Tests and gate: see the end of the progress file (`make -C native/demo test JOBS=2`, `bash tools/ci/gate.sh` with
-+  `GATE_JOBS=2`).
++- `make -C native/demo test JOBS=2`: five configurations green, lint clean; A/B/goal/breath replay to
++  687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753 (unchanged: cards are drawn, not read).
++- Gate (worktree, `GATE_JOBS=2`, `GATE_TMP=/tmp/s2a_gate`): all 12 steps green, 671 s (`feel_lab__S2a_gate.txt`).
 +
 +## Changed code
 +`pipeline/previz/street/east.py` (new), `pipeline/previz/street/strip.py` (east parts, `--assemble-east`; old parts
@@ -350,6 +360,44 @@ index 0000000..5b133b1
 +- The flanks of the steps and of the pier are flat tints (the engine lights them; no card can cover them).
 +- Across the gap the stone is the same as beside it (the brief's "darker, as the first gap has" fits a pit; this gap
 +  is lane-level, so nothing was darkened).
+diff --git a/docs/handoff/reports/feel_lab__S2a_gate.txt b/docs/handoff/reports/feel_lab__S2a_gate.txt
+new file mode 100644
+index 0000000..aa6dfa1
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__S2a_gate.txt
+@@ -0,0 +1,32 @@
++gate: mode worktree, HEAD ee4a09d, tree /home/user/wt/east, jobs 2, nice 10, python /opt/sunturn/venv/bin/python
++  tree           ... green (0 s)
++  snapshot       ... green (1 s)
++  core           ... green (455 s)
++  mock           ... green (22 s)
++  mock-selftest  ... green (108 s)
++  setup          ... green (4 s)
++  data           ... green (72 s)
++  sim-check      ... green (5 s)
++  sim-clips      ... green (1 s)
++  solve          ... green (2 s)
++  assets         ... green (0 s)
++  toolchain      ... green (1 s)
++
++| step | result | seconds | what |
++|---|---|---:|---|
++| tree | green | 0 | needed files in HEAD |
++| snapshot | green | 1 | Source+native == HEAD |
++| core | green | 455 | lint + 6 configs |
++| mock | green | 22 | shell vs stubs |
++| mock-selftest | green | 108 | mutations caught |
++| setup | green | 4 | editor setup tests |
++| data | green | 72 | schemas + V1..V18 |
++| sim-check | green | 5 | st_sim --check-data |
++| sim-clips | green | 1 | st_sim --check-clips |
++| solve | green | 2 | st_sim --solve-all |
++| assets | green | 0 | cozykit validate |
++| toolchain | green | 1 | pins vs PC report |
++| **total** | **green** | 671 | mode worktree, HEAD ee4a09d |
++
++gate: logs in /tmp/s2a_gate/sunturn-gate-run.PX5dGg/gate-logs
++EXIT 0
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
 index 7085983..2f03bd2 100644
 --- a/native/demo/draw_street.py
