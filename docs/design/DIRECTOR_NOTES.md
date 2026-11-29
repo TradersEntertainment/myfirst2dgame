@@ -1539,3 +1539,8 @@ Silent except for the import's editor window (allowed: the PC had been idle for 
   corrected one: pull, one silent start to confirm the two values, cook, zip.
 - The helper's idle stills show her in two different postures at 10 s and 25 s with no input: the idle's acts
   run in the engine.
+- **Addendum (round S2, `S2.md`):** both values hold in the engine. The wall at 1.8 nits measures 13.6 (the
+  composite 13.7); the lane's top with `#57554E` is neutral in the shade ((26.9, 27.1, 26.3)) and warm under post
+  1's lamp ((50.3, 42.0, 34.2)), as computed. It is still a flat smooth top: that is a texture question (cards
+  that lie flat), not a tint one. **The owner's zip with all of it: `Gundondu_0.1.0_7888767.zip` (252 MB)**; its
+  first start still waits for a screen window.
