@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
-index cdd7d9c..e174d89 100644
+index cdd7d9c..252d39a 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -12,7 +12,6 @@ namespace show_detail {
@@ -10,7 +10,7 @@ index cdd7d9c..e174d89 100644
  constexpr std::int32_t swell_gap = 16;   // steps between one lamp's swell and the next (the order she lit them)
  constexpr std::int32_t swell_len = 44;   // one lamp's swell
  
-@@ -169,6 +168,53 @@ ShowMote BreathShow::exhale_glow() const {
+@@ -169,6 +168,80 @@ ShowMote BreathShow::exhale_glow() const {
      return m;
  }
  
@@ -61,10 +61,37 @@ index cdd7d9c..e174d89 100644
 +    return m;
 +}
 +
++ShowMote BreathShow::tongue(std::int32_t j) const {
++    ShowMote m;
++    constexpr float out_steps = 9.0f;    // it runs out along the pole
++    constexpr float back_steps = 26.0f;  // and draws back into the tip
++    if (take_age_ >= static_cast<std::int32_t>(out_steps + back_steps) || j < 0 || j >= show_tongue) return m;
++    const float a = static_cast<float>(take_age_);
++    const float reach = a < out_steps ? 0.5f * (1.0f - (1.0f - a / out_steps) * (1.0f - a / out_steps))
++                                      : 0.5f * (1.0f - st::smoothstep(0.0f, 1.0f, (a - out_steps) / back_steps));
++    const float u = static_cast<float>(j) / static_cast<float>(show_tongue - 1);
++    // (it follows the pole as it is now: its root stays on the tip)
++    const st::Vec2 p = take_tip_ + take_back_ * (reach * u);
++    m.pos = st::Vec3{p.x, p.y, -0.215f};
++    m.r = take_r_;
++    m.g = take_g_;
++    m.b = take_b_;
++    // a tongue: wide and bright at the tip, thin at its end; its glows overlap by more than half
++    m.size = st::lerp(0.16f, 0.06f, u) * (0.6f + 0.4f * st::clamp01(reach / 0.25f));
++    m.intensity = st::lerp(2.6f, 1.2f, u) * show_glow_gain;
++    return m;
++}
++
++float BreathShow::lamp_dip(std::int32_t lamp) const {
++    if (take_age_ >= 40 || lamp != take_lamp_ || lamp < 0) return 0.0f;
++    // it dips on the contact and is back within a third of a second
++    return 0.65f * show_detail::bump(static_cast<float>(take_age_ + 2) / 40.0f);
++}
++
  // ---- pass N: the hit read with the sound off ----
  void BreathShow::begin_hit(const st::StrikeEvent& e, const BreathShowInput& in) {
      using namespace show_detail;
-@@ -202,11 +248,20 @@ void BreathShow::begin_hit(const st::StrikeEvent& e, const BreathShowInput& in)
+@@ -202,11 +275,20 @@ void BreathShow::begin_hit(const st::StrikeEvent& e, const BreathShowInput& in)
      h.on = true;
      // the sparks of the contact thrown along the pole's travel (a fan of 40 degrees about it), the iron's own
      // pale ones with them
@@ -88,7 +115,7 @@ index cdd7d9c..e174d89 100644
          const float ca = std::cos(a);
          const float sa = std::sin(a);
          const st::Vec2 d{travel.x * ca - travel.y * sa, travel.x * sa + travel.y * ca};
-@@ -225,51 +280,25 @@ ShowMote BreathShow::hit_glow(std::int32_t hi, std::int32_t j) const {
+@@ -225,51 +307,25 @@ ShowMote BreathShow::hit_glow(std::int32_t hi, std::int32_t j) const {
      const float lit_k = h.lit ? 1.0f : 0.55f;
      constexpr std::int32_t ring_n = 16;   // (a ring of sixteen motes: it reads as a ring at the game camera's 21 m)
      if (j < ring_n) {
@@ -152,7 +179,7 @@ index cdd7d9c..e174d89 100644
      return m;
  }
  
-@@ -297,7 +326,10 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -297,7 +353,10 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
      // pass N: past the rule's length the ribbon runs on as a fading wake (0.5 m): one link's ribbon is then a
      // stroke that reads for what it is, not a spark at the pole's end
      const float wake = 0.5f;
@@ -164,7 +191,7 @@ index cdd7d9c..e174d89 100644
      // round 2: the ribbon grows brighter and thicker with every link (the jury: growth must read), its head flares
      // on each link, and at the exhale a wave of light runs down it from the tip to its tail (the chain cashed in).
      // Pass N: it also grows in steps (tier_, at links 4, 8, 12, 16): wider at the root, then a second strand, a
-@@ -320,8 +352,12 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -320,8 +379,12 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
          while (next_mote <= walked + seg && next_mote <= want && mote_count_ < show_max_motes) {
              const float t = seg > 1.0e-5f ? (next_mote - walked) / seg : 0.0f;
              const st::Vec2 at = prev + d * t;
@@ -179,7 +206,7 @@ index cdd7d9c..e174d89 100644
              ShowMote& m = motes_[static_cast<std::size_t>(mote_count_)];
              const std::uint32_t k = static_cast<std::uint32_t>(mote_count_);
              const float flick = 0.7f + 0.3f * noise(k * 7u + 3u, in.step / 2u);
-@@ -334,7 +370,7 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -334,7 +397,7 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
              m.b = p.b;
              m.dust = false;
              if (p.grey) {
@@ -188,7 +215,7 @@ index cdd7d9c..e174d89 100644
                  m.intensity = 0.30f * (1.0f - 0.6f * u) * fade;
              } else {
                  float boost = 1.0f + 1.2f * flare * st::max_of(0.0f, 1.0f - u / 0.4f);
-@@ -356,12 +392,14 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -356,12 +419,14 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
                  const float root = hanging ? 1.0f : 1.0f + 0.12f * tier * (1.0f - u) * (1.0f - u);
                  // (round 2, the engine: 1.5 times the size merges the beads into one band; the levels come down so a
                  // core keeps its hour's hue instead of burning to white)
@@ -207,7 +234,7 @@ index cdd7d9c..e174d89 100644
          }
          walked += seg;
          prev = p.at;
-@@ -479,6 +517,7 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -479,6 +544,7 @@ void BreathShow::step(const BreathShowInput& in) {
                  if (!have && chain_count_ < show_max_chain) chain_[static_cast<std::size_t>(chain_count_++)] = static_cast<std::int32_t>(i);
              }
              lamp_hour_[i] = now;
@@ -215,7 +242,7 @@ index cdd7d9c..e174d89 100644
          }
          lamps_seen_ = true;
      }
-@@ -550,6 +589,7 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -550,6 +616,7 @@ void BreathShow::step(const BreathShowInput& in) {
                      flash_g_ = g;
                      flash_b_ = b;
                      if (!fire) flash_links_ = 0;
@@ -223,10 +250,32 @@ index cdd7d9c..e174d89 100644
                      if (fire && e.links >= 1 && e.links < 3) {
                          // pass N: the first strike's promise: a small exhale of sparks when she lands, up and out of
                          // the tip, slow, lingering
-@@ -626,6 +666,74 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -594,6 +661,15 @@ void BreathShow::step(const BreathShowInput& in) {
+         for (std::int32_t i = 0; i < in.strike_events->count; ++i) {
+             const st::StrikeEvent& e = in.strike_events->items[static_cast<std::size_t>(i)];
+             if ((e.kind == st::StrikeEventKind::Contact || e.kind == st::StrikeEventKind::PlantLatch) && e.point >= 0) begin_hit(e, in);
++            if (e.kind == st::StrikeEventKind::Contact && (e.contact == st::StrikeContact::PoleTakesCopy || e.contact == st::StrikeContact::PoleTakesFromYounger) &&
++                in.world != nullptr && e.point >= 0 && static_cast<std::size_t>(e.point) < in.world->points.size()) {
++                // pass O: she takes fire from the lamp: a tongue of its flame in its own hour runs down the pole
++                take_age_ = 0;
++                take_lamp_ = in.world->points[static_cast<std::size_t>(e.point)].lamp;
++                const std::int32_t hour = e.hour_min >= 0 ? e.hour_min : (in.strike != nullptr ? in.strike->pole.hour_min : -1);
++                hour_colour(hour, take_r_, take_g_, take_b_);
++                ++takes_shown_;
++            }
+             if (e.kind == st::StrikeEventKind::VaultPlant) {
+                 vault_point_ = st::Vec2{e.at.x, e.at.y};
+                 vault_perfect_ = false;
+@@ -626,6 +702,80 @@ void BreathShow::step(const BreathShowInput& in) {
          if (h.age > 120) h.on = false;
      }
      if (pulse_age_ < 1000) ++pulse_age_;
++    if (take_age_ < 100000) ++take_age_;
++    {
++        st::Vec2 back = in.pole_foot - in.pole_tip;
++        take_back_ = st::length(back) > 1.0e-3f ? st::normalized(back) : st::Vec2{0.0f, -1.0f};
++        take_tip_ = in.pole_tip;
++    }
 +    {
 +        // pass O: the weapon's trail: the arc the tip drew in its fast steps (a capped pole's pale iron, a lit one's
 +        // hour); it is the strike's own line, apart from the breath's ribbon, and on the first strike too
@@ -298,7 +347,7 @@ index cdd7d9c..e174d89 100644
      if (in.frozen) {
          // a hit-stop: only the fire lives (the motes shimmer where they are; round 2: the sparks fly on through it,
          // the contact's sparks would otherwise pile into one white blob at the point)
-@@ -791,11 +899,18 @@ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) cons
+@@ -791,11 +941,18 @@ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) cons
          if (!h.on || h.point != point) continue;
          const float t = static_cast<float>(h.age) * st::body_step_dt;
          const float tau = show_detail::two_pi;
@@ -322,7 +371,7 @@ index cdd7d9c..e174d89 100644
      }
      if (p.kind == st::StrikeKind::Sign && sign_age_ < 600) {
          // the wave runs outward from her: 0.09 s a metre
-@@ -815,13 +930,19 @@ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) cons
+@@ -815,13 +972,19 @@ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) cons
  
  float BreathShow::lamp_swell(std::int32_t lamp) const {
      using namespace show_detail;
@@ -346,7 +395,7 @@ index cdd7d9c..e174d89 100644
  
  }  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
-index e37a2e0..7aca457 100644
+index e37a2e0..61f1d20 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
 @@ -44,7 +44,7 @@ namespace stdemo {
@@ -358,17 +407,18 @@ index e37a2e0..7aca457 100644
  constexpr std::int32_t show_max_strand = 16;     // pass N: motes of each fine strand beside it (from link 8, 12)
  constexpr std::int32_t show_max_hits = 6;        // pass N: hits answered at once (the ring, the struck thing's answer)
  constexpr std::int32_t show_hit_glows = 20;      // pass N: glows of one hit (its ring, its flash, its dust)
-@@ -52,6 +52,9 @@ constexpr std::int32_t show_max_sparks = 72;     // falling sparks (the exhaled
+@@ -52,6 +52,10 @@ constexpr std::int32_t show_max_sparks = 72;     // falling sparks (the exhaled
  constexpr std::int32_t show_max_birds = 7;       // the answer's pigeons
  constexpr std::int32_t show_streak = 10;         // round 2: the wheel's streak (the tip's last positions)
  constexpr std::int32_t show_max_chain = 16;      // lamps remembered in the order she lit them in one breath
 +constexpr std::int32_t show_trail = 12;          // pass O: the weapon's trail (the tip's last steps: a tenth of a second)
 +constexpr std::int32_t show_trail_sub = 8;       // glows between two of its points
++constexpr std::int32_t show_tongue = 9;          // pass O: glows of the taken flame's tongue along the pole
 +constexpr std::int32_t show_wave = 7;            // pass O: the landing's wave: glows of each of its two streaks
  
  struct ShowMote {
      st::Vec3 pos;
-@@ -61,6 +64,7 @@ struct ShowMote {
+@@ -61,6 +65,7 @@ struct ShowMote {
      float b = 0.3f;
      float intensity = 0.0f;   // 0: hidden
      bool dust = false;        // pass N: a puff of dust, not a light
@@ -376,7 +426,15 @@ index e37a2e0..7aca457 100644
  };
  
  struct ShowBird {
-@@ -112,6 +116,12 @@ public:
+@@ -79,6 +84,7 @@ struct BreathShowInput {
+     const st::FeelStrike* numbers = nullptr;
+     const st::Collision* collision = nullptr;
+     st::Vec2 pole_tip;        // the figure's pole tip (the drawn one)
++    st::Vec2 pole_foot;       // pass O: its butt (the drawn one): the taken flame runs down the pole toward it
+     st::Vec2 feet;
+     st::Vec2 vel;
+     bool grounded = true;
+@@ -112,6 +118,19 @@ public:
      ShowMote streak(std::int32_t j) const;   // round 2: its tail along its velocity (intensity 0: none)
      // The exhale's flash (round 2): a warm pool of light where the breath ended, sized by its links (intensity 0: none).
      ShowMote exhale_glow() const;
@@ -385,11 +443,18 @@ index e37a2e0..7aca457 100644
 +    // gone in a third of a second): j below 2 * show_wave. Intensity 0: none.
 +    ShowMote trail(std::int32_t j) const;
 +    ShowMote wave(std::int32_t j) const;
++    // Pass O (item 3, the first strike says what the game is): what her pole takes from a lamp is that lamp's hour. On
++    // the contact a tongue of the lamp's flame, in that hour, runs out along the last half metre of the pole and draws
++    // back to its tip, where it stays as the pole's ember (j below show_tongue); the lamp dips for a moment and comes
++    // back (it gave a copy, it lost nothing): lamp_dip, 0 .. 1.
++    ShowMote tongue(std::int32_t j) const;
++    float lamp_dip(std::int32_t lamp) const;
++    std::int32_t takes_shown() const { return takes_shown_; }
 +    std::int32_t waves_shown() const { return waves_shown_; }
      const ShowBird& bird(std::int32_t i) const { return birds_[static_cast<std::size_t>(i)]; }
      // The answers' swing added to a sign's or a bell's own (radians); 0 for any other point.
      float point_swing(const st::StrikeWorld& w, std::int32_t point) const;
-@@ -243,6 +253,24 @@ private:
+@@ -243,6 +262,33 @@ private:
      float streak_r_ = 1.0f;
      float streak_g_ = 0.5f;
      float streak_b_ = 0.18f;
@@ -411,14 +476,31 @@ index e37a2e0..7aca457 100644
 +    float wave_b_ = 0.18f;
 +    std::int32_t waves_shown_ = 0;
 +    std::array<float, 64> wave_lamp_x_ = {};   // each lamp's flame (x), for the wave's swell
++    // pass O: the taking of a flame
++    std::int32_t take_age_ = 100000;
++    std::int32_t take_lamp_ = -1;
++    float take_r_ = 1.0f;
++    float take_g_ = 0.5f;
++    float take_b_ = 0.18f;
++    st::Vec2 take_tip_;
++    st::Vec2 take_back_;              // from the tip toward her hand along the pole (unit)
++    std::int32_t takes_shown_ = 0;
  };
  
  }  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index fa8f341..094073d 100644
+index fa8f341..45a509a 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-@@ -2491,7 +2491,7 @@ PoseKind FeelLab::read_pose_kind() const {
+@@ -2084,6 +2084,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         si.numbers = &strike_p_;
+         si.collision = &strip_.collision;
+         si.pole_tip = pole_tip_;
++        si.pole_foot = st::Vec2{figure_.skeleton().pole_foot.x, figure_.skeleton().pole_foot.y};
+         si.feet = body_.pos;
+         si.vel = body_.vel;
+         si.grounded = st::body_grounded(body_);
+@@ -2491,7 +2492,7 @@ PoseKind FeelLab::read_pose_kind() const {
  void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance) {
      pose_.kind = read_pose_kind();
      pose_.root = body_.pos;
@@ -427,7 +509,7 @@ index fa8f341..094073d 100644
          FigureFrame f;
          f.body = &body_;
          f.tuning = &tuning_;
-@@ -2522,6 +2522,16 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
+@@ -2522,6 +2523,16 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
              f.exhale_age = show_.exhale_age();
              f.exhale_links = show_.exhale_links();
              f.hit_answer = true;
@@ -444,7 +526,7 @@ index fa8f341..094073d 100644
          }
          figure_.advance(f);
          // dust the living body asks for (a stop's heel): one of the J-2 layer's puffs (the oldest gives way)
-@@ -2537,8 +2547,6 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
+@@ -2537,8 +2548,6 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
              }
              motion_.dust[slot] = LabDust{puff.at, puff.strength, puff.drift, 0};
          }
@@ -453,7 +535,7 @@ index fa8f341..094073d 100644
      }
      figure_.write_parts(pose_);
      pose_.pelvis_drop = figure_.pelvis_drop();
-@@ -3381,7 +3389,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3381,7 +3390,7 @@ void FeelLab::world_view(LabWorldView& v) const {
              ++v.part_count;
          }
      };
@@ -462,7 +544,7 @@ index fa8f341..094073d 100644
          if (v.glow_count < lab_max_glows) {
              LabGlow& q = v.glows[static_cast<std::size_t>(v.glow_count)];
              q.id = v.glow_count;
-@@ -3392,6 +3400,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3392,6 +3401,7 @@ void FeelLab::world_view(LabWorldView& v) const {
              q.g = g;
              q.b = b;
              q.intensity = intensity;
@@ -470,13 +552,62 @@ index fa8f341..094073d 100644
              ++v.glow_count;
          }
      };
-@@ -3562,16 +3571,27 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3450,10 +3460,14 @@ void FeelLab::world_view(LabWorldView& v) const {
+                 // pass M-2, the exhale's answer: the lamps she lit in the breath swell once, in the order she lit them
+                 const float swell = breath_style_ == LabBreathStyle::On ? show_.lamp_swell(li) : 0.0f;
+                 // pass N: struck, the glass flares and the flame leaps before it settles to its hour's glow
+-                const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
++                const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) * (1.0f - show_.lamp_dip(li)) : 0.0f;
++                // pass O: a lamp that gives a copy of its flame dips for a moment and comes back (it lost nothing)
++                const float dip = breath_style_ == LabBreathStyle::On ? show_.lamp_dip(li) : 0.0f;
+                 const st::Vec3 flame_up{flame.x, flame.y + 0.10f * leap, flame.z};
+-                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.6f * leap), r, g, b, 6.0f * (1.0f + 1.5f * swell + 0.5f * leap));
+-                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap), 1.0f, 0.85f, 0.6f, 12.0f);
++                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.6f * leap) * (1.0f - 0.45f * dip), r, g, b,
++                         6.0f * (1.0f + 1.5f * swell + 0.5f * leap) * (1.0f - 0.7f * dip));
++                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap) * (1.0f - 0.45f * dip), 1.0f,
++                         0.85f, 0.6f, 12.0f * (1.0f - 0.7f * dip));
+                 if (leap > 0.01f) {
+                     // (round 2: smaller and in its hour, so the lantern's jolt and swing read through it, not a white blob)
+                     add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.20f + 0.14f * leap, st::lerp(1.0f, r, 0.75f),
+@@ -3535,7 +3549,25 @@ void FeelLab::world_view(LabWorldView& v) const {
+         float g = 0.8f;
+         float b = 0.6f;
+         lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
+-        add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
++        if (breath_style_ == LabBreathStyle::On) {
++            // pass O (item 3): the tip burns in its hour (a level that keeps the hue in the engine) round a small hot
++            // core, and lights her hand (a point light lights her body; on the emissive cards it does nothing)
++            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.17f, r, g, b, 2.4f);
++            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.205f}, 0.06f, 1.0f, 0.85f, 0.6f, 4.0f);
++            if (v.light_count < lab_max_lights) {
++                LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
++                L.id = v.light_count;
++                L.pos = st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.25f};
++                L.r = r;
++                L.g = g;
++                L.b = b;
++                L.candela = 0.9f;
++                L.radius = 1.4f;
++                ++v.light_count;
++            }
++        } else {
++            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
++        }
+     }
+     // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
+     // shed it (a capped pole: a faint grey trail, no glow), its sparks, a perfect vault's burst; the answer's pigeons
+@@ -3562,16 +3594,31 @@ void FeelLab::world_view(LabWorldView& v) const {
              const ShowMote m = show_.streak(j);
              if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
          }
 +        // pass O: the weapon's trail (the strike's arc, gone in a tenth of a second) and the landing's wave along the lane
 +        for (std::int32_t j = 0; j < show_trail * show_trail_sub; ++j) {
 +            const ShowMote m = show_.trail(j);
++            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
++        }
++        for (std::int32_t j = 0; j < show_tongue; ++j) {
++            const ShowMote m = show_.tongue(j);
 +            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
 +        }
 +        for (std::int32_t j = 0; j < 2 * show_wave; ++j) {
@@ -515,7 +646,7 @@ index 65f0188..93786bd 100644
  
  struct LabLight {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 1175355..c55dd43 100644
+index 1175355..72cdfb3 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -635,12 +635,21 @@ void LabFigure::advance(const FigureFrame& f) {
@@ -541,7 +672,7 @@ index 1175355..c55dd43 100644
      prev_phase_ = s.mode;
      prev_speed_ = s.speed;
      ++age_;
-@@ -4623,4 +4632,846 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4623,4 +4632,882 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
      part_count_ = figure_part_count;
  }
  
@@ -682,7 +813,7 @@ index 1175355..c55dd43 100644
 +    auto seg = [&](std::size_t i) {
 +        st::Vec3 v = plane_seg(q.ang[i], q.len[i], q.dz[i]);
 +        const float l = st::length(v);
-+        if (l > 1.0e-5f) v = v * (bone[i] / l);
++        if (i >= 5 && l > 1.0e-5f) v = v * (bone[i] / l);   // (the limbs; the spine keeps the solve's own lengths)
 +        return v;
 +    };
 +    k.pelvis = st::Vec3{feet.x, feet.y, 0.0f} + q.pelvis;
@@ -713,8 +844,14 @@ index 1175355..c55dd43 100644
 +    if (w >= 1.0f) return b;
 +    FigureKin q = a;
 +    q.pelvis = st::lerp(a.pelvis, b.pelvis, w);
++    // (a turn of nearly half a circle goes one way, counter-clockwise: a blend toward a limb pointing the other way must
++    // never flip its way from one step to the next)
++    auto turn = [](float from, float to) {
++        const float d = wrap_pi(to - from);
++        return std::fabs(d) > 2.9f ? std::fabs(d) : d;
++    };
 +    for (std::size_t i = 0; i < static_cast<std::size_t>(figure_kin_segs); ++i) {
-+        q.ang[i] = a.ang[i] + wrap_pi(b.ang[i] - a.ang[i]) * w;
++        q.ang[i] = a.ang[i] + turn(a.ang[i], b.ang[i]) * w;
 +        q.len[i] = st::lerp(a.len[i], b.len[i], w);
 +        q.dz[i] = st::lerp(a.dz[i], b.dz[i], w);
 +    }
@@ -857,6 +994,9 @@ index 1175355..c55dd43 100644
 +    const st::BodyMotion& b = *f.body;
 +    const st::Vec2 feet = b.pos;
 +    const FigureKin solve = kin_now(feet);
++    const FigureSkeleton solve_sk = sk_;
++    for (std::size_t j = 0; j < 2; ++j) pin_[j] = s.grounded ? st::min_of(1.0f, pin_[j] + 0.34f) : 0.0f;
++    if (mv_phase_ == figure_move_none && s.grounded) pin_ = {1.0f, 1.0f};
 +    if (!mv_have_ || s.void_cut) {
 +        mv_last_ = solve;
 +        mv_have_ = true;
@@ -893,9 +1033,11 @@ index 1175355..c55dd43 100644
 +            mv_kind_ = 4;
 +        }
 +        if (sweep && mv_phase_ == figure_move_snap && contact_k_ > 0 && k >= contact_k_) {
++            const st::Vec2 expected = mv_at_;
 +            begin_move(figure_move_contact, 1);
 +            mv_point_ = ss->last_choice.point;
 +            if (!point_of(mv_point_, mv_at_, mv_kind_)) mv_kind_ = 4;
++            mv_retarget_ = st::length(mv_at_ - expected) > 0.25f;   // (it met another point than the one it swung at)
 +        } else if (mv_phase_ == figure_move_snap && (!sweep || (contact_k_ == 0 && k > su + ac))) {
 +            begin_move(figure_move_recoil, 6);   // a whiff: its follow-through
 +        }
@@ -937,14 +1079,7 @@ index 1175355..c55dd43 100644
 +        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? 16 : 8)) begin_move(figure_move_rise, 1);
 +        if (mv_phase_ == figure_move_rise && mv_age_ >= (land_size_ == 2 ? 60 : 30)) begin_move(figure_move_out, 18);
 +    }
-+    if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_) {
-+        // (the move is over when what is drawn is the solve's pose: a step held back from a leap is caught up first)
-+        float off = 0.0f;
-+        for (std::size_t i = 0; i < static_cast<std::size_t>(figure_kin_segs); ++i) off = st::max_of(off, std::fabs(wrap_pi(mv_last_.ang[i] - solve.ang[i])));
-+        off = st::max_of(off, 3.0f * st::length(mv_last_.pelvis - solve.pelvis));
-+        off = st::max_of(off, std::fabs(wrap_pi(mv_last_.pole_ang - solve.pole_ang)));
-+        if (off < 0.03f || mv_age_ > mv_len_ + 40) mv_phase_ = figure_move_none;
-+    }
++    if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
 +    if (mv_phase_ == figure_move_none) {
 +        mv_last_ = solve;
 +        std::array<st::Vec3, figure_watch> now = {};
@@ -978,11 +1113,15 @@ index 1175355..c55dd43 100644
 +        if (s.air) {
 +            hips_by(toward * (0.15f - 0.08f * push));
 +        } else {
-+            hips_by(toward * (0.12f - 0.05f * push) + st::Vec2{0.0f, -0.10f});
++            hips_by(st::Vec2{0.0f, 0.0f});   // (on the ground the lunge is her trunk over her planted legs: her hips stay)
 +        }
 +        // (the trunk carries on the rear leg's line toward the point: one bow, a little open at the chest)
 +        const float s0 = s.air ? st::clamp_of(beta - 4.0f, 34.0f, 96.0f) : st::clamp_of(beta + 20.0f, 55.0f, 100.0f);
 +        A.spine(s0, s0 + 8.0f, s0 + 16.0f, s0 + 20.0f, s0 + 20.0f);
++        if (!s.air) {
++            A.q.ang[0] = solve.ang[0];
++            A.q.len[0] = solve.len[0];
++        }
 +        {
 +            const FigureSkeleton t = A.build();
 +            const float gaze = A.local_to(t.head, at);
@@ -1007,17 +1146,26 @@ index 1175355..c55dd43 100644
 +        // (the hand a little under the line to the point: the pole is steeper than her arm and its butt passes under
 +        // her arm, clear of her body's line, so that both read)
 +        const float a = std::atan2(d.y, d.x) - fx * 24.0f * deg;
-+        A.reach(1, sh + st::Vec2{std::cos(a), std::sin(a)} * r, st::Vec2{0.0f, -1.0f});
-+        A.pole_through(at, false);
++        if (s.air) {
++            A.reach(1, sh + st::Vec2{std::cos(a), std::sin(a)} * r, st::Vec2{0.6f, -0.8f});
++            A.pole_through(at, false);
++        }
++        // (on the ground her striking arm and the pole are the solve's own thrust, aimed exactly: the lunge is the rest
++        // of her, her trunk over her planted legs and her free arm thrown back)
 +        return A.q;
 +    };
 +    auto recoil_key = [&](st::Vec2 at) {
 +        A.q = solve;
 +        const float beta = st::clamp_of(A.local_to(p0, at), -50.0f, 80.0f);
 +        const float scale = mv_kind_ == 3 ? 0.6f : (mv_kind_ == 2 ? 0.85f : 1.0f);
-+        hips_by(local_dir((beta + 180.0f) * deg, fx) * (0.16f * scale) + st::Vec2{0.0f, 0.04f});
++        hips_by(s.air ? local_dir((beta + 180.0f) * deg, fx) * (0.16f * scale) + st::Vec2{0.0f, 0.04f} : st::Vec2{0.0f, 0.0f});
 +        const float s0 = st::clamp_of(beta + 8.0f, 38.0f, 100.0f) + 30.0f * scale;
 +        A.spine(s0, s0 + 18.0f * scale, s0 + 32.0f * scale, s0 + 40.0f * scale, s0 + 48.0f * scale);
++        if (!s.air) {
++            // (on the ground her pelvis stays on her planted legs: the trunk takes the throw above it)
++            A.q.ang[0] = solve.ang[0];
++            A.q.len[0] = solve.len[0];
++        }
 +        if (s.air) {
 +            A.leg(1, -50.0f, -85.0f, -40.0f);
 +            A.leg(0, 235.0f, 215.0f, 200.0f);
@@ -1199,7 +1347,7 @@ index 1175355..c55dd43 100644
 +            break;
 +    }
 +    FigureKin drawn = kin_blend(mv_from_, target, w);
-+    if (snap_pole) {
++    if (snap_pole && s.air) {
 +        // the pole leads her body, over the top: its angle never passes through pointing straight down
 +        auto range = [](float a) {
 +            float x = a;
@@ -1235,8 +1383,17 @@ index 1175355..c55dd43 100644
 +        const st::Vec2 sh{t.shoulder[1].x, t.shoulder[1].y};
 +        const st::Vec2 h_arc = sh + local_dir(ha * deg, fx) * 0.47f;
 +        const st::Vec2 h_now{t.hand[1].x, t.hand[1].y};
-+        const float lead = st::min_of(1.0f, static_cast<float>(st::max_of(k, 1)) / 2.0f) * (1.0f - w);
-+        H.reach(1, h_now + (h_arc - h_now) * lead, st::Vec2{0.0f, -1.0f});
++        // (on the ground her hand goes half as far round: her shoulders are on her planted legs)
++        const float lead = st::min_of(1.0f, static_cast<float>(st::max_of(k, 1)) / 2.0f) * (1.0f - w) * (s.air ? 1.0f : 0.5f);
++        // (the elbow keeps the side it was drawn on last step: as the hand passes over her shoulder it never flips)
++        st::Vec2 side_was{0.6f, -0.8f};
++        if (watch_have_) {
++            const st::Vec3 e = watch_[14] - watch_[12];
++            const st::Vec3 hm = (watch_[16] - watch_[12]) * 0.5f;
++            const st::Vec3 off = e - hm;
++            if (st::length(off) > 0.01f) side_was = st::Vec2{off.x * fx, off.y};
++        }
++        H.reach(1, h_now + (h_arc - h_now) * lead, side_was);
 +        drawn = H.q;
 +    }
 +    put_kin(drawn, feet);
@@ -1255,26 +1412,18 @@ index 1175355..c55dd43 100644
 +            sk.pole_foot = tip + d * pole_len;
 +        } else if (pole_aimed_ && !sweep) {
 +            // a plant's butt on the iron, the vault's on the stone: as the solve put it
-+            st::Vec3 d = sk.hand[1] - raw_sk_.pole_foot;
++            st::Vec3 d = sk.hand[1] - solve_sk.pole_foot;
 +            if (st::length(d) < 1.0e-3f) d = st::Vec3{0.0f, 1.0f, 0.0f};
 +            d = st::normalized(d);
-+            sk.pole_foot = raw_sk_.pole_foot;
-+            sk.pole_tip = raw_sk_.pole_foot + d * pole_len;
++            sk.pole_foot = solve_sk.pole_foot;
++            sk.pole_tip = solve_sk.pole_foot + d * pole_len;
 +        }
 +        {
 +            const st::Vec3 along = sk.pole_tip - sk.pole_foot;
 +            const float l2 = st::max_of(st::dot(along, along), 1.0e-6f);
 +            sk.grip[1] = sk.pole_foot + along * st::clamp01(st::dot(sk.hand[1] - sk.pole_foot, along) / l2);
-+            if (sk.on_pole[0]) {
-+                const st::Vec3 g = sk.pole_foot + along * st::clamp01(st::dot(sk.hand[0] - sk.pole_foot, along) / l2);
-+                const st::Vec3 hint = sk.elbow[0] - (sk.shoulder[0] + sk.hand[0]) * 0.5f;
-+                st::Vec3 elbow;
-+                st::Vec3 wrist;
-+                solve_two_bone(sk.shoulder[0], g, upper_arm_len, forearm_len, hint, elbow, wrist);
-+                sk.elbow[0] = elbow;
-+                sk.hand[0] = wrist;
-+                sk.grip[0] = g;
-+            }
++            // (her free hand on the pole is authored on it in the keys: it is never pulled onto it here, a pull is a leap)
++            if (sk.on_pole[0]) sk.grip[0] = sk.pole_foot + along * st::clamp01(st::dot(sk.hand[0] - sk.pole_foot, along) / l2);
 +        }
 +        // a planted foot stays where it is planted (the landing's rear foot is her own: it is set down where she kneels)
 +        if (s.grounded) {
@@ -1282,32 +1431,36 @@ index 1175355..c55dd43 100644
 +                const FigureFoot& ft = feet_[j];
 +                const bool rear_own = (mv_phase_ == figure_move_catch || mv_phase_ == figure_move_rise) && land_size_ == 2 &&
 +                                      static_cast<std::int32_t>(j) != land_front_;
-+                // (on the ground every foot stays where the solve has it, planted or stepping: the move is the body over them)
-+            (void)ft;
-+            if (rear_own) continue;
-+                const st::Vec3 hint = sk.knee[j] - (sk.hip[j] + raw_sk_.ankle[j]) * 0.5f;
++                // (on the ground every foot stays where the solve has it, planted or stepping: the move is the body over
++                // them. Coming down inside a move, a foot is taken there over three steps, not at once)
++                (void)ft;
++                if (rear_own) continue;
++                const st::Vec3 goal = st::lerp(sk.ankle[j], solve_sk.ankle[j], pin_[j]);
++                const st::Vec3 hint = solve_sk.knee[j] - (solve_sk.hip[j] + solve_sk.ankle[j]) * 0.5f;   // (the solve's own knee: it never swings in depth)
 +                st::Vec3 knee;
 +                st::Vec3 ankle;
-+                solve_two_bone(sk.hip[j], raw_sk_.ankle[j], thigh_len, shin_len, hint, knee, ankle);
++                solve_two_bone(sk.hip[j], goal, thigh_len, shin_len, hint, knee, ankle);
 +                sk.knee[j] = knee;
 +                sk.ankle[j] = ankle;
-+                sk.toe[j] = raw_sk_.toe[j] + (ankle - raw_sk_.ankle[j]);
-+                foot_pitch_[j] = solve.pitch[j];
++                sk.toe[j] = solve_sk.toe[j] + (ankle - solve_sk.ankle[j]);
++                foot_pitch_[j] = foot_pitch_[j] + wrap_pi(solve.pitch[j] - foot_pitch_[j]) * pin_[j];
 +            }
 +        }
 +    };
 +    exact();
-+    // ---- no pop: a step of the move may be at most 1.8 times the step before it (or 5 cm), joint by joint; a step
-+    // that would be more is taken part of the way (the rest follows on the next steps). Her hands too: the snap's
-+    // speed is the pole's, which turns through them ----
++    // ---- no pop: a step of the move may be at most 1.8 times the step before it (or 4.5 cm), joint by joint; a step
++    // that would be more is taken part of the way (the rest follows on the next steps) ----
 +    {
 +        std::array<st::Vec3, figure_watch> now = {};
 +        watch_joints(now);
 +        float r = 1.0f;
-+        if (watch_have_) {
++        // (the snap and the contact are authored as an accelerating move, every step larger than the one before: no
++        // step of them is a spike, and they must not be slowed; the limiter keeps watch over every other phase)
++        const bool authored_fast = mv_phase_ == figure_move_snap || (mv_phase_ == figure_move_contact && !mv_retarget_);
++        if (watch_have_ && !authored_fast) {
 +            for (std::size_t i = 0; i < static_cast<std::size_t>(figure_watch); ++i) {
 +                const float d = st::length(now[i] - watch_[i]);
-+                const float allow = st::max_of(1.8f * watch_d_[i], 0.05f);
++                const float allow = st::max_of(1.7f * watch_d_[i], 0.045f);
 +                r = st::max_of(r, d / allow);
 +            }
 +        }
@@ -1321,6 +1474,20 @@ index 1175355..c55dd43 100644
 +            watch_[i] = now[i];
 +        }
 +        watch_have_ = true;
++        // (the move is over when what is drawn is the solve's own pose, joint by joint: a step held back from a leap
++        // is caught up first)
++        float off = 0.0f;
++        std::array<st::Vec3, figure_watch> want = {};
++        {
++            const FigureSkeleton keep = sk_;
++            sk_ = solve_sk;
++            watch_joints(want);
++            sk_ = keep;
++        }
++        for (std::size_t i = 0; i < static_cast<std::size_t>(figure_watch); ++i) off = st::max_of(off, st::length(now[i] - want[i]));
++        off = st::max_of(off, st::length(sk_.pole_tip - solve_sk.pole_tip));
++        off = st::max_of(off, st::length(sk_.pole_foot - solve_sk.pole_foot));
++        mv_done_ = off < 0.012f;
 +    }
 +    mv_last_ = kin_now(feet);
 +}
@@ -1389,7 +1556,7 @@ index 1175355..c55dd43 100644
 +
  }  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-index 995fc13..111cb08 100644
+index 995fc13..e584a9a 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 @@ -191,8 +191,46 @@ struct FigureFrame {
@@ -1466,7 +1633,7 @@ index 995fc13..111cb08 100644
  
      bool ready_ = false;
      std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
-@@ -557,7 +608,39 @@ private:
+@@ -557,7 +608,42 @@ private:
      float recoil_turn_to_ = 0.0f;
      st::Vec2 recoil_push_;
      std::int32_t recoil_left_ = 0;           // advanced steps the snap is still held out before it rebounds
@@ -1497,6 +1664,9 @@ index 995fc13..111cb08 100644
 +    std::array<st::Vec3, figure_watch> watch_ = {};      // the joints as drawn last step, and how far each moved then
 +    std::array<float, figure_watch> watch_d_ = {};
 +    bool watch_have_ = false;
++    std::array<float, 2> pin_ = {1.0f, 1.0f};   // how far each foot is held to the solve's place on the ground (0 .. 1: three steps after a landing)
++    bool mv_retarget_ = false;               // the contact met another point than the snap swung at (its pose comes over the next steps)
++    bool mv_done_ = false;                   // what was drawn last step is the solve's own pose (an out may end)
 +    FigureSkeleton held_base_;               // the freeze: the pose it shakes about
 +    std::int32_t held_steps_ = 0;
 +    std::int32_t held_total_ = 1;
