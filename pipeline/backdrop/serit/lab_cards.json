@@ -18,6 +18,6 @@
   {"asset": "bkd_serit_14", "x": 50.8, "y": -4.0, "z": -0.81, "width": 1.2, "height": 3.54, "nits": 1.8},
   {"asset": "bkd_serit_15", "x": 51.9, "y": -4.0, "z": 0.59, "width": 1.0, "height": 3.54, "nits": 1.8},
   {"asset": "bkd_serit_16", "x": 72.7, "y": -4.0, "z": -0.81, "width": 40.6, "height": 3.54, "nits": 1.8},
-  {"asset": "bkd_serit_17", "x": 93.3, "y": -4.0, "z": -0.81, "width": 0.6, "height": 10.0, "nits": 1.8}
+  {"asset": "bkd_serit_17", "x": 103.3, "y": -4.0, "z": -0.81, "width": 0.6, "height": 10.0, "nits": 1.8}
  ]
 }

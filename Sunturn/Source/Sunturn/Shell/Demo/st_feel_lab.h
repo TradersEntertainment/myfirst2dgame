@@ -43,10 +43,12 @@
 #include <vector>
 
 #include "Core/st_body.h"  // lint-allow(header): the lab calls the core body itself (brief: the lab's code is the game's code)
+#include "Core/st_breath.h"  // lint-allow(header): see above (pass M: the breath, A7)
 #include "Core/st_feedback.h"  // lint-allow(header): see above (phase B: hit-stop, the rumble mixer, kicks)
 #include "Core/st_feel.h"  // lint-allow(header): see above
 #include "Core/st_math.h"  // lint-allow(header): see above
 #include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
+#include "st_breath_show.h"
 #include "st_demo_replay.h"
 #include "st_lab_figure.h"
 #include "st_rumble_page.h"
@@ -66,8 +68,8 @@ constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: event
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
 constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
 constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
-constexpr std::int32_t lab_max_world_parts = 64;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
-constexpr std::int32_t lab_max_glows = 64;                   // flames, glints and flashes per frame
+constexpr std::int32_t lab_max_world_parts = 96;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
+constexpr std::int32_t lab_max_glows = 256;                  // flames, glints and flashes per frame
 constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
@@ -116,6 +118,15 @@ struct Strip {
     float reach_x1 = 0.0f;
     float gap_top_y = 0.0f;      // both gaps' lips' height
     float gap_low_y = 0.0f;      // the lower path under it
+    // Pass M: the vault gap (the original plan's "3.0 m vault gap with a lower path and an upper landing at 3.6 m"),
+    // at the strip's east end (x 93.5 - 103), on the way to no lamp: a take-off terrace, the street under the gap as
+    // the lower path, a lower far landing and the upper landing 3.6 m out. Where the blocks are (default_strip); not read from
+    // probe_feel.json (a file strip keeps these defaults).
+    float vault_lip_x = 0.0f;    // the take-off terrace's east lip
+    float vault_far_x = 0.0f;    // the far lip, 3.0 m on (the lower landing's west edge)
+    float vault_upper_x = 0.0f;  // the upper landing's west edge, 3.6 m from the take-off lip
+    float vault_top_y = 0.0f;    // the terrace's and the upper landing's top
+    float vault_low_y = 0.0f;    // the lower landing's top
     float camera_x_lo = 0.0f;    // the camera's centre stays in this range
     float camera_x_hi = 0.0f;
     // Phase B: zone 2's strike points, lamps and the pigeon (st_strike.h); never collision (A9.4).
@@ -425,7 +436,7 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out);
 // Mark: a steady, wordless sign of what a lamp takes (a small disc in the colour of the hours it accepts),
 // drawn on a lamp whose catch window is limited, lit or not (review finding 23: the refusal's reason).
 // Dust (pass J-2, J4): a small pale puff at a take-off, a landing (scaled by the impact) and a turn skid.
-enum class LabGlowKind : std::uint8_t { Flame, PoleFlame, Glint, SoftGlint, Flash, Mark, Dust };
+enum class LabGlowKind : std::uint8_t { Flame, PoleFlame, Glint, SoftGlint, Flash, Mark, Dust, Ribbon };
 
 struct LabGlow {
     std::int32_t id = 0;
@@ -462,6 +473,16 @@ struct LabStrikeEvent {
     std::uint32_t step = 0;
     st::StrikeEvent e;
 };
+
+// Pass M: a breath event of a frame (the log's lines: the answers, the exhale) with its lab step.
+constexpr std::int32_t lab_max_breath_events = 16;
+struct LabBreathEvent {
+    std::uint32_t step = 0;
+    st::BreathEvent e;
+};
+
+// Pass M stage M-2: whether the breath's layer is drawn (FeelLab::set_breath_style).
+enum class LabBreathStyle : std::uint8_t { Off, On };
 
 struct LabCameraView {
     st::Vec3 pos;
@@ -571,6 +592,14 @@ struct LabMeasures {
     std::int32_t stick_near_edge = 0;         // ... within 10 deg of the plant cone's edge
     std::int32_t stick_near_inside = 0;       //     inside the cone (a plant)
     std::int32_t stick_near_outside = 0;      //     outside it (a sweep)
+    // pass M (the breath A7, the vault A4); printed only when a breath had a link or a vault was pressed
+    std::int32_t breaths = 0;                 // breaths that ended with at least one link
+    std::int32_t max_links = 0;               // the most links in one breath
+    std::int32_t answers = 0;                 // A7.7 the place's answers (links 4, 8, 12, 16)
+    std::int32_t vaults = 0;                  // vault plants
+    std::int32_t vaults_perfect = 0;          // vault releases graded perfect
+    std::int32_t vault_plain_jumps = 0;       // A4.5
+    float top_speed = 0.0f;                   // the highest |vx| (m/s; the grown run cap shows here)
 };
 
 // =================================================================================================
@@ -709,11 +738,25 @@ public:
     // "before" of the motion sheets). Takes effect at once: the drawing starts again from her state.
     void set_figure_style(LabFigureStyle style);
     // Pass L: the run cap inside a breath (A7.6, st::BodyMotion::run_cap_bonus: st_breath writes it from phase C on).
-    // The lab has no breath, so it is 0 unless a tool sets it: the motion sheets and the figure's tests show the
-    // sprint of a full breath with it. Clamped to 0 .. run_cap_bonus_max; a restart clears it. Never called by the
-    // shell and never part of a record (a recorded session must not use it).
-    void set_run_cap_bonus(float bonus) { body_.run_cap_bonus = st::clamp_of(bonus, 0.0f, tuning_.p.run_cap_bonus_max); }
+    // The motion sheets and the figure's tests show the sprint of a full breath with it. Clamped to 0 ..
+    // run_cap_bonus_max; a restart clears it. Never called by the shell and never part of a record (a recorded session must not use it).
+    // A tool's held run-cap bonus (the sprint the figure's tests and sheets ask for). Pass M: the breath writes the
+    // body's bonus every step (A7.6), so the held one is a floor under the breath's: max(held, the breath's). 0 lets go.
+    void set_run_cap_bonus(float bonus) {
+        held_cap_bonus_ = st::clamp_of(bonus, 0.0f, tuning_.p.run_cap_bonus_max);
+        body_.run_cap_bonus = st::max_of(held_cap_bonus_, breath_.cap_bonus);
+    }
     LabFigureStyle figure_style() const { return figure_style_; }
+    // Pass M stage M-2: the breath's layer (st_breath_show.h): the ember ribbon, the answers, the exhale's lamps, the
+    // heat in her body, the vault's silhouettes. Presentation only (every digest and record is the same under both);
+    // On from the start. Off draws the strip and her body as stage M-1 left them (no ribbon, no heat). The camera's
+    // breath (6.3: the dolly, the frame rising to her apex) is its own switch, on from the start, and acts only
+    // while the layer is On.
+    void set_breath_style(LabBreathStyle style) { breath_style_ = style; }
+    LabBreathStyle breath_style() const { return breath_style_; }
+    void set_breath_camera(bool on) { breath_camera_ = on; }
+    bool breath_camera() const { return breath_camera_; }
+    const BreathShow& breath_show() const { return show_; }
     const LabFigure& figure() const { return figure_; }   // the living body's skeleton, feet and chains (tests, tools)
     const LabCameraView& camera() const { return camera_; }
     const LabMeasures& measures() const { return measures_; }
@@ -733,6 +776,9 @@ public:
     const st::StrikeWorld& world() const { return world_; }
     const st::StrikeState& strike() const { return strike_; }
     const st::FeedbackState& feedback() const { return fb_; }
+    const st::BreathState& breath() const { return breath_; }       // pass M (A7)
+    std::int32_t breath_event_count() const { return brev_count_; }
+    const LabBreathEvent& breath_event_at(std::int32_t i) const { return brevents_[static_cast<std::size_t>(i)]; }
     const st::FeedbackOut& feedback_out() const { return fb_out_; }   // of the last step
     bool frozen() const { return fb_out_.frozen; }                    // the last step was a hit-stop step
     // Lab state the digests read (it decides later steps): the pigeon's pause and direction, and an E
@@ -780,6 +826,7 @@ public:
 private:
     void take_events(const st::BodyEvents& ev);
     void take_strike_events(const st::StrikeEvents& ev);
+    void take_breath_events(const st::BreathEvents& ev);
     void measure_strike(const LabInput& in, std::int32_t prev_phase, bool prev_latched);
     void step_pigeon(bool frozen);
     void reset_world();
@@ -828,6 +875,9 @@ private:
     LabPose pose_;
     CoatTail coat_;
     LabFigureStyle figure_style_ = LabFigureStyle::Living;   // pass L
+    LabBreathStyle breath_style_ = LabBreathStyle::On;     // pass M-2
+    bool breath_camera_ = true;
+    BreathShow show_;                                       // pass M-2: presentation only
     LabFigure figure_;
     LabMotion motion_;
     LabGoal goal_;
@@ -873,6 +923,11 @@ private:
     st::FeedbackState fb_;
     st::FeedbackOptions fb_options_;
     st::FeedbackOut fb_out_;
+    st::BreathState breath_;            // pass M: the breath (A7; its rule state is in the digests)
+    float held_cap_bonus_ = 0.0f;       // set_run_cap_bonus (a tool's sprint), under the breath's bonus
+    st::BreathEvents breath_events_;
+    std::array<LabBreathEvent, lab_max_breath_events> brevents_ = {};
+    std::int32_t brev_count_ = 0;
     bool hands_carry_ = false;          // E pressed during a hit-stop: acted on the next free step
     bool last_press_pad_ = false;       // the device of the last strike press (perfect rates by device)
     bool plant_pad_ = false;            // ... of the current plant
@@ -909,6 +964,8 @@ std::string_view pose_kind_name(PoseKind k);
 std::string lab_strike_event_text(const LabStrikeEvent& e, const st::StrikeWorld& w);
 // "sub-bass 62 Hz 96 ms" / "flash post_2.port" / "pattern plant_perfect low 0.38 high 0.40" for the log.
 std::string lab_cue_text(const st::FeedbackCue& c, const st::StrikeWorld& w);
+// Pass M: a breath event as a log line ("breath answer 4", "breath exhale 9 links"); empty for the quiet ones.
+std::string lab_breath_event_text(const LabBreathEvent& e, const st::StrikeWorld& w);
 // "landed hard 8.42 m/s" etc. for the shell's log.
 std::string lab_event_text(const LabEvent& e);
 // The measures as text lines (feel_tool, the play-through, the overlay).

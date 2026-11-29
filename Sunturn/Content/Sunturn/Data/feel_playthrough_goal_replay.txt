@@ -55,7 +55,7 @@ sunturn_feel_replay 3
 strip defaults
 hitstop on
 session script
-feel cd29be44d1a30551
+feel 8ad66e329df63af0
 preset 1+4
 start x42553333 xbeeb851f
 tunes 0

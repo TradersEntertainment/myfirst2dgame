@@ -273,6 +273,23 @@ constexpr StrikeFieldDesc strike_fields[] = {
     sf("swing_decay", 0.05f, 60.0f, &FeelStrike::swing_decay),
     sf("edge_strength", 0.0f, 1.0f, &FeelStrike::edge_strength),
     sf("plant_ordinary_strength", 0.0f, 1.0f, &FeelStrike::plant_ordinary_strength),
+    sf("vault_min_speed", 0.0f, 20.0f, &FeelStrike::vault_min_speed),
+    si("vault_plant_steps", 1.0f, 120.0f, &FeelStrike::vault_plant_steps),
+    si("vault_pivot_steps", 1.0f, 240.0f, &FeelStrike::vault_pivot_steps),
+    si("vault_vertical_step", 1.0f, 240.0f, &FeelStrike::vault_vertical_step),
+    si("vault_perfect_steps", 0.0f, 120.0f, &FeelStrike::vault_perfect_steps),
+    sf("vault_apex", 0.05f, 6.0f, &FeelStrike::vault_apex),
+    sf("vault_apex_perfect", 0.05f, 6.0f, &FeelStrike::vault_apex_perfect),
+    sf("vault_perfect_vx_add", 0.0f, 5.0f, &FeelStrike::vault_perfect_vx_add),
+    sf("vault_headroom", 0.0f, 10.0f, &FeelStrike::vault_headroom),
+    sf("vault_path_clear", 0.0f, 20.0f, &FeelStrike::vault_path_clear),
+    sf("vault_living_clear", 0.0f, 10.0f, &FeelStrike::vault_living_clear),
+    si("breath_step_steps", 0.0f, 600.0f, &FeelStrike::breath_step_steps),
+    si("breath_roll_keep_steps", 0.0f, 600.0f, &FeelStrike::breath_roll_keep_steps),
+    si("breath_answer_every", 1.0f, 64.0f, &FeelStrike::breath_answer_every),
+    si("breath_return_steps", 0.0f, 600.0f, &FeelStrike::breath_return_steps),
+    sf("ribbon_per_link", 0.0f, 5.0f, &FeelStrike::ribbon_per_link),
+    sf("ribbon_max", 0.0f, 20.0f, &FeelStrike::ribbon_max),
 };
 
 constexpr std::size_t strike_field_count = sizeof(strike_fields) / sizeof(strike_fields[0]);
@@ -325,6 +342,8 @@ void apply_strike(const json::Value& obj, FeelStrike& s, json::Diag& diag) {
     if (s.air_lo_deg >= s.air_hi_deg) diag.error(obj, "strike: air_lo_deg must be below air_hi_deg");
     if (s.sweep_rearm_steps > s.sweep_recovery_steps) diag.error(obj, "strike: sweep_rearm_steps must not exceed sweep_recovery_steps");
     if (s.plant_apex_perfect < s.plant_apex_ordinary) diag.error(obj, "strike: plant_apex_perfect must not be below plant_apex_ordinary");
+    if (s.vault_apex_perfect < s.vault_apex) diag.error(obj, "strike: vault_apex_perfect must not be below vault_apex");
+    if (s.vault_vertical_step > s.vault_pivot_steps) diag.error(obj, "strike: vault_vertical_step must not exceed vault_pivot_steps");
 }
 
 }  // namespace feel_strike_detail

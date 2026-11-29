@@ -13,6 +13,7 @@
 //                                                     format-2 record, Content/Sunturn/Data/feel_playthrough_B_replay.txt;
 //                                                     --trace feel writes body, strike and feedback lines per step)
 //   feel_tool play-goal [--data <dir>] [--record <file>]
+//   feel_tool play-breath [--data <dir>] [--record <file>] [--trace feel <file>] [--hitstop on|reduced|off]
 //                                                     pass J-2 (J5): the goal "light them all" as a first-time
 //                                                     player could play it (native/demo/feel_playthrough_goal.txt;
 //                                                     --record: Content/Sunturn/Data/feel_playthrough_goal_replay.txt)
@@ -341,9 +342,11 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     // what the body can do (native test no_teaching_text). No arrow glyph: ui.ttf (Nunito) has no U+2191.
     // Phase B adds its keys bare (J, K, S; the pad's X, LB and the stick need no line): a key that exists,
     // never what it does (the owner finds the strike and the bounce unprompted).
-    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · J · K · S · Esc çıkış\", "
+    // Pass M: the vault's keys join them the same way, bare (koşarken S+J: "while running", S held with J; the
+    // plant in the air is the same chord, so the line names the one condition and nothing it does).
+    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · J · K · S · koşarken S+J · Esc çıkış\", "
          "\"1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json\"],\n";
-    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · J · K · S · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
+    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · J · K · S · S+J while running · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
          "Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json\",\n";
     s += "    \"preset_changed\": \"ayar seçildi\",\n";
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
@@ -525,6 +528,36 @@ int cmd_play_goal(int argc, char** argv, const std::string& data) {
     return r;
 }
 
+// Pass M (stage M-1): the showpiece of the breath (prints native/demo/feel_playthrough_breath.txt; --record writes
+// Content/Sunturn/Data/feel_playthrough_breath_replay.txt; --trace feel <file>; --hitstop on|reduced|off).
+int cmd_play_breath(int argc, char** argv, const std::string& data) {
+    const std::string record = arg_value(argc, argv, "--record", "");
+    const std::string trace = trace_path(argc, argv);
+    const std::string hs = arg_value(argc, argv, "--hitstop", "on");
+    st::HitstopSetting hitstop = st::HitstopSetting::On;
+    if (hs == "reduced") {
+        hitstop = st::HitstopSetting::Reduced;
+    } else if (hs == "off") {
+        hitstop = st::HitstopSetting::Off;
+    } else if (hs != "on") {
+        std::fprintf(stderr, "feel_tool: --hitstop wants on, reduced or off\n");
+        return 2;
+    }
+    stdemo::FeelRecorder rec;
+    std::string trace_text;
+    feel_script::PlaythroughB play(false, record.empty() ? nullptr : &rec, feel_text(data), trace.empty() ? nullptr : &trace_text, hitstop);
+    const std::int32_t r = play.play_breath();
+    if (!record.empty() && !write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
+        std::fprintf(stderr, "feel_tool: could not write %s\n", record.c_str());
+        return 2;
+    }
+    if (!trace.empty() && !write_file(trace, trace_text)) {
+        std::fprintf(stderr, "feel_tool: could not write %s\n", trace.c_str());
+        return 2;
+    }
+    return r;
+}
+
 int cmd_play_b(int argc, char** argv, const std::string& data) {
     const std::string record = arg_value(argc, argv, "--record", "");
     const std::string trace = trace_path(argc, argv);
@@ -602,6 +635,10 @@ int cmd_replay(int argc, char** argv) {
     std::string trace_text;
     stdemo::FeelLab lab;
     lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    // pass M-2: the breath's layer drawn or not (presentation only: the replay must match under both)
+    const std::string style = arg_value(argc, argv, "--breath-style", "on");
+    lab.set_breath_style(style == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
+    out("breath style " + std::string(style == "off" ? "off" : "on") + "\n");
     if (!trace.empty()) {
         lab.set_trace(&trace_text);
     }
@@ -1668,6 +1705,75 @@ int cmd_dump_idle(int argc, char** argv, const std::string& data) {
     return 0;
 }
 
+// dump-breath <record> --style on|off --from <step> --to <step> [--every <n>] (pass M-2): the jury's frames of a
+// record: every n-th step (8: 1/15 s) her parts, zone 2's moving parts and every glow, the camera (its breath moves
+// off, so that both styles frame alike), as JSON for draw_breath.py. The style is the breath's layer AND the body's
+// heat (presentation only: the replay must still end on the record's digest).
+int cmd_dump_breath(int argc, char** argv) {
+    if (argc < 3) {
+        std::fprintf(stderr, "usage: feel_tool dump-breath <record> --style on|off --from <step> --to <step> [--every <n>]\n");
+        return 2;
+    }
+    std::string rtext;
+    stdemo::FeelRecord record;
+    stdemo::ReplayError err;
+    if (!read_file(argv[2], rtext) || !stdemo::parse_feel_record(rtext, record, err)) {
+        std::fprintf(stderr, "feel_tool: could not read the record %s\n", argv[2]);
+        return 2;
+    }
+    const bool on = arg_value(argc, argv, "--style", "on") != "off";
+    const std::int32_t from = std::atoi(arg_value(argc, argv, "--from", "0").c_str());
+    const std::int32_t to = std::atoi(arg_value(argc, argv, "--to", "0").c_str());
+    const std::int32_t every = st::max_of(std::atoi(arg_value(argc, argv, "--every", "8").c_str()), 1);
+    stdemo::FeelLab lab;
+    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    lab.set_breath_style(on ? stdemo::LabBreathStyle::On : stdemo::LabBreathStyle::Off);
+    lab.set_breath_camera(false);
+    stdemo::FeelReplay rp;
+    std::string why;
+    if (!rp.begin(record, lab, 0.0f, why)) {
+        std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
+        return 1;
+    }
+    std::string s = std::string("{\"style\": \"") + (on ? "on" : "off") + "\", \"frames\": [";
+    bool first = true;
+    std::int32_t step = 0;
+    stdemo::LabWorldView wv;
+    while (!rp.finished()) {
+        rp.step(lab, nullptr);
+        ++step;
+        if (step < from || step > to || (step - from) % every != 0) continue;
+        lab.world_view(wv);
+        const stdemo::LabPose& pose = lab.pose();
+        const stdemo::LabCameraView& c = lab.camera();
+        s += std::string(first ? "\n" : ",\n") + "{\"step\": " + st::fmt_int(step) + ", \"cam\": [" + num(static_cast<double>(c.pos.x)) + ", " +
+             num(static_cast<double>(c.pos.y)) + ", " + num(static_cast<double>(c.pos.z)) + ", " + num(static_cast<double>(c.target.x)) + ", " +
+             num(static_cast<double>(c.target.y)) + ", " + num(static_cast<double>(c.target.z)) + ", " + num(static_cast<double>(c.fov_v)) + "], \"feet\": [" +
+             num(static_cast<double>(lab.body().pos.x)) + ", " + num(static_cast<double>(lab.body().pos.y)) + "], \"links\": " + st::fmt_int(lab.breath().links) +
+             ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"parts\": [";
+        first = false;
+        for (std::int32_t k = 0; k < pose.count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(pose.parts[static_cast<std::size_t>(k)]);
+        s += "], \"world\": [";
+        for (std::int32_t k = 0; k < wv.part_count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(wv.parts[static_cast<std::size_t>(k)]);
+        s += "], \"glows\": [";
+        bool g0 = true;
+        for (std::int32_t k = 0; k < wv.glow_count; ++k) {
+            const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(k)];
+            if (g.intensity <= 0.0f) continue;
+            s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) + ", " +
+                 num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.pos.z)) + ", " + num(static_cast<double>(g.size)) + ", " +
+                 num(static_cast<double>(g.r)) + ", " + num(static_cast<double>(g.g)) + ", " + num(static_cast<double>(g.b)) + ", " +
+                 num(static_cast<double>(g.intensity)) + "]";
+            g0 = false;
+        }
+        s += "]}";
+    }
+    const bool ok = rp.finish(lab);
+    s += std::string("\n], \"digest\": \"") + stdemo::replay_hex(stdemo::lab_digest(lab)) + "\", \"replay_ok\": " + (ok ? "true" : "false") + "}\n";
+    out(s);
+    return ok ? 0 : 1;
+}
+
 // figure-measures [<record>...]: the living body's own measures (pass L): the largest slide of a planted foot
 // over the four strips' inputs and over every record given (replayed with the living body), the aim's error on
 // every aimed step, the stillest second of 15 s at rest.
@@ -1699,6 +1805,7 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
         }
         stdemo::FeelLab lab;
         lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+        lab.set_breath_style(arg_value(argc, argv, "--breath-style", "on") == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
         stdemo::FeelReplay rp;
         std::string why;
         if (!rp.begin(record, lab, 0.0f, why)) {
@@ -1808,6 +1915,7 @@ int main(int argc, char** argv) {
     if (cmd == "play") return cmd_play(argc, argv, data);
     if (cmd == "play-b") return cmd_play_b(argc, argv, data);
     if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
+    if (cmd == "play-breath") return cmd_play_breath(argc, argv, data);
     if (cmd == "replay") return cmd_replay(argc, argv);
     if (cmd == "probe-json") {
         std::vector<stdemo::LabCard> cards;
@@ -1874,6 +1982,7 @@ int main(int argc, char** argv) {
     if (cmd == "dump-sheets") return cmd_dump_sheets(argc, argv, data);
     if (cmd == "dump-idle") return cmd_dump_idle(argc, argv, data);
     if (cmd == "figure-measures") return cmd_figure_measures(argc, argv, data);
+    if (cmd == "dump-breath") return cmd_dump_breath(argc, argv);
     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
     return 2;
 }

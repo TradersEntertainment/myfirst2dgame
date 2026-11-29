@@ -9,8 +9,8 @@
     "title_en": "Feel lab — movement test",
     "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
     "not_game_en": "A test rig, not the look of the game.",
-    "help": ["A / D koş · Shift yürü · Boşluk zıpla · J · K · S · Esc çıkış", "1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json"],
-    "help_en": "A/D run · Shift walk · Space jump · J · K · S · Esc quit · 1 2 · 3 4 5 setting · E back to the start · Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json",
+    "help": ["A / D koş · Shift yürü · Boşluk zıpla · J · K · S · koşarken S+J · Esc çıkış", "1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json"],
+    "help_en": "A/D run · Shift walk · Space jump · J · K · S · S+J while running · Esc quit · 1 2 · 3 4 5 setting · E back to the start · Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json",
     "preset_changed": "ayar seçildi",
     "preset_changed_en": "setting chosen",
     "zone2": "Bölge 2",
@@ -65,7 +65,7 @@
     {"asset": "bkd_serit_13", "x": 49.1, "y": -4, "z": -0.81, "width": 2.2, "height": 3.54, "nits": 1.8},
     {"asset": "bkd_serit_14", "x": 50.8, "y": -4, "z": -0.81, "width": 1.2, "height": 3.54, "nits": 1.8},
     {"asset": "bkd_serit_16", "x": 72.7, "y": -4, "z": -0.81, "width": 40.6, "height": 3.54, "nits": 1.8},
-    {"asset": "bkd_serit_17", "x": 93.3, "y": -4, "z": -0.81, "width": 0.6, "height": 10, "nits": 1.8}
+    {"asset": "bkd_serit_17", "x": 103.3, "y": -4, "z": -0.81, "width": 0.6, "height": 10, "nits": 1.8}
   ],
   "statics": [
     {"asset": "shape_cube", "pos": [26.3, -6, 0.2], "scale": [0.6, 10, 2], "tint": "#4B4741"},
@@ -101,10 +101,18 @@
     {"asset": "shape_cube", "pos": [51.9, -8, 0.2], "scale": [1, 2, 2], "tint": "#1C1B1A"},
     {"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"},
     {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"},
-    {"asset": "shape_cube", "pos": [93.3, -6, 0.2], "scale": [0.6, 12, 2], "tint": "#4B4741"},
-    {"asset": "shape_cube", "pos": [93.3, 5.994, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
+    {"asset": "shape_cube", "pos": [103.3, -6, 0.2], "scale": [0.6, 12, 2], "tint": "#4B4741"},
+    {"asset": "shape_cube", "pos": [103.3, 5.994, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
     {"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
     {"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
+    {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
+    {"asset": "shape_cube", "pos": [98, -0.466, 0.2], "scale": [10, 0.01, 2], "tint": "#57554E"},
+    {"asset": "shape_cube", "pos": [95.5, -0.46, 0.2], "scale": [4, 0.6, 2], "tint": "#4B4741"},
+    {"asset": "shape_cube", "pos": [95.5, 0.134, 0.2], "scale": [4, 0.01, 2], "tint": "#57554E"},
+    {"asset": "shape_cube", "pos": [100.8, -0.46, 0.2], "scale": [0.6, 0.25, 2], "tint": "#4B4741"},
+    {"asset": "shape_cube", "pos": [100.8, -0.216, 0.2], "scale": [0.6, 0.01, 2], "tint": "#57554E"},
+    {"asset": "shape_cube", "pos": [102.05, -0.46, 0.2], "scale": [1.9, 0.6, 2], "tint": "#4B4741"},
+    {"asset": "shape_cube", "pos": [102.05, 0.134, 0.2], "scale": [1.9, 0.01, 2], "tint": "#57554E"},
     {"asset": "shape_cube", "pos": [51.9, -6, 0.9], "scale": [1, 5.54, 0.6], "tint": "#1C1B1A", "shadows": false},
     {"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
     {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
@@ -166,8 +174,16 @@
     {"asset": "shape_cube", "pos": [70.5, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
     {"asset": "shape_cylinder", "pos": [71.2, -0.46, 0.35], "scale": [0.1, 5.76, 0.1], "tint": "#CFC9BD"},
     {"asset": "shape_cube", "pos": [70.54, 5.24, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"},
-    {"asset": "shape_cylinder", "pos": [72.95, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"},
-    {"asset": "shape_cube", "pos": [72.95, 2.14, 0.35], "scale": [1.8, 0.05, 0.05], "tint": "#CFC9BD"}
+    {"asset": "shape_cylinder", "pos": [76.8, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+    {"asset": "shape_cube", "pos": [76.8, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+    {"asset": "shape_cube", "pos": [76.8, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+    {"asset": "shape_cylinder", "pos": [78.9, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
+    {"asset": "shape_cube", "pos": [78.9, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
+    {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
+    {"asset": "shape_cylinder", "pos": [79.4, -0.46, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"},
+    {"asset": "shape_cube", "pos": [79.73, 2.44, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"},
+    {"asset": "shape_cylinder", "pos": [76.5, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"},
+    {"asset": "shape_cube", "pos": [76.5, 2.14, 0.35], "scale": [8.9, 0.05, 0.05], "tint": "#CFC9BD"}
   ],
   "collision": {
     "plane_z": 0,
@@ -211,9 +227,18 @@
       {"a": [52.4, -8], "b": [52.4, -6], "kind": "wall"},
       {"a": [52.4, -0.46], "b": [93, -0.46], "kind": "ground", "safe": true},
       {"a": [52.4, -6], "b": [52.4, -0.46], "kind": "wall"},
-      {"a": [93, 6], "b": [93.6, 6], "kind": "ground"},
-      {"a": [93, -0.46], "b": [93, 6], "kind": "wall"},
-      {"a": [93.6, -6], "b": [93.6, 6], "kind": "wall"}
+      {"a": [103, 6], "b": [103.6, 6], "kind": "ground"},
+      {"a": [103, 0.14], "b": [103, 6], "kind": "wall"},
+      {"a": [103.6, -6], "b": [103.6, 6], "kind": "wall"},
+      {"a": [93, -0.46], "b": [93.5, -0.46], "kind": "ground", "safe": true},
+      {"a": [97.5, -0.46], "b": [100.5, -0.46], "kind": "ground", "safe": true},
+      {"a": [93.5, 0.14], "b": [97.5, 0.14], "kind": "ground", "safe": true},
+      {"a": [93.5, -0.46], "b": [93.5, 0.14], "kind": "wall"},
+      {"a": [97.5, -0.46], "b": [97.5, 0.14], "kind": "wall"},
+      {"a": [100.5, -0.21], "b": [101.1, -0.21], "kind": "ground", "safe": true},
+      {"a": [100.5, -0.46], "b": [100.5, -0.21], "kind": "wall"},
+      {"a": [101.1, 0.14], "b": [103, 0.14], "kind": "ground", "safe": true},
+      {"a": [101.1, -0.21], "b": [101.1, 0.14], "kind": "wall"}
     ],
     "voids": [{"min": [51.4, -6], "max": [52.4, -0.6]}]
   },
@@ -248,7 +273,12 @@
       {"id": "post_6.port", "kind": "port", "at": [70.5, 1.74], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 5},
       {"id": "high_bell.bell", "kind": "bell", "at": [70, 4.79], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
       {"id": "sign_1.sign", "kind": "sign", "at": [72.2, 1.69], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
-      {"id": "sign_2.sign", "kind": "sign", "at": [73.7, 1.49], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"}
+      {"id": "sign_2.sign", "kind": "sign", "at": [73.7, 1.49], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "bollard_5.top", "kind": "iron", "at": [76.8, 0.14], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "sign_3.sign", "kind": "sign", "at": [77.9, 1.39], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "bollard_6.top", "kind": "iron", "at": [78.9, 0.14], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "lane_bell.bell", "kind": "bell", "at": [80, 1.99], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "sign_4.sign", "kind": "sign", "at": [80.8, 1.59], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"}
     ],
     "lamps": [
       {"id": "post_1", "flame": [54, 1.74], "lit": true, "hour": 1110, "kindled": 1, "takes": [-1, -1]},
@@ -263,7 +293,7 @@
   },
   "lab": {
     "about": "strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: TECH_SPEC 8 (21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the 14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.",
-    "strip": {"start": [27.4, 0], "zone1": [26.6, 52.4], "zone2_x1": 75, "zone3_x1": 93, "gap": [35.6, 37.5], "reach": [38.9, 41.2], "gap_top_y": 1.74, "gap_low_y": -0.46, "camera_x": [32.5, 87]},
+    "strip": {"start": [27.4, 0], "zone1": [26.6, 52.4], "zone2_x1": 75, "zone3_x1": 103, "gap": [35.6, 37.5], "reach": [38.9, 41.2], "gap_top_y": 1.74, "gap_low_y": -0.46, "camera_x": [32.5, 97]},
     "camera": {"distance": 21, "zone_distance": 15, "height": 2.6, "target_height": 1.9, "fov_v": 24.7, "look_walk": 1, "look_run": 2, "smooth_s": 0.6, "fstop": 1.4, "sensor_mm": 64}
   }
 }

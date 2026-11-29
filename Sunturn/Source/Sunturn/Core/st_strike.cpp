@@ -1030,6 +1030,114 @@ SweepChoice choose_sweep_target(const SweepArc& a, const StrikeWorld& w, const P
 // The step
 // ---------------------------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------------------------
+// The vault (A4, 2.5; pass M)
+// ---------------------------------------------------------------------------------------------
+
+namespace strike_detail {
+
+// The vault's path (A4.5, 2.5's headroom): from her feet along her facing over the ground she covers during
+// the plant and the pivot (at the speed she has) plus vault_path_clear beyond the take-off.
+void vault_path(Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p, float& x0, float& x1) {
+    const float ground = std::fabs(speed) * static_cast<float>(p.vault_plant_steps + p.vault_pivot_steps) * body_step_dt;
+    const float end_x = feet.x + static_cast<float>(facing < 0 ? -1 : 1) * (ground + p.vault_path_clear);
+    x0 = min_of(feet.x, end_x);
+    x1 = max_of(feet.x, end_x);
+}
+
+void end_vault(StrikeState& s) {
+    s.phase = StrikePhase::Idle;
+    s.phase_steps = 0;
+    s.vault_vx = 0.0f;
+    s.vault_ground_y = 0.0f;
+    s.vault_jump = -1;
+}
+
+// A4.1: the vault begins (the press step is vault step 1).
+void begin_vault(StrikeState& s, BodyMotion& body, StrikeEvents& out) {
+    s.phase = StrikePhase::Vault;
+    s.phase_steps = 1;
+    s.vault_vx = body.vel.x;
+    s.vault_ground_y = body.pos.y;
+    s.vault_jump = -1;
+    const float dir = body.vel.x != 0.0f ? sign_of(body.vel.x) : static_cast<float>(body.facing);
+    emit(out, StrikeEventKind::VaultPlant, StrikeTargetKind::None, StrikeContact::None, body.step,
+         Vec2{body.pos.x + dir * 0.9f, body.pos.y}, 1.0f, -1, false, -1);
+}
+
+// One step of a vault under way (vault steps 2 .. plant + pivot; sooner if she runs off a lip). Returns true when
+// it ended on this step.
+bool advance_vault(StrikeState& s, BodyMotion& body, const BodyTuning& bt, const FeelStrike& p, BodyEvents& body_events,
+                   StrikeEvents& out) {
+    ++s.phase_steps;
+    if (body.phase != BodyPhase::Grounded && body.phase != BodyPhase::Airborne) {
+        end_vault(s);   // a roll, a mantle or a void cut took her: the vault is put away with nothing
+        return true;
+    }
+    // 2.5 "forward speed kept": on the ground through the plant and the pivot she keeps the plant's speed
+    if (body.phase == BodyPhase::Grounded) body.vel.x = s.vault_vx;
+    const std::int32_t vertical = p.vault_plant_steps + p.vault_vertical_step;
+    if (s.phase_steps == vertical) {
+        emit(out, StrikeEventKind::VaultTick, StrikeTargetKind::None, StrikeContact::None, body.step, body.pos, 1.0f, -1,
+             !body_grounded(body), -1);
+    }
+    // she leaves the ground on step plant + pivot, or sooner when the ground ends under her (she ran off a lip
+    // during the plant or the pivot: the pole carries her from there; she never drops into the gap first)
+    if (s.phase_steps < p.vault_plant_steps + p.vault_pivot_steps && body.phase == BodyPhase::Grounded) return false;
+    // A4.2: the held jump is judged at the vertical: perfect within +- vault_perfect_steps of it
+    const bool perfect = s.vault_jump >= 0 && std::abs(s.vault_jump - vertical) <= p.vault_perfect_steps;
+    const float apex = s.vault_ground_y + (perfect ? p.vault_apex_perfect : p.vault_apex);
+    const float dir = s.vault_vx != 0.0f ? sign_of(s.vault_vx) : static_cast<float>(body.facing);
+    const float vx = s.vault_vx + (perfect ? dir * p.vault_perfect_vx_add : 0.0f);
+    launch_body(body, bt, max_of(0.0f, apex - body.pos.y), vx, body_events);
+    // at: ahead of her along the vault (the release kick points back from it, 6.3)
+    emit(out, StrikeEventKind::VaultRelease, StrikeTargetKind::None, StrikeContact::None, body.step,
+         Vec2{body.pos.x + dir * 0.9f, body.pos.y},
+         perfect ? 1.0f : p.plant_ordinary_strength, -1, false, -1, perfect);
+    end_vault(s);
+    return true;
+}
+
+}  // namespace strike_detail
+
+bool vault_headroom_clear(const Collision& c, const BodyTuning& bt, Vec2 feet, std::int32_t facing, float speed,
+                          const FeelStrike& p) {
+    float x0 = 0.0f;
+    float x1 = 0.0f;
+    strike_detail::vault_path(feet, facing, speed, p, x0, x1);
+    // what hangs over the path: segments wholly above her head and below the headroom's top
+    const float head = feet.y + bt.p.box_height;
+    const float top = feet.y + p.vault_headroom;
+    for (const CollisionSegment& g : c.segments) {
+        const float lo = min_of(g.a.y, g.b.y);
+        const float sx0 = min_of(g.a.x, g.b.x);
+        const float sx1 = max_of(g.a.x, g.b.x);
+        if (lo > head && lo < top && sx1 > x0 && sx0 < x1) return false;
+    }
+    return true;
+}
+
+bool vault_path_has_living(const StrikeWorld& w, Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p) {
+    float x0 = 0.0f;
+    float x1 = 0.0f;
+    strike_detail::vault_path(feet, facing, speed, p, x0, x1);
+    const float y0 = feet.y;
+    const float y1 = feet.y + p.vault_apex_perfect;
+    for (const StrikeLiving& l : w.living) {
+        if (!l.present) continue;
+        const float dx = l.at.x < x0 ? x0 - l.at.x : (l.at.x > x1 ? l.at.x - x1 : 0.0f);
+        const float dy = l.at.y < y0 ? y0 - l.at.y : (l.at.y > y1 ? l.at.y - y1 : 0.0f);
+        if (std::sqrt(dx * dx + dy * dy) - l.radius <= p.vault_living_clear) return true;
+    }
+    return false;
+}
+
+void strike_filter_input(StrikeState& s, BodyInput& in) {
+    if (s.phase != StrikePhase::Vault) return;
+    if (in.jump_pressed && s.vault_jump < 0) s.vault_jump = s.phase_steps + 1;   // the step this input will run
+    in.jump_pressed = false;
+}
+
 void init_strike(StrikeState& s, const StrikeWorld& w) {
     const PoleFlame pole = s.pole;
     s = StrikeState{};
@@ -1047,10 +1155,15 @@ void hold_strike(StrikeState& s, const BodyInput& in) {
 
 void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
                  StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out) {
+    step_strike(s, body, in, bt, p, w, body_events, out, nullptr);
+}
+
+void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
+                 StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out, const Collision* collision) {
     out.clear();
     strike_detail::fit(s, w);
     s.step = body.step;
-    if (body_grounded(body)) strike_end_breath(s);   // phase B's breath: one airborne stretch (st_breath: phase C)
+    // pass M: the hitch memory ends with the breath (st_breath calls strike_end_breath), not on every grounded step
     strike_detail::step_swings(s, p);
     bool cap_press_later = false;   // R3: a lit pole's fresh cap press, decided after this step's strike
     strike_detail::step_cap(s, body, in, p, w, out, cap_press_later);
@@ -1076,6 +1189,9 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
         case StrikePhase::Plant:
             ended = strike_detail::advance_plant(s, body, bt, p, w, body_events, out);
             break;
+        case StrikePhase::Vault:
+            ended = strike_detail::advance_vault(s, body, bt, p, body_events, out);
+            break;
     }
 
     // A new strike: from idle (not on the step a plant / gather ended: usable on the next, A3.1), or
@@ -1100,8 +1216,20 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
             s.latched = -1;
             s.latch_steps = 0;
             strike_detail::advance_plant(s, body, bt, p, w, body_events, out);
+        } else if (body.phase == BodyPhase::Grounded && in.down && std::fabs(body.vel.x) >= p.vault_min_speed &&
+                   !body.in_no_vault &&
+                   (collision == nullptr ||
+                    vault_headroom_clear(*collision, bt, body.pos, body.facing, body.vel.x, p))) {
+            if (vault_path_has_living(w, body.pos, body.facing, body.vel.x, p)) {
+                // A4.5: a living thing near the path: a plain jump (the running jump's apex, her speed kept)
+                launch_body(body, bt, bt.p.jump_apex_run, body.vel.x, body_events);
+                strike_detail::emit(out, StrikeEventKind::VaultPlainJump, StrikeTargetKind::None, StrikeContact::None,
+                                    body.step, body.pos, 1.0f, -1, false, -1);
+            } else {
+                strike_detail::begin_vault(s, body, out);   // A4.1
+            }
         } else {
-            // A2.1 the sweep (also down + X grounded: A4.4 an ordinary sweep; the vault is phase C)
+            // A2.1 the sweep (also down + X grounded and slower than vault_min_speed: A4.4 an ordinary sweep)
             s.phase = StrikePhase::Sweep;
             s.phase_steps = 0;
             s.sweep_air = body.phase == BodyPhase::Airborne;
@@ -1148,6 +1276,7 @@ std::string_view strike_phase_name(StrikePhase p) {
         case StrikePhase::Sweep: return "sweep";
         case StrikePhase::Gather: return "gather";
         case StrikePhase::Plant: return "plant";
+        case StrikePhase::Vault: return "vault";
     }
     return "?";
 }
@@ -1164,6 +1293,10 @@ std::string_view strike_event_name(StrikeEventKind k) {
         case StrikeEventKind::CheckSwing: return "check_swing";
         case StrikeEventKind::Whiff: return "whiff";
         case StrikeEventKind::Hitch: return "hitch";
+        case StrikeEventKind::VaultPlant: return "vault_plant";
+        case StrikeEventKind::VaultTick: return "vault_tick";
+        case StrikeEventKind::VaultRelease: return "vault_release";
+        case StrikeEventKind::VaultPlainJump: return "vault_plain_jump";
     }
     return "?";
 }
@@ -1260,6 +1393,11 @@ std::uint64_t strike_digest(const StrikeState& s, const StrikeWorld& w) {
     h.i32(s.cap_anim_left);
     h.b(s.cap_pending);
     if (s.cap_after_meeting) h.b(true);   // R3 (a state with no waiting chord hashes as before)
+    if (s.vault_vx != 0.0f || s.vault_ground_y != 0.0f || s.vault_jump != -1) {   // pass M (at rest: as before)
+        h.f(s.vault_vx);
+        h.f(s.vault_ground_y);
+        h.i32(s.vault_jump);
+    }
     for (std::size_t i = 0; i < s.hitched.size(); ++i) {
         h.byte(s.hitched[i]);
         h.byte(s.in_reach[i]);

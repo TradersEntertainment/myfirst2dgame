@@ -35,6 +35,11 @@ enum class StrikeEventKind : std::uint8_t {
     CheckSwing,    // a living thing in the arc / capsule: she gathers the pole, no contact (A10.3)
     Whiff,         // a sweep that met nothing: cloth and air only, no rumble, no hit-stop (A2.7)
     Hitch,         // an air sweep connected with a fixture: the hitch lift (A2.6, 2.5)
+    // pass M, the vault (A4; a move, not a contact: none of these is a link, A4.3)
+    VaultPlant,    // running, down + X on the ground: the pole's tip goes down ahead (6.1 vault plant, 6.2: 4)
+    VaultTick,     // the pole's vertical (pivot step 12): the tick and the wood creak (A4.2)
+    VaultRelease,  // she leaves the ground (step 32); perfect: the held jump came within +- 5 of the vertical
+    VaultPlainJump,  // A4.5: a living thing near the vault's path: a plain jump instead
 };
 
 // What was struck (or would have been).

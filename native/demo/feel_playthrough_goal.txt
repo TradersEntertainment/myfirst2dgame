@@ -74,4 +74,4 @@ post 5 takes only 05:00-09:00, so the morning flame has to be carried from post 
   lamps: post_1 18:30 post_2 - post_3 - post_4 7:10 post_5 - post_6 -; pole capped
 
 goal: every lamp lit, the round recorded, E started it again
-lab digest at the end: 34c1bfed92fb8254 (exact d37e207892a0f00f)
+lab digest at the end: 34c1bfed92fb8254 (exact df91e5731091e8a9)

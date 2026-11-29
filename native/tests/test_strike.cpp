@@ -1620,7 +1620,10 @@ ST_TEST(strike_determinism_same_inputs_same_trace_and_digest) {
     // pinned across configurations (review finding 13): the strike's float geometry and the body's
     const std::uint64_t th = strike_test::fnv_text(traces[0]);
     // pass J (2026-11-28): the new body numbers and hitch_vy 2.8 moved both (were d3c37c8aefa2cc6a / ae7d7d0b7438bfab)
-    if (th != 0x787a163b726e3e46ull || digests[0] != 0x142f1c49e0443290ull) {
+    // pass M (2026-11-29): the trace is unchanged; the digest moved (was 142f1c49e0443290) because the hitch memory now
+    // ends with the breath (st_breath calls strike_end_breath; this rig has none, so it is no longer cleared on every
+    // grounded step: A2.6 "once per fixture per breath", A7.4)
+    if (th != 0x787a163b726e3e46ull || digests[0] != 0xabd6738023d1ccffull) {
         ::st_test::fail(__FILE__, __LINE__, cat({"strike trace hash ", strike_test::hex64(th), " digest ", strike_test::hex64(digests[0])}));
     }
 }

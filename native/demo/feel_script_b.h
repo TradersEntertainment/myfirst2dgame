@@ -34,6 +34,22 @@ public:
     // then the end, and E starts again. Returns 0 when every lamp that counts burned, the round's result was
     // made and E laid the lamps out again; else 1.
     std::int32_t play_goal();
+    // Pass M (stage M-1): the showpiece of the breath (feel_tool play-breath; feel_playthrough_breath.txt and
+    // its record), on a fresh lab from the phase B start (zone 2's west end, where the friends' build begins):
+    // a beginner's breath (one jump, a port struck in the air, a landing), the vault over a bollard onto post 2's
+    // bar and up its bracket to the crown (the upper route), the long line through zone 2 (8 links or more, the
+    // answers of the 4th and 8th, the exhale), and as many different things as the strip gives in one breath.
+    // Marks for stills on every moment worth a still. Returns 0 when the beginner's breath, the vault, the upper
+    // route and a breath of 8 links or more were all seen; else 1.
+    std::int32_t play_breath();
+    // Per breath that ended with a link (showpiece): its links, the top speed while it lived, its steps.
+    struct BreathRow {
+        std::int32_t links = 0;
+        float top_speed = 0.0f;
+        std::uint32_t from = 0;
+        std::uint32_t to = 0;
+    };
+    const std::vector<BreathRow>& breath_rows() const { return breath_rows_; }
 
     const stdemo::FeelLab& lab() const { return lab_; }
     const std::string& output() const { return out_; }
@@ -44,6 +60,19 @@ public:
     const std::vector<stdemo::LabStrikeEvent>& strike_events() const { return sevents_; }
 
 private:
+    // A beat of a breath line: strike this point (a sweep, or a plant with down when plant is set).
+    struct Beat {
+        std::int32_t point = -1;
+        bool plant = false;
+        std::int32_t lead = 4;   // a plant: pressed this many steps before the resolve (over 10: ordinary)
+        bool done = false;
+    };
+    // Runs east through the beats as a fluent player would: re-jumps the moment she lands, sweeps a beat's point
+    // when it will be in the air arc, plants on a beat's iron a few steps before the resolve; a beat counts when
+    // the breath links its point; a beat she has passed is let go. Ends past x_stop or after max_frames.
+    void flow(std::vector<Beat>& beats, float x_stop, std::int32_t max_frames);
+    // A still's mark without a heading (the lab's mark, listed with the headings').
+    void still(std::string_view mark);
     void line(std::string_view text);
     void heading(std::string_view text, std::string_view mark);
     void frame(const stdemo::LabInput& in);
@@ -96,6 +125,12 @@ private:
     float contact_low_ = 0.0f;    // the previous frame's levels (the frame that ran the contact step)
     float contact_high_ = 0.0f;
     std::int32_t frozen_seen_ = 0;
+    bool breath_verbose_ = false;
+    std::int32_t flow_jump_frames_ = 0;    // flow: frames the jump is still held
+    std::int32_t flow_ground_frames_ = 0;  // flow: frames on the ground since the last landing   // the showpiece prints every link and every kept landing
+    std::vector<BreathRow> breath_rows_;
+    float breath_top_ = 0.0f;
+    std::uint32_t breath_from_ = 0;
 };
 
 }  // namespace feel_script

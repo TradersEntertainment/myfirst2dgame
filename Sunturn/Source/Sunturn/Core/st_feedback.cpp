@@ -500,8 +500,30 @@ FeedbackRow feedback_row(const StrikeEvent& e, const FeelFeedback& t) {
         r.pattern = RumblePatternId::Cap;
         r.category = RumbleCategory::World;
         return r;
+    } else if (e.kind == StrikeEventKind::VaultPlant) {
+        // 6.1 vault plant L 0.25 hold 8; 6.2 a 4-step hit-stop. A move, not a contact (A4.3): no link bonus
+        r.rumble = true;
+        r.pattern = RumblePatternId::VaultPlant;
+        r.category = RumbleCategory::Strike;
+        r.hitstop = t.hitstop_vault_plant;
+        return r;
+    } else if (e.kind == StrikeEventKind::VaultTick) {
+        // A4.2 the vertical's tick (H 0.15 hold 4)
+        r.rumble = true;
+        r.pattern = RumblePatternId::VaultTick;
+        r.category = RumbleCategory::Strike;
+        return r;
+    } else if (e.kind == StrikeEventKind::VaultRelease) {
+        // 6.3 the release kick (2 cm back); 6.1 a perfect release adds H 0.30 hold 4
+        r.kick = KickKind::VaultRelease;
+        if (e.perfect) {
+            r.rumble = true;
+            r.pattern = RumblePatternId::VaultPerfectRelease;
+            r.category = RumbleCategory::Strike;
+        }
+        return r;
     } else if (e.kind != StrikeEventKind::Contact) {
-        return r;  // PlantLatch, Kindle, Hitch, CheckSwing, Whiff: nothing of their own (A2.7, A10.3)
+        return r;  // PlantLatch, Kindle, Hitch, CheckSwing, Whiff, VaultPlainJump: nothing of their own (A2.7, A10.3)
     }
     switch (contact) {
         case StrikeContact::FlameGives: set(RumblePatternId::FlameGives, RumbleCategory::World, t.hitstop_flame_gives, KickKind::Sweep); break;

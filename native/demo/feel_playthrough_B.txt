@@ -28,15 +28,16 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
   2.167 s  contact port flame_gives (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
   2.167 s  kindle port (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
   2.167 s  hitch port (post_2.port) in the air at x 57.30 y 1.74
-             pattern flame_gives low 0.18 high 0.30
+             pattern flame_gives low 0.20 high 0.32
              flash post_2.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
-             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.24 high 0.30
+             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.24 high 0.32
   2.683 s  landed light 12.93 m/s at x 58.11 y -0.46
              pattern landing low 0.18 high 0.00
   stands at x 58.20; post 2 lit: yes, kindled at step 249
 
 == 3. back toward post 2, walking at it: a lit pole meets a younger lit lamp (the lamp gives, A2.3)   [mark b3_take_younger]
+  2.892 s  breath exhale 2 links (landed)
   3.592 s  contact port pole_takes_from_younger (post_2.port) hour 18:30 at x 57.30 y 1.74
   3.592 s  kindle pole hour 18:30 at x 57.30 y 1.74
              pattern pole_takes_from_younger low 0.15 high 0.25
@@ -92,6 +93,7 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
   apex: feet 1.49 (perfect: bollard top + 1.35 = 1.49)
   13.100 s  landed light 14.18 m/s at x 68.64 y -0.46
              pattern landing low 0.23 high 0.00
+  13.308 s  breath exhale 1 link (landed)
   15.575 s  refuse port refused (post_5.port) at x 67.20 y 1.74
              pattern refused low 0.00 high 0.45
              flash post_5.port 2 frames
@@ -129,13 +131,13 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
   22.142 s  took_off launch vy 8.94 at x 67.16 y 1.08
   22.133 s  plant_latch iron (post_5.bar) in the air at x 67.20 y 0.94
   22.142 s  plant_resolve iron plant_perfect perfect (post_5.bar) in the air at x 67.20 y 0.94
-             pattern plant_perfect low 0.38 high 0.40
+             pattern plant_perfect low 0.40 high 0.42
              flash post_5.bar 2 frames
              hit-stop granted (1): the world holds, the flame moves on
-             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.40
+             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.40 high 0.42
   22.492 s  contact bell bell (high_bell.bell) in the air at x 70.00 y 4.79
   22.492 s  hitch bell (high_bell.bell) in the air at x 70.00 y 4.79
-             pattern bell low 0.25 high 0.20
+             pattern bell low 0.28 high 0.24
              flash high_bell.bell 2 frames
   22.933 s  landed roll 15.00 m/s at x 70.58 y -0.46
   22.933 s  rolled at x 70.58 y -0.46
@@ -145,6 +147,8 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
   off the bar (perfect): highest feet before the bell x 68.26 y 2.26 (bar top + 1.35 = 2.29); the high bell rang: yes
 
 == 14. bollard 4, then post 6's bar: a staircase of iron (ordinary, ordinary; ACTION 2.6)   [mark b14_staircase]
+             pattern exhale low 0.25 high 0.00
+  23.458 s  breath exhale 3 links (landed)
   27.350 s  took_off jump vy 8.51 at x 67.18 y -0.46
   27.683 s  plant_latch iron (bollard_4.top) in the air at x 69.35 y 0.14
   27.750 s  took_off launch vy 7.65 at x 69.14 y 0.25
@@ -156,16 +160,17 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
   28.000 s  plant_latch iron (post_6.bar) in the air at x 70.50 y 0.94
   28.108 s  took_off launch vy 7.56 at x 70.48 y 1.08
   28.108 s  plant_resolve iron plant_ordinary ordinary (post_6.bar) in the air at x 70.50 y 0.94
-             pattern plant_ordinary low 0.30 high 0.28
+             pattern plant_ordinary low 0.32 high 0.30
              flash post_6.bar 2 frames
              hit-stop granted (1): the world holds, the flame moves on
-             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.28
+             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.32 high 0.30
   the high bell in the air arc at any step of this ordinary rise: no
   off the bar: apex feet 1.94 (bar top + 1.00 = 1.94)
   28.725 s  landed hard 15.00 m/s at x 72.68 y -0.46
              pattern landing low 0.70 high 0.20
 
 == 15. the swinging sign from the ground (iron that swings away)   [mark b15_sign]
+  28.933 s  breath exhale 2 links (landed)
   30.308 s  contact sign sign (sign_1.sign) at x 72.20 y 1.69
              pattern iron low 0.12 high 0.20
              flash sign_1.sign 2 frames
@@ -216,16 +221,20 @@ measures (phases A and B; steps of 1/120 s):
   motor levels of the events (6.1, peaks after the link bonus):
     cap x2: low 0.00 high 0.15
     roll x1: low 0.20 high 0.00
-    flame_gives x3: low 0.18 high 0.30
+    flame_gives x3: low 0.20 high 0.32
     pole_takes_copy x1: low 0.22 high 0.25
     pole_takes_from_younger x1: low 0.15 high 0.25
     dry_tock x1: low 0.00 high 0.18
     refused x1: low 0.00 high 0.45
     iron x2: low 0.12 high 0.20
-    plant_ordinary x4: low 0.30 high 0.28
-    plant_perfect x2: low 0.38 high 0.40
-    bell x2: low 0.25 high 0.20
+    plant_ordinary x4: low 0.32 high 0.30
+    plant_perfect x2: low 0.40 high 0.42
+    bell x2: low 0.28 high 0.24
+    exhale x1: low 0.25 high 0.00
     landing x6: low up to 0.70 high up to 0.20
     the highest levels sent in a frame: low 0.70 high 0.45
+  pass M (the breath A7, the vault A4):
+    breaths with a link 4, the most links in one 3, answers 0, top speed 4.800 m/s
+    vaults 0 (perfect 0), plain jumps near the living 0
 every phase B verb seen: yes
-lab digest at the end: e8476e68a6db4556 (exact 9551a4aa4ddd1a98)
+lab digest at the end: e8476e68a6db4556 (exact 8dd94f1a6b4c1563)

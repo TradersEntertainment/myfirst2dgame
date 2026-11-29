@@ -179,6 +179,16 @@ struct FigureFrame {
     PoseKind kind = PoseKind::Idle;                    // the lab's reading of her state (ACTION 9.1)
     float move = 0.0f;                                 // the step's move input (-1..1): a stop is a released stick
     bool run = false;                                  // the input asks for a run (the stick past the walk threshold, no walk modifier)
+    // Pass M-2, the breath's layer (st_breath_show.h). All at their defaults when the layer is off: the body is then
+    // exactly pass L's (FeelLab::set_breath_style).
+    float heat = 0.0f;                                 // 0 .. 1 from the links: her lean, stride, cloth and how the pole is carried
+    std::int32_t vault_step = 0;                       // 1 .. 32 inside a vault (A4: plant 8, pivot 24): its four silhouettes
+    st::Vec2 vault_point;                              // where the pole's butt is planted (on the ground ahead)
+    bool vault_perfect = false;                        // judged perfect so far: more bend, a harder whip
+    float pole_bend = 0.0f;                            // m of bow at the pole's middle (negative: the whip past straight)
+    std::int32_t release_age = 1000;                   // steps since a vault's release
+    std::int32_t exhale_size = 0;                      // A7.9: 1 (0-2 links), 2 (3-5), 3 (6 and more)
+    std::int32_t exhale_age = 100000;                  // steps since that exhale
 };
 
 struct FigureSpring {
@@ -440,6 +450,10 @@ private:
     float staff_side_ = 1.0f;                // +1 the staff stands ahead of her, -1 behind her (the change of side)
     bool wheel_idle_ = false;                // the wheel now turning is the idle's small one (not a strike's flourish)
     bool wheel_ask_ = false;                 // the idle asks for its small wheel on this step
+    // pass M-2 (the breath's layer)
+    float heat_ = 0.0f;                      // the frame's heat (FigureFrame::heat)
+    float vault_lift_ = 0.0f;                // the pivot swings her body up over the pole: her pelvis above her feet's line (m)
+    bool exhale_wheel_ = false;              // a long exhale's pole round has been asked for
     float yoke_ = 0.0f;                      // 0 .. 1: the staff is across her shoulders (eased with its act)
     float braid_front_ = 0.0f;               // 0 .. 1: her head is turned back: the braid lies over her shoulder, down her front
     float touch_ = 0.0f;                     // 0 .. 1: crouched, her free hand goes down to the stone and comes back to her knee

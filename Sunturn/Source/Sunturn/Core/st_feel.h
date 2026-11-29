@@ -322,6 +322,26 @@ struct FeelStrike {
     // StrikeEvent::strength (st_strike_events.h)
     float edge_strength = 0.7f;           // [lab] a sweep contact at the arc's edge (1.0 at its centre)
     float plant_ordinary_strength = 0.75f;  // [lab] (perfect 1.0)
+    // 2.5 / A4 the vault (pass M; on the ground: running, down + X)
+    float vault_min_speed = 2.6f;         // m/s: slower, down + X is an ordinary sweep (A4.4)
+    std::int32_t vault_plant_steps = 8;   // the plant ...
+    std::int32_t vault_pivot_steps = 24;  // ... and the pivot; she leaves the ground on step plant + pivot (32)
+    std::int32_t vault_vertical_step = 12;  // the pole's vertical: this pivot step (the tick and the creak)
+    std::int32_t vault_perfect_steps = 5; // A4.2: the held jump within +- this many steps of the vertical
+    float vault_apex = 1.60f;             // m above the ground she planted on (feet)
+    float vault_apex_perfect = 1.85f;
+    float vault_perfect_vx_add = 0.3f;    // m/s added to the kept forward speed by a perfect vault
+    float vault_headroom = 2.4f;          // m of free height over the vault's path
+    float vault_path_clear = 3.3f;        // [lab] m: the path beyond the take-off (the ordinary clear) for the
+                                          // headroom and A4.5's living check
+    float vault_living_clear = 1.0f;      // A4.5: a living thing this near the path makes it a plain jump
+    // A7 the breath (pass M; read by Core/st_breath)
+    std::int32_t breath_step_steps = 24;  // A7.4: a landing survives a take-off within this many steps
+    std::int32_t breath_roll_keep_steps = 24;  // A7.4: a roll keeps the breath its whole length plus this
+    std::int32_t breath_answer_every = 4;      // A7.7: the place answers at every 4th link
+    std::int32_t breath_return_steps = 72;     // A7.6: the run cap (and the ribbon) return over 0.6 s
+    float ribbon_per_link = 0.35f;        // A7.6 presentation: the ember ribbon's length per link (m) ...
+    float ribbon_max = 2.5f;              // ... and its cap
 };
 
 struct Feel {

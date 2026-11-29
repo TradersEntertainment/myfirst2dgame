@@ -55,7 +55,7 @@ sunturn_feel_replay 3
 strip defaults
 hitstop on
 session script
-feel cd29be44d1a30551
+feel 8ad66e329df63af0
 preset 1+4
 start x42553333 xbeeb851f
 tunes 0
@@ -95,7 +95,7 @@ sev 260 kindle port none 6 0 x42653333 x3fdeb852
 sev 260 hitch port none 6 0 x42653333 x3fdeb852
 ev 322 landed 0 x414edad2 x4268716e xbeeb851f 37
 ev 327 footstep 1 x3f5b3826 x4268c319 xbeeb851f 37
-mark 344 b3_take_younger 36462a6aeec6abc8
+mark 344 b3_take_younger a90c3a36dcded227
 in 40 1 w
 in 18 0 -
 in 2 -1 w
@@ -134,7 +134,7 @@ in 1 0 s
 in 44 0 -
 sev 779 check_swing living none -1 0 x4275999a xbeae147b
 ev 790 landed 0 x40ccacbe x427101b6 xbeeb851f 37
-mark 822 b6_give da77e43dd46794d6
+mark 822 b6_give fad99f9bb3bf1c77
 in 68 -1 w
 ev 829 footstep 0 x3fc00000 x4270aaf3 xbeeb851f 37
 ev 885 footstep 1 x3fc00000 x426dde1b xbeeb851f 37
@@ -261,7 +261,7 @@ ev 2752 rolled 0 x4087ef9e x428d2a3c xbeeb851f 37
 ev 2790 roll_ended 0 x4087ef9e x428fdafc xbeeb851f 37
 in 22 0 -
 ev 2795 footstep 1 x3fb33124 x429017c8 xbeeb851f 37
-mark 2814 b14_staircase 797201a307084aa1
+mark 2814 b14_staircase 52d6fcc3ea7d9549
 in 432 -1 w
 ev 2866 footstep 0 x3fc00000 x428ed579 xbeeb851f 37
 ev 2922 footstep 1 x3fc00000 x428d6f29 xbeeb851f 37
@@ -291,7 +291,7 @@ ev 3373 took_off 3 x40f1e760 x428cf429 x3f89a241 -1
 sev 3373 plant_resolve iron plant_ordinary 23 0 x428d0000 x3f70a3d7
 in 62 0 -
 ev 3447 landed 1 15 x42915c45 xbeeb851f 37
-mark 3472 b15_sign 1a194ae7f1e4655d
+mark 3472 b15_sign 75b63da162a98a0d
 in 126 -1 w
 ev 3479 footstep 1 x3fc00000 x429157f6 xbeeb851f 37
 ev 3535 footstep 0 x3fc00000 x428ff1a6 xbeeb851f 37
@@ -324,11 +324,11 @@ in 1 0 s
 in 36 0 -
 sev 3996 whiff none none -1 0 x42981785 x3edb6656
 ev 4003 landed 0 x41176b24 x4294cd0d xbeeb851f 37
-mark 4024 b17_whiff b013e96a299700a2
+mark 4024 b17_whiff b06c6f455333da8e
 in 1 0 Ss
 stick 4024 0 0 0 0
 in 1 0 s
 in 96 0 -
 sev 4034 whiff none none -1 0 x429808d9 x3fcb7b28
-mark 4062 b18_end f32b49d85979130b
+mark 4062 b18_end 882cf7c23e97e5bd
 end 4122 e8476e68a6db4556

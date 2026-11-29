@@ -9,7 +9,8 @@
 #                                     must equal what feel_tool writes; the committed record must replay),
 #                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
 #                                     format-2 record must equal the committed files and replay; --trace feel twice)
-#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5) and their records (gcc20)
+#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5), _breath.txt (pass M)
+#                                     and their records (gcc20)
 #   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20; pass K: with the
 #                                     backdrop cards of pipeline/backdrop/gurup/backdrop.json)
 #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
@@ -42,6 +43,7 @@ FEEL_REPLAY := $(DATA)/feel_playthrough_A_replay.txt
 FEEL_PROBE  := $(DATA)/probe_feel.json
 FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
 FEEL_REPLAY_GOAL := $(DATA)/feel_playthrough_goal_replay.txt
+FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
 # pass K: the street's picture tiles behind the strip (cozykit/cards.py made the bkd_* cards from it)
 BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
 # pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
@@ -49,7 +51,8 @@ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
-            $(CORE_DIR)/st_feel.cpp $(CORE_DIR)/st_body.cpp $(CORE_DIR)/st_strike.cpp $(CORE_DIR)/st_feedback.cpp
+            $(CORE_DIR)/st_feel.cpp $(CORE_DIR)/st_body.cpp $(CORE_DIR)/st_strike.cpp $(CORE_DIR)/st_feedback.cpp \
+            $(CORE_DIR)/st_breath.cpp
 
 WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
         -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
@@ -207,12 +210,33 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	 cmp -s $(BUILD)/$(1)/feel_b_trace_1.txt $(BUILD)/$(1)/feel_b_trace_r.txt || \
 	  (echo "*** --trace feel (phase B): the play-through twice and its record replayed traced differently in configuration $(1)"; exit 1)
 	@echo "        [$(1)] --trace feel (phase B): the play-through twice and its record replayed give byte-equal body, strike and feedback traces"
-	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
+	@$(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --record $(BUILD)/$(1)/feel_playthrough_breath_replay.txt > $(BUILD)/$(1)/feel_playthrough_breath.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_playthrough_breath.txt; echo "*** the breath's showpiece (pass M) FAILED in configuration $(1)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/feel_playthrough_breath.txt feel_playthrough_breath.txt || \
+	  (diff feel_playthrough_breath.txt $(BUILD)/$(1)/feel_playthrough_breath.txt | head -n 20; \
+	   echo "*** the showpiece of $(1) differs from native/demo/feel_playthrough_breath.txt (make -C native/demo feel_playthrough)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/feel_playthrough_breath_replay.txt $(FEEL_REPLAY_BREATH) || \
+	  (diff $(FEEL_REPLAY_BREATH) $(BUILD)/$(1)/feel_playthrough_breath_replay.txt | head -n 20; \
+	   echo "*** the showpiece record of $(1) differs from Content/Sunturn/Data/feel_playthrough_breath_replay.txt (make -C native/demo feel_playthrough)"; exit 1)
+	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_BREATH) > $(BUILD)/$(1)/feel_replay_breath.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_replay_breath.log; echo "*** the committed showpiece record does not replay in configuration $(1)"; exit 1)
+	@echo "        [$(1)] showpiece (pass M): the vault, the upper route, sixteen links in one breath, the gap; identical to feel_playthrough_breath.txt; its record replays byte for byte"
+	@for hs in on reduced off; do \
+	  $(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --hitstop $$$$hs --trace feel $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt > /dev/null 2>&1 ; \
+	  $(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --hitstop $$$$hs --trace feel $(BUILD)/$(1)/feel_m_trace_$$$$hs-2.txt > /dev/null 2>&1 ; \
+	  test -s $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt && cmp -s $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt $(BUILD)/$(1)/feel_m_trace_$$$$hs-2.txt || \
+	    { echo "*** --trace feel (pass M, hit-stop $$$$hs): the showpiece twice traced differently in configuration $(1)"; exit 1; }; \
+	done
+	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_BREATH) --trace feel $(BUILD)/$(1)/feel_m_trace_r.txt > /dev/null 2>&1 && \
+	 cmp -s $(BUILD)/$(1)/feel_m_trace_on-1.txt $(BUILD)/$(1)/feel_m_trace_r.txt || \
+	  (echo "*** --trace feel (pass M): the showpiece record replayed traced differently from the play in configuration $(1)"; exit 1)
+	@echo "        [$(1)] --trace feel (pass M): the showpiece twice per hit-stop setting (on, reduced, off) and its record replayed give byte-equal body, strike, breath and feedback traces"
+	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** the living body's measures FAILED in configuration $(1) (a record did not replay under it)"; exit 1)
 	@grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures.txt && \
-	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt || \
+	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures.txt || \
 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
-	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B and goal replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254; /'
+	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B, goal and the showpiece (pass M) replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753; /'
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
@@ -253,6 +277,8 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_B.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt"
 	@$(BUILD)/gcc20/feel_tool play-goal --data $(DATA) --record $(FEEL_REPLAY_GOAL) > feel_playthrough_goal.txt
 	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
+	@$(BUILD)/gcc20/feel_tool play-breath --data $(DATA) --record $(FEEL_REPLAY_BREATH) > feel_playthrough_breath.txt
+	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
 
 probe_feel: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(FEEL_PROBE)

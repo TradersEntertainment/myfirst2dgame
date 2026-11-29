@@ -653,7 +653,7 @@ Strip default_strip() {
     s.blocks.push_back(block(50.2f, 51.4f, -6.0f, -0.46f, StripLook::Foothold, true));   // the foothold
     s.blocks.push_back(block(51.4f, 52.4f, -8.0f, -6.0f, StripLook::Void, false));       // the channel floor
     s.blocks.push_back(block(52.4f, 93.0f, -6.0f, -0.46f, c, true));     // zones 2 and 3: flat floor
-    s.blocks.push_back(block(93.0f, 93.6f, -6.0f, 6.0f, c, false));      // east end wall
+    s.blocks.push_back(block(103.0f, 103.6f, -6.0f, 6.0f, c, false));    // east end wall (pass M: moved from x 93 to 103)
     // Zone 2 (iron, phase B): the posts, bollards, bell and signs are strike points (build_zone2_world;
     // feel_tool draws them as statics); two houses stand behind the plane.
     s.blocks.push_back(dressing(57.5f, 61.5f, -0.46f, 3.4f, 2.6f, 5.6f, false));
@@ -663,20 +663,38 @@ Strip default_strip() {
     s.blocks.push_back(dressing(85.0f, 89.0f, -0.46f, 3.5f, 2.6f, 5.6f, false));
     s.blocks.push_back(dressing(81.6f - 0.06f, 81.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
     s.blocks.push_back(dressing(89.6f - 0.06f, 89.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
+    // Pass M (stage M-1): the vault gap, at the strip's east end, beyond everything (the strip is 10 m longer: the
+    // east wall stands at 103 instead of 93), so the six posts, the goal, the 38 m of flat floor the living body's
+    // tests run on (x 54.4 - 92.4) and every record stay as they were, and nobody on the way to a lamp ever meets
+    // it. Appended last, so every older segment keeps its index. The street goes on to the wall (the gap's floor
+    // is the street itself: the lower path); a 0.6 m terrace (4 m: room to land running from a jump and plant); a
+    // 3.0 m gap; a lower landing 0.35 m under the terrace that an ordinary vault reaches; the upper landing at the
+    // terrace's height 3.6 m from its lip that only a perfect vault reaches in flight (ACTION 8.1: "his bench on
+    // the landing"). The lower landing lies more than 0.30 m under the upper lip, so an ordinary vault that comes
+    // down on it never mantles up. Walkers hop the 0.25 m and 0.6 m blocks.
+    s.blocks.push_back(block(93.0f, 103.0f, -6.0f, -0.46f, c, true));    // the street on to the moved wall
+    s.blocks.push_back(block(93.5f, 97.5f, -0.46f, 0.14f, c, true));     // V: the take-off terrace
+    s.blocks.push_back(block(100.5f, 101.1f, -0.46f, -0.21f, c, true));  // V: the lower landing
+    s.blocks.push_back(block(101.1f, 103.0f, -0.46f, 0.14f, c, true));   // V: the upper landing (to the wall)
 
     s.start = st::Vec2{27.4f, 0.0f};
     s.zone1_x0 = 26.6f;
     s.zone1_x1 = 52.4f;
     s.zone2_x1 = 75.0f;
-    s.zone3_x1 = 93.0f;
+    s.zone3_x1 = 103.0f;   // pass M: the vault gap's end (was 93)
     s.gap_x0 = 35.6f;
     s.gap_x1 = 37.5f;
     s.reach_x0 = 38.9f;
     s.reach_x1 = 41.2f;
     s.gap_top_y = 1.74f;
     s.gap_low_y = -0.46f;
+    s.vault_lip_x = 97.5f;
+    s.vault_far_x = 100.5f;
+    s.vault_upper_x = 101.1f;
+    s.vault_top_y = 0.14f;
+    s.vault_low_y = -0.21f;
     s.camera_x_lo = 32.5f;
-    s.camera_x_hi = 87.0f;
+    s.camera_x_hi = 97.0f;   // pass M: the vault gap in frame (was 87; nothing west of x 85 frames differently)
     s.zone2_x0 = 52.4f;
     build_strip_collision(s);
     build_zone2_world(s);
@@ -711,6 +729,17 @@ void build_zone2_world(Strip& s) {
     st::add_bell(w, "high_bell", st::Vec2{70.0f, g + 5.25f});
     st::add_sign(w, "sign_1", st::Vec2{72.2f, g + 2.15f});
     st::add_sign(w, "sign_2", st::Vec2{73.7f, g + 1.95f});
+    // Pass M (stage M-1): iron beyond the posts, so that one breath can reach sixteen different things (ACTION
+    // A7.7's "his round" count; the brief allows bollards, a bell and signs between or beyond the posts). Zone 2
+    // alone gives eleven to a fluent line (its bars are passed over at a run: each lies 1.15 m past a bollard
+    // whose bounce clears it). East of x 76.8 (no phase B or goal record comes within a sweep's reach of it) and
+    // west of the vault terrace (x 81): no lamp, so the goal and the six posts are untouched. Appended last:
+    // every older point keeps its index.
+    st::add_bollard(w, "bollard_5", 76.8f, g);                  // a bounce off the first new iron ...
+    st::add_sign(w, "sign_3", st::Vec2{77.9f, g + 1.85f});      // ... a sign struck on its rise ...
+    st::add_bollard(w, "bollard_6", 78.9f, g);                  // ... a second bollard to bounce on ...
+    st::add_bell(w, "lane_bell", st::Vec2{80.0f, g + 2.45f});   // ... a bell (it outranks iron in the choice,
+    st::add_sign(w, "sign_4", st::Vec2{80.8f, g + 2.05f});      // A2.2, so it hangs before the last sign)
     st::StrikeLiving pigeon;
     pigeon.id = "pigeon";
     pigeon.at = st::Vec2{60.95f, g + 0.12f};
@@ -1534,6 +1563,7 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
     preset_ = std::string(preset);
     lab_detail::choices_of(preset_, runup_choice_, length_choice_);
     body_ = st::BodyMotion();
+    held_cap_bonus_ = 0.0f;
     start_ = start;
     st::place_body(body_, start, tuning_, strip_.collision);
     steps_ = 0;
@@ -1569,6 +1599,9 @@ void FeelLab::reset_world() {
     strike_ = st::StrikeState();
     st::init_strike(strike_, world_);
     strike_events_.clear();
+    st::init_breath(breath_);   // pass M
+    breath_events_.clear();
+    brev_count_ = 0;
     st::feedback_reset(fb_);
     fb_out_ = st::FeedbackOut();
     hands_carry_ = false;
@@ -1609,6 +1642,7 @@ void FeelLab::reset_presentation() {
     cam_y_ = body_.pos.y;
     motion_ = LabMotion();
     advance_motion(st::BodyEvents());
+    show_.reset();
     if (figure_style_ == LabFigureStyle::Living) {
         figure_.reset();
         step_figure(st::BodyEvents(), LabInput(), true);
@@ -1702,6 +1736,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     event_count_ = 0;
     events_dropped_ = 0;
     sev_count_ = 0;
+    brev_count_ = 0;
     sev_dropped_ = 0;
     cue_count_ = 0;
     contact_clicks_ = 0;
@@ -1789,6 +1824,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         sev_count_ = 0;
         sev_dropped_ = 0;
         cue_count_ = 0;
+        brev_count_ = 0;
     }
     const bool was_grounded = st::body_grounded(body_);
     st::BodyEvents ev;
@@ -1811,6 +1847,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         const std::int32_t prev_phase = static_cast<std::int32_t>(strike_.phase);
         const std::int32_t prev_phase_steps = strike_.phase_steps;
         strike_events_.clear();
+        breath_events_.clear();
         if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
                                in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed)) {
             // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
@@ -1831,15 +1868,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         const bool frozen = st::feedback_begin_step(fb_);
         if (frozen) {
             // A8.1: nothing moves, no gameplay timer runs; presses are buffered for after the freeze.
-            st::hold_body(body_, bin, tuning_);
-            st::hold_strike(strike_, bin);
+            // A4.2: a jump pressed during a vault is held by the strike even in a freeze (it never reaches the body)
+            st::BodyInput held = bin;
+            st::strike_filter_input(strike_, held);
+            st::hold_body(body_, held, tuning_);
+            st::hold_strike(strike_, held);
             if (in.hands_pressed) hands_carry_ = true;
         } else {
             const bool hands = in.hands_pressed || hands_carry_;
             hands_carry_ = false;
             if (hands && body_.phase == st::BodyPhase::Grounded) {
                 // E / pad B: back to where this session began (the lab's teleport, not a rule); the pole
-                // is put away mid-swing.
+                // is put away mid-swing. A7.5: her hands end the breath.
+                st::end_breath(breath_, body_, strike_, strike_p_, st::BreathEnd::Hands, body_.step, breath_events_);
                 st::place_body(body_, start_, tuning_, strip_.collision);
                 strike_.phase = st::StrikePhase::Idle;
                 strike_.phase_steps = 0;
@@ -1849,6 +1890,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 strike_.cap_hold_steps = 0;
                 strike_.cap_lamp = -1;
                 strike_.cap_after_meeting = false;   // R3: the sweep it waited for is put away too
+                strike_.vault_vx = 0.0f;             // pass M: a vault under way is put away too
+                strike_.vault_ground_y = 0.0f;
+                strike_.vault_jump = -1;
                 returned = true;
             } else {
                 std::array<std::uint8_t, 32> lit_before = {};
@@ -1856,12 +1900,26 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                     lit_before[i] = world_.lamps[i].lit ? 1u : 0u;
                 }
                 const bool pole_lit_before = strike_.pole.lit;
-                st::step_body(body_, bin, tuning_, strip_.collision, ev);
-                st::step_strike(strike_, body_, bin, tuning_, strike_p_, world_, ev, strike_events_);
+                // pass M: the vault holds a jump pressed during it (A4.2); the breath follows the strike (A7)
+                st::BodyInput fin = bin;
+                st::strike_filter_input(strike_, fin);
+                st::step_body(body_, fin, tuning_, strip_.collision, ev);
+                st::step_strike(strike_, body_, fin, tuning_, strike_p_, world_, ev, strike_events_, &strip_.collision);
+                st::step_breath(breath_, body_, ev, strike_events_, strike_, tuning_.p, strike_p_, breath_events_);
+                if (held_cap_bonus_ > 0.0f) body_.run_cap_bonus = st::max_of(held_cap_bonus_, body_.run_cap_bonus);
                 st::FeedbackContext ctx;
                 ctx.origin = st::Vec2{body_.pos.x, body_.pos.y + strike_p_.shoulder_height};
+                ctx.links = breath_.links;   // 6.1: the link bonus (this step's links counted)
                 st::feedback_strike_events(fb_, feedback_p_, strike_events_, ctx);
                 st::feedback_body_events(fb_, feedback_p_, ev, ctx);
+                // 6.1 the breath's exhale (3 links or more), after the landing pulse
+                for (std::int32_t i = 0; i < breath_events_.count; ++i) {
+                    const st::BreathEvent& be = breath_events_.items[static_cast<std::size_t>(i)];
+                    if (be.kind == st::BreathEventKind::End && be.links >= 3) {
+                        st::feedback_play(fb_, feedback_p_, st::RumblePatternId::Exhale, st::RumbleCategory::Body, false, be.links,
+                                          1.0f, -1, body_.pos);
+                    }
+                }
                 // R2: the landings that end a stretch with a spring in it (light by the spring rule or not)
                 for (std::int32_t i = 0; i < ev.count; ++i) {
                     const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
@@ -1902,6 +1960,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         if (trace_ != nullptr) {
             st::append_body_trace(*trace_, body_, bin, ev);
             st::append_strike_trace(*trace_, strike_, strike_events_);
+            st::append_breath_trace(*trace_, breath_, breath_events_);
             st::append_feedback_trace(*trace_, fb_out_);
         }
         measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
@@ -1957,6 +2016,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
     take_events(ev);
     if (strike_on_) {
         take_strike_events(strike_events_);
+        take_breath_events(breath_events_);
+        measures_.top_speed = st::max_of(measures_.top_speed, std::fabs(body_.vel.x));
     }
     goal_event_now_ = false;
     if (strike_on_) {
@@ -2010,6 +2071,26 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         }
         step_camera(false, hold);
     }
+    if (strike_on_) {
+        // pass M-2: the breath made visible (presentation only: stepped every step whatever the style, so that a
+        // style switched on shows the truth at once; nothing reads it back but the drawing)
+        if (returned) show_.reset();
+        BreathShowInput si;
+        si.breath = &breath_;
+        si.breath_events = &breath_events_;
+        si.strike_events = &strike_events_;
+        si.strike = &strike_;
+        si.world = &world_;
+        si.numbers = &strike_p_;
+        si.collision = &strip_.collision;
+        si.pole_tip = pole_tip_;
+        si.feet = body_.pos;
+        si.vel = body_.vel;
+        si.grounded = st::body_grounded(body_);
+        si.frozen = fb_out_.frozen;
+        si.step = steps_;
+        show_.step(si);
+    }
     if (recorder_ != nullptr) {
         recorder_->record_step(in, steps_ - 1u, ev);
         if (strike_on_) {
@@ -2023,6 +2104,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
             st::append_int(name, static_cast<std::int64_t>(steps_ / 120u));
             name += "s";
             mark(name);
+        }
+    }
+}
+
+void FeelLab::take_breath_events(const st::BreathEvents& ev) {
+    for (std::int32_t i = 0; i < ev.count; ++i) {
+        const st::BreathEvent& e = ev.items[static_cast<std::size_t>(i)];
+        if (e.kind == st::BreathEventKind::Answer) ++measures_.answers;
+        if (e.kind == st::BreathEventKind::End && e.links > 0) ++measures_.breaths;
+        if (e.kind == st::BreathEventKind::Link) measures_.max_links = st::max_of(measures_.max_links, e.links);
+        if (brev_count_ < lab_max_breath_events) {
+            LabBreathEvent& le = brevents_[static_cast<std::size_t>(brev_count_)];
+            le.step = steps_ - 1u;
+            le.e = e;
+            ++brev_count_;
         }
     }
 }
@@ -2126,6 +2222,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
                 pigeon_wait_ = st::max_of(pigeon_wait_, 60);          // and stands a moment (A10.3)
                 break;
             case st::StrikeEventKind::Hitch: ++m.hitches; break;
+            case st::StrikeEventKind::VaultPlant: ++m.vaults; break;
+            case st::StrikeEventKind::VaultTick: break;
+            case st::StrikeEventKind::VaultRelease:
+                if (e.perfect) ++m.vaults_perfect;
+                break;
+            case st::StrikeEventKind::VaultPlainJump: ++m.vault_plain_jumps; break;
         }
     }
     // a plant that ended this step (after this step's events: a latch and a resolve may share the step)
@@ -2404,6 +2506,21 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
         f.kind = pose_.kind;
         f.move = in.move;
         f.run = in.move != 0.0f && !in.walk && std::fabs(in.move) >= tuning_.p.walk_stick_below;
+        if (strike_on_ && breath_style_ == LabBreathStyle::On) {
+            // pass M-2: her body takes the breath (the show's state of the last step; the vault's step is this one's)
+            f.heat = show_.heat();
+            f.vault_step = strike_.phase == st::StrikePhase::Vault ? strike_.phase_steps : 0;
+            f.vault_point = show_.vault_point();
+            if (f.vault_step > 0 && f.vault_step <= 1) {
+                const float dir = strike_.vault_vx != 0.0f ? (strike_.vault_vx > 0.0f ? 1.0f : -1.0f) : static_cast<float>(body_.facing < 0 ? -1 : 1);
+                f.vault_point = st::Vec2{body_.pos.x + dir * 0.9f, strike_.vault_ground_y};
+            }
+            f.vault_perfect = show_.vault_perfect();
+            f.pole_bend = show_.pole_bend();
+            f.release_age = show_.release_age();
+            f.exhale_size = show_.exhale_size();
+            f.exhale_age = show_.exhale_age();
+        }
         figure_.advance(f);
         // dust the living body asks for (a stop's heel): one of the J-2 layer's puffs (the oldest gives way)
         FigurePuff puff;
@@ -2903,6 +3020,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     if (b.phase == st::BodyPhase::Grounded || b.phase == st::BodyPhase::Roll) {
         frame_y = b.pos.y;
     }
+    // pass M-2 (6.3): in a breath of three links or more the frame rises to hold her apex (switchable off)
+    const bool breath_cam = strike_on_ && breath_style_ == LabBreathStyle::On && breath_camera_;
+    if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
+        frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - 0.6f), st::clamp01(show_.camera_rise() / 0.55f));
+    }
     const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
     if (snap) {
         look_ = look_target;
@@ -2916,7 +3038,8 @@ void FeelLab::step_camera(bool snap, bool frozen) {
         lab_detail::smooth_damp(cam_x_, cam_vx_, x_target, cp.smooth_s, lab_step_s);
         lab_detail::smooth_damp(cam_y_, cam_vy_, frame_y, cp.smooth_s, lab_step_s);
     }
-    const float dist = zone_cam_ ? cp.zone_distance : cp.distance;
+    // pass M-2 (A7.9, 6.3): the breath dolly, 2 % a link from link 3, 4 % at most (switchable off)
+    const float dist = (zone_cam_ ? cp.zone_distance : cp.distance) * (breath_cam ? show_.camera_dolly() : 1.0f);
     LabCameraView& v = camera_;
     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
@@ -3279,7 +3402,9 @@ void FeelLab::world_view(LabWorldView& v) const {
                            : 0.0f;
     auto swing_of = [&](std::size_t point) {
         const float own = point < strike_.swing_angle.size() ? strike_.swing_angle[point] : 0.0f;
-        return (point < world_.points.size() && world_.points[point].kind == st::StrikeKind::Bell) ? own + bell_ring : own;
+        // pass M-2: the place answers (A7.7): the signs' wave, the bells stirring by themselves
+        const float answer = breath_style_ == LabBreathStyle::On ? show_.point_swing(world_, static_cast<std::int32_t>(point)) : 0.0f;
+        return ((point < world_.points.size() && world_.points[point].kind == st::StrikeKind::Bell) ? own + bell_ring : own) + answer;
     };
     for (std::size_t i = 0; i < world_.points.size(); ++i) {
         const st::StrikePoint& p = world_.points[i];
@@ -3317,8 +3442,10 @@ void FeelLab::world_view(LabWorldView& v) const {
                 const float sa = std::sin(a);
                 const float ca = std::cos(a);
                 const st::Vec3 flame{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.13f};
-                add_glow(LabGlowKind::Flame, flame, 0.20f, r, g, b, 6.0f);
-                add_glow(LabGlowKind::Flame, st::Vec3{flame.x, flame.y, flame.z - 0.01f}, 0.07f, 1.0f, 0.85f, 0.6f, 12.0f);
+                // pass M-2, the exhale's answer: the lamps she lit in the breath swell once, in the order she lit them
+                const float swell = breath_style_ == LabBreathStyle::On ? show_.lamp_swell(li) : 0.0f;
+                add_glow(LabGlowKind::Flame, flame, 0.20f * (1.0f + 1.6f * swell), r, g, b, 6.0f * (1.0f + 1.5f * swell));
+                add_glow(LabGlowKind::Flame, st::Vec3{flame.x, flame.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell), 1.0f, 0.85f, 0.6f, 12.0f);
                 if (v.light_count < lab_max_lights) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                     L.id = v.light_count;
@@ -3326,7 +3453,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                     L.r = r;
                     L.g = g;
                     L.b = b;
-                    L.candela = 4.0f;
+                    L.candela = 4.0f * (1.0f + 1.5f * swell);
                     L.radius = 6.0f;
                     ++v.light_count;
                 }
@@ -3382,6 +3509,33 @@ void FeelLab::world_view(LabWorldView& v) const {
         float b = 0.6f;
         lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
         add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
+    }
+    // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
+    // shed it (a capped pole: a faint grey trail, no glow), its sparks, a perfect vault's burst; the answer's pigeons
+    if (breath_style_ == LabBreathStyle::On) {
+        for (std::int32_t i = 0; i < show_.mote_count(); ++i) {
+            const ShowMote& m = show_.mote(i);
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+        }
+        for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
+            const ShowMote m = show_.spark(i);
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+        }
+        {
+            const ShowMote m = show_.exhale_glow();
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+        }
+        for (std::int32_t i = 0; i < show_max_birds; ++i) {
+            const ShowBird& bd = show_.bird(i);
+            if (!bd.on) continue;
+            const float flap = std::sin(bd.wing);
+            add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, bd.pos.x, bd.pos.y - 0.06f, bd.pos.z, 0.22f, 0.12f, 0.12f));
+            LabPart wing = shape_part(LabShape::Box, LabTint::Pigeon, 0.0f, 0.0f, bd.pos.z - 0.02f, 0.05f, 0.24f, 0.10f);
+            // the wing beats about its root on the bird's back: up over the back, then down under it
+            wing.base = st::Vec3{bd.pos.x - bd.dir * 0.02f, bd.pos.y - 0.02f, bd.pos.z - 0.02f};
+            wing.roll_deg = (-bd.dir * (35.0f + 55.0f * flap));
+            add_part(wing);
+        }
     }
     add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
 }
@@ -3568,6 +3722,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
             s += "  cap held ";
             put_i(s, ss.cap_hold_steps);
         }
+        state.push_back(s);
+        // pass M: the breath for whoever tunes it (A7.10: never on the game's screen)
+        s = "nefes / breath ";
+        s += breath_.alive ? "on" : "-";
+        s += "  links ";
+        put_i(s, breath_.links);
+        s += "  run cap +";
+        lab_detail::put_fixed(s, breath_.cap_bonus, 3);
+        s += "  ribbon ";
+        lab_detail::put_fixed(s, breath_.ribbon, 2);
+        s += " m";
+        if (ss.phase == st::StrikePhase::Vault) s += ss.vault_jump >= 0 ? "  vault: jump held" : "  vault";
         state.push_back(s);
         s = "donma / hit-stop ";
         s += fb_out_.frozen ? "FROZEN" : "-";
@@ -3766,6 +3932,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
         d.put(m.put_outs);
         d.put(m.freezes);
         d.put(m.frozen_steps);
+        // pass M: the breath's rule state and the vault's (they decide later steps: links, the step's window, the
+        // run cap, the held jump), folded only when they are not at rest (a lab with no link and no vault hashes
+        // as before)
+        const st::BreathState& br = lab.breath();
+        if (br.links > 0 || br.vaulting || br.cap_bonus != 0.0f || br.return_left > 0 || ss.phase == st::StrikePhase::Vault) {
+            d.put(br.alive ? 1 : 0);
+            d.put(br.links);
+            d.put(br.visited_count);
+            d.put(br.window ? 1 : 0);
+            d.put(static_cast<std::int64_t>(br.window_from));
+            d.put(br.window_steps);
+            d.put(br.holding ? 1 : 0);
+            d.put(br.vaulting ? 1 : 0);
+            d.put(br.answered);
+            d.milli(br.cap_bonus);
+            d.put(br.return_left);
+            d.milli(ss.vault_vx);
+            d.milli(ss.vault_ground_y);
+            d.put(ss.vault_jump);
+        }
     }
     return d.h;
 }
@@ -3777,11 +3963,53 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
     if (lab.strike_layer()) {
         d.put(static_cast<std::int64_t>(st::strike_digest(lab.strike(), lab.world())));
         d.put(static_cast<std::int64_t>(st::feedback_digest(lab.feedback())));
+        const st::BreathState& br = lab.breath();
+        if (br.links > 0 || br.vaulting || br.cap_bonus != 0.0f || br.return_left > 0) {   // pass M (at rest: as before)
+            d.put(static_cast<std::int64_t>(st::breath_digest(br)));
+        }
         d.put(lab.pigeon_wait());
         d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
         d.put(lab.hands_carried() ? 1 : 0);
     }
     return d.h;
+}
+
+std::string lab_breath_event_text(const LabBreathEvent& le, const st::StrikeWorld& w) {
+    const st::BreathEvent& e = le.e;
+    std::string s;
+    switch (e.kind) {
+        case st::BreathEventKind::Answer:
+            // A7.7: stage M-2 makes the place answer; until then the answer is this line
+            s = "breath answer ";
+            s += st::fmt_int(e.links);
+            s += " (the place answers)";
+            break;
+        case st::BreathEventKind::End:
+            if (e.links <= 0) return s;
+            s = "breath exhale ";
+            s += st::fmt_int(e.links);
+            s += e.links == 1 ? " link (" : " links (";
+            s += std::string(st::breath_end_name(e.why));
+            s += ")";
+            break;
+        case st::BreathEventKind::Link:
+            s = "breath link ";
+            s += st::fmt_int(e.links);
+            if (e.point >= 0 && static_cast<std::size_t>(e.point) < w.points.size()) {
+                s += " ";
+                s += w.points[static_cast<std::size_t>(e.point)].id;
+            }
+            break;
+        case st::BreathEventKind::Kept:
+            s = "breath kept over a landing (";
+            s += st::fmt_int(e.links);
+            s += e.links == 1 ? " link)" : " links)";
+            break;
+        case st::BreathEventKind::Start:
+        case st::BreathEventKind::Repeat:
+            break;
+    }
+    return s;
 }
 
 std::string lab_strike_event_text(const LabStrikeEvent& le, const st::StrikeWorld& w) {
@@ -4182,6 +4410,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += " high ";
     put_fixed(out, m.frame_high_max, 2);
     out += "\n";
+    if (m.breaths > 0 || m.vaults > 0 || m.vault_plain_jumps > 0) {
+        out += "  pass M (the breath A7, the vault A4):\n    breaths with a link ";
+        put_i(out, m.breaths);
+        out += ", the most links in one ";
+        put_i(out, m.max_links);
+        out += ", answers ";
+        put_i(out, m.answers);
+        out += ", top speed ";
+        put_fixed(out, m.top_speed, 3);
+        out += " m/s\n    vaults ";
+        put_i(out, m.vaults);
+        out += " (perfect ";
+        put_i(out, m.vaults_perfect);
+        out += "), plain jumps near the living ";
+        put_i(out, m.vault_plain_jumps);
+        out += "\n";
+    }
 }
 
 // =================================================================================================
@@ -4858,7 +5103,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             FeelStrikeRecordEvent e;
             std::int32_t perfect = 0;
             if (out.format < 2 || tk.n != 9 || !read_u32(tk.t[1], e.step) ||
-                !lab_detail::enum_from(tk.t[2], 10, st::strike_event_name, e.kind) ||
+                !lab_detail::enum_from(tk.t[2], 14, st::strike_event_name, e.kind) ||
                 !lab_detail::enum_from(tk.t[3], 8, st::strike_target_name, e.target) ||
                 !lab_detail::enum_from(tk.t[4], 13, st::strike_contact_name, e.contact) || !read_i32(tk.t[5], e.point) ||
                 !read_i32(tk.t[6], perfect) || (perfect != 0 && perfect != 1) || !read_float(tk.t[7], e.at.x) ||

@@ -14,8 +14,9 @@
 // Contract:
 // - The strike reads the body's strike buffer (pressed within strike_buffer_steps; A1.4's arc lock and
 //   the buffer through landing recovery and hit-stop are the body's) and the input's down / cap.
-// - It writes to the body only through launch_body (the plant's spring, A3.4), the hitch (vy, A2.6) and
-//   the 85 % run cap of a grounded sweep. It writes the lamps' flames (R2, R1.4) and the pole's.
+// - It writes to the body only through launch_body (the plant's spring, A3.4; the vault's flight, A4), the
+//   hitch (vy, A2.6), the 85 % run cap of a grounded sweep and, during a vault's plant and pivot, her kept
+//   forward speed (pass M). strike_filter_input holds a jump pressed during a vault (A4.2). It writes the lamps' flames (R2, R1.4) and the pole's.
 // - It never touches collision: strike points never collide with Lale (A1.3, A9.4). It never reads a
 //   grade, a link or a breath into a rule and feeds no trigger (A7.12, A9.9).
 // - Deterministic; no allocation in step_strike / hold_strike once init_strike sized the state for the
@@ -254,6 +255,7 @@ enum class StrikePhase : std::uint8_t {
     Sweep,      // startup, active (contact), recovery (2.5)
     Gather,     // the check-swing: the pole to her chest, no contact (A10.3)
     Plant,      // startup + seeking, then latched until resolve (A3)
+    Vault,      // pass M (A4): plant 8, pivot 24, she leaves the ground on step 32
 };
 
 struct StrikeState {
@@ -288,6 +290,12 @@ struct StrikeState {
     // contact step after the meeting, or when the sweep whiffs or turns into a check-swing.
     bool cap_after_meeting = false;
 
+    // --- the vault (A4; pass M). At rest every field is its default (a state that never vaulted hashes as before) ---
+    float vault_vx = 0.0f;          // the forward speed at the plant (kept through the pivot, A4 / 2.5)
+    float vault_ground_y = 0.0f;    // the ground she planted on: the apex is measured from it
+    std::int32_t vault_jump = -1;   // A4.2: the vault step of the first jump press during it (held, judged at
+                                    // the vertical), -1 none
+
     // --- per point, sized by init_strike to the world ---
     std::vector<std::uint8_t> hitched;     // A2.6 once per fixture per breath
     std::vector<std::uint8_t> in_reach;    // A9.3 inside the current arc last step
@@ -306,15 +314,30 @@ void init_strike(StrikeState& s, const StrikeWorld& w);
 // appended to them). Clears `out` and appends this step's strike events.
 void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
                  StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out);
+// The same with the collision, which the vault's headroom (2.5: 2.4 m over its path) reads. Without it (the
+// overload above) the headroom is taken as clear.
+void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
+                 StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out, const Collision* collision);
+
+// Pass M, A4.2: called with the step's input BEFORE step_body (and before hold_body in a hit-stop). While a vault
+// is under way a jump press never reaches the body (it never cancels the vault): the first one is held in the
+// state and judged at the pole's vertical. Outside a vault it changes nothing.
+void strike_filter_input(StrikeState& s, BodyInput& in);
+
+// Pass M, A4: whether down + X now would vault (running at vault_min_speed or more, grounded and free, outside
+// a no-vault box, with the headroom), and whether A4.5 would turn it into a plain jump (a living thing within
+// vault_living_clear of the path). collision may be null (headroom clear).
+bool vault_headroom_clear(const Collision& c, const BodyTuning& bt, Vec2 feet, std::int32_t facing, float speed,
+                          const FeelStrike& p);
+bool vault_path_has_living(const StrikeWorld& w, Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p);
 
 // A hit-stop step (A8.1): a cap press is kept for the next step; nothing advances or moves.
 void hold_strike(StrikeState& s, const BodyInput& in);
 
-// Ends the breath for the hitch memory (A2.6 "once per fixture per breath"). Until st_breath (phase
-// C) owns the breath, step_strike calls it on every grounded step.
-// TODO(phase C, st_breath): A7.4 keeps a breath alive across a landing for 24 steps. When st_breath lands,
-// it must own this call (step_strike stops calling it on grounded steps), and a test must show that a
-// landing, a re-jump within 24 steps and the same fixture give no second hitch.
+// Ends the breath for the hitch memory (A2.6 "once per fixture per breath"). Pass M: st_breath owns the breath
+// and calls this when a breath ends (A7.4, A7.5); step_strike no longer calls it on grounded steps, so a landing
+// kept by the step and a re-jump give no second hitch on the same fixture (test breath_A2_6_hitch_memory_ends_with
+// _the_breath). init_strike clears it too.
 void strike_end_breath(StrikeState& s);
 
 // ---------------------------------------------------------------------------------------------

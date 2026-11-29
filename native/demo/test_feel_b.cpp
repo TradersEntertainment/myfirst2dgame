@@ -160,15 +160,22 @@ void test_zone2_layout(Suite& s) {
     std::int32_t bollards = 0;
     std::int32_t bells = 0;
     std::int32_t signs = 0;
+    // pass M: iron beyond the posts (x 76.8 - 80.8, east of zone 2: two bollards, a bell, two signs) so that one
+    // breath can reach sixteen different things; zone 2 itself is as it was
+    std::int32_t m_bollards = 0;
+    std::int32_t m_bells = 0;
+    std::int32_t m_signs = 0;
     for (const st::StrikePoint& p : w.points) {
+        const bool beyond = p.at.x > strip.zone2_x1;
         if (p.id.find("bollard_") == 0) {
-            ++bollards;
+            ++(beyond ? m_bollards : bollards);
             s.expect(near(p.at.y - g, 0.6f) && p.sweep && p.plant, p.id + ": a 0.6 m bollard, swept and planted");
         }
-        bells += p.kind == st::StrikeKind::Bell ? 1 : 0;
-        signs += p.kind == st::StrikeKind::Sign ? 1 : 0;
+        (beyond ? m_bells : bells) += p.kind == st::StrikeKind::Bell ? 1 : 0;
+        (beyond ? m_signs : signs) += p.kind == st::StrikeKind::Sign ? 1 : 0;
     }
-    s.expect(bollards == 4 && bells == 2 && signs == 2, "four bollards, the cold bell and the high bell, two swinging signs");
+    s.expect(bollards == 4 && bells == 2 && signs == 2, "zone 2: four bollards, the cold bell and the high bell, two swinging signs");
+    s.expect(m_bollards == 2 && m_bells == 1 && m_signs == 2, "beyond zone 2 (pass M): two bollards, a bell, two signs");
     // the high bell (finding 25, round 2): no ordinary arc on the strip reaches it, a perfect one off post 5's
     // bar does. An ordinary chain is any run of ordinary plants (ACTION 2.6: bollard -> bar -> bracket ->
     // crown); each spring sets an absolute apex (A3.4), so the chain's last spring decides how high she goes.
@@ -262,7 +269,7 @@ void test_zone2_layout(Suite& s) {
                 }
             }
         }
-        s.expect(plant_points == 18, "every plantable point is sprung from (" + st::fmt_int(plant_points) + ")");
+        s.expect(plant_points == 18 + 2, "every plantable point is sprung from, pass M's two bollards with them (" + st::fmt_int(plant_points) + ")");
         s.expect(ordinary_rung == 0 && ordinary_in_arc == 0,
                  "no ordinary spring off any plantable point brings the high bell into the air arc, with real sweeps and hitches (" +
                      st::fmt_int(ordinary_in_arc) + " of " + st::fmt_int(springs) + ")" + first_bad);
@@ -355,7 +362,7 @@ void test_zone2_statics(Suite& s) {
         polish += v.parts[static_cast<std::size_t>(i)].tint == stdemo::LabTint::Polish ? 1 : 0;
         glass += v.parts[static_cast<std::size_t>(i)].tint == stdemo::LabTint::Glass ? 1 : 0;
     }
-    s.expect(glass == 6 && polish == 6 + 2 + 2, "six lanterns; a polished patch on every port, both bells and both signs (" +
+    s.expect(glass == 6 && polish == 6 + 3 + 4, "six lanterns; a polished patch on every port, every bell and every sign (pass M: three, four) (" +
                                                     st::fmt_int(glass) + " lanterns, " + st::fmt_int(polish) + " patches)");
     std::int32_t flames = 0;
     for (std::int32_t i = 0; i < v.glow_count; ++i) {

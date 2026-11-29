@@ -89,6 +89,27 @@ void PlaythroughB::report() {
             line("             " + stdemo::lab_cue_text(c, lab_.world()));
         }
     }
+    // pass M: the breath's lines (the answers and the exhale stand for what stage M-2 will show)
+    for (std::int32_t i = 0; i < lab_.breath_event_count(); ++i) {
+        const stdemo::LabBreathEvent& e = lab_.breath_event_at(i);
+        if (e.e.kind == st::BreathEventKind::Start) {
+            breath_from_ = e.step;
+            breath_top_ = 0.0f;
+        }
+        if (e.e.kind == st::BreathEventKind::End && e.e.links > 0) {
+            BreathRow row;
+            row.links = e.e.links;
+            row.top_speed = breath_top_;
+            row.from = breath_from_;
+            row.to = e.step;
+            breath_rows_.push_back(row);
+        }
+        const bool quiet_kind = e.e.kind == st::BreathEventKind::Link || e.e.kind == st::BreathEventKind::Kept;
+        if (quiet_kind && !breath_verbose_) continue;
+        const std::string text = stdemo::lab_breath_event_text(e, lab_.world());
+        if (!text.empty()) line("  " + fixed(static_cast<double>(e.step) / 120.0, 3) + " s  " + text);
+    }
+    if (lab_.breath().alive) breath_top_ = st::max_of(breath_top_, std::fabs(lab_.body().vel.x));
     const stdemo::LabMeasures& m = lab_.measures();
     if (m.freezes != freezes_seen_) {
         line("             hit-stop granted (" + st::fmt_int(m.freezes - freezes_seen_) + "): the world holds, the flame moves on");
@@ -720,6 +741,323 @@ std::int32_t PlaythroughB::play_goal() {
     line(std::string("\ngoal: ") + (done && again ? "every lamp lit, the round recorded, E started it again" : "INCOMPLETE"));
     line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " + stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) + ")");
     return done && again ? 0 : 1;
+}
+
+
+// =================================================================================================
+// Pass M (stage M-1): the showpiece of the breath
+// =================================================================================================
+
+void PlaythroughB::still(std::string_view mark) {
+    lab_.mark(mark);
+    mark_names_.push_back(std::string(mark));
+    mark_steps_.push_back(lab_.steps());
+    line("  [still " + std::string(mark) + " at " + fixed(static_cast<double>(lab_.steps()) / 120.0, 3) + " s, x " +
+         fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + "]");
+}
+
+void PlaythroughB::flow(std::vector<Beat>& beats, float x_stop, std::int32_t max_frames) {
+    for (std::int32_t f = 0; f < max_frames && x() < x_stop; ++f) {
+        // a beat counts when the breath linked its point; a beat she has passed is let go
+        std::size_t cur = beats.size();
+        for (std::size_t i = 0; i < beats.size(); ++i) {
+            if (beats[i].done) continue;
+            const st::Vec2 at = lab_.world().points[static_cast<std::size_t>(beats[i].point)].at;
+            if (lab_.breath().alive && st::breath_visited(lab_.breath(), beats[i].point)) {
+                beats[i].done = true;
+                continue;
+            }
+            if (at.x < x() - (beats[i].plant ? 0.5f : 1.0f)) {
+                beats[i].done = true;
+                line("  (let go: " + lab_.world().points[static_cast<std::size_t>(beats[i].point)].id + ")");
+                continue;
+            }
+            cur = i;
+            break;
+        }
+        stdemo::LabInput in = move_in(1.0f);
+        const st::BodyMotion& b = lab_.body();
+        const bool idle_pole = lab_.strike().phase == st::StrikePhase::Idle;
+        if (b.phase == st::BodyPhase::Grounded && lab_.strike().phase != st::StrikePhase::Vault) {
+            ++flow_ground_frames_;
+            // the step (A7.4): off again within 24 steps; when the next beat is iron to plant on, she runs on until
+            // a running jump would come down on it (about 0.41 s of air), as far as the step allows
+            bool go = true;
+            if (cur < beats.size() && beats[cur].plant) {
+                const float ix = lab_.world().points[static_cast<std::size_t>(beats[cur].point)].at.x;
+                go = x() >= ix - std::fabs(b.vel.x) * 0.41f || flow_ground_frames_ >= 10;
+            }
+            if (go) {
+                in.jump_pressed = true;
+                in.jump_held = true;
+                flow_jump_frames_ = 18;
+            }
+        } else {
+            flow_ground_frames_ = 0;
+            if (flow_jump_frames_ > 0) {
+                in.jump_held = true;
+                --flow_jump_frames_;
+            }
+        }
+        if (b.phase == st::BodyPhase::Airborne && idle_pole && cur < beats.size()) {
+            const Beat& bt = beats[cur];
+            const st::Vec2 top = lab_.world().points[static_cast<std::size_t>(bt.point)].at;
+            if (bt.plant) {
+                if (b.vel.y < 0.0f) {
+                    const float above = b.pos.y - (top.y + lab_.strike_numbers().plant_resolve_height);
+                    const float per_step = -b.vel.y * stdemo::lab_step_s;
+                    const float steps_left = per_step > 0.0f ? above / per_step : 1.0e6f;
+                    const float arrive_x = b.pos.x + b.vel.x * steps_left * stdemo::lab_step_s;
+                    if (steps_left <= static_cast<float>(bt.lead) && steps_left >= 0.0f && std::fabs(arrive_x - top.x) < 0.4f) {
+                        in.down = true;
+                        in.strike_pressed = true;
+                        in.strike_held = true;
+                    }
+                }
+            } else if (in_air_arc_ahead(bt.point, 6)) {
+                in.strike_pressed = true;
+                in.strike_held = true;
+            }
+        }
+        frame(in);
+    }
+}
+
+std::int32_t PlaythroughB::play_breath() {
+    breath_verbose_ = true;
+    auto pt = [&](std::string_view id) { return point_index(id); };
+    line("Sunturn - the feel lab strip, pass M stage M-1: the showpiece of the breath (tek nefes), played as a fluent");
+    line("player could (60 frames per second, 2 steps a frame; times are lab time). Every link is a line; the place's");
+    line("answers (links 4, 8, 12, 16) and the exhale are log lines until stage M-2 draws them. Nothing here is shown");
+    line("to the player as a number (A7.10).");
+
+    heading("0. start: zone 2's west end (the phase B start; the friends' build begins here)", "s0_start");
+    idle(0.5f);
+
+    // ---------------------------------------------------------------------------------------------
+    heading("1. a beginner's breath: one jump, post 1's port struck in the air, a landing (one link, and it ends)", "s1_beginner");
+    bool beginner = false;
+    {
+        const std::int32_t port = pt("post_1.port");
+        go_to(53.1f, true);
+        face(1.0f);
+        stdemo::LabInput in;
+        in.jump_pressed = true;
+        in.jump_held = true;
+        frame(in);
+        in.jump_pressed = false;
+        until(0.0f, 30, [&]() { return lab_.body().vel.y < 2.5f; });
+        still("s1_struck");
+        strike(0.0f, false, false);
+        until(0.0f, 20, [&]() { return st::breath_visited(lab_.breath(), port); });
+        const std::size_t rows = breath_rows_.size();
+        wait_grounded(2.0f);
+        until(0.0f, 40, [&]() { return breath_rows_.size() > rows; });
+        still("s1_exhale");
+        beginner = breath_rows_.size() > rows && breath_rows_.back().links == 1;
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("2. the vault over bollard 1 onto post 2's bar, then its bracket and its crown: the upper route", "s2_vault");
+    bool vaulted = false;
+    bool upper = false;
+    {
+        const std::int32_t bar = pt("post_2.bar");
+        const std::int32_t bracket = pt("post_2.bracket");
+        const std::int32_t crown = pt("post_2.crown");
+        go_to(52.9f, true);
+        face(1.0f);
+        // full speed, then down + X where the release comes 1.75 m before the bar (the flight passes over bollard 1)
+        const float plant_x = 57.3f - 1.75f - 1.28f;
+        run_until(plant_x, 1.0f);
+        const std::int32_t vaults_before = lab_.measures().vaults;
+        strike(1.0f, true, true);
+        still("s2_vault_plant");
+        vaulted = lab_.measures().vaults > vaults_before;
+        // an ordinary vault (no jump held): its flight comes down onto the bar
+        until(1.0f, 40, [&]() { return lab_.body().phase == st::BodyPhase::Airborne; });
+        still("s2_vault_release");
+        const std::int32_t r0 = lab_.measures().plant_resolves;
+        if (wait_for_plant(bar, 20, 1.0f)) strike(1.0f, true, true);
+        until(1.0f, 40, [&]() { return lab_.measures().plant_resolves > r0; });
+        still("s2_bar");
+        // brake in the air (air control brakes to 0, never reverses): she stops within the capsule's reach of the
+        // bracket's arm and of the crown above the bar; the plant takes the highest iron it finds (A3.1), so off a
+        // perfect bar it is the crown, off an ordinary one the bracket
+        until(-1.0f, 20, [&]() { return std::fabs(lab_.body().vel.x) < 0.05f; });
+        if (wait_for_plant(crown, 20, 0.0f)) strike(0.0f, true, true);
+        until(0.0f, 40, [&]() { return lab_.measures().plant_resolves > r0 + 1; });
+        const bool on_crown = st::breath_visited(lab_.breath(), crown);
+        const bool on_bracket = st::breath_visited(lab_.breath(), bracket);
+        still(on_crown ? "s2_crown" : "s2_bracket");
+        upper = st::breath_visited(lab_.breath(), bar) && (on_crown || on_bracket);
+        const std::int32_t high = on_crown ? crown : bracket;
+        float top = y();
+        until(0.0f, 80, [&]() {
+            top = st::max_of(top, y());
+            return lab_.body().vel.y <= 0.0f;
+        });
+        still("s2_upper_apex");
+        line("  the upper route: post 2's bar, then its " + std::string(on_crown ? "crown" : (on_bracket ? "bracket" : "NOTHING")) +
+             "; apex feet " + fixed(static_cast<double>(top), 2) + " (that iron's top + 1.00 / 1.35 = " +
+             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(high)].at.y + 1.0f), 2) + " / " +
+             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(high)].at.y + 1.35f), 2) + ")");
+        wait_grounded(3.0f);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("3. the long line through zone 2: every port, the bollards and the bars, the bell, the signs; one breath", "s3_long_line");
+    std::int32_t long_links = 0;
+    {
+        go_to(52.6f, true);
+        face(1.0f);
+        std::vector<Beat> beats;
+        auto add = [&](std::string_view id, bool plant) {
+            Beat b;
+            b.point = pt(id);
+            b.plant = plant;
+            b.lead = 30;
+            if (b.point >= 0) beats.push_back(b);
+        };
+        // a post's port is swept on the rise toward it, then its bar is planted on (from the bar the port is behind
+        // her); bollards and bars are planted ordinary (an early press: the bounce that reaches the next iron)
+        add("post_1.port", false);
+        add("bollard_1.top", true);
+        add("post_2.port", false);
+        add("post_2.bar", true);
+        add("bollard_2.top", true);
+        add("post_3.port", false);
+        add("post_3.bar", true);
+        add("bell.bell", false);
+        add("post_4.port", false);
+        add("bollard_3.top", true);
+        add("post_5.port", false);
+        add("post_5.bar", true);
+        add("bollard_4.top", true);
+        add("post_6.port", false);
+        add("post_6.bar", true);
+        add("sign_1.sign", false);
+        add("sign_2.sign", false);
+        add("bollard_5.top", true);
+        add("sign_3.sign", false);
+        add("bollard_6.top", true);
+        add("lane_bell.bell", false);
+        add("sign_4.sign", false);
+        const std::size_t rows = breath_rows_.size();
+        const std::int32_t answers_before = lab_.measures().answers;
+        bool marked4 = false;
+        bool marked8 = false;
+        bool marked12 = false;
+        bool marked16 = false;
+        // run a few steps first (the line begins at a run)
+        flow_jump_frames_ = 0;
+        flow_ground_frames_ = 0;
+        for (std::int32_t i = 0; i < 10; ++i) frame(move_in(1.0f));
+        for (std::int32_t chunk = 0; chunk < 80 && x() < 82.0f; ++chunk) {
+            flow(beats, 82.0f, 10);
+            if (!marked4 && lab_.measures().answers > answers_before) {
+                still("s3_answer_4");
+                marked4 = true;
+            }
+            if (!marked8 && lab_.measures().answers > answers_before + 1) {
+                still("s3_answer_8");
+                marked8 = true;
+            }
+            if (!marked12 && lab_.measures().answers > answers_before + 2) {
+                still("s3_answer_12");
+                marked12 = true;
+            }
+            if (!marked16 && lab_.measures().answers > answers_before + 3) {
+                still("s3_answer_16");
+                marked16 = true;
+            }
+        }
+        // she stands still: the exhale
+        wait_grounded(2.0f);
+        until(0.0f, 60, [&]() { return breath_rows_.size() > rows; });
+        still("s3_exhale");
+        for (std::size_t i = rows; i < breath_rows_.size(); ++i) long_links = st::max_of(long_links, breath_rows_[i].links);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    heading("4. the vault gap east of the signs: an ordinary vault over the 3.0 m gap, then a perfect one to the upper landing 3.6 m out", "s4_vault_gap");
+    bool gap_ordinary = false;
+    bool gap_perfect = false;
+    {
+        const stdemo::Strip& vs = lab_.strip();
+        // onto the terrace from the west with a running jump, then down + X where the release comes at the lip
+        // (offset: how far past the plant point 1.28 m before the lip she plants; jump: the held jump at the
+        // pole's vertical, 9 frames after the plant frame)
+        auto vault_from_terrace = [&](float offset, bool jump, std::string_view mark) {
+            go_to(vs.vault_lip_x - 5.5f, true);
+            face(1.0f);
+            running_jump(vs.vault_lip_x - 4.9f, 0.3f);
+            wait_grounded(2.0f);
+            until(1.0f, 120, [&]() { return x() >= vs.vault_lip_x - 1.28f + offset; });
+            strike(1.0f, true, true);
+            still(mark);
+            for (std::int32_t i = 0; i < 8; ++i) frame(move_in(1.0f));
+            stdemo::LabInput in = move_in(1.0f);
+            if (jump) {
+                in.jump_pressed = true;
+                in.jump_held = true;
+            }
+            frame(in);
+            until(1.0f, 40, [&]() { return lab_.body().phase == st::BodyPhase::Airborne; });
+            const float left_x = x();
+            wait_grounded(3.0f);
+            line("  left the ground at x " + fixed(static_cast<double>(left_x), 2) + " (the lip + " +
+                 fixed(static_cast<double>(left_x - vs.vault_lip_x), 2) + "), came down at x " + fixed(static_cast<double>(x()), 2) + " y " +
+                 fixed(static_cast<double>(y()), 2));
+            stop_and_settle();
+        };
+        vault_from_terrace(0.0f, false, "s4_ordinary_plant");
+        gap_ordinary = y() > vs.vault_low_y - 0.05f && y() < vs.vault_low_y + 0.05f;
+        line(std::string("  the ordinary vault cleared the 3.0 m gap onto the lower landing: ") + (gap_ordinary ? "yes" : "NO"));
+        // back west across the street and up the terrace's east wall with a running jump, round to its west end
+        go_to(vs.vault_lip_x + 1.9f, true);
+        face(-1.0f);
+        {
+            const float target = vs.vault_lip_x + 0.9f;
+            std::int32_t guard = 0;
+            while (x() > target && guard++ < 200) frame(move_in(-1.0f));
+            stdemo::LabInput in = move_in(-1.0f);
+            in.jump_pressed = true;
+            in.jump_held = true;
+            frame(in);
+            in.jump_pressed = false;
+            for (std::int32_t i = 0; i < 18; ++i) frame(in);
+            wait_grounded(2.0f);
+            stop_and_settle();
+        }
+        vault_from_terrace(0.15f, true, "s4_perfect_plant");
+        still("s4_upper_landing");
+        gap_perfect = x() >= vs.vault_upper_x - 0.25f && y() > vs.vault_top_y - 0.05f;
+        line(std::string("  the perfect vault reached the upper landing 3.6 m out: ") + (gap_perfect ? "yes" : "NO"));
+    }
+
+    heading("end", "s9_end");
+    idle(0.5f);
+    line("");
+    line("breaths that ended with a link (links, top speed while it lived, lab seconds):");
+    for (const BreathRow& r : breath_rows_) {
+        line("  " + st::fmt_int(r.links) + (r.links == 1 ? " link " : " links ") + fixed(static_cast<double>(r.top_speed), 3) + " m/s  " +
+             fixed(static_cast<double>(r.from) / 120.0, 3) + " - " + fixed(static_cast<double>(r.to) / 120.0, 3) + " s");
+    }
+    line(std::string("the beginner's breath (1 link): ") + (beginner ? "yes" : "NO"));
+    line(std::string("the vault: ") + (vaulted ? "yes" : "NO") + "; the upper route (the bar, then the bracket or the crown): " + (upper ? "yes" : "NO"));
+    line("the long line: " + st::fmt_int(long_links) + " links in one breath" + (long_links >= 16 ? " (sixteen reached)" : ""));
+    line(std::string("the vault gap: ordinary onto the lower landing ") + (gap_ordinary ? "yes" : "NO") + ", perfect onto the upper landing " +
+         (gap_perfect ? "yes" : "NO"));
+    std::string m;
+    stdemo::append_measures(m, lab_.measures());
+    out_ += m;
+    if (!quiet_) std::fwrite(m.data(), 1, m.size(), stdout);
+    line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " + stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) + ")");
+    return beginner && vaulted && upper && long_links >= 8 && gap_ordinary && gap_perfect ? 0 : 1;
 }
 
 }  // namespace feel_script
