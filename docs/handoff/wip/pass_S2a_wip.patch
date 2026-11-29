@@ -802,7 +802,7 @@ index 0e350b1..07800c7 100644
      // the end hour is presentation: two labs, the same steps, the same digest
      {
 diff --git a/pipeline/backdrop/gurup/backdrop.json b/pipeline/backdrop/gurup/backdrop.json
-index ed85116..8ff69aa 100644
+index ed85116..eeef777 100644
 --- a/pipeline/backdrop/gurup/backdrop.json
 +++ b/pipeline/backdrop/gurup/backdrop.json
 @@ -51,7 +51,7 @@
@@ -846,10 +846,10 @@ index ed85116..8ff69aa 100644
 +    11.5
 +   ],
 +   "z": 3.5,
-+   "ppm": 40,
++   "ppm": 100,
 +   "px": [
-+    620,
-+    520
++    1550,
++    1300
 +   ],
 +   "how": "the view beyond the parapet (previz/street/east.py): Blender Cycles, the game camera at its rest over the vault gap (x 97, y 2.74, 21 m before the lane, level) through this rectangle of the plane z 3.5; only what stands beyond z 12 (the land falling to the valley, the far quarter, the mountains); sky, haze and grade by post.grade (view_lights)"
    }
