@@ -190,7 +190,8 @@ class SetupTestBase(unittest.TestCase):
             name = e["path"].rsplit("/", 1)[-1]
             pkg, obj = name.split(".")
             self.assertEqual(pkg, obj)
-            root = "/Game/Sunturn/Gen/Backdrops/" if aid.startswith("bkd_") else "/Game/Sunturn/Gen/Meshes/"
+            root = ("/Game/Sunturn/Gen/Backdrops/" if aid.startswith("bkd_") else
+                    ("/Game/Sunturn/Gen/Kit/" if aid.startswith("pk_") else "/Game/Sunturn/Gen/Meshes/"))
             self.assertTrue(e["path"].startswith(root + "%s/" % aid))
         for aid, e in m["audio"].items():
             self.assertEqual(set(e), {"path"})
@@ -1211,6 +1212,126 @@ def _facts_python_names():
             for mem in c["members"]:
                 names.add(mem["name"])
     return names
+
+
+class KitPieceTests(SetupTestBase):
+    """Stage 2 of the play line from generated pieces: the kit (SourceAssets/meshes/kit) imports into a folder of its
+    own (Gen/Kit, which the friends' cook keeps), with the importer's own lit materials, and logs one line per piece."""
+
+    KIT = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "kit")
+
+    def test_piece_imports_into_kit(self):
+        pieces = sorted(f for f in os.listdir(self.KIT) if f.endswith(".glb") and f.startswith("pk_post_full"))
+        self.assertTrue(pieces, "no pk_post_full_* piece in the repository")
+        dst = self.path("SourceAssets", "meshes", "kit")
+        os.makedirs(dst)
+        shutil.copyfile(os.path.join(self.KIT, pieces[0]), os.path.join(dst, pieces[0]))
+        aid = pieces[0][:-4]
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
+        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+        log = self.log_text()
+        self.assertRegex(log, r"kit piece %s: \d+ textures .*materials .*; lit" % aid)
+        for cal in self.mesh_ids:
+            self.assertTrue(m["meshes"][cal]["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % cal))
+        # the data textures: sRGB cleared and saved, compression / flip read and logged beside the wanted values
+        self.assertRegex(log, r"kit textures %s: NormalGL_\S+ \(compression TC_DEFAULT, srgb False, flip_green False "
+                              r"\(srgb set False\); wanted TC_NORMALMAP, srgb False, flip_green True\)" % aid)
+        self.assertRegex(log, r"ORM_\S+ \(compression TC_DEFAULT, srgb False, flip_green False \(srgb set False\); "
+                              r"wanted TC_MASKS, srgb False, flip_green False\)")
+        tex = [p for p in SIM.assets_under("/Game/Sunturn/Gen/Kit/" + aid) if "/Textures/" in p]
+        self.assertTrue(tex)
+        for p in tex:
+            name = p.rsplit("/", 1)[-1]
+            want_srgb = not (name.startswith("NormalGL_") or name.startswith("ORM_"))
+            self.assertEqual(SIM.assets[p].get_editor_property("srgb"), want_srgb, name)
+        cards = importlib.import_module("sunturn_setup.cards")
+        n = sum(1 for p in tex if p.rsplit("/", 1)[-1].startswith("NormalGL_"))
+        self.assertEqual(cards.set_kit_normal_flip(True), n)
+        for p in tex:
+            if p.rsplit("/", 1)[-1].startswith("NormalGL_"):
+                self.assertIs(SIM.assets[p].get_editor_property("flip_green_channel"), True)
+
+    def _add_kit_piece(self):
+        pieces = sorted(f for f in os.listdir(self.KIT) if f.endswith(".glb") and f.startswith("pk_post_full"))
+        dst = self.path("SourceAssets", "meshes", "kit")
+        os.makedirs(dst)
+        shutil.copyfile(os.path.join(self.KIT, pieces[0]), os.path.join(dst, pieces[0]))
+        return pieces[0][:-4]
+
+
+class BlockingRunTests(KitPieceTests):
+    """Stage 2 (after PC round O): run_blocking imports start to end in ONE call with no tick callback, for the
+    commandlet (UnrealEditor-Cmd -run=pythonscript), which never ticks. Its log ends with one fixed line."""
+
+    LAST_RE = re.compile(r"SunturnSetup: blocking run done, (\d+) imported, (\d+) failed")
+
+    def setUp(self):
+        KitPieceTests.setUp(self)
+        self.runner = importlib.import_module("sunturn_setup.runner")
+        self.sleeps = []
+        self._orig_sleep = self.runner._sleep
+        self.runner._sleep = self.sleeps.append
+
+    def tearDown(self):
+        self.runner._sleep = self._orig_sleep
+        KitPieceTests.tearDown(self)
+
+    def _last_line(self):
+        lines = [ln for ln in self.log_text().splitlines() if ln.strip()]
+        self.assertTrue(lines)
+        m = self.LAST_RE.search(lines[-1])
+        self.assertIsNotNone(m, "last log line is not the blocking summary: %r" % lines[-1])
+        return int(m.group(1)), int(m.group(2))
+
+    def test_piece_imports_into_kit(self):
+        pass        # the ticked path's test (KitPieceTests); here only the blocking run
+
+    def test_blocking_run_imports_everything_in_one_call(self):
+        aid = self._add_kit_piece()
+        SIM.registry_loading_ticks = 50          # the commandlet's registry still loading: wait_for_completion
+        ticks_before = SIM.tick_count
+        rc = self.pkg.run_blocking()
+        self.assertEqual(rc, 0)
+        self.assertEqual(SIM.tick_count, ticks_before, "a blocking run must not need an editor tick")
+        self.assertEqual(SIM.callbacks, {}, "a blocking run registers no tick callback")
+        self.assertEqual(SIM.wait_for_completion_calls, 1)
+        self.assertEqual(SIM.dialogs, 0)
+        m = self.manifest()
+        self.assertValidManifest(m)
+        n = len(self.mesh_ids) + 1 + len(self.audio_ids)
+        self.assertEqual(self._last_line(), (n, 0))
+        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
+        self.assertEqual(self.summary(), (len(self.mesh_ids) + 1, len(self.audio_ids), 0))
+        self.assertIn("kit textures %s:" % aid, self.log_text())
+        self.assertEqual(self.pkg.status()["phase"], "done")
+        self.assertFalse(self.pkg.status()["running"])
+        # again: nothing to import, still one call, the same last line
+        self.assertEqual(self.pkg.run_blocking(), 0)
+        self.assertEqual(self._last_line(), (0, 0))
+        # and the ticked run still works after it
+        self.run_setup()
+        self.assertEqual(self.summary()[2], 0)
+
+    def test_blocking_run_skips_the_async_strategy(self):
+        self._add_kit_piece()
+        SIM.never_complete = {"assettools_default": {"cal_board"}, "assettools_override": {"cal_board"}}
+        rc = self.pkg.run_blocking()
+        self.assertGreater(rc, 0)
+        self.assertNotIn(("interchange_async", "cal_board"), SIM.import_calls)
+        self.assertIn("asynchronous import needs editor ticks (blocking run)", self.log_text())
+        self.assertEqual(self._last_line()[1], 1)
+        self.assertTrue(self.sleeps, "a waiting import is polled with a pause")
+        self.assertNotIn("cal_board", self.manifest()["meshes"])
+        self.assertEqual(SIM.callbacks, {})
+
+    def test_blocking_run_refused_while_the_ticked_run_runs(self):
+        self.assertTrue(self.pkg.run())
+        self.assertEqual(self.pkg.run_blocking(), -1)
+        self.assertEqual(self._last_line(), (0, 0))
+        SIM.run_until_idle()
+        self.assertEqual(self.summary()[2], 0)
 
 
 class BackdropCardTests(SetupTestBase):

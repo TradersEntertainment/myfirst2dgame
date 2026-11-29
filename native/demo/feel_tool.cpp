@@ -32,7 +32,7 @@
 //                                                     byte: a failure for the script record, information only
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
-//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
+//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] [--kit <lab_kit.json>] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
 //                                                     with the street's backdrop.json (the Makefile passes
 //                                                     pipeline/backdrop/gurup/backdrop.json) the file gains the
 //                                                     "backdrop" cards and the strip is dressed for dusk; pass S:
@@ -60,6 +60,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -318,8 +319,67 @@ std::string strike_json(const stdemo::Strip& strip) {
 }
 
 // probe_feel.json: the probe file the shell loads with -SunturnProbeFile=probe_feel.
-std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::string& backdrop_source) {
+// Stage 2 (the kit): one static or stand-in as probe_feel.json writes it.
+std::string static_json(const stdemo::LabStatic& t) {
+    return "{\"asset\": \"" + t.asset + "\", \"pos\": [" + num(static_cast<double>(t.pos.x)) + ", " + num(static_cast<double>(t.pos.y)) + ", " +
+           num(static_cast<double>(t.pos.z)) + "], \"scale\": [" + num(static_cast<double>(t.scale.x)) + ", " + num(static_cast<double>(t.scale.y)) +
+           ", " + num(static_cast<double>(t.scale.z)) + "], \"tint\": \"" + t.tint + "\"" + (t.shadows ? "" : ", \"shadows\": false") + "}";
+}
+
+stdemo::LabStatic stand_in_of(const stdemo::LabPart& p, bool dusk) {
+    stdemo::LabStatic t;
+    t.asset = shape_asset(p.shape);
+    t.pos = p.base;
+    t.scale = p.size;
+    t.tint = dusk ? tint_hex_dusk(p.tint) : tint_hex(p.tint);
+    t.shadows = true;
+    return t;
+}
+
+// probe_feel.json "kit": the pieces of lab_kit.json (cozykit/kit.py) with the stand-in of each (the lab's pale shapes
+// it replaces, taken out of "statics"; a sign post's is a post and an arm over its boards) and the cards it covers.
+std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
+    std::string s = "  \"kit\": {\n";
+    s += "    \"about\": \"Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 "
+         "as a generated piece (assets of the set kit, cozykit/kit.py, from " + source + "). role post / lantern / bollard / bell / board: "
+         "a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / "
+         "door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is "
+         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.\",\n";
+    s += "    \"covers\": [";
+    for (std::size_t i = 0; i < kit.covers.size(); ++i) s += std::string(i > 0 ? ", " : "") + "\"" + kit.covers[i] + "\"";
+    s += "],\n    \"pieces\": [\n";
+    const stdemo::Strip strip = stdemo::default_strip();
+    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
+        const stdemo::LabKitPiece& p = kit.pieces[i];
+        s += "      {\"asset\": \"" + p.asset + "\", \"thing\": \"" + p.thing + "\", \"role\": \"" + stdemo::kit_role_name(p.role) +
+             "\", \"pos\": [" + num(static_cast<double>(p.pos.x)) + ", " + num(static_cast<double>(p.pos.y)) + ", " + num(static_cast<double>(p.pos.z)) + "]";
+        if (p.point >= 0) s += ", \"point\": \"" + strip.world.points[static_cast<std::size_t>(p.point)].id + "\"";
+        if (!p.stand_in.empty()) {
+            s += ", \"stand_in\": [";
+            for (std::size_t k = 0; k < p.stand_in.size(); ++k) s += std::string(k > 0 ? ", " : "") + static_json(p.stand_in[k]);
+            s += "]";
+        }
+        s += std::string("}") + (i + 1 < kit.pieces.size() ? "," : "") + "\n";
+    }
+    s += "    ]\n  },\n";
+    return s;
+}
+
+std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::string& backdrop_source, const stdemo::LabKit* kit_in = nullptr,
+                       const std::string& kit_source = std::string()) {
     const bool dusk = !cards.empty();
+    // stage 2: the kit's pieces take their stand-ins out of "statics" (filled below as the statics are written)
+    stdemo::LabKit kit;
+    if (kit_in != nullptr) kit = *kit_in;
+    auto kit_piece = [&kit](const std::string& thing, std::initializer_list<stdemo::LabKitRole> roles) -> stdemo::LabKitPiece* {
+        for (stdemo::LabKitPiece& p : kit.pieces) {
+            if (p.thing != thing) continue;
+            for (const stdemo::LabKitRole r : roles) {
+                if (p.role == r) return &p;
+            }
+        }
+        return nullptr;
+    };
     const stdemo::Strip strip = stdemo::default_strip();
     const stdemo::LabCameraParams cam;
     std::string s = "{\n";
@@ -408,6 +468,22 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
         const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
         const double h = top - static_cast<double>(b.y0);
         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
+        if (b.round && !kit.empty()) {
+            // stage 2: a door-lamp post the kit replaces (its piece stands at the same x): its stand-in
+            stdemo::LabKitPiece* door = nullptr;
+            for (stdemo::LabKitPiece& p : kit.pieces) {
+                if (p.role == stdemo::LabKitRole::DoorLamp && std::fabs(static_cast<double>(p.pos.x) - cx) < 0.05) door = &p;
+            }
+            if (door != nullptr) {
+                stdemo::LabStatic t;
+                t.asset = "shape_cylinder";
+                t.pos = st::Vec3{static_cast<float>(cx), b.y0, static_cast<float>(cz)};
+                t.scale = st::Vec3{static_cast<float>(w), static_cast<float>(h), static_cast<float>(d)};
+                t.tint = dusk ? look_tint_dusk(b.look) : look_tint(b.look);
+                door->stand_in.push_back(t);
+                continue;
+            }
+        }
         items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
                         num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
                         "], \"tint\": \"" + (east_end ? east_wall_tint : (dusk ? look_tint_dusk(b.look) : look_tint(b.look))) + "\"}");
@@ -426,8 +502,16 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     }
     // zone 2's still iron (phase B): posts, bars, crowns, brackets, bollards, gallows, brass and polish
     std::vector<stdemo::LabPart> iron;
-    stdemo::zone2_statics(strip, iron);
-    for (const stdemo::LabPart& p : iron) {
+    std::vector<std::string> owner;
+    stdemo::zone2_statics_owned(strip, iron, owner);
+    for (std::size_t k = 0; k < iron.size(); ++k) {
+        const stdemo::LabPart& p = iron[k];
+        // stage 2: a shape of a thing the kit draws goes to that piece's stand-in (a polished patch has no owner: it stays)
+        if (stdemo::LabKitPiece* piece = owner[k].empty() ? nullptr :
+                kit_piece(owner[k], {stdemo::LabKitRole::Post, stdemo::LabKitRole::Bollard, stdemo::LabKitRole::Gallows})) {
+            piece->stand_in.push_back(stand_in_of(p, dusk));
+            continue;
+        }
         items.push_back(std::string("    {\"asset\": \"") + shape_asset(p.shape) + "\", \"pos\": [" + num(static_cast<double>(p.base.x)) + ", " +
                         num(static_cast<double>(p.base.y)) + ", " + num(static_cast<double>(p.base.z)) + "], \"scale\": [" +
                         num(static_cast<double>(p.size.x)) + ", " + num(static_cast<double>(p.size.y)) + ", " + num(static_cast<double>(p.size.z)) +
@@ -437,6 +521,25 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
         s += items[i] + (i + 1 < items.size() ? ",\n" : "\n");
     }
     s += "  ],\n";
+    if (!kit.empty()) {
+        // a sign post's stand-in: a post and an arm over the boards nearest to it
+        for (stdemo::LabKitPiece& post : kit.pieces) {
+            if (post.role != stdemo::LabKitRole::SignPost) continue;
+            std::vector<float> boards;
+            for (const stdemo::LabKitPiece& b : kit.pieces) {
+                if (b.role != stdemo::LabKitRole::Board) continue;
+                const stdemo::LabKitPiece* nearest = nullptr;
+                for (const stdemo::LabKitPiece& q : kit.pieces) {
+                    if (q.role == stdemo::LabKitRole::SignPost && (nearest == nullptr || std::fabs(q.pos.x - b.pos.x) < std::fabs(nearest->pos.x - b.pos.x))) nearest = &q;
+                }
+                if (nearest == &post) boards.push_back(b.pos.x);
+            }
+            std::vector<stdemo::LabPart> parts;
+            stdemo::sign_post_stand_in(post.pos.x, boards, post.pos.z, parts);
+            for (const stdemo::LabPart& p : parts) post.stand_in.push_back(stand_in_of(p, dusk));
+        }
+        s += kit_json(kit, kit_source);
+    }
     s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
     s += "  \"strike\": " + strike_json(strip) + ",\n";
     s += "  \"lab\": {\n";
@@ -1397,9 +1500,11 @@ int cmd_dump_motion(const std::string& data) {
 // Pass L: the motion sheets (dump-sheets) and the living body's measures (figure-measures)
 // =================================================================================================
 std::string part_json(const stdemo::LabPart& q) {
+    // (stage 2: a kit piece carries its index into probe_feel.json "kit".pieces as a 9th number; only dump-breath --kit makes them)
     return "[" + st::fmt_int(static_cast<std::int32_t>(q.shape)) + ", " + st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " +
            num(static_cast<double>(q.base.x)) + ", " + num(static_cast<double>(q.base.y)) + ", " + num(static_cast<double>(q.base.z)) + ", " +
-           num(static_cast<double>(q.size.x)) + ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) + "]";
+           num(static_cast<double>(q.size.x)) + ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) +
+           (q.kit >= 0 ? ", " + st::fmt_int(static_cast<std::int32_t>(q.kit)) : std::string()) + "]";
 }
 
 struct SheetFrame {
@@ -1723,6 +1828,8 @@ int cmd_dump_idle(int argc, char** argv, const std::string& data) {
 // record: every n-th step (8: 1/15 s) her parts, zone 2's moving parts and every glow, the camera (its breath moves
 // off, so that both styles frame alike), as JSON for draw_breath.py. The style is the breath's layer AND the body's
 // heat (presentation only: the replay must still end on the record's digest).
+// Stage 2: --kit <probe_feel.json> draws the moving parts as the kit's pieces (every piece taken as imported): a part
+// that is a piece carries its index into that file's "kit".pieces; a glow with an angle carries its height and angle.
 int cmd_dump_breath(int argc, char** argv) {
     if (argc < 3) {
         std::fprintf(stderr, "usage: feel_tool dump-breath <record> --style on|off --from <step> --to <step> [--every <n>]\n");
@@ -1749,6 +1856,19 @@ int cmd_dump_breath(int argc, char** argv) {
     if (!rp.begin(record, lab, 0.0f, why)) {
         std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
         return 1;
+    }
+    const std::string kit_probe = arg_value(argc, argv, "--kit", "");
+    if (!kit_probe.empty()) {
+        std::string ktext;
+        st::json::Value kroot;
+        st::json::ParseError kpe;
+        stdemo::LabKit kit;
+        std::vector<std::string> kmsg;
+        if (!read_file(kit_probe, ktext) || !st::json::parse(ktext, kroot, kpe) || !stdemo::read_probe_feel_kit(kroot, lab.world(), kit, kmsg)) {
+            std::fprintf(stderr, "feel_tool dump-breath: cannot read the kit of %s\n", kit_probe.c_str());
+            return 1;
+        }
+        lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), true));
     }
     // (pass O round 2: the gain the lab put on every glow, so that a drawing of an older build's dump can put it on too)
     std::string s = std::string("{\"style\": \"") + (on ? "on" : "off") + "\", \"glow_gain\": " + num(static_cast<double>(stdemo::lab_glow_gain)) +
@@ -1783,7 +1903,8 @@ int cmd_dump_breath(int argc, char** argv) {
             s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) + ", " +
                  num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.pos.z)) + ", " + num(static_cast<double>(g.size)) + ", " +
                  num(static_cast<double>(g.r)) + ", " + num(static_cast<double>(g.g)) + ", " + num(static_cast<double>(g.b)) + ", " +
-                 num(static_cast<double>(g.intensity)) + (g.height > 0.0f ? ", " + num(static_cast<double>(g.height)) : std::string()) + "]";
+                 num(static_cast<double>(g.intensity)) + (g.height > 0.0f || g.angle_deg != 0.0f ? ", " + num(static_cast<double>(g.height)) : std::string()) +
+                 (g.angle_deg != 0.0f ? ", " + num(static_cast<double>(g.angle_deg)) : std::string()) + "]";
             g0 = false;
         }
         s += "]}";
@@ -2006,7 +2127,30 @@ int main(int argc, char** argv) {
             }
             source += "; the strip's faces (pass S) from " + src;
         }
-        out(probe_json(cards, source));
+        // stage 2: the kit (cozykit/kit.py writes lab_kit.json beside the playkit manifest)
+        const std::string kit_path = arg_value(argc, argv, "--kit", "");
+        stdemo::LabKit kit;
+        std::string kit_src;
+        if (!kit_path.empty()) {
+            std::string text;
+            st::json::Value root;
+            st::json::ParseError pe;
+            std::vector<std::string> messages;
+            const bool ok = read_file(kit_path, text) && st::json::parse("{\"kit\": " + text + "}", root, pe) &&
+                            stdemo::read_probe_feel_kit(root, stdemo::default_strip().world, kit, messages) && messages.empty() && !kit.empty();
+            if (!ok) {
+                std::fprintf(stderr, "feel_tool probe-json: cannot use %s\n", kit_path.c_str());
+                for (const std::string& m : messages) {
+                    std::fprintf(stderr, "  %s\n", m.c_str());
+                }
+                return 1;
+            }
+            kit_src = kit_path;
+            while (kit_src.rfind("../", 0) == 0) {
+                kit_src = kit_src.substr(3);
+            }
+        }
+        out(probe_json(cards, source, kit.empty() ? nullptr : &kit, kit_src));
         return 0;
     }
     if (cmd == "dump-strip") return cmd_dump_strip();

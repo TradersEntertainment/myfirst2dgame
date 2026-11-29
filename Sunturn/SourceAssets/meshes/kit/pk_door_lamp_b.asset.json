@@ -1,0 +1,110 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_door_lamp_b",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "static"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_door_lamp_b.glb",
+  "fileBytes": 2831364,
+  "glb_sha1": "ab38a18018a3b9b0ec85551d1cc9eeccbea654b8",
+  "bounds": {
+    "min": [
+      -0.6488,
+      0,
+      -0.2782
+    ],
+    "max": [
+      0.2745,
+      2.5003,
+      0.2696
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.9234,
+    2.5004,
+    0.5478
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 15000,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron",
+    "opaque_lantern"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 989515
+    },
+    {
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 139556
+    },
+    {
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 58934
+    },
+    {
+      "name": "NormalGL_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 771961
+    },
+    {
+      "name": "Color_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 152499
+    },
+    {
+      "name": "ORM_01a2211e-6404-7298-8f14-c55ff12a4d1a",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 99508
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_door_lamp_b.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "9a87c283a13fb3579067362679b1641309999e16",
+  "kit_version": "1.0",
+  "notes": "playkit pk_door_lamp_b (door_lamp_post); origin the foot; zone 3 dressing (no strike point): column with the wall lantern arm at 0.75; its white panes (2326 faces) cut"
+}

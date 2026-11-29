@@ -41,6 +41,9 @@ struct FSunturnGlowState
 	float SizeY = 0.1f;
 	FLinearColor Color = FLinearColor(1.0f, 1.0f, 1.0f);   // linear
 	float Intensity = 0.0f;        // emissive level; 0 hides it
+	// Stage 2 (the kit brief): degrees in the play plane, counter-clockwise from +X; non-zero turns the quad so its
+	// SizeX runs along that angle (a spark's streak). 0: the quad faces the camera unturned, as before.
+	float AngleDeg = 0.0f;
 };
 
 struct FSunturnMoteGroup
@@ -109,6 +112,9 @@ public:
 	// Pass K: the feel lab's backdrop cards (probe_feel.json "backdrop") join the statics, far to near, each
 	// with its emit_card emission; a card whose asset the manifest does not list is skipped with one log line.
 	// Call after Load (the manifest must be read).
+	// Stage 2 (the kit): also places the kit's static pieces (probe_feel.json "kit") whose meshes the manifest lists,
+	// the pale stand-in of every piece it does not list, and tells the lab which moving pieces to draw as meshes; the
+	// cards the kit's ground covers are left out when every ground piece is there.
 	void PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
 
 	// -SunturnHour=<h> on the command line.
@@ -170,6 +176,9 @@ public:
 
 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
+	// Stage 2: a glow quad (an engine plane pitched -90 degrees to face the camera) turned by AngleDeg in the play
+	// plane afterwards (+X toward +Y): roll(AngleDeg) * pitch(-90).
+	static FSunturnQuatS MakeGlowRotation(float AngleDeg);
 
 	// ---- KF1 (SunturnProbeKf1.cpp): a fixed frame from probe_kf1.json's "kf1" block ----
 	bool IsKf1() const { return Kf1.bActive; }
@@ -307,6 +316,8 @@ private:
 	std::vector<stdemo::LabCard> FeelCards;          // pass K: the street's picture cards (far to near)
 	TArray<FSunturnSlotEmission> FeelCardEmission;   // pass K: their emit_card strengths (with the statics)
 	bool bFeelBackdrop = false;                      // pass K: a picture stands behind the strip (HUD in cream)
+	stdemo::LabKit FeelKit;                          // stage 2: the play line's generated pieces (probe_feel.json "kit")
+	std::vector<bool> FeelKitPresent;                // stage 2: per piece, whether the manifest lists its mesh
 	stdemo::LabLook FeelLook;                        // pass K2: probe_feel.json "look" over the hour's sky (only with a backdrop)
 	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter

@@ -103,6 +103,8 @@ class _Sim(object):
         self.mi_updates = []              # every MaterialEditingLibrary.update_material_instance path
         self.fail_mi_update = set()       # object paths whose update_material_instance raises
         self.engine_content_writes = []   # set_editor_property on a material outside /Game/ (must stay empty)
+        # added by stage 2 of the play line (the blocking run for -run=pythonscript) ------------------
+        self.wait_for_completion_calls = 0
 
     # -- helpers used by tests -------------------------------------------
     def tick(self, n=1, dt=1.0 / 60.0):
@@ -491,7 +493,11 @@ _MaterialInstanceConstant = MaterialInstanceConstant
 class _Texture2D(_Asset):
     _UNAME = "Texture2D"
     _CLASS = "Texture2D"
-    _PROPS = {}
+    # Stage 2 (the kit's lit pieces): the three texture settings the setup reads for its log line and the
+    # data textures' sRGB it clears. Not in the facts' class list (the setup reads them with getp / setp,
+    # which never raise); defaults as a plain colour texture would come in. The enum is a string here.
+    _PROPS = {"srgb": True, "compression_settings": "TextureCompressionSettings.TC_DEFAULT",
+              "flip_green_channel": False}
 
 
 class StaticMesh(_Asset):          # facts: unreal.StaticMesh (python) VERIFIED
@@ -557,6 +563,10 @@ class AssetRegistry(_Object):      # facts: unreal.AssetRegistry VERIFIED
 
     def is_loading_assets(self):   # facts: AssetRegistry.is_loading_assets VERIFIED
         return _sim.registry_loading_ticks > 0
+
+    def wait_for_completion(self):   # facts: AssetRegistry.wait_for_completion VERIFIED
+        _sim.wait_for_completion_calls += 1
+        _sim.registry_loading_ticks = 0
 
     def scan_paths_synchronous(self, paths, force_rescan=False, ignore_deny_list_scan_filters=False):
         # facts: AssetRegistry.scan_paths_synchronous VERIFIED

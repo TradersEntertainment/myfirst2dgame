@@ -1052,6 +1052,18 @@ st::Vec2 BreathShow::point_jolt(std::int32_t point) const {
     return j;
 }
 
+st::Vec2 BreathShow::iron_answer(std::int32_t point) const {
+    st::Vec2 j;
+    for (const Hit& h : hits_) {
+        if (!h.on || h.point != point || h.kind < 3 || h.age >= 20) continue;
+        const float t = static_cast<float>(h.age) * st::body_step_dt;
+        const float k = std::exp(-t / 0.06f);
+        j.x += h.side * std::sin(show_detail::two_pi * 14.0f * t + 0.5f * 3.14159265f) * k;
+        j.y += 0.4f * std::sin(show_detail::two_pi * 19.0f * t + 1.1f) * k;
+    }
+    return j;
+}
+
 float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) const {
     if (point < 0 || static_cast<std::size_t>(point) >= w.points.size()) return 0.0f;
     const st::StrikePoint& p = w.points[static_cast<std::size_t>(point)];

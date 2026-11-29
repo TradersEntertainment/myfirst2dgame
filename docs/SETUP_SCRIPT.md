@@ -46,6 +46,20 @@ sunturn_setup.status()                                 # ne durumda?
 ```
 Otomatik çalışmayı kapatmak için: ortam değişkeni `SUNTURN_SETUP_DISABLE=1`.
 
+## Pencere açmadan / With no editor window (2026-11-29, after PC round O)
+`run()` işini editörün tick'ine bırakır; komut satırı komutu (`-run=pythonscript`) hiç tick atmaz, bu yüzden orada
+yalnızca başlık satırı yazılır. Onun yerine aynı içe aktarmayı tek çağrıda baştan sona yapan `run_blocking()`:
+/ `run()` works on the editor's tick, which the commandlet never gives; `run_blocking()` does the same import start to
+end in one call:
+
+```
+"<engine>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<project>\Sunturn\Sunturn.uproject" -run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking()" -unattended -nosplash -nosound
+```
+Eşzamansız yöntem (`interchange_async`) tick ister: bu yolda atlanır (önce gelen iki AssetTools yöntemi eşzamanlıdır).
+Günlüğün son satırı her zaman / The log's last line is always:
+`SunturnSetup: blocking run done, N imported, M failed` (M = 0: temiz / clean). The call returns M plus the setup's
+errors (0 = clean; -1 = not started, e.g. a ticked run is still going).
+
 ## Zaman aşımları / Timeouts (`sunturn_setup/config.py`, tek tanım / single definition)
 Bir yöntem, **hem** saniye **hem** tick sınırı aşılınca zaman aşımına uğrar (editör saniyesi = tick
 sürelerinin toplamı). / A strategy times out only when BOTH limits are exceeded.

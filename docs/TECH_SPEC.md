@@ -281,6 +281,13 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
   emissive = the picture, `KHR_materials_specular` 0; a picture with alpha is `alphaMode MASK` (a cut-out, never
   BLEND, single-sided: the one place an `emit_*` slot may be MASK). The editor setup imports them into
   `/Game/Sunturn/Gen/Backdrops/<id>/` (not `Meshes`), so a cook can keep them while it leaves the meshes out.
+- **The play line's kit** (stage 2 of the play line from generated pieces, 2026-11-29): set `kit`, ids `pk_*`, category
+  `kit`, profile `kit` (lit: base colour, normal, metallic-roughness; no emissive; 2 slots; 15k triangles; under 8 MB).
+  Made only by `python -m cozykit.kit` from `pipeline/playkit/out/` (stage 1's fitted pieces); mirrored / turned ground
+  tiles are baked as their own assets (no negative scale reaches the engine) and tiles are cut at the ground's limits.
+  It also writes `pipeline/playkit/out/lab_kit.json`, which `feel_tool probe-json --kit` turns into probe_feel.json
+  `"kit"`. The editor setup imports the set into `/Game/Sunturn/Gen/Kit/<id>/` (kept by the friends' cook, like the
+  cards), with the glTF importer's own lit materials.
 - **Sidecar** `<assetId>.asset.json` next to the generator output: bounds (S-space, metres),
   category, tags, triangle count, material slots, default layer, optional `sockets`
   (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),

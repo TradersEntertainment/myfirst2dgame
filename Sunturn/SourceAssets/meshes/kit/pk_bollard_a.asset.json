@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_bollard_a",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_bollard_a.glb",
+  "fileBytes": 1579936,
+  "glb_sha1": "f16a4c69e41fcb0349166b240e0b5c8b072bacf9",
+  "bounds": {
+    "min": [
+      -0.1285,
+      -0.0014,
+      -0.1072
+    ],
+    "max": [
+      0.1282,
+      0.6009,
+      0.1072
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2567,
+    0.6023,
+    0.2144
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 4999,
+  "budget": 15000,
+  "materials": [
+    "opaque_stone"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a2211f-410a-7c07-862a-1f84b1cb3859",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1169810
+    },
+    {
+      "name": "Color_01a2211f-410a-7c07-862a-1f84b1cb3859",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 154151
+    },
+    {
+      "name": "ORM_01a2211f-410a-7c07-862a-1f84b1cb3859",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 68448
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_bollard_a.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "9125b973742815c72596b18b0c9779063bb8cad9",
+  "kit_version": "1.0",
+  "notes": "playkit pk_bollard_a (bollard); origin the foot; the piece at 0.857 (0.60 m), turned 0 deg"
+}

@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_wall_garden_my",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "static"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_wall_garden_my.glb",
+  "fileBytes": 1782352,
+  "glb_sha1": "8d0408656b4c08d1fd9e0b5c2235329fb2d210f5",
+  "bounds": {
+    "min": [
+      -4.8075,
+      -1.2545,
+      -0.3282
+    ],
+    "max": [
+      4.8894,
+      1.2039,
+      0.5079
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    9.6968,
+    2.4585,
+    0.8361
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 12000,
+  "budget": 15000,
+  "materials": [
+    "opaque_stone"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1116519
+    },
+    {
+      "name": "Color_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 178615
+    },
+    {
+      "name": "ORM_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 86780
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_wall_garden_my.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "9fd734402b7d7e3a7a852c0761cdd2f9e430fcdc",
+  "kit_version": "1.0",
+  "notes": "playkit pk_wall_garden (wall_tile): flipped (mirrored across y) (baked); origin its centre on its front plane; the garden wall's clean back face (6.9 x 1.66 m in the piece) at 1.410; origin at its centre on its front plane"
+}
