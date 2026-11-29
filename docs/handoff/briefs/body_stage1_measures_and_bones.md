@@ -1,5 +1,15 @@
 # The heroine's body, stage 1 — the lab's figure takes her measures, her coat gets bones, one set of numbers drives Blender and the game (the portable half)
 
+> **Changed by the owner the same afternoon (`docs/design/DIRECTOR_NOTES.md` §58): `lale_r2_h1` is NOT the
+> heroine.** He saw her on the game's motion and rejected her; a new round of figures is asked for
+> (`docs/design/character/lale_r3_gen.json`: one striking adult woman in four outfits, two of them rigged).
+> **Only "Foundations" (items 1 to 5) is built now, and everything in it must take another figure by changing one
+> path:** a figure's measures enter the lab as data read from that figure's rest file, never as numbers typed
+> into the code; the skirt tool finds a skirt by rule, and a figure without one (a short jacket, a waistcoat)
+> passes through it untouched; hair that hangs free (a braid, a ponytail) gets a chain of its own, driven by the
+> lab's own braid points, when the figure has one. `lale_r2_h1` is the test body only. "The motion on her body"
+> (items 6 to 8) and the jury wait until the owner has chosen his figure.
+
 From the creative director, 2026-11-29. Two people in turn in one working copy (the one the director names):
 first an engineer (the foundations), then an animator who is also an engineer (the motion on her body). A blind
 jury sees the result.

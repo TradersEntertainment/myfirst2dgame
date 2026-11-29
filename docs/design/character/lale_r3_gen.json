@@ -1,0 +1,66 @@
+{
+ "about": "Round 3 of the heroine (2026-11-29). The owner saw the round 2 figure on the game's motion and wrote: 'bu hiç olmadı; tripodan daha seksi bir model bul, ama çok açık olmasın, hatları dikkat çekici olsun ama fazla değil, sınırı bil' (this will not do; find a more attractive figure, not revealing, her lines should catch the eye but not too much; know the limit). Four full figures of ONE adult woman in four outfits, in an A-pose so that they can be rigged. Generic words only: never the game's, the owner's, the town's or a character's name in a prompt or a task name.",
+ "the_limit": "She is an adult of about thirty, fully clothed, with a modest neckline. What makes her striking is the silhouette (a defined waist, long legs, fitted clothes, long hair that moves) and a strong face. Nothing revealing, nothing exaggerated, nothing that reads as a teenager or a doll. A figure that comes back otherwise is retried or dropped, never kept.",
+ "why_these_words": "The round 2 figures were plain by the director's own order (a shapeless man's overcoat, a bun, a grave face); the owner rejected that. The study of the body on the game's motion (docs/handoff/reports/body__wear_study.md, 3a) adds what the motion needs from a generated figure: an A-pose with the arms clear, separated fingers, both legs modelled to the hip, any coat skirt as a free shell clear of the legs, hair that hangs free, nothing in her hands.",
+ "settings_text": {
+  "tool": "tripo_text_to_model",
+  "family": "hd",
+  "model_version": "the newest HD version the server lists at call time; record it",
+  "texture": true,
+  "pbr": true,
+  "texture_quality": "detailed",
+  "delight": true,
+  "quad": false,
+  "face_limit": 60000,
+  "seeds": "if the tool offers model_seed / texture_seed, use 501, 502, 503, 504 in the order of the list; otherwise leave them unset and record that",
+  "then": "tripo_export_model to GLB (texture_size 2048) for every figure. Then the tool's automatic biped rig on the TWO best by the gate below, and their export as rigged.glb and as the engine-ready FBX the tool offers (as round 2's rigged_export.fbx)."
+ },
+ "prompts": [
+  {
+   "id": "r3_a",
+   "what": "the tulip coat: fitted to the waist, a flared skirt that stands clear of the legs",
+   "prompt": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted dark teal wool coat with a modest high collar, closed to the waist and cinched by a wide leather belt; below the belt the coat is open at the front and flares into a full knee-length bell-shaped skirt that stands clear of the legs; slim dark trousers and low-heeled leather riding boots to the knee, both legs fully visible in the open front of the coat; a narrow red scarf tucked in at the throat; long dark hair in one thick braid hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+   "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures",
+   "prompt_chars": 927,
+   "negative_prompt_chars": 412
+  },
+  {
+   "id": "r3_b",
+   "what": "a short fitted leather jacket and high-waisted trousers: the legs read in every pose",
+   "prompt": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted waist-length jacket of worn dark brown leather with a stand collar, closed to the collarbone, over a cream shirt; high-waisted slim charcoal trousers with a wide leather belt; low-heeled leather riding boots to the knee; a narrow red scarf wound once round the neck with short ends; long dark hair in a high ponytail hanging free to the shoulder blades; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+   "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures",
+   "prompt_chars": 807,
+   "negative_prompt_chars": 412
+  },
+  {
+   "id": "r3_c",
+   "what": "a long fitted coat cut into three free panels below the hip, a woven sash at the waist",
+   "prompt": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a long fitted coat of deep burgundy wool with a modest collar, close to the body down to the hips and held by a wide woven sash at the waist; from the hips down it is cut into three long panels, slit deep at both sides and open at the front, that hang free and clear of the legs to mid-calf; slim black trousers and low-heeled leather boots to the knee, the legs fully visible through the slits; long dark hair in one thick braid hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+   "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures",
+   "prompt_chars": 915,
+   "negative_prompt_chars": 412
+  },
+  {
+   "id": "r3_d",
+   "what": "a fitted waistcoat over a shirt with rolled sleeves: the arms and the waist read",
+   "prompt": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted dark charcoal waistcoat buttoned over a white shirt with a modest open collar and the sleeves rolled to the elbow; high-waisted slim dark trousers held by a wide leather belt; low-heeled leather riding boots to the knee; a red scarf knotted at the throat with short ends; long dark hair in a low ponytail hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+   "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures",
+   "prompt_chars": 799,
+   "negative_prompt_chars": 412
+  }
+ ],
+ "gate0": "From the server preview: one retry at most per figure, two in the round, if: it is not one standing figure; the arms touch the body or the legs are fused (it cannot be rigged); she reads as a teenager, a doll or a cartoon; the clothing came back more revealing than the prompt (cleavage, bare midriff, a short skirt) or the anatomy exaggerated; the coat's skirt is welded to the legs in r3_a or r3_c; it carries any lettering or symbol. Fingers fused into mittens: note it, and retry for that alone only if a retry is still free at the end.",
+ "pick": "Rig the two that would serve the game best: a clear waist and leg line in the black silhouette at the game's size (about 200 pixels tall), clean separate arms, legs and fingers, a strong calm adult face, hair that hangs free. Say why, and what is wrong with each of the four. The owner chooses between them himself from the sheet and from strips of them on the game's motion; do not choose for him.",
+ "renders": "For each figure, with the studio you used for round 2 (pipeline/_explore/lale_round2/REPORT.md): front, three-quarter, side, back, the head close, and the black silhouette at the size she has in the game; one sheet previews/character/lale_r3_adaylar.jpg with the four side by side, the same scale and light, each under its id. GPU only when no Unreal session uses it (another helper may be building or packing on this PC: check first and wait if it is).",
+ "plan": {
+  "calls": "4 text-to-model at HD with detailed texture, 4 exports, at most 2 retries (with their exports), 2 rig calls and their exports: 16 calls at the very most.",
+  "files": "pipeline/_explore/lale_round3/<id>/model.glb + model_preview.webp (+ model_retry.*, rigged.glb, rigged_export.fbx, rigged_export.glb); manifest.json as in earlier rounds; every file under 8 MB in git or under _big/ with a 2K copy.",
+  "push": "after every figure, and again after the rigs and the sheet (session branch, no force-push)."
+ },
+ "do_not": [
+  "Do not add any name to a prompt or a task name.",
+  "Do not use a photograph of a real person as input.",
+  "Do not keep, render or push a figure that breaks 'the_limit'; say that it was dropped and why.",
+  "No Unreal Editor, build or game on the GPU while you render; no render while another session builds or the game runs."
+ ]
+}
