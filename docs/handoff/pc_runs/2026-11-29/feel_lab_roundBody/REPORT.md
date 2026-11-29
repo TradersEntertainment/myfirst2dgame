@@ -136,7 +136,102 @@ For the owner's eyes only.** The staged folder is 488 MB.
 
 Each `bones written` figure covers 104 bones, averaged over 600 frames. Later lines in the runs read 13 to 35 us.
 
-## Still to come (next pushes)
+## Part 3: the rest of the round
 
-The fallback test, her brightness, the coat and ponytail, the hands, the materials, the normal map, the frame rate
-(three starts taken, numbers next), and the stills at the marks.
+All starts were silent; the watchdog never fired. All full log lines are in `body_lines.txt`.
+
+### The material
+
+- **Her one material instance:** `tripo_material_01a22802-...`.
+  - Its parent is **`/InterchangeAssets/Materials/FBXLegacyPhongSurfaceMaterial`**: the FBX route's legacy Phong
+    surface, not the glTF `MI_Default_*`. I read this from the asset file's strings; no editor was opened.
+  - It is cooked: the container listing has
+    `Engine/Plugins/Interchange/Assets/Content/Materials/FBXLegacyPhongSurfaceMaterial.uasset`.
+- **Colour yes, normal yes, ORM no.**
+- **What it looks like:**
+  - The coat reads as matt green cloth, the boots as dark leather.
+  - **The shoulder plate (brass) reads as dull grey-green, not as metal.** It has no warm highlight under the lamp
+    (`body_rest_vs.jpg`, `nm_crop` below). This is the expected weakness of no ORM.
+
+### The frame rate: median 101.9 (three starts), beside round Kit2's 104.7
+
+| start | fps |
+|---|---:|
+| `Body_start_1` | 107.9 |
+| `Body_start_2` | 101.9 |
+| `Body_start_3` | **41.5** |
+| `Body_start_4` (extra, for information) | 103.7 |
+
+- **Start 3 is an outlier.** Right after it, `nvidia-smi` showed the GPU at 33 % with the game closed: the owner's
+  own desktop (browsers, the NeoWall live wallpaper).
+- **My reading (unverified):** start 3 shared the GPU with his work. Start 4, with nothing changed, read 103.7.
+- **The body's cost is small:** 104 bones written at **13-35 us per frame** (the first line of each start reads
+  about 30 us; round 11 saw about 10 us).
+- Each start's `feel lab: body` lines are the same as section 3's, plus `kit: 134 of 134 ...` and
+  `kit: 25 moving pieces ...`.
+
+### The fallback: works
+
+- **The test:** in `gen_manifest.json` the key `"body_r3_e"` inside `"skeletal"` was renamed to `"body_r3_e_off"`;
+  one start.
+- **The log:** `feel lab: body: body_r3_e is not imported (gen_manifest.json "skeletal" does not list it): the
+  capsule figure, pass O's measures`. There is **no** `body: body_r3_e, mesh ...` line.
+- **The still** (`Body_fallback.jpg`): the pale capsule figure, with its red scarf and the pole carried across.
+- **Afterwards:** the key was put back by restoring the backup. The file's sha256 is the same before and after
+  (`6566e4c3ee3d8306...`). The file is not tracked by git, so `git diff` cannot show it.
+
+### The stills at the marks
+
+`body_<mark>.jpg` puts the engine crop (left) beside the draft. The full frames are `body_engine_<mark>.jpg`.
+
+**A trap I avoided:** the screenshot folder still held same-named `replay_07_s2_bar.png` and
+`replay_13_s3_answer_12.png` from round O (capsules, pale shapes). This run's marks are `replay_11_s2_bar` and
+`replay_18_s3_answer_12`, and I used only those.
+
+1. **Does she read against the dusk?**
+
+   | still | her coat's patch | beside it |
+   |---|---:|---:|
+   | `Body_start_1.jpg` | **21.7** (columns 946-972, rows 610-700) | the lit lane under the lamp nearest her: **69.6** (columns 1000-1080, rows 750-762) |
+   | `s3_answer_12` | **31.6** (columns 1062-1095, rows 505-585) | the lit plaster wall right of her: **38.6**; the dark stair under her: **15.2** (there is no lane beside her there) |
+
+   All values are the mean of R, G and B, 0-255.
+   - **On the street at the start, her coat is a third of the lane's brightness.** She reads as a dark-green
+     silhouette against the lit door and stone, with her face, hands and hair picking up the lamp.
+   - On the stair she is close to the wall's brightness.
+   - **My view:** at the start she would gain from a fill light of her own, as in round 11. That is the director's
+     call.
+2. **Coat and hair** (`s2_vault_bow`, `s3_landing_10`):
+   - **The coat folds with her legs.** There are no long spikes or stretched sheets, and no legs showing through.
+   - **One dark slit** shows in the coat's skirt at the vault and the contact (left of the hip). The same slit is in
+     Blender's `pcref_128.jpg`, so it belongs to the mesh, not to the engine.
+   - **The ponytail and bun ride the head** in every still.
+   - **No capsule piece is drawn anywhere** while she is worn.
+3. **Her hands at the pole:**
+   - **`s1_contact_2`:** the right hand holds the pole's head at the lamp (it reads as gripping it). The left arm is
+     thrown back and open.
+   - **`s2_bar`:** she is crouched high at the pole's head, with the flame by her head and the right hand at the head
+     of the pole. **The shaft below her is too dark to see at this frame**, so I cannot say whether the hand is
+     within a hand's width of it. In the draft the shaft is lit and runs through her hands.
+   - **`s3_answer_12`:** the right hand is on the shaft, and the pole runs from it to the struck post; the left arm
+     is raised high. This matches the draft.
+4. **Torn, flipped, popping:**
+   - No limb bent backwards and no hand inside out, in any still.
+   - **`s3_landing_10` differs from its draft in shape.** The engine shows a **deep crouch on one knee**, both hands
+     forward. The draft shows a **long standing lunge**.
+   - There is also a pale puff (the landing's dust) at her knee.
+   - Whether `hand_r` leads or trails along the run cannot be judged from one held still: the mark holds the
+     picture still. It needs the screen or a burst.
+5. **The normal map** (`flip_green False`):
+   - Seen 4× in `s1_contact_2` and in `s3_answer_12`, the coat's upper faces (arm, shoulder, back) are lit from
+     above and from the lamp's side. **Nothing looks lit from below.**
+   - **But the folds and seams are only a few pixels at the game's size,** so I cannot tell the normal map's own
+     direction from them.
+   - **I did not run the flip test**, since the brief asks for it only if she looks lit from below.
+
+## Not done
+
+- **The screen items** (the packaged exe's smoke test, live play) wait for ten idle minutes or the owner's words.
+- **Commits from me in this round:** the rename fix `cb89631` and this report's three pushes.
+- **Left untracked:** the FBX import wrote its embedded pictures to `Sunturn/SourceAssets/bodies/body_r3_e.fbm/`. I did not commit or delete them; the director may want `*.fbm/` ignored.
+- **Nothing is running.**
