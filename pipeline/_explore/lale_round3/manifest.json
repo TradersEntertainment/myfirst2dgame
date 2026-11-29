@@ -1,0 +1,590 @@
+{
+ "about": "Figure round 3 (four outfits, r3_a-r3_d) and round 3b (r3_e, the staff r3_staff, one rig on r3_e), 2026-11-29. Prompts verbatim from lale_r3_gen.json / lale_r3b_gen.json. Every figure was looked at before it entered git; none broke the limit, none was dropped. Files over 8 MB are under _big/ (git-ignored) with a 2K copy in git.",
+ "calls": {
+  "round3": 10,
+  "round3_cap": 16,
+  "round3b": 9,
+  "round3b_cap": 10
+ },
+ "round3_stopped": "the owner said stop after the four figures ('dur'): no rig of r3_a-r3_d, no round-3 sheet; 6 calls unspent",
+ "generation_window_utc": [
+  "2026-11-29T15:13:13.235Z",
+  "2026-11-29T15:59:56.136Z"
+ ],
+ "chosen_for_the_owner": {
+  "r3_a": "fig4-a-1",
+  "r3_b": "fig4-b-1",
+  "r3_c": "fig4-c-1",
+  "r3_d": "fig4-d-2",
+  "r3_e": "fig4-e-1",
+  "r3_staff": "fig4-s-2"
+ },
+ "owner_reference": {
+  "page": "https://studio.tripo3d.ai/tr/3d-model/a-female-character-dressed-in-intricate-steampunk-attire-featuring-a-c79dca03-628c-45b4-8596-3b5abcc85779",
+  "page_read": "no: the site answered HTTP 403 Forbidden to a plain fetch; not retried or worked around",
+  "licence": "the owner states in this session that he bought it: 'lisansım var satın aldım' (2026-11-29); the page's own licence line and maker could not be read",
+  "used_as_input": "no: r3_e was generated from the text prompt only (submitted before his file arrived); his file is not in git (a purchased asset; its redistribution terms are unknown)"
+ },
+ "owner_upload_dressed": "pipeline/_explore/lale_round3/owner_upload_dressed/: his first upload (an untextured fused figure) dressed in Blender at his request with shells grown from its skin; he judged it 'çok kötü'; no Tripo call",
+ "entries": [
+  {
+   "round": "3",
+   "asset": "r3_a",
+   "step": "generate",
+   "key": "fig4-a-1",
+   "task_id": "01a227de-0bfe-71ea-9c6f-8e543f9caaa3",
+   "model_id": "01a227df-9816-7f19-a210-72614ebef96e",
+   "status": "success",
+   "seconds_server": 101.0,
+   "task_created": "2026-11-29T15:13:13.235Z",
+   "task_finished": "2026-11-29T15:14:54.616Z",
+   "chosen": true,
+   "preview_reading": "adult, fully clothed: teal belted coat, red scarf, braid over the front shoulder; T-pose (not A-pose); the coat is buttoned shut to the knee (not open below the belt), so it reads as a coat, not a bell; legs and arms clear",
+   "file": "r3_a/model.glb",
+   "copy_2k": null,
+   "preview": "r3_a/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-a-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted dark teal wool coat with a modest high collar, closed to the waist and cinched by a wide leather belt; below the belt the coat is open at the front and flares into a full knee-length bell-shaped skirt that stands clear of the legs; slim dark trousers and low-heeled leather riding boots to the knee, both legs fully visible in the open front of the coat; a narrow red scarf tucked in at the throat; long dark hair in one thick braid hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+    "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 59086,
+    "vertices": 33523,
+    "skins": 0,
+    "file_bytes": 6319572,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_b",
+   "step": "generate",
+   "key": "fig4-b-1",
+   "task_id": "01a227e0-5e0f-7a69-8c17-9dfecdf0335d",
+   "model_id": "01a227e1-ba05-742f-a257-5ce60eb869c6",
+   "status": "success",
+   "seconds_server": 89.0,
+   "task_created": "2026-11-29T15:15:45.316Z",
+   "task_finished": "2026-11-29T15:17:14.374Z",
+   "chosen": true,
+   "preview_reading": "adult, fully clothed: brown biker-cut leather jacket open at the neck over a cream shirt (asked: stand collar closed), red scarf, belted trousers, knee boots, high ponytail; clean A-pose, legs and arms clear",
+   "file": "r3_b/model.glb",
+   "copy_2k": null,
+   "preview": "r3_b/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-b-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted waist-length jacket of worn dark brown leather with a stand collar, closed to the collarbone, over a cream shirt; high-waisted slim charcoal trousers with a wide leather belt; low-heeled leather riding boots to the knee; a narrow red scarf wound once round the neck with short ends; long dark hair in a high ponytail hanging free to the shoulder blades; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+    "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 59272,
+    "vertices": 33316,
+    "skins": 0,
+    "file_bytes": 7906812,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_c",
+   "step": "generate",
+   "key": "fig4-c-1",
+   "task_id": "01a227e2-0e17-7227-90ee-5f500bdb486d",
+   "model_id": "01a227e3-c288-75c2-8986-ca7f44d19f9e",
+   "status": "success",
+   "seconds_server": 112.0,
+   "task_created": "2026-11-29T15:17:35.916Z",
+   "task_finished": "2026-11-29T15:19:27.625Z",
+   "chosen": true,
+   "preview_reading": "adult, fully clothed: burgundy wrap coat with a tied sash, lapel V at the throat (no cleavage), open below the sash over dark trousers, side slit; braid over the front shoulder; pale eyes (asked dark); A-pose",
+   "file": "r3_c/model.glb",
+   "copy_2k": null,
+   "preview": "r3_c/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-c-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a long fitted coat of deep burgundy wool with a modest collar, close to the body down to the hips and held by a wide woven sash at the waist; from the hips down it is cut into three long panels, slit deep at both sides and open at the front, that hang free and clear of the legs to mid-calf; slim black trousers and low-heeled leather boots to the knee, the legs fully visible through the slits; long dark hair in one thick braid hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+    "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 58446,
+    "vertices": 33662,
+    "skins": 0,
+    "file_bytes": 6031120,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_d",
+   "step": "generate",
+   "key": "fig4-d-1",
+   "task_id": "01a227e4-649a-762f-bdf5-19e8e921a2cd",
+   "model_id": "01a227e5-dcd6-70a5-b42e-4025dfd4ab57",
+   "status": "success",
+   "seconds_server": 96.0,
+   "task_created": "2026-11-29T15:20:09.133Z",
+   "task_finished": "2026-11-29T15:21:45.43Z",
+   "chosen": false,
+   "preview_reading": "adult, fully clothed: charcoal waistcoat, white shirt, red scarf, belted trousers, boots, low ponytail; the legs pressed together and the boots overlapping: Gate-0 retry (fused legs)",
+   "file": "r3_d/model.glb",
+   "copy_2k": null,
+   "preview": "r3_d/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-d-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted dark charcoal waistcoat buttoned over a white shirt with a modest open collar and the sleeves rolled to the elbow; high-waisted slim dark trousers held by a wide leather belt; low-heeled leather riding boots to the knee; a red scarf knotted at the throat with short ends; long dark hair in a low ponytail hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+    "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 59256,
+    "vertices": 33259,
+    "skins": 0,
+    "file_bytes": 6483868,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_d",
+   "step": "generate",
+   "key": "fig4-d-2",
+   "task_id": "01a227e8-8cd6-764c-a264-12b08495bb65",
+   "model_id": "01a227e9-b9c6-7681-9cbb-cc10127a567a",
+   "status": "success",
+   "seconds_server": 77.0,
+   "task_created": "2026-11-29T15:24:41.582Z",
+   "task_finished": "2026-11-29T15:25:58.599Z",
+   "chosen": true,
+   "preview_reading": "the retry: same outfit, feet apart, legs separate, arms clear: riggable; BETTER than the first",
+   "file": "r3_d/model_retry.glb",
+   "copy_2k": null,
+   "preview": "r3_d/model_retry_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-d-2",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart; a fitted dark charcoal waistcoat buttoned over a white shirt with a modest open collar and the sleeves rolled to the elbow; high-waisted slim dark trousers held by a wide leather belt; low-heeled leather riding boots to the knee; a red scarf knotted at the throat with short ends; long dark hair in a low ponytail hanging free down her back to the waist; a striking face: strong cheekbones, dark eyes, full lips, calm and self-possessed. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+    "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, cleavage, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, glossy, plastic, latex, fantasy, armour, weapon, staff, bag, hat, headscarf, short hair, fringe, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, text, logo, base, pedestal, multiple figures"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 59148,
+    "vertices": 33129,
+    "skins": 0,
+    "file_bytes": 6885776,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_a",
+   "step": "export_glb_2k",
+   "key": "fig4x-a-1",
+   "task_id": "01a227e1-457b-7980-9058-8c8bb8229998",
+   "source_model_id": "01a227df-9816-7f19-a210-72614ebef96e",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_a/model_export.glb",
+   "stats": {
+    "triangles": 59086,
+    "vertices": 33523,
+    "skins": 0,
+    "file_bytes": 1727556,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_b",
+   "step": "export_glb_2k",
+   "key": "fig4x-b-1",
+   "task_id": "01a227e2-6c79-77d6-b630-bd4880e6b985",
+   "source_model_id": "01a227e1-ba05-742f-a257-5ce60eb869c6",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_b/model_export.glb",
+   "stats": {
+    "triangles": 59272,
+    "vertices": 33318,
+    "skins": 0,
+    "file_bytes": 2001040,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_c",
+   "step": "export_glb_2k",
+   "key": "fig4x-c-1",
+   "task_id": "01a227e4-9e51-7c77-b765-e3ced8a0e21a",
+   "source_model_id": "01a227e3-c288-75c2-8986-ca7f44d19f9e",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_c/model_export.glb",
+   "stats": {
+    "triangles": 58446,
+    "vertices": 33667,
+    "skins": 0,
+    "file_bytes": 1712636,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_d",
+   "step": "export_glb_2k",
+   "key": "fig4x-d-1",
+   "task_id": "01a227e7-20ac-7bba-8819-ba690a6e3399",
+   "source_model_id": "01a227e5-dcd6-70a5-b42e-4025dfd4ab57",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_d/model_export.glb",
+   "stats": {
+    "triangles": 59256,
+    "vertices": 33260,
+    "skins": 0,
+    "file_bytes": 1837484,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3",
+   "asset": "r3_d",
+   "step": "export_glb_2k",
+   "key": "fig4x-d-2",
+   "task_id": "01a227ea-9c09-7a63-822e-c1c65679ef30",
+   "source_model_id": "01a227e9-b9c6-7681-9cbb-cc10127a567a",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_d/model_retry_export.glb",
+   "stats": {
+    "triangles": 59148,
+    "vertices": 33130,
+    "skins": 0,
+    "file_bytes": 1873352,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_e",
+   "step": "generate",
+   "key": "fig4-e-1",
+   "task_id": "01a22802-5c9c-7981-b2be-b3e75176d6b1",
+   "model_id": "01a22803-c289-7aac-bd9a-9486de14f92f",
+   "status": "success",
+   "seconds_server": 91.0,
+   "task_created": "2026-11-29T15:52:53.167Z",
+   "task_finished": "2026-11-29T15:54:24.778Z",
+   "chosen": true,
+   "preview_reading": "adult, fully clothed, within the limit: open sea-green coat to the calf hanging free, laced brown corset over a cream blouse with an open collar, brass choker, leather trousers with thigh straps, brass knee and shoulder guards, fingerless gloves, lace-up boots; hair tied back in a ponytail of stacked rolls; empty hands; A-pose",
+   "file": "r3_e/model.glb",
+   "copy_2k": null,
+   "preview": "r3_e/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-e-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000,
+    "prompt_text": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart, both hands empty; a steampunk clock-keeper: a fitted brown leather corset laced at the front over a cream blouse with an open collar, a brass choker with a small cog, fitted dark leather trousers with brass buckles and thigh straps, brass knee guards, tall lace-up leather boots with a low heel, small brass shoulder guards, fingerless gloves; a long sea-green coat open at the front that hangs free and clear of the legs to the calf; long wavy brown hair tied back in one loose ponytail hanging free down her back; a striking face: strong cheekbones, light eyes, full lips, calm. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+    "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, plastic, latex, weapon, gun, helmet, bag, hat, goggles on the face, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, hands holding anything, text, logo, base, pedestal, multiple figures"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 57026,
+    "vertices": 33539,
+    "skins": 0,
+    "file_bytes": 8258528,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_staff",
+   "step": "generate",
+   "key": "fig4-s-1",
+   "task_id": "01a22804-149d-79a4-b273-c9c6a6b09d2f",
+   "model_id": "01a22804-e637-781c-a61b-667df30db09f",
+   "status": "success",
+   "seconds_server": 54.0,
+   "task_created": "2026-11-29T15:54:45.814Z",
+   "task_finished": "2026-11-29T15:55:39.448Z",
+   "chosen": false,
+   "preview_reading": "straight wooden shaft, brass ferrule, round brass clock case, small lantern cage with a hook; the dial has ornate marks and a HAND across it: Gate-0 retry",
+   "file": "_big/r3_staff_model.glb",
+   "copy_2k": "r3_staff/model_2k.glb",
+   "preview": "r3_staff/model_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-s-1",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000,
+    "prompt_text": "A lamp-lighter's staff as one object lying flat, about two metres twenty long and thin as a broom handle: a perfectly straight slender shaft of dark oiled wood with three narrow brass bands and a brass ferrule at the foot; at the top a round brass clock case about twelve centimetres across, like a large pocket watch held in a brass fork, with a blank white enamel dial that has twelve plain hour marks, no numerals and no hands, behind a small domed glass; above the clock a small open brass lantern cage with a wick cup, and a short hook at its side. Steampunk, worn brass and old wood, realistic PBR textures, cinematic game prop, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, toy, plastic, glossy, low poly, fantasy crystal, magic glow, skull, blade, numerals, letters, text, logo, clock hands, multiple separate objects, hand, person, base, pedestal"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 19276,
+    "vertices": 12312,
+    "skins": 0,
+    "file_bytes": 10630452,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_e",
+   "step": "export_glb_2k",
+   "key": "fig4x-e-1",
+   "task_id": "01a22804-3a02-7150-b413-01987025c44d",
+   "source_model_id": "01a22803-c289-7aac-bd9a-9486de14f92f",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_e/model_export.glb",
+   "stats": {
+    "triangles": 57026,
+    "vertices": 33541,
+    "skins": 0,
+    "file_bytes": 2200676,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_e",
+   "step": "rig",
+   "key": "fig4r-e-1",
+   "task_id": "01a22805-6772-7d29-b252-61927a23e404",
+   "source_model_id": "01a22803-c289-7aac-bd9a-9486de14f92f",
+   "status": "success",
+   "seconds_server": 21.0,
+   "tool": "tripo_rig_model",
+   "params": {
+    "topology": "biped",
+    "spec": "unreal"
+   },
+   "file": "_big/r3_e_rigged.glb",
+   "copy_2k": "r3_e/rigged_2k.glb",
+   "stats": {
+    "triangles": 57026,
+    "vertices": 33540,
+    "skins": 1,
+    "file_bytes": 8393756,
+    "joints": 80
+   },
+   "result": "80 bones, Unreal-style names (root, pelvis, spine_01-05, neck_01-02, head, clavicles, arms with twist bones, full fingers, thighs/calves with twist bones, feet, balls). Stride test (previews/character/lale_r3e_kosu.jpg): body bends cleanly; the coat's skirt is weighted to the thighs, stretches and crumples with them and the back leg pokes through it at large angles; the ponytail is one rigid mass on the head (no hair bones)."
+  },
+  {
+   "round": "3b",
+   "asset": "r3_staff",
+   "step": "export_glb_2k",
+   "key": "fig4x-s-1",
+   "task_id": "01a22806-350e-7305-9bd6-551eef2eb78c",
+   "source_model_id": "01a22804-e637-781c-a61b-667df30db09f",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_staff/model_export.glb",
+   "stats": {
+    "triangles": 19276,
+    "vertices": 12312,
+    "skins": 0,
+    "file_bytes": 2530780,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_staff",
+   "step": "generate",
+   "key": "fig4-s-2",
+   "task_id": "01a22806-bc99-7b88-8807-67ec331636cc",
+   "model_id": "01a22808-d0e7-7c94-aad0-b919e6fc8b66",
+   "status": "success",
+   "seconds_server": 137.0,
+   "task_created": "2026-11-29T15:57:39.887Z",
+   "task_finished": "2026-11-29T15:59:56.136Z",
+   "chosen": true,
+   "preview_reading": "the retry: a clear open lantern cage with a ring, the clock held in a brass fork, a brass band, the ferrule; the dial has numeral-like marks and hands again (on both faces); BETTER in form: the dial needs repainting blank in either file",
+   "file": "r3_staff/model_retry.glb",
+   "copy_2k": null,
+   "preview": "r3_staff/model_retry_preview.webp",
+   "tool": "tripo_text_to_model",
+   "params": {
+    "idempotency_key": "fig4-s-2",
+    "family": "hd",
+    "model_version": "v3.1-20260211 (newest HD listed at call time)",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000,
+    "prompt_text": "A lamp-lighter's staff as one object lying flat, about two metres twenty long and thin as a broom handle: a perfectly straight slender shaft of dark oiled wood with three narrow brass bands and a brass ferrule at the foot; at the top a round brass clock case about twelve centimetres across, like a large pocket watch held in a brass fork, with a blank white enamel dial that has twelve plain hour marks, no numerals and no hands, behind a small domed glass; above the clock a small open brass lantern cage with a wick cup, and a short hook at its side. Steampunk, worn brass and old wood, realistic PBR textures, cinematic game prop, neutral even lighting, a single object on a plain background.",
+    "negative_prompt": "cartoon, toy, plastic, glossy, low poly, fantasy crystal, magic glow, skull, blade, numerals, letters, text, logo, clock hands, multiple separate objects, hand, person, base, pedestal"
+   },
+   "prompt_verbatim_from_json": true,
+   "seeds": "not set: the tool has no seed parameter",
+   "stats": {
+    "triangles": 19844,
+    "vertices": 12985,
+    "skins": 0,
+    "file_bytes": 8305824,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_staff",
+   "step": "export_glb_2k",
+   "key": "fig4x-s-2",
+   "task_id": "01a22809-fbe0-7400-b8d5-e9941038e730",
+   "source_model_id": "01a22808-d0e7-7c94-aad0-b919e6fc8b66",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "params": {
+    "format": "glb",
+    "texture_size": 2048,
+    "name": "model_export"
+   },
+   "file": "r3_staff/model_retry_export.glb",
+   "stats": {
+    "triangles": 19844,
+    "vertices": 12985,
+    "skins": 0,
+    "file_bytes": 2111800,
+    "joints": 0
+   }
+  },
+  {
+   "round": "3b",
+   "asset": "r3_e",
+   "step": "rig_export_fbx",
+   "key": "fig4re-e-fbx-1",
+   "task_id": "01a22806-7aae-76bb-b7cb-625a202c9936",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "file": "_big/r3_e_rigged_export.fbx",
+   "bytes": 8605900,
+   "stats": null
+  },
+  {
+   "round": "3b",
+   "asset": "r3_e",
+   "step": "rig_export_glb",
+   "key": "fig4re-e-glb-1",
+   "task_id": "01a22807-4d0b-7571-ab8d-a0a68cae9c7d",
+   "status": "success",
+   "tool": "tripo_export_model",
+   "file": "r3_e/rigged_export.glb",
+   "bytes": 2345816,
+   "stats": {
+    "triangles": 57026,
+    "vertices": 33540,
+    "skins": 1,
+    "file_bytes": 2345816,
+    "joints": 80
+   }
+  }
+ ]
+}
