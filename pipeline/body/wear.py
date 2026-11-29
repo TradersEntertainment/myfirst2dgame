@@ -160,13 +160,16 @@ def setup_scene(js):
     sc.collection.objects.link(co)
     sc.camera = co
     # the pole: a cylinder of radius 1.6 cm, 1 m long along its local Z, scaled per cell
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=1.0)
-    pole = bpy.context.active_object
-    pole.name = 'pole'
     mat = bpy.data.materials.new('pole')
     mat.use_nodes = True
     mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.16, 0.11, 0.07, 1)
-    pole.data.materials.append(mat)
+    pole = []
+    for k in range(6):                     # the pole's parts along its bow (the lab draws up to four)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.016, depth=1.0)
+        o = bpy.context.active_object
+        o.name = 'pole_%d' % k
+        o.data.materials.append(mat)
+        pole.append(o)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.05)
     hood = bpy.context.active_object
     hood.name = 'hood'
@@ -230,14 +233,20 @@ def cmd_render(argv):
         if os.path.exists(out) and not js.get('force'):
             continue
         pose_rig(arm, cell['pos'], cell['rot'])
-        a = Vector(S(cell['pole'][0]))
-        b = Vector(S(cell['pole'][1]))
-        d = b - a
-        pole.location = (a + b) * 0.5
-        pole.rotation_mode = 'QUATERNION'
-        pole.rotation_quaternion = d.to_track_quat('Z', 'Y')
-        pole.scale = (1, 1, d.length)
-        hood.location = b
+        segs = cell['pole']
+        for k, o in enumerate(pole):
+            if k >= len(segs):
+                o.hide_render = True
+                continue
+            o.hide_render = False
+            a = Vector(S(segs[k][0]))
+            b = Vector(S(segs[k][1]))
+            d = b - a
+            o.location = (a + b) * 0.5
+            o.rotation_mode = 'QUATERNION'
+            o.rotation_quaternion = d.to_track_quat('Z', 'Y')
+            o.scale = (1, 1, max(d.length, 1e-4) + 0.01)
+        hood.location = Vector(S(segs[-1][1]))
         place_camera(co, cell['cam'], js['W'], js['H'], cell['crop'])
         sc.render.filepath = out
         bpy.ops.render.render(write_still=True)
