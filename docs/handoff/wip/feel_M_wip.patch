@@ -1474,8 +1474,645 @@ index 7968961..12f48fe 100644
  };
  
  // What was struck (or would have been).
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
+new file mode 100644
+index 0000000..42474b6
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
+@@ -0,0 +1,445 @@
++// st_breath_show.cpp - see st_breath_show.h (feel lab pass M, stage M-2: presentation only).
++#include "st_breath_show.h"
++
++#include <cmath>
++
++namespace stdemo {
++
++namespace show_detail {
++
++constexpr float two_pi = 6.28318531f;
++constexpr float path_spacing = 0.04f;    // m between the tip's kept points
++constexpr float mote_spacing = 0.0625f;  // m between motes along the ribbon
++constexpr std::int32_t hang_steps = 72;  // A7.6 the exhaled ribbon hangs 0.6 s (st_breath's own hang)
++constexpr std::int32_t swell_gap = 16;   // steps between one lamp's swell and the next (the order she lit them)
++constexpr std::int32_t swell_len = 44;   // one lamp's swell
++
++// The hour's colour (the lab's own: R7.2, evening deep amber, morning pale rose-gold), linear.
++void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
++    const std::int32_t h = hour_min < 0 ? 0 : (hour_min / 60) % 24;
++    if (h >= 21 || h < 4) {
++        r = 0.55f; g = 0.62f; b = 1.0f;
++    } else if (h < 10) {
++        r = 1.0f; g = 0.78f; b = 0.52f;     // morning: pale gold (a little paler than a lamp's, so a mote reads)
++    } else if (h < 16) {
++        r = 1.0f; g = 0.90f; b = 0.70f;
++    } else {
++        r = 1.0f; g = 0.50f; b = 0.18f;     // evening: deep amber
++    }
++}
++
++// Deterministic value noise in [0, 1) from two integers.
++float noise(std::uint32_t a, std::uint32_t b) {
++    std::uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
++    h ^= h >> 15;
++    h *= 0x2C1B3C6Du;
++    h ^= h >> 12;
++    h *= 0x297A2D39u;
++    h ^= h >> 15;
++    return static_cast<float>(h & 0xFFFFFFu) / 16777216.0f;
++}
++
++float bump(float t) {   // 0 at 0, 1 at its middle, 0 at 1
++    if (t <= 0.0f || t >= 1.0f) return 0.0f;
++    return std::sin(3.14159265f * t);
++}
++
++// The ground under x at or below `from_y` (the highest floor segment there); `fallback` if none.
++float ground_under(const st::Collision* c, float x, float from_y, float fallback) {
++    if (c == nullptr) return fallback;
++    bool found = false;
++    float best = fallback;
++    for (const st::CollisionSegment& s : c->segments) {
++        if (s.kind != st::SegmentKind::Ground && s.kind != st::SegmentKind::OneWay) continue;
++        const float x0 = st::min_of(s.a.x, s.b.x);
++        const float x1 = st::max_of(s.a.x, s.b.x);
++        if (x1 - x0 < 0.01f || x < x0 || x > x1) continue;
++        const float t = (x - s.a.x) / (s.b.x - s.a.x);
++        const float y = s.a.y + (s.b.y - s.a.y) * t;
++        if (y > from_y + 0.02f) continue;
++        if (!found || y > best) {
++            best = y;
++            found = true;
++        }
++    }
++    return best;
++}
++
++}  // namespace show_detail
++
++void BreathShow::reset() {
++    *this = BreathShow();
++}
++
++void BreathShow::push_path(st::Vec2 at, float r, float g, float b, bool grey) {
++    path_head_ = (path_head_ + 1) % show_path_points;
++    PathPoint& p = path_[static_cast<std::size_t>(path_head_)];
++    p.at = at;
++    p.r = r;
++    p.g = g;
++    p.b = b;
++    p.grey = grey;
++    if (path_count_ < show_path_points) ++path_count_;
++}
++
++void BreathShow::add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor) {
++    Spark& s = sparks_[static_cast<std::size_t>(spark_next_)];
++    spark_next_ = (spark_next_ + 1) % show_max_sparks;
++    s.at = at;
++    s.v = v;
++    s.r = r;
++    s.g = g;
++    s.b = b;
++    s.floor = floor;
++    s.age = 0;
++    s.dead_at = 0;
++    s.on = true;
++}
++
++ShowMote BreathShow::spark(std::int32_t i) const {
++    ShowMote m;
++    const Spark& s = sparks_[static_cast<std::size_t>(i)];
++    if (!s.on) return m;
++    m.pos = st::Vec3{s.at.x, s.at.y, -0.22f};
++    m.r = s.r;
++    m.g = s.g;
++    m.b = s.b;
++    const float flick = 0.75f + 0.25f * show_detail::noise(static_cast<std::uint32_t>(i), static_cast<std::uint32_t>(s.age));
++    if (s.dead_at > 0) {
++        // on the stone: a last glow that goes out over a quarter of a second
++        const float k = 1.0f - st::clamp01(static_cast<float>(s.age - s.dead_at) / 30.0f);
++        m.size = 0.035f;
++        m.intensity = 1.6f * k * flick;
++    } else {
++        m.size = 0.045f;
++        m.intensity = 3.0f * flick * (1.0f - 0.4f * st::clamp01(static_cast<float>(s.age) / 120.0f));
++    }
++    return m;
++}
++
++void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hanging) {
++    using namespace show_detail;
++    mote_count_ = 0;
++    shown_len_ = 0.0f;
++    const float want = hanging ? hang_len_ : (in.breath != nullptr ? in.breath->ribbon : 0.0f);
++    if (want <= 0.0f || path_count_ == 0) return;
++    // walk back from the head (the tip now; the newest kept point while it hangs) along the kept points
++    st::Vec2 prev = head;
++    float walked = 0.0f;
++    float next_mote = 0.0f;
++    std::int32_t idx = path_head_;
++    for (std::int32_t n = 0; n < path_count_ && mote_count_ < show_max_motes; ++n) {
++        const PathPoint& p = path_[static_cast<std::size_t>(idx)];
++        const st::Vec2 d = p.at - prev;
++        const float seg = st::length(d);
++        while (next_mote <= walked + seg && next_mote <= want && mote_count_ < show_max_motes) {
++            const float t = seg > 1.0e-5f ? (next_mote - walked) / seg : 0.0f;
++            const st::Vec2 at = prev + d * t;
++            const float u = next_mote / st::max_of(want, 0.01f);   // 0 at the tip .. 1 at the ribbon's end
++            ShowMote& m = motes_[static_cast<std::size_t>(mote_count_)];
++            const std::uint32_t k = static_cast<std::uint32_t>(mote_count_);
++            const float flick = 0.7f + 0.3f * noise(k * 7u + 3u, in.step / 2u);
++            // the motes shimmer and drift a hair off the line (the air they hang in), the more toward the end
++            const float jx = (noise(k, in.step / 3u) - 0.5f) * 0.03f * u;
++            const float jy = (noise(k + 97u, in.step / 3u) - 0.5f) * 0.03f * u + (hanging ? 0.0f : 0.0f);
++            m.pos = st::Vec3{at.x + jx, at.y + jy, -0.21f};
++            m.r = p.r;
++            m.g = p.g;
++            m.b = p.b;
++            if (p.grey) {
++                m.size = 0.035f;
++                m.intensity = 0.30f * (1.0f - 0.6f * u);
++            } else {
++                m.size = st::lerp(0.085f, 0.035f, u);
++                m.intensity = st::lerp(7.0f, 2.2f, u) * flick;
++            }
++            ++mote_count_;
++            shown_len_ = next_mote;
++            next_mote += mote_spacing;
++        }
++        walked += seg;
++        prev = p.at;
++        if (walked > want) break;
++        idx = (idx - 1 + show_path_points) % show_path_points;
++    }
++}
++
++void BreathShow::shed_sparks(const BreathShowInput& in) {
++    using namespace show_detail;
++    // the hanging ribbon lets go: every other mote becomes a spark that drifts down and dies on the stone
++    for (std::int32_t i = 0; i < mote_count_; i += 2) {
++        const ShowMote& m = motes_[static_cast<std::size_t>(i)];
++        if (m.intensity < 1.0f) continue;   // a grey trail sheds no fire
++        const std::uint32_t k = static_cast<std::uint32_t>(i);
++        const st::Vec2 at{m.pos.x, m.pos.y};
++        const st::Vec2 v{(noise(k, in.step) - 0.5f) * 0.5f, 0.15f + 0.3f * noise(k + 11u, in.step)};
++        add_spark(at, v, m.r, m.g, m.b, ground_under(in.collision, at.x, at.y, in.feet.y));
++    }
++    mote_count_ = 0;
++}
++
++void BreathShow::begin_answer(std::int32_t links, const BreathShowInput& in) {
++    ++answers_shown_;
++    const std::int32_t which = links >= 16 ? 0 : ((links / 4 - 1) % 3) + 1;   // 1 signs, 2 pigeons, 3 bells, 0 all
++    if (which == 1 || which == 0) {
++        sign_age_ = 0;
++        sign_from_x_ = in.feet.x;
++    }
++    if (which == 3 || which == 0) bell_age_ = 0;
++    if (which == 2 || which == 0) {
++        // the pigeons lift off the wall's top behind her (z 1.4 m behind the play plane), ahead and behind
++        bird_age_ = 0;
++        for (std::int32_t i = 0; i < show_max_birds; ++i) {
++            const std::uint32_t k = static_cast<std::uint32_t>(i);
++            ShowBird& bd = birds_[static_cast<std::size_t>(i)];
++            const float dx = -3.2f + 6.4f * (static_cast<float>(i) + 0.5f) / static_cast<float>(show_max_birds) +
++                             0.4f * (show_detail::noise(k, in.step) - 0.5f);
++            bd.pos = st::Vec3{in.feet.x + dx, in.feet.y + 3.15f + 0.1f * show_detail::noise(k + 5u, in.step), 1.4f};
++            bd.dir = (i % 3 == 0) ? -1.0f : 1.0f;
++            bd.wing = show_detail::two_pi * show_detail::noise(k + 9u, in.step);
++            bd.on = true;
++            bird_v_[static_cast<std::size_t>(i)] = st::Vec2{bd.dir * (0.6f + 0.5f * show_detail::noise(k + 3u, in.step)), 1.6f + 0.6f * show_detail::noise(k + 7u, in.step)};
++        }
++    }
++}
++
++void BreathShow::step(const BreathShowInput& in) {
++    using namespace show_detail;
++    if (in.breath == nullptr) return;
++    const st::BreathState& br = *in.breath;
++    // ---- the lamps lit in this breath, in order (a lamp newly lit, or given a new hour, while a breath lives) ----
++    if (in.world != nullptr) {
++        const std::size_t n = st::min_of(in.world->lamps.size(), lamp_hour_.size());
++        for (std::size_t i = 0; i < n; ++i) {
++            const st::StrikeLamp& L = in.world->lamps[i];
++            const std::int32_t now = L.lit ? L.hour_min : -1;
++            if (lamps_seen_ && now >= 0 && now != lamp_hour_[i] && br.alive) {
++                bool have = false;
++                for (std::int32_t c = 0; c < chain_count_; ++c) have = have || chain_[static_cast<std::size_t>(c)] == static_cast<std::int32_t>(i);
++                if (!have && chain_count_ < show_max_chain) chain_[static_cast<std::size_t>(chain_count_++)] = static_cast<std::int32_t>(i);
++            }
++            lamp_hour_[i] = now;
++        }
++        lamps_seen_ = true;
++    }
++    // ---- the breath's events ----
++    if (in.breath_events != nullptr) {
++        for (std::int32_t i = 0; i < in.breath_events->count; ++i) {
++            const st::BreathEvent& e = in.breath_events->items[static_cast<std::size_t>(i)];
++            if (e.kind == st::BreathEventKind::Start) {
++                chain_count_ = 0;
++                hanging_ = false;
++            } else if (e.kind == st::BreathEventKind::Answer) {
++                begin_answer(e.links, in);
++            } else if (e.kind == st::BreathEventKind::End) {
++                exhale_size_ = e.links >= 6 ? 3 : (e.links >= 3 ? 2 : 1);
++                exhale_age_ = 0;
++                if (e.links >= 3 && chain_count_ > 0) {
++                    swell_count_ = chain_count_;
++                    for (std::int32_t c = 0; c < chain_count_; ++c) swell_[static_cast<std::size_t>(c)] = chain_[static_cast<std::size_t>(c)];
++                    swell_age_ = 0;
++                }
++                chain_count_ = 0;
++                if (e.links > 0) {
++                    hanging_ = true;
++                    hang_len_ = br.ribbon;
++                }
++            }
++        }
++    }
++    links_now_ = br.alive ? br.links : 0;
++    // ---- the vault ----
++    vault_step_ = 0;
++    if (in.strike != nullptr && in.strike->phase == st::StrikePhase::Vault) {
++        vault_step_ = in.strike->phase_steps;
++        if (vault_step_ <= 1) {
++            vault_perfect_ = false;
++            const float dir = in.strike->vault_vx != 0.0f ? (in.strike->vault_vx > 0.0f ? 1.0f : -1.0f) : (in.vel.x >= 0.0f ? 1.0f : -1.0f);
++            vault_point_ = st::Vec2{in.feet.x + dir * 0.9f, in.feet.y};
++        }
++        const std::int32_t vertical = in.numbers != nullptr ? in.numbers->vault_plant_steps + in.numbers->vault_vertical_step : 20;
++        const std::int32_t window = in.numbers != nullptr ? in.numbers->vault_perfect_steps : 5;
++        const std::int32_t j = in.strike->vault_jump;
++        vault_perfect_ = j >= 0 && j - vertical <= window && vertical - j <= window;
++    }
++    if (in.strike_events != nullptr) {
++        for (std::int32_t i = 0; i < in.strike_events->count; ++i) {
++            const st::StrikeEvent& e = in.strike_events->items[static_cast<std::size_t>(i)];
++            if (e.kind == st::StrikeEventKind::VaultPlant) {
++                vault_point_ = st::Vec2{e.at.x, e.at.y};
++                vault_perfect_ = false;
++            } else if (e.kind == st::StrikeEventKind::VaultRelease) {
++                release_age_ = 0;
++                release_perfect_ = e.perfect;
++                // the whip: the bend lets go past straight
++                bend_v_ = -(e.perfect ? 9.0f : 6.0f);
++                if (e.perfect) {
++                    // a burst of sparks at the tip (the body and the pole say "perfect", never a word)
++                    float r = 1.0f;
++                    float g = 0.8f;
++                    float b = 0.5f;
++                    if (in.strike != nullptr && in.strike->pole.lit) hour_colour(in.strike->pole.hour_min, r, g, b);
++                    for (std::int32_t s = 0; s < 12; ++s) {
++                        const float a = two_pi * (static_cast<float>(s) + noise(static_cast<std::uint32_t>(s), in.step)) / 12.0f;
++                        const float sp = 1.2f + 1.4f * noise(static_cast<std::uint32_t>(s) + 40u, in.step);
++                        add_spark(in.pole_tip, st::Vec2{std::cos(a) * sp, std::sin(a) * sp + 0.8f}, r, g, b,
++                                  ground_under(in.collision, in.pole_tip.x, in.pole_tip.y, in.feet.y));
++                    }
++                }
++            }
++        }
++    }
++    if (in.frozen) {
++        // a hit-stop: only the fire lives (the motes shimmer where they are)
++        build_motes(in, hanging_ ? path_[static_cast<std::size_t>(path_head_)].at : in.pole_tip, hanging_);
++        return;
++    }
++    // ---- the ribbon: the tip's path, each point in the hour of the flame that shed it ----
++    if (!hanging_ && (br.alive || br.ribbon > 0.0f)) {
++        bool grey = true;
++        float r = 0.55f;
++        float g = 0.55f;
++        float b = 0.55f;
++        if (in.strike != nullptr && in.strike->pole.lit) {
++            grey = false;
++            hour_colour(in.strike->pole.hour_min, r, g, b);
++        }
++        const PathPoint& last = path_[static_cast<std::size_t>(path_head_)];
++        if (path_count_ == 0 || st::length(in.pole_tip - last.at) >= path_spacing) push_path(in.pole_tip, r, g, b, grey);
++    } else if (!br.alive && br.ribbon <= 0.0f && !hanging_) {
++        path_count_ = 0;
++    }
++    if (hanging_) {
++        // it hangs for the breath's hang, then lets go as sparks
++        if (br.ribbon_hang <= 0 || br.alive) {
++            build_motes(in, path_[static_cast<std::size_t>(path_head_)].at, true);
++            shed_sparks(in);
++            hanging_ = false;
++            path_count_ = 0;
++        } else {
++            build_motes(in, path_[static_cast<std::size_t>(path_head_)].at, true);
++        }
++    } else {
++        build_motes(in, in.pole_tip, false);
++    }
++    // ---- sparks: drift down (slower than a stone: they are light), die on the stone ----
++    for (Spark& s : sparks_) {
++        if (!s.on) continue;
++        ++s.age;
++        if (s.dead_at == 0) {
++            s.v.y -= 2.6f * st::body_step_dt;
++            s.v.x *= 0.985f;
++            s.v.y *= 0.985f;
++            s.at = s.at + s.v * st::body_step_dt;
++            s.at.x += 0.002f * std::sin(0.13f * static_cast<float>(s.age) + s.floor * 7.0f);
++            if (s.at.y <= s.floor + 0.02f) {
++                s.at.y = s.floor + 0.02f;
++                s.dead_at = s.age;
++            }
++            if (s.age > 600) s.on = false;
++        } else if (s.age - s.dead_at > 30) {
++            s.on = false;
++        }
++    }
++    // ---- the answers ----
++    if (sign_age_ < 100000) ++sign_age_;
++    if (bell_age_ < 100000) ++bell_age_;
++    if (swell_age_ < 100000) ++swell_age_;
++    if (exhale_age_ < 100000) ++exhale_age_;
++    if (release_age_ < 1000) ++release_age_;
++    if (bird_age_ < 100000) {
++        ++bird_age_;
++        for (std::int32_t i = 0; i < show_max_birds; ++i) {
++            ShowBird& bd = birds_[static_cast<std::size_t>(i)];
++            if (!bd.on) continue;
++            st::Vec2& v = bird_v_[static_cast<std::size_t>(i)];
++            // up off the wall, then they wheel: a turn toward the far side and away, out of the frame
++            const float t = static_cast<float>(bird_age_) * st::body_step_dt;
++            const float wheel = st::smoothstep(0.5f, 1.6f, t);
++            v.x += bd.dir * 2.2f * wheel * st::body_step_dt;
++            v.y += (-0.9f * wheel) * st::body_step_dt;
++            bd.pos.x += v.x * st::body_step_dt;
++            bd.pos.y += v.y * st::body_step_dt;
++            bd.pos.z += 0.6f * wheel * st::body_step_dt;
++            bd.wing += (t < 0.8f ? 0.62f : 0.42f);
++            if (bird_age_ > 480) bd.on = false;
++        }
++    }
++    // ---- heat: links / 8, eased in; it cools over 0.8 s after the exhale ----
++    heat_target_ = br.alive ? st::clamp01(static_cast<float>(br.links) / 8.0f) : 0.0f;
++    if (heat_target_ > heat_) {
++        heat_ = st::min_of(heat_target_, heat_ + st::body_step_dt / 0.25f * 0.5f);
++    } else {
++        heat_ = st::max_of(heat_target_, heat_ - st::body_step_dt / 0.8f);
++    }
++    // ---- the pole's bend through the pivot, the whip after the release ----
++    {
++        float target = 0.0f;
++        if (vault_step_ > 0 && in.numbers != nullptr) {
++            const float plant = static_cast<float>(in.numbers->vault_plant_steps);
++            const float total = static_cast<float>(in.numbers->vault_plant_steps + in.numbers->vault_pivot_steps);
++            const float k = static_cast<float>(vault_step_);
++            // it loads from the plant, bends deepest a little after the vertical, unloads into the release
++            const float load = st::smoothstep(plant - 2.0f, plant + 8.0f, k) * (1.0f - 0.55f * st::smoothstep(total - 8.0f, total, k));
++            target = load * (vault_perfect_ ? 0.30f : 0.20f);
++            bend_ = st::lerp(bend_, target, 0.35f);
++            bend_v_ = 0.0f;
++        } else {
++            // a spring that overshoots straight (the whip), and settles
++            const float w = 38.0f;
++            bend_v_ += (-w * w * bend_ - 2.0f * 0.28f * w * bend_v_) * st::body_step_dt;
++            bend_ += bend_v_ * st::body_step_dt;
++            if (std::fabs(bend_) < 1.0e-4f && std::fabs(bend_v_) < 1.0e-3f) {
++                bend_ = 0.0f;
++                bend_v_ = 0.0f;
++            }
++        }
++    }
++    // ---- the camera's breath (6.3): the dolly from link 3, the frame rising to hold her apex ----
++    {
++        const float want = 1.0f + 0.02f * static_cast<float>(st::clamp_of(links_now_ - 2, 0, 2));
++        dolly_ += (want - dolly_) * 0.02f;
++        float rise_target = 0.0f;
++        if (links_now_ >= 3 && !in.grounded) {
++            apex_hold_ = st::max_of(apex_hold_, in.feet.y);
++            rise_target = 1.0f;
++        } else if (in.grounded) {
++            apex_hold_ = in.feet.y;
++        }
++        const float k = 1.0f - std::exp(-st::body_step_dt / 0.18f);
++        rise_ += (rise_target * 0.55f - rise_) * k;   // the frame lifts up to 0.55 m over the ground she left
++        (void)rise_v_;
++    }
++}
++
++float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) const {
++    if (point < 0 || static_cast<std::size_t>(point) >= w.points.size()) return 0.0f;
++    const st::StrikePoint& p = w.points[static_cast<std::size_t>(point)];
++    if (p.kind == st::StrikeKind::Sign && sign_age_ < 600) {
++        // the wave runs outward from her: 0.09 s a metre
++        const float delay = std::fabs(p.at.x - sign_from_x_) * 0.09f / st::body_step_dt;
++        const float t = (static_cast<float>(sign_age_) - delay) * st::body_step_dt;
++        if (t <= 0.0f) return 0.0f;
++        const float side = p.at.x >= sign_from_x_ ? 1.0f : -1.0f;
++        return side * 0.42f * std::sin(show_detail::two_pi * 0.95f * t) * std::exp(-t / 0.9f);
++    }
++    if (p.kind == st::StrikeKind::Bell && bell_age_ < 700) {
++        const float t = static_cast<float>(bell_age_) * st::body_step_dt;
++        const float grow = st::smoothstep(0.0f, 0.5f, t);
++        return 0.30f * grow * std::sin(show_detail::two_pi * 0.8f * t + 0.6f * p.at.x) * std::exp(-t / 1.6f);
++    }
++    return 0.0f;
++}
++
++float BreathShow::lamp_swell(std::int32_t lamp) const {
++    using namespace show_detail;
++    if (swell_age_ >= 100000) return 0.0f;
++    for (std::int32_t i = 0; i < swell_count_; ++i) {
++        if (swell_[static_cast<std::size_t>(i)] != lamp) continue;
++        const float t = static_cast<float>(swell_age_ - 10 - i * swell_gap) / static_cast<float>(swell_len);
++        return bump(t);
++    }
++    return 0.0f;
++}
++
++}  // namespace stdemo
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
+new file mode 100644
+index 0000000..f426681
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
+@@ -0,0 +1,180 @@
++// st_breath_show.h - the breath made visible (feel lab pass M, stage M-2 "the spectacle"): the ember ribbon,
++// the place's answers, the exhale's answer of the lamps, the heat her body takes from the links, the vault's pole
++// bend and whip, and the camera's breath. Brief: docs/handoff/briefs/feel_lab_passM_breath.md (stage M-2);
++// design: docs/design/ACTION.md A4, A7.6, A7.7, A7.9, A7.10, 6.3.
++//
++// Presentation only (A7.12, K7): it reads the breath (Core/st_breath.h), the strike and the world after a lab step
++// and keeps its own state; nothing here is read by a rule, an event, a record or a digest. The lab steps it on every
++// step (a hit-stop step too: "everything holds but the fire": the motes go on shimmering, nothing moves), so that a
++// style switched on mid-run shows the truth at once. Deterministic: its only noise is a hash of the step.
++//
++// What it shows:
++// - The ember ribbon (A7.6): the path of the pole's tip, kept as points that each remember the hour of the flame
++//   that shed them (the director's addition: evening amber, morning pale gold; a lamp's hour taken mid-breath
++//   colours the ribbon from there on, the older part keeps its own). Drawn as motes along the last `ribbon`
++//   metres of that path (0.35 m a link, 2.5 m at most: st_breath's own length). After the exhale it hangs where it
++//   was drawn for the breath's hang (0.6 s), then every mote drifts down as a spark and dies on the stone. A capped
++//   pole sheds no fire: the trail is a faint grey of the same length, with no glow and no sparks.
++// - The place answers (A7.7) at 4, 8, 12, 16, each once a breath: the signs swing one after another outward from
++//   her; pigeons lift off the wall's top and wheel out of the frame; the bells stir by themselves; at 16 all of it.
++// - The exhale's answer (A7.9, the director's addition): a breath of three links or more ends and the lamps she
++//   lit in it swell once, one after another, in the order she lit them.
++// - Heat (0 .. 1) for her body: links / 8, eased in; after the exhale it cools over 0.8 s. The exhale's size
++//   (A7.9: 1 for 0 to 2 links, 2 for 3 to 5, 3 for 6 and more) and its age.
++// - The vault: the pole's bend through the pivot (more when the held jump is judged perfect), the whip at the
++//   release (a spring that overshoots straight), a burst of sparks at the tip on a perfect release.
++// - The camera (6.3, A7.9; switchable off): the breath dolly (2 % a link from link 3, 4 % at most) and, in a
++//   breath of three links or more, the frame rising to hold her apex.
++//
++// Portable C++17/20 (TECH_SPEC 4.1).
++#pragma once
++
++#include <array>
++#include <cstdint>
++
++#include "Core/st_body.h"     // lint-allow(header): the portable core (see st_feel_lab.h)
++#include "Core/st_breath.h"   // lint-allow(header)
++#include "Core/st_math.h"     // lint-allow(header)
++#include "Core/st_strike.h"   // lint-allow(header)
++
++namespace stdemo {
++
++constexpr std::int32_t show_path_points = 160;   // the tip's path (about 6 m at 0.04 m apart)
++constexpr std::int32_t show_max_motes = 40;      // motes drawn along the ribbon (one every 0.0625 m of 2.5 m)
++constexpr std::int32_t show_max_sparks = 48;     // falling sparks (the exhaled ribbon, the perfect vault's burst)
++constexpr std::int32_t show_max_birds = 7;       // the answer's pigeons
++constexpr std::int32_t show_max_chain = 16;      // lamps remembered in the order she lit them in one breath
++
++struct ShowMote {
++    st::Vec3 pos;
++    float size = 0.05f;
++    float r = 1.0f;
++    float g = 0.6f;
++    float b = 0.3f;
++    float intensity = 0.0f;   // 0: hidden
++};
++
++struct ShowBird {
++    st::Vec3 pos;
++    float wing = 0.0f;        // the wing beat's phase (radians)
++    float dir = 1.0f;         // which way it flies (+x / -x)
++    bool on = false;
++};
++
++struct BreathShowInput {
++    const st::BreathState* breath = nullptr;
++    const st::BreathEvents* breath_events = nullptr;    // this step's
++    const st::StrikeEvents* strike_events = nullptr;    // this step's
++    const st::StrikeState* strike = nullptr;
++    const st::StrikeWorld* world = nullptr;
++    const st::FeelStrike* numbers = nullptr;
++    const st::Collision* collision = nullptr;
++    st::Vec2 pole_tip;        // the figure's pole tip (the drawn one)
++    st::Vec2 feet;
++    st::Vec2 vel;
++    bool grounded = true;
++    bool frozen = false;      // a hit-stop step: everything holds but the fire
++    std::uint32_t step = 0;
++};
++
++class BreathShow {
++public:
++    void reset();
++    void step(const BreathShowInput& in);
++
++    // ---- read (drawing) ----
++    std::int32_t mote_count() const { return mote_count_; }
++    const ShowMote& mote(std::int32_t i) const { return motes_[static_cast<std::size_t>(i)]; }
++    std::int32_t spark_count() const { return show_max_sparks; }
++    // A spark as a mote (intensity 0: none in that slot).
++    ShowMote spark(std::int32_t i) const;
++    const ShowBird& bird(std::int32_t i) const { return birds_[static_cast<std::size_t>(i)]; }
++    // The answers' swing added to a sign's or a bell's own (radians); 0 for any other point.
++    float point_swing(const st::StrikeWorld& w, std::int32_t point) const;
++    // The exhale's answer: how much a lamp's flame swells now (0 none .. 1 the top of its swell).
++    float lamp_swell(std::int32_t lamp) const;
++    float heat() const { return heat_; }
++    float ribbon_shown() const { return shown_len_; }          // metres of ribbon drawn this step
++    std::int32_t exhale_size() const { return exhale_size_; }  // A7.9: 0 none yet, 1, 2, 3
++    std::int32_t exhale_age() const { return exhale_age_; }    // steps since the last exhale
++    // The vault: the pole's bend now (m of bow at its middle; negative: the whip past straight), where its butt is
++    // planted, and whether this vault is judged perfect so far.
++    float pole_bend() const { return bend_; }
++    st::Vec2 vault_point() const { return vault_point_; }
++    std::int32_t vault_step() const { return vault_step_; }    // 1 .. 32 inside a vault, 0 otherwise
++    bool vault_perfect() const { return vault_perfect_; }
++    std::int32_t release_age() const { return release_age_; }  // steps since the last vault release (1000: long ago)
++    bool release_perfect() const { return release_perfect_; }
++    // The camera's breath (6.3): its distance factor (1 .. 1.04) and the frame's rise over her ground (m).
++    float camera_dolly() const { return dolly_; }
++    float camera_rise() const { return rise_; }
++    std::int32_t answers_shown() const { return answers_shown_; }   // answers begun since reset (measures)
++
++private:
++    struct PathPoint {
++        st::Vec2 at;
++        float r = 1.0f;
++        float g = 0.6f;
++        float b = 0.3f;
++        bool grey = false;
++    };
++    struct Spark {
++        st::Vec2 at;
++        st::Vec2 v;
++        float r = 1.0f;
++        float g = 0.6f;
++        float b = 0.3f;
++        float floor = 0.0f;
++        std::int32_t age = 0;
++        std::int32_t dead_at = 0;   // the step of its age it touched the stone (0: still falling)
++        bool on = false;
++    };
++    void push_path(st::Vec2 at, float r, float g, float b, bool grey);
++    void build_motes(const BreathShowInput& in, st::Vec2 head, bool hanging);
++    void shed_sparks(const BreathShowInput& in);
++    void add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor);
++    void begin_answer(std::int32_t links, const BreathShowInput& in);
++
++    std::array<PathPoint, show_path_points> path_ = {};
++    std::int32_t path_head_ = 0;    // index of the newest point
++    std::int32_t path_count_ = 0;
++    bool hanging_ = false;          // the exhaled ribbon hangs where it was drawn
++    float hang_len_ = 0.0f;         // its length while it hangs
++    std::array<ShowMote, show_max_motes> motes_ = {};
++    std::int32_t mote_count_ = 0;
++    float shown_len_ = 0.0f;
++    std::array<Spark, show_max_sparks> sparks_ = {};
++    std::int32_t spark_next_ = 0;
++    std::array<ShowBird, show_max_birds> birds_ = {};
++    std::array<st::Vec2, show_max_birds> bird_v_ = {};
++    std::int32_t bird_age_ = 100000;
++    std::int32_t sign_age_ = 100000;   // steps since the signs' wave began
++    std::int32_t bell_age_ = 100000;
++    float sign_from_x_ = 0.0f;         // where she was when the wave began (it runs outward from there)
++    std::int32_t answers_shown_ = 0;
++    std::array<std::int32_t, show_max_chain> chain_ = {};
++    std::int32_t chain_count_ = 0;
++    std::array<std::int32_t, show_max_chain> swell_ = {};   // the lamps swelling now, in order
++    std::int32_t swell_count_ = 0;
++    std::int32_t swell_age_ = 100000;
++    std::array<std::int32_t, 64> lamp_hour_ = {};   // each lamp's hour last step (-1 unlit)
++    bool lamps_seen_ = false;
++    float heat_ = 0.0f;
++    float heat_target_ = 0.0f;
++    std::int32_t exhale_size_ = 0;
++    std::int32_t exhale_age_ = 100000;
++    float bend_ = 0.0f;
++    float bend_v_ = 0.0f;
++    st::Vec2 vault_point_;
++    std::int32_t vault_step_ = 0;
++    bool vault_perfect_ = false;
++    std::int32_t release_age_ = 1000;
++    bool release_perfect_ = false;
++    float dolly_ = 1.0f;
++    float rise_ = 0.0f;
++    float rise_v_ = 0.0f;
++    float apex_hold_ = 0.0f;
++    std::int32_t links_now_ = 0;
++};
++
++}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 3f146d9..8c8806e 100644
+index 3f146d9..3d49edd 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -653,7 +653,7 @@ Strip default_strip() {
@@ -1564,7 +2201,15 @@ index 3f146d9..8c8806e 100644
      st::feedback_reset(fb_);
      fb_out_ = st::FeedbackOut();
      hands_carry_ = false;
-@@ -1702,6 +1735,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+@@ -1609,6 +1642,7 @@ void FeelLab::reset_presentation() {
+     cam_y_ = body_.pos.y;
+     motion_ = LabMotion();
+     advance_motion(st::BodyEvents());
++    show_.reset();
+     if (figure_style_ == LabFigureStyle::Living) {
+         figure_.reset();
+         step_figure(st::BodyEvents(), LabInput(), true);
+@@ -1702,6 +1736,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
      event_count_ = 0;
      events_dropped_ = 0;
      sev_count_ = 0;
@@ -1572,7 +2217,7 @@ index 3f146d9..8c8806e 100644
      sev_dropped_ = 0;
      cue_count_ = 0;
      contact_clicks_ = 0;
-@@ -1789,6 +1823,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1789,6 +1824,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          sev_count_ = 0;
          sev_dropped_ = 0;
          cue_count_ = 0;
@@ -1580,7 +2225,7 @@ index 3f146d9..8c8806e 100644
      }
      const bool was_grounded = st::body_grounded(body_);
      st::BodyEvents ev;
-@@ -1811,6 +1846,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1811,6 +1847,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          const std::int32_t prev_phase = static_cast<std::int32_t>(strike_.phase);
          const std::int32_t prev_phase_steps = strike_.phase_steps;
          strike_events_.clear();
@@ -1588,7 +2233,7 @@ index 3f146d9..8c8806e 100644
          if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
                                 in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed)) {
              // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
-@@ -1831,15 +1867,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1831,15 +1868,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          const bool frozen = st::feedback_begin_step(fb_);
          if (frozen) {
              // A8.1: nothing moves, no gameplay timer runs; presses are buffered for after the freeze.
@@ -1611,7 +2256,7 @@ index 3f146d9..8c8806e 100644
                  st::place_body(body_, start_, tuning_, strip_.collision);
                  strike_.phase = st::StrikePhase::Idle;
                  strike_.phase_steps = 0;
-@@ -1849,6 +1889,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1849,6 +1890,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                  strike_.cap_hold_steps = 0;
                  strike_.cap_lamp = -1;
                  strike_.cap_after_meeting = false;   // R3: the sweep it waited for is put away too
@@ -1621,7 +2266,7 @@ index 3f146d9..8c8806e 100644
                  returned = true;
              } else {
                  std::array<std::uint8_t, 32> lit_before = {};
-@@ -1856,12 +1899,26 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1856,12 +1900,26 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                      lit_before[i] = world_.lamps[i].lit ? 1u : 0u;
                  }
                  const bool pole_lit_before = strike_.pole.lit;
@@ -1650,7 +2295,7 @@ index 3f146d9..8c8806e 100644
                  // R2: the landings that end a stretch with a spring in it (light by the spring rule or not)
                  for (std::int32_t i = 0; i < ev.count; ++i) {
                      const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
-@@ -1902,6 +1959,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1902,6 +1960,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          if (trace_ != nullptr) {
              st::append_body_trace(*trace_, body_, bin, ev);
              st::append_strike_trace(*trace_, strike_, strike_events_);
@@ -1658,7 +2303,7 @@ index 3f146d9..8c8806e 100644
              st::append_feedback_trace(*trace_, fb_out_);
          }
          measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
-@@ -1957,6 +2015,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1957,6 +2016,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
      take_events(ev);
      if (strike_on_) {
          take_strike_events(strike_events_);
@@ -1667,7 +2312,34 @@ index 3f146d9..8c8806e 100644
      }
      goal_event_now_ = false;
      if (strike_on_) {
-@@ -2027,6 +2087,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -2010,6 +2071,26 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         }
+         step_camera(false, hold);
+     }
++    if (strike_on_) {
++        // pass M-2: the breath made visible (presentation only: stepped every step whatever the style, so that a
++        // style switched on shows the truth at once; nothing reads it back but the drawing)
++        if (returned) show_.reset();
++        BreathShowInput si;
++        si.breath = &breath_;
++        si.breath_events = &breath_events_;
++        si.strike_events = &strike_events_;
++        si.strike = &strike_;
++        si.world = &world_;
++        si.numbers = &strike_p_;
++        si.collision = &strip_.collision;
++        si.pole_tip = pole_tip_;
++        si.feet = body_.pos;
++        si.vel = body_.vel;
++        si.grounded = st::body_grounded(body_);
++        si.frozen = fb_out_.frozen;
++        si.step = steps_;
++        show_.step(si);
++    }
+     if (recorder_ != nullptr) {
+         recorder_->record_step(in, steps_ - 1u, ev);
+         if (strike_on_) {
+@@ -2027,6 +2108,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
      }
  }
  
@@ -1689,7 +2361,7 @@ index 3f146d9..8c8806e 100644
  void FeelLab::take_strike_events(const st::StrikeEvents& ev) {
      for (std::int32_t i = 0; i < ev.count && i < st::strike_max_events; ++i) {
          if (sev_count_ < lab_max_strike_events) {
-@@ -2126,6 +2201,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
+@@ -2126,6 +2222,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
                  pigeon_wait_ = st::max_of(pigeon_wait_, 60);          // and stands a moment (A10.3)
                  break;
              case st::StrikeEventKind::Hitch: ++m.hitches; break;
@@ -1702,42 +2374,92 @@ index 3f146d9..8c8806e 100644
          }
      }
      // a plant that ended this step (after this step's events: a latch and a resolve may share the step)
-@@ -3383,6 +3464,34 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -2903,6 +3005,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+     if (b.phase == st::BodyPhase::Grounded || b.phase == st::BodyPhase::Roll) {
+         frame_y = b.pos.y;
+     }
++    // pass M-2 (6.3): in a breath of three links or more the frame rises to hold her apex (switchable off)
++    const bool breath_cam = strike_on_ && breath_style_ == LabBreathStyle::On && breath_camera_;
++    if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
++        frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - 0.6f), st::clamp01(show_.camera_rise() / 0.55f));
++    }
+     const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
+     if (snap) {
+         look_ = look_target;
+@@ -2916,7 +3023,8 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+         lab_detail::smooth_damp(cam_x_, cam_vx_, x_target, cp.smooth_s, lab_step_s);
+         lab_detail::smooth_damp(cam_y_, cam_vy_, frame_y, cp.smooth_s, lab_step_s);
+     }
+-    const float dist = zone_cam_ ? cp.zone_distance : cp.distance;
++    // pass M-2 (A7.9, 6.3): the breath dolly, 2 % a link from link 3, 4 % at most (switchable off)
++    const float dist = (zone_cam_ ? cp.zone_distance : cp.distance) * (breath_cam ? show_.camera_dolly() : 1.0f);
+     LabCameraView& v = camera_;
+     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
+     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
+@@ -3279,7 +3387,9 @@ void FeelLab::world_view(LabWorldView& v) const {
+                            : 0.0f;
+     auto swing_of = [&](std::size_t point) {
+         const float own = point < strike_.swing_angle.size() ? strike_.swing_angle[point] : 0.0f;
+-        return (point < world_.points.size() && world_.points[point].kind == st::StrikeKind::Bell) ? own + bell_ring : own;
++        // pass M-2: the place answers (A7.7): the signs' wave, the bells stirring by themselves
++        const float answer = breath_style_ == LabBreathStyle::On ? show_.point_swing(world_, static_cast<std::int32_t>(point)) : 0.0f;
++        return ((point < world_.points.size() && world_.points[point].kind == st::StrikeKind::Bell) ? own + bell_ring : own) + answer;
+     };
+     for (std::size_t i = 0; i < world_.points.size(); ++i) {
+         const st::StrikePoint& p = world_.points[i];
+@@ -3317,8 +3427,10 @@ void FeelLab::world_view(LabWorldView& v) const {
+                 const float sa = std::sin(a);
+                 const float ca = std::cos(a);
+                 const st::Vec3 flame{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.13f};
+-                add_glow(LabGlowKind::Flame, flame, 0.20f, r, g, b, 6.0f);
+-                add_glow(LabGlowKind::Flame, st::Vec3{flame.x, flame.y, flame.z - 0.01f}, 0.07f, 1.0f, 0.85f, 0.6f, 12.0f);
++                // pass M-2, the exhale's answer: the lamps she lit in the breath swell once, in the order she lit them
++                const float swell = breath_style_ == LabBreathStyle::On ? show_.lamp_swell(li) : 0.0f;
++                add_glow(LabGlowKind::Flame, flame, 0.20f * (1.0f + 1.6f * swell), r, g, b, 6.0f * (1.0f + 1.5f * swell));
++                add_glow(LabGlowKind::Flame, st::Vec3{flame.x, flame.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell), 1.0f, 0.85f, 0.6f, 12.0f);
+                 if (v.light_count < lab_max_lights) {
+                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
+                     L.id = v.light_count;
+@@ -3326,7 +3438,7 @@ void FeelLab::world_view(LabWorldView& v) const {
+                     L.r = r;
+                     L.g = g;
+                     L.b = b;
+-                    L.candela = 4.0f;
++                    L.candela = 4.0f * (1.0f + 1.5f * swell);
+                     L.radius = 6.0f;
+                     ++v.light_count;
+                 }
+@@ -3383,6 +3495,29 @@ void FeelLab::world_view(LabWorldView& v) const {
          lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
          add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
      }
-+    // Pass M stand-in for the ember ribbon (A7.6; stage M-2 draws the real one): a plain line of the breath's
-+    // ribbon length from the pole's tip, trailing against her motion, beads every 0.2 m; the flame's hour colour
-+    // when lit, a faint grey when capped. Presentation only.
-+    if (breath_.ribbon > 0.0f) {
-+        float dx = -body_.vel.x;
-+        float dy = -body_.vel.y;
-+        float len = std::sqrt(dx * dx + dy * dy);
-+        if (len < 0.5f) {
-+            dx = -static_cast<float>(body_.facing);
-+            dy = 0.0f;
-+            len = 1.0f;
++    // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
++    // shed it (a capped pole: a faint grey trail, no glow), its sparks, a perfect vault's burst; the answer's pigeons
++    if (breath_style_ == LabBreathStyle::On) {
++        for (std::int32_t i = 0; i < show_.mote_count(); ++i) {
++            const ShowMote& m = show_.mote(i);
++            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
 +        }
-+        dx /= len;
-+        dy /= len;
-+        float r = 0.55f;
-+        float g = 0.55f;
-+        float b = 0.55f;
-+        float glow = 0.4f;
-+        if (strike_.pole.lit) {
-+            lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
-+            glow = 2.0f;
++        for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
++            const ShowMote m = show_.spark(i);
++            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
 +        }
-+        const std::int32_t beads = static_cast<std::int32_t>(breath_.ribbon / 0.2f) + 1;
-+        for (std::int32_t k = 0; k < beads && k < 14; ++k) {
-+            const float t = st::min_of(static_cast<float>(k) * 0.2f, breath_.ribbon);
-+            add_glow(LabGlowKind::Ribbon, st::Vec3{pole_tip_.x + dx * t, pole_tip_.y + dy * t, -0.2f}, 0.05f, r, g, b, glow);
++        for (std::int32_t i = 0; i < show_max_birds; ++i) {
++            const ShowBird& bd = show_.bird(i);
++            if (!bd.on) continue;
++            const float flap = std::sin(bd.wing);
++            add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, bd.pos.x, bd.pos.y - 0.06f, bd.pos.z, 0.22f, 0.12f, 0.12f));
++            LabPart wing = shape_part(LabShape::Box, LabTint::Pigeon, 0.0f, 0.0f, bd.pos.z - 0.02f, 0.05f, 0.24f, 0.10f);
++            // the wing beats about its root on the bird's back: up over the back, then down under it
++            wing.base = st::Vec3{bd.pos.x - bd.dir * 0.02f, bd.pos.y - 0.02f, bd.pos.z - 0.02f};
++            wing.roll_deg = (-bd.dir * (35.0f + 55.0f * flap));
++            add_part(wing);
 +        }
 +    }
      add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
  }
  
-@@ -3569,6 +3678,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+@@ -3569,6 +3704,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
              put_i(s, ss.cap_hold_steps);
          }
          state.push_back(s);
@@ -1756,7 +2478,7 @@ index 3f146d9..8c8806e 100644
          s = "donma / hit-stop ";
          s += fb_out_.frozen ? "FROZEN" : "-";
          s += "  ";
-@@ -3766,6 +3887,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
+@@ -3766,6 +3913,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
          d.put(m.put_outs);
          d.put(m.freezes);
          d.put(m.frozen_steps);
@@ -1783,7 +2505,7 @@ index 3f146d9..8c8806e 100644
      }
      return d.h;
  }
-@@ -3777,6 +3918,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3777,6 +3944,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      if (lab.strike_layer()) {
          d.put(static_cast<std::int64_t>(st::strike_digest(lab.strike(), lab.world())));
          d.put(static_cast<std::int64_t>(st::feedback_digest(lab.feedback())));
@@ -1794,7 +2516,7 @@ index 3f146d9..8c8806e 100644
          d.put(lab.pigeon_wait());
          d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
          d.put(lab.hands_carried() ? 1 : 0);
-@@ -3784,6 +3929,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3784,6 +3955,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      return d.h;
  }
  
@@ -1839,7 +2561,7 @@ index 3f146d9..8c8806e 100644
  std::string lab_strike_event_text(const LabStrikeEvent& le, const st::StrikeWorld& w) {
      using lab_detail::put_fixed;
      const st::StrikeEvent& e = le.e;
-@@ -4182,6 +4365,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
+@@ -4182,6 +4391,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
      out += " high ";
      put_fixed(out, m.frame_high_max, 2);
      out += "\n";
@@ -1863,7 +2585,7 @@ index 3f146d9..8c8806e 100644
  }
  
  // =================================================================================================
-@@ -4858,7 +5058,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -4858,7 +5084,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
              FeelStrikeRecordEvent e;
              std::int32_t perfect = 0;
              if (out.format < 2 || tk.n != 9 || !read_u32(tk.t[1], e.step) ||
@@ -1873,10 +2595,10 @@ index 3f146d9..8c8806e 100644
                  !lab_detail::enum_from(tk.t[4], 13, st::strike_contact_name, e.contact) || !read_i32(tk.t[5], e.point) ||
                  !read_i32(tk.t[6], perfect) || (perfect != 0 && perfect != 1) || !read_float(tk.t[7], e.at.x) ||
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 688c24d..54218f8 100644
+index 688c24d..edcf7c3 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-@@ -43,6 +43,7 @@
+@@ -43,10 +43,12 @@
  #include <vector>
  
  #include "Core/st_body.h"  // lint-allow(header): the lab calls the core body itself (brief: the lab's code is the game's code)
@@ -1884,7 +2606,23 @@ index 688c24d..54218f8 100644
  #include "Core/st_feedback.h"  // lint-allow(header): see above (phase B: hit-stop, the rumble mixer, kicks)
  #include "Core/st_feel.h"  // lint-allow(header): see above
  #include "Core/st_math.h"  // lint-allow(header): see above
-@@ -116,6 +117,15 @@ struct Strip {
+ #include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
++#include "st_breath_show.h"
+ #include "st_demo_replay.h"
+ #include "st_lab_figure.h"
+ #include "st_rumble_page.h"
+@@ -66,8 +68,8 @@ constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: event
+ constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
+ constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
+ constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
+-constexpr std::int32_t lab_max_world_parts = 64;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
+-constexpr std::int32_t lab_max_glows = 64;                   // flames, glints and flashes per frame
++constexpr std::int32_t lab_max_world_parts = 96;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
++constexpr std::int32_t lab_max_glows = 192;                  // flames, glints and flashes per frame
+ constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
+ // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
+ // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
+@@ -116,6 +118,15 @@ struct Strip {
      float reach_x1 = 0.0f;
      float gap_top_y = 0.0f;      // both gaps' lips' height
      float gap_low_y = 0.0f;      // the lower path under it
@@ -1900,7 +2638,7 @@ index 688c24d..54218f8 100644
      float camera_x_lo = 0.0f;    // the camera's centre stays in this range
      float camera_x_hi = 0.0f;
      // Phase B: zone 2's strike points, lamps and the pigeon (st_strike.h); never collision (A9.4).
-@@ -425,7 +435,7 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out);
+@@ -425,7 +436,7 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out);
  // Mark: a steady, wordless sign of what a lamp takes (a small disc in the colour of the hours it accepts),
  // drawn on a lamp whose catch window is limited, lit or not (review finding 23: the refusal's reason).
  // Dust (pass J-2, J4): a small pale puff at a take-off, a landing (scaled by the impact) and a turn skid.
@@ -1909,7 +2647,7 @@ index 688c24d..54218f8 100644
  
  struct LabGlow {
      std::int32_t id = 0;
-@@ -463,6 +473,13 @@ struct LabStrikeEvent {
+@@ -463,6 +474,16 @@ struct LabStrikeEvent {
      st::StrikeEvent e;
  };
  
@@ -1920,10 +2658,13 @@ index 688c24d..54218f8 100644
 +    st::BreathEvent e;
 +};
 +
++// Pass M stage M-2: whether the breath's layer is drawn (FeelLab::set_breath_style).
++enum class LabBreathStyle : std::uint8_t { Off, On };
++
  struct LabCameraView {
      st::Vec3 pos;
      st::Vec3 target;
-@@ -571,6 +588,14 @@ struct LabMeasures {
+@@ -571,6 +592,14 @@ struct LabMeasures {
      std::int32_t stick_near_edge = 0;         // ... within 10 deg of the plant cone's edge
      std::int32_t stick_near_inside = 0;       //     inside the cone (a plant)
      std::int32_t stick_near_outside = 0;      //     outside it (a sweep)
@@ -1938,7 +2679,7 @@ index 688c24d..54218f8 100644
  };
  
  // =================================================================================================
-@@ -709,10 +734,14 @@ public:
+@@ -709,11 +738,25 @@ public:
      // "before" of the motion sheets). Takes effect at once: the drawing starts again from her state.
      void set_figure_style(LabFigureStyle style);
      // Pass L: the run cap inside a breath (A7.6, st::BodyMotion::run_cap_bonus: st_breath writes it from phase C on).
@@ -1955,9 +2696,20 @@ index 688c24d..54218f8 100644
 +        body_.run_cap_bonus = st::max_of(held_cap_bonus_, breath_.cap_bonus);
 +    }
      LabFigureStyle figure_style() const { return figure_style_; }
++    // Pass M stage M-2: the breath's layer (st_breath_show.h): the ember ribbon, the answers, the exhale's lamps, the
++    // heat in her body, the vault's silhouettes. Presentation only (every digest and record is the same under both);
++    // On from the start. Off draws the strip and her body as stage M-1 left them (no ribbon, no heat). The camera's
++    // breath (6.3: the dolly, the frame rising to her apex) is its own switch, on from the start, and acts only
++    // while the layer is On.
++    void set_breath_style(LabBreathStyle style) { breath_style_ = style; }
++    LabBreathStyle breath_style() const { return breath_style_; }
++    void set_breath_camera(bool on) { breath_camera_ = on; }
++    bool breath_camera() const { return breath_camera_; }
++    const BreathShow& breath_show() const { return show_; }
      const LabFigure& figure() const { return figure_; }   // the living body's skeleton, feet and chains (tests, tools)
      const LabCameraView& camera() const { return camera_; }
-@@ -733,6 +762,9 @@ public:
+     const LabMeasures& measures() const { return measures_; }
+@@ -733,6 +776,9 @@ public:
      const st::StrikeWorld& world() const { return world_; }
      const st::StrikeState& strike() const { return strike_; }
      const st::FeedbackState& feedback() const { return fb_; }
@@ -1967,7 +2719,7 @@ index 688c24d..54218f8 100644
      const st::FeedbackOut& feedback_out() const { return fb_out_; }   // of the last step
      bool frozen() const { return fb_out_.frozen; }                    // the last step was a hit-stop step
      // Lab state the digests read (it decides later steps): the pigeon's pause and direction, and an E
-@@ -780,6 +812,7 @@ public:
+@@ -780,6 +826,7 @@ public:
  private:
      void take_events(const st::BodyEvents& ev);
      void take_strike_events(const st::StrikeEvents& ev);
@@ -1975,7 +2727,17 @@ index 688c24d..54218f8 100644
      void measure_strike(const LabInput& in, std::int32_t prev_phase, bool prev_latched);
      void step_pigeon(bool frozen);
      void reset_world();
-@@ -873,6 +906,11 @@ private:
+@@ -828,6 +875,9 @@ private:
+     LabPose pose_;
+     CoatTail coat_;
+     LabFigureStyle figure_style_ = LabFigureStyle::Living;   // pass L
++    LabBreathStyle breath_style_ = LabBreathStyle::On;     // pass M-2
++    bool breath_camera_ = true;
++    BreathShow show_;                                       // pass M-2: presentation only
+     LabFigure figure_;
+     LabMotion motion_;
+     LabGoal goal_;
+@@ -873,6 +923,11 @@ private:
      st::FeedbackState fb_;
      st::FeedbackOptions fb_options_;
      st::FeedbackOut fb_out_;
@@ -1987,7 +2749,7 @@ index 688c24d..54218f8 100644
      bool hands_carry_ = false;          // E pressed during a hit-stop: acted on the next free step
      bool last_press_pad_ = false;       // the device of the last strike press (perfect rates by device)
      bool plant_pad_ = false;            // ... of the current plant
-@@ -909,6 +947,8 @@ std::string_view pose_kind_name(PoseKind k);
+@@ -909,6 +964,8 @@ std::string_view pose_kind_name(PoseKind k);
  std::string lab_strike_event_text(const LabStrikeEvent& e, const st::StrikeWorld& w);
  // "sub-bass 62 Hz 96 ms" / "flash post_2.port" / "pattern plant_perfect low 0.38 high 0.40" for the log.
  std::string lab_cue_text(const st::FeedbackCue& c, const st::StrikeWorld& w);
@@ -1996,6 +2758,39 @@ index 688c24d..54218f8 100644
  // "landed hard 8.42 m/s" etc. for the shell's log.
  std::string lab_event_text(const LabEvent& e);
  // The measures as text lines (feel_tool, the play-through, the overlay).
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+index e6639b7..805245e 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+@@ -179,6 +179,16 @@ struct FigureFrame {
+     PoseKind kind = PoseKind::Idle;                    // the lab's reading of her state (ACTION 9.1)
+     float move = 0.0f;                                 // the step's move input (-1..1): a stop is a released stick
+     bool run = false;                                  // the input asks for a run (the stick past the walk threshold, no walk modifier)
++    // Pass M-2, the breath's layer (st_breath_show.h). All at their defaults when the layer is off: the body is then
++    // exactly pass L's (FeelLab::set_breath_style).
++    float heat = 0.0f;                                 // 0 .. 1 from the links: her lean, stride, cloth and how the pole is carried
++    std::int32_t vault_step = 0;                       // 1 .. 32 inside a vault (A4: plant 8, pivot 24): its four silhouettes
++    st::Vec2 vault_point;                              // where the pole's butt is planted (on the ground ahead)
++    bool vault_perfect = false;                        // judged perfect so far: more bend, a harder whip
++    float pole_bend = 0.0f;                            // m of bow at the pole's middle (negative: the whip past straight)
++    std::int32_t release_age = 1000;                   // steps since a vault's release
++    std::int32_t exhale_size = 0;                      // A7.9: 1 (0-2 links), 2 (3-5), 3 (6 and more)
++    std::int32_t exhale_age = 100000;                  // steps since that exhale
+ };
+ 
+ struct FigureSpring {
+@@ -440,6 +450,11 @@ private:
+     float staff_side_ = 1.0f;                // +1 the staff stands ahead of her, -1 behind her (the change of side)
+     bool wheel_idle_ = false;                // the wheel now turning is the idle's small one (not a strike's flourish)
+     bool wheel_ask_ = false;                 // the idle asks for its small wheel on this step
++    // pass M-2 (the breath's layer)
++    float heat_ = 0.0f;                      // the frame's heat (FigureFrame::heat)
++    float bend_ = 0.0f;                      // the pole's bow drawn now (m)
++    float vault_lift_ = 0.0f;                // the pivot swings her body up over the pole: her pelvis above her feet's line (m)
++    bool exhale_wheel_ = false;              // a long exhale's pole round has been asked for
+     float yoke_ = 0.0f;                      // 0 .. 1: the staff is across her shoulders (eased with its act)
+     float braid_front_ = 0.0f;               // 0 .. 1: her head is turned back: the braid lies over her shoulder, down her front
+     float touch_ = 0.0f;                     // 0 .. 1: crouched, her free hand goes down to the stone and comes back to her knee
 diff --git a/docs/design/ACTION.md b/docs/design/ACTION.md
 index c7f36ef..5b78175 100644
 --- a/docs/design/ACTION.md
@@ -2009,12 +2804,167 @@ index c7f36ef..5b78175 100644
  | **Cap** | 8 steps, an additive thumb flick; ground, air | — |
  | **Put out** | cap held 72 steps (0.6 s), standing within 1.2 m of a lamp or Lokum | the hood is brought down over the flame (R10) |
  | **Socket plant** (A12) | standing within 0.6 m of a socket (she slides in from up to 1.5 m when slower than 2.6 m/s), down + X, held: plant **30**, then the pool grows **48** steps to 1.5 m | flame point = socket + 1.9 m up. Release: lift **18** steps; the pool shuts in **12** |
+diff --git a/docs/handoff/reports/feel_lab__M1_rules.md b/docs/handoff/reports/feel_lab__M1_rules.md
+new file mode 100644
+index 0000000..76b794e
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__M1_rules.md
+@@ -0,0 +1,149 @@
++# Feel lab pass M, stage M-1: the rules (the breath, the vault, the records, the showpiece)
++
++Brief: `docs/handoff/briefs/feel_lab_passM_breath.md` (stage M-1 only; M-2 draws, M-3 verifies). Law: `docs/design/ACTION.md`
++§2.3, §2.5, A2.6, A4, A7, §6.1, §6.3.
++
++**Kısaca (sahibine):** "Tek nefes" artık oyunun kuralı: her farklı demire, fenere, çana dokunuş nefesi uzatıyor, koşu
++hızı 4,8'den 5,7 m/s'ye çıkıyor, iniş 24 adım içinde yeniden zıplanırsa nefes sürüyor. Sırıkla atlama (koşarken S+J)
++çalışıyor; şeridin doğu ucuna 3,0 m'lik bir atlama boşluğu eklendi. Gösteri kaydında tek nefeste on altı farklı şey var.
++
++## What was built
++
++| Piece | Where |
++|---|---|
++| The breath (A7.1-A7.6, A7.10, A7.12) | `Sunturn/Source/Sunturn/Core/st_breath.{h,cpp}` (new) |
++| The vault (A4, 2.5) | `Core/st_strike.{h,cpp}`: `StrikePhase::Vault`, `strike_filter_input`, `vault_headroom_clear`, `vault_path_has_living`, a `step_strike` overload with the collision; events `VaultPlant`, `VaultTick`, `VaultRelease`, `VaultPlainJump` (`st_strike_events.h`); their 6.1/6.2/6.3 rows in `st_feedback.cpp` |
++| Every number in feel.json (A1.2) | `Core/st_feel.{h,cpp}` + `Content/Sunturn/Data/feel.json` "strike": `vault_*` (11) and `breath_*`, `ribbon_*` (6), appended |
++| The lab | `Shell/Demo/st_feel_lab.{h,cpp}`: the vault's input filter before `step_body` and `hold_body`; `step_breath` after `step_strike`; 6.1's link bonus (`ctx.links`) and the exhale pulse (3 links or more); E ends the breath (A7.5 hands); the breath and the vault folded into both digests only when not at rest; F1 line `nefes / breath`; breath log lines; measures; the ribbon stand-in |
++| Tests | `native/tests/test_breath.cpp` (24 tests, named by rule); `native/demo` Makefile checks for the showpiece |
++| Showpiece | `feel_tool play-breath` (`native/demo/feel_script_b.cpp` `PlaythroughB::play_breath`, `flow`), `native/demo/feel_playthrough_breath.txt`, `Content/Sunturn/Data/feel_playthrough_breath_replay.txt` |
++
++Rules as built (readings marked R):
++- **A7.1** starts on any step from standable (Grounded, Roll, Mantle) to airborne: a jump, a walk-off, a vault's flight, a launch.
++- **A7.2/A7.3** links: a sweep `Contact` on a port (give, copy, take, dry tock), iron, bell, sign, a right-hour lift; a `Refuse`; a `PlantResolve`.
++  Never a vault, cap, whiff, check-swing, wrong-hour pass or a hitch event by itself. R: the visited set is keyed **by strike point**, so a post's port,
++  bar, bracket and crown are four things (the hitch memory was already per point). A ground sweep while a breath is alive (inside the step's window) links too.
++- **A7.4** a landing after a stretch that added a link opens a window: she must leave the ground on one of the next 24 steps (a take-off 24 steps after the
++  landing step keeps it, 25 ends it and starts a new one). R: **a roll keeps the breath whatever the stretch held**, for the roll and 24 steps after it;
++  a mantle after a linked stretch is treated like the roll (kept through the climb, then 24). R (A4.3): a vault **pressed** inside the window bridges the landing
++  (its flight comes 32 steps later).
++- **A7.5** ends when she lands and does not step, on E (her hands), on a void cut. The astrolabe, Lokum and people do not exist in the lab.
++- **A2.6** the hitch memory now ends with the breath (`strike_end_breath` is called by st_breath, never by `step_strike` on grounded steps).
++- **A7.6** run cap: `run_cap_bonus_for_links` (+0.15 to link 4, +0.075 to link 8, at most +0.9) on top of the body's 4.8 m/s, returned linearly over 72 steps
++  (0.6 s) after the exhale. The ribbon's length (0.35 m per link, 2.5 m cap) is kept in the state for drawing and hangs 72 steps after the exhale.
++- **A7.7** an `Answer` event at every completed 4th link, each once (a log line until M-2).
++- **A7.12** st_breath is given no world, flags or triggers; its only outside writes are the body's run-cap bonus and the strike's hitch memory (test).
++- **A4.1** grounded, free, down + X, |vx| >= 2.6, outside `no_vault`, with 2.4 m of headroom over the path (R: a segment wholly above her head and below
++  2.4 m over [her feet, the ground covered in 32 steps + 3.3 m]). Plant 8, pivot 24, she leaves the ground on vault step 32 with apex = planted ground +
++  1.60 m (perfect 1.85), her plant speed kept (perfect + 0.3 m/s). Through the plant and the pivot her forward speed is held (2.5 "forward speed kept").
++  **R (rule fix found by the measurement):** if she runs off a lip during the plant or the pivot the vault launches on that step (the pole carries her);
++  without this a deep pit let her fall first and then launch 1.6 m above the ground she left: 5 m clears.
++- **A4.2** a jump pressed during the vault never reaches the body (`strike_filter_input`, also in a hit-stop); the first press is held and judged at the
++  vertical (vault step 20): perfect within +-5 (steps 15-25). Later presses do not change the grade.
++- **A4.3** no link. **A4.4** slower than 2.6 m/s: an ordinary sweep (no socket). **A4.5** a living thing within 1.0 m of the path: a plain jump (the running
++  jump's 1.10 m apex as a fixed arc, her speed kept), tested against a pigeon stand-in.
++- Feedback (6.1/6.2/6.3): vault plant L 0.25 + a 4-step hit-stop; the vertical's tick H 0.15; the release kick 2 cm back; a perfect release H 0.30.
++  The link bonus and the exhale pulse are now fed (they were coded in st_feedback and waited for st_breath).
++
++## Measured numbers
++
++| Quantity | Value | Source |
++|---|---|---|
++| Run cap per link | 4.95 / 5.10 / 5.25 / 5.40 / 5.475 / 5.55 / 5.625 / **5.70 m/s** (link 1-8), 5.70 after | `breath_A7_6_run_cap_growth_per_link_and_ceiling`, `breath_A7_6_the_body_runs_at_the_grown_cap` |
++| The step | a take-off 24 steps after the landing keeps the breath; 25 ends it | `breath_A7_4_landing_survives_rejump_at_24_dies_at_25` |
++| Roll | kept through the roll (38 steps) + 24; ends on the 25th | `breath_A7_4_a_roll_keeps_the_breath` |
++| Ribbon | 0.35 m per link, 2.45 m at 7, 2.50 from 8; hangs 72 steps | `breath_A7_6_ribbon_length_per_link_and_cap` |
++| Vault | plant on step 1, tick on 20, leaves the ground on 32; apex 1.60 / 1.85 m +-0.01 | `vault_A4_1_...`, `vault_A4_2_perfect_window_pm5_at_the_vertical` |
++| **Vault clear, lip to lip** | **3.32 m ordinary, 3.71 m perfect** at 4.8 m/s; 3.86 / 4.29 m at the grown cap 5.7 m/s | `vault_2_5_clears_lip_to_lip_3_0_ordinary_3_6_only_perfect` (written into ACTION §2.5's [D] cell, that cell only) |
++| The strip's gap | ordinary: left at the lip + 0.00, down at 100.46 on the lower landing (far lip 100.5); perfect: left at the lip + 0.16, down at 100.89 on the upper landing (edge 101.1) | showpiece §4 |
++| Top speed | 5.639 m/s in the showpiece's long line (4.8 in every record before it) | showpiece measures |
++
++The showpiece's breaths (those that ended with a link; `feel_playthrough_breath.txt`):
++
++| Breath | Links | Top speed | Time |
++|---|---|---|---|
++| beginner: one jump, post 1's port in the air, a landing | 1 | 0.0 m/s (a standing jump) | 0.93-1.55 s |
++| the vault over bollard 1, post 2's bar (perfect), braked in the air, its crown (perfect, apex 3.49 m) | 2 | 4.80 m/s | 2.74-4.48 s |
++| **the long line**: post 1, 2, 3 ports, the bell, post 4 port, bollard 3, post 5 port (refused), bollard 4, post 6 port, post 6 bar, sign 1, sign 2, sign 3, bollard 6, lane bell, sign 4; answers at 4, 8, 12, 16; four landings bridged (one a roll) | **16** | **5.639 m/s** | 8.52-14.88 s (6.4 s) |
++
++The longest breath is sixteen: **sixteen was reached** (with the iron added below). Marks for stills: `s0_start s1_beginner s1_struck s1_exhale s2_vault
++s2_vault_plant s2_vault_release s2_bar s2_crown s2_upper_apex s3_long_line s3_answer_4 s3_answer_8 s3_answer_12 s3_answer_16 s3_exhale s4_vault_gap
++s4_ordinary_plant s4_perfect_plant s4_upper_landing s9_end`. The start is the phase B start (zone 2's west end, x 53.3; read as "the friends' start",
++where the friends' build begins). Zone 2 alone gives eleven links to this line: its bars lie 1.15 m past bollards whose bounce clears them, so a
++fluent line passes over them.
++
++## Records (old digest -> new digest, the rule that moved it)
++
++| Record | Old | New | Why |
++|---|---|---|---|
++| A (`feel_playthrough_A_replay.txt`) | end 687493cdf1204f21; header `feel cd29be44d1a30551` | end **687493cdf1204f21** (same); header `feel 8ad66e329df63af0` | only the header's feel.json hash: feel.json gained the vault's and the breath's numbers (A1.2). Every mark, event and the text are byte-identical. (A first placement of the vault terrace at x 75-79 moved A's jump-length run; it was moved east.) |
++| B (`feel_playthrough_B_replay.txt`) | end e8476e68a6db4556; marks b3 36462a6aeec6abc8, b6 da77e43dd46794d6, b14 797201a307084aa1, b15 1a194ae7f1e4655d, b17 b013e96a299700a2, b18 f32b49d85979130b | end **e8476e68a6db4556** (same); b3 a90c3a36dcded227, b6 fad99f9bb3bf1c77, b14 52d6fcc3ea7d9549, b15 75b63da162a98a0d, b17 b06c6f455333da8e, b18 882cf7c23e97e5bd; feel header as A | A7.2/A7.6: a breath with a link now folds its rule state into the digest at those marks; 6.1: the link bonus raises later contacts' pulses by 0.02 H / 0.016 L per link and a 3-link breath ends with the exhale pulse. No input, move, contact, landing, lamp or hour changed (the text differs only in motor levels, the exhale line and the pass-M measures; exact native digest 9551a4aa4ddd1a98 -> 8dd94f1a6b4c1563) |
++| goal (`feel_playthrough_goal_replay.txt`) | end 34c1bfed92fb8254 | end **34c1bfed92fb8254** (same); every mark the same | **did not move** (ground sweeps only: no breath ever links). Only the feel header line, and the native exact digest printed in the text (d37e207892a0f00f -> df91e5731091e8a9): the strike state's per-point arrays now cover the five iron points added beyond the posts |
++| showpiece (`feel_playthrough_breath_replay.txt`, new) | - | end **8425b391d40eb753** (exact 5435b631f907e658), 3726 steps | new |
++
++All four replay byte for byte; the showpiece traces byte-equal twice per hit-stop setting (on, reduced, off) and from its record; the living body's
++`figure-measures` replays all four to their final digests (now checked in `make -C native/demo test`).
++
++## What the strip gained (probe_feel.json regenerated)
++
++1. **The vault gap** at the strip's east end, on the way to no lamp: the east wall moved from x 93 to x 103 and the street goes on to it; a 0.6 m terrace
++   x 93.5-97.5 (lip 97.5), the 3.0 m gap whose floor is the street (the lower path), a lower landing x 100.5-101.1 (0.35 m under the terrace, so an
++   ordinary vault that lands there never mantles up), the upper landing x 101.1-103 at the terrace's height, 3.6 m from the lip. `camera_x_hi` 87 -> 97,
++   `zone3_x1` 93 -> 103. Why there: east of every lamp, east of the 38 m of flat floor (x 54.4-92.4) the living body's tests run on, east of record A's
++   jump-length run (to x 79.5); nobody is ever stopped (0.25 m and 0.6 m blocks are hopped). Blocks appended last: no older segment changed index.
++   `Strip::vault_lip_x / far_x / upper_x / top_y / low_y` name it (defaults, not read from the file).
++2. **Iron beyond the posts** (x 76.8-80.8, appended to the strike world, every older point keeps its index): `bollard_5` 76.8, `sign_3` (77.9, 1.85 m),
++   `bollard_6` 78.9, `lane_bell` (80.0, 2.45 m; the bell hangs before the last sign because a bell outranks iron in the choice, A2.2), `sign_4` (80.8,
++   2.05 m). Reason: one breath of sixteen different things (zone 2 gives eleven to a fluent line). East of every phase B and goal record's reach.
++3. **The key legend** (`probe_feel.json` "help", written by `feel_tool probe-json`): "... J · K · S · **koşarken S+J** · Esc çıkış" / "... **S+J while
++   running** ..." (bare, like the other keys: decision 3, no teaching text).
++
++## The stand-ins for stage M-2
++
++- The ribbon: `LabGlowKind::Ribbon` beads every 0.2 m from the pole's tip against her motion, `BreathState::ribbon` long; the flame's hour colour when
++  lit, faint grey when capped. The shell draws it as any glow (no shell line added).
++- The answers and the exhale: log lines (`breath answer 4 (the place answers)`, `breath exhale 16 links (landed)`) in the play-throughs.
++- Everything M-2 needs to draw is readable without touching a rule: `FeelLab::breath()` (links, ribbon, hang, alive), `breath_event_at` (Link with the
++  point, Answer, Kept, End with links and why), the strike's `phase == Vault` and `phase_steps` (plant 1-8, pivot 9-32, the vertical on 20), `vault_jump`.
++
++## Where the code and the design disagree (the design won unless said)
++
++1. **A7.6 "at most 4.5 m/s"** vs §2.3 "+0.9 (5.7 m/s)": §2.3 was re-ruled by pass J (run 4.8 m/s, DIRECTOR_NOTES 32), so the later ruling wins: +0.9 on
++   top of the 4.8 run, 5.7 m/s. A7.6's 4.5 is the pre-pass-J number.
++2. **§2.5 vault clears "≈ 3.3 to ≈ 3.8 m"**: measured 3.32 / 3.71 m; written into the cell.
++3. **The vault's walk-off** (my rule fix above) is not written in A4; A4 says she leaves the ground on step 32. On flat ground she still does.
++4. **`strike_end_breath`'s TODO** in `st_strike.h` asked exactly this: done, and its test is `breath_A2_6_hitch_memory_ends_with_the_breath`.
++5. Code that had to follow the rule (not weakened): `strike_determinism_same_inputs_same_trace_and_digest`'s pinned digest moved (trace unchanged) because
++   the hitch memory is no longer cleared on grounded steps (comment in the test); `test_feel_b` zone counts now count zone 2 and the iron beyond it
++   apart (zone 2's numbers unchanged); `set_run_cap_bonus` (the figure's sprint tool) is a floor under the breath's bonus.
++
++## Tests and commands
++
++- `make -C native test JOBS=3`: all 6 configurations, 397 tests, 0 failed.
++- `make -C native/demo test JOBS=3`: all configurations passed (gcc17 gcc20 clang17 clang20 asan).
++- `bash native/mock_compile.sh`: all passed. No engine call was added; no Unreal-side line changed (the shell draws the ribbon beads as glows it
++  already draws; everything else is in the portable lab). Unverified until the PC round: nothing new on the Unreal side beyond that.
++- `test_breath.cpp`: `breath_A7_2_links_count_only_different_things`, `breath_A7_3_repeated_target_adds_none`, `breath_A7_7_answer_at_4_8_12_16_only`,
++  `breath_A7_4_landing_survives_rejump_at_24_dies_at_25`, `breath_A7_4_without_a_link_it_dies_at_once`, `breath_A7_5_ends_when_she_lands_and_does_not_step`,
++  `breath_A7_5_her_hands_end_it`, `breath_A7_4_a_roll_keeps_the_breath`, `breath_A7_4_a_roll_cancelled_by_a_jump_keeps_the_breath`,
++  `breath_A2_6_hitch_memory_ends_with_the_breath`, `breath_A7_6_run_cap_growth_per_link_and_ceiling`, `breath_A7_6_the_body_runs_at_the_grown_cap`,
++  `breath_A7_6_ribbon_length_per_link_and_cap`, `breath_A7_12_writes_no_trigger`, `vault_A4_1_running_down_x_vaults_and_leaves_on_step_32`,
++  `vault_A4_2_jump_during_plant_or_pivot_never_cancels`, `vault_A4_2_perfect_window_pm5_at_the_vertical`, `vault_A4_2_only_the_first_press_is_judged`,
++  `vault_A4_4_slower_than_2_6_is_an_ordinary_sweep`, `vault_A4_1_no_vault_volume_and_2_5_headroom`, `vault_A4_5_a_living_thing_near_the_path_makes_a_plain_jump`,
++  `vault_A4_3_adds_no_link_and_bridges_a_landing`, `vault_2_5_clears_lip_to_lip_3_0_ordinary_3_6_only_perfect`, `vault_A4_1_running_off_a_lip_during_the_pivot_leaves_at_once`.
++  Trace equality per hit-stop setting: the demo Makefile (the showpiece twice per setting, and its record replayed).
++
++## What is weak
++
++- **The body under the breath (for M-2):** `figure-measures` on the showpiece reports 85 single-step pops of her body parts (largest 1.149 m, the right
++  hand at step 1669, in the long line) and 14 of her cloth: the living body has no pose for the vault, the plant chains and the braked air; every other
++  record still has none of this. The planted-foot slide stays 0.
++- **The upper route needs air braking** (stick back right after the bar resolve): the bar, the bracket and the crown sit within 0.45 m of each other, and
++  a bounce at run speed carries her past them. It is a skill, not a gift; M-2's camera and body should make the brake read.
++- **The perfect window to the upper landing is narrow** at 4.8 m/s (the perfect clears 3.71 m against the 3.6 m it must reach: about 0.11 m of plant
++  placement, wider at the grown cap). The ordinary clears the 3.0 m gap with 0.32 m to spare.
++- **Four links per post** (port, bar, bracket, crown are separate things by the point-keyed reading); if the designer reads "fixture" as the whole post,
++  `breath_detail::link_key` is the one place to change.
++- The showpiece's player is a script with a fluent rhythm; whether hands find a sixteen is for the jury and the owner.
++- Not done here (the brief's "not in this pass"): sockets, awning arms, hush volumes, the "his round" line, recorded breath sounds, the hook; their
++  GAP_PLAN lines are left to stage M-3 with the pass's close-out.
 diff --git a/docs/handoff/reports/feel_lab__M_PROGRESS.md b/docs/handoff/reports/feel_lab__M_PROGRESS.md
 new file mode 100644
-index 0000000..4a90c68
+index 0000000..4e6acd6
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__M_PROGRESS.md
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,48 @@
 +# Feel lab pass M — progress (stage M-1, the rules)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passM_breath.md. Stage M-1 only.
@@ -2046,14 +2996,23 @@ index 0000000..4a90c68
 +      Makefile: play-breath in feel_playthrough and in the test (compare, replay, trace x2 per hit-stop, figure-
 +      measures with final digest 8425b391d40eb753). test_feel_b zone counts split zone 2 / beyond (pass M iron).
 +      Key legend: "koşarken S+J" / "S+J while running". Records regenerated. gcc20 demo config GREEN.
-+- [ ] 6. NEXT: make -C native test (all configs), make -C native/demo test JOBS=3, bash native/mock_compile.sh;
-+      then the report feel_lab__M1_rules.md and GAP_PLAN lines.
++- [x] 6. make -C native test JOBS=3 green (6 configs, 397 tests); make -C native/demo test JOBS=3 green (all 5
++      configs); bash native/mock_compile.sh green. Report written: docs/handoff/reports/feel_lab__M1_rules.md.
++      STAGE M-1 DONE. Stage M-2 (another person) starts from the report's "stand-ins" section.
 +- [ ] 4. Records re-made; digests.
 +- [ ] 5. Showpiece record play-breath.
 +- [ ] 6. Report feel_lab__M1_rules.md; all tests green; mock_compile.
 +
 +## Notes
 +- ACTION A7.6 says "at most 4.5 m/s"; §2.3 (pass J run 4.8) says +0.9 → 5.7 m/s. Growth +0.9 on top of present cap.
++
++# Stage M-2 — the spectacle (animator), round 1
++- [~] 0. Started 2026-11-29. Read brief + M1 report. Next: read the draw path (st_lab_figure, draw_street.py, feel_tool).
++- [x] 0b. Plan: Shell/Demo/st_breath_show.{h,cpp} (BreathShow: ribbon motes with their hour, sparks, answers, exhale
++      swell, heat, vault bend, camera dolly/apex); FeelLab::set_breath_style(Off|On) + set_breath_camera; figure gets
++      FigureFrame heat/vault/exhale (all 0 under Off = pass L's body exactly); feel_tool dump-breath; draw_breath.py
++      (jury strips over the dusk backdrop, same crop both styles: the camera's breath moves are NOT in the strips).
++      Notes (A7.8 audio) deferred to after the strips in round 1.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 57f0216..17689bb 100644
 --- a/native/demo/Makefile
