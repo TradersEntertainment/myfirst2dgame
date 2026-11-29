@@ -1708,3 +1708,43 @@ median of three starts**, so that rounds can be compared.
 source and data equal pass N's commit; proof table clean; for his eyes only). The older one is renamed
 `GONDERME_...60f899a`. The screen items wait on an idle waiter, under the new proof rule.
 
+
+## 54. The owner's order: every object on the screen from generated pieces; the heroine's body on the motion we have (2026-11-29)
+
+**His words** (after watching the game on his PC): *"ekrandaki her şey tripo ile yapılacak diye komut vermediysek
+verdim; şu an lambalar çizgi gibi, direkler falan, her şey, bastığımız zemin dahil"* and *"görüntülerde lale tripo
+çizimi lale değil dimi, çok kötü çünkü; hareketler falan okeye yakın; üstüne tripo çizimi laleyi mi
+yerleştireceksin"*. Two facts in them that no jury gave me: the movement is "close to right" to his eye, and the
+look of the play plane (rods, boxes, a capsule figure) is what stands between him and the game.
+
+**Rulings.**
+1. **Every object is generated; code-built shapes are stand-ins and are called so** (now a project rule in
+   `CLAUDE.md`). Objects: her figure, her pole, lamps, posts, bollards, bells, signs, the wall under the lane and
+   the paving. Not objects: light, flame, the ribbon, the sky. The street behind already obeys this.
+2. **The play plane becomes real geometry under real light; the street behind stays pictures.** The stone cards
+   are emissive pictures that no lamp can light (§52). A game about lighting lamps needs the stones under a lamp
+   to take its light and her feet to throw a shadow on them. So the wall and the paving of the play line become
+   generated meshes with materials, like the iron and the figure. The cost (matching a lit foreground to an
+   emissive backdrop, shadows on a few lights, frame rate) is measured in the PC round that brings them in.
+3. **What we already own is used first.** Round 1 of the kit (paid, on disk since 28 Nov) holds a lamp post, a wall
+   lantern on a forged arm, a sign on an arm, a bell on a bracket and a stone bollard: they were only ever used
+   behind the lane. Stage 1 (`docs/handoff/briefs/play_line_kit_fit.md`) fits them to the rule's points now, with
+   no new credit. My stage 2b brief that modelled the iron by code is overruled; its engine half stands as stage 2.
+4. **What is missing is asked for once.** `docs/design/env/play_line_kit_round3.json`: twelve pieces (a lamp post
+   with an arm and no lantern, an arm post, a rung post, a lantern with no panes, a bell alone, a tin sign, a
+   marble bollard, her pole, two wall lengths, a wall corner, a pier), 16 calls at most; PC brief
+   `docs/handoff/briefs/play_line_kit3_pc.md`. With the figure round (12) and the kit's round 2 (19; its paving
+   patch and kerb are the play line's ground) that is one sentence for the owner to type in the first helper's
+   window; a message from this session is not his word there and is never used as one.
+5. **Signs carry our own Turkish lettering** (painted by the pipeline on blank generated boards), not cut-iron
+   trade shapes: those belong to another country's streets. This replaces "no lettering on any sign" of the
+   stage 2b brief.
+6. **The heroine: the motion wears a generated body.** The capsule figure was a tool for the motion and is a
+   stand-in from now on. `docs/handoff/briefs/body_wear_study.md` (running) proves in Blender that the lab's
+   joints can drive a skinned generated figure, with an earlier rigged figure as the stand-in body until the
+   "ters lale" figure is generated, and writes the portable solve the game will use. Then: the solve's C++ twin
+   in the lab, one posed skeletal mesh in the shell, a PC round with the axes proved by two stills. Cloth (the
+   coat's bell) is the open risk and is named in the study's questions.
+7. **Order of work.** Pass O (the strike as a move) and stage 2a (the east end) finish and merge as planned; the
+   two studies run beside them at low priority; then stage 2 of the play line (data, shell, ground) and the body's
+   engine side; pass P (hang or bounce) after O.

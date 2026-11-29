@@ -1,5 +1,15 @@
 # Feel lab, pass S stage 2b — the iron: posts, lamps, bollards, bells and signs become things
 
+> **Changed by the owner's order of 2026-11-29 (`DIRECTOR_NOTES.md` §54): the iron is NOT modelled by code.** It is
+> made from generated pieces: stage 1 (`play_line_kit_fit.md`, running) fits the pieces we have to the rule's
+> points and hands over meshes and a manifest under `pipeline/playkit/out/`; the pieces still missing come from
+> `docs/design/env/play_line_kit_round3.json` when the owner approves it on his PC. **This brief is stage 2 now:**
+> its items 2 to 6 stand (the lab's data names an asset and a pivot per part with the primitive as fallback, struck
+> iron shudders, the shell draws a named mesh, the drafts place renders, data, tests and the PC brief), its item 1
+> is replaced by stage 1's hand-over, and it gains the ground: the wall and the paving under her feet as generated
+> meshes under real light (the lamps she lights must light the stones), once those pieces exist. Start it when
+> passes O and S2a are merged.
+
 From the creative director, 2026-11-29. One technical artist who is also an engineer (Blender through the
 pipeline, the lab's generator, a few lines of the shell). Working copy: the one the director names when this
 starts. Stage 2a (the east end, `feel_lab_passS2_east_end.md`) is its neighbour; do not redo its work.

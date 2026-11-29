@@ -909,6 +909,26 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 12:30 UTC: THE OWNER'S ORDER: EVERY OBJECT FROM GENERATED PIECES; THE BODY ON THE MOTION**
+  (`DIRECTOR_NOTES.md` §54; now a rule in `CLAUDE.md`). He watched the game on his PC: the lamps and posts are
+  "lines", the figure "very bad", the movement "close to right"; everything on the screen, the ground included,
+  is to be made with Tripo, and the generated heroine goes on the motion. **Running since then, in the MAIN
+  checkout, new folders only, at `nice -n 19`:** (1) `docs/handoff/briefs/play_line_kit_fit.md`: the five
+  generated iron pieces we already own (`pipeline/_explore/street_kit/round1/`: lamp post, wall lantern, sign,
+  bell, bollard) fitted to the rule's points, renders, draft frames, meshes and a manifest under
+  `pipeline/playkit/out/`, report `docs/handoff/reports/playkit__fit_study.md`; (2)
+  `docs/handoff/briefs/body_wear_study.md`: the lab's joints drive an earlier rigged generated figure in Blender,
+  strips under `previews/character/body/`, the portable solve, report `docs/handoff/reports/body__wear_study.md`.
+  If either report is missing, that study did not finish: start it again from its brief and its PROGRESS file.
+  **Waiting for the owner's typed word in the FIRST helper's window** ("Sunturn — PC derleme mühendisi (ilk gerçek
+  derleme)"): three generator rounds, one sentence: figure (12 calls at most, `lale_ters_pc.md`), the play line
+  kit (16, `play_line_kit3_pc.md`, list `docs/design/env/play_line_kit_round3.json`), the street kit's round 2
+  (19, `street_kit2_pc.md`). Signals on the branch: `previews/character/ters_lale_tripo.jpg`,
+  `previews/street/kit_round3_onizleme.jpg`, `previews/street/kit_round2_onizleme.jpg`. **Next, when passes O and
+  S2a are merged:** stage 2 of the play line (`feel_lab_passS2b_iron.md`, its note on top: the lab's data names
+  meshes, the shell draws them, the ground becomes real geometry under real light) and the body's engine side
+  (the solve's C++ twin in the lab, one posed skeletal mesh in the shell). The main checkout's merge recipe
+  changes while the studies write here: no `git stash`; commit their new files first, then merge.
 - **29 Nov, about 11:30 UTC: PC ROUND N, FIRST PUSH** (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundN/`;
   open `compare_M_vs_N_1.jpg` and `_2.jpg`: the game itself, pass M left, pass N right). Build clean, no fix;
   four records OK. In the engine the ribbon is a smooth band now, a hit shows (a burst at the contact, sparks

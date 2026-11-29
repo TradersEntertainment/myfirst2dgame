@@ -24,6 +24,11 @@ Non-negotiables (details in TECH_SPEC):
   no locale-dependent functions, snake_case functions, no ALL_CAPS identifiers, no macros.
 - Scene space: metres, +X right, +Y up, +Z into the screen. Unreal = 100·(x, −z, y).
 - Assets are built only through `pipeline/cozykit`; look at every render you produce.
+- **Every object on the screen is made from generated (Tripo) pieces (the owner, 2026-11-29: "ekrandaki her şey
+  tripo ile yapılacak … bastığımız zemin dahil"):** her figure, her pole, the lamps, posts, bollards, bells, signs,
+  the wall and the ground she stands on. Pieces are generated on the owner's PC (his credits, his own typed
+  approval), then ingested and fitted by code through the pipeline. A shape built by code is a stand-in and is
+  called one. Light, flame and sky are not objects. Details: `docs/design/DIRECTOR_NOTES.md` §54.
 - Python env: `/opt/sunturn/venv/bin/python` (bpy, numpy, pillow, scipy, soundfile).
 - Agents never run state-changing git commands and write only inside their assigned directories.
 - The owner speaks Turkish: owner-facing docs and in-game text are Turkish first, English second.

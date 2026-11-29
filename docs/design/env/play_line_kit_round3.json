@@ -1,0 +1,312 @@
+{
+ "about": "Round 3 of the generated kit: THE PLAY LINE (2026-11-29, written by the director on the owner's order of the same day: everything on the screen is made from generated pieces, the lamps, posts and the ground she steps on included). Twelve pieces for the plane she plays on: iron she strikes, the wall under the lane, the pole in her hands. Round 1 already holds a lamp post, a wall lantern, a sign, a bell and a bollard; round 2 (waiting) holds the paving patch, the kerb and a blank sign board. Prompts use generic words only: never the game's, the town's, the owner's or a character's name.",
+ "what_rounds_1_and_2_taught": "A 'no glass' opening comes back as a white painted pane; two things asked for together come back welded into one mesh; thin iron comes back thicker than asked (we thin it by code only where the rule's points allow).",
+ "assets": [
+  {
+   "id": "pl_lamp_crook",
+   "group": "interactive",
+   "what": "a free-standing iron lamp post with a side arm and NO lantern",
+   "why": "The lab's lamp is a post with a bar, an arm and a lantern that hangs and swings when struck. Round 1's lamp post carries its lantern fixed on top; the swinging lantern needs a post that only offers a hook.",
+   "prompt": "An old free-standing cast-iron street lamp post with no lantern, about three metres sixty tall: a slender tapering round column on a small square cast foot, a short horizontal ladder-rest bar across the column two thirds of the way up, and at the top a forged iron arm curving out to one side about seventy centimetres with a single scroll, ending in a small open hook with nothing hanging from it. Dark weathered iron with old paint worn through to bare metal on the bar and on the hook. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "h": 3.6,
+    "w": 0.9
+   },
+   "prompt_chars": 742,
+   "assembly_note": "The bar is the rule's bar strike point, the arm its bracket, the column's top its crown: fitted to the lab's own points by code (shaft length scaled, never the points). The lantern, a bell or a sign hangs from the hook as its own swinging part."
+  },
+  {
+   "id": "pl_post_arm",
+   "group": "interactive",
+   "what": "a plain forged post with a straight arm for a sign or a bell",
+   "why": "Bells and signs of the play line hang over the lane; the houses' walls are behind it, so they need posts of their own. A second post shape keeps a row of posts from being a row of copies.",
+   "prompt": "A plain old wrought-iron street post for hanging a shop sign, about three metres twenty tall: a slender square iron upright on a small foot plate, a straight horizontal arm about one metre twenty long near the top held by one diagonal stay with a single forged curl, two small empty rings under the arm, nothing hanging from it. Dark weathered iron, rust in the joints, bare metal where hands have worn it. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 30000
+   },
+   "real_size_m": {
+    "h": 3.2,
+    "w": 1.3
+   },
+   "prompt_chars": 660,
+   "assembly_note": "A sign board hangs from the two rings on our own short chains; a bell hangs from one."
+  },
+  {
+   "id": "pl_post_rung",
+   "group": "interactive",
+   "what": "a plain iron post with two rungs",
+   "why": "The lab's plain posts are pale rods today. A post she can strike and swing from has to show where: two rungs worn bright.",
+   "prompt": "An old plain iron street post about two metres eighty tall: a slender round dark iron column on a small cast foot with two short horizontal iron rungs across it, one at half height and one near the top, and a small plain ball finial. Dark weathered iron, the rungs worn bright in the middle. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000
+   },
+   "real_size_m": {
+    "h": 2.8,
+    "w": 0.5
+   },
+   "prompt_chars": 545,
+   "assembly_note": "The rungs stand on the rule's bar points; height by scaling the shaft between them."
+  },
+  {
+   "id": "pl_lantern_open",
+   "group": "interactive",
+   "what": "a hanging lantern on its own, with NO panes",
+   "why": "Round 1's lantern came back with white painted panes: in the engine a lit lamp is a white box. The flame and its glow are ours and must be seen through an open frame.",
+   "prompt": "A small old four-sided street lantern on its own, about fifty centimetres tall: an open dark iron frame of four corner bars with no glass and no panes so that one can see straight through it, a small pitched iron roof with a vent and a carrying ring on top, a shallow empty oil cup on the floor plate, and on one side a small round filling port ringed in worn brass. Dark weathered iron and brass. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000
+   },
+   "real_size_m": {
+    "h": 0.5,
+    "w": 0.28
+   },
+   "prompt_chars": 651,
+   "assembly_note": "Pivot at the carrying ring. The brass port is the rule's port: the one place her pole's flame goes in. Any pane that still comes back is deleted by code."
+  },
+  {
+   "id": "pl_bell_alone",
+   "group": "interactive",
+   "what": "a bronze bell on its own",
+   "why": "Round 1's bell is welded to its wall bracket in one mesh; a bell that answers a strike swings by itself.",
+   "prompt": "A small old hand-cast bronze bell on its own, about thirty-five centimetres tall, with a dark brown and green patina, a lighter worn rim at the mouth, a simple iron hanging loop on top and an iron clapper showing just below the mouth. Nothing else: no bracket, no rope, no stand. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 15000
+   },
+   "real_size_m": {
+    "h": 0.38,
+    "w": 0.3
+   },
+   "prompt_chars": 533,
+   "assembly_note": "Pivot at the loop; hangs from pl_post_arm or pl_lamp_crook."
+  },
+  {
+   "id": "pl_sign_tin",
+   "group": "interactive",
+   "what": "a blank enamelled tin shop sign (we letter it)",
+   "why": "A second sign shape beside round 2's wooden board. Our own Turkish lettering is added by the pipeline; the generator must leave it blank.",
+   "prompt": "A blank old enamelled tin shop sign as one flat object, about eighty centimetres wide and fifty centimetres tall with rounded corners and a slightly domed face: chipped off-white enamel with a thin dark blue border line and rust blooming at the chips and at the screw holes, no writing and no picture at all, two iron rings on its top edge. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 15000
+   },
+   "real_size_m": {
+    "h": 0.5,
+    "w": 0.8
+   },
+   "prompt_chars": 594,
+   "assembly_note": "Lettered by us; hangs on our own chains from pl_post_arm; the lower edge is rubbed bright where a pole strikes it."
+  },
+  {
+   "id": "pl_bollard_spolia",
+   "group": "interactive",
+   "what": "a bollard made of a reused ancient column piece",
+   "why": "A second bollard beside round 1's rubble one, and a true thing of the place: old marble reused in the street.",
+   "prompt": "A short street bollard made from a reused piece of an ancient marble column, about seventy-five centimetres tall and forty centimetres across: shallow worn fluting, a chipped rounded top polished by hands, grey weathering and lichen low down, one old iron ring let into its side with a rust stain below it. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 20000
+   },
+   "real_size_m": {
+    "h": 0.75,
+    "w": 0.4
+   },
+   "prompt_chars": 560,
+   "assembly_note": "Its top is the rule's cap point (she plants the pole on it)."
+  },
+  {
+   "id": "pl_lighter_pole",
+   "group": "hers",
+   "what": "the lamp-lighter's pole she carries",
+   "why": "It is in every frame of the game, in her hands, and today it is a pale rod.",
+   "prompt": "An old lamp-lighter's pole lying flat as one object, about two metres sixty long and thin as a broom handle: a perfectly straight slender shaft of dark oiled wood worn pale where two hands hold it, a brass ferrule at the foot, and at the top a small brass fitting with a short hook on one side and a little pierced brass wick cup on the other, soot on the cup. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, ground plane, base plate, diorama base, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 15000
+   },
+   "real_size_m": {
+    "h": 0.06,
+    "w": 2.6
+   },
+   "prompt_chars": 614,
+   "assembly_note": "Length scaled to the lab's pole by code (the shaft only, never the fitting). The flame and the ribbon are ours."
+  },
+  {
+   "id": "pl_retaining_wall_a",
+   "group": "ground",
+   "what": "the wall under the lane: dry-laid rubble with a coping",
+   "why": "The owner: everything on the screen, the ground she steps on included, is made from generated pieces. The stone under the lane is a picture of a wall built by code today.",
+   "prompt": "A straight six-metre length of an old dry-laid rubble-stone retaining wall as one object, about two metres forty tall and sixty centimetres thick, seen from the front: irregular grey and ochre field stones of very uneven size with deep dark joints, a few long through-stones, a small square drain hole with a dark water stain below it, a coping of long flat worn limestone slabs along the level top, dry moss and a tuft of dry grass at the foot. Clean vertical cut ends. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 2.4,
+    "w": 6.0
+   },
+   "prompt_chars": 724,
+   "assembly_note": "Stands under the lane's front edge as real geometry under real light; turned and mirrored, never two alike side by side; the coping is the lane's kerb line."
+  },
+  {
+   "id": "pl_retaining_wall_b",
+   "group": "ground",
+   "what": "a second length: coursed blocks, old plaster, a buttress",
+   "why": "So that seventy metres of wall are not one piece repeated.",
+   "prompt": "A straight six-metre length of an old stone retaining wall as one object, about two metres forty tall and sixty centimetres thick, seen from the front: coursed rough-squared pale limestone blocks low down and smaller rubble above, patches of old flaking lime plaster still holding in places, one shallow sloping stone buttress, an iron tie ring, the roots of a fig seedling gripping a joint, a coping of long flat worn slabs along the level top. Clean vertical cut ends. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 100000
+   },
+   "real_size_m": {
+    "h": 2.4,
+    "w": 6.0
+   },
+   "prompt_chars": 724,
+   "assembly_note": "Alternates with pl_retaining_wall_a."
+  },
+  {
+   "id": "pl_wall_corner",
+   "group": "ground",
+   "what": "the wall's outside corner (the edges of the gap)",
+   "why": "Where the lane breaks for the vault gap the camera sees the wall's end face; a card cannot cover it.",
+   "prompt": "The outside corner of an old rubble-stone retaining wall as one object, about two metres forty tall, each of its two faces about two metres long: large dressed pale limestone corner blocks laid alternately long and short, smaller grey and ochre rubble between them with deep joints, a coping of flat worn slabs on the level top, one corner block chipped. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 60000
+   },
+   "real_size_m": {
+    "h": 2.4,
+    "w": 2.5
+   },
+   "prompt_chars": 608,
+   "assembly_note": "Mirrored for the gap's two sides and for the strip's ends."
+  },
+  {
+   "id": "pl_wall_pier",
+   "group": "ground",
+   "what": "a dressed stone pier",
+   "why": "The strip's east end closes on a pier; piers also break the wall's length.",
+   "prompt": "An old square stone gate pier standing alone, about three metres tall and seventy centimetres square: dressed pale limestone blocks with worn edges and open joints, a plain projecting plinth, a heavier overhanging cap stone with a low pyramid top, one rusted iron hinge pin left in its side, lichen on the cap. Realistic proportions, naturalistic, weathered and lived-in, an old hill town on the Aegean coast of western Turkey, muted sun-bleached colours, realistic PBR materials, cinematic game asset, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, chibi, toy, doll, cute, anime, plastic, glossy, low poly, stylized, fantasy, medieval castle, baked shadows, harsh lighting, multiple separate objects, people, text, letters, signage lettering, logo, watermark, cross, crescent, star",
+   "settings": {
+    "tool": "tripo_text_to_model",
+    "family": "hd",
+    "model_version": "the newest HD version the server lists at call time; record it",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "detailed",
+    "delight": true,
+    "quad": false,
+    "face_limit": 40000
+   },
+   "real_size_m": {
+    "h": 3.0,
+    "w": 0.8
+   },
+   "prompt_chars": 564,
+   "assembly_note": "At x 103 and wherever two wall lengths meet badly."
+  }
+ ],
+ "gate0": "From the server preview, one retry with a new seed (never more than one per asset, at most four in the round) if: it is not one object; it has a base plate or ground slab beyond its own foot that cannot be cut off; it is a toy or a cartoon; it carries lettering, a cross, a crescent or a star. Round 3 adds: the two arm posts are retried if a lantern, a sign or anything else hangs from them; the lantern is retried if its sides are filled (glass, white or dark panes) so that one cannot see through it; the bell is retried if it comes with a bracket or a stand; the pole is retried if it is bent, thick as a club or carries a flame; the wall lengths MAY have plain cut ends and a flat back (they are ground).",
+ "plan": {
+  "calls": "12 text-to-model calls at HD with detailed texture, at most 4 retries: 16 calls at the very most. No rig calls; export calls only if the tool needs them to hand over a GLB.",
+  "order": "iron first (lamp crook, arm post, rung post, lantern, bell, tin sign, bollard), then her pole, then the ground (wall a, wall b, corner, pier).",
+  "files": "pipeline/_explore/street_kit/round3/<id>/model.glb + model_preview.webp (+ model_retry.*); manifest.json as in round 1; every file under 8 MB or out of git under _big/ with a smaller 2K copy in git as model_2k.glb."
+ }
+}
