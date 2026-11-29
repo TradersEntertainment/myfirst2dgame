@@ -151,7 +151,7 @@ index a04221f..3dc574b 100644
      double swing_max_deg = 40.0;  // a bone never swings further than this from its target direction (the weight of the
                                    // cloth: without gravity in the springs a turn would throw a panel up over the belt)
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 4e530ae..35cb109 100644
+index 4e530ae..906bd52 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -4972,6 +4972,26 @@ struct KinAuthor {
@@ -284,7 +284,7 @@ index 4e530ae..35cb109 100644
              } else {
                  L.leg(0, 40.0f, 5.0f, -10.0f);
                  L.leg(1, 28.0f, -8.0f, -10.0f);
-@@ -5426,6 +5475,141 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5426,6 +5475,147 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          return best;
      };
  
@@ -320,6 +320,7 @@ index 4e530ae..35cb109 100644
 +        const float beta = st::clamp_of(A.local_to(p0, at), -60.0f, 80.0f);
 +        float theta = st::clamp_of(0.55f * beta + 4.0f, -40.0f, 34.0f);
 +        st::Vec2 delta{0.0f, 0.0f};
++        st::Vec2 front_hand = at;
 +        for (std::int32_t it = 0; it < 12; ++it) {
 +            A.q = solve;
 +            hips_by(st::Vec2{0.0f, 0.0f});
@@ -335,6 +336,11 @@ index 4e530ae..35cb109 100644
 +            const st::Vec2 sh{t.shoulder[1].x, t.shoulder[1].y};
 +            const st::Vec2 h1 = sh + local_dir((theta - 10.0f) * deg, fx) * (0.94f * (ms_.upper_arm_len + ms_.forearm_len));
 +            delta = (at - dir * (pole_len - g_front)) - h1 + dir * (0.05f * press + 0.03f * push);
++            // (a point close before her chest would stand her off more than a body's width from where the rule has her,
++            // out of the picture: there the stand-off stops at 0.65 m and her grip slides up the staff instead)
++            const float dl = st::length(delta);
++            if (dl > 0.65f) delta = delta * (0.65f / dl);
++            front_hand = h1 + delta;
 +            const float lo = her_lowest(t) + delta.y;
 +            const float butt = at.y - dir.y * pole_len;
 +            if ((lo > floor_y + 0.08f && butt > floor_y + 0.05f) || it == 11) break;
@@ -346,8 +352,8 @@ index 4e530ae..35cb109 100644
 +            her_head_on(at, s2);
 +        }
 +        const st::Vec2 dir = local_dir(theta * deg, fx);
-+        A.reach(1, at - dir * (pole_len - g_front), st::Vec2{0.2f, -1.0f});
-+        A.reach(0, at - dir * (pole_len - g_rear), st::Vec2{0.0f, -1.0f});
++        A.reach(1, front_hand, st::Vec2{0.2f, -1.0f});
++        A.reach(0, front_hand - dir * (g_front - g_rear), st::Vec2{0.0f, -1.0f});
 +        A.q.on_pole[0] = true;
 +        A.q.on_pole[1] = true;
 +        A.pole_through(at, false);
@@ -426,7 +432,7 @@ index 4e530ae..35cb109 100644
      FigureKin target = solve;
      float w = 1.0f;
      bool snap_pole = false;
-@@ -5440,7 +5624,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5440,7 +5630,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
                  if (c.point >= 0) point_of(c.point, at, kind);
              }
              mv_at_ = at;
@@ -435,7 +441,7 @@ index 4e530ae..35cb109 100644
              // (a contact later than the expected step: the move goes on closing, ever slower, so that the contact
              // step itself has little left: no step of it is a leap)
              const float u = k >= mv_snap_ ? 1.0f - 0.25f * std::pow(0.55f, static_cast<float>(k - mv_snap_ + 1))
-@@ -5454,15 +5638,15 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5454,15 +5644,15 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              const float push = st::clamp01(static_cast<float>(k - contact_k_) / 3.0f);
              if (!press_have_) {
                  // the pose she presses into through the freeze (hold_step blends to it), authored on the contact step
@@ -454,7 +460,7 @@ index 4e530ae..35cb109 100644
              {
                  const float t = st::clamp01(static_cast<float>(mv_age_ + 1) / 5.0f);   // (round 2: a sharper throw off the point)
                  w = t * t * (3.0f - 2.0f * t) * 0.35f + (1.0f - (1.0f - t) * (1.0f - t)) * 0.65f;
-@@ -5470,7 +5654,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5470,7 +5660,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              break;
          case figure_move_coil:
              mv_next_ = next_point();
@@ -463,7 +469,7 @@ index 4e530ae..35cb109 100644
              w = st::smoothstep(0.0f, 1.0f, static_cast<float>(mv_age_ + 1) / static_cast<float>(mv_len_));
              break;
          case figure_move_latch:
-@@ -5480,7 +5664,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5480,7 +5670,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          case figure_move_catch:
              target = land_key(0.0f);
              {
@@ -472,7 +478,7 @@ index 4e530ae..35cb109 100644
                  w = 1.0f - (1.0f - t) * (1.0f - t);
              }
              break;
-@@ -5518,16 +5702,20 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5518,16 +5708,20 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          const float cock = st::max_of(a0, a1 + 95.0f * deg);
          const float u1 = 1.0f / static_cast<float>(st::max_of(mv_snap_, 2));
          float pa = a1;
@@ -496,7 +502,7 @@ index 4e530ae..35cb109 100644
          // her striking hand leads the pole round: up over her shoulder with the cock, out along the arc after it
          KinAuthor H;
          H.m = ms_;
-@@ -5550,6 +5738,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5550,6 +5744,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              if (st::length(off) > 0.01f) side_was = st::Vec2{off.x * fx, off.y};
          }
          H.reach(1, h_now + (h_arc - h_now) * lead, side_was);
