@@ -889,8 +889,16 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   Honest jury (drafts drawn as the engine draws): exciting 6.0, watch 6.0 (pass M beside it about 5: the earlier
   7 was the drafts' flattery). All six viewers: "her body doesn't feel the hit". At the merge the director put
   the deep landing back inside a breath and removed zone 3's "not built" caption.
-  **Next, both to be started right after this commit** (check `git log` and the task list for whether they
-  were): **pass O**, the strike authored as a move (`docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md`,
+  **Running since 29 Nov about 10:35 UTC, both on Opus, both from the head `d7dc3c5`:** pass O is workflow run
+  `wf_79aba909-9fc` (working copy `/home/user/wt/feel-j`, base in `/home/user/wt/.feel_o_base`); stage 2a is run
+  `wf_e318fb59-690` (working copy `/home/user/wt/east`, base in `/home/user/wt/.east_base`, the street's cache
+  linked in). One bounded backup loop (`backup2.sh 1 10` in the session's scratchpad; its text is the loop of
+  this file's earlier passes for two working copies) writes `docs/handoff/wip/pass_O_wip.patch` and
+  `pass_S2a_wip.patch` every ten minutes and ends by itself after ten: start it again with `11 20` while a pass
+  is open. PC round N was sent to the second helper at the same time; a waiter watches the branch for
+  `feel_lab_roundN/REPORT.md`. When a pass returns: read the scores, LOOK at its pictures, merge the main head
+  into its working copy first, tests, mock compile, one clean commit, `gate.sh --head`, fast-forward, remove its
+  wip patch, push, write its PC brief. **The two passes:** **pass O**, the strike authored as a move (`docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md`,
   workflow `tools/workflows/sunturn-strike-as-a-move.js`, one animator on Opus, working copy
   `/home/user/wt/feel-j`), and **pass S stage 2a**, the east end (`docs/handoff/briefs/feel_lab_passS2_east_end.md`,
   one technical artist on Opus, its own working copy). **PC round N** goes to the second helper with
