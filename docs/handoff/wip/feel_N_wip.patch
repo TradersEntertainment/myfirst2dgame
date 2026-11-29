@@ -1,0 +1,254 @@
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+index c67a55c..ef7410c 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+@@ -17,6 +17,8 @@
+ 
+ #include <array>
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <cstddef>
+ #include <cstdint>
+ 
+@@ -631,7 +633,10 @@ void LabFigure::advance(const FigureFrame& f) {
+     Rig t;
+     pose_targets(f, s, t);
+     blend_channels(s, t);
++    if (ready_) sk_ = raw_sk_;
+     solve(f, s);
++    raw_sk_ = sk_;
++    settle_pops();
+     step_chains(f, s);
+     emit_parts(f, s);
+     prev_pos_ = f.body->pos;
+@@ -3686,6 +3691,145 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+     }
+ }
+ 
++// -------------------------------------------------------------------------------------------------
++// Pass N: the pop filter. Whatever changes in one step in the solve (a pose's target, a hand taken onto or off the
++// pole, the pole's mode, the end of an aim) is carried as an offset that eases out over about a tenth of a second
++// (inertialisation): the drawn hands and pole keep their pace through it. Lengths are kept (the pole is 1.8 m, the
++// arms are solved again), the right hand stays on the pole, and an aimed pole stays exactly on its point.
++// -------------------------------------------------------------------------------------------------
++void LabFigure::settle_pops() {
++    using namespace figure_detail;
++    FigureSkeleton& sk = sk_;
++    const FigureSkeleton& raw = raw_sk_;
++    const st::Vec3 base = raw.pelvis;
++    constexpr float jump = 0.025f;     // m: more than any motion of hers changes its pace in a step
++    constexpr float omega = 26.0f;     // rad/s: a critically damped ease (a 1 m jump moves 8 cm a step at most)
++    // (a sweep's thrust and a plant's reach are the solve's own, made to meet their point on its step: nothing new is
++    // taken as a jump in them, and what is left of an earlier one eases out briskly)
++    const bool striking = pole_aimed_ || pole_mode_ == 2 || pole_mode_ == 3;
++    const float w = striking ? 1.6f * omega : omega;
++    auto track = [&](PopTrack& t, st::Vec3 sig, bool hold_off, bool detect) -> st::Vec3 {
++        if (!t.have || !ready_) {
++            t = PopTrack{};
++            t.last = sig;
++            t.have = true;
++            return sig;
++        }
++        const st::Vec3 ex = sig - (t.last + t.vel);
++        // (a jump is a change of pace no motion of hers has; the step after one takes its pace afresh unless it jumps again,
++        // and far)
++        if (!hold_off && detect && st::length(ex) > (t.fresh ? 4.0f : 1.0f) * (pole_mode_ == 2 ? 3.0f : 1.0f) * jump + 0.35f * st::length(t.vel)) {
++            t.off = t.off - ex;
++            t.fresh = true;
++        } else {
++            t.fresh = false;
++            t.vel = sig - t.last;
++            const float vl = st::length(t.vel);
++            if (vl > 0.12f) t.vel = t.vel * (0.12f / vl);
++        }
++        if (hold_off) {
++            t.off = st::Vec3{};
++            t.off_v = st::Vec3{};
++        } else {
++            const st::Vec3 acc = t.off * (-w * w) - t.off_v * (2.0f * w);
++            t.off_v = t.off_v + acc * step_s;
++            t.off = t.off + t.off_v * step_s;
++        }
++        t.last = sig;
++        return sig + t.off;
++    };
++    // the pole: each end eased, then its length kept about its middle; an aimed pole is exact
++    const st::Vec3 raw_dir = st::normalized(raw.pole_tip - raw.pole_foot);
++    st::Vec3 foot = base + track(pop_[2], raw.pole_foot - base, false, !striking);
++    st::Vec3 tip = base + track(pop_[3], raw.pole_tip - base, false, !striking);
++    st::Vec3 dir = tip - foot;
++    if (st::length(dir) < 0.2f) dir = raw_dir;
++    dir = st::normalized(dir);
++    if (pole_aimed_) {
++        foot = raw.pole_foot;
++        dir = raw_dir;
++    } else {
++        const st::Vec3 mid = (foot + tip) * 0.5f;
++        foot = mid - dir * (pole_len * 0.5f);
++    }
++    // the hands: on the pole at the place the solve gave them, or where the pose put them; eased like the pole
++    for (std::int32_t n = 0; n < 2; ++n) {
++        const std::int32_t i = 1 - n;   // the right hand first: the pole comes to it
++        const std::size_t k = static_cast<std::size_t>(i);
++        const float g = st::dot(raw.hand[k] - raw.pole_foot, raw_dir);
++        const st::Vec3 perp = raw.hand[k] - (raw.pole_foot + raw_dir * g);
++        const bool held = raw.on_pole[k] || (i == 1 && !pole_aimed_);
++        st::Vec3 sig = held ? foot + dir * g + perp : raw.hand[k];
++        st::Vec3 goal = base + track(pop_[k], sig - base, false, pole_mode_ != 2 || pole_aimed_);
++        // the elbow: the solve's own where the hand is the solve's; otherwise solved again, its side coming round
++        // from last step's toward the solve's at a pace (it never flips)
++        const st::Vec3 line = st::normalized(goal - raw.shoulder[k]);
++        st::Vec3 want = (raw.elbow[k] - raw.shoulder[k]);
++        want = want - line * st::dot(want, line);
++        st::Vec3 was = pop_side_[k] - line * st::dot(pop_side_[k], line);
++        st::Vec3 hint = want;
++        if (ready_ && st::length(was) > 1.0e-3f && st::length(want) > 1.0e-3f) {
++            was = st::normalized(was);
++            want = st::normalized(want);
++            const float ca = st::clamp_of(st::dot(was, want), -1.0f, 1.0f);
++            constexpr float most = 0.12f;   // radians a step
++            if (ca < std::cos(most)) {
++                st::Vec3 across = want - was * ca;
++                if (st::length(across) < 1.0e-3f) across = st::cross(line, was);
++                across = st::normalized(across);
++                hint = was * std::cos(most) + across * std::sin(most);
++            }
++        }
++        st::Vec3 elbow;
++        st::Vec3 wrist;
++        solve_two_bone(raw.shoulder[k], goal, upper_arm_len, forearm_len, hint, elbow, wrist);
++        {
++            const st::Vec3 side = (elbow - raw.shoulder[k]) - line * st::dot(elbow - raw.shoulder[k], line);
++            if (st::length(side) > 1.0e-4f) pop_side_[k] = st::normalized(side);
++        }
++        if (i == 1 && !pole_aimed_) {
++            // the pole passes through her right hand at its place along it
++            foot = foot + (wrist - (foot + dir * g));
++            sk.grip[k] = wrist;
++        } else if (i == 1) {
++            // aimed: the end on the point stays exactly there and the pole turns about it to pass through her hand
++            // (an aim taken in one step never throws her arm: the pole comes round to it)
++            if (pole_mode_ == 3) {
++                const st::Vec3 d = wrist - raw.pole_foot;
++                if (st::length(d) > 0.3f && st::length(d) < pole_len - 0.05f) dir = st::normalized(d);
++                foot = raw.pole_foot;
++            } else {
++                const st::Vec3 d = raw.pole_tip - wrist;
++                if (st::length(d) > 0.3f && st::length(d) < pole_len - 0.05f) dir = st::normalized(d);
++                foot = raw.pole_tip - dir * pole_len;
++            }
++            sk.grip[k] = wrist;
++        } else if (raw.on_pole[k]) {
++            sk.grip[k] = foot + dir * g;
++        }
++        sk.elbow[k] = elbow;
++        sk.hand[k] = wrist;
++    }
++    sk.pole_foot = foot;
++    sk.pole_tip = foot + dir * pole_len;
++    if (pole_aimed_) {
++        // (the pole's ease goes on from the pole as drawn when the aim lets go)
++        pop_[2].off = sk.pole_foot - raw.pole_foot;
++        pop_[3].off = sk.pole_tip - raw.pole_tip;
++        pop_[2].off_v = st::Vec3{};
++        pop_[3].off_v = st::Vec3{};
++    }
++    if (std::getenv("POPDBG") != nullptr) {
++        std::fprintf(stderr, "age %u pf %.2f pt %.2f aimed %d on %d%d mode %d | h0 raw %.2f %.2f drawn %.2f %.2f off %.2f | e0 raw %.2f %.2f drawn %.2f %.2f | sh0 %.2f %.2f | h1 raw %.2f %.2f drawn %.2f %.2f | e1 raw %.2f %.2f drawn %.2f %.2f sh1 %.2f %.2f\n",
++            age_, double(st::length(pop_[2].off)), double(st::length(pop_[3].off)), pole_aimed_ ? 1 : 0, raw.on_pole[0] ? 1 : 0, raw.on_pole[1] ? 1 : 0, pole_mode_,
++            double(raw.hand[0].x - base.x), double(raw.hand[0].y - base.y), double(sk.hand[0].x - base.x), double(sk.hand[0].y - base.y), double(st::length(pop_[0].off)),
++            double(raw.elbow[0].x - base.x), double(raw.elbow[0].y - base.y), double(sk.elbow[0].x - base.x), double(sk.elbow[0].y - base.y),
++            double(raw.shoulder[0].x - base.x), double(raw.shoulder[0].y - base.y),
++            double(raw.hand[1].x - base.x), double(raw.hand[1].y - base.y), double(sk.hand[1].x - base.x), double(sk.hand[1].y - base.y),
++            double(raw.elbow[1].x - base.x), double(raw.elbow[1].y - base.y), double(sk.elbow[1].x - base.x), double(sk.elbow[1].y - base.y), double(raw.shoulder[1].x - base.x), double(raw.shoulder[1].y - base.y));
++    }
++}
++
+ // -------------------------------------------------------------------------------------------------
+ // Cloth and hair
+ // -------------------------------------------------------------------------------------------------
+@@ -4124,29 +4268,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+     // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
+     {
+         const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
++        // (the pole as drawn: pass N's pop filter may have eased it off the solve's line)
++        const st::Vec3 pdir = st::normalized(sk.pole_tip - sk.pole_foot);
+         put_bone(part(figure_part_pole), figure_part_pole, LabShape::Cylinder, LabTint::Pole, sk.pole_foot, sk.pole_tip, 0.036f, 0.036f, zb);
+-        st::Vec3 hood = pole_dir_;
++        st::Vec3 hood = pdir;
+         if (f.strike != nullptr && f.strike_numbers != nullptr && f.strike->cap_anim_left > 0) {
+             const float k = static_cast<float>(f.strike->cap_anim_left) / static_cast<float>(st::max_of(f.strike_numbers->cap_steps, 1));
+-            const st::Vec2 r = st::rotate_deg(st::Vec2{pole_dir_.x, pole_dir_.y}, 70.0f * k);
+-            hood = st::Vec3{r.x, r.y, pole_dir_.z};
++            const st::Vec2 r = st::rotate_deg(st::Vec2{pdir.x, pdir.y}, 70.0f * k);
++            hood = st::Vec3{r.x, r.y, pdir.z};
+         }
+-        put_bone(part(figure_part_pole + 1), figure_part_pole + 1, LabShape::Cylinder, LabTint::Brass, sk.pole_tip - pole_dir_ * 0.02f, sk.pole_tip + hood * 0.11f,
++        put_bone(part(figure_part_pole + 1), figure_part_pole + 1, LabShape::Cylinder, LabTint::Brass, sk.pole_tip - pdir * 0.02f, sk.pole_tip + hood * 0.11f,
+                  0.074f, 0.074f, zb + (zb > 0.0f ? 0.003f : -0.003f));
+         for (std::int32_t i = 0; i < 2; ++i) {
+-            const st::Vec3 c = sk.pole_foot + pole_dir_ * (0.6f * static_cast<float>(i + 1));
++            const st::Vec3 c = sk.pole_foot + pdir * (0.6f * static_cast<float>(i + 1));
+             const std::int32_t id = figure_part_pole + 2 + i;
+-            put_bone(part(id), id, LabShape::Cylinder, LabTint::Brass, c - pole_dir_ * 0.03f, c + pole_dir_ * 0.03f, 0.050f, 0.050f, zb + (zb > 0.0f ? 0.003f : -0.003f));
++            put_bone(part(id), id, LabShape::Cylinder, LabTint::Brass, c - pdir * 0.03f, c + pdir * 0.03f, 0.050f, 0.050f, zb + (zb > 0.0f ? 0.003f : -0.003f));
+         }
+         // pass M-2: the vault bends the pole (its bow toward where she is going) and the release whips it past
+         // straight: drawn as two halves meeting at the bowed middle, the first sleeve carrying the second half
+         if (std::fabs(f.pole_bend) > 0.004f) {
+-            st::Vec2 n{-pole_dir_.y, pole_dir_.x};
++            st::Vec2 n{-pdir.y, pdir.x};
+             if (n.x * s.facing < 0.0f) n = st::Vec2{-n.x, -n.y};
+             const st::Vec3 mid = (sk.pole_foot + sk.pole_tip) * 0.5f + st::Vec3{n.x * f.pole_bend, n.y * f.pole_bend, 0.0f};
+             put_bone(part(figure_part_pole), figure_part_pole, LabShape::Cylinder, LabTint::Pole, sk.pole_foot, mid, 0.036f, 0.036f, zb);
+             put_bone(part(figure_part_pole + 2), figure_part_pole + 2, LabShape::Cylinder, LabTint::Pole, mid, sk.pole_tip, 0.036f, 0.036f, zb);
+-            put_bone(part(figure_part_pole + 3), figure_part_pole + 3, LabShape::Cylinder, LabTint::Brass, mid - pole_dir_ * 0.03f, mid + pole_dir_ * 0.03f, 0.050f, 0.050f,
++            put_bone(part(figure_part_pole + 3), figure_part_pole + 3, LabShape::Cylinder, LabTint::Brass, mid - pdir * 0.03f, mid + pdir * 0.03f, 0.050f, 0.050f,
+                      zb + (zb > 0.0f ? 0.003f : -0.003f));
+         }
+     }
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+index 4513660..dab1188 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+@@ -335,6 +335,7 @@ private:
+     void solve(const FigureFrame& f, const Situation& s);
+     void step_chains(const FigureFrame& f, const Situation& s);
+     void emit_parts(const FigureFrame& f, const Situation& s);
++    void settle_pops();
+ 
+     bool ready_ = false;
+     std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
+@@ -519,6 +520,19 @@ private:
+     FigureChain braid_;
+     FigureChain scarf_;
+     std::array<FigureChain, 2> flap_ = {};
++    // ---- pass N: the pop filter (a pose, a hold or a mode that changes in one step is carried as an offset that
++    // eases out: the drawn hands and pole never jump; the solve's own state is kept apart in raw_sk_) ----
++    struct PopTrack {
++        st::Vec3 last;                       // the signal last step (relative to her pelvis)
++        st::Vec3 vel;                        // its pace per step, as it was before any jump
++        st::Vec3 off;                        // what is left of the jumps, easing out
++        st::Vec3 off_v;
++        bool have = false;
++        bool fresh = false;                  // a jump was taken last step: this one sets the pace
++    };
++    std::array<PopTrack, 4> pop_ = {};       // 0, 1 her hands; 2 the pole's butt; 3 its tip
++    std::array<st::Vec3, 2> pop_side_ = {};  // the side her drawn elbows bent to last step
++    FigureSkeleton raw_sk_;                  // the skeleton as the solve left it (the next solve starts from it)
+     // ---- the result ----
+     FigureSkeleton sk_;
+     std::array<st::Vec3, 3> pelvis_b_ = {};  // forward, up, side of the pelvis, the waist, the chest, the head
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index 7dce772..09fd55e 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -1831,6 +1831,7 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
+                 if (lab.event_at(k).e.kind == st::BodyEventKind::Respawned) placed = true;
+             }
+             pops.feed(lab.pose(), placed, steps);
++            if (std::getenv("POPDBG") != nullptr) std::fprintf(stderr, "STEP %u\n", steps);
+             for (std::int32_t i = 0; i < 2; ++i) {
+                 const stdemo::FigureFoot& ft = lab.figure().foot(i);
+                 if (ft.planted && !ft.sliding) {

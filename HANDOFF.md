@@ -884,3 +884,12 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   the east end wall's stone card was moved by hand in `pipeline/backdrop/serit/lab_cards.json` (x 103.3).
   **Next in the cloud, one agent at a time, every agent on Opus:** pass N (the hit and the flow:
   `docs/handoff/briefs/feel_lab_passN_hit_and_flow.md`), then pass S stage 2 (the east end, then the iron).
+- **29 Nov, late, running now:** pass N's workflow (`tools/workflows/sunturn-hit-and-flow.js`, run
+  `wf_0ebcc9cd-5d7`, Opus, working copy `/home/user/wt/feel-j`, base in `/home/user/wt/.feel_n_base`; a bounded
+  backup loop writes `docs/handoff/wip/feel_N_wip.patch`, ten snapshots, then it ends by itself: start it again
+  with a new range if N is still open). PC round M is with the second helper. When N returns: read the scores,
+  look at its strips, stop the loop, tests, mock compile, one clean commit, `gate.sh --head`, merge, remove the
+  wip patch, push, write its PC brief. **Then start pass S stage 2a**
+  (`docs/handoff/briefs/feel_lab_passS2_east_end.md`: the street opens to the valley; one technical artist), and
+  after it stage 2b, the iron (brief not written yet: meshes through cozykit, the lab's statics and moving parts
+  by asset id, one shell line for a part's asset, the pack step must keep those meshes in the zip).
