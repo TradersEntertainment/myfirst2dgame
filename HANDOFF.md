@@ -884,15 +884,21 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   the east end wall's stone card was moved by hand in `pipeline/backdrop/serit/lab_cards.json` (x 103.3).
   **Next in the cloud, one agent at a time, every agent on Opus:** pass N (the hit and the flow:
   `docs/handoff/briefs/feel_lab_passN_hit_and_flow.md`), then pass S stage 2 (the east end, then the iron).
-- **29 Nov, late, running now:** pass N's workflow (`tools/workflows/sunturn-hit-and-flow.js`, run
-  `wf_0ebcc9cd-5d7`, Opus, working copy `/home/user/wt/feel-j`, base in `/home/user/wt/.feel_n_base`; a bounded
-  backup loop writes `docs/handoff/wip/feel_N_wip.patch`, ten snapshots, then it ends by itself: start it again
-  with a new range if N is still open). PC round M is with the second helper. When N returns: read the scores,
-  look at its strips, stop the loop, tests, mock compile, one clean commit, `gate.sh --head`, merge, remove the
-  wip patch, push, write its PC brief. **Then start pass S stage 2a**
-  (`docs/handoff/briefs/feel_lab_passS2_east_end.md`: the street opens to the valley; one technical artist), and
-  after it stage 2b, the iron (brief not written yet: meshes through cozykit, the lab's statics and moving parts
-  by asset id, one shell line for a part's asset, the pack step must keep those meshes in the zip).
+- **29 Nov, night: PASS N IS MERGED AND NOT SIGNED** (the commit "Feel lab pass N"; gate green on it;
+  `DIRECTOR_NOTES.md` §52; `docs/handoff/reports/feel_lab__N_PROGRESS.md`; drafts in `previews/feel_lab/hit/`).
+  Honest jury (drafts drawn as the engine draws): exciting 6.0, watch 6.0 (pass M beside it about 5: the earlier
+  7 was the drafts' flattery). All six viewers: "her body doesn't feel the hit". At the merge the director put
+  the deep landing back inside a breath and removed zone 3's "not built" caption.
+  **Next, both to be started right after this commit** (check `git log` and the task list for whether they
+  were): **pass O**, the strike authored as a move (`docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md`,
+  workflow `tools/workflows/sunturn-strike-as-a-move.js`, one animator on Opus, working copy
+  `/home/user/wt/feel-j`), and **pass S stage 2a**, the east end (`docs/handoff/briefs/feel_lab_passS2_east_end.md`,
+  one technical artist on Opus, its own working copy). **PC round N** goes to the second helper with
+  `docs/handoff/briefs/feel_lab_pc_roundN.md` (the engine's first look at the hits, a gain trial, the owner's
+  zip); its report feeds pass O's second round. After 2a: stage 2b, the iron (brief not written yet: meshes
+  through cozykit, the lab's statics and moving parts by asset id, one shell line for a part's asset, struck
+  iron as moving parts, a glow quad with its own width and height, the pack step must keep those meshes in the
+  zip). A question kept for the owner's hand: hang or bounce after a hit in the air (§52 ruling 4).
 - **29 Nov, late: PC ROUND M DONE** (`DIRECTOR_NOTES.md` §51; `docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/`).
   MSVC took the new code; one build failure in UHT's generated code (a property's offset past 64 KB), fixed by
   the helper (`60f899a`) and now guarded by a lint rule (`uht-offset` in `native/ue_stubs/uht_lint.py`, B-030).
@@ -901,4 +907,4 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   the exhale is a dome; sparks are dots; pigeons are leaves; no bow in the pole) are appended to pass N's brief
   in the main checkout AND in the working copy: **when pass N closes, merge the main head into the working copy
   first** (the helper's `SunturnDirector.h` fix and the lint are only in main), and remove the stale zone-3
-  caption. The helper left an idle waiter for the screen items (`feel_lab_roundM/SCREEN.md` if it fires).
+  caption. The screen run came (`feel_lab_roundM/SCREEN.md`): the zip starts and vaults by hand; F1 and the hand stills failed (keys sent during loading; four captures of the owner's desktop deleted at once, nothing pushed); see §52.

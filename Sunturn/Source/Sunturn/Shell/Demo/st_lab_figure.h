@@ -189,6 +189,8 @@ struct FigureFrame {
     std::int32_t release_age = 1000;                   // steps since a vault's release
     std::int32_t exhale_size = 0;                      // A7.9: 1 (0-2 links), 2 (3-5), 3 (6 and more)
     std::int32_t exhale_age = 100000;                  // steps since that exhale
+    std::int32_t exhale_links = 0;                     // pass N: its links (1 or 2: the first strike's small sigh)
+    bool hit_answer = false;                           // pass N round 2: her body takes each hit (the recoil after the freeze)
 };
 
 struct FigureSpring {
@@ -285,6 +287,9 @@ public:
     bool started() const { return ready_; }
     // One lab step. Not called in a hit-stop (A8.2: everything holds but the fire).
     void advance(const FigureFrame& f);
+    // A step on which she is not advanced (a hit-stop): the next advances come out of the freeze at an easing pace
+    // (pass N: a hand that leaves a held pose at full speed is a pop).
+    void hold() { held_ = 1; }
     // The frame's parts: out.count and out.parts (kind, root and pelvis_drop are the caller's).
     void write_parts(LabPose& out) const;
 
@@ -335,6 +340,9 @@ private:
     void solve(const FigureFrame& f, const Situation& s);
     void step_chains(const FigureFrame& f, const Situation& s);
     void emit_parts(const FigureFrame& f, const Situation& s);
+    void settle_pops();
+    void apply_recoil(const FigureFrame& f, const Situation& s);
+    void apply_vault_flight(const FigureFrame& f, const Situation& s);
 
     bool ready_ = false;
     std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
@@ -519,6 +527,37 @@ private:
     FigureChain braid_;
     FigureChain scarf_;
     std::array<FigureChain, 2> flap_ = {};
+    // ---- pass N: the pop filter (a pose, a hold or a mode that changes in one step is carried as an offset that
+    // eases out: the drawn hands and pole never jump; the solve's own state is kept apart in raw_sk_) ----
+    struct PopTrack {
+        st::Vec3 last;                       // the solve's point last step (relative to her pelvis)
+        st::Vec3 vel;                        // its pace per step, as it was before any jump
+        st::Vec3 off;                        // what is left of the jumps, easing out
+        st::Vec3 off_v;
+        st::Vec3 drawn;                      // the point as drawn last step
+        bool have = false;
+    };
+    std::array<PopTrack, 4> pop_ = {};
+    st::Vec3 pop_foot_was_;                  // the solve's pole butt last step (a butt that stands is kept)
+    bool pop_stood_ = false;
+    std::int32_t pop_mode_ = 0;              // the hold last step: the pole's mode, its aim, the hands on it
+    bool pop_aimed_ = false;
+    std::array<bool, 2> pop_on_ = {};
+    std::int32_t held_ = 0;                  // 1: the last step was held (a hit-stop); then 2 .. 4 the steps since (0: long ago)       // 0, 1 her hands; 2 the pole's butt; 3 its tip
+    std::array<st::Vec3, 2> pop_side_ = {};  // the side her drawn elbows bent to last step
+    // ---- pass N round 2: the hit in her body. After the freeze her trunk snaps back from what she struck (a turn
+    // about the waist, the arms and the pole with it) and rebounds past her pose; in the air all of her is thrown
+    // back off it a little. Drawn only: raw_sk_ never sees it. ----
+    FigureSpring recoil_turn_;               // radians about the waist (+: counter-clockwise as the camera sees it)
+    FigureSpring vault_tuck_;                // round 2: the vault's flight, 0 .. 1 her legs gathered and leading
+    FigureSpring recoil_wheel_;              // 0 .. 1: the pole's wheel after a port leads the pole, not her trunk
+    FigureSpring recoil_kick_;               // the pole's own kick about her right hand (radians)
+    FigureSpring recoil_x_;                  // metres (in the air only)
+    FigureSpring recoil_y_;
+    float recoil_turn_to_ = 0.0f;
+    st::Vec2 recoil_push_;
+    std::int32_t recoil_left_ = 0;           // advanced steps the snap is still held out before it rebounds
+        FigureSkeleton raw_sk_;                  // the skeleton as the solve left it (the next solve starts from it)
     // ---- the result ----
     FigureSkeleton sk_;
     std::array<st::Vec3, 3> pelvis_b_ = {};  // forward, up, side of the pelvis, the waist, the chest, the head

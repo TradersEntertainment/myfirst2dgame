@@ -352,13 +352,9 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
     s += "    \"zone2\": \"Bölge 2\",\n";
     s += "    \"zone2_en\": \"Zone 2\",\n";
-    if (dusk) {   // pass K: the white stand-ins are gone; what stands behind is a picture
-        s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — arkadaki sokak yalnız bir resim\",\n";
-        s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — the street behind is only a picture\",\n";
-    } else {
-        s += "    \"zone3\": \"Bölge 3 (akşam): bu aşamada yapılmadı — yalnız beyaz dekor\",\n";
-        s += "    \"zone3_en\": \"Zone 3 (evening): not built in this phase — white set dressing only\",\n";
-    }
+    // (pass N: the long line and the vault gap stand in zone 3; its old "not built in this phase" line is gone)
+    s += "    \"zone3\": \"Bölge 3\",\n";
+    s += "    \"zone3_en\": \"Zone 3\",\n";
     s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";
     s += "    \"camera_zone_en\": \"camera 15 m (action zone)\",\n";
     s += "    \"replay\": \"kayıt oynatılıyor — dokunma\",\n";
@@ -1750,7 +1746,9 @@ int cmd_dump_breath(int argc, char** argv) {
              num(static_cast<double>(c.pos.y)) + ", " + num(static_cast<double>(c.pos.z)) + ", " + num(static_cast<double>(c.target.x)) + ", " +
              num(static_cast<double>(c.target.y)) + ", " + num(static_cast<double>(c.target.z)) + ", " + num(static_cast<double>(c.fov_v)) + "], \"feet\": [" +
              num(static_cast<double>(lab.body().pos.x)) + ", " + num(static_cast<double>(lab.body().pos.y)) + "], \"links\": " + st::fmt_int(lab.breath().links) +
-             ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"parts\": [";
+             ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"phase\": [" +
+             st::fmt_int(static_cast<std::int32_t>(lab.strike().phase)) + ", " + st::fmt_int(lab.strike().phase_steps) + ", " +
+             st::fmt_int(lab.feedback_out().frozen ? 1 : 0) + ", " + st::fmt_int(static_cast<std::int32_t>(lab.body().phase)) + "], \"parts\": [";
         first = false;
         for (std::int32_t k = 0; k < pose.count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(pose.parts[static_cast<std::size_t>(k)]);
         s += "], \"world\": [";

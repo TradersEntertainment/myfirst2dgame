@@ -320,3 +320,20 @@ technology-production §5, with the household count from Q12).
 | Not in the lab | sockets, awning arms, hush volumes, "his round", the hook (ACTION's later sections) | their own passes after the owner has played the breath |
 | Motion for the owner's eyes | only strips of stills exist outside the build; the PC has no screen recorder | short clips drawn from the lab's own frame dumps, or a recorder he agrees to |
 | The camera in a breath | the dolly and the apex rise exist but no viewer has judged them (the strips keep the camera still) | judged in the engine, PC round M |
+
+## Feel lab pass N: what a hit does not have yet (brief feel_lab_passN_hit_and_flow.md, 2026-11-29; DIRECTOR_NOTES §52)
+
+| Row | Seen | Wanted |
+|---|---|---|
+| Her body in a hit | the jump's tuck with one arm solved to the point; offsets over it that nobody sees | pass O: the strike authored in keys (snap, contact, recoil, carry); the recoil of one hit is the wind-up of the next |
+| The struck thing's timing | the lantern starts to swing after the freeze and the aimed beat | pass O: its far swing within four steps of the contact |
+| The first strike's meaning | a flash on the glass; nothing says that the pole took the lamp's hour | pass O: a tongue of the lamp's flame runs out along the pole and stays at its tip in that hour's colour |
+| The landing that ends a breath | pass M's heap with a hand down (put back at the merge); the exhale's low glows are faint and beaded | pass O: the catch on one knee with the pole planted, a wave of light along the lane, the rise |
+| The ribbon's length | ends at 2.5 m (link 8); from 8 to 16 only its strands change | pass O: grows visibly to link 16 within 256 glows |
+| Hang or bounce after a hit in the air | a hang (the link lifts her 0.11 m); a tap jump's strike hovers a quarter second | the owner's hand decides, by a blind choice on two keys, after he has played the breath |
+| Posts and bollards when struck | statics: they cannot shake; a cap's flash and a dust ring stand in | stage 2b (the iron): struck iron as moving parts with a shudder |
+| Long low light on stone | glow quads are square and face the camera: a pool is a dome, a streak is a row of beads | a quad with its own width and height (one number more per glow in the shell), weighed at stage 2b |
+| Pops | not zero: legs, the spine at a sweep's contact, cloth (the showpiece's largest 0.51 m) | pass O lowers the ceilings; the snap's own steps are exempt by rule |
+| The engine's look of a hit | never seen: rings, tails, strands, the gain | PC round N (`docs/handoff/briefs/feel_lab_pc_roundN.md`) |
+| Marks at the keys of a hit | the showpiece's marks stand on events, not on a hit's contact, recoil or landing pictures | marks added with pass O's record so the engine's stills show the same moments as the close strips |
+

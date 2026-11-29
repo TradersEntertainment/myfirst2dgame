@@ -1607,3 +1607,72 @@ Silent except for the import's editor window (allowed: the PC had been idle for 
   waiter.
 - A caption at the bottom left still says zone 3 is not built; the long line and the vault gap now stand in
   it. It goes at pass N's merge.
+
+## 52. Pass N: the things she strikes answer; an honest jury gives 6; merged unsigned; the strike must be authored (2026-11-29)
+
+**What pass N built** (visual only; all four digests unchanged under both styles; lab suite green in five
+configurations; `docs/handoff/reports/feel_lab__N_PROGRESS.md`): her hands and the pole no longer jump when a
+hold changes (pops: A 18 to 14, B 34+3 to 26+2, goal 2 to 0, the showpiece 99+13 to 39+10; the largest 1.15 m
+to 0.51 m; a ceiling per record in the suite that may only go down); every contact opens a ring in the hour
+colour of the flame she carries and throws sparks with tails along the pole's travel; the struck thing answers
+by its kind (the lantern jolts and swings, the sign kicks round its bracket, the bell swings, the bollard's cap
+flashes over a ring of dust); the ribbon pulses at links 4, 8, 12, 16 and gains a strand at 8 and at 12; the
+engine's notes of §51 (motes 1.5 times the size, levels down, one gain `show_glow_gain`, the exhale as low glows
+and a short point light, pigeons with wings); the drafts' glows drawn as the engine drew them.
+
+**The jury** (three blind viewers per round, pass M beside it, twelve strips each):
+
+| round | exciting | watch | hit | first strike | pass M beside it (exciting / watch / hit) |
+|---|---|---|---|---|---|
+| 1 | 6.3 | 6.0 | 6.0 | 5.7 | 4.3 / 4.3 / 2.3 |
+| 2 | 6.0 | 6.0 | 6.0 | 5.3 | 5.0 / 5.3 / 3.0 |
+
+Nobody under 6; nobody at 8. All six chose "specific moments that look wrong", and all six named the same one:
+**"the flash is there, but her body doesn't feel the hit"; "no wind-up, no recoil, no pause"; "she floats frozen
+beside the lamp"; "a light switching on, not a blow."** Round 2 added: the long line's end is flat (round 2 had
+halved the hard landing inside a breath and dimmed the exhale; its jury preferred pass M's deep landing).
+
+**What the numbers say about the earlier 7.** With the drafts drawn as the engine draws, pass M itself fell
+from 7.0 / 6.7 (§50) to about 5: the 7 was the drafts' flattery, as §51 suspected. The honest state of the
+spectacle is 6. The gate stays 8.
+
+**What the director saw in the close strip** (`previews/feel_lab/hit/new_5.jpg`) and measured in the record:
+- her body in the hit is **the jump's tuck with one arm solved to the lamp**: there is no strike pose;
+- the rule gives three steps from the key to the contact (good in the hand, and the reason the pole simply
+  appears on the glass) and freezes six;
+- the beginner's strike is a tap jump in place: her feet stay within 6 cm of one height from step 122 to 152,
+  **a quarter of a second** (the tap's apex, the freeze, then the link's lift of 0.11 m). In a strip of even
+  steps that is a row of equal pictures;
+- the lantern starts to swing only after she has let go.
+Pass N answered the jury's first round with offsets laid over the solve (a recoil of the trunk, a kick of the
+pole). Nobody saw them. **Layers over a pose that is not a strike do not make a strike.**
+
+**Rulings.**
+1. **Pass N is merged and not signed.** At the merge the director put the deep landing and the hand on the
+   stone back inside a breath (two lines of `st_lab_figure.cpp`) and removed zone 3's "not built" caption.
+2. **Pass O authors the strike as a move** (`docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md`): the
+   snap, the contact as her whole body's clearest picture (held, shaking, not dead), the recoil, and **the
+   recoil of one hit as the wind-up of the next**, so that a chain reads wind-up, strike, wind-up, strike
+   although the rule has no wind-up. The struck thing answers on the contact step. The first strike shows the
+   flame being taken (a tongue of the lamp's hour runs out along the pole and stays at its tip): the mechanic's
+   first sentence, and the hook the juries missed. The landing that ends a breath in three pictures (the catch
+   on one knee with the pole planted, the wave of light along the lane, the rise). The vault's plant with a
+   bowed pole.
+3. **The strips become true to time:** a cell in which nothing moved is not drawn again; the cell before it
+   carries "×n". A freeze is a punch in motion and must not be shown as a hover.
+4. **A question for the owner's hand, not for a jury:** after a hit in the air she hangs (the link's lift is
+   0.11 m). The other school is a bounce (a clear pop up and away). Strips cannot decide this. When he has
+   played the breath: a blind choice on two keys, as the jump had. Nothing changes in the rule before that.
+5. **A fact for every later brief:** the stone and the street are emissive pictures; **a point light does
+   nothing on them** (it lights her and the pale props). Light on stone is painted with glow quads, which are
+   square and face the camera. Long low light wants a quad that is not square: one more number per glow in the
+   shell, to be weighed when the iron comes (stage 2b touches the same lines).
+
+**PC round M's screen run** (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/SCREEN.md`): the new zip started
+from a fresh folder in 3 s; Space, J and a vault by hand worked (plant, release, landing, roll in the record);
+Esc quit. The F1 line and the four hand stills failed: the script sent its keys while the engine was still
+loading, and four captures showed the owner's desktop behind the splash. The helper deleted them at once;
+nothing was pushed. No key reached another program. **New rule in every PC brief from round N on:** a window of
+the game's process is not yet the game; before the first key and the first kept still the capture itself must
+be proved to be the game's frame.
+

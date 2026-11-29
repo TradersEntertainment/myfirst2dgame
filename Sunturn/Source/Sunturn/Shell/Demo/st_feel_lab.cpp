@@ -2520,6 +2520,8 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
             f.release_age = show_.release_age();
             f.exhale_size = show_.exhale_size();
             f.exhale_age = show_.exhale_age();
+            f.exhale_links = show_.exhale_links();
+            f.hit_answer = true;
         }
         figure_.advance(f);
         // dust the living body asks for (a stop's heel): one of the J-2 layer's puffs (the oldest gives way)
@@ -2535,6 +2537,8 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
             }
             motion_.dust[slot] = LabDust{puff.at, puff.strength, puff.drift, 0};
         }
+    } else {
+        figure_.hold();   // pass N: she comes out of a freeze at an easing pace
     }
     figure_.write_parts(pose_);
     pose_.pelvis_drop = figure_.pelvis_drop();
@@ -3412,7 +3416,8 @@ void FeelLab::world_view(LabWorldView& v) const {
         const st::Vec2 sh = shiver_of(pi);
         if (p.kind == st::StrikeKind::Port) {
             // the lantern hangs from the shaft above the port, swings on it (A8.3) and shivers in a freeze
-            const st::Vec2 pivot{p.at.x + sh.x, p.at.y + 0.20f + sh.y};
+            const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
+            const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.20f + sh.y + jolt.y};
             const float a = swing_of(i);
             LabPart glass = shape_part(LabShape::Box, LabTint::Glass, 0.0f, 0.0f, z, 0.24f, 0.36f, 0.24f);
             hang(glass, pivot, 0.36f, a, z);
@@ -3444,8 +3449,16 @@ void FeelLab::world_view(LabWorldView& v) const {
                 const st::Vec3 flame{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.13f};
                 // pass M-2, the exhale's answer: the lamps she lit in the breath swell once, in the order she lit them
                 const float swell = breath_style_ == LabBreathStyle::On ? show_.lamp_swell(li) : 0.0f;
-                add_glow(LabGlowKind::Flame, flame, 0.20f * (1.0f + 1.6f * swell), r, g, b, 6.0f * (1.0f + 1.5f * swell));
-                add_glow(LabGlowKind::Flame, st::Vec3{flame.x, flame.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell), 1.0f, 0.85f, 0.6f, 12.0f);
+                // pass N: struck, the glass flares and the flame leaps before it settles to its hour's glow
+                const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
+                const st::Vec3 flame_up{flame.x, flame.y + 0.10f * leap, flame.z};
+                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.6f * leap), r, g, b, 6.0f * (1.0f + 1.5f * swell + 0.5f * leap));
+                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap), 1.0f, 0.85f, 0.6f, 12.0f);
+                if (leap > 0.01f) {
+                    // (round 2: smaller and in its hour, so the lantern's jolt and swing read through it, not a white blob)
+                    add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.20f + 0.14f * leap, st::lerp(1.0f, r, 0.75f),
+                             st::lerp(1.0f, g, 0.75f), st::lerp(1.0f, b, 0.75f), 3.2f * leap * show_glow_gain);
+                }
                 if (v.light_count < lab_max_lights) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                     L.id = v.light_count;
@@ -3459,15 +3472,24 @@ void FeelLab::world_view(LabWorldView& v) const {
                 }
             }
         } else if (p.kind == st::StrikeKind::Bell) {
-            const st::Vec2 pivot{p.at.x + sh.x, p.at.y + 0.28f + sh.y};
+            const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
+            const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.28f + sh.y + jolt.y};
             LabPart bell = shape_part(LabShape::Cylinder, LabTint::Brass, 0.0f, 0.0f, z, 0.30f, 0.40f, 0.30f);
             hang(bell, pivot, 0.46f, swing_of(i), z);
             add_part(bell);
             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
             hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
             add_part(polish);
+            // pass N: struck, its mouth shows: a warm light inside the rim as it swings out
+            const float ring = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
+            if (ring > 0.01f) {
+                const float a = swing_of(i);
+                const st::Vec3 mouth{pivot.x + 0.44f * std::sin(a), pivot.y - 0.44f * std::cos(a), z - 0.16f};
+                add_glow(LabGlowKind::Ribbon, mouth, 0.22f + 0.22f * ring, 1.0f, 0.86f, 0.55f, 7.0f * ring);
+            }
         } else if (p.kind == st::StrikeKind::Sign) {
-            const st::Vec2 pivot{p.at.x + sh.x, -0.46f + 2.6f + sh.y};
+            const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
+            const st::Vec2 pivot{p.at.x + sh.x + jolt.x, -0.46f + 2.6f + sh.y + jolt.y};
             const float drop = pivot.y - p.at.y + 0.17f;
             LabPart rods = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.30f, drop - 0.34f, 0.02f);
             hang(rods, pivot, drop - 0.34f, swing_of(i), z);
@@ -3493,6 +3515,11 @@ void FeelLab::world_view(LabWorldView& v) const {
         if (i < flash_left_.size() && flash_left_[i] > 0) {
             add_glow(LabGlowKind::Flash, at, 0.18f, 1.0f, 0.95f, 0.85f, 10.0f);
         }
+        if (p.kind == st::StrikeKind::Iron && breath_style_ == LabBreathStyle::On) {
+            // pass N: struck iron flashes (a bollard's brass cap, a post's bar, bracket or crown)
+            const float cap = show_.point_flare(pi);
+            if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.22f + 0.30f * cap, 1.0f, 0.90f, 0.62f, 11.0f * cap);
+        }
     }
     // the pigeon (a body and a head; it hops when the pole is gathered near it)
     if (!world_.living.empty()) {
@@ -3513,6 +3540,14 @@ void FeelLab::world_view(LabWorldView& v) const {
     // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
     // shed it (a capped pole: a faint grey trail, no glow), its sparks, a perfect vault's burst; the answer's pigeons
     if (breath_style_ == LabBreathStyle::On) {
+        // pass N (first: they must never be the glows that do not fit): each hit's ring, flash and a bollard's dust
+        // (drawn as the breath's own light, kind Ribbon: the 6.5 flash keeps its kind and its two frames)
+        for (std::int32_t h = 0; h < show_max_hits; ++h) {
+            for (std::int32_t j = 0; j < show_hit_glows; ++j) {
+                const ShowMote m = show_.hit_glow(h, j);
+                if (m.intensity > 0.0f) add_glow(m.dust ? LabGlowKind::Dust : LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+            }
+        }
         for (std::int32_t i = 0; i < show_.mote_count(); ++i) {
             const ShowMote& m = show_.mote(i);
             if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
@@ -3520,21 +3555,51 @@ void FeelLab::world_view(LabWorldView& v) const {
         for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
             const ShowMote m = show_.spark(i);
             if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+            const ShowMote t = show_.spark_tail(i);
+            if (t.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, t.pos, t.size, t.r, t.g, t.b, t.intensity);
+        }
+        for (std::int32_t j = 0; j < show_streak; ++j) {
+            const ShowMote m = show_.streak(j);
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
         }
         {
+            // round 2 (the engine: "a solid dome round her"): the exhale is light on the stone: low glows that hug
+            // the lane either side of her feet and a short warm point light
             const ShowMote m = show_.exhale_glow();
-            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+            if (m.intensity > 0.0f) {
+                for (std::int32_t j = -2; j <= 2; ++j) {
+                    const float off = 0.32f * static_cast<float>(j) * (0.6f + m.size);
+                    const float fall = 1.0f - 0.22f * static_cast<float>(j < 0 ? -j : j);
+                    add_glow(LabGlowKind::Ribbon, st::Vec3{m.pos.x + off, m.pos.y - 0.05f, m.pos.z}, 0.16f + 0.25f * m.size, m.r, m.g, m.b,
+                             0.45f * m.intensity * fall);
+                }
+                if (v.light_count < lab_max_lights) {
+                    LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
+                    L.id = v.light_count;
+                    L.pos = st::Vec3{m.pos.x, m.pos.y + 0.25f, m.pos.z};
+                    L.r = m.r;
+                    L.g = m.g;
+                    L.b = m.b;
+                    L.candela = 1.6f * m.intensity;
+                    L.radius = 3.0f;
+                    ++v.light_count;
+                }
+            }
         }
         for (std::int32_t i = 0; i < show_max_birds; ++i) {
             const ShowBird& bd = show_.bird(i);
             if (!bd.on) continue;
             const float flap = std::sin(bd.wing);
             add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, bd.pos.x, bd.pos.y - 0.06f, bd.pos.z, 0.22f, 0.12f, 0.12f));
-            LabPart wing = shape_part(LabShape::Box, LabTint::Pigeon, 0.0f, 0.0f, bd.pos.z - 0.02f, 0.05f, 0.24f, 0.10f);
-            // the wing beats about its root on the bird's back: up over the back, then down under it
-            wing.base = st::Vec3{bd.pos.x - bd.dir * 0.02f, bd.pos.y - 0.02f, bd.pos.z - 0.02f};
-            wing.roll_deg = (-bd.dir * (35.0f + 55.0f * flap));
-            add_part(wing);
+            // round 2 (the engine: "grey leaves"): a body and two wings that beat, the far one a little behind the near
+            for (std::int32_t w = 0; w < 2; ++w) {
+                const float side = w == 0 ? 1.0f : -1.0f;
+                const float fl = w == 0 ? flap : std::sin(bd.wing - 0.5f);
+                LabPart wing = shape_part(LabShape::Box, LabTint::Pigeon, 0.0f, 0.0f, bd.pos.z - 0.02f * side, 0.05f, 0.26f, 0.10f);
+                wing.base = st::Vec3{bd.pos.x - bd.dir * 0.02f, bd.pos.y - 0.02f, bd.pos.z - 0.02f * side};
+                wing.roll_deg = side * (-bd.dir * (35.0f + 60.0f * fl)) + (w == 0 ? 0.0f : bd.dir * 180.0f);
+                add_part(wing);
+            }
         }
     }
     add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)

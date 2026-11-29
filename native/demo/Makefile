@@ -237,6 +237,11 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures.txt || \
 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B, goal and the showpiece (pass M) replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753; /'
+	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) --breath-style off > $(BUILD)/$(1)/figure_measures_off.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/figure_measures_off.txt; echo "*** the living body's measures (breath style off) FAILED in configuration $(1)"; exit 1)
+	@cat $(BUILD)/$(1)/figure_measures.txt $(BUILD)/$(1)/figure_measures_off.txt | awk -f pops_ceiling.awk || \
+	  (echo "*** pass N: her single-step pops over 6 cm rose above their ceilings in configuration $(1) (pops_ceiling.awk)"; exit 1)
+	@echo "        [$(1)] pass N: single-step pops over 6 cm at or under their ceilings in A, B, goal and the showpiece, breath style on and off (pops_ceiling.awk)"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \

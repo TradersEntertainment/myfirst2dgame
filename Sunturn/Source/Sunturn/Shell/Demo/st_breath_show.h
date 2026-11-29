@@ -40,10 +40,17 @@
 
 namespace stdemo {
 
+// Round 2 (the engine's stills: everything that glows burned to white): ONE gain on every glow of the breath's layer
+// (the ribbon, its strands, the sparks, the hits' rings and flashes, the exhale), for the next PC round to trial.
+constexpr float show_glow_gain = 1.0f;
 constexpr std::int32_t show_path_points = 160;   // the tip's path (about 6 m at 0.04 m apart)
 constexpr std::int32_t show_max_motes = 40;      // motes drawn along the ribbon (one every 0.0625 m of 2.5 m)
-constexpr std::int32_t show_max_sparks = 96;     // falling sparks (the exhaled ribbon, each link's spit, the bursts)
+constexpr std::int32_t show_max_strand = 16;     // pass N: motes of each fine strand beside it (from link 8, 12)
+constexpr std::int32_t show_max_hits = 6;        // pass N: hits answered at once (the ring, the struck thing's answer)
+constexpr std::int32_t show_hit_glows = 20;      // pass N: glows of one hit (its ring, its flash, its dust)
+constexpr std::int32_t show_max_sparks = 72;     // falling sparks (the exhaled ribbon, each link's spit, the bursts)
 constexpr std::int32_t show_max_birds = 7;       // the answer's pigeons
+constexpr std::int32_t show_streak = 10;         // round 2: the wheel's streak (the tip's last positions)
 constexpr std::int32_t show_max_chain = 16;      // lamps remembered in the order she lit them in one breath
 
 struct ShowMote {
@@ -53,6 +60,7 @@ struct ShowMote {
     float g = 0.6f;
     float b = 0.3f;
     float intensity = 0.0f;   // 0: hidden
+    bool dust = false;        // pass N: a puff of dust, not a light
 };
 
 struct ShowBird {
@@ -86,14 +94,29 @@ public:
     // ---- read (drawing) ----
     std::int32_t mote_count() const { return mote_count_; }
     const ShowMote& mote(std::int32_t i) const { return motes_[static_cast<std::size_t>(i)]; }
+    // Pass N, the hit read with the sound off: for each hit still answering, its glows (the ring that opens from
+    // the contact in the hour of the flame she carried, the flash, a bollard's dust): hit_glow(h, j) for j below
+    // show_hit_glows (intensity 0: none).
+    ShowMote hit_glow(std::int32_t h, std::int32_t j) const;
+    // The struck thing's own answer by its kind: how much a lamp's glass flares, a bell's mouth shows, a bollard's
+    // cap flashes (0 none .. 1 the top of it).
+    float point_flare(std::int32_t point) const;
+    std::int32_t hits_shown() const { return hits_shown_; }       // hits answered since reset (measures)
+    std::int32_t ribbon_tier() const { return tier_; }            // 0 .. 4: the ribbon's state (links 4, 8, 12, 16)
+    std::int32_t exhale_links() const { return exhale_links_; }   // the links of the last exhale
     std::int32_t spark_count() const { return show_max_sparks; }
     // A spark as a mote (intensity 0: none in that slot).
     ShowMote spark(std::int32_t i) const;
+    ShowMote spark_tail(std::int32_t i) const;
+    // Round 2: the flame's streak as the pole wheels after an exhale (the first strike's wheel): j below show_streak.
+    ShowMote streak(std::int32_t j) const;   // round 2: its tail along its velocity (intensity 0: none)
     // The exhale's flash (round 2): a warm pool of light where the breath ended, sized by its links (intensity 0: none).
     ShowMote exhale_glow() const;
     const ShowBird& bird(std::int32_t i) const { return birds_[static_cast<std::size_t>(i)]; }
     // The answers' swing added to a sign's or a bell's own (radians); 0 for any other point.
     float point_swing(const st::StrikeWorld& w, std::int32_t point) const;
+    // Round 2: the struck thing's jolt (m, added to its hanging point): a lantern, a bell, a sign shudder.
+    st::Vec2 point_jolt(std::int32_t point) const;
     // The exhale's answer: how much a lamp's flame swells now (0 none .. 1 the top of its swell).
     float lamp_swell(std::int32_t lamp) const;
     float heat() const { return heat_; }
@@ -130,20 +153,37 @@ private:
         float floor = 0.0f;
         std::int32_t age = 0;
         std::int32_t dead_at = 0;   // the step of its age it touched the stone (0: still falling)
+        float fall = 2.6f;          // m/s^2 it falls by (an ember shed by a long ribbon floats: less)
+        bool on = false;
+    };
+    struct Hit {
+        std::int32_t point = -1;
+        std::int32_t kind = 0;      // 0 a lamp's port, 1 a bell, 2 a sign, 3 a bollard, 4 a post's iron
+        st::Vec2 at;
+        float floor = 0.0f;         // the ground under it (a bollard's dust)
+        float side = 1.0f;          // the way the pole was going (+x / -x): a sign kicks that way
+        float r = 1.0f;
+        float g = 0.8f;
+        float b = 0.6f;
+        bool lit = true;            // the pole carried a flame (a capped pole's tock is paler)
+        std::int32_t age = 0;
         bool on = false;
     };
     void push_path(st::Vec2 at, float r, float g, float b, bool grey);
     void build_motes(const BreathShowInput& in, st::Vec2 head, bool hanging);
     void shed_sparks(const BreathShowInput& in);
-    void add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor);
+    void add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor, float fall = 2.6f);
     void begin_answer(std::int32_t links, const BreathShowInput& in);
+    void begin_hit(const st::StrikeEvent& e, const BreathShowInput& in);
+    void add_strand_motes(const BreathShowInput& in, std::int32_t main_count);
+    void step_sparks();
 
     std::array<PathPoint, show_path_points> path_ = {};
     std::int32_t path_head_ = 0;    // index of the newest point
     std::int32_t path_count_ = 0;
     bool hanging_ = false;          // the exhaled ribbon hangs where it was drawn
     float hang_len_ = 0.0f;         // its length while it hangs
-    std::array<ShowMote, show_max_motes> motes_ = {};
+    std::array<ShowMote, show_max_motes + 2 * show_max_strand> motes_ = {};
     std::int32_t mote_count_ = 0;
     float shown_len_ = 0.0f;
     std::array<Spark, show_max_sparks> sparks_ = {};
@@ -184,9 +224,25 @@ private:
     std::int32_t flash_age_ = 1000;   // steps since the exhale's flash began
     std::int32_t flash_links_ = 0;
     st::Vec2 flash_at_;
+    // pass N (the hit and the flow)
+    std::array<Hit, show_max_hits> hits_ = {};
+    std::int32_t hit_next_ = 0;
+    std::int32_t hits_shown_ = 0;
+    st::Vec2 last_tip_;               // the pole's tip last step (its travel)
+    bool have_tip_ = false;
+    std::int32_t tier_ = 0;           // the ribbon's state: 1 from link 4, 2 from 8 (a second strand), 3 from 12 (a third), 4 at 16
+    std::int32_t pulse_age_ = 1000;   // steps since a pulse began to run down the ribbon (the answer at 4, 8, 12, 16)
+    std::int32_t exhale_links_ = 0;
     float flash_r_ = 1.0f;
     float flash_g_ = 0.5f;
     float flash_b_ = 0.18f;
+    // round 2: the wheel's streak
+    std::array<st::Vec2, show_streak> streak_ = {};
+    std::int32_t streak_n_ = 0;
+    float streak_k_ = 0.0f;           // 0 .. 1 how much it shows (the tip's speed, the exhale's age)
+    float streak_r_ = 1.0f;
+    float streak_g_ = 0.5f;
+    float streak_b_ = 0.18f;
 };
 
 }  // namespace stdemo
