@@ -38,6 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import draw_street as ds          # noqa: E402
 from draw_motion import part_polygon, TINTS, EDGE   # noqa: E402
+import draw_body                  # noqa: E402  (body stage 1: --body draws her rendered body in place of the capsules)
 
 REPO = ds.REPO
 RECORD = os.path.join(ds.DATA, 'feel_playthrough_breath_replay.txt')
@@ -205,7 +206,7 @@ def draw_dust(img, cam, glows):
 def frame_image(bd, f):
     cam = bd.cam(f['cam'])
     img = bd.render(f['cam'])
-    draw_shapes(img, cam, f['world'] + f['parts'])
+    draw_shapes(img, cam, f['world'] + draw_body.parts(f)); draw_body.paste(img, cam, f)
     draw_dust(img, cam, f['glows'])
     return add_glows(img, cam, f['glows']), cam
 
@@ -254,6 +255,7 @@ def sheet(cells, font, held=None):
 
 
 def main(argv):
+    argv = draw_body.take_args(argv)
     out_dir = argv[0]
     names = ('Q', 'P')
     strips = [1, 2, 3, 4]

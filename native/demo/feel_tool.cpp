@@ -73,6 +73,9 @@
 #include "feel_script_b.h"
 #include "st_feel_lab.h"
 
+// body stage 1 (feel_tool_body.cpp): dump-bones; --body <rest.json> on dump-breath and figure-measures
+int cmd_dump_bones(int argc, char** argv);  bool body_arg(stdemo::FeelLab& lab, int argc, char** argv);
+
 namespace {
 
 void out(const std::string& s) {
@@ -1740,6 +1743,7 @@ int cmd_dump_breath(int argc, char** argv) {
     lab.init(stdemo::default_strip(), st::feel_defaults(), "");
     lab.set_breath_style(on ? stdemo::LabBreathStyle::On : stdemo::LabBreathStyle::Off);
     lab.set_breath_camera(false);
+    if (!body_arg(lab, argc, argv)) return 2;
     stdemo::FeelReplay rp;
     std::string why;
     if (!rp.begin(record, lab, 0.0f, why)) {
@@ -1822,6 +1826,7 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
         stdemo::FeelLab lab;
         lab.init(stdemo::default_strip(), st::feel_defaults(), "");
         lab.set_breath_style(arg_value(argc, argv, "--breath-style", "on") == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
+        if (!body_arg(lab, argc, argv)) return 2;
         stdemo::FeelReplay rp;
         std::string why;
         if (!rp.begin(record, lab, 0.0f, why)) {
@@ -2017,6 +2022,7 @@ int main(int argc, char** argv) {
     if (cmd == "dump-idle") return cmd_dump_idle(argc, argv, data);
     if (cmd == "figure-measures") return cmd_figure_measures(argc, argv, data);
     if (cmd == "dump-breath") return cmd_dump_breath(argc, argv);
+    if (cmd == "dump-bones") return cmd_dump_bones(argc, argv);
     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
     return 2;
 }
