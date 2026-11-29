@@ -981,6 +981,161 @@ index 9aa9801..af64f07 100644
  		DemoGlows.Add(Glow);
  	}
  	for (int32 Index = 0; Index < FeelWorld.light_count && Index < stdemo::lab_max_lights; ++Index)
+diff --git a/docs/TECH_SPEC.md b/docs/TECH_SPEC.md
+index 5fbcce5..4940667 100644
+--- a/docs/TECH_SPEC.md
++++ b/docs/TECH_SPEC.md
+@@ -281,6 +281,13 @@ files in `pipeline/schemas/` and a validator CLI. Principles:
+   emissive = the picture, `KHR_materials_specular` 0; a picture with alpha is `alphaMode MASK` (a cut-out, never
+   BLEND, single-sided: the one place an `emit_*` slot may be MASK). The editor setup imports them into
+   `/Game/Sunturn/Gen/Backdrops/<id>/` (not `Meshes`), so a cook can keep them while it leaves the meshes out.
++- **The play line's kit** (stage 2 of the play line from generated pieces, 2026-11-29): set `kit`, ids `pk_*`, category
++  `kit`, profile `kit` (lit: base colour, normal, metallic-roughness; no emissive; 2 slots; 15k triangles; under 8 MB).
++  Made only by `python -m cozykit.kit` from `pipeline/playkit/out/` (stage 1's fitted pieces); mirrored / turned ground
++  tiles are baked as their own assets (no negative scale reaches the engine) and tiles are cut at the ground's limits.
++  It also writes `pipeline/playkit/out/lab_kit.json`, which `feel_tool probe-json --kit` turns into probe_feel.json
++  `"kit"`. The editor setup imports the set into `/Game/Sunturn/Gen/Kit/<id>/` (kept by the friends' cook, like the
++  cards), with the glTF importer's own lit materials.
+ - **Sidecar** `<assetId>.asset.json` next to the generator output: bounds (S-space, metres),
+   category, tags, triangle count, material slots, default layer, optional `sockets`
+   (named local transforms: `light` with colour/cd/radius, `hang`, `sit`, `emit`, `interact`),
+diff --git a/docs/handoff/briefs/feel_lab_pc_roundKit.md b/docs/handoff/briefs/feel_lab_pc_roundKit.md
+new file mode 100644
+index 0000000..66b00e1
+--- /dev/null
++++ b/docs/handoff/briefs/feel_lab_pc_roundKit.md
+@@ -0,0 +1,131 @@
++# PC round brief, the play line from generated pieces (stage 2): the pieces stand in the game
++
++For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-29 for the director by the
++engineer of stage 2 (`docs/handoff/briefs/play_line_kit_engine.md`; report `docs/handoff/reports/playkit__engine_final.md`).
++How the game is started: `docs/handoff/briefs/pc_silent_path.md` (**binding**: its rules, its launch line, its
++watchdog, never `-log`, `-nosound` on every start). The import and the zip follow `docs/handoff/briefs/feel_lab_pc_roundK.md`
++(sections 2.2 and 5) as round S did. Previous round: `docs/handoff/pc_runs/2026-11-29/feel_lab_roundO/` (its frame
++rate, its replays) and round S (`feel_lab_roundS/`, its stills `strip_S_*.jpg`).
++Write your report to `docs/handoff/pc_runs/<date>/feel_lab_roundKit/REPORT.md`, stills next to it. **Push the report
++as soon as sections 2 to 4 are done**; the zip and the screen items follow in later pushes of the same file.
++
++**Sahip için (Türkçe, önce bunu okuyun):**
++1. Oyun çizgisindeki her demir şey (lamba direkleri, fenerler, babalıklar, çanlar, tabelalar, kapı lambaları) ve
++   yürüdüğü taş zemin artık elimizdeki üretilmiş parçalardan; beyaz çubuklar ve kutular yalnızca bir parça eksikse
++   yedek olarak görünür. Çan yeşil pastan eski koyu bronza boyandı; vurulan direk ve babalık titriyor.
++2. Yardımcı parçaları içeri alacak, oyunu derleyecek, dört kaydı oynatacak, dört yerde fotoğraf çekip taslaklarımızla
++   yan yana koyacak ve zip'i yeniden hazırlayacak. Hepsi ekranınıza, klavyenize, hoparlörünüze dokunmadan yapılır.
++3. Sizden istenen: yeni zip gelince bir tur oynayın ve tek cümle yazın: "direkler ve taş bu sokağın mı, yapıştırılmış mı?"
++
++**Three Turkish lines for the owner first** in your report (the zip's path and size; whether the import, the build and
++the four replays were clean; whether the lamps and the stones read as one lit street).
++
++**Nothing below has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and the gate
++(working-tree mode, see the final report) are green; the four records replay byte for byte to the digests below.
++
++## 1. What is new
++| where | what |
++|---|---|
++| `Sunturn/SourceAssets/meshes/kit/pk_*.glb` (+ `.asset.json`) | **50 new meshes**, set `kit`, profile `kit`: 23 iron pieces (posts, lanterns, bollards, the bell, gallows, boards, sign posts, door lamps) and 27 ground tiles (the garden wall's rubble, the stair's treads; mirrored / turned / cut variants baked as their own files). LIT: one or two slots each (`opaque_iron`, `opaque_bracket`, `opaque_bronze`, `opaque_sign`, `opaque_lantern`, `opaque_stone`), base colour + normal + metallic-roughness pictures (1024 px), **no emissive**. Each under 8 MB (largest about 3 MB). |
++| `Content/Python/sunturn_setup/config.py`, `importer.py`, `manifest.py`, `cards.py` | the set `kit` imports into **`/Game/Sunturn/Gen/Kit/<id>/`** (not `Meshes`), and one log line per piece: `kit piece pk_<...>: N textures (...), materials opaque_<...> (parent ...); lit (...)` |
++| `Content/Sunturn/Data/probe_feel.json` | a new `"kit"` section (every piece, its origin, its strike point, its pale stand-in); the iron's pale shapes moved from `"statics"` into the pieces' stand-ins; the 8.9 m sign gallows is gone |
++| `Content/Sunturn/Data/assets.json` | the 50 `pk_*` entries |
++| `Shell/SunturnProbeDemo.cpp`, `SunturnProbe.h`, `SunturnDirectorDemo.cpp` | a static or moving part that names a piece is drawn with that mesh at unit scale, no tint; else the pale shape; a glow may carry an angle (a spark's streak) |
++| `Shell/Demo/st_feel_lab.*`, `st_breath_show.*`, `st_lab_figure.h` | the kit's data, the stand-ins, the posts' ring and the bollards' jolt, the sparks as one long quad |
++No rule and no number of `feel.json` changed; the four records' digests are unchanged.
++
++## 2. Pull, import, build
++1. Close the editor. Pull.
++2. **The import**, as round K section 2.2 (open the editor once; the setup runs by itself). In
++   `Saved/Logs/SunturnSetup.log` expect `found ... meshes` with **50 more** than last time and `50 to import` (or more
++   if other assets changed); for each: `kit piece pk_<id>: <n> textures (...), materials opaque_<...> (parent
++   /InterchangeAssets/gltf/...); lit ...` and `mesh pk_<id> ...: imported as /Game/Sunturn/Gen/Kit/pk_<id>/...`. Copy
++   the lines of `pk_post_full_a`, `pk_bell`, `pk_lantern_a` and `pk_wall_garden_my`, and the count of the others. A post
++   should report 6 textures and 2 materials, a lantern 3 and 1. Report the parent material path (Epic's glTF material:
++   it is what makes the pieces lit). A failed piece: copy its error, go on.
++3. `Sunturn\Derle.bat`. Expected **0 errors, 0 warnings**; report every one (text, file, line). Fix a compile error
++   only with the smallest change and report it as a diff; do not change a number, a rule or a test.
++4. **Three** silent starts at the zone-2 start: `-SunturnShot=10 -SunturnShotName=Kit_start_<n> -SunturnShotQuit`,
++   n = 1, 2, 3. From each `Saved\Logs\Sunturn.log` copy every `feel lab:` line; expect, among them:
++   `feel lab: kit: 134 of 134 pieces drawn as meshes; the ground complete (its cards hidden)`,
++   `feel lab: kit: 25 moving pieces drawn as meshes by the lab`, and
++   `feel lab: 42 backdrop cards behind the strip, 0 skipped` (two fewer than before: `bkd_serit_16` and `bkd_serit_26`,
++   the wall and the top the kit's ground replaces). **The frame rate is the median of the three** (give all three),
++   beside round O's median **118.1** (118.1, 120.4, 117.4).
++
++## 3. The axes, proved with one still (before anything else is judged)
++`Kit_start_1.jpg` shows post 1 (x 54) at the left of the frame. It must show: **the lamp post standing up** (its foot on
++the lane, its finial on top), **its bracket arm reaching toward +X** (screen right), **its foot on the lane's stone**
++(not floating, not sunk past its plinth). If the post lies down, stands on its head, faces sideways (you see it edge-on,
++very thin) or its arm points left, stop and report: the glTF-to-Unreal axes are wrong and nothing else can be judged.
++(Stage 1 wrote: scene (x, y, z) = (glTF x, glTF y, -glTF z); Unreal = 100 (x, -z, y) of the scene.)
++
++## 4. The four replays against their digests (silent)
++`-SunturnDemoReplay=<record>`, one start each, never with `-SunturnDemoReplayKeys`. A `687493cdf1204f21` (17 marks,
++events 137/137), B `e8476e68a6db4556` (19 marks, 95/95), goal `34c1bfed92fb8254` (8 marks, 50/50), the showpiece
++`feel_playthrough_breath_replay.txt` `8425b391d40eb753` (29 marks, 128/128). A mismatch is a real fault: report the
++first bad mark and the `replay event MISMATCH` lines around it; fix nothing.
++
++## 5. Four stills beside stage 1's drafts (silent: the replays' own pictures at their marks)
++Keep the replays' stills as JPEG q90. The drafts are `previews/feel_lab/kit/frame_<x>_ground.jpg` (stage 1, Cycles over
++the street's cards: **drafts, not the game**) and `previews/feel_lab/kit_engine/strip_dressed_<x>_full.jpg` (stage 2's
++draw_street with the pieces' renders). Put each still beside its two drafts in one picture `kit_<x>.jpg` (engine left):
++| draft x | the mark nearest to it (camera x on Linux) | record |
++|---|---|---|
++| 54 | `sec14_buffer` (54.4) | A |
++| 60 | `g4_post6` (60.1) | goal |
++| 72 | `s3_answer_12` (72.2) | showpiece |
++| 79 | `s3_answer_16` (79.3) | showpiece |
++Also keep `b3_take_younger` (B, 58.1) and `b4_iron` (B, 59.1): the dark stretch at x 58 to 61.
++
++### The questions the engine must answer
++One plain line each, with the still's name where you saw it, and whether the draft agrees:
++1. **The lit lamps** (x 54, 60): does a lit lamp show its flame through the lantern's frame, and is there **no white
++   box** (the old glass box) anywhere? Is the lantern's frame dark iron with the flame inside, or does the flame float
++   in front of it?
++2. **Do the lamps light the iron and the stones?** Beside a lit lamp, is the post's shaft and the lane's stone under it
++   warmer and brighter than the same things beside an unlit one? (The lamps' point lights have shadows off, as before.)
++3. **The ground** (all four): does the wall under the lane read as one rubble wall of stone, or as tiles with seams
++   (vertical joints every 9.7 m; the tile at x 57.3 begins at 52.4)? Does the lane's top read as worn slabs? Is there a
++   pale card or a flat dark band showing through the stones anywhere between x 52.4 and 93?
++4. **The strike points in the dark stretch** (`b3_take_younger`, `b4_iron`, `g4_post6`): can you find each post's bar,
++   crown and bracket and the bollards' tops by eye at the game's size, against the dark stair? (The small pale squares
++   on them are the lab's polished patches; they stay.)
++5. **Sparks** (the showpiece's `s1_contact_2`, `s1_contact_8`, `s3_bollard_hit_2`, `s2_bar`): do they draw as short
++   streaks along their flight, or as dots / pairs of discs?
++6. **The bell** (x 60: the bell at 62.3; x 72: the high bell at 70): dark old bronze, or green?
++7. **The joins**: x 52.4 (`sec14_buffer`: the void's east lip; the cards' stone left, the kit's right) and x 93 (east,
++   not in these stills: if any replay still shows x 90 to 96, look there): a visible step or line?
++
++## 6. A missing mesh falls back (one start, silent)
++Close the editor. In `Content/Sunturn/Data/gen_manifest.json` rename the key `"pk_post_full_c"` to
++`"pk_post_full_c_off"` (the key only, its object unchanged). One start: `-SunturnShot=10 -SunturnShotName=Kit_fallback
++-SunturnShotQuit`. Expect in `Sunturn.log`: `feel lab: kit: 133 of 134 pieces drawn as meshes; ...` and `feel lab:
++kit: not imported, drawn as the pale shapes: pk_post_full_c`, `... 24 moving pieces ...`. The still must show post 1
++(x 54) as the pale shapes of before (a shaft, a cross-bar, a sphere, an arm) and every other piece as before. Put the
++key back (check with `git diff` that the file is unchanged), and say so.
++
++## 7. The owner's zip, as round S made it (silent)
++`feel_lab_pc_roundK.md` section 5 (steps 1 to 4, 6, 7): `Gen/Meshes` and the 11 `mus_*` out and back (count both
++sides), **`Gen/Backdrops` and `Gen/Kit` stay** (count the files in `Gen/Kit`: expect about 50 meshes, about 70 material
++instances and about 180 textures), `Paketle.bat arkadas`, the proof table with the new rows **`Gen/Kit/pk_` > 0 (report
++the count)** and `/InterchangeAssets/gltf` > 0, proved from the container listing; the zip's full path, size (expect
++about 80 MB more than round O's) and build id; older zips renamed `GONDERME_...`. Smoke test as round S (the lab opens
++at dusk, the posts are iron, the lane is stone). **The zip is for the owner's own eyes.**
++
++## 8. Needs the screen (rule 2 of the silent path; keys only under rule 1; `-nosound` at night)
++Only when the PC has been idle ten minutes; otherwise list as not done. A waiter on idle time may start them.
++**New rule, from round M's screen run:** a window of the game's process is not yet the game. Before the first
++key and before the first still that is kept, the capture itself must be proved to be the game's own frame (for
++example the HUD's dark top band and the lane's pale top at the expected rows of the picture); a capture that
++fails the proof is deleted unread and no key is sent. Wait for that proof up to 90 seconds, then give up.
++1. F1's frame-rate line at x 54 and x 72 (all pieces in view) beside round O's.
++2. One strike on post 1's bar and one on bollard 1: in a capture every frame for a quarter of a second, does the post's
++   top ring (a few millimetres: maybe not visible) and the bollard jolt (2 cm)?
++3. The new zip's first start from a fresh folder (Space, J, Esc). Delete the folder after the game has exited.
++
++## 9. The report
++`REPORT.md`: the three Turkish lines; the import lines; the build card; the three starts' lines and the median frame
++rate; section 3's verdict on the axes; the four replays; section 5's stills and seven answers; section 6's fallback;
++the zip with its proof table; what of section 8 was done and what waits; every deviation. Leave nothing running except a
++waiter you say you left.
 diff --git a/docs/handoff/briefs/play_line_kit_engine.md b/docs/handoff/briefs/play_line_kit_engine.md
 index df617e4..335cf28 100644
 --- a/docs/handoff/briefs/play_line_kit_engine.md
@@ -1003,10 +1158,10 @@ index df617e4..335cf28 100644
     leftover fragment out of `pk_lantern_a`.
 diff --git a/docs/handoff/reports/playkit__engine_PROGRESS.md b/docs/handoff/reports/playkit__engine_PROGRESS.md
 new file mode 100644
-index 0000000..85fc4de
+index 0000000..62fd9c8
 --- /dev/null
 +++ b/docs/handoff/reports/playkit__engine_PROGRESS.md
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,57 @@
 +# The play line from generated pieces, stage 2 — progress
 +
 +Brief: `docs/handoff/briefs/play_line_kit_engine.md`. Working copy `/home/user/wt/east` (base dd0b24a).
@@ -1027,6 +1182,31 @@ index 0000000..85fc4de
 +  - `build.sh` gains the stage-2 kit step (`python -m cozykit.kit`). **Running end to end now** from an empty
 +    `_cache` (log: scratchpad build_sh_run1.log), started 2026-11-29 ~13:55.
 +
++- Item 1, the kit as assets: `pipeline/cozykit/kit.py` + profile `pipeline/cozykit/profiles/kit.json` (lit: base,
++  normal, ORM allowed, emissive an error; 2 slots; budget 15k; guide 4 MB, hard 8 MB). Writes only what the lab places
++  (50 assets on stage 1's files), names slots by their source piece (`opaque_iron`, `opaque_bracket`, `opaque_bronze`,
++  `opaque_sign`, `opaque_lantern`, `opaque_stone`), bakes `_mx` / `_my` / `_mxy` ground variants, cuts tiles that run
++  more than 0.10 m past x 52.4 / 93.0 (`_w..` / `_e[n]..`), previews, catalogue merge, `pipeline/playkit/out/lab_kit.json`
++  (134 pieces, covers `bkd_serit_16`, `bkd_serit_26`). Tried on stage 1's out/ into scratch: 50 assets, 0 errors, 0
++  warnings; contact sheet looked at.
++- Item 2, the lab's data (portable, `st_feel_lab.h/.cpp`): `LabKit` / `LabKitPiece` / `LabKitRole`,
++  `read_probe_feel_kit`, `kit_frame_statics`, `cards_not_covered`, `zone2_statics_owned` (owner per shape; the 8.9 m
++  sign gallows removed), `sign_post_stand_in`, `FeelLab::set_kit`, `kit_parts_drawn`; `LabPart.kit` (int16 in padding,
++  36 bytes kept); `LabStatic` gains scale + tint. `feel_tool probe-json --kit lab_kit.json` moves each piece's pale
++  shapes from "statics" into its `stand_in`; Makefile passes `--kit`.
++- Item 3: `BreathShow::iron_answer` (bollard / post hits, 20 steps, unit); world_view draws posts (top rings
++  `lab_kit_ring_m` 6 mm) and bollards (jolt `lab_kit_jolt_m` 2 cm) as pieces.
++- Item 4, shell: PlaceFeelBackdrop places kit statics / stand-ins, hides covered cards when the ground is complete,
++  calls set_kit; DrawFeelLab draws `Part.kit >= 0` with the piece's asset, unit scale, no tint; glow `AngleDeg` and
++  `MakeGlowRotation`. `bash native/mock_compile.sh`: all passed (first try).
++- Item 4b, glow angle: LabGlow `angle_deg`; a spark with a tail is ONE quad along head - tail.
++- Editor Python: `config.KIT_ROOT` `/Game/Sunturn/Gen/Kit`, `KIT_SETS`, manifest validation root, `cards.after_kit_import`
++  log line; test `KitPieceTests` in `pipeline/tests/test_setup.py`.
++- Item 5 (drafts): `draw_street.py` `Kit` + `draw_kit_statics`; `draw_breath.py` dump with `--kit`, pieces turned by
++  roll, glows turned by angle. Not yet run.
++- Item 6: tests `kit_assets`, `kit_rule_points`, `kit_fallback`, `glow_angle` in `native/demo/test_feel_b.cpp`. Not yet
++  run (waiting for build.sh to write the real kit).
++
 +## Design decisions (so far)
 +- Kit assets: set `kit`, ids = the playkit asset ids (`pk_*`), folder `Sunturn/SourceAssets/meshes/kit/`, profile
 +  `kit` (lit: base colour, normal, metallic-roughness from the piece; no emissive), imported into
@@ -1035,7 +1215,10 @@ index 0000000..85fc4de
 +  first path.
 +
 +## Unreal calls added (kept as I add them)
-+(none yet)
++None new so far. Shell: `MakeGlowRotation` is our own static built like `MakeRotation` (Mul of two FSunturnQuatS);
++everything else reuses calls the file already makes (`Library.HasManifestMesh`, `Statics.Add`, `Out.Dynamics.Add`,
++`DemoGlows.Add`, `FString`, `SunturnFiles::Utf8ToString`, `Diag.Info/Warn`, `FString::Printf`). Editor Python
++`cards.after_kit_import` uses exactly the helpers of `cards.after_import` (`_parts`, `load`, `getp`, `path_of`, `to_str`).
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 967d95a..ceb5307 100644
 --- a/native/demo/Makefile
@@ -1068,8 +1251,218 @@ index 967d95a..ceb5307 100644
  	@echo "wrote Sunturn/Content/Sunturn/Data/probe_feel.json"
  
  street_previews: $(BUILD)/gcc20/feel_tool
+diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
+index 12f7a8d..c5b471f 100644
+--- a/native/demo/draw_breath.py
++++ b/native/demo/draw_breath.py
+@@ -72,8 +72,10 @@ GLOW_EXPOSURE = 1.1 / GLOW_GAIN
+ 
+ 
+ def dump(style, a, b, every, tool=None):
+-    out = subprocess.check_output([tool or TOOL, 'dump-breath', RECORD_NOW[0], '--style', style, '--from', str(a), '--to', str(b),
+-                                   '--every', str(every)])
++    cmd = [tool or TOOL, 'dump-breath', RECORD_NOW[0], '--style', style, '--from', str(a), '--to', str(b), '--every', str(every)]
++    if tool is None:
++        cmd += ['--kit', os.path.join(ds.DATA, 'probe_feel.json')]   # stage 2: the moving parts as the kit's pieces
++    out = subprocess.check_output(cmd)
+     d = json.loads(out)
+     # pass O round 2: every glow drawn under the lab's one gain (lab_glow_gain 0.12, the director's verdict on PC round
+     # N); an older build's dump has no gain in it: it is put on here, so that old and new are drawn alike
+@@ -93,6 +95,7 @@ class Backdrops:
+             self.probe = json.load(f)
+         self.files = ds.card_files()
+         self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
++        self.kit = ds.Kit(self.probe)      # stage 2: the play line's pieces (stage 1's renders)
+         self.cache = {}
+ 
+     def cam(self, c):
+@@ -122,6 +125,8 @@ class Backdrops:
+         for s in statics:
+             if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
+                 ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++        # stage 2: the still pieces (gallows, sign posts, door lamps, the ground); the moving ones come with each frame
++        ds.draw_kit_statics(canvas, cam, self.kit, roles=('gallows', 'sign_post', 'door_lamp', 'wall', 'top'))
+         if len(self.cache) > 64:
+             self.cache.clear()
+         self.cache[key] = canvas
+@@ -132,10 +137,18 @@ def dusk(rgb, k=DUSK_TINT):
+     return tuple(int(min(255, v * k)) for v in rgb)
+ 
+ 
+-def draw_shapes(img, cam, parts):
++def draw_shapes(img, cam, parts, kit=None):
+     dr = ImageDraw.Draw(img)
+     for q in sorted(parts, key=lambda q: -q[4]):
+         z = q[4]
++        if len(q) > 8 and kit is not None:
++            # stage 2: a piece of the kit (its index into probe_feel.json "kit".pieces), its origin at (x, y, z), turned
++            # by its roll: stage 1's render of it; a missing render: the outline of its box
++            asset = kit.pieces[int(q[8])]['asset']
++            if not kit.draw(img, cam, asset, (q[2], q[3], q[4]), q[7], k=DUSK_TINT):
++                dr.rectangle([cam.project((q[2] - 0.15, q[3] - 0.3, z))[0], cam.project((q[2] + 0.15, q[3], z))[0]], outline=(200, 196, 188))
++            dr = ImageDraw.Draw(img)
++            continue
+ 
+         def to_px(x, y, z=z):
+             return cam.project((x, y, z))[0]
+@@ -154,7 +167,8 @@ def add_glows(img, cam, glows):
+     keep = np.ones_like(a)
+     for g in glows:
+         kind, x, y, z, size, r, gg, b, inten = g[:9]
+-        height = g[9] if len(g) > 9 else size
++        height = g[9] if len(g) > 9 and g[9] > 0 else size
++        angle = math.radians(g[10]) if len(g) > 10 else 0.0   # stage 2: a streak along its angle
+         if kind == 6:           # dust: a pale puff (drawn over, not added)
+             continue
+         (sx, sy), zc = cam.project((x, y, z))
+@@ -163,12 +177,16 @@ def add_glows(img, cam, glows):
+         rx = max(0.8, size / 3.0 * cam.fpx / zc)
+         ry = max(0.8, height / 3.0 * cam.fpx / zc)
+         bloom = 1.9
+-        x0, x1 = int(max(0, sx - rx * bloom - 2)), int(min(w, sx + rx * bloom + 3))
+-        y0, y1 = int(max(0, sy - ry * bloom - 2)), int(min(h, sy + ry * bloom + 3))
++        reach = max(rx, ry) if angle else 0.0
++        x0, x1 = int(max(0, sx - max(rx, reach) * bloom - 2)), int(min(w, sx + max(rx, reach) * bloom + 3))
++        y0, y1 = int(max(0, sy - max(ry, reach) * bloom - 2)), int(min(h, sy + max(ry, reach) * bloom + 3))
+         if x1 <= x0 or y1 <= y0:
+             continue
+         yy, xx = np.mgrid[y0:y1, x0:x1]
+-        d = np.sqrt(((xx - sx) / rx) ** 2 + ((yy - sy) / ry) ** 2)
++        ca, sa = math.cos(angle), math.sin(angle)
++        u = (xx - sx) * ca - (yy - sy) * sa          # along the streak (the screen's y runs down)
++        v = (xx - sx) * sa + (yy - sy) * ca
++        d = np.sqrt((u / rx) ** 2 + (v / ry) ** 2)
+         disc = np.clip((1.0 - d) / 0.18 + 0.5, 0.0, 1.0)          # solid, a thin soft rim
+         halo = np.exp(-np.maximum(d - 1.0, 0.0) ** 2 / 0.35) * (d > 1.0) * 0.10
+         col = np.array([r, gg, b], dtype=np.float32) * inten
+@@ -205,7 +223,7 @@ def draw_dust(img, cam, glows):
+ def frame_image(bd, f):
+     cam = bd.cam(f['cam'])
+     img = bd.render(f['cam'])
+-    draw_shapes(img, cam, f['world'] + f['parts'])
++    draw_shapes(img, cam, f['world'] + f['parts'], bd.kit)
+     draw_dust(img, cam, f['glows'])
+     return add_glows(img, cam, f['glows']), cam
+ 
+diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
+index 9aa193e..c3ff601 100644
+--- a/native/demo/draw_street.py
++++ b/native/demo/draw_street.py
+@@ -42,6 +42,8 @@ STILLS = os.path.join(REPO, 'docs', 'handoff', 'pc_runs', '2026-11-29', 'feel_la
+ # row against these composites (x 28..86 in 0.5 m steps; best normalised correlation, see feel_lab__S_PROGRESS.md)
+ STILL_X = {'body_03_l1_run.jpg': 53.0, 'body_04_l2_apex.jpg': 54.5, 'body_07_l5_landing.jpg': 57.5,
+            'body_08_b3_take_younger.jpg': 58.0, 'goal_end_plate.jpg': 66.5}
++KIT_RENDERS = os.path.join(REPO, 'previews', 'feel_lab', 'kit', 'pieces')     # stage 1's renders of the pieces
++KIT_MESHES = os.path.join(REPO, 'Sunturn', 'SourceAssets', 'meshes', 'kit')    # the kit's sidecars (their bounds)
+ NEAR = 1.5     # cards nearer than this (the strip's own faces) are drawn after the strip's shapes
+ OUT = os.path.join(REPO, 'previews', 'feel_lab')
+ W, H = 1920, 1080
+@@ -179,6 +181,92 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None, sides=False):
+         dr.polygon(pts, fill=c)
+ 
+ 
++class Kit:
++    """Stage 2 (the kit): probe_feel.json "kit" drawn with stage 1's renders of the pieces (previews/feel_lab/kit/pieces/,
++    rendered from the game camera at 3x the frame's pixels, cropped to the piece's box plus 1 % of the frame): each render
++    is laid into the box its sidecar's bounds project to from this camera, turned about the piece's origin by its swing.
++    A piece with no render (the ground's tiles, a baked variant) is missing: draw() returns False and the caller draws
++    its outline (the stand-in shapes, as the engine does with a missing mesh)."""
++
++    def __init__(self, probe):
++        k = probe.get('kit') or {}
++        self.pieces = k.get('pieces', [])
++        self.covers = k.get('covers', [])
++        self.cache = {}
++
++    def _load(self, asset):
++        if asset not in self.cache:
++            pic = os.path.join(KIT_RENDERS, asset + '.png')
++            side = os.path.join(KIT_MESHES, asset + '.asset.json')
++            if os.path.exists(pic) and os.path.exists(side):
++                with open(side, encoding='utf-8') as f:
++                    b = json.load(f)['bounds']
++                self.cache[asset] = (Image.open(pic).convert('RGBA'), b['min'], b['max'])
++            else:
++                self.cache[asset] = None
++        return self.cache[asset]
++
++    def has(self, asset):
++        return self._load(asset) is not None
++
++    def draw(self, canvas, cam, asset, origin, roll_deg=0.0, k=1.0):
++        got = self._load(asset)
++        if got is None:
++            return False
++        pic, lo, hi = got
++        xs, ys = [], []
++        for cx in (lo[0], hi[0]):
++            for cy in (lo[1], hi[1]):
++                for cz in (lo[2], hi[2]):
++                    (sx, sy), zc = cam.project((origin[0] + cx, origin[1] + cy, origin[2] + cz))
++                    if zc <= 0.1:
++                        return True
++                    xs.append(sx)
++                    ys.append(sy)
++        x0, x1 = min(xs) - 0.01 * W, max(xs) + 0.01 * W
++        y0, y1 = min(ys) - 0.01 * H, max(ys) + 0.01 * H
++        w, h = int(round(x1 - x0)), int(round(y1 - y0))
++        if w < 2 or h < 2 or x1 < -W or x0 > 2 * W:
++            return True
++        img = pic.resize((w, h), Image.LANCZOS)
++        if k != 1.0:
++            a = np.asarray(img).astype(np.float32)
++            a[..., :3] *= k
++            img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
++        (px, py), _ = cam.project(origin)
++        if abs(roll_deg) > 1e-3:
++            # turned about the origin (a hanging part's pivot, a post's foot): counter-clockwise on the screen as in the scene
++            pad = int(math.hypot(w, h)) + 4
++            big = Image.new('RGBA', (2 * pad, 2 * pad), (0, 0, 0, 0))
++            ox, oy = int(round(px - x0)), int(round(py - y0))
++            big.alpha_composite(img, (pad - ox, pad - oy))
++            big = big.rotate(roll_deg, resample=Image.BICUBIC, center=(pad, pad))
++            _paste_clipped(canvas, big, int(round(px)) - pad, int(round(py)) - pad)
++        else:
++            _paste_clipped(canvas, img, int(round(x0)), int(round(y0)))
++        return True
++
++
++def _paste_clipped(canvas, img, x, y):
++    """alpha_composite that accepts a position partly off the canvas."""
++    cw, ch = canvas.size
++    l, t = max(0, -x), max(0, -y)
++    r, b = min(img.size[0], cw - x), min(img.size[1], ch - y)
++    if r <= l or b <= t:
++        return
++    canvas.alpha_composite(img.crop((l, t, r, b)), (x + l, y + t))
++
++
++def draw_kit_statics(canvas, cam, kit, roles=('gallows', 'sign_post', 'door_lamp', 'wall', 'top', 'post', 'bollard', 'lantern', 'bell', 'board')):
++    """Every piece of the given roles at rest (draw_street: the still frame); a missing render draws its stand-in."""
++    dr = ImageDraw.Draw(canvas)
++    for p in sorted((p for p in kit.pieces if p['role'] in roles), key=lambda p: -p['pos'][2]):
++        if kit.draw(canvas, cam, p['asset'], p['pos']):
++            continue
++        for t in p.get('stand_in', []):
++            draw_box(dr, cam, t['pos'], t['scale'], t.get('tint', '#808080'))
++
++
+ def feet_y(blocks, x):
+     best = None
+     for b in blocks:
+@@ -228,6 +316,10 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+     # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
+     # behind the lane's back card shows only above that card's top (its picture's own outline is not looked up:
+     # the card's rect top at the post, or the pavement's top 0.14 where the card is cut out lower)
++    if dressed and probe.get('kit'):
++        # stage 2: the pieces (stage 1's renders) where the lab's shapes were; a missing render: the stand-in shapes
++        draw_kit_statics(canvas, cam, Kit(probe))
++        dr = ImageDraw.Draw(canvas)
+     for s in statics:
+         if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
+             pos, sca = list(s['pos']), list(s['scale'])
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index 620a076..27f9475 100644
+index 620a076..3e2a863 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -32,7 +32,7 @@
@@ -1226,7 +1619,59 @@ index 620a076..27f9475 100644
      s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
      s += "  \"strike\": " + strike_json(strip) + ",\n";
      s += "  \"lab\": {\n";
-@@ -2001,7 +2104,30 @@ int main(int argc, char** argv) {
+@@ -1394,9 +1497,11 @@ int cmd_dump_motion(const std::string& data) {
+ // Pass L: the motion sheets (dump-sheets) and the living body's measures (figure-measures)
+ // =================================================================================================
+ std::string part_json(const stdemo::LabPart& q) {
++    // (stage 2: a kit piece carries its index into probe_feel.json "kit".pieces as a 9th number; only dump-breath --kit makes them)
+     return "[" + st::fmt_int(static_cast<std::int32_t>(q.shape)) + ", " + st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " +
+            num(static_cast<double>(q.base.x)) + ", " + num(static_cast<double>(q.base.y)) + ", " + num(static_cast<double>(q.base.z)) + ", " +
+-           num(static_cast<double>(q.size.x)) + ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) + "]";
++           num(static_cast<double>(q.size.x)) + ", " + num(static_cast<double>(q.size.y)) + ", " + num(static_cast<double>(q.roll_deg)) +
++           (q.kit >= 0 ? ", " + st::fmt_int(static_cast<std::int32_t>(q.kit)) : std::string()) + "]";
+ }
+ 
+ struct SheetFrame {
+@@ -1720,6 +1825,8 @@ int cmd_dump_idle(int argc, char** argv, const std::string& data) {
+ // record: every n-th step (8: 1/15 s) her parts, zone 2's moving parts and every glow, the camera (its breath moves
+ // off, so that both styles frame alike), as JSON for draw_breath.py. The style is the breath's layer AND the body's
+ // heat (presentation only: the replay must still end on the record's digest).
++// Stage 2: --kit <probe_feel.json> draws the moving parts as the kit's pieces (every piece taken as imported): a part
++// that is a piece carries its index into that file's "kit".pieces; a glow with an angle carries its height and angle.
+ int cmd_dump_breath(int argc, char** argv) {
+     if (argc < 3) {
+         std::fprintf(stderr, "usage: feel_tool dump-breath <record> --style on|off --from <step> --to <step> [--every <n>]\n");
+@@ -1746,6 +1853,19 @@ int cmd_dump_breath(int argc, char** argv) {
+         std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
+         return 1;
+     }
++    const std::string kit_probe = arg_value(argc, argv, "--kit", "");
++    if (!kit_probe.empty()) {
++        std::string ktext;
++        st::json::Value kroot;
++        st::json::ParseError kpe;
++        stdemo::LabKit kit;
++        std::vector<std::string> kmsg;
++        if (!read_file(kit_probe, ktext) || !st::json::parse(ktext, kroot, kpe) || !stdemo::read_probe_feel_kit(kroot, lab.world(), kit, kmsg)) {
++            std::fprintf(stderr, "feel_tool dump-breath: cannot read the kit of %s\n", kit_probe.c_str());
++            return 1;
++        }
++        lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), true));
++    }
+     // (pass O round 2: the gain the lab put on every glow, so that a drawing of an older build's dump can put it on too)
+     std::string s = std::string("{\"style\": \"") + (on ? "on" : "off") + "\", \"glow_gain\": " + num(static_cast<double>(stdemo::lab_glow_gain)) +
+                     ", \"frames\": [";
+@@ -1779,7 +1899,8 @@ int cmd_dump_breath(int argc, char** argv) {
+             s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) + ", " +
+                  num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.pos.z)) + ", " + num(static_cast<double>(g.size)) + ", " +
+                  num(static_cast<double>(g.r)) + ", " + num(static_cast<double>(g.g)) + ", " + num(static_cast<double>(g.b)) + ", " +
+-                 num(static_cast<double>(g.intensity)) + (g.height > 0.0f ? ", " + num(static_cast<double>(g.height)) : std::string()) + "]";
++                 num(static_cast<double>(g.intensity)) + (g.height > 0.0f || g.angle_deg != 0.0f ? ", " + num(static_cast<double>(g.height)) : std::string()) +
++                 (g.angle_deg != 0.0f ? ", " + num(static_cast<double>(g.angle_deg)) : std::string()) + "]";
+             g0 = false;
+         }
+         s += "]}";
+@@ -2001,7 +2122,30 @@ int main(int argc, char** argv) {
              }
              source += "; the strip's faces (pass S) from " + src;
          }
@@ -2164,6 +2609,68 @@ index 056e02d..c144b82 100644
      for t in table['things']:
          if t['kind'] != 'bell':
              continue
+diff --git a/pipeline/playkit/out/manifest.json b/pipeline/playkit/out/manifest.json
+index 0e165c6..57b1b78 100644
+--- a/pipeline/playkit/out/manifest.json
++++ b/pipeline/playkit/out/manifest.json
+@@ -30,8 +30,8 @@
+      -0.244
+     ]
+    },
+-   "triangles": 5000,
+-   "triangles_before": 10215,
++   "triangles": 4999,
++   "triangles_before": 9883,
+    "megabytes": 1.35,
+    "sources": [
+     {
+@@ -42,7 +42,7 @@
+      "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+     }
+    ],
+-   "note": "the lamp post head's cage (frame and struts), its burner (1811 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
++   "note": "the lamp post head's cage (frame and struts), its burner (2143 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+   },
+   {
+    "asset": "pk_lantern_b",
+@@ -71,8 +71,8 @@
+      -0.244
+     ]
+    },
+-   "triangles": 5000,
+-   "triangles_before": 10215,
++   "triangles": 4999,
++   "triangles_before": 9883,
+    "megabytes": 1.35,
+    "sources": [
+     {
+@@ -83,7 +83,7 @@
+      "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+     }
+    ],
+-   "note": "the lamp post head's cage (frame and struts), its burner (1811 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
++   "note": "the lamp post head's cage (frame and struts), its burner (2143 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+   },
+   {
+    "asset": "pk_post_full_a",
+@@ -577,7 +577,7 @@
+    },
+    "triangles": 5000,
+    "triangles_before": 19445,
+-   "megabytes": 1.15,
++   "megabytes": 2.28,
+    "sources": [
+     {
+      "piece": "env_bell_bracket",
+@@ -587,7 +587,7 @@
+      "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+     }
+    ],
+-   "note": "bell, clapper, pull chain and ring and the hanger link, at 1.47; verdigris bronze as generated"
++   "note": "bell, clapper, pull chain and ring and the hanger link, at 1.47; darkened by code from verdigris (mean sRGB 0.33 0.34 0.28) to an old dark bronze (0.29 0.21 0.12)"
+   },
+   {
+    "asset": "pk_gallows_bell",
 diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
 index ebd29ca..28f9f5a 100644
 --- a/pipeline/tests/test_setup.py
