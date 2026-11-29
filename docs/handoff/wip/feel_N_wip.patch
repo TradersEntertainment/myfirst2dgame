@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
-index c4ec1b4..0d95601 100644
+index c4ec1b4..cdd7d9c 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
 @@ -4,6 +4,7 @@
@@ -27,7 +27,7 @@ index c4ec1b4..0d95601 100644
      s.on = true;
  }
  
-@@ -110,14 +112,46 @@ ShowMote BreathShow::spark(std::int32_t i) const {
+@@ -110,14 +112,47 @@ ShowMote BreathShow::spark(std::int32_t i) const {
          // on the stone: a last glow that goes out over a quarter of a second
          const float k = 1.0f - st::clamp01(static_cast<float>(s.age - s.dead_at) / 60.0f);
          m.size = 0.05f;
@@ -37,7 +37,8 @@ index c4ec1b4..0d95601 100644
 -        m.size = 0.065f;
 -        m.intensity = 5.0f * flick * (1.0f - 0.35f * st::clamp01(static_cast<float>(s.age) / 120.0f));
 +        m.size = 0.060f;
-+        m.intensity = 4.0f * flick * (1.0f - 0.35f * st::clamp01(static_cast<float>(s.age) / 120.0f)) * show_glow_gain;
++        const float out = s.fall < 1.0f ? 1.0f - st::smoothstep(200.0f, 300.0f, static_cast<float>(s.age)) : 1.0f;
++        m.intensity = 4.0f * flick * (1.0f - 0.35f * st::clamp01(static_cast<float>(s.age) / 120.0f)) * out * show_glow_gain;
      }
      return m;
  }
@@ -77,7 +78,7 @@ index c4ec1b4..0d95601 100644
  ShowMote BreathShow::exhale_glow() const {
      ShowMote m;
      constexpr std::int32_t len = 54;   // 0.45 s
-@@ -134,17 +168,144 @@ ShowMote BreathShow::exhale_glow() const {
+@@ -134,17 +169,144 @@ ShowMote BreathShow::exhale_glow() const {
      return m;
  }
  
@@ -227,7 +228,7 @@ index c4ec1b4..0d95601 100644
      const float flare = (!hanging && link_age_ < 16) ? 1.0f - static_cast<float>(link_age_) / 16.0f : 0.0f;
      // walk back from the head (the tip now; the newest kept point while it hangs) along the kept points
      st::Vec2 prev = head;
-@@ -158,22 +319,30 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -158,22 +320,30 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
          while (next_mote <= walked + seg && next_mote <= want && mote_count_ < show_max_motes) {
              const float t = seg > 1.0e-5f ? (next_mote - walked) / seg : 0.0f;
              const st::Vec2 at = prev + d * t;
@@ -262,7 +263,7 @@ index c4ec1b4..0d95601 100644
                  if (hanging) {
                      boost += 0.15f;
                      if (flash_age_ < 40) {
-@@ -182,11 +351,15 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -182,11 +352,15 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
                          boost += 2.2f * std::exp(-dw * dw);
                      }
                  }
@@ -272,7 +273,7 @@ index c4ec1b4..0d95601 100644
 +                const float root = hanging ? 1.0f : 1.0f + 0.12f * tier * (1.0f - u) * (1.0f - u);
 +                // (round 2, the engine: 1.5 times the size merges the beads into one band; the levels come down so a
 +                // core keeps its hour's hue instead of burning to white)
-+                m.size = 1.5f * st::lerp(0.12f, 0.05f, u) * size_k * root * (1.0f + 0.12f * (boost - 1.0f)) * (0.6f + 0.4f * fade);
++                m.size = 1.5f * st::lerp(0.08f, 0.05f, u) * size_k * root * (1.0f + 0.12f * (boost - 1.0f)) * (0.6f + 0.4f * fade);
 +                m.intensity = st::min_of(st::lerp(4.6f, 1.7f, u) * flick * int_k * boost * fade * fade, 9.0f) * show_glow_gain;
              }
              ++mote_count_;
@@ -281,7 +282,7 @@ index c4ec1b4..0d95601 100644
              next_mote += mote_spacing;
          }
          walked += seg;
-@@ -194,6 +367,37 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
+@@ -194,6 +368,37 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
          if (walked > want) break;
          idx = (idx - 1 + show_path_points) % show_path_points;
      }
@@ -319,7 +320,7 @@ index c4ec1b4..0d95601 100644
  }
  
  void BreathShow::shed_sparks(const BreathShowInput& in) {
-@@ -236,6 +440,28 @@ void BreathShow::begin_answer(std::int32_t links, const BreathShowInput& in) {
+@@ -236,6 +441,28 @@ void BreathShow::begin_answer(std::int32_t links, const BreathShowInput& in) {
      }
  }
  
@@ -338,7 +339,7 @@ index c4ec1b4..0d95601 100644
 +                s.at.y = s.floor + 0.02f;
 +                s.dead_at = s.age;
 +            }
-+            if (s.age > 900) s.on = false;
++            if (s.age > 900 || (s.fall < 1.0f && s.age > 300)) s.on = false;   // (round 2: a floating ember goes out in 2.5 s: no haze)
 +        } else if (s.age - s.dead_at > 60) {
 +            s.on = false;
 +        }
@@ -348,7 +349,7 @@ index c4ec1b4..0d95601 100644
  void BreathShow::step(const BreathShowInput& in) {
      using namespace show_detail;
      if (in.breath == nullptr) return;
-@@ -262,6 +488,8 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -262,6 +489,8 @@ void BreathShow::step(const BreathShowInput& in) {
              if (e.kind == st::BreathEventKind::Start) {
                  chain_count_ = 0;
                  hanging_ = false;
@@ -357,7 +358,7 @@ index c4ec1b4..0d95601 100644
              } else if (e.kind == st::BreathEventKind::Link) {
                  glow_links_ = e.links;
                  link_age_ = 0;
-@@ -273,19 +501,30 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -273,19 +502,30 @@ void BreathShow::step(const BreathShowInput& in) {
                      hour_colour(in.strike->pole.hour_min, r, g, b);
                      const std::int32_t n = st::clamp_of(4 + e.links / 2, 5, 10);
                      const float hard = 0.9f + 0.18f * static_cast<float>(st::clamp_of(e.links, 1, 8));
@@ -391,7 +392,7 @@ index c4ec1b4..0d95601 100644
                  if (e.links >= 3 && chain_count_ > 0) {
                      swell_count_ = chain_count_;
                      for (std::int32_t c = 0; c < chain_count_; ++c) swell_[static_cast<std::size_t>(c)] = chain_[static_cast<std::size_t>(c)];
-@@ -310,6 +549,17 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -310,6 +550,17 @@ void BreathShow::step(const BreathShowInput& in) {
                      flash_g_ = g;
                      flash_b_ = b;
                      if (!fire) flash_links_ = 0;
@@ -409,7 +410,7 @@ index c4ec1b4..0d95601 100644
                      if (fire && e.links >= 3) {
                          const std::int32_t n = st::clamp_of(6 + 2 * e.links, 12, 36);
                          for (std::int32_t s = 0; s < n; ++s) {
-@@ -342,6 +592,7 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -342,6 +593,7 @@ void BreathShow::step(const BreathShowInput& in) {
      if (in.strike_events != nullptr) {
          for (std::int32_t i = 0; i < in.strike_events->count; ++i) {
              const st::StrikeEvent& e = in.strike_events->items[static_cast<std::size_t>(i)];
@@ -417,7 +418,7 @@ index c4ec1b4..0d95601 100644
              if (e.kind == st::StrikeEventKind::VaultPlant) {
                  vault_point_ = st::Vec2{e.at.x, e.at.y};
                  vault_perfect_ = false;
-@@ -366,8 +617,20 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -366,8 +618,20 @@ void BreathShow::step(const BreathShowInput& in) {
              }
          }
      }
@@ -439,7 +440,7 @@ index c4ec1b4..0d95601 100644
          build_motes(in, hanging_ ? path_[static_cast<std::size_t>(path_head_)].at : in.pole_tip, hanging_);
          return;
      }
-@@ -399,25 +662,37 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -399,25 +663,37 @@ void BreathShow::step(const BreathShowInput& in) {
      } else {
          build_motes(in, in.pole_tip, false);
      }
@@ -484,7 +485,7 @@ index c4ec1b4..0d95601 100644
 +        streak_n_ = st::min_of(streak_n_ + 1, show_streak);
 +        if (lit) hour_colour(in.strike->pole.hour_min, streak_r_, streak_g_, streak_b_);
 +        if (want > 0.5f && in.step % 4u == 0u) {
-+            const st::Vec2 v = have_tip_ ? (in.pole_tip - last_tip_) / st::body_step_dt : st::Vec2{};
++            const st::Vec2 v = have_tip_ ? (in.pole_tip - last_tip_) * (1.0f / st::body_step_dt) : st::Vec2{};
 +            add_spark(in.pole_tip, st::Vec2{v.x * 0.45f + (noise(in.step, 91u) - 0.5f) * 0.6f, v.y * 0.45f + 0.4f}, streak_r_, streak_g_, streak_b_,
 +                      ground_under(in.collision, in.pole_tip.x, in.pole_tip.y, in.feet.y), 1.4f);
 +        }
@@ -494,7 +495,7 @@ index c4ec1b4..0d95601 100644
      // ---- the answers ----
      if (sign_age_ < 100000) ++sign_age_;
      if (bell_age_ < 100000) ++bell_age_;
-@@ -491,23 +766,50 @@ void BreathShow::step(const BreathShowInput& in) {
+@@ -491,23 +767,50 @@ void BreathShow::step(const BreathShowInput& in) {
      }
  }
  
@@ -794,7 +795,7 @@ index d1a7da2..4b95572 100644
          {
              const ShowMote m = show_.exhale_glow();
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index c67a55c..3b235e4 100644
+index c67a55c..d96bd93 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -631,7 +631,11 @@ void LabFigure::advance(const FigureFrame& f) {
@@ -809,7 +810,31 @@ index c67a55c..3b235e4 100644
      step_chains(f, s);
      emit_parts(f, s);
      prev_pos_ = f.body->pos;
-@@ -1839,8 +1843,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -881,8 +885,11 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+         // (landing at a run her speed carries her on: the fold is shallower and she is out of it within a stride)
+         land_hard_ = s.land_hard && s.grounded;
+         const float flow = st::smoothstep(1.2f, 3.6f, s.speed);
+-        const float drop = st::landing_pelvis_drop(p, s.land_speed) * (land_hard_ ? 1.0f : st::lerp(1.5f, 0.95f, flow));
+-        crouch_omega_ = land_hard_ ? 13.0f : st::lerp(13.5f, 17.5f, flow);
++        // (round 2, the breath's style: a hard landing out of a long line reads as a heap when it folds all the way:
++        // it goes half as deep and comes up sooner, a landing with weight that springs, not a collapse)
++        const float style_k = (f.hit_answer && land_hard_) ? 0.5f : 1.0f;
++        const float drop = st::landing_pelvis_drop(p, s.land_speed) * (land_hard_ ? 1.0f : st::lerp(1.5f, 0.95f, flow)) * style_k;
++        crouch_omega_ = land_hard_ ? (f.hit_answer ? 17.0f : 13.0f) : st::lerp(13.5f, 17.5f, flow);
+         crouch_zeta_ = land_hard_ ? 0.8f : 0.55f;             // (a light landing comes up a little past standing, and settles)
+         const float peak = land_hard_ ? 0.283f : 0.521f;      // of v0 / omega that the fold reaches
+         crouch_.v += drop * crouch_omega_ / peak;
+@@ -892,7 +899,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+         ++land_age_;
+     }
+     spring_to(crouch_, 0.0f, crouch_omega_, crouch_zeta_);
+-    spring_to(hand_down_, (land_hard_ && s.grounded && land_age_ < 30 && s.speed < 2.5f) ? 1.0f : 0.0f, land_age_ < 30 ? 30.0f : 16.0f, 1.0f);
++    // (round 2, the breath's style: the hand to the stone is left out: with the fold it drew her as a heap)
++    spring_to(hand_down_, (land_hard_ && s.grounded && land_age_ < 30 && s.speed < 2.5f && !f.hit_answer) ? 1.0f : 0.0f, land_age_ < 30 ? 30.0f : 16.0f, 1.0f);
+     if (land_age_ >= 30) land_hard_ = false;
+ }
+ 
+@@ -1839,8 +1847,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
      }
      wheel_ask_ = wheel_ask;
      // pass M-2: a long exhale's pole round (once)
@@ -822,7 +847,7 @@ index c67a55c..3b235e4 100644
      // each act's weight in her posture: the one she is moving into, and the one she is leaving
      act_w_ = {};
      {
-@@ -2351,6 +2358,17 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -2351,6 +2362,17 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
  
      // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
      // lifts her head toward what she lit (and the pole comes round, its foot to the stone: the idle's wheel, below)
@@ -840,7 +865,7 @@ index c67a55c..3b235e4 100644
      if (f.exhale_size >= 2 && f.exhale_age < 200 && s.grounded) {
          const float a = static_cast<float>(f.exhale_age);
          const float e = st::smoothstep(4.0f, 26.0f, a) * (1.0f - st::smoothstep(120.0f, 200.0f, a));
-@@ -3686,6 +3704,357 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3686,6 +3708,357 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      }
  }
  
@@ -1198,7 +1223,7 @@ index c67a55c..3b235e4 100644
  // -------------------------------------------------------------------------------------------------
  // Cloth and hair
  // -------------------------------------------------------------------------------------------------
-@@ -4124,29 +4493,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4124,29 +4497,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
      // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
      {
          const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
@@ -1433,7 +1458,7 @@ index 17689bb..967d95a 100644
  -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
           $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
-index d3614ad..1238370 100644
+index d3614ad..40cbdb2 100644
 --- a/native/demo/draw_breath.py
 +++ b/native/demo/draw_breath.py
 @@ -1,13 +1,19 @@
@@ -1490,7 +1515,59 @@ index d3614ad..1238370 100644
                                     '--every', str(every)])
      d = json.loads(out)
      if not d['replay_ok']:
-@@ -160,25 +170,29 @@ def frame_image(bd, f):
+@@ -125,7 +135,9 @@ def add_glows(img, cam, glows):
+         if zc <= 0.1:
+             continue
+         rad = max(1.2, size * 0.5 * cam.fpx / zc)
+-        halo = rad * (3.2 if kind in (0, 1) else 2.6)
++        # pass N round 2 (held beside the engine's stills): the breath's own glows (kind 7: the ribbon, sparks, rings)
++        # are beads with a hot core and a short bloom in the engine, not a soft wide band: their halo is short
++        halo = rad * (3.2 if kind in (0, 1) else (1.9 if kind == 7 else 2.6))
+         x0, x1 = int(max(0, sx - halo * 2)), int(min(w, sx + halo * 2 + 1))
+         y0, y1 = int(max(0, sy - halo * 2)), int(min(h, sy + halo * 2 + 1))
+         if x1 <= x0 or y1 <= y0:
+@@ -135,21 +147,35 @@ def add_glows(img, cam, glows):
+         col = np.array([r, gg, b], dtype=np.float32)
+         k = min(1.0, inten / 6.0)
+         core = np.exp(-d2 / (2.0 * (rad * 0.75) ** 2)) * (0.9 * k + 0.1)
+-        soft = np.exp(-d2 / (2.0 * (halo * 0.6) ** 2)) * 0.30 * min(1.5, inten / 6.0)
+-        light[y0:y1, x0:x1] += core[..., None] * (0.55 * col + 0.45) + soft[..., None] * col
++        soft = np.exp(-d2 / (2.0 * (halo * 0.6) ** 2)) * (0.18 if kind == 7 else 0.30) * min(1.5, inten / 6.0)
++        # (a hot core goes toward white as the engine's does: the hue lives in its rim and its bloom)
++        wht = 0.30 + 0.45 * min(1.0, max(0.0, (inten - 2.0) / 8.0))
++        light[y0:y1, x0:x1] += core[..., None] * ((1.0 - wht) * col + wht) + soft[..., None] * col
+     out = 1.0 - (1.0 - a) * np.exp(-light * 1.6)     # a soft screen: bright, never clipped flat
+     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+ 
+ 
+ def draw_dust(img, cam, glows):
+-    dr = ImageDraw.Draw(img, 'RGBA')
++    """Dust as the engine's soft puffs (round 2: a hard pale ellipse read as a white cushion under her)."""
++    a = np.asarray(img.convert('RGB'), dtype=np.float32)
++    h, w = a.shape[:2]
++    cover = np.zeros((h, w), dtype=np.float32)
+     for g in glows:
+         kind, x, y, z, size, r, gg, b, inten = g
+         if kind != 6 or inten < 0.02:
+             continue
+         (sx, sy), zc = cam.project((x, y, z))
+-        rad = max(2, size * 0.3 * cam.fpx / zc)
+-        dr.ellipse([sx - rad, sy - rad * 0.6, sx + rad, sy + rad * 0.6], fill=(190, 182, 172, int(140 * min(1.0, inten))))
++        rad = max(2.0, size * 0.3 * cam.fpx / zc)
++        x0, x1 = int(max(0, sx - rad * 2.5)), int(min(w, sx + rad * 2.5 + 1))
++        y0, y1 = int(max(0, sy - rad * 2.0)), int(min(h, sy + rad * 2.0 + 1))
++        if x1 <= x0 or y1 <= y0:
++            continue
++        yy, xx = np.mgrid[y0:y1, x0:x1]
++        d2 = ((xx - sx) / rad) ** 2 + ((yy - sy) / (rad * 0.6)) ** 2
++        cover[y0:y1, x0:x1] += np.exp(-d2 * 0.9) * 0.40 * min(1.0, inten)
++    cover = np.clip(cover, 0.0, 0.6)[..., None]
++    out = a * (1.0 - cover) + np.array([150.0, 144.0, 136.0]) * cover
++    img.paste(Image.fromarray(out.astype(np.uint8)))
+ 
+ 
+ def frame_image(bd, f):
+@@ -160,25 +186,29 @@ def frame_image(bd, f):
      return add_glows(img, cam, f['glows']), cam
  
  
@@ -1531,7 +1608,7 @@ index d3614ad..1238370 100644
          out.paste(c, (x, y))
          d = ImageDraw.Draw(out)
          d.text((x + 5, y + 3), str(i + 1), font=font, fill=(210, 204, 192))
-@@ -190,6 +204,8 @@ def main(argv):
+@@ -190,6 +220,8 @@ def main(argv):
      names = ('Q', 'P')
      strips = [1, 2, 3, 4]
      clips = None
@@ -1540,7 +1617,7 @@ index d3614ad..1238370 100644
      i = 1
      while i < len(argv):
          if argv[i] == '--names':
-@@ -201,6 +217,12 @@ def main(argv):
+@@ -201,6 +233,12 @@ def main(argv):
          elif argv[i] == '--clips':
              clips = argv[i + 1]
              i += 2
@@ -1553,7 +1630,7 @@ index d3614ad..1238370 100644
          else:
              raise SystemExit('unknown argument %s' % argv[i])
      os.makedirs(out_dir, exist_ok=True)
-@@ -210,24 +232,24 @@ def main(argv):
+@@ -210,24 +248,24 @@ def main(argv):
          font = ImageFont.load_default()
      bd = Backdrops()
      for n in strips:
