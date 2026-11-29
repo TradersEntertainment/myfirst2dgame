@@ -13,6 +13,18 @@ licence are not known to us. So we ask the generator for **our own figure in tha
 hands, and for **the staff with a clock** as a piece of its own. The staff is the game's own idea made visible: her
 pole carries the hour of the flame it holds, and the clock at its head will show it.
 
+## The owner's reference (added the same hour: he sent the page)
+`https://studio.tripo3d.ai/tr/3d-model/a-female-character-dressed-in-intricate-steampunk-attire-featuring-a-c79dca03-628c-45b4-8596-3b5abcc85779`
+
+He wrote: "link bu; sana verdiğim tarifle beraber atsana" (this is the link; send it along with the recipe I gave
+you). His recipe: this woman in the game; what she carries becomes a staff with a clock. The page is a public model
+page of the generator's own studio; it could not be read from the director's machine. **Open it signed in to his
+account, read its licence line and its description, and follow `owner_reference.how_it_may_be_used` in the JSON:**
+the page's words may shape our prompt in any case; the model or its picture may be the reference of a new
+generation in an A-pose only if the page states a licence that allows use and adaptation, and then the page, its
+maker and the licence go into `manifest.json`. Say in your report which of the two ways you took and quote the
+licence line. This replaces the sentence below that his file is not an input.
+
 ## What to do
 - `docs/design/character/lale_r3b_gen.json` is **the only source of prompts and settings**: two prompts (`r3_e`
   the figure, `r3_staff` the prop), `the_limit`, `gate0`, `renders`, `plan`, `do_not`. Use every prompt and
