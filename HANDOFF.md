@@ -909,6 +909,11 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 20:10 UTC: THE OWNER'S ZIP WITH THE KIT INSIDE IS
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_38dff7e.zip`** (360 MB; build `38dff7e`, code and data equal
+  to `3eaaf72`; proof table clean, `Gen/Kit/pk_` 536 entries; his eyes only; every older zip carries `GONDERME_`).
+  Not done: the packaged exe's first start and the screen items (they need the screen; the helper waits for ten
+  idle minutes). Her figure in it is still the capsule doll.
 - **29 Nov, about 19:50 UTC: ROUND KIT2'S FIRST PUSH IS IN: THE WALL IS STONE IN THE ENGINE; THE ZIP IS BEING
   MADE** (`DIRECTOR_NOTES.md` §61; `docs/handoff/pc_runs/2026-11-29/feel_lab_roundKit2/REPORT.md`; the still
   `kit2_engine_g4_post6.jpg` was shown to the owner). A waiter watches that report for the zip's name
