@@ -2178,10 +2178,10 @@ index b9684be..794f113 100644
 +   light. It becomes iron and glass at stage 2b: leave it.
 diff --git a/docs/handoff/reports/feel_lab__O_PROGRESS.md b/docs/handoff/reports/feel_lab__O_PROGRESS.md
 new file mode 100644
-index 0000000..71acf05
+index 0000000..25b699b
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__O_PROGRESS.md
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,184 @@
 +# Feel lab pass O — progress (the strike is a move)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md.
@@ -2344,6 +2344,28 @@ index 0000000..71acf05
 +- Measures now (style on / off): A 14+0 / 14+0, B 15+2 / 25+3, goal 0 / 0, the showpiece 28+1 / 49+14 (round 1: 27+1;
 +      the one more is at the s4 vault's plant, 3531, the left hand after the plant's freeze). Planted-foot slide 0.00000.
 +      Busiest glows: the showpiece 231 (step 1689), B 173; highest level 1.44 everywhere.
++- [x] Tests: figure_parts now checks the pole's four parts together (1.8 m) and 43 parts; figure_strike_move allows the
++      press in the freeze (up to 9 cm a frozen step) and checks the pole bows under the push (>= 0.09 m) and snaps back
++      past straight. Done-when, round 2: make -C native/demo test JOBS=2 green in all five configurations;
++      bash native/mock_compile.sh green; digests A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254,
++      showpiece 8425b391d40eb753 under both styles; planted-foot slide 0.00000.
++- [x] Jury, round 2: /tmp/mv_o2 (P1..P8 = this round, from this tree's gcc20 feel_tool; Q1..Q8 = pass N, from
++      /tmp/feel_tool_passN; the same script, steps, crops and scale, style on in both). All sixteen opened.
++
++## Weak (what I still see, round 2)
++- Item 6 against the jury: with the ribbon thin and its tail a sparse wake, its growth from link 8 to 16 reads less than
++  before in the strips at the game camera's scale (P3): the jury asked for thin, the brief for visible growth. The
++  wake's embers are the length; a viewer may not count them as the ribbon.
++- The press through the freeze and the pole's bow are small at the camera's size (P5 cells 6-12 differ, but by 5-9 cm
++  and a 12 cm bow on a 1.8 m pole); the recoil is still eased by the pop limiter after the aim's steps.
++- The weapon trail's first step (the cock over her shoulder) still leaves a short row of dots (P5 cell 5).
++- At post 3's port from above (1206) the jab reads, but her body still passes over the lamp after it (the rule's body).
++- The vault pivot's pike reads (P6 cells 9-13), but the plant's bow is slight before vertical; the release is pass N's.
++- The burst at the exhale hangs as a cloud of sparks over her for about a second as she walks off (P8 cells 13-27).
++- Assumption not checked on the PC: glows are drawn over her body in the drafts; if the engine's glow quads are depth
++  tested, a lamp's flame behind her (z +0.2) would be hidden by her body there, which the drafts do not show.
++- The rule's numbers that hold a picture back (unchanged, for the director): the hang after a link (feet within 6 cm
++  over steps 122-152) and the chain's 30-34 steps from a contact to the next press leave the coil 8-10 steps.
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
 index 40cbdb2..12f7a8d 100644
 --- a/native/demo/draw_breath.py

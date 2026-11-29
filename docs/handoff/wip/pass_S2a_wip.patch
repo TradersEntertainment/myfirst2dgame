@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Content/Sunturn/Data/assets.json b/Sunturn/Content/Sunturn/Data/assets.json
-index 3657dbd..8d54ea4 100644
+index 3657dbd..4f198da 100644
 --- a/Sunturn/Content/Sunturn/Data/assets.json
 +++ b/Sunturn/Content/Sunturn/Data/assets.json
 @@ -73,7 +73,7 @@
@@ -11,7 +11,7 @@ index 3657dbd..8d54ea4 100644
      "bkd_serit_2": {"bounds": [[-0.2, 0, 0], [0.2, 4.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_2.jpg"},
      "bkd_serit_3": {"bounds": [[-0.6, 0, 0], [0.6, 4, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_3.jpg"},
      "bkd_serit_4": {"bounds": [[-0.125, 0, 0], [0.125, 4.18, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_4.jpg"},
-@@ -81,6 +81,14 @@
+@@ -81,6 +81,28 @@
      "bkd_serit_6": {"bounds": [[-0.65, 0, 0], [0.65, 4.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_6.jpg"},
      "bkd_serit_7": {"bounds": [[-0.8, 0, 0], [0.8, 5.74, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_7.jpg"},
      "bkd_serit_8": {"bounds": [[-5.1, 0, 0], [5.1, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_8.jpg"},
@@ -22,16 +22,30 @@ index 3657dbd..8d54ea4 100644
 +    "bkd_serit_18": {"bounds": [[-2, 0, 0], [2, 0.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_18.jpg"},
 +    "bkd_serit_19": {"bounds": [[-0.3, 0, 0], [0.3, 0.25, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_19.jpg"},
 +    "bkd_serit_20": {"bounds": [[-0.95, 0, 0], [0.95, 0.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_20.jpg"},
-+    "bkd_serit_21": {"bounds": [[-0.46, 0, 0], [0.46, 0.24, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_21.jpg"},
-+    "bkd_serit_22": {"bounds": [[-0.3, 0, 0], [0.3, 8.3, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_22.jpg"},
-+    "bkd_serit_23": {"bounds": [[-1.5, 0, 0], [1.5, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_23.jpg"}
++    "bkd_serit_21": {"bounds": [[-0.46, 0, 0], [0.46, 0.15, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_21.jpg"},
++    "bkd_serit_22": {"bounds": [[-0.37, 0, 0], [0.37, 0.18, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_22.jpg"},
++    "bkd_serit_23": {"bounds": [[-0.35, 0, 0], [0.35, 0.8, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_23.jpg"},
++    "bkd_serit_24": {"bounds": [[-0.3, 0, 0], [0.3, 8.3, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_24.jpg"},
++    "bkd_serit_25": {"bounds": [[-1.5, 0, 0], [1.5, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_25.jpg"},
++    "bkd_serit_26": {"bounds": [[-7.15, 0, 0], [7.15, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_26.jpg"},
++    "bkd_serit_27": {"bounds": [[-0.25, 0, 0], [0.25, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_27.jpg"},
++    "bkd_serit_28": {"bounds": [[-1.5, 0, 0], [1.5, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_28.jpg"},
++    "bkd_serit_29": {"bounds": [[-2, 0, 0], [2, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_29.jpg"},
++    "bkd_serit_30": {"bounds": [[-0.3, 0, 0], [0.3, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_30.jpg"},
++    "bkd_serit_31": {"bounds": [[-0.95, 0, 0], [0.95, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_31.jpg"},
++    "bkd_serit_32": {"bounds": [[-1.5, 0, 0], [1.5, 0, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_32.jpg"},
++    "bkd_serit_33": {"bounds": [[0, 0, 0], [0, 0.606, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_33.jpg"},
++    "bkd_serit_34": {"bounds": [[0, 0, 0], [0, 0.256, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_34.jpg"},
++    "bkd_serit_35": {"bounds": [[0, 0, 0], [0, 0.356, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_35.jpg"},
++    "bkd_serit_36": {"bounds": [[0, 0, 0], [0, 4.16, 2.02]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_36.jpg"},
++    "bkd_serit_37": {"bounds": [[-14.25, 0, 0], [14.25, 1.16, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_37.jpg"}
    }
  }
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
-index 87f9998..fdc29c0 100644
+index 87f9998..3a9eca5 100644
 --- a/Sunturn/Content/Sunturn/Data/probe_feel.json
 +++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
-@@ -45,9 +45,11 @@
+@@ -45,9 +45,12 @@
    },
    "backdrop": [
      {"asset": "bkd_gurup_far_0", "x": 52.3, "y": -52.35, "z": 200, "width": 221, "height": 154.7, "nits": 1.1},
@@ -40,25 +54,39 @@ index 87f9998..fdc29c0 100644
      {"asset": "bkd_gurup_front_1", "x": 53.625, "y": -3.5, "z": 2.5, "width": 32.25, "height": 15.5, "nits": 1.1},
      {"asset": "bkd_gurup_front_2", "x": 80.875, "y": -3.5, "z": 2.5, "width": 22.25, "height": 15.5, "nits": 1.1},
 +    {"asset": "bkd_gurup_front_3", "x": 102, "y": -3.5, "z": 2.5, "width": 20, "height": 15.5, "nits": 1.1},
++    {"asset": "bkd_serit_37", "x": 92.95, "y": -0.46, "z": 1.22, "width": 28.5, "height": 1.16, "nits": 1.8},
      {"asset": "bkd_serit_15", "x": 51.9, "y": -4, "z": 0.59, "width": 1, "height": 3.54, "nits": 1.8},
      {"asset": "bkd_serit_0", "x": 26.3, "y": -4, "z": -0.81, "width": 0.6, "height": 8, "nits": 1.8},
      {"asset": "bkd_serit_1", "x": 28.6, "y": -4, "z": -0.81, "width": 4, "height": 4, "nits": 1.8},
-@@ -65,7 +67,13 @@
+@@ -65,7 +68,26 @@
      {"asset": "bkd_serit_13", "x": 49.1, "y": -4, "z": -0.81, "width": 2.2, "height": 3.54, "nits": 1.8},
      {"asset": "bkd_serit_14", "x": 50.8, "y": -4, "z": -0.81, "width": 1.2, "height": 3.54, "nits": 1.8},
      {"asset": "bkd_serit_16", "x": 72.7, "y": -4, "z": -0.81, "width": 40.6, "height": 3.54, "nits": 1.8},
 -    {"asset": "bkd_serit_17", "x": 103.3, "y": -4, "z": -0.81, "width": 0.6, "height": 10, "nits": 1.8}
++    {"asset": "bkd_serit_26", "x": 85.85, "y": -0.454, "z": -0.81, "width": 14.3, "height": 2.02, "nits": 1.8, "facing": "up"},
++    {"asset": "bkd_serit_27", "x": 93.25, "y": -0.454, "z": -0.81, "width": 0.5, "height": 2.02, "nits": 1.8, "facing": "up"},
++    {"asset": "bkd_serit_33", "x": 93.49, "y": -0.46, "z": -0.81, "width": 2.02, "height": 0.606, "nits": 1.8, "facing": "west"},
 +    {"asset": "bkd_serit_18", "x": 95.5, "y": -0.46, "z": -0.81, "width": 4, "height": 0.6, "nits": 1.8},
++    {"asset": "bkd_serit_29", "x": 95.5, "y": 0.146, "z": -0.81, "width": 4, "height": 2.02, "nits": 1.8, "facing": "up"},
 +    {"asset": "bkd_serit_17", "x": 98, "y": -4, "z": -0.81, "width": 10, "height": 3.54, "nits": 1.8},
++    {"asset": "bkd_serit_28", "x": 99, "y": -0.454, "z": -0.81, "width": 3, "height": 2.02, "nits": 1.8, "facing": "up"},
++    {"asset": "bkd_serit_34", "x": 100.49, "y": -0.46, "z": -0.81, "width": 2.02, "height": 0.256, "nits": 1.8, "facing": "west"},
 +    {"asset": "bkd_serit_19", "x": 100.8, "y": -0.46, "z": -0.81, "width": 0.6, "height": 0.25, "nits": 1.8},
++    {"asset": "bkd_serit_30", "x": 100.8, "y": -0.204, "z": -0.81, "width": 0.6, "height": 2.02, "nits": 1.8, "facing": "up"},
++    {"asset": "bkd_serit_35", "x": 101.09, "y": -0.21, "z": -0.81, "width": 2.02, "height": 0.356, "nits": 1.8, "facing": "west"},
 +    {"asset": "bkd_serit_20", "x": 102.05, "y": -0.46, "z": -0.81, "width": 1.9, "height": 0.6, "nits": 1.8},
-+    {"asset": "bkd_serit_22", "x": 103.3, "y": -4, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8},
-+    {"asset": "bkd_serit_23", "x": 105.1, "y": -4, "z": -0.81, "width": 3, "height": 3.54, "nits": 1.8},
-+    {"asset": "bkd_serit_21", "x": 103.3, "y": 4.3, "z": -0.82, "width": 0.92, "height": 0.24, "nits": 1.8}
++    {"asset": "bkd_serit_31", "x": 102.05, "y": 0.146, "z": -0.81, "width": 1.9, "height": 2.02, "nits": 1.8, "facing": "up"},
++    {"asset": "bkd_serit_36", "x": 102.99, "y": 0.14, "z": -0.81, "width": 2.02, "height": 4.16, "nits": 1.8, "facing": "west"},
++    {"asset": "bkd_serit_24", "x": 103.3, "y": -4, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8},
++    {"asset": "bkd_serit_25", "x": 105.1, "y": -4, "z": -0.81, "width": 3, "height": 3.54, "nits": 1.8},
++    {"asset": "bkd_serit_32", "x": 105.1, "y": -0.454, "z": -0.81, "width": 3, "height": 2.02, "nits": 1.8, "facing": "up"},
++    {"asset": "bkd_serit_21", "x": 103.3, "y": 4.3, "z": -0.82, "width": 0.92, "height": 0.15, "nits": 1.8},
++    {"asset": "bkd_serit_22", "x": 103.3, "y": 4.45, "z": -0.82, "width": 0.74, "height": 0.18, "nits": 1.8},
++    {"asset": "bkd_serit_23", "x": 103.3, "y": -0.46, "z": -0.82, "width": 0.7, "height": 0.8, "nits": 1.8}
    ],
    "statics": [
      {"asset": "shape_cube", "pos": [26.3, -6, 0.2], "scale": [0.6, 10, 2], "tint": "#4B4741"},
-@@ -101,8 +109,8 @@
+@@ -101,8 +123,8 @@
      {"asset": "shape_cube", "pos": [51.9, -8, 0.2], "scale": [1, 2, 2], "tint": "#1C1B1A"},
      {"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"},
      {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#57554E"},
@@ -204,10 +232,10 @@ index 0000000..6b4f74c
 +from this brief.
 diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
 new file mode 100644
-index 0000000..5e40caf
+index 0000000..8b23fd9
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,128 @@
 +# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
 +Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
@@ -321,6 +349,21 @@ index 0000000..5e40caf
 +  lights, so the warm pools fall on the lane and the kerb face physically.
 +- The view: richer land (fields, groves, a river line), less haze, fewer and grouped trees, a ragged mountain ridge
 +  with texture; nothing bright behind her flight.
++### Round 2 steps
++- [x] C++: LabCard.facing (front/up/west/east) read (validated), written by feel_tool probe-json only when not front;
++  test_feel_b backdrop_cards checks it (feel_b_tests green, gcc20).
++- [x] cozykit/cards.py: card_glb(facing): up (origin the near edge's middle, picture top = far edge), west/east.
++- [x] east.py: add_town (T4 house on the upper terrace, terrace coping, LIT_PANES curtain panes + area spills, the
++  last house's lantern); RENDER_GX 78.5..112; parapet out of the tile; assemble amends layer_front_3.png from 79.2
++  (old pixels from git baa6a6b: the engine-verified tile); view: mat_range (rock/maquis), ragged higher right range
++  (alpenglow on its summit), mat_land (Voronoi fields), groves and cypress rows, DEEP_AIR less.
++- [x] strip.py: build_round2 (strip world + east houses/lights unseen), build_mid / build_tops / build_back, parts
++  wall_m,tops_e,back_e (--round2 / --test-round2 / --assemble-round2), TOP_GAIN 3.2, BACK_GAIN 2.0.
++- [x] cozykit/strip.py: patches (wall_m over every face from 77.9, blend to 78.15), lying(): tops (cut around what
++  stands on them), west flanks (pier: its own built flank; low ones: rubble + kerb lip), the back card (PNG cut-out).
++- [x] draw_street.py: card_corners per facing, painter's order back -> tops -> flanks -> faces, posts clipped by
++  the back card's outline.
++- [ ] test chain at 100 px/m 16 spp (running: _tmp log /tmp/claude-0/s2a/r2/t_strip100.log)
 diff --git a/docs/handoff/reports/feel_lab__S2a_final.md b/docs/handoff/reports/feel_lab__S2a_final.md
 new file mode 100644
 index 0000000..aeb5e8c
@@ -462,7 +505,7 @@ index 0000000..aa6dfa1
 +gate: logs in /tmp/s2a_gate/sunturn-gate-run.PX5dGg/gate-logs
 +EXIT 0
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
-index 7085983..2f03bd2 100644
+index 7085983..0a00d91 100644
 --- a/native/demo/draw_street.py
 +++ b/native/demo/draw_street.py
 @@ -5,6 +5,10 @@ writes previews/feel_lab/street_behind_<x>.jpg (1920 x 1080).
@@ -476,7 +519,63 @@ index 7085983..2f03bd2 100644
  
  Drawn from the lab's own data only: probe_feel.json ("backdrop" cards, "statics", "lab".camera, the HUD's
  words), the strip's solid blocks (feel_tool dump-strip, for the height she stands at) and the picture tiles
-@@ -113,7 +117,10 @@ def hexrgb(h, k=1.0):
+@@ -86,15 +90,28 @@ def perspective_coeffs(dst, src):
+     return np.linalg.solve(np.array(a, dtype=float), np.array(b, dtype=float)).tolist()
+ 
+ 
++def card_corners(card):
++    """The picture's TL, TR, BR, BL corners in scene metres (pass S2a round 2: cards that lie, cozykit.cards facing)."""
++    f = card.get('facing', 'front')
++    x, y, z, w, h = card['x'], card['y'], card['z'], card['width'], card['height']
++    if f == 'up':          # flat: x middle, y its height, z its near edge; the picture's top row is the far edge
++        return [(x - w / 2, y, z + h), (x + w / 2, y, z + h), (x + w / 2, y, z), (x - w / 2, y, z)]
++    if f == 'west':        # side-on toward -x: x its plane, y its foot, z its near edge; the left column is the far edge
++        return [(x, y + h, z + w), (x, y + h, z), (x, y, z), (x, y, z + w)]
++    if f == 'east':
++        return [(x, y + h, z), (x, y + h, z + w), (x, y, z + w), (x, y, z)]
++    x0, x1 = x - w / 2.0, x + w / 2.0
++    return [(x0, y + h, z), (x1, y + h, z), (x1, y, z), (x0, y, z)]
++
++
+ def draw_card(canvas, cam, card, path):
+     pic = Image.open(path).convert('RGBA')
+     pw, ph = pic.size
+-    x0 = card['x'] - card['width'] / 2.0
+-    x1 = card['x'] + card['width'] / 2.0
+-    y0 = card['y']
+-    y1 = card['y'] + card['height']
+-    z = card['z']
+-    corners = [(x0, y1, z), (x1, y1, z), (x1, y0, z), (x0, y0, z)]   # image TL, TR, BR, BL
++    corners = card_corners(card)   # image TL, TR, BR, BL
++    if card.get('facing', 'front') == 'west' and cam.p[0] >= card['x']:
++        return                     # its back: single-sided, the camera does not see it
++    if card.get('facing', 'front') == 'east' and cam.p[0] <= card['x']:
++        return
+     dst = [cam.project(c)[0] for c in corners]
+     coeffs = perspective_coeffs(dst, [(0, 0), (pw, 0), (pw, ph), (0, ph)])
+     layer = pic.transform((W, H), Image.PERSPECTIVE, coeffs, Image.BILINEAR)
+@@ -103,6 +120,20 @@ def draw_card(canvas, cam, card, path):
+     canvas.alpha_composite(Image.fromarray(a))
+ 
+ 
++def back_top(card, files, x):
++    """The height of a cut-out front card's picture at x: its highest opaque row there (None: no picture)."""
++    path = files.get(card['asset'])
++    if not path or not os.path.exists(path):
++        return None
++    a = np.asarray(Image.open(path).convert('RGBA'))[..., 3]
++    col = int((x - (card['x'] - card['width'] / 2.0)) / card['width'] * a.shape[1])
++    col = min(max(col, 0), a.shape[1] - 1)
++    rows = np.nonzero(a[:, col] >= 128)[0]
++    if not len(rows):
++        return None
++    return card['y'] + card['height'] * (1.0 - rows[0] / float(a.shape[0]))
++
++
+ def hexrgb(h, k=1.0):
+     h = h.lstrip('#')
+     return tuple(int(min(255, int(h[i:i + 2], 16) * k)) for i in (0, 2, 4))
+@@ -113,7 +144,10 @@ def hexrgb(h, k=1.0):
  K2_RESPONSE = (27.0 / 49.0, 27.4 / 61.0, 27.7 / 68.0)
  
  
@@ -488,7 +587,7 @@ index 7085983..2f03bd2 100644
      cx, y0, cz = pos
      w, h, d = scale
      x0, x1, y1 = cx - w / 2, cx + w / 2, y0 + h
-@@ -124,7 +131,15 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None):
+@@ -124,7 +158,15 @@ def draw_box(dr, cam, pos, scale, tint, k=DUSK, response=None):
          col = top = tuple(int(min(255, c * r)) for c, r in zip(hexrgb(tint), response))
      front = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
      lid = [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]
@@ -505,7 +604,7 @@ index 7085983..2f03bd2 100644
          pts = []
          for q in face:
              (sx, sy), zc = cam.project(q)
-@@ -142,7 +157,7 @@ def feet_y(blocks, x):
+@@ -142,7 +184,7 @@ def feet_y(blocks, x):
      return -0.46 if best is None else best
  
  
@@ -514,22 +613,51 @@ index 7085983..2f03bd2 100644
      """The engine camera's view at x (PIL RGBA, W x H) and the feet height used."""
      font_t, font_u = fonts
      cam_p = probe['lab']['camera']
-@@ -160,7 +175,8 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
+@@ -160,19 +202,47 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
      statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
      for s in statics:
          skin = dressed and abs(s['scale'][1] - 0.01) < 1e-6
 -        draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'), response=K2_RESPONSE if skin else None)
+-    # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts
+-    for c in near:
 +        draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'), response=K2_RESPONSE if skin else None,
 +                 sides=sides and s['scale'][0] >= 0.5 and not skin)
-     # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts
-     for c in near:
++    # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts. Pass S2a round 2,
++    # painter's order for what a sketch has no depth test for: the lane's back (upright, behind the lane), the tops
++    # (lowest first), the flanks, then the faces
++    def rank(c):
++        f = c.get('facing', 'front')
++        if f == 'front' and c['z'] > 0.5:
++            return (0, -c['z'], c['x'])
++        if f == 'up':
++            return (1, c['y'], c['x'])
++        if f in ('west', 'east'):
++            return (2, 0.0, c['x'])
++        return (3, -c['z'], c['x'])
++    backs = [c for c in near if c.get('facing', 'front') == 'front' and c['z'] > 0.5]
++    for c in sorted(near, key=rank):
          if c['asset'] in files and os.path.exists(files[c['asset']]):
-@@ -171,8 +187,13 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
+             draw_card(canvas, cam, c, files[c['asset']])
+     dr = ImageDraw.Draw(canvas)
+     # the posts, bollards and their brass stand on the lane behind the faces' plane, never under a face card:
+-    # drawn again so a card's flat quad (a sketch has no depth test) never covers them
++    # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
++    # behind the lane's back card shows only above that card's top (its picture's own outline is not looked up:
++    # the card's rect top at the post, or the pavement's top 0.14 where the card is cut out lower)
      for s in statics:
          if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
-             draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
+-            draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
 -    # the figure: a 0.45 x 1.7 m box in the body's tint, on the play plane
 -    draw_box(dr, cam, (x, fy, 0.0), (0.45, 1.7, 0.3), probe['looks']['body'], k=0.9)
++            pos, sca = list(s['pos']), list(s['scale'])
++            for b in backs:
++                if s['pos'][2] > b['z'] and abs(s['pos'][0] - b['x']) < b['width'] / 2:
++                    foot = back_top(b, files, s['pos'][0])
++                    if foot is not None and foot > pos[1]:
++                        sca[1] = max(0.0, pos[1] + sca[1] - foot)
++                        pos[1] = foot
++            if sca[1] > 0:
++                draw_box(dr, cam, pos, sca, s.get('tint', '#808080'))
 +    # the figure: a 0.45 x 1.7 m box in the body's tint, on the play plane (or the stand-in --fig asks for)
 +    if fig is None:
 +        draw_box(dr, cam, (x, fy, 0.0), (0.45, 1.7, 0.3), probe['looks']['body'], k=0.9)
@@ -540,7 +668,7 @@ index 7085983..2f03bd2 100644
      # the HUD's first lines as the shell draws them at dusk (cream on the picture)
      dr.text((48, 30), texts['title'], font=font_t, fill=(244, 233, 208))
      dr.text((48, 72), texts['not_game'] + '   ' + texts['title_en'] + ' · ' + texts['not_game_en'], font=font_u,
-@@ -182,7 +203,20 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
+@@ -182,7 +252,20 @@ def render(x, probe, strip, files, cards, fonts, dressed=False):
  
  def main(argv):
      dressed = '--dressed' in argv
@@ -562,7 +690,7 @@ index 7085983..2f03bd2 100644
      xs = [float(a) for a in argv] or ([35.0, 42.0, 54.0, 62.0, 70.0] if dressed else [35.0, 54.0, 62.0, 70.0])
      with open(os.path.join(DATA, 'probe_feel.json'), encoding='utf-8') as f:
          probe = json.load(f)
-@@ -198,7 +232,13 @@ def main(argv):
+@@ -198,7 +281,13 @@ def main(argv):
      font_u = fonts[1]
      os.makedirs(OUT, exist_ok=True)
      for x in xs:
@@ -693,10 +821,169 @@ index ed85116..d0ffe74 100644
  }
 \ No newline at end of file
 diff --git a/pipeline/backdrop/serit/backdrop.json b/pipeline/backdrop/serit/backdrop.json
-index 5778256..e62bab2 100644
+index 5778256..4f4265f 100644
 --- a/pipeline/backdrop/serit/backdrop.json
 +++ b/pipeline/backdrop/serit/backdrop.json
-@@ -295,15 +295,117 @@
+@@ -1,5 +1,5 @@
+ {
+- "about": "Sunturn feel lab pass S: the strip's front faces as the street's wall (cozykit/strip.py from previews/street/strip/strip.json). Metres: +X right, +Y up, z behind the play lane (the faces are at z -0.8).",
++ "about": "Sunturn feel lab pass S: the strip's front faces as the street's wall (cozykit/strip.py from previews/street/strip/test_strip_r2.json). Metres: +X right, +Y up, z behind the play lane (the faces are at z -0.8).",
+  "tiles": [
+   {
+    "file": "serit_0.jpg",
+@@ -16,7 +16,7 @@
+     60,
+     800
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_1.jpg",
+@@ -33,7 +33,7 @@
+     400,
+     400
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_2.jpg",
+@@ -50,7 +50,7 @@
+     40,
+     460
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_3.jpg",
+@@ -67,7 +67,7 @@
+     120,
+     400
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_4.jpg",
+@@ -84,7 +84,7 @@
+     25,
+     418
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_5.jpg",
+@@ -101,7 +101,7 @@
+     25,
+     436
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_6.jpg",
+@@ -118,7 +118,7 @@
+     130,
+     454
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_7.jpg",
+@@ -135,7 +135,7 @@
+     160,
+     574
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_8.jpg",
+@@ -152,7 +152,7 @@
+     1020,
+     354
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_9.jpg",
+@@ -169,7 +169,7 @@
+     140,
+     24
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_10.jpg",
+@@ -186,7 +186,7 @@
+     100,
+     24
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_11.jpg",
+@@ -203,7 +203,7 @@
+     120,
+     414
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_12.jpg",
+@@ -220,7 +220,7 @@
+     100,
+     514
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_13.jpg",
+@@ -237,7 +237,7 @@
+     220,
+     354
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_14.jpg",
+@@ -254,7 +254,7 @@
+     120,
+     354
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_15.jpg",
+@@ -271,7 +271,7 @@
+     100,
+     354
+    ],
+-   "how": "the back of the cut in the lane, darker: cut from previews/street/strip/strip.json at its own place"
++   "how": "the back of the cut in the lane, darker: cut from previews/street/strip/test_strip_r2.json at its own place"
+   },
+   {
+    "file": "serit_16.jpg",
+@@ -288,24 +288,386 @@
+     4060,
+     354
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
+   },
+   {
+    "file": "serit_17.jpg",
     "layer": "strip",
     "rect": [
      93,
@@ -712,7 +999,7 @@ index 5778256..e62bab2 100644
 +    1000,
 +    354
 +   ],
-+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_18.jpg",
@@ -729,7 +1016,7 @@ index 5778256..e62bab2 100644
 +    400,
 +    60
 +   ],
-+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_19.jpg",
@@ -739,15 +1026,14 @@ index 5778256..e62bab2 100644
 +    101.1,
 +    -0.46,
 +    -0.21
-    ],
-    "z": -0.81,
-    "ppm": 100.0,
-    "px": [
-     60,
--    1000
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    60,
 +    25
 +   ],
-+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_20.jpg",
@@ -764,7 +1050,7 @@ index 5778256..e62bab2 100644
 +    190,
 +    60
 +   ],
-+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
 +  },
 +  {
 +   "file": "serit_21.jpg",
@@ -773,18 +1059,52 @@ index 5778256..e62bab2 100644
 +    102.84,
 +    103.76,
 +    4.3,
-+    4.54
++    4.45
 +   ],
 +   "z": -0.82,
 +   "ppm": 100.0,
 +   "px": [
 +    92,
-+    24
++    15
 +   ],
-+   "how": "the gate pier's cap stone, proud of its face: cut from previews/street/strip/strip.json at its own place"
++   "how": "a stone of the gate pier proud of its face: cut from previews/street/strip/test_strip_r2.json at its own place"
 +  },
 +  {
 +   "file": "serit_22.jpg",
++   "layer": "strip",
++   "rect": [
++    102.93,
++    103.67,
++    4.45,
++    4.63
++   ],
++   "z": -0.82,
++   "ppm": 100.0,
++   "px": [
++    74,
++    18
++   ],
++   "how": "a stone of the gate pier proud of its face: cut from previews/street/strip/test_strip_r2.json at its own place"
++  },
++  {
++   "file": "serit_23.jpg",
++   "layer": "strip",
++   "rect": [
++    102.95,
++    103.65,
++    -0.46,
++    0.34
++   ],
++   "z": -0.82,
++   "ppm": 100.0,
++   "px": [
++    70,
++    80
++   ],
++   "how": "a stone of the gate pier proud of its face: cut from previews/street/strip/test_strip_r2.json at its own place"
++  },
++  {
++   "file": "serit_24.jpg",
 +   "layer": "strip",
 +   "rect": [
 +    103,
@@ -798,10 +1118,10 @@ index 5778256..e62bab2 100644
 +    60,
 +    830
 +   ],
-+   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
 +  },
 +  {
-+   "file": "serit_23.jpg",
++   "file": "serit_25.jpg",
 +   "layer": "strip",
 +   "rect": [
 +    103.6,
@@ -814,14 +1134,244 @@ index 5778256..e62bab2 100644
 +   "px": [
 +    300,
 +    354
++   ],
++   "how": "the strip's block front: cut from previews/street/strip/test_strip_r2.json at its own place, the kerb along its top"
++  },
++  {
++   "file": "serit_26.jpg",
++   "layer": "strip",
++   "rect": [
++    78.7,
++    93,
++    -0.81,
++    1.21
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    1430,
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": -0.454
++  },
++  {
++   "file": "serit_27.jpg",
++   "layer": "strip",
++   "rect": [
++    93,
++    93.5,
++    -0.81,
++    1.21
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    50,
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": -0.454
++  },
++  {
++   "file": "serit_28.jpg",
++   "layer": "strip",
++   "rect": [
++    97.5,
++    100.5,
++    -0.81,
++    1.21
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    300,
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": -0.454
++  },
++  {
++   "file": "serit_29.jpg",
++   "layer": "strip",
++   "rect": [
++    93.5,
++    97.5,
++    -0.81,
++    1.21
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    400,
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": 0.146
++  },
++  {
++   "file": "serit_30.jpg",
++   "layer": "strip",
++   "rect": [
++    100.5,
++    101.1,
++    -0.81,
++    1.21
     ],
-    "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
+    "z": -0.81,
+    "ppm": 100.0,
+    "px": [
+     60,
+-    1000
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": -0.204
++  },
++  {
++   "file": "serit_31.jpg",
++   "layer": "strip",
++   "rect": [
++    101.1,
++    103,
++    -0.81,
++    1.21
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    190,
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": 0.146
++  },
++  {
++   "file": "serit_32.jpg",
++   "layer": "strip",
++   "rect": [
++    103.6,
++    106.6,
++    -0.81,
++    1.21
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    300,
++    202
++   ],
++   "how": "a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place (rect x0, x1, z0, z1; the picture's top row the far edge)",
++   "facing": "up",
++   "y": -0.454
++  },
++  {
++   "file": "serit_33.jpg",
++   "layer": "strip",
++   "rect": [
++    -0.81,
++    1.21,
++    -0.46,
++    0.146
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    202,
++    61
++   ],
++   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
++   "facing": "west",
++   "x": 93.49
++  },
++  {
++   "file": "serit_34.jpg",
++   "layer": "strip",
++   "rect": [
++    -0.81,
++    1.21,
++    -0.46,
++    -0.204
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    202,
++    26
++   ],
++   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
++   "facing": "west",
++   "x": 100.49
++  },
++  {
++   "file": "serit_35.jpg",
++   "layer": "strip",
++   "rect": [
++    -0.81,
++    1.21,
++    -0.21,
++    0.146
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    202,
++    36
++   ],
++   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
++   "facing": "west",
++   "x": 101.09
++  },
++  {
++   "file": "serit_36.jpg",
++   "layer": "strip",
++   "rect": [
++    -0.81,
++    1.21,
++    0.14,
++    4.3
++   ],
++   "z": -0.81,
++   "ppm": 100.0,
++   "px": [
++    200,
++    416
++   ],
++   "how": "a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)",
++   "facing": "west",
++   "x": 102.99
++  },
++  {
++   "file": "serit_37.png",
++   "layer": "strip",
++   "rect": [
++    78.7,
++    107.2,
++    -0.46,
++    0.7
++   ],
++   "z": 1.22,
++   "ppm": 100.0,
++   "px": [
++    2850,
++    116
+    ],
+-   "how": "the strip's block front: cut from previews/street/strip/strip.json at its own place, the kerb along its top"
++   "how": "the lane's back (pass S2a round 2): the raised pavement's kerb face and the parapet, cut-out"
    }
+  ]
+ }
 diff --git a/pipeline/backdrop/serit/lab_cards.json b/pipeline/backdrop/serit/lab_cards.json
-index 262e5ca..1628095 100644
+index 262e5ca..8687f3c 100644
 --- a/pipeline/backdrop/serit/lab_cards.json
 +++ b/pipeline/backdrop/serit/lab_cards.json
-@@ -18,6 +18,12 @@
+@@ -18,6 +18,26 @@
    {"asset": "bkd_serit_14", "x": 50.8, "y": -4.0, "z": -0.81, "width": 1.2, "height": 3.54, "nits": 1.8},
    {"asset": "bkd_serit_15", "x": 51.9, "y": -4.0, "z": 0.59, "width": 1.0, "height": 3.54, "nits": 1.8},
    {"asset": "bkd_serit_16", "x": 72.7, "y": -4.0, "z": -0.81, "width": 40.6, "height": 3.54, "nits": 1.8},
@@ -830,9 +1380,23 @@ index 262e5ca..1628095 100644
 +  {"asset": "bkd_serit_18", "x": 95.5, "y": -0.46, "z": -0.81, "width": 4.0, "height": 0.6, "nits": 1.8},
 +  {"asset": "bkd_serit_19", "x": 100.8, "y": -0.46, "z": -0.81, "width": 0.6, "height": 0.25, "nits": 1.8},
 +  {"asset": "bkd_serit_20", "x": 102.05, "y": -0.46, "z": -0.81, "width": 1.9, "height": 0.6, "nits": 1.8},
-+  {"asset": "bkd_serit_21", "x": 103.3, "y": 4.3, "z": -0.82, "width": 0.92, "height": 0.24, "nits": 1.8},
-+  {"asset": "bkd_serit_22", "x": 103.3, "y": -4.0, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8},
-+  {"asset": "bkd_serit_23", "x": 105.1, "y": -4.0, "z": -0.81, "width": 3.0, "height": 3.54, "nits": 1.8}
++  {"asset": "bkd_serit_21", "x": 103.3, "y": 4.3, "z": -0.82, "width": 0.92, "height": 0.15, "nits": 1.8},
++  {"asset": "bkd_serit_22", "x": 103.3, "y": 4.45, "z": -0.82, "width": 0.74, "height": 0.18, "nits": 1.8},
++  {"asset": "bkd_serit_23", "x": 103.3, "y": -0.46, "z": -0.82, "width": 0.7, "height": 0.8, "nits": 1.8},
++  {"asset": "bkd_serit_24", "x": 103.3, "y": -4.0, "z": -0.81, "width": 0.6, "height": 8.3, "nits": 1.8},
++  {"asset": "bkd_serit_25", "x": 105.1, "y": -4.0, "z": -0.81, "width": 3.0, "height": 3.54, "nits": 1.8},
++  {"asset": "bkd_serit_26", "x": 85.85, "y": -0.454, "z": -0.81, "width": 14.3, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_27", "x": 93.25, "y": -0.454, "z": -0.81, "width": 0.5, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_28", "x": 99.0, "y": -0.454, "z": -0.81, "width": 3.0, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_29", "x": 95.5, "y": 0.146, "z": -0.81, "width": 4.0, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_30", "x": 100.8, "y": -0.204, "z": -0.81, "width": 0.6, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_31", "x": 102.05, "y": 0.146, "z": -0.81, "width": 1.9, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_32", "x": 105.1, "y": -0.454, "z": -0.81, "width": 3.0, "height": 2.02, "nits": 1.8, "facing": "up"},
++  {"asset": "bkd_serit_33", "x": 93.49, "y": -0.46, "z": -0.81, "width": 2.02, "height": 0.606, "nits": 1.8, "facing": "west"},
++  {"asset": "bkd_serit_34", "x": 100.49, "y": -0.46, "z": -0.81, "width": 2.02, "height": 0.256, "nits": 1.8, "facing": "west"},
++  {"asset": "bkd_serit_35", "x": 101.09, "y": -0.21, "z": -0.81, "width": 2.02, "height": 0.356, "nits": 1.8, "facing": "west"},
++  {"asset": "bkd_serit_36", "x": 102.99, "y": 0.14, "z": -0.81, "width": 2.02, "height": 4.16, "nits": 1.8, "facing": "west"},
++  {"asset": "bkd_serit_37", "x": 92.95, "y": -0.46, "z": 1.22, "width": 28.5, "height": 1.16, "nits": 1.8}
   ]
  }
 diff --git a/pipeline/cozykit/cards.py b/pipeline/cozykit/cards.py
@@ -958,19 +1522,24 @@ index eb3ad9a..80470ab 100644
      except (CardError, OSError, ValueError, KeyError) as e:
          print('cards: %s' % e)
 diff --git a/pipeline/cozykit/strip.py b/pipeline/cozykit/strip.py
-index c9ae4a9..1ba5a10 100644
+index c9ae4a9..86c9d64 100644
 --- a/pipeline/cozykit/strip.py
 +++ b/pipeline/cozykit/strip.py
-@@ -35,6 +35,8 @@ GAP_DARK = 0.55            # the stone inside the cut in the lane
+@@ -35,6 +35,13 @@ GAP_DARK = 0.55            # the stone inside the cut in the lane
  NITS = 1.8                 # measured in the engine (PC round S, 2026-11-29): at the house row's 1.1 the wall came out at
                             # half the composite's brightness (7.2 against 13.7); 1.8 gives 13.5. The street cards stay 1.1.
  JOINT_DARK = 0.55          # the kerb's end against a lower step: a joint, 1 cm
 +FACE_Z = -0.8              # pass S2a: the strip's blocks' front (a 'beyond' face stands in that plane)
 +CAP_PROUD = 0.01           # pass S2a: a cap card stands this much further forward than its face's card
++# pass S2a round 2: cards that lie (cozykit.cards "facing"): the tops the camera looks down on, the west flanks it sees
++TOP_LIFT = 0.006           # a top card lies this far over its block's top (the 1 cm top skin reaches +4 mm)
++TOP_MAX = 3.0              # a block whose top is higher than this is seen from below (the gate pier): no top card
++FLANK_SHADE = (0.78, 0.72, 0.64)   # a west flank: out of the south sky, toward the afterglow (darker, a little warm)
++FLANK_LIP = 0.12           # m: the edge course along a low flank's top (the kerb picture's stone)
  DEFAULT_SRC = os.path.join(paths.REPO, 'previews', 'street', 'strip', 'strip.json')
  DEFAULT_TOOL = os.path.join(paths.REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
  DEFAULT_PROBE = os.path.join(paths.REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'probe_feel.json')
-@@ -88,31 +90,62 @@ def neighbour_top(fs, x, side_of, eps=1e-3):
+@@ -88,31 +95,101 @@ def neighbour_top(fs, x, side_of, eps=1e-3):
      return best
  
  
@@ -995,6 +1564,43 @@ index c9ae4a9..1ba5a10 100644
 +    return all(any(v[0] - 1e-6 <= x <= v[1] + 1e-6 and v[2] - 1e-6 <= y <= v[3] + 1e-6 for v in valid) for x, y in probe)
 +
 +
++def patches(src_doc, src_dir):
++    """[(picture, rect, blend)] pass S2a round 2: pictures laid over every face cut from another picture, with a
++    crossfade over blend (x): the wall rendered again east of the finished stretch (strip.json "patches")."""
++    import numpy as np
++    from PIL import Image
++    out = []
++    for p in src_doc.get('patches', []):
++        img = np.asarray(Image.open(os.path.join(src_dir, p['file'])).convert('RGB'), np.float32) / 255.0
++        out.append((img, [float(v) for v in p['rect']], [float(v) for v in p['blend']]))
++    return out
++
++
++def lay_patches(tile, pats, ppm, x0, x1, y0, y1):
++    """The face x0..x1, y0..y1 (tile: its pixels) with the patches laid over it, column weight 0 west of blend[0],
++    1 east of blend[1]; rows outside a patch's rect keep the tile."""
++    import numpy as np
++    for img, (px0, px1, py0, py1), (b0, b1) in pats:
++        if x1 <= b0 or x0 >= px1 or y1 <= py0 or y0 >= py1:
++            continue
++        h, w = tile.shape[:2]
++        xs = x0 + (np.arange(w) + 0.5) / ppm
++        ys = y1 - (np.arange(h) + 0.5) / ppm
++        wgt = np.clip((xs - b0) / max(b1 - b0, 1e-6), 0, 1) * ((xs >= px0) & (xs <= px1))
++        rows = (ys >= py0 - 1e-6) & (ys <= py1 + 1e-6)
++        cols = np.nonzero(wgt > 0)[0]
++        rr = np.nonzero(rows)[0]
++        if not len(cols) or not len(rr):
++            continue
++        c_src = np.clip(np.round((xs[cols] - px0) * ppm - 0.5).astype(int), 0, img.shape[1] - 1)
++        r_src = np.clip(np.round((py1 - ys[rr]) * ppm - 0.5).astype(int), 0, img.shape[0] - 1)
++        src = img[np.ix_(r_src, c_src)]
++        cur = tile[np.ix_(rr, cols)]
++        ww = wgt[cols][None, :, None]
++        tile[np.ix_(rr, cols)] = cur * (1 - ww) + src * ww
++    return tile
++
++
 +def caps(src_doc):
 +    """[('cap', x0, x1, y0, y1, None)] pass S stage 2a: stones that stand proud of a face (the gate pier's cap)."""
 +    return [('cap',) + tuple(float(v) for v in c['rect']) + (None,) for c in src_doc.get('caps', [])]
@@ -1011,6 +1617,7 @@ index c9ae4a9..1ba5a10 100644
 -    kx0 = src_doc['kerb']['rect'][0]
 -    valid = src_doc['wall']['valid']
 +    pics = pictures(src_doc, src_dir)
++    pats = patches(src_doc, src_dir)
 +    pier = src_doc.get('pier', {}).get('x')
      out = []
      for f in fs:
@@ -1026,6 +1633,7 @@ index c9ae4a9..1ba5a10 100644
          c0, c1 = int(round((x0 - wx0) * ppm)), int(round((x1 - wx0) * ppm))
          r0, r1 = int(round((wy1 - y1) * ppm)), int(round((wy1 - y0) * ppm))
          tile = wall[r0:r1, c0:c1].copy()
++        tile = lay_patches(tile, pats, ppm, x0, x1, y0, y1)
          if kind == 'gap':
              tile *= GAP_DARK
 +        elif kind == 'cap' or (pier and x0 >= pier[0] - 1e-3 and x1 <= pier[1] + 1e-3):
@@ -1042,7 +1650,105 @@ index c9ae4a9..1ba5a10 100644
              jw = max(1, int(round(0.01 * ppm)))
              for side, x in (('left', x0), ('right', x1)):
                  nb = neighbour_top(fs, x, side)
-@@ -150,6 +183,15 @@ def main(argv=None):
+@@ -123,6 +200,97 @@ def cut(src_doc, src_dir, fs):
+     return out, ppm
+ 
+ 
++def top_at(fs, x, skip=None):
++    """The highest top of the faces standing over x (the blocks' drawn tops), or None."""
++    best = None
++    for f in fs:
++        if f is skip or f[0] != 'face' or not (f[1] - 1e-6 <= x <= f[2] + 1e-6):
++            continue
++        best = f[4] if best is None else max(best, f[4])
++    return best
++
++
++def lying(src_doc, src_dir, fs, ppm):
++    """Pass S2a round 2: [(image, spec)] the tops, the west flanks and the lane's back.
++    spec: dict(kind, facing, x, y, z, width, height, rect, plane) in the lab's card convention (cozykit.cards)."""
++    import numpy as np
++    from PIL import Image
++    out = []
++    t = src_doc.get('tops')
++    if t:
++        img = np.asarray(Image.open(os.path.join(src_dir, t['file'])).convert('RGB'), np.float32) / 255.0
++        tx0, tx1, tz0, tz1 = [float(v) for v in t['rect']]
++        for f in fs:
++            kind, x0, x1, y0, y1, z = f
++            if kind != 'face' or y1 > TOP_MAX or x1 <= tx0:
++                continue
++            a = max(x0, tx0)
++            # what stands on this top (a face whose foot is this top) hides it: cut it out
++            spans = [(a, min(x1, tx1))]
++            for g in fs:
++                if g is f or g[0] != 'face' or abs(g[3] - y1) > 1e-3:
++                    continue
++                nxt = []
++                for p, q in spans:
++                    if g[2] <= p or g[1] >= q:
++                        nxt.append((p, q))
++                        continue
++                    if g[1] > p:
++                        nxt.append((p, g[1]))
++                    if g[2] < q:
++                        nxt.append((g[2], q))
++                spans = nxt
++            for p, q in spans:
++                if q - p < 0.05:
++                    continue
++                c0, c1 = int(round((p - tx0) * ppm)), int(round((q - tx0) * ppm))
++                out.append((img[:, c0:c1].copy(), dict(kind='top', facing='up', x=0.5 * (p + q), y=y1 + TOP_LIFT, z=tz0,
++                                                       width=q - p, height=tz1 - tz0, rect=[p, q, tz0, tz1], plane=y1 + TOP_LIFT)))
++    fl = src_doc.get('flanks')
++    pats = patches(src_doc, src_dir)
++    if fl and pats:
++        wall, (px0, px1, py0, py1), _b = pats[0]
++        kerb = None
++        if 'kerb_e' in src_doc:
++            kerb = np.asarray(Image.open(os.path.join(src_dir, src_doc['kerb_e']['file'])).convert('RGB'), np.float32) / 255.0
++            kx0 = float(src_doc['kerb_e']['rect'][0])
++        depth = (t and float(t['rect'][3]) - float(t['rect'][2])) or 2.02
++        z0 = (t and float(t['rect'][2])) or FACE_Z - HAIR
++        pier = src_doc.get('pier', {}).get('x')
++        for f in fs:
++            kind, x0, x1, y0, y1, z = f
++            if kind != 'face' or x0 < (t and float(t['rect'][0]) or 0.0) or y1 - y0 < 0.05:
++                continue
++            nb = top_at(fs, x0 - 0.01, skip=f)
++            if nb is None or nb > y1 - 0.02:
++                continue
++            is_pier = pier and abs(x0 - pier[0]) < 1e-3
++            src = fl['pier'] if is_pier else fl['rubble']
++            top = min(y1, py1) if is_pier else y1 + TOP_LIFT
++            c0 = int(round((src[0] - px0) * ppm))
++            c1 = c0 + int(round(depth * ppm))
++            r0, r1 = int(round((py1 - top) * ppm)), int(round((py1 - nb) * ppm))
++            tile = wall[r0:r1, c0:c1].copy()
++            if not is_pier and kerb is not None:
++                lr = min(tile.shape[0], int(round(FLANK_LIP * ppm)))
++                kc0 = int(round((x0 - depth - kx0) * ppm))
++                if kc0 >= 0 and kc0 + tile.shape[1] <= kerb.shape[1]:
++                    tile[:lr] = kerb[:lr, kc0:kc0 + tile.shape[1]]
++            tile = tile * np.asarray(FLANK_SHADE, np.float32)
++            w = tile.shape[1]
++            tile[:, :] *= np.linspace(0.85, 1.0, w, dtype=np.float32)[None, :, None]   # darker toward the back
++            out.append((np.clip(tile, 0, 1), dict(kind='flank', facing='west', x=x0 - HAIR, y=nb, z=z0, width=depth,
++                                                  height=top - nb, rect=[z0, z0 + depth, nb, top], plane=x0 - HAIR)))
++    b = src_doc.get('back')
++    if b:
++        im = Image.open(os.path.join(src_dir, b['file'])).convert('RGBA')
++        img = np.asarray(im, np.float32) / 255.0
++        bx0, bx1, by0, by1 = [float(v) for v in b['rect']]
++        out.append((img, dict(kind='back', facing='front', x=0.5 * (bx0 + bx1), y=by0, z=float(b['z']), width=bx1 - bx0,
++                              height=by1 - by0, rect=[bx0, bx1, by0, by1], plane=None)))
++    return out
++
++
+ def main(argv=None):
+     argv = list(sys.argv[1:] if argv is None else argv)
+ 
+@@ -150,10 +318,20 @@ def main(argv=None):
          with open(src, encoding='utf-8') as f:
              sdoc = json.load(f)
          fs = faces(strip['blocks'], pdoc['statics'], strip['collision'].get('voids', []))
@@ -1056,24 +1762,70 @@ index c9ae4a9..1ba5a10 100644
 +            fs.append(('face',) + tuple(float(v) for v in b['rect']) + (FACE_Z,))
 +        fs.sort(key=lambda f: (f[1], f[3]))
          tiles, ppm = cut(sdoc, os.path.dirname(src), fs)
++        more = lying(sdoc, os.path.dirname(src), fs, ppm)
          os.makedirs(DEST, exist_ok=True)
          for fn in os.listdir(DEST):
-@@ -163,7 +205,8 @@ def main(argv=None):
+-            if fn.startswith(STREET + '_') and fn.endswith('.jpg'):
++            if fn.startswith(STREET + '_') and fn.endswith(('.jpg', '.png')):
+                 os.remove(os.path.join(DEST, fn))
+         tl, lab = [], []
+         for n, (img, (kind, x0, x1, y0, y1, z)) in enumerate(tiles):
+@@ -163,10 +341,38 @@ def main(argv=None):
              tl.append(dict(file=fn, layer='strip', rect=[round(x0, 4), round(x1, 4), round(y0, 4), round(y1, 4)], z=zc, ppm=ppm,
                             px=[int(img.shape[1]), int(img.shape[0])],
                             how='%s: cut from %s at its own place%s' % (
 -                               'the strip\'s block front' if kind == 'face' else 'the back of the cut in the lane, darker',
 +                               {'face': 'the strip\'s block front', 'gap': 'the back of the cut in the lane, darker',
-+                                'cap': 'the gate pier\'s cap stone, proud of its face'}[kind],
++                                'cap': 'a stone of the gate pier proud of its face'}[kind],
                                 os.path.relpath(src, paths.REPO), ', the kerb along its top' if kind == 'face' else '')))
              lab.append(dict(asset=cards.card_id(STREET, 'strip', n), x=round(0.5 * (x0 + x1), 4), y=round(y0, 4), z=zc,
                              width=round(x1 - x0, 4), height=round(y1 - y0, 4), nits=NITS))
++        # pass S2a round 2: the tops, the flanks, the lane's back (after the faces: the faces keep their ids)
++        for k, (img, sp) in enumerate(more):
++            n = len(tiles) + k
++            alpha = img.shape[2] == 4
++            fn = '%s_%d.%s' % (STREET, n, 'png' if alpha else 'jpg')
++            im = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA' if alpha else 'RGB')
++            if alpha:
++                im.save(os.path.join(DEST, fn))
++            else:
++                im.save(os.path.join(DEST, fn), quality=92, subsampling=0)
++            r = [round(v, 4) for v in sp['rect']]
++            tile = dict(file=fn, layer='strip', rect=r, z=round(sp['z'], 4), ppm=ppm, px=[int(img.shape[1]), int(img.shape[0])],
++                        how={'top': 'a top of the lane (pass S2a round 2), lying: cut from the tops picture at its own place '
++                                    '(rect x0, x1, z0, z1; the picture\'s top row the far edge)',
++                             'flank': 'a west flank the camera sees (pass S2a round 2), side-on: cut from the built flank '
++                                      'faces of the wall picture (rect z0, z1, y0, y1; its left column the far edge)',
++                             'back': 'the lane\'s back (pass S2a round 2): the raised pavement\'s kerb face and the parapet, '
++                                     'cut-out'}[sp['kind']])
++            if sp['facing'] != 'front':
++                tile['facing'] = sp['facing']
++                tile['y' if sp['facing'] == 'up' else 'x'] = round(sp['plane'], 4)
++            tl.append(tile)
++            c = dict(asset=cards.card_id(STREET, 'strip', n), x=round(sp['x'], 4), y=round(sp['y'], 4), z=round(sp['z'], 4),
++                     width=round(sp['width'], 4), height=round(sp['height'], 4), nits=NITS)
++            if sp['facing'] != 'front':
++                c['facing'] = sp['facing']
++            lab.append(c)
+         meta = dict(about='Sunturn feel lab pass S: the strip\'s front faces as the street\'s wall (cozykit/strip.py from '
+                           '%s). Metres: +X right, +Y up, z behind the play lane (the faces are at z -0.8).' % os.path.relpath(src, paths.REPO),
+                     tiles=tl)
+@@ -178,7 +384,8 @@ def main(argv=None):
+                     'written by cozykit/strip.py, do not edit by hand (tune nits in probe_feel.json, then here).",\n "backdrop": [\n')
+             f.write(',\n'.join('  ' + json.dumps(c, ensure_ascii=False) for c in lab))
+             f.write('\n ]\n}\n')
+-        print('strip: %d faces (%d gap) -> %d cards in %s' % (len(fs), sum(1 for f in fs if f[0] == 'gap'), len(lab), paths.rel_to_repo(DEST)))
++        print('strip: %d faces (%d gap), %d lying or behind -> %d cards in %s' % (len(fs), sum(1 for f in fs if f[0] == 'gap'), len(more),
++                                                                               len(lab), paths.rel_to_repo(DEST)))
+         ids, errors = cards.build(os.path.join(DEST, 'backdrop.json'), STREET, out_root, catalog)
+     except (StripError, cards.CardError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+         print('strip: %s' % e)
 diff --git a/pipeline/previz/street/east.py b/pipeline/previz/street/east.py
 new file mode 100644
-index 0000000..de34c1d
+index 0000000..c493dbb
 --- /dev/null
 +++ b/pipeline/previz/street/east.py
-@@ -0,0 +1,684 @@
+@@ -0,0 +1,849 @@
 +"""The street's east end: the house row ends and the street opens to the valley (feel lab pass S stage 2a, brief
 +docs/handoff/briefs/feel_lab_passS2_east_end.md). From pipeline/:
 +
@@ -1141,7 +1893,7 @@ index 0000000..de34c1d
 +# card's dark flank); the land beyond the parapet (object index LAND_INDEX) is taken further, by depth, toward the
 +# painted sky's own colour at the horizon, so the valley dissolves into the dusk as a deep valley does
 +LAND_INDEX = 6
-+DEEP_AIR = dict(d0=550.0, d1=5000.0, amt=0.88, near_dark=0.45)
++DEEP_AIR = dict(d0=550.0, d1=6000.0, amt=0.66, near_dark=0.38)   # round 2: less (the fields must show)
 +# ---- pass S2a round 2 (the jury: "no warm light anywhere after F0", "the flat terrace wall", "the blue polygon in
 +# the sky gap"): the front render reaches west to FRONT_W and replaces layer_front_3.png from REPLACE_W on (the
 +# finished stretch's frame at x 70 sees the house tiles to x 79.15); a few rooms of the row are lit (a curtain, a
@@ -1287,10 +2039,17 @@ index 0000000..de34c1d
 +        me.vertices.foreach_get('co', co)
 +        co = co.reshape(-1, 3)
 +        w = smooth(-450.0, -120.0, co[:, 0]) * (1.0 - smooth(650.0, 1150.0, co[:, 0]))
-+        co[:, 2] = co[:, 2] * (1.0 - w) - 80.0 * w
++        right = smooth(650.0, 1400.0, co[:, 0])
++        # round 2 (the jury: "a flat cut-out wedge"): the right-hand range stands higher, so its summit holds the
++        # last sun above the earth's shadow line (the round-3 alpenglow, its own light), and its ridge is broken
++        # (fbm, ~150 m and ~45 m), not a ruled edge
++        rough = 55.0 * fbm2(co[:, 0] / 160.0, co[:, 1] / 160.0, 11) + 18.0 * fbm2(co[:, 0] / 45.0, co[:, 1] / 45.0, 12)
++        co[:, 2] = (co[:, 2] * (1.0 + 0.3 * right) + rough * smooth(0.0, 300.0, co[:, 2])) * (1.0 - w) - 80.0 * w
 +        me.vertices.foreach_set('co', co.reshape(-1))
 +        me.update()
-+    land_m = B.mat_plaster('east_land', '#3B382F', stain='#121410', scale=0.012)    # scrub and bare soil, km-sized
++        mtn.data.materials.clear()
++        mtn.data.materials.append(mat_range('east_range'))
++    land_m = mat_land('east_land')       # round 2: fields, groves and scrub, not one flat colour
 +    val = terrain_mesh('east_valley', (-2500.0, 3200.0), (4.0, 5200.0), 240, 150, valley_y, land_m, zpow=2.2)
 +    val.pass_index = LAND_INDEX  # its own index: assemble() gives the land the valley's deep air (see deep_air)
 +    # the town's far quarter on the far slope: blocks of houses, the tower, a few lit windows; cypresses
@@ -1339,14 +2098,172 @@ index 0000000..de34c1d
 +        z = qrng.uniform(600.0, 1500.0)
 +        x, y = place(tx, z)
 +        B.piece('env_cypress', 'east_cyp_%d' % i, (x, y - 0.5, z), qrng.uniform(0, 360), qrng.uniform(1.0, 1.5))
-+    for i in range(110):                # olive terraces: rows of crowns along the contour, in the valley's air
-+        row = qrng.randrange(9)
-+        z = 620.0 + row * 85.0 + qrng.uniform(-6, 6)
-+        tx = qrng.uniform(-0.06, 0.56)
-+        x, y = place(tx, z)
-+        o = B.piece('env_olive_tree', 'east_olv_%d' % i, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.1, 1.6))
-+        o.pass_index = 0
++    # round 2 (the jury: "tiny identical tree sprites stamped across it"): groves, not singletons: olive groves on
++    # the terraces as clumps of 8-18 crowns, cypress rows along the field edges; none in the air she flies through
++    # (tan x 0.0 .. 0.2, the middle of the view, stays open fields)
++    k = 0
++    for g in range(11):
++        tx = qrng.choice((qrng.uniform(-0.07, -0.01), qrng.uniform(0.22, 0.56), qrng.uniform(0.26, 0.5)))
++        zc = qrng.uniform(560.0, 1250.0)
++        for i in range(qrng.randint(8, 18)):
++            z = zc + qrng.gauss(0.0, 28.0)
++            x, y = place(tx + qrng.gauss(0.0, 0.012), z)
++            o = B.piece('env_olive_tree', 'east_olv_%d' % k, (x, y - 0.3, z), qrng.uniform(0, 360), qrng.uniform(1.3, 2.2))
++            o.pass_index = 0
++            k += 1
++    for r in range(5):
++        tx0 = qrng.choice((qrng.uniform(-0.07, -0.02), qrng.uniform(0.24, 0.48)))
++        z = qrng.uniform(650.0, 1300.0)
++        for i in range(qrng.randint(5, 11)):
++            x, y = place(tx0 + i * 0.006, z + i * 3.0)
++            B.piece('env_cypress', 'east_cyprow_%d_%d' % (r, i), (x, y - 0.5, z + i * 3.0), qrng.uniform(0, 360), qrng.uniform(1.2, 1.5))
++    print('[east] %d olives in groves, 5 cypress rows' % k, flush=True)
 +    return made
++
++
++def fbm2(x, y, seed):
++    """Value-noise fbm in [-0.5, 0.5] (pipeline/vista/land.fbm), numpy arrays."""
++    import sys
++    if C.PIPE not in sys.path:
++        sys.path.insert(0, C.PIPE)
++    from vista import land
++    return land.fbm(np.asarray(x, np.float64), np.asarray(y, np.float64), octaves=4, seed=seed)
++
++
++def mat_range(name):
++    """Round 2: the mountain as rock and maquis: limestone where it is steep (gullies and crags, streaked), dark
++    maquis and pine where it is gentle, scree fans; textured at 20-150 m so the face reads at 3-6 km."""
++    import bpy
++    from .build import _nodes
++    from .common import srgb
++    m = bpy.data.materials.new(name)
++    nt, out = _nodes(m)
++    bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
++    geo = nt.nodes.new('ShaderNodeNewGeometry')
++
++    def noise(scale, detail=6.0):
++        n = nt.nodes.new('ShaderNodeTexNoise')
++        n.inputs['Scale'].default_value = scale
++        n.inputs['Detail'].default_value = detail
++        nt.links.new(geo.outputs['Position'], n.inputs['Vector'])
++        return n
++
++    def ramp(src, stops):
++        r = nt.nodes.new('ShaderNodeValToRGB')
++        cr = r.color_ramp
++        cr.elements[0].position, cr.elements[0].color = stops[0][0], (*srgb(stops[0][1]), 1)
++        cr.elements[1].position, cr.elements[1].color = stops[-1][0], (*srgb(stops[-1][1]), 1)
++        for pos, hexc in stops[1:-1]:
++            e = cr.elements.new(pos)
++            e.color = (*srgb(hexc), 1)
++        nt.links.new(src, r.inputs['Fac'])
++        return r.outputs['Color']
++
++    def mix(a, b, fac):
++        n = nt.nodes.new('ShaderNodeMix')
++        n.data_type = 'RGBA'
++        nt.links.new(fac, n.inputs['Factor'])
++        nt.links.new(a, n.inputs['A'])
++        nt.links.new(b, n.inputs['B'])
++        return n.outputs['Result']
++    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
++    nt.links.new(geo.outputs['Normal'], sep.inputs[0])
++    steep = nt.nodes.new('ShaderNodeMapRange')              # 0 where the normal points up, 1 on crags
++    steep.inputs['From Min'].default_value = 0.82
++    steep.inputs['From Max'].default_value = 0.55
++    nt.links.new(sep.outputs['Z'], steep.inputs['Value'])
++    veg = ramp(noise(0.012, 8.0).outputs['Fac'], [(0.35, '#1E211A'), (0.55, '#2B2A22'), (0.7, '#3A362C')])
++    rock = ramp(noise(0.03, 10.0).outputs['Fac'], [(0.3, '#4E4A42'), (0.5, '#6E685C'), (0.7, '#8A8272')])
++    streak = noise(0.05, 4.0)
++    sf = nt.nodes.new('ShaderNodeMapRange')
++    sf.inputs['From Min'].default_value = 0.45
++    sf.inputs['From Max'].default_value = 0.6
++    nt.links.new(streak.outputs['Fac'], sf.inputs['Value'])
++    mx = nt.nodes.new('ShaderNodeMath')
++    mx.operation = 'MAXIMUM'
++    nt.links.new(steep.outputs['Result'], mx.inputs[0])
++    nt.links.new(sf.outputs['Result'], mx.inputs[1])
++    mx2 = nt.nodes.new('ShaderNodeMath')
++    mx2.operation = 'MULTIPLY'
++    mx2.use_clamp = True
++    nt.links.new(mx.outputs[0], mx2.inputs[0])
++    mx2.inputs[1].default_value = 0.85
++    col = mix(veg, rock, mx2.outputs[0])
++    nt.links.new(col, bs.inputs['Base Color'])
++    bs.inputs['Roughness'].default_value = 0.95
++    bs.inputs['Specular IOR Level'].default_value = 0.1
++    bump = nt.nodes.new('ShaderNodeBump')
++    bump.inputs['Strength'].default_value = 0.6
++    nt.links.new(noise(0.08, 8.0).outputs['Fac'], bump.inputs['Height'])
++    nt.links.new(bump.outputs['Normal'], bs.inputs['Normal'])
++    nt.links.new(bs.outputs[0], out.inputs['Surface'])
++    return m
++
++
++def mat_land(name):
++    """Round 2: the valley's land: fields of uneven size (Voronoi cells ~60-140 m) each its own colour (stubble,
++    ploughed earth, dark olive groves, grey-green scrub), furrows in a field, hedge-dark seams between them."""
++    import bpy
++    from .build import _nodes
++    from .common import srgb
++    m = bpy.data.materials.new(name)
++    nt, out = _nodes(m)
++    bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
++    geo = nt.nodes.new('ShaderNodeNewGeometry')
++    vor = nt.nodes.new('ShaderNodeTexVoronoi')
++    vor.inputs['Scale'].default_value = 0.011
++    vor.inputs['Randomness'].default_value = 0.9
++    nt.links.new(geo.outputs['Position'], vor.inputs['Vector'])
++    sep = nt.nodes.new('ShaderNodeSeparateColor')
++    nt.links.new(vor.outputs['Color'], sep.inputs[0])
++    r = nt.nodes.new('ShaderNodeValToRGB')
++    cr = r.color_ramp
++    cr.interpolation = 'CONSTANT'
++    pal = ['#3B3628', '#4E4430', '#2A2A20', '#5A4E3A', '#34332A', '#463E30', '#26261E']
++    cr.elements[0].color = (*srgb(pal[0]), 1)
++    cr.elements[1].position = 0.999
++    cr.elements[1].color = (*srgb(pal[-1]), 1)
++    for i, c in enumerate(pal[1:-1]):
++        e = cr.elements.new((i + 1) / (len(pal) - 1))
++        e.color = (*srgb(c), 1)
++    nt.links.new(sep.outputs[0], r.inputs['Fac'])
++    edge = nt.nodes.new('ShaderNodeTexVoronoi')               # the seams: hedges and walls between the fields
++    edge.feature = 'DISTANCE_TO_EDGE'
++    edge.inputs['Scale'].default_value = 0.011
++    edge.inputs['Randomness'].default_value = 0.9
++    nt.links.new(geo.outputs['Position'], edge.inputs['Vector'])
++    em = nt.nodes.new('ShaderNodeMapRange')
++    em.inputs['From Min'].default_value = 0.0
++    em.inputs['From Max'].default_value = 0.06
++    em.inputs['To Min'].default_value = 0.45
++    em.inputs['To Max'].default_value = 1.0
++    nt.links.new(edge.outputs['Distance'], em.inputs['Value'])
++    nz = nt.nodes.new('ShaderNodeTexNoise')
++    nz.inputs['Scale'].default_value = 0.07
++    nz.inputs['Detail'].default_value = 6.0
++    nt.links.new(geo.outputs['Position'], nz.inputs['Vector'])
++    nm = nt.nodes.new('ShaderNodeMapRange')
++    nm.inputs['To Min'].default_value = 0.75
++    nm.inputs['To Max'].default_value = 1.2
++    nt.links.new(nz.outputs['Fac'], nm.inputs['Value'])
++    k = nt.nodes.new('ShaderNodeMath')
++    k.operation = 'MULTIPLY'
++    nt.links.new(em.outputs['Result'], k.inputs[0])
++    nt.links.new(nm.outputs['Result'], k.inputs[1])
++    mul = nt.nodes.new('ShaderNodeMix')
++    mul.data_type = 'RGBA'
++    mul.blend_type = 'MULTIPLY'
++    mul.inputs['Factor'].default_value = 1.0
++    nt.links.new(r.outputs['Color'], mul.inputs['A'])
++    comb = nt.nodes.new('ShaderNodeCombineColor')
++    for i in range(3):
++        nt.links.new(k.outputs[0], comb.inputs[i])
++    nt.links.new(comb.outputs[0], mul.inputs['B'])
++    nt.links.new(mul.outputs['Result'], bs.inputs['Base Color'])
++    bs.inputs['Roughness'].default_value = 0.95
++    bs.inputs['Specular IOR Level'].default_value = 0.15
++    nt.links.new(bs.outputs[0], out.inputs['Surface'])
++    return m
 +
 +
 +def mat_curtain(name, hexc, nits, phase, y0=0.0, y1=1.0):
@@ -1759,7 +2676,7 @@ index 0000000..de34c1d
 +if __name__ == '__main__':
 +    main()
 diff --git a/pipeline/previz/street/strip.py b/pipeline/previz/street/strip.py
-index db125f0..44fb085 100644
+index db125f0..0c6f3fa 100644
 --- a/pipeline/previz/street/strip.py
 +++ b/pipeline/previz/street/strip.py
 @@ -39,8 +39,13 @@ PARTS = {                           # game x0, x1, y0, y1
@@ -1776,7 +2693,7 @@ index db125f0..44fb085 100644
  # The wall faces only the dusk sky (the street's lamps and windows are behind it): straight from the render it
  # sits at the dark lane band's level and bluer than the houses' ground floors. Before the shared grade it gets
  # this exposure and white balance (linear), so it reads as the houses' own masonry at dusk and stays below them.
-@@ -61,6 +66,54 @@ DRAINS = [(33.3, -1.9), (45.6, -2.3), (57.2, -1.7), (71.0, -2.1), (86.4, -1.8)]
+@@ -61,6 +66,55 @@ DRAINS = [(33.3, -1.9), (45.6, -2.3), (57.2, -1.7), (71.0, -2.1), (86.4, -1.8)]
  RINGS = [(40.1, -1.05), (64.6, -1.25), (82.2, -0.95)]
  PLASTER = [(36.0, -0.9, 1.9, 1.3), (55.6, -1.3, 2.3, 1.5), (66.8, -0.5, 1.4, 1.0), (91.0, -1.6, 1.7, 1.2)]
  ROOTS = [(31.6, -0.25, 1.5), (47.4, -0.6, 1.1), (63.2, -0.75, 1.7), (73.9, -0.7, 0.9), (90.2, -0.7, 1.3)]
@@ -1811,8 +2728,9 @@ index db125f0..44fb085 100644
 +PLINTH_E = (102.95, 103.65, -0.46, 0.34)                 # the pier's plinth course, proud of its face
 +CAPS_M = [(102.84, 103.76, PIER_TOP, PIER_TOP + 0.15),   # the cap: a projecting slab and a block on it
 +          (102.93, 103.67, PIER_TOP + 0.15, PIER_TOP + 0.33)]
-+FLANK_PIER = (108.6, 110.62)       # in wall_m: the pier's west flank built face-on (2.02 m: the strip's depth)
-+FLANK_RUBBLE = (104.3, 106.32)     # in wall_m: the rubble the low flanks are cut from (terrace, step, landing)
++FLANK_PIER = (108.56, 110.58)      # in wall_m: the pier's west flank built face-on (2.02 m: the strip's depth)
++FLANK_RUBBLE = (104.3, 106.32)     # in wall_m: the rubble the low flanks are cut from (the wall past the gate, above
++                                   # the lane, where no face shows it)
 +TOP_Y = -0.46
 +TOPS_GX = (78.7, 106.6)
 +TOPS_Z = (-0.81, 1.21)
@@ -1831,7 +2749,7 @@ index db125f0..44fb085 100644
  
  
  def s(x):
-@@ -227,12 +280,13 @@ def mat_mortar(name):
+@@ -227,12 +281,13 @@ def mat_mortar(name):
  # ------------------------------------------------------------------------------------------------
  # geometry
  # ------------------------------------------------------------------------------------------------
@@ -1846,7 +2764,7 @@ index db125f0..44fb085 100644
      rng = np.random.default_rng(seed)
      verts, faces, crown, rnd = [], [], [], []
      y = y0
-@@ -303,9 +357,10 @@ def bevelled(ob, w=0.012, seg=2):
+@@ -303,9 +358,10 @@ def bevelled(ob, w=0.012, seg=2):
      return ob
  
  
@@ -1859,7 +2777,7 @@ index db125f0..44fb085 100644
      y = y0
      k = 0
      row = 0
-@@ -367,7 +422,7 @@ def root(name, gx, gy, length, mat, rng):
+@@ -367,7 +423,7 @@ def root(name, gx, gy, length, mat, rng):
      return obs
  
  
@@ -1868,7 +2786,7 @@ index db125f0..44fb085 100644
      import bpy
      from . import backdrop as BD
      from . import build as B
-@@ -455,11 +510,340 @@ def build_wall(samples):
+@@ -455,11 +511,347 @@ def build_wall(samples):
          md.limit_method = 'NONE'
          x += ln
          k += 1
@@ -1981,8 +2899,6 @@ index db125f0..44fb085 100644
 +    for i, (x0, x1, course) in enumerate(SEGMENTS_M):
 +        ob, n = rubble('strip_rubble_m%d' % i, x0, x1, -4.6, PIER_TOP + 0.6, M['stones'], 400 + i, course, holes)
 +        stones += n
-+    ob, n = rubble('strip_rubble_mf', FLANK_RUBBLE[0] - 0.4, FLANK_RUBBLE[1] + 0.4, -1.2, 0.6, M['stones'], 420, (0.19, 0.34), [])
-+    stones += n
 +    nd = pier_faces('strip_pier_m', PIER_E[0], PIER_E[1], FLANK_PIER[0], FLANK_PIER[1], -4.6, PIER_TOP, M['dressed'], rng)
 +    B.quad('strip_bed_mf', [(s(FLANK_PIER[0] - 0.3), -4.6, FACE_Z), (s(FLANK_PIER[1] + 0.3), -4.6, FACE_Z),
 +                            (s(FLANK_PIER[1] + 0.3), PIER_TOP + 0.6, FACE_Z), (s(FLANK_PIER[0] - 0.3), PIER_TOP + 0.6, FACE_Z)], M['mortar'])
@@ -2038,7 +2954,7 @@ index db125f0..44fb085 100644
 +    z0 = TOPS_Z[0] + 0.35
 +    for i, (a, b) in enumerate(((DRAIN_X[1], TERRACE_X[0]), (TERRACE_X[1], STEP_X[0]), (PIER_E[0], TOPS_GX[1] + 0.3))):
 +        made.append(R3.cobbles('strip_top_setts%d' % i, (s(a), s(b)), (z0, TOPS_Z[1] + 0.2), TOP_Y, sm, seed=61 + i,
-+                               size=(0.1, 0.17), frustum=False, gutter=(0.9, TOPS_Z[1] + 0.2), sunk=0.06, arc=0.03))
++                               size=(0.13, 0.22), frustum=False, gutter=(0.9, TOPS_Z[1] + 0.2), sunk=0.06, arc=0.03))
 +    flag = M['dressed']
 +    for name, (a, b), dl in (('terrace', TERRACE_X, (0.5, 0.9)), ('landing', LANDING_X, (0.45, 0.8)), ('step', STEP_X, (0.6, 0.6))):
 +        z = z0
@@ -2102,8 +3018,9 @@ index db125f0..44fb085 100644
 +        md.limit_method = 'NONE'
 +        x += ln
 +        k += 1
-+    for j, (cx, cy, w, h) in enumerate(((98.6, 0.05, 1.6, 0.5), (102.3, 0.0, 1.1, 0.45), (105.4, 0.08, 1.4, 0.5))):
-+        ngon('strip_back_lime%d' % j, cx, cy, w, h, fz - 0.05, M['plaster'], rng, rough=0.25)
++    lime = B.mat_plaster('strip_back_lime', '#4E4840', stain='#2E2A25', scale=2.4)    # old lime, darker than the wall's
++    for j, (cx, cy, w, h) in enumerate(((98.9, -0.12, 0.9, 0.32), (102.6, -0.2, 0.7, 0.28), (105.6, -0.05, 0.8, 0.3))):
++        ngon('strip_back_lime%d' % j, cx, cy, w, h, fz - 0.045, lime, rng, rough=0.32)
 +    x = PARAPET[0] + 0.36
 +    j = 0
 +    while x < BACK_GX[1] + 0.3:                                   # the coping
@@ -2167,6 +3084,14 @@ index db125f0..44fb085 100644
 +            continue
 +        o.hide_render = not mine
 +        o.visible_camera = mine
++    # what stands nearer than the lane's back in the street's world (a gate's step, pots: z < 1.3) would throw a hard
++    # black shadow on the tops and the back, which have no such thing in front of them in the game: no shadows
++    from mathutils import Vector
++    for o in sc.objects:
++        if o.type != 'MESH' or o.name.startswith('strip_'):
++            continue
++        near = min((o.matrix_world @ Vector(c)).y for c in o.bound_box) < BACK_Z + 0.08
++        o.visible_shadow = not (near and part in ('tops_e', 'back_e')) if near else o.visible_shadow
 +    x0, x1, y0, y1 = PARTS[part]
 +    cam = sc.camera
 +    cd = cam.data
@@ -2209,7 +3134,7 @@ index db125f0..44fb085 100644
  def set_camera(sc, part, ppm):
      from .build import S2B
      x0, x1, y0, y1 = PARTS[part]
-@@ -481,15 +865,15 @@ def set_camera(sc, part, ppm):
+@@ -481,15 +873,15 @@ def set_camera(sc, part, ppm):
  
  def render_parts(parts, ppm, samples, test=False):
      import bpy
@@ -2228,7 +3153,7 @@ index db125f0..44fb085 100644
          print('[strip] rendering %s %dx%d, %d spp' % (p, sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples), flush=True)
          bpy.ops.render.render(write_still=True)
          print('[strip] %s rendered in %.0f s' % (p, time.time() - t1), flush=True)
-@@ -498,7 +882,7 @@ def render_parts(parts, ppm, samples, test=False):
+@@ -498,7 +890,7 @@ def render_parts(parts, ppm, samples, test=False):
  # ------------------------------------------------------------------------------------------------
  # grading and assembly (numpy only)
  # ------------------------------------------------------------------------------------------------
@@ -2237,7 +3162,7 @@ index db125f0..44fb085 100644
      """A multiplier field: the wall darkens toward its foot (damp), with streaks under the drains and rust under
      the rings. Rows from y1 (top) down to y0, columns from game x0."""
      from scipy.ndimage import gaussian_filter
-@@ -511,13 +895,13 @@ def damp(h, w, y0, y1, x0, ppm, seed=5):
+@@ -511,13 +903,13 @@ def damp(h, w, y0, y1, x0, ppm, seed=5):
      patches = patches / (patches.std() + 1e-6)
      from PIL import Image
      pz = np.asarray(Image.fromarray(patches.astype(np.float32)).resize((w, h), Image.BILINEAR))
@@ -2254,7 +3179,7 @@ index db125f0..44fb085 100644
          dy = np.clip((y - 0.08 - Y) / 0.6, 0, 1)
          k *= 1.0 - 0.12 * (Y < y - 0.08) * np.exp(-((X - x) / 0.04) ** 2) * (1 - dy)
      return k.astype(np.float32)
-@@ -586,6 +970,152 @@ def assemble(ppm, test=False):
+@@ -586,6 +978,154 @@ def assemble(ppm, test=False):
      print('[strip] assembled: wall %dx%d, kerb %dx%d' % (W, H, kerb.shape[1], kerb.shape[0]), flush=True)
  
  
@@ -2334,7 +3259,9 @@ index db125f0..44fb085 100644
 +    print('[strip] east assembled: wall_e %dx%d, kerb_e %dx%d' % (W, H, W, kc.shape[0]), flush=True)
 +
 +
-+TOP_GAIN = 1.0                # the tops face the sky: the render's own light, the wall's white balance
++TOP_GAIN = 3.2                # the tops face the sky (the whole dome; the faces half of it, the houses' side shut): set so
++                              # the lane reads at the finished stretch's lane level in the composites (F0: sRGB ~0.2)
++BACK_GAIN = 2.0               # the lane's back: as lit as the houses' feet beside it (F0's band under the houses: ~0.11)
 +LIP = 0.035                   # m: the kerb's worn front edge on the tops picture (it catches the sky)
 +
 +
@@ -2371,7 +3298,7 @@ index db125f0..44fb085 100644
 +    Image.fromarray((tg * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, pre + 'tops_e.jpg'), quality=93, subsampling=0)
 +    # the back
 +    rgb, al, _ = P.load(os.path.join(EXR_E, pre + 'back_e.exr'))
-+    bg, ba = grade_card(rgb * GAIN, al, Lx, ppm)
++    bg, ba = grade_card(rgb * GAIN * BACK_GAIN, al, Lx, ppm)
 +    gr = np.random.default_rng(17).normal(0, 0.012, bg.shape[:2]).astype(np.float32)
 +    bg = np.clip(bg + gr[..., None], 0, 1)
 +    a = (np.clip(al, 0, 1) >= 0.5).astype(np.float32)
@@ -2407,7 +3334,7 @@ index db125f0..44fb085 100644
  def main():
      argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
      ap = argparse.ArgumentParser()
-@@ -596,7 +1126,25 @@ def main():
+@@ -596,7 +1136,25 @@ def main():
      ap.add_argument('--test', action='store_true', help='every part at 20 px/m, 16 spp, then assemble')
      ap.add_argument('--test-ppm', type=int, default=20)
      ap.add_argument('--window', default=None, help='test only: x0,x1 (game) for the wall and the kerb, at --test-ppm')
@@ -2433,7 +3360,7 @@ index db125f0..44fb085 100644
      if a.test:
          parts = ['wall', 'pillar_w', 'pillar_e', 'kerb']
          if a.window:
-@@ -614,6 +1162,8 @@ def main():
+@@ -614,6 +1172,8 @@ def main():
          render_parts(parts, a.ppm, a.samples)
      if a.assemble:
          assemble(a.ppm)
@@ -2442,3 +3369,55 @@ index db125f0..44fb085 100644
  
  
  if __name__ == '__main__':
+diff --git a/pipeline/tests/test_cozykit.py b/pipeline/tests/test_cozykit.py
+index b798391..9b9ffae 100644
+--- a/pipeline/tests/test_cozykit.py
++++ b/pipeline/tests/test_cozykit.py
+@@ -333,5 +333,47 @@ class IngestTests(TmpCase):
+             self.assertEqual(sha1(outs[0] + ext), sha1(outs[1] + ext), 'ingest bytes differ: ' + ext)
+ 
+ 
++class CardFacingTests(unittest.TestCase):
++    """Pass S2a round 2: a backdrop card's quad may lie flat (a top) or stand side-on (a flank); its single-sided
++    face must look where the camera is (the winding agrees with the normal), its origin where the lab places it."""
++
++    def quad(self, facing):
++        from cozykit import cards
++        from PIL import Image
++        buf = io.BytesIO()
++        Image.new('RGB', (8, 4), (90, 80, 70)).save(buf, 'JPEG')
++        g = glb.read_glb(cards.card_glb('bkd_test_%s' % facing, 2.0, 1.0, buf.getvalue(), 'image/jpeg', 1.0, 1.0, False, facing))
++        prim = g.json['meshes'][0]['primitives'][0]
++        pos, _ = g.accessor(prim['attributes']['POSITION'])
++        nrm, _ = g.accessor(prim['attributes']['NORMAL'])
++        idx, _ = g.accessor(prim['indices'])
++        p = [tuple(pos[3 * i:3 * i + 3]) for i in range(len(pos) // 3)]
++        return p, tuple(nrm[0:3]), idx
++
++    def winding(self, p, idx):
++        a, b, c = p[idx[0]], p[idx[1]], p[idx[2]]
++        u = [b[i] - a[i] for i in range(3)]
++        v = [c[i] - a[i] for i in range(3)]
++        return (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
++
++    def test_facings(self):
++        # glTF space: S = (G.x, G.y, -G.z); the camera stands at S z -21 (G z +21), above, and west of the flanks
++        want = {'front': (0.0, 0.0, 1.0), 'up': (0.0, 1.0, 0.0), 'west': (-1.0, 0.0, 0.0), 'east': (1.0, 0.0, 0.0)}
++        for facing, n in want.items():
++            p, nrm, idx = self.quad(facing)
++            self.assertEqual(tuple(round(v, 6) for v in nrm), n, facing)
++            w = self.winding(p, idx)
++            self.assertGreater(sum(w[i] * n[i] for i in range(3)), 0.0, facing + ': the winding faces away from its normal')
++        p, _, _ = self.quad('up')
++        self.assertEqual(sorted(set(round(v[2], 6) for v in p)), [-1.0, 0.0])      # near edge at the origin, depth into S +z
++        self.assertEqual(sorted(set(round(v[0], 6) for v in p)), [-1.0, 1.0])      # width along x, centred
++        p, _, _ = self.quad('west')
++        self.assertEqual(sorted(set(round(v[2], 6) for v in p)), [-2.0, 0.0])      # width = depth along S +z
++        self.assertEqual(sorted(set(round(v[1], 6) for v in p)), [0.0, 1.0])
++        from cozykit import cards
++        with self.assertRaises(cards.CardError):
++            cards.card_glb('bkd_bad', 1.0, 1.0, b'', 'image/jpeg', 1.0, 1.0, False, 'down')
++
++
+ if __name__ == '__main__':
+     unittest.main(verbosity=2)
