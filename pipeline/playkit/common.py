@@ -40,10 +40,11 @@ SOURCES = {
     'env_shop_sign': ('env_shop_sign/model_2k.glb', -90),
     'env_bell_bracket': ('env_bell_bracket/model_2k.glb', -90),
     'env_bollard_chain': ('env_bollard_chain/model_2k.glb', 0),
-    'env_step_street': ('env_step_street/model_2k.glb', 0),
+    'env_step_street': ('env_step_street/model_2k.glb', -90),
     'env_garden_gate': ('env_garden_gate/model_2k.glb', 0),
-    'env_house_stone': ('env_house_stone/model_2k.glb', 0),
-    'env_house_plaster_stair': ('env_house_plaster_stair/model_2k.glb', 0),
+    'env_house_stone': ('env_house_stone/model_2k.glb', -90),
+    'env_house_plaster_stair': ('env_house_plaster_stair/model_2k.glb', -90),
+    'env_house_cumba': ('env_house_cumba/model_retry_2k.glb', -90),
 }
 
 

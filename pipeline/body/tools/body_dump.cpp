@@ -118,6 +118,15 @@ int main(int argc, char** argv) {
                  st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " + fv(q.base.x) + ", " + fv(q.base.y) + ", " + fv(q.base.z) + ", " +
                  fv(q.size.x) + ", " + fv(q.size.y) + ", " + fv(q.roll_deg) + "]";
         }
+        s += "], \"world\": [";
+        stdemo::LabWorldView wv;
+        lab.world_view(wv);
+        for (std::int32_t i = 0; i < wv.part_count; ++i) {
+            const stdemo::LabPart& q = wv.parts[static_cast<std::size_t>(i)];
+            s += std::string(i ? ", " : "") + "[" + st::fmt_int(static_cast<std::int32_t>(q.shape)) + ", " +
+                 st::fmt_int(static_cast<std::int32_t>(q.tint)) + ", " + fv(q.base.x) + ", " + fv(q.base.y) + ", " + fv(q.base.z) + ", " +
+                 fv(q.size.x) + ", " + fv(q.size.y) + ", " + fv(q.roll_deg) + "]";
+        }
         s += "]}";
     }
     const bool ok = rp.finish(lab);

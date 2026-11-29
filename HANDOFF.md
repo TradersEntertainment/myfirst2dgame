@@ -919,7 +919,11 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   sparks), the trail thin but visible, then tests, data, `feel_lab__O_final.md` and the PC brief
   `feel_lab_pc_roundO.md`. When it returns: look at `/tmp/mv_o3/`, then the merge recipe. No further juried round
   on the capsule figure: both juries name the flat stand-in figure as what holds the score at 6; the body study
-  is the lever. One PC round for pass O and stage 2a together if 2a returns in time.
+  is the lever. **About 13:35 UTC: the closing agent is done** (strips `/tmp/mv_o3/`: every hit reads at the game's
+  size, nothing hides her, no ball stays; not juried). Pass O is ONE clean commit `a20cf91` on the local branch
+  `wt/feel-j` (parent: main at `4e5f1cc`); the lab's tests, the mock compile and `gate.sh --head` run on it. If
+  green: in main commit the studies' files, `git merge a20cf91`, push, send `feel_lab_pc_roundO.md` to the
+  second helper with a waiter. `/home/user/wt/.feel_o_base` is removed so that the backup loop leaves pass O alone. One PC round for pass O and stage 2a together if 2a returns in time.
 - **29 Nov, about 12:30 UTC: THE OWNER'S ORDER: EVERY OBJECT FROM GENERATED PIECES; THE BODY ON THE MOTION**
   (`DIRECTOR_NOTES.md` §54; now a rule in `CLAUDE.md`). He watched the game on his PC: the lamps and posts are
   "lines", the figure "very bad", the movement "close to right"; everything on the screen, the ground included,
