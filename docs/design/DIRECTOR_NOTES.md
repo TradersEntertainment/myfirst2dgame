@@ -1886,3 +1886,35 @@ coat). It is withdrawn: taste is his.
 5. **The body's stage 1 is narrowed to its foundations** (frames, measures as data, the solve's twin, the coat's
    and the hair's bones, drafts with a body), built so that another figure is one path away; the motion on her
    body and the jury wait for the figure he chooses.
+
+## 59. The kit stands in the game's code; the body's foundations; four new figures; a gate that lied once (2026-11-29)
+
+**The kit pass** (`docs/handoff/reports/playkit__engine_final.md`; commit `2e79d93`, merged as `e8d7997`, gate
+green): 50 lit meshes (the fitted iron, the generated stone with its mirrored, turned and cut tiles baked), 134
+pieces named in the lab's data with their stand-ins, the sign gallows gone, struck posts and bollards moving, the
+shell drawing a listed piece with its mesh, a glow with an angle (a spark as one streak), and
+`sunturn_setup.run_blocking()` so that an import needs no editor window. Two reviewers found eleven defects (the
+missing headless import, the normal maps' colour space, an all-or-nothing ground, ragged cut edges, drafts that did
+not show the ground, two oversized pictures); all eleven were repaired. **Rulings:** the ground is all or nothing
+(a half-imported ground would lie over the cards it replaces); the lamps' lights stay without shadows until the PC
+round has measured the frame rate (the pieces take the moon light's shadows); the worn-bright strike marks are the
+lab's glints until the meshes carry them. **Nothing of it has been seen in the engine:** PC round Kit is with the
+second helper; the first things it proves are the headless import and the axes of one lamp post.
+
+**The body's foundations** (commit `348c760`, merged as `86fdda9`): the lab's frames, a figure's measures as data,
+the solve's C++ twin with the skirt's springs and a braid chain, `feel_tool dump-bones`, and drafts in which a
+rendered body stands in the game's own frame (`native/demo/draw_body.py`). A new rigged figure needs no C++: rest
+file, skirt bones, reach table, strips; within the hour.
+
+**The heroine's round 3** (the owner typed his word in the helper's window): four figures of one woman came back
+within the limit: a belted teal coat with a flared skirt and a braid; a leather jacket with slim trousers; a
+burgundy coat with a sash and a braid; a waistcoat over a white shirt with a long ponytail
+(`previews/character/lale_r3_onizleme_dort.jpg`, shown to him numbered 1 to 4). He chooses. My reading for the
+game: 2 and 4 keep the legs readable in every pose; 1 gives the bell he once asked to see; 3 is the gravest.
+
+**A gate that lied once, and my own slip.** The body foundations' gate came back with one red step
+(mock-selftest, 35 of 51 "mutation anchor not found"), and my merge command merged and pushed without testing the
+exit code. The red was false: the selftest kept its cases in one fixed folder under `/tmp`, and the kit pass's
+gate ran at the same minute and wiped them (alone, in a folder of its own: 52 of 52). The kit commit gives the
+selftest a folder per run. **Rule from now on: a merge command tests `LAB_EXIT`, `MOCK_EXIT` and `GATE_EXIT`
+itself and does nothing unless all three are zero; and a red is read before it is explained.**
