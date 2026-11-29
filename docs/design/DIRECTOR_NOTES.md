@@ -2109,3 +2109,8 @@ Four things from the owner within an hour, in his words and what was done.
    stopped the heroine's third motion round in flight (its files and a text patch are kept), started neither the
    item system nor her light, and wrote the pause into `HANDOFF.md` and `CLAUDE.md`: a new session starts nothing
    on its own. The item system stays a design (`ITEMS.md`) and a brief until he asks for it.
+
+**Closed (19:40 UTC).** PC round Keys (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundKeys/REPORT.md`): clean
+build, the five replays at their digests, the help lines whole in the engine, and `Paketle.bat oyna` right on its
+first run: the owner's Desktop shortcut starts build `0.1.0+796197e` with the new keys. The two jobs he named are
+done; nothing runs on this machine or on his; the break begins here.

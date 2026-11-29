@@ -926,9 +926,15 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     other on the mouse): **merged at `796197e`** (the lab's suite, the mock compile and the gate all ended with
     zero on `7ba0b83`; report `docs/handoff/reports/keys__defaults.md`); **PC round Keys was sent to the second
     helper as the last job** (`docs/handoff/briefs/feel_lab_pc_roundKeys.md`, sections 2, 3, 4 and 6: build, the
-    replays, one still, `Paketle.bat oyna` into `C:\Sunturn\Oyun`; the keys by hand are left to the owner). Its
-    report is `docs/handoff/pc_runs/2026-11-29/feel_lab_roundKeys/REPORT.md`: if that file is not on the branch,
-    the round did not close and the owner's game still has the old keys (J, K).
+    replays, one still, `Paketle.bat oyna` into `C:\Sunturn\Oyun`; the keys by hand are left to the owner). **PC ROUND KEYS
+    CLOSED** (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundKeys/REPORT.md`; I looked at `Keys_panel.jpg`): the
+    build is clean (the three new key names compile), the four replays and B through the controller's keys end at
+    their digests with no warning, the help lines are whole, and **`Paketle.bat oyna` worked on its first run**
+    (173 s, exit 0, no zip): **`C:\Sunturn\Oyun` is build `0.1.0+796197e`, the game the owner's Desktop shortcut
+    starts, with the new keys.** Not done: the keys by hand (the owner tries them) and the packaged exe's first
+    start (the screen was his). The cook check's warning is the known false alarm (`DIRECTOR_NOTES.md` §64.5).
+    **Both helpers are idle and start nothing. Everything the owner asked to be finished before the break is
+    finished.**
   - **Stopped in flight, work kept:** the heroine's third motion round (workflow run `wf_3a03541d-603`, stopped by
     me at his order, before its jury): the animator's files are in `/home/user/wt/feel-j` (last commit "wip: pass
     Body round 3", base `ef48f73`) and as text in `docs/handoff/wip/pass_Body_wip.patch` (st_lab_figure, st_lab_body,
