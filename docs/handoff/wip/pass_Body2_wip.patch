@@ -1,9 +1,2632 @@
+diff --git a/Sunturn/Content/Python/sunturn_setup/bodies.py b/Sunturn/Content/Python/sunturn_setup/bodies.py
+new file mode 100644
+index 0000000..67ec8db
+--- /dev/null
++++ b/Sunturn/Content/Python/sunturn_setup/bodies.py
+@@ -0,0 +1,107 @@
++# -*- coding: utf-8 -*-
++"""Body stage 2: the heroine's skinned body (SourceAssets/bodies/<id>.fbx | .glb -> config.BODY_ROOT/<id>/).
++
++The import itself is importer.BodyJob: each route (config.BODY_ROUTES: the FBX first, the glTF as exported second) is
++one AssetImportTask with the project's default Interchange stack, as PC rounds 7 and 11 imported a skinned FBX; the
++first route that leaves a SkeletalMesh in the folder wins. This module finds that mesh, describes it for
++gen_manifest.json ("skeletal") and logs the line the PC helper looks for:
++
++    body body_r3_e: route fbx made a SkeletalMesh with 81 bones (/Game/Sunturn/Gen/Body/body_r3_e/...); skeleton ...;
++    3 textures (...), 1 materials (...); lit
++
++The bone count is asked of the engine through calls that are NOT in docs/ue_api_facts.json (each in a try; the first
++that answers is named in the line); when none answers the line says "bones unknown" and the game's log gives the count
++at start (SunturnBody: "mesh ... N bones", from FReferenceSkeleton::GetNum, verified). Her normal and ORM pictures are
++data, as the kit's: their sRGB is cleared by the kit's own rule (cards._kit_data_textures).
++"""
++from __future__ import annotations
++
++import unreal
++
++from . import config
++from .discover import classes_summary
++from .log import LOG
++from .ueutil import getp, load, path_of, to_str
++
++SKELETAL_CLASS = "SkeletalMesh"
++SKELETON_CLASS = "Skeleton"
++TEXTURE_CLASS = "Texture2D"
++MI_CLASS = "MaterialInstanceConstant"
++
++
++def pick_skeletal(assets, asset_id):
++    """The SkeletalMesh for asset_id among the assets of its folder: exactly one -> it; several -> the one named as
++    the id, then one whose name contains it, else the first by path. Returns (object path or None, note)."""
++    meshes = [a for a in assets if a["class"] == SKELETAL_CLASS]
++    if not meshes:
++        return None, "no SkeletalMesh among: %s" % classes_summary(assets)
++    if len(meshes) == 1:
++        return meshes[0]["object_path"], ""
++    low = asset_id.lower()
++    exact = [m for m in meshes if m["asset_name"].lower() == low]
++    if exact:
++        return exact[0]["object_path"], "%d skeletal meshes in folder; picked exact name" % len(meshes)
++    contains = [m for m in meshes if low in m["asset_name"].lower()]
++    pick = (contains or meshes)[0]
++    return pick["object_path"], "%d skeletal meshes in folder; picked %s" % (len(meshes), pick["asset_name"])
++
++
++def bone_count(mesh):
++    """(count or -1, how). Asked through calls that are not in the facts: each tried, the first that answers wins."""
++    skeleton = getp(mesh, "skeleton", default=None, quiet=True)   # facts: SkeletalMesh.skeleton (read) VERIFIED
++    tries = []
++    if skeleton is not None:
++        def anim_pose():
++            ext = getattr(unreal, "AnimPoseExtensions")
++            pose = ext.get_reference_pose(skeleton)
++            return len(ext.get_bone_names(pose))
++        tries.append(("AnimPoseExtensions.get_bone_names(get_reference_pose(skeleton))", anim_pose))
++    for how, fn in tries:
++        try:
++            n = int(fn())
++            if n > 0:
++                return n, how
++        except Exception:
++            continue
++    return -1, "no Python call answered (the game logs the count at start)"
++
++
++def describe_skeletal(object_path, route=""):
++    """(entry, details, error) of a SkeletalMesh for the manifest: {"path", "route", "bones", "skeleton"}."""
++    mesh = load(object_path)
++    if mesh is None:
++        return None, None, "could not load %s" % object_path
++    cls = getattr(unreal, "SkeletalMesh", None)
++    if cls is None or not isinstance(mesh, cls):
++        return None, None, "%s is not a SkeletalMesh" % object_path
++    n, how = bone_count(mesh)
++    skeleton = getp(mesh, "skeleton", default=None, quiet=True)
++    entry = {"path": object_path, "route": route, "bones": n, "skeleton": path_of(skeleton) if skeleton is not None else ""}
++    return entry, {"bones_how": how}, None
++
++
++def after_body_import(asset_id, folder, route, entry, details):
++    """The PC helper's line for the body, and her data textures (normal, ORM) as data (sRGB off), as the kit's."""
++    from . import cards
++    from .ueutil import assets_in
++    assets = assets_in(folder, recursive=True, rescan=True)
++    tex = [a["object_path"] for a in assets if a["class"] == TEXTURE_CLASS]
++    mis = [a["object_path"] for a in assets if a["class"] == MI_CLASS]
++    n = entry.get("bones", -1)
++    LOG.info("body %s: route %s made a SkeletalMesh with %s (%s); skeleton %s; %d textures (%s), %d materials (%s); lit"
++             % (asset_id, route, ("%d bones" % n) if n > 0 else "bones unknown", entry["path"], entry.get("skeleton") or "?",
++                len(tex), ", ".join(p.rsplit("/", 1)[-1].split(".", 1)[0] for p in tex) or "none", len(mis),
++                ", ".join(p.rsplit("/", 1)[-1].split(".", 1)[0] for p in mis) or "none"))
++    LOG.info("body %s: bone count %s" % (asset_id, (details or {}).get("bones_how", "?")))
++    LOG.info("body %s: in the folder: %s" % (asset_id, classes_summary(assets)))
++    cards._kit_data_textures(asset_id, sorted(tex))
++    mesh = load(entry["path"])
++    if mesh is not None:
++        try:
++            unreal.EditorAssetLibrary.save_loaded_asset(mesh, True)    # facts: save_loaded_asset VERIFIED
++        except Exception as exc:
++            LOG.warn("save_loaded_asset(%s) failed: %s" % (entry["path"], exc))
++
++
++def to_route_text(value):
++    return to_str(value)
+diff --git a/Sunturn/Content/Python/sunturn_setup/config.py b/Sunturn/Content/Python/sunturn_setup/config.py
+index 22dea4b..3090a0c 100644
+--- a/Sunturn/Content/Python/sunturn_setup/config.py
++++ b/Sunturn/Content/Python/sunturn_setup/config.py
+@@ -50,6 +50,17 @@ KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders w
+ KIT_DATA_TEXTURES = (("NormalGL_", "TC_NORMALMAP", True), ("ORM_", "TC_MASKS", False))
+ 
+ 
++# Body stage 2: the heroine's skinned body (pipeline/cozykit/body.py writes SourceAssets/bodies/<assetId>.fbx and .glb:
++# one figure, two routes to the engine). One folder per body, BODY_ROOT/<assetId>/; under Gen, so it is cooked
++# (DirectoriesToAlwaysCook) and stays in place when the friends' cook moves Gen/Meshes out. The routes are tried in
++# this order, each with the project's default Interchange stack (an AssetImportTask without options: the import that
++# made a SkeletalMesh from a skinned FBX in PC rounds 7 and 11); the first that makes a SkeletalMesh wins and the log
++# names it with its bone count. gen_manifest.json lists it in "skeletal" (written only when there is one).
++BODY_ROOT = GEN_ROOT + "/Body"
++BODY_DIR = "bodies"                       # SourceAssets/<BODY_DIR>/
++BODY_ROUTES = ("fbx", "glb")              # file extension = route name, in the order they are tried
++
++
+ def mesh_root_for(category):
+     """The content root of a mesh by its SourceAssets/meshes/<set>/ folder."""
+     if category in KIT_SETS:
+@@ -131,6 +142,7 @@ class Paths(object):
+         self.source_dir = os.path.join(project_dir, "SourceAssets")
+         self.mesh_source_dir = os.path.join(self.source_dir, "meshes")
+         self.audio_source_dir = os.path.join(self.source_dir, "audio")
++        self.body_source_dir = os.path.join(self.source_dir, BODY_DIR)   # body stage 2
+         self.audio_manifest = os.path.join(self.audio_source_dir, "audio_manifest.json")
+         self.data_dir = os.path.join(project_dir, "Content", "Sunturn", "Data")
+         self.manifest_path = os.path.join(self.data_dir, "gen_manifest.json")
+diff --git a/Sunturn/Content/Python/sunturn_setup/importer.py b/Sunturn/Content/Python/sunturn_setup/importer.py
+index 16e79aa..0ce13c0 100644
+--- a/Sunturn/Content/Python/sunturn_setup/importer.py
++++ b/Sunturn/Content/Python/sunturn_setup/importer.py
+@@ -19,6 +19,10 @@ Mesh strategies, tried in order (config.MESH_STRATEGIES):
+   interchange_async    InterchangeManager.scripted_import_asset_async with the
+                        same pipeline; completion detected by polling
+ 
++Body strategies (body stage 2, BodyJob): one per file of the figure, named after its route, in the order of
++config.BODY_ROUTES (fbx, glb); each an AssetImportTask with the project's default Interchange stack; done when a
++SkeletalMesh is in the folder (bodies.py describes it and logs the route and the bone count).
++
+ Sound strategies (config.AUDIO_STRATEGIES):
+   soundfactory         AssetImportTask + SoundFactory (classic WAV importer);
+                        skipped for .ogg if the factory does not list "ogg"
+@@ -399,6 +403,7 @@ class _Job(object):
+ class MeshJob(_Job):
+     kind = "mesh"
+     strategies = config.MESH_STRATEGIES
++    want_class = MESH_CLASS          # what the import must leave in the folder (body stage 2: BodyJob wants a SkeletalMesh)
+ 
+     def __init__(self, src):
+         _Job.__init__(self, src)
+@@ -479,7 +484,7 @@ class MeshJob(_Job):
+         else:
+             considered = [a for a in assets if a["object_path"] not in self.before]
+         self._track(considered)
+-        has_mesh = any(a["class"] == MESH_CLASS for a in considered)
++        has_mesh = any(a["class"] == self.want_class for a in considered)
+         if has_mesh and self.stable >= config.STABLE_POLLS:
+             self._finish(considered)
+             return
+@@ -488,7 +493,7 @@ class MeshJob(_Job):
+             # long enough, stop waiting early.
+             limit = 10 if self.sync else 120
+             if self.stable >= limit:
+-                self._strategy_failed("import finished without a StaticMesh (got %s)" % classes_summary(considered))
++                self._strategy_failed("import finished without a %s (got %s)" % (self.want_class, classes_summary(considered)))
+                 return
+         if self._timed_out() or (not considered and self._nothing_timed_out()):
+             what = classes_summary(considered) if considered else "nothing appeared"
+@@ -526,6 +531,63 @@ class MeshJob(_Job):
+                  (self.label, entry["path"], entry["slots"], entry["bounds_cm"]))
+ 
+ 
++class BodyJob(MeshJob):
++    """Body stage 2: one skinned figure, SourceAssets/bodies/<id>.fbx and .glb (pipeline/cozykit/body.py). Each file
++    is a strategy of its own, named after its route, in the order of config.BODY_ROUTES: an AssetImportTask with the
++    project's default Interchange stack (no options: a pipeline of ours would force static meshes), the import that
++    made a SkeletalMesh from a skinned FBX in PC rounds 7 and 11. Done when a SkeletalMesh is in the folder and it
++    stood still; a route that leaves none (or times out) gives way to the next, its leftovers cleared first."""
++    kind = "body"
++    want_class = "SkeletalMesh"
++
++    def __init__(self, src):
++        MeshJob.__init__(self, src)
++        self.dest = "%s/%s" % (config.BODY_ROOT, src.id)
++        self.route_paths = dict(src.routes)
++        self.strategies = tuple(r for r, _p in src.routes)    # per figure: the routes it has, in the fixed order
++
++    def _start_route(self, route):
++        self.sync = True
++        task = make_task(self.route_paths[route], self.dest)
++        self._keep = [task]
++        self.hints = run_task(task)
++
++    def start_fbx(self):
++        self._start_route("fbx")
++
++    def start_glb(self):
++        self._start_route("glb")
++
++    def _finish(self, considered):
++        from . import bodies
++        path, note = bodies.pick_skeletal(considered, self.src.id)
++        if not path:
++            self._strategy_failed(note)
++            return
++        if note:
++            self.notes.append(note)
++            LOG.info("%s: %s" % (self.label, note))
++        entry, details, err = bodies.describe_skeletal(path, self.strategy)
++        if err:
++            self._strategy_failed(err)
++            return
++        bodies.after_body_import(self.src.id, self.dest, self.strategy, entry, details)
++        self.entry = entry
++        self.details = details or {}
++        self.details["strategy"] = self.strategy
++        self.details["created"] = [a["object_path"] for a in considered]
++        tried = ["%s: %s" % a for a in self.attempts]
++        if tried:
++            self.details["routes_before"] = tried
++        if self.notes:
++            self.details["notes"] = list(self.notes)
++        self.attempts.append((self.strategy, "ok"))
++        self.phase = "done"
++        self._keep = []
++        LOG.info("%s: imported as %s by route %s%s" % (self.label, entry["path"], self.strategy,
++                                                        (" (after %s)" % "; ".join(tried)) if tried else ""))
++
++
+ def _object_path(path):
+     """"/Game/A/B" -> "/Game/A/B.B" (imported_object_paths may hold either form)."""
+     path = to_str(path)
+@@ -678,6 +740,8 @@ class AudioJob(_Job):
+ 
+ 
+ def make_job(src, previous_path=""):
++    if src.kind == "body":
++        return BodyJob(src)
+     if src.kind == "mesh":
+         return MeshJob(src)
+     return AudioJob(src, previous_path)
+diff --git a/Sunturn/Content/Python/sunturn_setup/manifest.py b/Sunturn/Content/Python/sunturn_setup/manifest.py
+index cea7e97..3438832 100644
+--- a/Sunturn/Content/Python/sunturn_setup/manifest.py
++++ b/Sunturn/Content/Python/sunturn_setup/manifest.py
+@@ -11,8 +11,12 @@ Format (version 1, do not change without changing the shell):
+                              "bounds_cm": [minx, miny, minz, maxx, maxy, maxz] } },
+   "audio":  { "<id>": { "path": "/Game/Sunturn/Gen/Audio/<Name>.<Name>" } },
+   "enhancements": { "<name>": { "ok": true, "path": "/Game/Sunturn/Gen/Materials/..." } },
++  "skeletal": { "<assetId>": { "path": "/Game/Sunturn/Gen/Body/<assetId>/.../<Name>.<Name>",
++                               "route": "fbx", "bones": 81, "skeleton": "..." } },
+   "errors": [ "..." ]
+ }
++"skeletal" (body stage 2: the heroine's skinned body, SourceAssets/bodies/) is written only when a body was imported
++(a manifest without one keeps the exact keys of before); "bones" is -1 when the editor's Python could not count them.
+ Enhancement entries that are not built carry "ok": false, "path": "" and an
+ extra human-readable "note" (extra keys are ignored by the shell).
+ The file is written atomically (temp file + rename) and as strict JSON: never
+@@ -49,7 +53,7 @@ def load_previous(path, log):
+         data = None
+     if not isinstance(data, dict):
+         data = {}
+-    for key in ("meshes", "audio", "enhancements"):
++    for key in ("meshes", "audio", "enhancements", "skeletal"):
+         if not isinstance(data.get(key), dict):
+             data[key] = {}
+     # Python's json reader accepts NaN / Infinity, the shell's does not. An entry
+@@ -75,10 +79,10 @@ def _all_finite(values):
+     return True
+ 
+ 
+-def build(meshes, audio, enhancements, errors, engine_version):
++def build(meshes, audio, enhancements, errors, engine_version, skeletal=None):
+     def _sorted(d):
+         return dict((k, d[k]) for k in sorted(d))
+-    return {
++    out = {
+         "version": config.MANIFEST_VERSION,
+         "engine_version": engine_version,
+         "generated_at": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
+@@ -87,6 +91,9 @@ def build(meshes, audio, enhancements, errors, engine_version):
+         "enhancements": _sorted(enhancements),
+         "errors": list(errors),
+     }
++    if skeletal:
++        out["skeletal"] = _sorted(skeletal)     # body stage 2 (only with a body)
++    return out
+ 
+ 
+ def validate(manifest):
+@@ -127,6 +134,16 @@ def validate(manifest):
+             problems.append("enhancements.%s bad" % name)
+         elif e["ok"] and not e["path"].startswith(config.MATERIALS_ROOT + "/"):
+             problems.append("enhancements.%s ok but path %r" % (name, e["path"]))
++    skeletal = manifest.get("skeletal", {})
++    if not isinstance(skeletal, dict):
++        problems.append("skeletal not an object")
++        skeletal = {}
++    for bid, e in skeletal.items():
++        p = e.get("path") if isinstance(e, dict) else None
++        if not isinstance(p, str) or not p.startswith(config.BODY_ROOT + "/" + bid + "/") or "." not in p:
++            problems.append("skeletal.%s.path bad: %r" % (bid, p))
++        elif not isinstance(e.get("route"), str) or isinstance(e.get("bones"), bool) or not isinstance(e.get("bones"), int):
++            problems.append("skeletal.%s route / bones bad" % bid)
+     if not all(isinstance(x, str) for x in manifest["errors"]):
+         problems.append("errors must be strings")
+     return problems
+@@ -148,7 +165,8 @@ def write(path, manifest, log, note=""):
+         return False
+     enh = manifest["enhancements"]
+     built = sum(1 for e in enh.values() if isinstance(e, dict) and e.get("ok") is True)
+-    log.info("manifest written%s: %s (%d meshes, %d sounds, %d of %d enhancements built, %d errors)" % (
++    log.info("manifest written%s: %s (%d meshes, %d sounds, %d of %d enhancements built, %d errors%s)" % (
+         (" (%s)" % note) if note else "", path, len(manifest["meshes"]), len(manifest["audio"]),
+-        built, len(enh), len(manifest["errors"])))
++        built, len(enh), len(manifest["errors"]),
++        (", skeletal %s" % ", ".join(sorted(manifest["skeletal"]))) if manifest.get("skeletal") else ""))
+     return True
+diff --git a/Sunturn/Content/Python/sunturn_setup/runner.py b/Sunturn/Content/Python/sunturn_setup/runner.py
+index 75fbe65..e06f882 100644
+--- a/Sunturn/Content/Python/sunturn_setup/runner.py
++++ b/Sunturn/Content/Python/sunturn_setup/runner.py
+@@ -114,17 +114,18 @@ class Runner(object):
+         self.errors = []
+         self.state = None
+         self.prev = None
+-        self.fresh = {"mesh": {}, "audio": {}}      # imported in this run
+-        self.carried = {"mesh": {}, "audio": {}}    # up to date, entry from manifest or state
+-        self.failed = {"mesh": set(), "audio": set()}
++        self.fresh = {"mesh": {}, "audio": {}, "body": {}}      # imported in this run (body: body stage 2)
++        self.carried = {"mesh": {}, "audio": {}, "body": {}}    # up to date, entry from manifest or state
++        self.failed = {"mesh": set(), "audio": set(), "body": set()}
+         self.kept = set()                           # failed ids whose previous asset was kept
+         self.first_sounds = []                      # sound ids probe.json plays (imported early)
+         self.rest_audio_done = 0
+         self.last_progress = 0.0                    # wall clock of the last import log line
+         self.started_at = _now()                    # wall clock of start() (for the summary line)
+-        self.details = {"meshes": {}, "audio": {}}
++        self.details = {"meshes": {}, "audio": {}, "skeletal": {}}
+         self.meshes = {}
+         self.audio = {}
++        self.bodies = {}                            # body stage 2: gen_manifest.json "skeletal"
+         self.enh = {}
+         self.enh_todo = []
+         self.engine_version = "unknown"
+@@ -284,8 +285,14 @@ class Runner(object):
+         self.first_sounds = scan.priority_sound_ids(p, LOG)
+         todo = scan.order_jobs(todo, self.first_sounds)
+         n_mesh = sum(1 for f in files if f.kind == "mesh")
++        n_body = sum(1 for f in files if f.kind == "body")
+         LOG.info("found %d meshes and %d sounds in %s; %d to import" % (
+-            n_mesh, len(files) - n_mesh, p.source_dir, len(todo)))
++            n_mesh, len(files) - n_mesh - n_body, p.source_dir, len(todo)))
++        for f in files:
++            if f.kind == "body":
++                LOG.info("body %s: routes %s (tried in this order)%s" % (
++                    f.id, ", ".join("%s (%s)" % (r, path.replace("\\", "/").rsplit("/", 1)[-1]) for r, path in f.routes),
++                    "" if f in todo else "; up to date"))
+         if self.first_sounds and todo:
+             LOG.info("import order: meshes, then the probe sounds (%s), then the other sounds"
+                      % ", ".join(self.first_sounds))
+@@ -303,15 +310,32 @@ class Runner(object):
+         self.last_progress = _now()
+         self.phase = "import"
+ 
++    @staticmethod
++    def _section(kind):
++        """The manifest section of a source kind."""
++        return {"mesh": "meshes", "audio": "audio", "body": "skeletal"}[kind]
++
++    def _describe_body(self, f, path, route):
++        from . import bodies
++        if not path:
++            return None
++        entry, _details, err = bodies.describe_skeletal(path, route)
++        if err:
++            LOG.warn("body %s: %s; importing it again" % (f.id, err))
++            return None
++        return entry
++
+     def _entry_from_record(self, f):
+         """Manifest entry for an up-to-date file, or None if it cannot be described."""
+         rec = self.state["files"].get(f.rel) or {}
+         path = rec.get("path") or ""
+-        old = ((self.prev or {}).get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
++        old = ((self.prev or {}).get(self._section(f.kind)) or {}).get(f.id)
+         if isinstance(old, dict) and old.get("path") == path and path:
+             return old
+         if f.kind == "audio":
+             return {"path": path} if path else None
++        if f.kind == "body":
++            return self._describe_body(f, path, rec.get("route") or "")
+         entry, _details, err = discover.describe_mesh(path)
+         if err:
+             LOG.warn("mesh %s: %s; importing it again" % (f.id, err))
+@@ -381,7 +405,9 @@ class Runner(object):
+             self.fresh[src.kind][src.id] = job.entry
+             self.state["files"][src.rel] = {"sha1": src.sha1, "kind": src.kind, "id": src.id,
+                                            "path": job.entry["path"]}
+-            bucket = "meshes" if src.kind == "mesh" else "audio"
++            if src.kind == "body":
++                self.state["files"][src.rel]["route"] = job.entry.get("route", "")
++            bucket = self._section(src.kind)
+             d = dict(job.details or {})
+             d["source"] = src.rel
+             self.details[bucket][src.id] = d
+@@ -399,8 +425,8 @@ class Runner(object):
+         self._maybe_write_partial_manifest(job)
+ 
+     def _group(self, job):
+-        """0 = mesh, 1 = a sound probe.json plays, 2 = any other sound."""
+-        if job.kind == "mesh":
++        """0 = mesh (or body), 1 = a sound probe.json plays, 2 = any other sound."""
++        if job.kind in ("mesh", "body"):
+             return 0
+         return 1 if job.src.id in self.first_sounds else 2
+ 
+@@ -415,9 +441,9 @@ class Runner(object):
+             group == 2 and self.rest_audio_done % config.MANIFEST_EVERY_AUDIO == 0)
+         if not due:
+             return
+-        meshes, audio = self._assemble(final=False)
++        meshes, audio, bodies = self._assemble(final=False)
+         m = manifest.build(meshes, audio, dict((self.prev or {}).get("enhancements") or {}),
+-                           self.errors, self.engine_version)
++                           self.errors, self.engine_version, bodies)
+         # One log line (the real log had two per intermediate manifest).
+         manifest.write(self.paths.manifest_path, m, LOG,
+                        note="intermediate, %d/%d imports done; in Play press F5 to load what is ready"
+@@ -426,7 +452,7 @@ class Runner(object):
+     def _kept_entry(self, f):
+         """For a failed import: the previous entry, if its asset still exists."""
+         prev = self.prev or {}
+-        old = (prev.get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
++        old = (prev.get(self._section(f.kind)) or {}).get(f.id)
+         if isinstance(old, dict) and old.get("path") and asset_exists(old["path"]):
+             return old
+         rec = (self.state or {}).get("files", {}).get(f.rel) or {}
+@@ -435,15 +461,17 @@ class Runner(object):
+             return None
+         if f.kind == "audio":
+             return {"path": path}
++        if f.kind == "body":
++            return self._describe_body(f, path, rec.get("route") or "")
+         entry, _details, err = discover.describe_mesh(path)
+         return None if err else entry
+ 
+     def _assemble(self, final):
+         """Manifest entries for every source file that has a usable asset."""
+         prev = self.prev or {}
+-        meshes, audio = {}, {}
++        meshes, audio, bodies = {}, {}, {}
+         for f in self.files:
+-            target = meshes if f.kind == "mesh" else audio
++            target = {"mesh": meshes, "audio": audio, "body": bodies}[f.kind]
+             if f.id in self.fresh[f.kind]:
+                 target[f.id] = self.fresh[f.kind][f.id]
+             elif f.id in self.carried[f.kind]:
+@@ -461,24 +489,24 @@ class Runner(object):
+                         LOG.warn("%s %s: import failed, kept the previous asset %s" % (f.kind, f.id, entry["path"]))
+             elif not final:
+                 # Still queued: the previous manifest entry (if any) is still the best answer.
+-                old = (prev.get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
++                old = (prev.get(self._section(f.kind)) or {}).get(f.id)
+                 if isinstance(old, dict) and old.get("path"):
+                     target[f.id] = old
+-        return meshes, audio
++        return meshes, audio, bodies
+ 
+     def _phase_discover(self, dt):
+-        prev = self.prev or {"meshes": {}, "audio": {}, "enhancements": {}}
+-        present = {"mesh": set(), "audio": set()}
++        prev = self.prev or {"meshes": {}, "audio": {}, "enhancements": {}, "skeletal": {}}
++        present = {"mesh": set(), "audio": set(), "body": set()}
+         for f in self.files:
+             present[f.kind].add(f.id)
+-        meshes, audio = self._assemble(final=True)
++        meshes, audio, bodies = self._assemble(final=True)
+         self._allow_instancing(meshes)
+-        for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"])):
++        for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"]), ("body", prev.get("skeletal") or {})):
+             gone = sorted(set(old) - present[kind])
+             if gone:
+                 LOG.info("%d %s entries dropped (source file removed): %s" % (
+                     len(gone), kind, ", ".join(gone[:10]) + (" ..." if len(gone) > 10 else "")))
+-        self.meshes, self.audio = meshes, audio
++        self.meshes, self.audio, self.bodies = meshes, audio, bodies
+         self.phase = "manifest"
+ 
+     def _allow_instancing(self, meshes):
+@@ -518,7 +546,7 @@ class Runner(object):
+                  % (checked, skipped, changed, incomplete))
+ 
+     def _write_manifest(self, enhancements):
+-        m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version)
++        m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version, self.bodies)
+         manifest.write(self.paths.manifest_path, m, LOG)
+ 
+     def _phase_manifest(self, dt):
+@@ -562,7 +590,7 @@ class Runner(object):
+             scan.save_state(self.paths.state_path, self.state, LOG)
+         err = write_json_atomic(self.paths.details_path, {
+             "version": 1, "engine_version": self.engine_version,
+-            "meshes": self.details["meshes"], "audio": self.details["audio"]})
++            "meshes": self.details["meshes"], "audio": self.details["audio"], "skeletal": self.details["skeletal"]})
+         if err:
+             LOG.warn("details file not written: %s" % err)
+         self.phase = "finish"
+@@ -573,8 +601,10 @@ class Runner(object):
+                      u" / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.")
+         # Keep the start of this line unchanged: docs/KURULUM.md and the shell's
+         # "assets missing" hint tell the owner to look for "Sunturn setup finished".
+-        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors (%.0f s)" % (
+-            len(self.meshes), len(self.audio), len(self.errors), max(0.0, _now() - self.started_at))
++        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors%s (%.0f s)" % (
++            len(self.meshes), len(self.audio), len(self.errors),
++            (", %d skeletal (%s)" % (len(self.bodies), ", ".join(sorted(self.bodies)))) if self.bodies else "",
++            max(0.0, _now() - self.started_at))
+         if self.errors:
+             LOG.warn(self.summary + " (see %s)" % (self.paths.log_path if self.paths else "the log"))
+         else:
+diff --git a/Sunturn/Content/Python/sunturn_setup/scan.py b/Sunturn/Content/Python/sunturn_setup/scan.py
+index ddf2181..d6e83c6 100644
+--- a/Sunturn/Content/Python/sunturn_setup/scan.py
++++ b/Sunturn/Content/Python/sunturn_setup/scan.py
+@@ -3,6 +3,7 @@
+ 
+ SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension
+ SourceAssets/audio/**/*.wav|*.ogg     -> sound, id = file name without extension
++SourceAssets/bodies/<id>.fbx|.glb     -> body (body stage 2): one skinned figure, its files are its routes
+ 
+ Each file gets a SHA-1 of its bytes. Saved/SunturnImportState.json remembers the
+ hash of every file that was imported successfully; a file is imported again only
+@@ -34,6 +35,7 @@ class SourceFile(object):
+         self.sha1 = ""
+         self.loop = None            # audio only: True/False/None (unknown)
+         self.reason = ""            # why it is (re)imported
++        self.routes = []            # body only: [(route, abs path)] in config.BODY_ROUTES order
+ 
+     def __repr__(self):
+         return "SourceFile(%s %s %s)" % (self.kind, self.id, self.rel)
+@@ -139,9 +141,38 @@ def scan_sources(paths, log):
+             errors.append("cannot read %s: %s" % (f.rel, exc))
+             f.sha1 = ""
+     files = [f for f in files if f.sha1]
++    files.extend(scan_bodies(paths, log, errors))
+     return files, errors
+ 
+ 
++def scan_bodies(paths, log, errors):
++    """Body stage 2: SourceAssets/bodies/<id>.<route> -> one SourceFile per id (kind "body"), its routes in the order
++    of config.BODY_ROUTES. rel is "bodies/<id>" (the state's key for all its files); the hash covers every route's
++    bytes, so a change to either file imports the figure again."""
++    groups = {}
++    exts = tuple("." + r for r in config.BODY_ROUTES)
++    for p in _walk(paths.body_source_dir, exts):
++        aid = os.path.splitext(os.path.basename(p))[0]
++        groups.setdefault(aid, {})[os.path.splitext(p)[1].lower().lstrip(".")] = p
++    out = []
++    for aid in sorted(groups):
++        if not _ID_RE.match(aid):
++            log.warn("body id %r is not lowercase [a-z0-9_]; importing anyway" % aid)
++        routes = [(r, groups[aid][r]) for r in config.BODY_ROUTES if r in groups[aid]]
++        f = SourceFile("body", aid, routes[0][1], "%s/%s" % (config.BODY_DIR, aid), config.BODY_DIR)
++        f.routes = routes
++        h = hashlib.sha1()
++        try:
++            for r, p in routes:
++                h.update(("%s:%s;" % (r, sha1_of(p))).encode("ascii"))
++        except Exception as exc:
++            errors.append("cannot read body %s: %s" % (aid, exc))
++            continue
++        f.sha1 = h.hexdigest()
++        out.append(f)
++    return out
++
++
+ # ---------------------------------------------------------------------------
+ # Import state (Saved/SunturnImportState.json)
+ # ---------------------------------------------------------------------------
+@@ -228,12 +259,12 @@ def priority_sound_ids(paths, log):
+ 
+ 
+ def order_jobs(todo, first_sound_ids):
+-    """Meshes first, then the sounds named in first_sound_ids (in that order),
++    """Meshes (and bodies) first, then the sounds named in first_sound_ids (in that order),
+     then every other sound (stable: keeps the path order of scan_sources)."""
+     rank = dict((sid, i) for i, sid in enumerate(first_sound_ids))
+ 
+     def key(f):
+-        if f.kind == "mesh":
++        if f.kind in ("mesh", "body"):
+             return (0, 0)
+         if f.id in rank:
+             return (1, rank[f.id])
+diff --git a/Sunturn/Content/Sunturn/Data/body.json b/Sunturn/Content/Sunturn/Data/body.json
+new file mode 100644
+index 0000000..6843519
+--- /dev/null
++++ b/Sunturn/Content/Sunturn/Data/body.json
+@@ -0,0 +1,7 @@
++{
++ "format": "sunturn-body/1",
++ "tag": "r3_e",
++ "asset": "body_r3_e",
++ "rest": "body/rest_r3_e.json",
++ "rest_source": "pipeline/body/rest_r3_e.json"
++}
+diff --git a/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json b/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json
+new file mode 100644
+index 0000000..e5cb5c0
+--- /dev/null
++++ b/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json
+@@ -0,0 +1,1625 @@
++{
++ "source": "pipeline/_explore/lale_round3/r3_e/rigged_2k.glb",
++ "height": 1.66,
++ "scale_from_file": 1.6600000663956203,
++ "weights": "own",
++ "bones": [
++  {
++   "name": "root",
++   "parent": -1,
++   "head": [
++    0.022695,
++    0.0,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0,
++    0.0,
++    0.0,
++    0.0,
++    1.0
++   ]
++  },
++  {
++   "name": "pelvis",
++   "parent": 0,
++   "head": [
++    0.022695,
++    0.872149,
++    0.003242
++   ],
++   "rot": [
++    0.9856551,
++    -0.1183539,
++    0.1203185,
++    -0.1183542,
++    0.0235142,
++    0.9926929,
++    -0.1203182,
++    -0.9926929,
++    0.009169
++   ]
++  },
++  {
++   "name": "spine_01",
++   "parent": 1,
++   "head": [
++    0.035664,
++    0.982383,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    1e-07,
++    0.0,
++    -0.0,
++    7e-07,
++    0.9999998,
++    0.0,
++    -0.9999999,
++    5e-07
++   ]
++  },
++  {
++   "name": "spine_02",
++   "parent": 2,
++   "head": [
++    0.035664,
++    1.048317,
++    0.003242
++   ],
++   "rot": [
++    1.0,
++    1e-07,
++    -0.0,
++    -0.0,
++    7e-07,
++    0.9999998,
++    0.0,
++    -0.9999999,
++    5e-07
++   ]
++  },
++  {
++   "name": "spine_03",
++   "parent": 3,
++   "head": [
++    0.035664,
++    1.118555,
++    0.003242
++   ],
++   "rot": [
++    0.9878048,
++    0.1097564,
++    -0.1104316,
++    0.1097561,
++    0.0121958,
++    0.9938836,
++    0.1104318,
++    -0.9938837,
++    4e-07
++   ]
++  },
++  {
++   "name": "spine_04",
++   "parent": 4,
++   "head": [
++    0.031717,
++    1.154082,
++    0.003242
++   ],
++   "rot": [
++    0.9878048,
++    0.1097563,
++    -0.1104315,
++    0.1097559,
++    0.0121958,
++    0.9938836,
++    0.1104317,
++    -0.9938837,
++    4e-07
++   ]
++  },
++  {
++   "name": "spine_05",
++   "parent": 5,
++   "head": [
++    0.022695,
++    1.235273,
++    0.003242
++   ],
++   "rot": [
++    0.9953346,
++    0.0681444,
++    -0.0683037,
++    0.0681441,
++    0.004666,
++    0.9976645,
++    0.0683039,
++    -0.9976644,
++    3e-07
++   ]
++  },
++  {
++   "name": "neck_01",
++   "parent": 6,
++   "head": [
++    0.003242,
++    1.403867,
++    0.003242
++   ],
++   "rot": [
++    0.8711344,
++    -0.3350512,
++    0.3589784,
++    -0.3350508,
++    0.1288661,
++    0.9333458,
++    -0.3589787,
++    -0.9333456,
++    3e-07
++   ]
++  },
++  {
++   "name": "neck_02",
++   "parent": 7,
++   "head": [
++    0.019772,
++    1.446845,
++    0.003242
++   ],
++   "rot": [
++    0.8711337,
++    -0.3350515,
++    0.3589799,
++    -0.3350521,
++    0.1288667,
++    0.9333453,
++    -0.3589792,
++    -0.9333454,
++    2e-07
++   ]
++  },
++  {
++   "name": "head",
++   "parent": 8,
++   "head": [
++    0.035664,
++    1.488164,
++    0.003242
++   ],
++   "rot": [
++    0.871134,
++    -0.3350517,
++    0.3589788,
++    -0.3350512,
++    0.1288663,
++    0.9333457,
++    -0.3589792,
++    -0.9333454,
++    2e-07
++   ]
++  },
++  {
++   "name": "clavicle_l",
++   "parent": 6,
++   "head": [
++    0.035664,
++    1.358477,
++    0.048633
++   ],
++   "rot": [
++    0.9146491,
++    -0.0731568,
++    -0.3975736,
++    -0.0731583,
++    0.9372937,
++    -0.3407761,
++    0.3975733,
++    0.3407761,
++    0.8519429
++   ]
++  },
++  {
++   "name": "upperarm_l",
++   "parent": 10,
++   "head": [
++    -0.009727,
++    1.31957,
++    0.145899
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635811,
++    -0.1108976,
++    -0.0635821,
++    0.5072428,
++    -0.8594545,
++    0.110897,
++    0.8594542,
++    0.4990389
++   ]
++  },
++  {
++   "name": "lowerarm_l",
++   "parent": 11,
++   "head": [
++    -0.035664,
++    1.118555,
++    0.262617
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543687,
++    0.0257592,
++    0.6336784,
++    -0.7731676,
++    -0.0543692,
++    0.7731671,
++    0.6318671
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_l",
++   "parent": 12,
++   "head": [
++    -0.03222,
++    1.06957,
++    0.302649
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543689,
++    0.0257594,
++    0.6336784,
++    -0.7731676,
++    -0.0543693,
++    0.7731671,
++    0.6318671
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_l",
++   "parent": 12,
++   "head": [
++    -0.028775,
++    1.020586,
++    0.342682
++   ],
++   "rot": [
++    0.9981884,
++    0.0257601,
++    0.0543689,
++    0.0257594,
++    0.6336785,
++    -0.7731676,
++    -0.0543693,
++    0.7731671,
++    0.6318672
++   ]
++  },
++  {
++   "name": "hand_l",
++   "parent": 12,
++   "head": [
++    -0.02533,
++    0.971601,
++    0.382714
++   ],
++   "rot": [
++    0.9983736,
++    0.0180712,
++    0.0540663,
++    0.0180704,
++    0.7991913,
++    -0.6008052,
++    -0.0540667,
++    0.6008047,
++    0.797565
++   ]
++  },
++  {
++   "name": "index_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.008903,
++    0.947407,
++    0.417959
++   ],
++   "rot": [
++    0.9272882,
++    0.1070841,
++    0.3587046,
++    0.1070837,
++    0.8422951,
++    -0.5282728,
++    -0.3587047,
++    0.5282724,
++    0.7695835
++   ]
++  },
++  {
++   "name": "index_01_l",
++   "parent": 16,
++   "head": [
++    0.01464,
++    0.912735,
++    0.46847
++   ],
++   "rot": [
++    0.9795355,
++    0.0511607,
++    0.1946594,
++    0.05116,
++    0.8720998,
++    -0.4866465,
++    -0.1946596,
++    0.4866461,
++    0.8516353
++   ]
++  },
++  {
++   "name": "index_02_l",
++   "parent": 17,
++   "head": [
++    0.020454,
++    0.8982,
++    0.493905
++   ],
++   "rot": [
++    0.9667785,
++    0.1038171,
++    0.2335829,
++    0.1038154,
++    0.6755752,
++    -0.7299458,
++    -0.2335837,
++    0.7299452,
++    0.6423538
++   ]
++  },
++  {
++   "name": "index_03_l",
++   "parent": 18,
++   "head": [
++    0.026268,
++    0.880032,
++    0.509894
++   ],
++   "rot": [
++    0.9667784,
++    0.1038173,
++    0.233583,
++    0.1038156,
++    0.6755746,
++    -0.7299463,
++    -0.2335838,
++    0.7299457,
++    0.6423531
++   ]
++  },
++  {
++   "name": "middle_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.018245,
++    0.949556,
++    0.416044
++   ],
++   "rot": [
++    0.9832617,
++    0.0520745,
++    0.1745974,
++    0.0520737,
++    0.8379918,
++    -0.5431926,
++    -0.1745978,
++    0.5431921,
++    0.8212537
++   ]
++  },
++  {
++   "name": "middle_01_l",
++   "parent": 20,
++   "head": [
++    -0.005708,
++    0.910555,
++    0.47501
++   ],
++   "rot": [
++    0.9930788,
++    0.0332209,
++    0.1126516,
++    0.0332201,
++    0.8405418,
++    -0.5407273,
++    -0.1126519,
++    0.5407268,
++    0.833621
++   ]
++  },
++  {
++   "name": "middle_02_l",
++   "parent": 21,
++   "head": [
++    -0.002075,
++    0.893113,
++    0.5019
++   ],
++   "rot": [
++    0.9907376,
++    0.064835,
++    0.1193101,
++    0.0648346,
++    0.5461577,
++    -0.8351697,
++    -0.1193105,
++    0.8351692,
++    0.5368958
++   ]
++  },
++  {
++   "name": "middle_03_l",
++   "parent": 22,
++   "head": [
++    0.000832,
++    0.872765,
++    0.514981
++   ],
++   "rot": [
++    0.9907376,
++    0.0648355,
++    0.1193103,
++    0.0648347,
++    0.5461561,
++    -0.8351707,
++    -0.1193108,
++    0.8351702,
++    0.5368941
++   ]
++  },
++  {
++   "name": "thumb_01_l",
++   "parent": 15,
++   "head": [
++    0.004466,
++    0.93163,
++    0.409604
++   ],
++   "rot": [
++    0.7126126,
++    0.3059276,
++    0.6313408,
++    0.3059263,
++    0.6743373,
++    -0.6720703,
++    -0.6313416,
++    0.6720693,
++    0.3869501
++   ]
++  },
++  {
++   "name": "thumb_02_l",
++   "parent": 24,
++   "head": [
++    0.026995,
++    0.907648,
++    0.423412
++   ],
++   "rot": [
++    0.8346035,
++    0.2894459,
++    0.4686765,
++    0.2894436,
++    0.4934695,
++    -0.8201892,
++    -0.4686781,
++    0.820188,
++    0.3280734
++   ]
++  },
++  {
++   "name": "thumb_03_l",
++   "parent": 25,
++   "head": [
++    0.04153,
++    0.882212,
++    0.433586
++   ],
++   "rot": [
++    0.8346024,
++    0.2894448,
++    0.4686792,
++    0.2894456,
++    0.4934713,
++    -0.8201874,
++    -0.4686788,
++    0.8201873,
++    0.3280742
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.032861,
++    0.940823,
++    0.420041
++   ],
++   "rot": [
++    0.986576,
++    -0.0548614,
++    -0.1538095,
++    -0.0548622,
++    0.7757825,
++    -0.628611,
++    0.1538092,
++    0.6286106,
++    0.7623588
++   ]
++  },
++  {
++   "name": "pinky_01_l",
++   "parent": 27,
++   "head": [
++    -0.042045,
++    0.903288,
++    0.465563
++   ],
++   "rot": [
++    0.9991388,
++    -0.0215229,
++    -0.0354664,
++    -0.0215232,
++    0.4619215,
++    -0.8866597,
++    0.0354661,
++    0.8866593,
++    0.4610608
++   ]
++  },
++  {
++   "name": "pinky_02_l",
++   "parent": 28,
++   "head": [
++    -0.042772,
++    0.885119,
++    0.47501
++   ],
++   "rot": [
++    0.9985281,
++    -0.0294292,
++    -0.0455493,
++    -0.02943,
++    0.4114104,
++    -0.910975,
++    0.0455487,
++    0.9109746,
++    0.4099391
++   ]
++  },
++  {
++   "name": "pinky_03_l",
++   "parent": 29,
++   "head": [
++    -0.043499,
++    0.870584,
++    0.481551
++   ],
++   "rot": [
++    0.9985281,
++    -0.0294292,
++    -0.0455491,
++    -0.0294298,
++    0.4114103,
++    -0.910975,
++    0.0455486,
++    0.9109746,
++    0.4099391
++   ]
++  },
++  {
++   "name": "ring_metacarpal_l",
++   "parent": 15,
++   "head": [
++    -0.02533,
++    0.946795,
++    0.418515
++   ],
++   "rot": [
++    0.9999998,
++    4e-07,
++    0.0,
++    -3e-07,
++    0.8219591,
++    -0.5695466,
++    -3e-07,
++    0.5695463,
++    0.8219591
++   ]
++  },
++  {
++   "name": "ring_01_l",
++   "parent": 31,
++   "head": [
++    -0.02533,
++    0.907648,
++    0.47501
++   ],
++   "rot": [
++    0.9984813,
++    0.0182228,
++    0.0519875,
++    0.0182221,
++    0.7813313,
++    -0.6238506,
++    -0.0519877,
++    0.6238502,
++    0.7798128
++   ]
++  },
++  {
++   "name": "ring_02_l",
++   "parent": 32,
++   "head": [
++    -0.023877,
++    0.890206,
++    0.496812
++   ],
++   "rot": [
++    0.9970505,
++    0.0383415,
++    0.0664823,
++    0.0383409,
++    0.5015658,
++    -0.8642696,
++    -0.0664826,
++    0.8642691,
++    0.4986167
++   ]
++  },
++  {
++   "name": "ring_03_l",
++   "parent": 33,
++   "head": [
++    -0.022423,
++    0.871311,
++    0.507713
++   ],
++   "rot": [
++    0.9970505,
++    0.0383412,
++    0.0664822,
++    0.038341,
++    0.5015668,
++    -0.864269,
++    -0.0664824,
++    0.8642685,
++    0.4986177
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_l",
++   "parent": 11,
++   "head": [
++    -0.018372,
++    1.252565,
++    0.184805
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635814,
++    -0.1108974,
++    -0.0635819,
++    0.5072415,
++    -0.8594552,
++    0.1108971,
++    0.8594549,
++    0.4990376
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_l",
++   "parent": 11,
++   "head": [
++    -0.027018,
++    1.18556,
++    0.223711
++   ],
++   "rot": [
++    0.9917958,
++    -0.0635813,
++    -0.1108974,
++    -0.0635819,
++    0.5072422,
++    -0.8594549,
++    0.1108971,
++    0.8594545,
++    0.4990384
++   ]
++  },
++  {
++   "name": "clavicle_r",
++   "parent": 6,
++   "head": [
++    0.035664,
++    1.358476,
++    -0.042148
++   ],
++   "rot": [
++    0.0826875,
++    -0.9173113,
++    -0.3894901,
++    -0.9173114,
++    0.0826894,
++    -0.3894891,
++    0.38949,
++    0.3894894,
++    -0.8346224
++   ]
++  },
++  {
++   "name": "upperarm_r",
++   "parent": 37,
++   "head": [
++    -0.009727,
++    1.313086,
++    -0.139414
++   ],
++   "rot": [
++    0.9736037,
++    -0.1979697,
++    -0.1135923,
++    -0.1979694,
++    -0.48477,
++    -0.8519422,
++    0.1135928,
++    0.8519422,
++    -0.5111654
++   ]
++  },
++  {
++   "name": "lowerarm_r",
++   "parent": 38,
++   "head": [
++    -0.035664,
++    1.118555,
++    -0.256133
++   ],
++   "rot": [
++    0.9874974,
++    0.142051,
++    0.0683358,
++    0.1420515,
++    -0.6139875,
++    -0.7764279,
++    -0.068335,
++    0.776428,
++    -0.6264893
++   ]
++  },
++  {
++   "name": "lowerarm_twist_02_r",
++   "parent": 39,
++   "head": [
++    -0.031238,
++    1.068262,
++    -0.296713
++   ],
++   "rot": [
++    0.9874974,
++    0.1420511,
++    0.0683357,
++    0.1420515,
++    -0.6139874,
++    -0.7764279,
++    -0.0683351,
++    0.776428,
++    -0.6264892
++   ]
++  },
++  {
++   "name": "lowerarm_twist_01_r",
++   "parent": 39,
++   "head": [
++    -0.026811,
++    1.01797,
++    -0.337294
++   ],
++   "rot": [
++    0.9874974,
++    0.1420511,
++    0.0683358,
++    0.1420515,
++    -0.6139879,
++    -0.7764276,
++    -0.068335,
++    0.7764277,
++    -0.6264896
++   ]
++  },
++  {
++   "name": "hand_r",
++   "parent": 39,
++   "head": [
++    -0.022385,
++    0.967677,
++    -0.377874
++   ],
++   "rot": [
++    0.9578851,
++    0.2756904,
++    0.0803149,
++    0.2756909,
++    -0.8047231,
++    -0.5257515,
++    -0.0803134,
++    0.525752,
++    -0.8468374
++   ]
++  },
++  {
++   "name": "pinky_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.030504,
++    0.943996,
++    -0.41475
++   ],
++   "rot": [
++    0.8077872,
++    -0.5606191,
++    -0.1821682,
++    -0.5606186,
++    -0.635137,
++    -0.5313258,
++    0.1821702,
++    0.5313253,
++    -0.8273489
++   ]
++  },
++  {
++   "name": "pinky_01_r",
++   "parent": 43,
++   "head": [
++    -0.040406,
++    0.915116,
++    -0.45972
++   ],
++   "rot": [
++    0.9750845,
++    -0.2076237,
++    -0.0781134,
++    -0.2076237,
++    -0.7301837,
++    -0.6509405,
++    0.078114,
++    0.6509407,
++    -0.7550982
++   ]
++  },
++  {
++   "name": "pinky_02_r",
++   "parent": 44,
++   "head": [
++    -0.042659,
++    0.896344,
++    -0.481496
++   ],
++   "rot": [
++    0.9976221,
++    -0.0594373,
++    -0.0348792,
++    -0.0594374,
++    -0.4859309,
++    -0.8719735,
++    0.0348792,
++    0.8719735,
++    -0.4883078
++   ]
++  },
++  {
++   "name": "pinky_03_r",
++   "parent": 45,
++   "head": [
++    -0.04341,
++    0.877572,
++    -0.492008
++   ],
++   "rot": [
++    0.9976221,
++    -0.0594372,
++    -0.0348792,
++    -0.0594373,
++    -0.4859299,
++    -0.8719741,
++    0.0348791,
++    0.8719741,
++    -0.4883068
++   ]
++  },
++  {
++   "name": "ring_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.023259,
++    0.94729,
++    -0.412825
++   ],
++   "rot": [
++    0.996583,
++    -0.0797224,
++    -0.0215891,
++    -0.0797219,
++    -0.8601608,
++    -0.5037531,
++    0.0215905,
++    0.5037534,
++    -0.8635771
++   ]
++  },
++  {
++   "name": "ring_01_r",
++   "parent": 47,
++   "head": [
++    -0.024638,
++    0.915116,
++    -0.46798
++   ],
++   "rot": [
++    0.9999998,
++    -9e-07,
++    2e-07,
++    -4e-07,
++    -0.8106794,
++    -0.5854897,
++    8e-07,
++    0.5854902,
++    -0.8106788
++   ]
++  },
++  {
++   "name": "ring_02_r",
++   "parent": 48,
++   "head": [
++    -0.024638,
++    0.895593,
++    -0.495012
++   ],
++   "rot": [
++    0.9933335,
++    0.0966607,
++    0.0628075,
++    0.0966613,
++    -0.4015852,
++    -0.9107059,
++    -0.0628069,
++    0.910706,
++    -0.4082507
++   ]
++  },
++  {
++   "name": "ring_03_r",
++   "parent": 49,
++   "head": [
++    -0.023136,
++    0.873817,
++    -0.504773
++   ],
++   "rot": [
++    0.9933335,
++    0.0966605,
++    0.0628075,
++    0.096661,
++    -0.4015833,
++    -0.9107068,
++    -0.0628069,
++    0.9107069,
++    -0.4082488
++   ]
++  },
++  {
++   "name": "middle_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.016148,
++    0.948696,
++    -0.410684
++   ],
++   "rot": [
++    0.8193367,
++    0.5498446,
++    0.162351,
++    0.5498451,
++    -0.6734428,
++    -0.4941099,
++    -0.1623497,
++    0.4941107,
++    -0.8541054
++   ]
++  },
++  {
++   "name": "middle_01_r",
++   "parent": 51,
++   "head": [
++    -0.005115,
++    0.915115,
++    -0.468731
++   ],
++   "rot": [
++    0.9660135,
++    0.2463997,
++    0.0781317,
++    0.2464001,
++    -0.7863965,
++    -0.5664511,
++    -0.0781309,
++    0.5664516,
++    -0.8203824
++   ]
++  },
++  {
++   "name": "middle_02_r",
++   "parent": 52,
++   "head": [
++    -0.002111,
++    0.89334,
++    -0.500268
++   ],
++   "rot": [
++    0.9728166,
++    0.1970784,
++    0.1216031,
++    0.197079,
++    -0.4288299,
++    -0.8816259,
++    -0.1216024,
++    0.8816261,
++    -0.4560124
++   ]
++  },
++  {
++   "name": "middle_03_r",
++   "parent": 53,
++   "head": [
++    0.000892,
++    0.871564,
++    -0.511531
++   ],
++   "rot": [
++    0.9728167,
++    0.1970783,
++    0.1216029,
++    0.1970786,
++    -0.428829,
++    -0.8816264,
++    -0.1216026,
++    0.8816266,
++    -0.4560114
++   ]
++  },
++  {
++   "name": "index_metacarpal_r",
++   "parent": 42,
++   "head": [
++    -0.007263,
++    0.946075,
++    -0.413055
++   ],
++   "rot": [
++    0.4079941,
++    0.8457228,
++    0.3439378,
++    0.8457232,
++    -0.2081769,
++    -0.4913388,
++    -0.3439369,
++    0.4913398,
++    -0.8001821
++   ]
++  },
++  {
++   "name": "index_01_r",
++   "parent": 55,
++   "head": [
++    0.014408,
++    0.915115,
++    -0.463475
++   ],
++   "rot": [
++    0.8300727,
++    0.5340566,
++    0.1605067,
++    0.5340573,
++    -0.6784661,
++    -0.504446,
++    -0.1605044,
++    0.5044471,
++    -0.8483927
++   ]
++  },
++  {
++   "name": "index_02_r",
++   "parent": 56,
++   "head": [
++    0.019665,
++    0.898596,
++    -0.491257
++   ],
++   "rot": [
++    0.9065677,
++    0.3737287,
++    0.196116,
++    0.3737291,
++    -0.4949179,
++    -0.784463,
++    -0.196115,
++    0.7844633,
++    -0.5883495
++   ]
++  },
++  {
++   "name": "index_03_r",
++   "parent": 57,
++   "head": [
++    0.024921,
++    0.877571,
++    -0.507026
++   ],
++   "rot": [
++    0.9065681,
++    0.3737279,
++    0.1961157,
++    0.373728,
++    -0.4949165,
++    -0.7844644,
++    -0.1961153,
++    0.7844646,
++    -0.5883477
++   ]
++  },
++  {
++   "name": "thumb_01_r",
++   "parent": 42,
++   "head": [
++    0.002394,
++    0.938393,
++    -0.402653
++   ],
++   "rot": [
++    0.3894676,
++    0.6977528,
++    0.6012119,
++    0.6977524,
++    0.2025669,
++    -0.6871012,
++    -0.6012127,
++    0.6871005,
++    -0.4079649
++   ]
++  },
++  {
++   "name": "thumb_02_r",
++   "parent": 59,
++   "head": [
++    0.023419,
++    0.914365,
++    -0.41692
++   ],
++   "rot": [
++    0.6264672,
++    0.6112366,
++    0.4836615,
++    0.6112362,
++    -0.0002068,
++    -0.7914481,
++    -0.4836622,
++    0.7914476,
++    -0.373739
++   ]
++  },
++  {
++   "name": "thumb_03_r",
++   "parent": 60,
++   "head": [
++    0.039938,
++    0.887333,
++    -0.429685
++   ],
++   "rot": [
++    0.6264672,
++    0.6112365,
++    0.4836615,
++    0.6112362,
++    -0.0002068,
++    -0.7914481,
++    -0.4836622,
++    0.7914476,
++    -0.3737389
++   ]
++  },
++  {
++   "name": "upperarm_twist_01_r",
++   "parent": 38,
++   "head": [
++    -0.018372,
++    1.248242,
++    -0.17832
++   ],
++   "rot": [
++    0.9736036,
++    -0.1979703,
++    -0.1135923,
++    -0.1979698,
++    -0.4847706,
++    -0.8519418,
++    0.1135932,
++    0.8519418,
++    -0.511166
++   ]
++  },
++  {
++   "name": "upperarm_twist_02_r",
++   "parent": 38,
++   "head": [
++    -0.027018,
++    1.183398,
++    -0.217227
++   ],
++   "rot": [
++    0.9736036,
++    -0.1979702,
++    -0.1135922,
++    -0.1979696,
++    -0.4847699,
++    -0.8519423,
++    0.1135933,
++    0.8519422,
++    -0.5111653
++   ]
++  },
++  {
++   "name": "thigh_r",
++   "parent": 1,
++   "head": [
++    0.022695,
++    0.85918,
++    -0.100508
++   ],
++   "rot": [
++    0.9907985,
++    0.1049165,
++    0.0855231,
++    0.1049169,
++    -0.1960533,
++    -0.9749644,
++    -0.0855207,
++    0.9749653,
++    -0.2052564
++   ]
++  },
++  {
++   "name": "calf_r",
++   "parent": 64,
++   "head": [
++    0.055117,
++    0.489571,
++    -0.178321
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198635,
++    -0.185568,
++    -0.2198628,
++    -0.1432863,
++    -0.9649506,
++    0.1855697,
++    0.9649507,
++    -0.1855682
++   ]
++  },
++  {
++   "name": "foot_r",
++   "parent": 65,
++   "head": [
++    -0.009727,
++    0.152383,
++    -0.243165
++   ],
++   "rot": [
++    0.5855875,
++    0.6216217,
++    0.5202665,
++    0.6216208,
++    0.0675688,
++    -0.7803987,
++    -0.5202647,
++    0.7804006,
++    -0.3468442
++   ]
++  },
++  {
++   "name": "ball_r",
++   "parent": 66,
++   "head": [
++    0.068086,
++    0.035664,
++    -0.29504
++   ],
++   "rot": [
++    0.5855873,
++    0.6216219,
++    0.5202665,
++    0.621621,
++    0.0675687,
++    -0.7803985,
++    -0.5202648,
++    0.7804004,
++    -0.3468445
++   ]
++  },
++  {
++   "name": "calf_twist_02_r",
++   "parent": 65,
++   "head": [
++    0.033503,
++    0.377175,
++    -0.199935
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198638,
++    -0.185568,
++    -0.2198629,
++    -0.1432865,
++    -0.9649505,
++    0.1855699,
++    0.9649506,
++    -0.1855685
++   ]
++  },
++  {
++   "name": "calf_twist_01_r",
++   "parent": 65,
++   "head": [
++    0.011888,
++    0.264779,
++    -0.22155
++   ],
++   "rot": [
++    0.9577202,
++    -0.2198637,
++    -0.185568,
++    -0.2198628,
++    -0.1432864,
++    -0.9649505,
++    0.1855699,
++    0.9649506,
++    -0.1855683
++   ]
++  },
++  {
++   "name": "thigh_twist_01_r",
++   "parent": 64,
++   "head": [
++    0.033503,
++    0.735977,
++    -0.126445
++   ],
++   "rot": [
++    0.9907985,
++    0.1049167,
++    0.0855232,
++    0.1049171,
++    -0.1960532,
++    -0.9749644,
++    -0.0855209,
++    0.9749653,
++    -0.2052564
++   ]
++  },
++  {
++   "name": "thigh_twist_02_r",
++   "parent": 64,
++   "head": [
++    0.04431,
++    0.612774,
++    -0.152383
++   ],
++   "rot": [
++    0.9907985,
++    0.1049167,
++    0.0855231,
++    0.104917,
++    -0.1960531,
++    -0.9749645,
++    -0.0855209,
++    0.9749653,
++    -0.2052563
++   ]
++  },
++  {
++   "name": "thigh_l",
++   "parent": 1,
++   "head": [
++    0.022695,
++    0.85918,
++    0.113476
++   ],
++   "rot": [
++    0.9939309,
++    0.0691834,
++    0.0855234,
++    0.069182,
++    0.2113236,
++    -0.9749646,
++    -0.0855235,
++    0.9749636,
++    0.205255
++   ]
++  },
++  {
++   "name": "calf_l",
++   "parent": 72,
++   "head": [
++    0.055117,
++    0.48957,
++    0.191289
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543741,
++    -0.1861774,
++    -0.154376,
++    0.1972464,
++    -0.9681228,
++    0.1861768,
++    0.9681219,
++    0.1675589
++   ]
++  },
++  {
++   "name": "foot_l",
++   "parent": 73,
++   "head": [
++    -0.009726,
++    0.152383,
++    0.249648
++   ],
++   "rot": [
++    0.7745411,
++    0.3381878,
++    0.5345227,
++    0.3381872,
++    0.4927192,
++    -0.8017837,
++    -0.5345221,
++    0.8017828,
++    0.2672611
++   ]
++  },
++  {
++   "name": "ball_l",
++   "parent": 74,
++   "head": [
++    0.068086,
++    0.035665,
++    0.288554
++   ],
++   "rot": [
++    0.7745412,
++    0.3381876,
++    0.5345227,
++    0.3381874,
++    0.4927191,
++    -0.8017837,
++    -0.5345219,
++    0.801783,
++    0.2672611
++   ]
++  },
++  {
++   "name": "calf_twist_02_l",
++   "parent": 73,
++   "head": [
++    0.033503,
++    0.377175,
++    0.210742
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543739,
++    -0.1861774,
++    -0.154376,
++    0.1972462,
++    -0.9681228,
++    0.1861766,
++    0.9681219,
++    0.1675587
++   ]
++  },
++  {
++   "name": "calf_twist_01_l",
++   "parent": 73,
++   "head": [
++    0.011888,
++    0.264779,
++    0.230195
++   ],
++   "rot": [
++    0.9703122,
++    -0.1543739,
++    -0.1861773,
++    -0.154376,
++    0.1972461,
++    -0.9681229,
++    0.1861765,
++    0.968122,
++    0.1675587
++   ]
++  },
++  {
++   "name": "thigh_twist_01_l",
++   "parent": 72,
++   "head": [
++    0.033503,
++    0.735977,
++    0.139414
++   ],
++   "rot": [
++    0.9939309,
++    0.0691835,
++    0.0855234,
++    0.069182,
++    0.2113238,
++    -0.9749645,
++    -0.0855236,
++    0.9749635,
++    0.2052552
++   ]
++  },
++  {
++   "name": "thigh_twist_02_l",
++   "parent": 72,
++   "head": [
++    0.04431,
++    0.612774,
++    0.165351
++   ],
++   "rot": [
++    0.9939309,
++    0.0691835,
++    0.0855234,
++    0.069182,
++    0.2113236,
++    -0.9749646,
++    -0.0855236,
++    0.9749636,
++    0.205255
++   ]
++  }
++ ],
++ "hip_h": 0.85918,
++ "ankle_h": 0.152383,
++ "extras": {
++  "tag": "r3_e",
++  "vertices": 33540,
++  "skirt_rule": {
++   "otsu_threshold_m": 0.0893,
++   "outer_vertices": 3906,
++   "between_legs_front": 0,
++   "between_legs_back": 1,
++   "crotch_y": 0.7392,
++   "band_vertices": 9877
++  },
++  "hair_rule": {
++   "free_hair_vertices": 0
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index 18a5973..ff702ee 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -1935,6 +1935,9 @@ void FeelLab::reset_presentation() {
+         build_pose();
+         motion_ = motion_next_;
+     }
++    body_skirt_ = BodySkirt();   // body stage 2: a fresh start, the coat's springs from her pose
++    body_restart_ = false;
++    step_body(false);
+     step_camera(true);
+ }
+ 
+@@ -2323,6 +2326,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+             build_pose();
+             motion_ = motion_next_;
+         }
++        body_restart_ = true;   // body stage 2: placed afresh, the coat's springs start again where she stands
+         step_camera(true);
+     } else {
+         // A8.2: in a hit-stop everything holds but the fire: the coat tail and the camera's follow too
+@@ -2335,6 +2339,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+                 coat_ = CoatTail();
+                 motion_ = LabMotion();
+                 figure_.reset();
++                body_restart_ = true;   // body stage 2: as the coat
+             }
+         }
+         if (!hold) {
+@@ -2354,6 +2359,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         }
+         step_camera(false, hold);
+     }
++    // body stage 2: her pose from the figure just drawn, the coat's springs and the braid: every step, a hit-stop
++    // included (the springs settle through it as the lab's cloth does); presentation only
++    step_body(true);
+     if (strike_on_) {
+         // pass M-2: the breath made visible (presentation only: stepped every step whatever the style, so that a
+         // style switched on shows the truth at once; nothing reads it back but the drawing)
+@@ -2838,6 +2846,69 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
+     pole_tip_ = figure_.pole_tip();
+ }
+ 
++// Body stage 2: the figure the game wears (st_feel_lab.h set_body). The same calls, in the same order, as feel_tool
++// dump-bones (native/demo/feel_tool_body.cpp): the solve on the lab's exact frames with the lab figure's own leg and
++// ankle (hers once set_body gave the lab her measures: the drop is 0), the skirt's springs at her ground speed and
++// airborne state, the braid along the lab's braid lowered by the drop.
++void FeelLab::step_body(bool springs) {
++    if (!body_on_ || figure_style_ != LabFigureStyle::Living) {
++        return;
++    }
++    const FigureSkeleton& sk = figure_.skeleton();
++    const FigureMeasures& ms = figure_.measures();
++    body_solve(body_rest_, sk, body_frames_exact(sk, figure_.frames()), static_cast<double>(ms.leg()), static_cast<double>(ms.ankle_h),
++               body_pose_);
++    if (springs) {
++        if (body_restart_) {
++            body_skirt_ = BodySkirt();
++            body_restart_ = false;
++        }
++        const bool air = body_.phase == st::BodyPhase::Airborne;
++        body_skirt_step(body_rest_, body_skirt_tuning_, std::fabs(static_cast<double>(body_.vel.x)), air,
++                        static_cast<double>(st::body_step_dt), body_skirt_, body_pose_);
++    }
++    const FigureChain& br = figure_.braid();
++    std::array<BodyV3, figure_chain_points> chain = {};
++    for (std::size_t k = 0; k < chain.size(); ++k) {
++        chain[k] = BodyV3{static_cast<double>(br.p[k].x), static_cast<double>(br.p[k].y) + body_pose_.drop, static_cast<double>(br.z)};
++    }
++    body_hair_apply(body_rest_, chain, br.ready ? figure_chain_points : 0, body_pose_);
++}
++
++bool FeelLab::set_body(const BodyRest* rest, std::string& why) {
++    why.clear();
++    if (rest == nullptr) {
++        body_on_ = false;
++        body_restart_ = false;
++        body_rest_ = BodyRest();
++        body_names_.clear();
++        body_pose_ = BodyPose();
++        body_skirt_ = BodySkirt();
++        set_figure_measures(FigureMeasures());   // pass O's figure again
++        return true;
++    }
++    if (rest->bones.empty() || rest->pelvis < 0) {
++        why = "the rest file has no pelvis";
++        return false;
++    }
++    if (rest->bones.size() > static_cast<std::size_t>(lab_body_max_bones)) {
++        why = "the rest file has " + st::fmt_int(static_cast<std::int64_t>(rest->bones.size())) + " bones, more than the lab hands the shell (" +
++              st::fmt_int(lab_body_max_bones) + ")";
++        return false;
++    }
++    body_rest_ = *rest;
++    body_names_.clear();
++    for (const BodyBone& b : body_rest_.bones) {
++        body_names_.push_back(b.name);
++    }
++    body_on_ = true;
++    body_restart_ = false;
++    body_skirt_ = BodySkirt();
++    set_figure_measures(figure_measures_of(body_rest_));
++    step_body(false);
++    return true;
++}
++
+ void FeelLab::build_pose() {
+     using lab_detail::PoseDef;
+     using lab_detail::down_dir;
+@@ -3708,6 +3779,19 @@ void FeelLab::world_view(LabWorldView& v) const {
+     v.part_count = 0;
+     v.glow_count = 0;
+     v.light_count = 0;
++    // body stage 2: her pose for the shell (every bone of her rest file, its order), phase A and B alike
++    v.body.count = 0;
++    if (body_on_ && figure_style_ == LabFigureStyle::Living && body_pose_.rot.size() == body_rest_.bones.size() &&
++        body_rest_.bones.size() <= static_cast<std::size_t>(lab_body_max_bones)) {
++        const std::size_t n = body_rest_.bones.size();
++        for (std::size_t i = 0; i < n; ++i) {
++            const BodyQuat q = body_quat(body_delta(body_rest_, body_pose_, static_cast<std::int32_t>(i)));
++            v.body.delta[i] = {static_cast<float>(q.w), static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
++        }
++        const BodyV3 p = body_pose_.pos[static_cast<std::size_t>(body_rest_.pelvis)];
++        v.body.pelvis = st::Vec3{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
++        v.body.count = static_cast<std::int32_t>(n);
++    }
+     if (!strike_on_) {
+         add_dust_glows(v);   // J4: phase A draws only the dust
+         return;
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index 1d493e9..4c7c7b8 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -50,6 +50,7 @@
+ #include "Core/st_strike.h"  // lint-allow(header): see above (phase B: the strike and the plant)
+ #include "st_breath_show.h"
+ #include "st_demo_replay.h"
++#include "st_lab_body.h"
+ #include "st_lab_figure.h"
+ #include "st_rumble_page.h"
+ 
+@@ -577,6 +578,20 @@ struct LabLight {
+     float radius = 6.0f;
+ };
+ 
++// Body stage 2 (docs/handoff/briefs/body_stage2_in_engine.md): the figure the game wears, as the shell poses it. Filled
++// by FeelLab::world_view when a body is set (FeelLab::set_body), else count is 0 and the shell draws the capsules. Bone i
++// is the i-th bone of her rest file (FeelLab::body_bone_names(), the rest file's order: parents first); every bone of
++// the file is listed, whatever chains the figure has (a bone that only rides its parent carries its parent's change).
++// Scene space; presentation only (no rule, record or digest reads it).
++constexpr std::int32_t lab_body_max_bones = 256;
++struct LabBodyView {
++    std::int32_t count = 0;       // bones listed (0: no body)
++    st::Vec3 pelvis;              // the pelvis bone's head, scene metres
++    // per bone, its change from rest (world rotation x rest rotation transposed, st_lab_body.h body_delta) as a unit
++    // quaternion w, x, y, z in scene axes; the engine turns the bone's own reference pose by it
++    std::array<std::array<float, 4>, lab_body_max_bones> delta = {};
++};
++
+ struct LabWorldView {
+     std::int32_t part_count = 0;
+     std::array<LabPart, lab_max_world_parts> parts = {};
+@@ -584,6 +599,7 @@ struct LabWorldView {
+     std::array<LabGlow, lab_max_glows> glows = {};
+     std::int32_t light_count = 0;
+     std::array<LabLight, lab_max_lights> lights = {};
++    LabBodyView body;             // body stage 2
+ };
+ 
+ // One strike event with the lab step it happened on (0-based).
+@@ -879,6 +895,16 @@ public:
+     // Body stage 1: the living body takes a figure's measures (st_lab_body.h reads them from the figure's rest file);
+     // presentation only, no digest moves. The figure starts again from her state on the next step.
+     void set_figure_measures(const FigureMeasures& m) { figure_.set_measures(m); }
++    // Body stage 2: the figure the game wears. Set (a parsed rest file, st_lab_body.h): the lab takes her measures
++    // (set_figure_measures(figure_measures_of(rest))) and, every step from then on (a hit-stop included, as its cloth),
++    // runs her solve on the lab's exact frames, her coat's springs and her braid; world_view hands the shell the result
++    // (LabWorldView::body). Null: no body, pass O's measures again (the capsule figure as before). False (nothing
++    // changed, why says it): a rest file with more than lab_body_max_bones bones. Presentation only: no digest moves.
++    bool set_body(const BodyRest* rest, std::string& why);
++    bool has_body() const { return body_on_; }
++    const BodyRest& body_rest() const { return body_rest_; }
++    const BodyPose& body_pose() const { return body_pose_; }        // of the last step (world, scene space)
++    const std::vector<std::string>& body_bone_names() const { return body_names_; }
+     const LabCameraView& camera() const { return camera_; }
+     const LabMeasures& measures() const { return measures_; }
+     std::uint32_t steps() const { return steps_; }
+@@ -967,6 +993,9 @@ private:
+     // of the living body (advance: false in a hit-stop: everything holds).
+     PoseKind read_pose_kind() const;
+     void step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance);
++    // Body stage 2: her pose from the lab's figure (after step_figure); springs: false only when the pose is made
++    // outside a step (set_body, a restart): the coat's springs and the braid are stepped once per lab step.
++    void step_body(bool springs);
+     // J4: once per step (not in a hit-stop): yaw, lean, squash, dust and the camera nudge from the body's state
+     // and the step's events; then the pose crossfade build_pose computed is committed.
+     void advance_motion(const st::BodyEvents& ev);
+@@ -1017,6 +1046,14 @@ private:
+     std::vector<st::Vec3> kit_mark_;
+     std::vector<std::uint8_t> kit_mark_has_;
+     LabFigure figure_;
++    // body stage 2: the figure the game wears (set_body); presentation only
++    bool body_on_ = false;
++    bool body_restart_ = false;           // the figure was placed afresh this step (E, a void cut): the springs restart
++    BodyRest body_rest_;
++    std::vector<std::string> body_names_;
++    BodyPose body_pose_;
++    BodySkirt body_skirt_;
++    BodySkirtTuning body_skirt_tuning_;
+     LabMotion motion_;
+     LabGoal goal_;
+     LabGoalEvent goal_event_;
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_wear.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_wear.cpp
+new file mode 100644
+index 0000000..ce344d3
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_wear.cpp
+@@ -0,0 +1,95 @@
++// st_lab_wear.cpp - see st_lab_wear.h.
++#include "st_lab_wear.h"
++
++#include <cstdint>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "Core/st_json.h"  // lint-allow(header): body.json is read with the core's reader, as probe_feel.json
++#include "Core/st_str.h"  // lint-allow(header): locale-free number text for the log lines
++#include "st_lab_body.h"
++
++namespace stdemo {
++
++namespace {
++
++std::string field_text(const st::json::Value& root, std::string_view key) {
++    const st::json::Value* v = root.find(key);
++    if (v == nullptr || !v->is_string()) {
++        return std::string();
++    }
++    return std::string(v->as_string());
++}
++
++}  // namespace
++
++bool parse_lab_wear(std::string_view text, LabWear& out, std::vector<std::string>& messages) {
++    out = LabWear();
++    st::json::Value root;
++    st::json::ParseError err;
++    if (!st::json::parse(text, root, err)) {
++        messages.push_back("body.json: " + err.format("body.json"));
++        return false;
++    }
++    if (!root.is_object()) {
++        messages.push_back("body.json: not an object");
++        return false;
++    }
++    if (field_text(root, "format") != "sunturn-body/1") {
++        messages.push_back("body.json: format is not sunturn-body/1");
++        return false;
++    }
++    out.tag = field_text(root, "tag");
++    out.asset = field_text(root, "asset");
++    out.rest = field_text(root, "rest");
++    out.rest_source = field_text(root, "rest_source");
++    bool ok = true;
++    for (const char* key : {"tag", "asset", "rest"}) {
++        if (field_text(root, key).empty()) {
++            messages.push_back(std::string("body.json: \"") + key + "\" missing or empty");
++            ok = false;
++        }
++    }
++    return ok;
++}
++
++bool lab_wear_body(FeelLab& lab, bool wear_ok, const LabWear& wear, std::string_view rest_text, bool asset_present,
++                   std::vector<std::string>& messages) {
++    std::string why;
++    std::string unused;
++    if (!wear_ok) {
++        lab.set_body(nullptr, unused);
++        messages.push_back("body: no figure named (Data/body.json missing or broken): the capsule figure, pass O's measures");
++        return false;
++    }
++    if (!asset_present) {
++        lab.set_body(nullptr, unused);
++        messages.push_back("body: " + wear.asset + " is not imported (gen_manifest.json \"skeletal\" does not list it): the capsule figure, pass O's measures");
++        return false;
++    }
++    BodyRest rest;
++    std::vector<std::string> rest_messages;
++    if (rest_text.empty() || !parse_body_rest(rest_text, rest, rest_messages)) {
++        lab.set_body(nullptr, unused);
++        messages.push_back("body: the rest file " + wear.rest + " is missing or broken: the capsule figure, pass O's measures");
++        for (const std::string& m : rest_messages) {
++            messages.push_back("body: " + wear.rest + ": " + m);
++        }
++        return false;
++    }
++    if (!lab.set_body(&rest, why)) {
++        lab.set_body(nullptr, unused);
++        messages.push_back("body: " + wear.rest + ": " + why + ": the capsule figure, pass O's measures");
++        return false;
++    }
++    messages.push_back("body: the lab wears " + wear.tag + " (" + wear.asset + ", " + st::fmt_int(static_cast<std::int64_t>(rest.bones.size())) + " bones, skirt " +
++                       (rest.skirt.present ? "yes" : "no") + ", braid bones " + st::fmt_int(rest.hair.count) + "); her measures in the lab");
++    return true;
++}
++
++bool lab_part_drawn_with_body(const LabPart& part) {
++    return part.kit < 0 && (part.tint == LabTint::Pole || part.tint == LabTint::Brass);
++}
++
++}  // namespace stdemo
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_wear.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_wear.h
+new file mode 100644
+index 0000000..acaf130
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_wear.h
+@@ -0,0 +1,47 @@
++// st_lab_wear.h - which figure the game wears (body stage 2, docs/handoff/briefs/body_stage2_in_engine.md).
++//
++// One small data file, Content/Sunturn/Data/body.json, names the figure:
++//   {"format": "sunturn-body/1", "tag": "r3_e", "asset": "body_r3_e", "rest": "body/rest_r3_e.json",
++//    "rest_source": "pipeline/body/rest_r3_e.json"}
++//   tag          the figure's short name (pipeline/body: rest_<tag>.json, out/<tag>/)
++//   asset        her skeletal mesh's id: Sunturn/SourceAssets/bodies/<asset>.fbx / .glb and its sidecar
++//                <asset>.asset.json; the editor setup lists it in gen_manifest.json "skeletal" once imported
++//   rest         her rest file, relative to the Data folder: a byte copy of the file Blender wrote (rest_source,
++//                relative to the repository; the test suite proves the copy is byte-equal)
++// The lab wears her only when all three hold: the data file reads, the rest file parses, and the engine has her mesh
++// (the shell asks its manifest). Otherwise nothing changes: no body, pass O's measures, the capsule figure.
++// Portable (TECH_SPEC 4): no engine types; the shell calls these and draws what the lab says.
++#pragma once
++
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "st_feel_lab.h"
++#include "st_lab_figure.h"
++
++namespace stdemo {
++
++struct LabWear {
++    std::string tag;
++    std::string asset;
++    std::string rest;             // relative to the Data folder
++    std::string rest_source;      // relative to the repository (tests and tools only)
++};
++
++// Reads body.json. False (messages say why) when it is not that file or a field is missing or empty.
++bool parse_lab_wear(std::string_view text, LabWear& out, std::vector<std::string>& messages);
++
++// The decision, in one place: the lab wears the figure when the data file read (wear_ok), her rest file parses
++// (rest_text) and the engine has her mesh (asset_present). Wearing: FeelLab::set_body (her measures; her pose every step).
++// Not wearing: FeelLab::set_body(nullptr) (no body, pass O's measures), whatever the lab wore before. Returns whether
++// she is worn; messages say what was decided and why (one line each, for the shell's log).
++bool lab_wear_body(FeelLab& lab, bool wear_ok, const LabWear& wear, std::string_view rest_text, bool asset_present,
++                   std::vector<std::string>& messages);
++
++// With her body worn the shell draws, of the lab's pose, only the pole (its quarters, Pole) and its brass (the hood and
++// the sleeves, Brass): her body is the skeletal mesh. The pole's flame and the ribbon are glows of the world view and
++// stay as they are. In the lab's pose Brass is the pole's alone (st_lab_figure.cpp, st_feel_lab.cpp build_pose).
++bool lab_part_drawn_with_body(const LabPart& part);
++
++}  // namespace stdemo
 diff --git a/docs/handoff/reports/body__stage2_PROGRESS.md b/docs/handoff/reports/body__stage2_PROGRESS.md
 new file mode 100644
-index 0000000..8169836
+index 0000000..f2919da
 --- /dev/null
 +++ b/docs/handoff/reports/body__stage2_PROGRESS.md
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,88 @@
 +# The heroine's body, stage 2 — progress (she stands in the game: one skeletal mesh posed by the lab's numbers)
 +
 +Brief: `docs/handoff/briefs/body_stage2_in_engine.md`. Working copy: `/home/user/wt/east` (base 5a66de5). Machine rules:
@@ -41,8 +2664,588 @@ index 0000000..8169836
 +   0.190, shoulders 0.285 apart); with her measures in the lab: drop 0 everywhere, standing shortfalls 0, legs 0 in
 +   every strip; arms short up to 5.6 cm in the strips and 13 cm at #1082 (the lab's own grip beyond its arm, as h1).
 +
++## Item 1a — her body into the project's source assets (done)
++`pipeline/cozykit/body.py` (new; the kit's road for a skinned figure): `BODY_WORK=/tmp/sunturn_body_work_stage2
++/opt/sunturn/venv/bin/python -m cozykit.body ship --tag r3_e` (from pipeline/, 1.4 s) writes
++- `Sunturn/SourceAssets/bodies/body_r3_e.glb` (3 199 060 bytes): the glTF exactly as rig_extras.py exported it
++  (route "glb"; checked: no meshopt / quantisation / Draco, the skin's 80 joints are the rest file's 80 bones);
++- `Sunturn/SourceAssets/bodies/body_r3_e.fbx` (4 089 516 bytes): the same rig from `<BODY_WORK>/r3_e_rig.blend`,
++  written by Blender with PC round 11's FBX settings (build_rig.py: axis_forward -Y, axis_up Z, apply_unit_scale,
++  FBX_SCALE_NONE, no leaf bones, textures embedded after unpacking) (route "fbx");
++- `Sunturn/SourceAssets/bodies/body_r3_e.asset.json` (cozykit-body/1): both routes with bytes and SHA-1, the route
++  order (fbx, glb), the armature's name (`rig`: Interchange makes it an extra root bone, round 11), every bone with its
++  parent in rest order, the chains (skirt / hair: none for r3_e), triangles 57 026, materials, textures, the rest file
++  and its SHA-1;
++- `Sunturn/Content/Sunturn/Data/body/rest_r3_e.json` (byte copy of `pipeline/body/rest_r3_e.json`) and
++  `Sunturn/Content/Sunturn/Data/body.json` (`{"format": "sunturn-body/1", "tag": "r3_e", "asset": "body_r3_e",
++  "rest": "body/rest_r3_e.json", "rest_source": "pipeline/body/rest_r3_e.json"}`).
++`python -m cozykit.body check`: every route against its sidecar (bytes, SHA-1, 8 MB), the GLB's skin against the
++bones, the rest file's SHA-1, the Data copy byte-equal: ok.
++Checked the FBX by importing it back into Blender (scratch script): objects `body` + `rig`, 80 bones, every bone head
++within 0.001 mm of the rest file (scene = Blender (x, z, y)), images Color_ and NormalGL_ embedded, one Principled
++material with its normal map. NOT carried by the FBX: the ORM picture (roughness / metallic; Blender's FBX writer has
++no channel-packed map) - the FBX route gives her base colour and normal, the GLB route all three (as the kit's).
++
++## Item 1b — the editor setup imports her as a skeletal mesh (done; runs only on the PC)
++`Sunturn/Content/Python/sunturn_setup/`:
++- `config.py`: `BODY_ROOT = /Game/Sunturn/Gen/Body` (under Gen: cooked by DirectoriesToAlwaysCook, kept by the
++  friends' cook as Gen/Kit is), `BODY_DIR = "bodies"`, `BODY_ROUTES = ("fbx", "glb")`; `Paths.body_source_dir`.
++- `scan.py`: `scan_bodies`: `SourceAssets/bodies/<id>.fbx|.glb` -> one source of kind "body" per id, its routes in the
++  fixed order; state key `bodies/<id>`; the hash covers every route's bytes.
++- `importer.py`: `BodyJob(MeshJob)`: one strategy per route, named after it (`fbx`, then `glb`); each an
++  `AssetImportTask` with the project's DEFAULT Interchange stack and no options (our pipeline forces static meshes;
++  the default stack is the one that made a SkeletalMesh from a skinned FBX in rounds 7 and 11); done when a
++  SkeletalMesh is in `Gen/Body/<id>/` and stood still; a route that leaves none gives way to the next, the folder
++  cleared first; `MeshJob.poll` reads the class it waits for from `want_class` (StaticMesh as before).
++- `bodies.py` (new): picks the SkeletalMesh, describes it (`path`, `route`, `bones`, `skeleton`), logs
++  `body <id>: route <r> made a SkeletalMesh with <n> bones (<path>); skeleton ...; <k> textures (...), <m> materials (...); lit`,
++  how the bones were counted, what the folder holds; clears the sRGB of her NormalGL_ / ORM_ pictures by the kit's rule.
++  The bone count is asked through `unreal.AnimPoseExtensions` (NOT verified: added to docs/ue_api_facts.json as an
++  UNSURE editor_python entry, used inside a try whose fallback says "bones unknown"; the game logs the verified count).
++- `manifest.py`: an optional `"skeletal": {"<id>": {"path", "route", "bones", "skeleton"}}`, written only when a body
++  was imported (without one the manifest keeps its exact keys); validated.
++- `runner.py`: the kind "body" through scan, carried entries, the kept entry of a failed re-import, the partial and
++  final manifests, the details file (`"skeletal"`), and one line per body at scan (`body <id>: routes fbx (...), glb
++  (...) (tried in this order)[; up to date]`); the summary adds `, 1 skeletal (<id>)` only when there is one.
++- `tools/version.py cook-check` also checks the `skeletal` paths are cooked (Paketle.bat runs it).
++Tests: `pipeline/tests/test_setup.py` 83 OK (77 before + 6 `BodyTests`: no body -> no section; the FBX route first;
++the GLB when the FBX makes no SkeletalMesh; neither -> one error, no section; a changed file imports again; the
++blocking run). The strict fake gained `Skeleton`, `SkeletalMesh` (skeleton read-only) and a skinned import (the
++layout rounds 7 and 11 saw for an FBX; assumed the same for a skinned GLB).
++
 +## Next
-+Item 1: the body as an asset of the project (cozykit body step, SourceAssets, the setup's skeletal import).
++Item 2 (data file, done with item 1a) and item 3: the lab hands the shell her pose.
+diff --git a/docs/ue_api_facts.json b/docs/ue_api_facts.json
+index aa17ff8..b2cd572 100644
+--- a/docs/ue_api_facts.json
++++ b/docs/ue_api_facts.json
+@@ -12507,6 +12507,37 @@
+    "class_confidence": "VERIFIED",
+    "side": "editor_python"
+   },
++  {
++   "name": "unreal.AnimPoseExtensions",
++   "kind": "class",
++   "module": "AnimationBlueprintLibrary",
++   "include": "",
++   "base": "BlueprintFunctionLibrary",
++   "python": "AnimPoseExtensions",
++   "note": "Body stage 2 (2026-11-29): NOT verified - written from memory of the UE 5 Python API (the AnimPose blueprint library: a skeleton's reference pose and its bone names). Used in ONE place only, Content/Python/sunturn_setup/bodies.py bone_count(), to put the body's bone count into the setup's log line, inside a try whose fallback is the line 'bones unknown' (the game logs the verified count at start from FReferenceSkeleton::GetNum). The PC round that imports the body says whether it answered (the log names the call that gave the count). The strict test fake does not implement it, so the tests run the fallback.",
++   "members": [
++    {
++     "cpp": "unreal.AnimPoseExtensions.get_reference_pose(skeleton) -> AnimPose",
++     "name": "get_reference_pose",
++     "kind": "method",
++     "type": "AnimPose",
++     "python": "get_reference_pose",
++     "confidence": "UNSURE",
++     "note": "From memory; an out parameter in C++ (returned in Python). Fallback: bone count unknown."
++    },
++    {
++     "cpp": "unreal.AnimPoseExtensions.get_bone_names(pose) -> Array[Name]",
++     "name": "get_bone_names",
++     "kind": "method",
++     "type": "Array[Name]",
++     "python": "get_bone_names",
++     "confidence": "UNSURE",
++     "note": "From memory; an out parameter in C++ (returned in Python). Fallback: bone count unknown."
++    }
++   ],
++   "class_confidence": "UNSURE",
++   "side": "editor_python"
++  },
+   {
+    "name": "unreal.StaticMeshEditorSubsystem",
+    "kind": "class",
+diff --git a/native/demo/test_wear.cpp b/native/demo/test_wear.cpp
+new file mode 100644
+index 0000000..34a429d
+--- /dev/null
++++ b/native/demo/test_wear.cpp
+@@ -0,0 +1,483 @@
++// test_wear.cpp - body stage 2: the figure the game wears (st_lab_wear.h) and the pose the lab hands the shell.
++//
++//   wear_tests --data <Content/Sunturn/Data> --repo <repository root> --test-rest <pipeline/body/rest_h1.json>
++//
++// - the data file (Data/body.json) names a figure whose rest file is in Data, byte-equal to the one Blender wrote
++//   (pipeline/body/rest_<tag>.json), and whose sidecar (SourceAssets/bodies/<asset>.asset.json) lists exactly its bones
++//   and both routes, each file there with its bytes;
++// - the world view's bones are, step for step, what the solve, the coat's springs and the braid give for the lab's
++//   figure (the calls of feel_tool dump-bones, made here apart from the lab): her figure (no skirt, no braid) and the
++//   test body h1 (a skirt of 24 bones: the springs' state carried across every step, a hit-stop included);
++// - the fallback: with her mesh not imported (or no data file) the lab is exactly the lab of before: its pose's parts,
++//   its world view and its digest equal those of a lab never given a body, step for step, and the view lists no bone;
++//   a body worn and then taken away gives pass O's measures back;
++// - nothing moves the rule: the four records replay to their four digests with her body worn;
++// - with her body worn the shell keeps, of the lab's pose, exactly the pole's parts (the figure's ids 36..42);
++// - the limits: a rest file over lab_body_max_bones is refused and changes nothing; the budgets are printed.
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "Core/st_body.h"
++#include "Core/st_feel.h"
++#include "Core/st_json.h"
++#include "Core/st_str.h"
++#include "st_feel_lab.h"
++#include "st_lab_body.h"
++#include "st_lab_figure.h"
++#include "st_lab_wear.h"
++
++namespace {
++
++std::string g_data_dir;
++std::string g_repo;
++std::string g_test_rest;
++
++void out(const std::string& s) {
++    std::fwrite(s.data(), 1, s.size(), stdout);
++}
++
++struct Suite {
++    std::int32_t checks = 0;
++    std::int32_t fails = 0;
++    std::string test;
++    void expect(bool ok, const std::string& what) {
++        ++checks;
++        if (!ok) {
++            ++fails;
++            out("  FAIL [" + test + "] " + what + "\n");
++        }
++    }
++};
++
++bool read_file(const std::string& path, std::string& text) {
++    std::FILE* f = std::fopen(path.c_str(), "rb");
++    if (f == nullptr) return false;
++    text.clear();
++    char buf[65536];
++    std::size_t n = 0;
++    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
++    std::fclose(f);
++    return true;
++}
++
++std::string f4(double v) {
++    return st::fmt_fixed(v, 4);
++}
++
++bool load_wear(stdemo::LabWear& wear, std::string& rest_text) {
++    std::string text;
++    std::vector<std::string> msgs;
++    if (!read_file(g_data_dir + "/body.json", text) || !stdemo::parse_lab_wear(text, wear, msgs)) return false;
++    return read_file(g_data_dir + "/" + wear.rest, rest_text);
++}
++
++bool parse_rest(const std::string& text, stdemo::BodyRest& rest) {
++    std::vector<std::string> msgs;
++    return stdemo::parse_body_rest(text, rest, msgs);
++}
++
++void init_lab(stdemo::FeelLab& lab) {
++    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++}
++
++const char* const records[4] = {"feel_playthrough_A_replay.txt", "feel_playthrough_B_replay.txt", "feel_playthrough_goal_replay.txt",
++                                "feel_playthrough_breath_replay.txt"};
++const char* const record_digests[4] = {"687493cdf1204f21", "e8476e68a6db4556", "34c1bfed92fb8254", "8425b391d40eb753"};
++
++bool load_record(const std::string& name, stdemo::FeelRecord& record) {
++    std::string text;
++    stdemo::ReplayError err;
++    return read_file(g_data_dir + "/" + name, text) && stdemo::parse_feel_record(text, record, err);
++}
++
++std::string hex(std::uint64_t v) {
++    const char* digits = "0123456789abcdef";
++    std::string s(16, '0');
++    for (std::int32_t i = 15; i >= 0; --i) {
++        s[static_cast<std::size_t>(i)] = digits[v & 15u];
++        v >>= 4u;
++    }
++    return s;
++}
++
++// ---- 1. the data file, the rest file and the sidecar ----
++void test_data_file(Suite& s) {
++    stdemo::LabWear wear;
++    std::string rest_text;
++    s.expect(load_wear(wear, rest_text), "Data/body.json and the rest file it names read");
++    s.expect(wear.tag == "r3_e", "the game wears r3_e (tag " + wear.tag + ")");
++    s.expect(wear.asset == "body_" + wear.tag, "the asset is body_<tag> (" + wear.asset + ")");
++    std::string source;
++    s.expect(!wear.rest_source.empty() && read_file(g_repo + "/" + wear.rest_source, source), "the rest file Blender wrote reads: " + wear.rest_source);
++    s.expect(!source.empty() && source == rest_text, "Data/" + wear.rest + " is a byte copy of " + wear.rest_source + " (" +
++                                                       st::fmt_int(static_cast<std::int64_t>(rest_text.size())) + " / " +
++                                                       st::fmt_int(static_cast<std::int64_t>(source.size())) + " bytes)");
++    stdemo::BodyRest rest;
++    s.expect(parse_rest(rest_text, rest), "her rest file parses (every bone the solve drives is there)");
++    const std::string bodies = g_repo + "/Sunturn/SourceAssets/bodies/";
++    std::string sc_text;
++    s.expect(read_file(bodies + wear.asset + ".asset.json", sc_text), "her sidecar " + wear.asset + ".asset.json reads");
++    st::json::Value sc;
++    st::json::ParseError pe;
++    s.expect(st::json::parse(sc_text, sc, pe) && sc.is_object(), "the sidecar parses");
++    if (!sc.is_object()) return;
++    const st::json::Value* fmt = sc.find("format");
++    const st::json::Value* aid = sc.find("assetId");
++    const st::json::Value* tag = sc.find("tag");
++    s.expect(fmt != nullptr && fmt->as_string() == "cozykit-body/1", "the sidecar's format is cozykit-body/1");
++    s.expect(aid != nullptr && aid->as_string() == wear.asset, "the sidecar's assetId is the data file's asset");
++    s.expect(tag != nullptr && tag->as_string() == wear.tag, "the sidecar's tag is the data file's tag");
++    const st::json::Value* bones = sc.find("bones");
++    bool same = bones != nullptr && bones->is_array() && bones->size() == rest.bones.size();
++    for (std::size_t i = 0; same && i < rest.bones.size(); ++i) {
++        const st::json::Value* n = bones->at(i).find("name");
++        same = n != nullptr && n->as_string() == rest.bones[i].name;
++    }
++    s.expect(same, "the sidecar lists exactly the rest file's " + st::fmt_int(static_cast<std::int64_t>(rest.bones.size())) + " bones, in order");
++    const st::json::Value* routes = sc.find("routes");
++    std::vector<std::string> names;
++    for (std::size_t i = 0; routes != nullptr && i < routes->size(); ++i) {
++        const st::json::Value* r = routes->at(i).find("route");
++        const st::json::Value* f = routes->at(i).find("file");
++        const st::json::Value* b = routes->at(i).find("bytes");
++        if (r == nullptr || f == nullptr || b == nullptr) continue;
++        names.emplace_back(r->as_string());
++        std::string bytes;
++        s.expect(read_file(bodies + std::string(f->as_string()), bytes), "route " + std::string(r->as_string()) + ": its file is there");
++        s.expect(static_cast<double>(bytes.size()) == b->as_double(-1.0), "route " + std::string(r->as_string()) + ": its bytes are the sidecar's");
++    }
++    s.expect(names == std::vector<std::string>{"fbx", "glb"}, "both routes shipped, the FBX first");
++}
++
++// ---- 2. the world view's bones = the solve, the springs and the braid for the same step ----
++struct Reference {
++    stdemo::BodyPose pose;
++    stdemo::BodySkirt skirt;
++    stdemo::BodySkirtTuning tuning;
++};
++
++// The calls of feel_tool dump-bones (native/demo/feel_tool_body.cpp), made apart from the lab.
++void reference_step(const stdemo::FeelLab& lab, const stdemo::BodyRest& rest, Reference& r, bool springs) {
++    const stdemo::LabFigure& fig = lab.figure();
++    const stdemo::FigureSkeleton& sk = fig.skeleton();
++    const stdemo::FigureMeasures ms = fig.measures();
++    stdemo::body_solve(rest, sk, stdemo::body_frames_exact(sk, fig.frames()), static_cast<double>(ms.leg()), static_cast<double>(ms.ankle_h), r.pose);
++    if (springs) {
++        const bool air = lab.body().phase == st::BodyPhase::Airborne;
++        stdemo::body_skirt_step(rest, r.tuning, std::fabs(static_cast<double>(lab.body().vel.x)), air, static_cast<double>(st::body_step_dt), r.skirt,
++                                r.pose);
++    }
++    const stdemo::FigureChain& br = fig.braid();
++    std::array<stdemo::BodyV3, stdemo::figure_chain_points> chain = {};
++    for (std::size_t k = 0; k < chain.size(); ++k) {
++        chain[k] = stdemo::BodyV3{static_cast<double>(br.p[k].x), static_cast<double>(br.p[k].y) + r.pose.drop, static_cast<double>(br.z)};
++    }
++    stdemo::body_hair_apply(rest, chain, br.ready ? stdemo::figure_chain_points : 0, r.pose);
++}
++
++std::int32_t view_mismatch(const stdemo::LabWorldView& v, const stdemo::BodyRest& rest, const Reference& r) {
++    if (v.body.count != static_cast<std::int32_t>(rest.bones.size())) return 1000;
++    std::int32_t bad = 0;
++    const stdemo::BodyV3 p = r.pose.pos[static_cast<std::size_t>(rest.pelvis)];
++    if (v.body.pelvis.x != static_cast<float>(p.x) || v.body.pelvis.y != static_cast<float>(p.y) || v.body.pelvis.z != static_cast<float>(p.z)) ++bad;
++    for (std::size_t i = 0; i < rest.bones.size(); ++i) {
++        const stdemo::BodyQuat q = stdemo::body_quat(stdemo::body_delta(rest, r.pose, static_cast<std::int32_t>(i)));
++        const std::array<float, 4>& d = v.body.delta[i];
++        if (d[0] != static_cast<float>(q.w) || d[1] != static_cast<float>(q.x) || d[2] != static_cast<float>(q.y) || d[3] != static_cast<float>(q.z)) ++bad;
++    }
++    return bad;
++}
++
++// One bone in Unreal's axes (Unreal = 100 (x, -z, y); a rotation's quaternion axis likewise), for the log.
++std::string unreal_line(const stdemo::BodyRest& rest, const stdemo::BodyPose& pose, std::string_view name) {
++    const std::int32_t b = stdemo::body_bone(rest, name);
++    if (b < 0) return std::string(name) + ": absent";
++    stdemo::BodyV3 pu;
++    stdemo::BodyM3 ru;
++    stdemo::body_to_unreal(pose.pos[static_cast<std::size_t>(b)], stdemo::body_delta(rest, pose, b), pu, ru);
++    const stdemo::BodyQuat q = stdemo::body_quat(ru);
++    return std::string(name) + " at (" + f4(pu.x) + ", " + f4(pu.y) + ", " + f4(pu.z) + ") cm, change from rest (w, x, y, z) (" + f4(q.w) + ", " +
++           f4(q.x) + ", " + f4(q.y) + ", " + f4(q.z) + ")";
++}
++
++void view_equals_solve_for(Suite& s, const stdemo::BodyRest& rest, const std::string& label) {
++    stdemo::FeelRecord record;
++    s.expect(load_record(records[3], record), "the showpiece record reads");
++    stdemo::FeelLab lab;
++    init_lab(lab);
++    std::string why;
++    s.expect(lab.set_body(&rest, why), label + ": the lab wears the body (" + why + ")");
++    stdemo::FeelReplay rp;
++    s.expect(rp.begin(record, lab, 0.0f, why), label + ": the showpiece begins (" + why + ")");
++    Reference ref;
++    stdemo::LabWorldView v;
++    std::int32_t step = 0;
++    std::int32_t bad_steps = 0;
++    std::int32_t frozen = 0;
++    std::int32_t first_bad = -1;
++    while (!rp.finished()) {
++        rp.step(lab, nullptr);
++        ++step;
++        reference_step(lab, rest, ref, true);
++        lab.world_view(v);
++        if (lab.frozen()) ++frozen;
++        if (view_mismatch(v, rest, ref) != 0) {
++            ++bad_steps;
++            if (first_bad < 0) first_bad = step;
++        }
++        if (step == 126) {
++            out("    [" + label + "] step 126: pelvis (" + f4(static_cast<double>(v.body.pelvis.x)) + ", " + f4(static_cast<double>(v.body.pelvis.y)) +
++                ", " + f4(static_cast<double>(v.body.pelvis.z)) + ") m; " + unreal_line(rest, ref.pose, "hand_r") + "\n");
++        }
++    }
++    s.expect(step > 3000, label + ": the showpiece ran (" + st::fmt_int(step) + " steps)");
++    s.expect(frozen > 0, label + ": the showpiece has hit-stop steps (" + st::fmt_int(frozen) + ")");
++    s.expect(bad_steps == 0, label + ": the world view's bones equal the solve's every step (" + st::fmt_int(bad_steps) + " steps differ, the first " +
++                                 st::fmt_int(first_bad) + ")");
++    s.expect(rp.finish(lab), label + ": the showpiece ends on its digest with the body worn");
++}
++
++void test_view_equals_solve(Suite& s) {
++    stdemo::LabWear wear;
++    std::string text;
++    stdemo::BodyRest hers;
++    s.expect(load_wear(wear, text) && parse_rest(text, hers), "her rest file");
++    view_equals_solve_for(s, hers, wear.tag);
++    std::string h1_text;
++    stdemo::BodyRest h1;
++    s.expect(read_file(g_test_rest, h1_text) && parse_rest(h1_text, h1) && h1.skirt.present, "the test body h1 with its skirt");
++    view_equals_solve_for(s, h1, "h1 (skirt springs)");
++}
++
++// ---- 3. the fallback: exactly the lab of before ----
++bool same_part(const stdemo::LabPart& a, const stdemo::LabPart& b) {
++    return a.id == b.id && a.shape == b.shape && a.tint == b.tint && a.kit == b.kit && a.base.x == b.base.x && a.base.y == b.base.y &&
++           a.base.z == b.base.z && a.size.x == b.size.x && a.size.y == b.size.y && a.size.z == b.size.z && a.roll_deg == b.roll_deg;
++}
++
++bool same_view(const stdemo::FeelLab& a, const stdemo::FeelLab& b, stdemo::LabWorldView& va, stdemo::LabWorldView& vb) {
++    if (a.pose().count != b.pose().count) return false;
++    for (std::int32_t i = 0; i < a.pose().count; ++i) {
++        if (!same_part(a.pose().parts[static_cast<std::size_t>(i)], b.pose().parts[static_cast<std::size_t>(i)])) return false;
++    }
++    a.world_view(va);
++    b.world_view(vb);
++    if (va.part_count != vb.part_count || va.glow_count != vb.glow_count || va.light_count != vb.light_count || va.body.count != 0 || vb.body.count != 0) {
++        return false;
++    }
++    for (std::int32_t i = 0; i < va.part_count; ++i) {
++        if (!same_part(va.parts[static_cast<std::size_t>(i)], vb.parts[static_cast<std::size_t>(i)])) return false;
++    }
++    for (std::int32_t i = 0; i < va.glow_count; ++i) {
++        const stdemo::LabGlow& g = va.glows[static_cast<std::size_t>(i)];
++        const stdemo::LabGlow& h = vb.glows[static_cast<std::size_t>(i)];
++        if (g.id != h.id || g.pos.x != h.pos.x || g.pos.y != h.pos.y || g.pos.z != h.pos.z || g.size != h.size || g.intensity != h.intensity) return false;
++    }
++    return true;
++}
++
++bool default_measures(const stdemo::FeelLab& lab) {
++    const stdemo::FigureMeasures d;
++    const stdemo::FigureMeasures& m = lab.figure().measures();
++    return std::memcmp(&d, &m, sizeof d) == 0;
++}
++
++void test_fallback(Suite& s) {
++    stdemo::LabWear wear;
++    std::string text;
++    s.expect(load_wear(wear, text), "the data file");
++    for (std::int32_t mode = 0; mode < 3; ++mode) {
++        // 0: her mesh not imported; 1: no data file; 2: worn first, then her mesh gone (F5 after a failed import)
++        const std::string label = mode == 0 ? "mesh missing" : (mode == 1 ? "no data file" : "worn, then the mesh gone");
++        stdemo::FeelRecord record;
++        s.expect(load_record(records[0], record), "record A reads");
++        stdemo::FeelLab before;
++        stdemo::FeelLab lab;
++        init_lab(before);
++        init_lab(lab);
++        std::vector<std::string> msgs;
++        if (mode == 2) {
++            s.expect(stdemo::lab_wear_body(lab, true, wear, text, true, msgs), label + ": worn first");
++            s.expect(!default_measures(lab), label + ": her measures in the lab while worn");
++        }
++        const bool worn = stdemo::lab_wear_body(lab, mode != 1, wear, text, false, msgs);
++        s.expect(!worn && !lab.has_body(), label + ": not worn");
++        s.expect(default_measures(lab), label + ": pass O's measures");
++        s.expect(!msgs.empty() && msgs.back().find("the capsule figure, pass O's measures") != std::string::npos, label + ": the log says why");
++        stdemo::FeelReplay ra;
++        stdemo::FeelReplay rb;
++        std::string why;
++        s.expect(ra.begin(record, before, 0.0f, why) && rb.begin(record, lab, 0.0f, why), label + ": record A begins on both");
++        stdemo::LabWorldView va;
++        stdemo::LabWorldView vb;
++        std::int32_t differ = 0;
++        std::int32_t steps = 0;
++        while (!ra.finished() && !rb.finished()) {
++            ra.step(before, nullptr);
++            rb.step(lab, nullptr);
++            ++steps;
++            if (!same_view(before, lab, va, vb) || stdemo::lab_digest(before) != stdemo::lab_digest(lab)) ++differ;
++        }
++        s.expect(steps > 100 && differ == 0, label + ": pose parts, world view and digest equal a lab never given a body, every step (" +
++                                                 st::fmt_int(differ) + " of " + st::fmt_int(steps) + " differ)");
++    }
++    // the parse refuses what is not the data file
++    stdemo::LabWear w;
++    std::vector<std::string> msgs;
++    s.expect(!stdemo::parse_lab_wear("{\"format\": \"sunturn-body/1\", \"tag\": \"x\"}", w, msgs), "a data file without asset and rest is refused");
++    s.expect(!stdemo::parse_lab_wear("[1]", w, msgs), "not an object: refused");
++    // a broken rest file: not worn, pass O's measures
++    stdemo::FeelLab lab;
++    init_lab(lab);
++    s.expect(!stdemo::lab_wear_body(lab, true, wear, "{\"bones\": []}", true, msgs) && !lab.has_body() && default_measures(lab),
++             "a broken rest file: not worn, pass O's measures");
++}
++
++// ---- 4. nothing moves the rule: the four digests with her body worn ----
++void test_digests_with_body(Suite& s) {
++    stdemo::LabWear wear;
++    std::string text;
++    s.expect(load_wear(wear, text), "the data file");
++    for (std::size_t r = 0; r < 4; ++r) {
++        stdemo::FeelRecord record;
++        s.expect(load_record(records[r], record), std::string(records[r]) + " reads");
++        stdemo::FeelLab lab;
++        init_lab(lab);
++        std::vector<std::string> msgs;
++        s.expect(stdemo::lab_wear_body(lab, true, wear, text, true, msgs), "worn");
++        stdemo::FeelReplay rp;
++        std::string why;
++        s.expect(rp.begin(record, lab, 0.0f, why), std::string(records[r]) + " begins");
++        while (!rp.finished()) rp.step(lab, nullptr);
++        const bool ok = rp.finish(lab);
++        const std::string d = hex(stdemo::lab_digest(lab));
++        s.expect(ok && d == record_digests[r], std::string(records[r]) + ": " + d + " (expected " + record_digests[r] + ")");
++    }
++}
++
++// ---- 5. the pole's parts are what the shell keeps of the lab's pose ----
++void test_parts_with_body(Suite& s) {
++    stdemo::LabWear wear;
++    std::string text;
++    s.expect(load_wear(wear, text), "the data file");
++    stdemo::FeelRecord record;
++    s.expect(load_record(records[3], record), "the showpiece reads");
++    stdemo::FeelLab lab;
++    init_lab(lab);
++    std::vector<std::string> msgs;
++    s.expect(stdemo::lab_wear_body(lab, true, wear, text, true, msgs), "worn");
++    stdemo::FeelReplay rp;
++    std::string why;
++    s.expect(rp.begin(record, lab, 0.0f, why), "begins");
++    std::int32_t wrong = 0;
++    std::int32_t kept_max = 0;
++    while (!rp.finished()) {
++        rp.step(lab, nullptr);
++        std::int32_t kept = 0;
++        for (std::int32_t i = 0; i < lab.pose().count; ++i) {
++            const stdemo::LabPart& p = lab.pose().parts[static_cast<std::size_t>(i)];
++            const bool pole_id = p.id >= stdemo::figure_part_pole && p.id < stdemo::figure_part_count;
++            if (stdemo::lab_part_drawn_with_body(p) != pole_id) ++wrong;
++            if (stdemo::lab_part_drawn_with_body(p)) ++kept;
++        }
++        kept_max = st::max_of(kept_max, kept);
++    }
++    s.expect(wrong == 0, "the parts the shell keeps with the body are exactly the pole's (ids 36..42), every step (" + st::fmt_int(wrong) + " wrong)");
++    s.expect(kept_max == stdemo::figure_part_count - stdemo::figure_part_pole, "all seven of the pole's parts are kept");
++}
++
++// ---- 6. limits and budgets ----
++void test_limits(Suite& s) {
++    stdemo::LabWear wear;
++    std::string text;
++    stdemo::BodyRest hers;
++    s.expect(load_wear(wear, text) && parse_rest(text, hers), "her rest file");
++    stdemo::BodyRest big = hers;
++    while (big.bones.size() <= static_cast<std::size_t>(stdemo::lab_body_max_bones)) {
++        stdemo::BodyBone b = big.bones.back();
++        b.name += "_x";
++        b.parent = static_cast<std::int32_t>(big.bones.size()) - 1;
++        big.bones.push_back(b);
++    }
++    stdemo::FeelLab lab;
++    init_lab(lab);
++    std::string why;
++    s.expect(!lab.set_body(&big, why) && !lab.has_body() && default_measures(lab), "a rest file over lab_body_max_bones is refused, nothing changed (" + why + ")");
++    // the budgets over the showpiece with her body worn
++    stdemo::FeelRecord record;
++    s.expect(load_record(records[3], record), "the showpiece reads");
++    s.expect(lab.set_body(&hers, why), "worn");
++    stdemo::FeelReplay rp;
++    s.expect(rp.begin(record, lab, 0.0f, why), "begins");
++    stdemo::LabWorldView v;
++    std::int32_t parts = 0;
++    std::int32_t glows = 0;
++    std::int32_t lights = 0;
++    std::int32_t bones = 0;
++    while (!rp.finished()) {
++        rp.step(lab, nullptr);
++        lab.world_view(v);
++        parts = st::max_of(parts, v.part_count);
++        glows = st::max_of(glows, v.glow_count);
++        lights = st::max_of(lights, v.light_count);
++        bones = st::max_of(bones, v.body.count);
++    }
++    s.expect(bones == static_cast<std::int32_t>(hers.bones.size()) && bones <= stdemo::lab_body_max_bones, "the bones listed are hers, within the limit");
++    out("    budgets over the showpiece with her body: world parts " + st::fmt_int(parts) + " / " + st::fmt_int(stdemo::lab_max_world_parts) + ", glows " +
++        st::fmt_int(glows) + " / " + st::fmt_int(stdemo::lab_max_glows) + ", lights " + st::fmt_int(lights) + " / " + st::fmt_int(stdemo::lab_max_lights) +
++        ", body bones " + st::fmt_int(bones) + " / " + st::fmt_int(stdemo::lab_body_max_bones) + "; sizeof LabWorldView " +
++        st::fmt_int(static_cast<std::int64_t>(sizeof(stdemo::LabWorldView))) + " B (LabBodyView " +
++        st::fmt_int(static_cast<std::int64_t>(sizeof(stdemo::LabBodyView))) + " B), sizeof FeelLab " +
++        st::fmt_int(static_cast<std::int64_t>(sizeof(stdemo::FeelLab))) + " B\n");
++}
++
++struct Test {
++    const char* name;
++    void (*fn)(Suite&);
++};
++
++}  // namespace
++
++int main(int argc, char** argv) {
++    std::string filter;
++    for (int i = 1; i < argc; ++i) {
++        const std::string_view a(argv[i]);
++        if (a == "--data" && i + 1 < argc) {
++            g_data_dir = argv[++i];
++        } else if (a == "--repo" && i + 1 < argc) {
++            g_repo = argv[++i];
++        } else if (a == "--test-rest" && i + 1 < argc) {
++            g_test_rest = argv[++i];
++        } else {
++            filter = std::string(a);
++        }
++    }
++    const Test tests[] = {
++        {"data_file", test_data_file},
++        {"view_equals_solve", test_view_equals_solve},
++        {"fallback", test_fallback},
++        {"digests_with_body", test_digests_with_body},
++        {"parts_with_body", test_parts_with_body},
++        {"limits", test_limits},
++    };
++    Suite s;
++    std::int32_t run = 0;
++    for (const Test& t : tests) {
++        if (!filter.empty() && std::string_view(t.name).find(filter) == std::string_view::npos) continue;
++        s.test = t.name;
++        const std::int32_t before = s.fails;
++        t.fn(s);
++        out(std::string(s.fails == before ? "  ok   " : "  FAIL ") + t.name + "\n");
++        ++run;
++    }
++    out(std::string("wear ") + (s.fails == 0 ? "PASS" : "FAIL") + ": " + st::fmt_int(run) + " tests, " + st::fmt_int(s.checks) + " checks, " +
++        st::fmt_int(s.fails) + " failures\n");
++    return s.fails == 0 ? 0 : 1;
++}
 diff --git a/pipeline/body/out/r3_e/manifest.json b/pipeline/body/out/r3_e/manifest.json
 new file mode 100644
 index 0000000..5a72ad5
@@ -3711,6 +6914,541 @@ index 0000000..e5cb5c0
 + }
 +}
 \ No newline at end of file
+diff --git a/pipeline/cozykit/body.py b/pipeline/cozykit/body.py
+new file mode 100644
+index 0000000..120ee00
+--- /dev/null
++++ b/pipeline/cozykit/body.py
+@@ -0,0 +1,296 @@
++"""Body stage 2: the heroine's rigged body as an asset of the project (the kit's road, for a skinned figure).
++
++usage (from pipeline/, with the venv's python: bpy for the FBX):
++  BODY_WORK=<the folder rig_extras.py used> python -m cozykit.body ship --tag r3_e [--out <root>] [--no-fbx]
++  python -m cozykit.body check [<root>]
++
++In (written by the stage-1 recipe, docs/handoff/reports/body__stage1_PROGRESS.md, "THE RECIPE"):
++  pipeline/body/out/<tag>/<tag>_body.glb + manifest.json   the skinned body Blender exported (rig_extras.py)
++  pipeline/body/rest_<tag>.json                            her rest file (the lab's measures, the solve's bones)
++  <BODY_WORK>/<tag>_rig.blend                              the same rig in Blender (for the FBX)
++Out, under the repository (or --out R):
++  Sunturn/SourceAssets/bodies/body_<tag>.glb    the glTF exactly as rig_extras.py exported it (route "glb")
++  Sunturn/SourceAssets/bodies/body_<tag>.fbx    an FBX of the same rig written by Blender with the settings of PC round 11
++                                                (route "fbx": the one route the engine is known to make a skeletal mesh
++                                                from: docs/ue_api_facts.json, unreal.AssetImportTask, rounds 7 and 11)
++  Sunturn/SourceAssets/bodies/body_<tag>.asset.json   the sidecar (cozykit-body/1): both routes with bytes and SHA-1,
++                                                every bone (rest order) with its parent, the textures, the rest file's SHA-1
++  Sunturn/Content/Sunturn/Data/body/rest_<tag>.json   a byte copy of her rest file (the lab reads it in the game)
++  Sunturn/Content/Sunturn/Data/body.json        which figure the game wears (st_lab_wear.h): tag, asset, rest
++The editor setup (Content/Python/sunturn_setup) imports the routes in the order of config.BODY_ROUTES into
++/Game/Sunturn/Gen/Body/<asset>/ (cooked: under Gen) and lists the skeletal mesh in gen_manifest.json "skeletal".
++
++Axes (no rotation anywhere): scene S = (x, y, z) is Blender (x, z, y) (wear.py's swap); the FBX keeps Blender's axes
++(axis_forward -Y, axis_up Z, as round 11's lale_draft_rigged.fbx) and Interchange reads Blender's (Xb, Yb, Zb) as
++Unreal (Xb, -Yb, Zb) (round 11: "her front is UE +Y and her left UE +X" for a figure facing -Y; no import rotation);
++the glTF's +Y-up axes reach Unreal as the kit's do (sidecar S = (xg, yg, -zg), Unreal = 100 (x, -z, y)). Both give
++Unreal = 100 (x, -z, y) of S, the shell's mapping (SunturnSpace.h).
++"""
++import hashlib
++import json
++import os
++import shutil
++import sys
++
++from . import glb as glbmod
++from . import paths
++
++FORMAT = 'cozykit-body/1'
++DATA_FORMAT = 'sunturn-body/1'
++SET = 'bodies'
++ROUTES = ('fbx', 'glb')            # the setup's order (config.BODY_ROUTES): the verified route first
++SIZE_HARD = 8 * 1024 * 1024       # the brief's limit for a file of the repository
++BODY_DIR = os.path.join(paths.PIPELINE_DIR, 'body')
++GENERATOR = 'pipeline/cozykit/body.py'
++# The FBX of PC round 11 (pipeline/charmotion/build_rig.py export(): 112 bones, no import rotation, ~10 us a pose)
++FBX_KW = dict(use_selection=True, object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, bake_anim=False,
++              path_mode='COPY', embed_textures=True, apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE',
++              axis_forward='-Y', axis_up='Z', primary_bone_axis='Y', secondary_bone_axis='X',
++              use_armature_deform_only=False, mesh_smooth_type='FACE')
++
++
++def asset_id(tag):
++    return 'body_' + tag
++
++
++def bodies_dir(root=None):
++    return os.path.join(paths.out_root(root), 'Sunturn', 'SourceAssets', SET)
++
++
++def data_dir(root=None):
++    return os.path.join(paths.out_root(root), 'Sunturn', 'Content', 'Sunturn', 'Data')
++
++
++def _sha1(data):
++    return hashlib.sha1(data).hexdigest()
++
++
++def _read(path):
++    with open(path, 'rb') as f:
++        return f.read()
++
++
++def _write_if_changed(path, data):
++    if isinstance(data, str):
++        data = data.encode('utf-8')
++    if os.path.exists(path) and _read(path) == data:
++        return False
++    os.makedirs(os.path.dirname(path), exist_ok=True)
++    tmp = path + '.tmp%d' % os.getpid()
++    with open(tmp, 'wb') as f:
++        f.write(data)
++    os.replace(tmp, path)
++    return True
++
++
++def glb_skin(raw):
++    """(joint names in the skin's order, extensions used, triangles, textures) of a skinned GLB."""
++    g = glbmod.read_glb(raw)
++    js = g.json
++    nodes = js.get('nodes', [])
++    skins = js.get('skins', [])
++    joints = [nodes[j].get('name', '') for j in skins[0].get('joints', [])] if skins else []
++    tris = 0
++    for mesh in js.get('meshes', []):
++        for prim in mesh.get('primitives', []):
++            if 'indices' in prim:
++                tris += js['accessors'][prim['indices']]['count'] // 3
++    tex = []
++    for im in js.get('images', []):
++        tex.append({'name': im.get('name', ''), 'mime': im.get('mime_type', '')})
++    return joints, list(js.get('extensionsUsed', [])), tris, tex, [m.get('name', '') for m in js.get('materials', [])]
++
++
++def work_dir():
++    return os.environ.get('BODY_WORK', '/tmp/sunturn_body_work')
++
++
++def write_fbx(tag, fbx_path, log=print):
++    """The rig blend rig_extras.py saved -> one FBX with its textures embedded (Blender; round 11's settings)."""
++    import bpy   # noqa: WPS433 (the venv's bpy; only this function needs Blender)
++    blend = os.path.join(work_dir(), tag + '_rig.blend')
++    if not os.path.exists(blend):
++        raise SystemExit('cozykit.body: %s not found: run the recipe (rig_extras.py) with the same BODY_WORK first' % blend)
++    bpy.ops.wm.open_mainfile(filepath=blend)
++    scratch = os.path.join(work_dir(), 'fbx_tex_' + tag)
++    os.makedirs(scratch, exist_ok=True)
++    for im in bpy.data.images:
++        if im.size[0] > 2048:
++            im.scale(2048, 2048)
++        if im.packed_file is not None:
++            # unpacked to the work folder so that the FBX can embed it (build_rig.py's way)
++            normal = 'Normal' in im.name
++            im.filepath_raw = os.path.join(scratch, im.name + ('.png' if normal else '.jpg'))
++            im.file_format = 'PNG' if normal else 'JPEG'
++            im.save()
++    arms = [o for o in bpy.data.objects if o.type == 'ARMATURE']
++    if len(arms) != 1:
++        raise SystemExit('cozykit.body: %s has %d armatures (expected 1)' % (blend, len(arms)))
++    arm = arms[0]
++    meshes = [o for o in bpy.data.objects if o.type == 'MESH' and (o.parent is arm or any(
++        m.type == 'ARMATURE' and m.object is arm for m in o.modifiers))]
++    for o in bpy.data.objects:
++        o.select_set(o is arm or o in meshes)
++    bpy.context.view_layer.objects.active = arm
++    os.makedirs(os.path.dirname(fbx_path), exist_ok=True)
++    bpy.ops.export_scene.fbx(filepath=fbx_path, **FBX_KW)
++    log('[body] fbx written: %s (%d bytes; armature %s, %d bones, meshes %s)' % (
++        fbx_path, os.path.getsize(fbx_path), arm.name, len(arm.data.bones), ', '.join(o.name for o in meshes)))
++    return arm.name, len(arm.data.bones)
++
++
++def ship(tag, out_root=None, fbx=True, log=print):
++    """Her body into SourceAssets/bodies/ and the game's data. Returns the sidecar dict."""
++    src_glb = os.path.join(BODY_DIR, 'out', tag, tag + '_body.glb')
++    src_man = os.path.join(BODY_DIR, 'out', tag, 'manifest.json')
++    src_rest = os.path.join(BODY_DIR, 'rest_%s.json' % tag)
++    for p in (src_glb, src_man, src_rest):
++        if not os.path.exists(p):
++            raise SystemExit('cozykit.body: %s not found: run the recipe for tag %s first' % (p, tag))
++    aid = asset_id(tag)
++    out = bodies_dir(out_root)
++    glb_raw = _read(src_glb)
++    rest_raw = _read(src_rest)
++    man = json.loads(_read(src_man).decode('utf-8'))
++    rest = json.loads(rest_raw.decode('utf-8'))
++    joints, ext, tris, tex, mats = glb_skin(glb_raw)
++    names = [b['name'] for b in rest['bones']]
++    problems = []
++    if [b['name'] for b in man['bones']] != names:
++        problems.append('manifest.json and the rest file list different bones')
++    if sorted(joints) != sorted(names):
++        problems.append('the GLB skin\'s joints are not the rest file\'s bones (%d / %d)' % (len(joints), len(names)))
++    if any(e in ext for e in ('EXT_meshopt_compression', 'KHR_mesh_quantization', 'KHR_draco_mesh_compression')):
++        problems.append('the GLB is compressed (%s): the engine imports nothing from such a skin (round 7)' % ', '.join(ext))
++    if problems:
++        raise SystemExit('cozykit.body: ' + '; '.join(problems))
++    glb_path = os.path.join(out, aid + '.glb')
++    fbx_path = os.path.join(out, aid + '.fbx')
++    _write_if_changed(glb_path, glb_raw)
++    armature = None
++    if fbx:
++        armature, _n = write_fbx(tag, fbx_path, log)
++    routes = []
++    for route in ROUTES:
++        p = fbx_path if route == 'fbx' else glb_path
++        if not os.path.exists(p):
++            continue
++        raw = _read(p)
++        if len(raw) > SIZE_HARD:
++            raise SystemExit('cozykit.body: %s is %d bytes, over the 8 MB limit' % (p, len(raw)))
++        routes.append({'route': route, 'file': os.path.basename(p), 'bytes': len(raw), 'sha1': _sha1(raw)})
++    bones = [{'name': b['name'], 'parent': names[b['parent']] if b['parent'] >= 0 else None} for b in rest['bones']]
++    skirt = rest.get('skirt') or {}
++    hair = rest.get('hair') or {}
++    sc = {
++        'format': FORMAT,
++        'assetId': aid,
++        'set': SET,
++        'tag': tag,
++        'routes': routes,
++        'route_order': list(ROUTES),
++        'armature_bone': armature or 'rig',
++        'bone_count': len(names),
++        'bones': bones,
++        'chains': {'skirt': [c['bones'] for c in skirt.get('chains', [])], 'hair': list(hair.get('bones', []))},
++        'height_m': rest.get('height'),
++        'triangles': tris,
++        'materials': mats,
++        'textures': tex,
++        'rest': 'pipeline/body/rest_%s.json' % tag,
++        'rest_sha1': _sha1(rest_raw),
++        'glb_source': paths.rel_to_repo(src_glb),
++        'generator': GENERATOR,
++        'source_hash': _sha1(_read(os.path.abspath(__file__)) + glb_raw + rest_raw),
++        'notes': ('%s: the generated figure %s, rigged (80 UE-mannequin bones%s), %d triangles; routes tried by the setup '
++                  'in this order: %s' % (aid, rest.get('source', '?').rsplit('/_explore/', 1)[-1], (
++                      ' + %d of the coat and hair' % (len(names) - 80)) if len(names) > 80 else '', tris, ', '.join(ROUTES))),
++    }
++    _write_if_changed(os.path.join(out, aid + '.asset.json'), json.dumps(sc, indent=2, ensure_ascii=False) + '\n')
++    # the game's data: the rest file as Blender wrote it (byte copy) and the one file naming the figure
++    dd = data_dir(out_root)
++    _write_if_changed(os.path.join(dd, 'body', 'rest_%s.json' % tag), rest_raw)
++    wear = {'format': DATA_FORMAT, 'tag': tag, 'asset': aid, 'rest': 'body/rest_%s.json' % tag,
++            'rest_source': 'pipeline/body/rest_%s.json' % tag}
++    _write_if_changed(os.path.join(dd, 'body.json'), json.dumps(wear, indent=1) + '\n')
++    log('[body] %s: %s; %d bones, %d triangles, textures %s; data body.json + body/rest_%s.json' % (
++        aid, ', '.join('%s %d bytes' % (r['route'], r['bytes']) for r in routes), len(names), tris,
++        ', '.join(t['name'] for t in tex), tag))
++    return sc
++
++
++def check(root=None):
++    """Every body in SourceAssets/bodies/ against its sidecar, its rest file and the game's data. Returns problems."""
++    problems = []
++    d = bodies_dir(root)
++    if not os.path.isdir(d):
++        return problems
++    for name in sorted(os.listdir(d)):
++        if not name.endswith('.asset.json'):
++            continue
++        sc = json.loads(_read(os.path.join(d, name)).decode('utf-8'))
++        aid = sc.get('assetId')
++        if sc.get('format') != FORMAT or name != '%s.asset.json' % aid:
++            problems.append('%s: not a %s sidecar of its own id' % (name, FORMAT))
++            continue
++        for r in sc.get('routes', []):
++            p = os.path.join(d, r['file'])
++            if not os.path.exists(p):
++                problems.append('%s: route %s: %s missing' % (aid, r['route'], r['file']))
++                continue
++            raw = _read(p)
++            if len(raw) != r['bytes'] or _sha1(raw) != r['sha1']:
++                problems.append('%s: route %s: %s differs from its sidecar' % (aid, r['route'], r['file']))
++            if len(raw) > SIZE_HARD:
++                problems.append('%s: %s over 8 MB' % (aid, r['file']))
++            if r['route'] == 'glb':
++                joints, ext, _t, _x, _m = glb_skin(raw)
++                if sorted(joints) != sorted(b['name'] for b in sc['bones']):
++                    problems.append('%s: the GLB skin does not have the sidecar\'s bones' % aid)
++                if ext:
++                    problems.append('%s: the GLB uses extensions %s' % (aid, ext))
++        rest_path = os.path.join(paths.out_root(root), sc['rest'])
++        if not os.path.exists(rest_path):
++            problems.append('%s: %s missing' % (aid, sc['rest']))
++        else:
++            rest_raw = _read(rest_path)
++            if _sha1(rest_raw) != sc['rest_sha1']:
++                problems.append('%s: %s changed since the body was shipped (ship it again)' % (aid, sc['rest']))
++            rest = json.loads(rest_raw.decode('utf-8'))
++            if [b['name'] for b in rest['bones']] != [b['name'] for b in sc['bones']]:
++                problems.append('%s: the sidecar\'s bones are not the rest file\'s' % aid)
++            copy = os.path.join(data_dir(root), 'body', os.path.basename(sc['rest']))
++            if os.path.exists(copy) and _read(copy) != rest_raw:
++                problems.append('%s: Data/body/%s is not a byte copy of %s' % (aid, os.path.basename(copy), sc['rest']))
++    return problems
++
++
++def main(argv=None):
++    argv = list(sys.argv[1:] if argv is None else argv)
++    if not argv or argv[0] not in ('ship', 'check'):
++        print(__doc__)
++        return 2
++    cmd = argv.pop(0)
++
++    def opt(name, default=None):
++        if name in argv:
++            i = argv.index(name)
++            return argv[i + 1]
++        return default
++    if cmd == 'ship':
++        tag = opt('--tag')
++        if not tag:
++            print('cozykit.body ship: --tag <tag> is needed')
++            return 2
++        ship(tag, opt('--out'), fbx='--no-fbx' not in argv)
++        probs = check(opt('--out'))
++    else:
++        probs = check(argv[0] if argv else None)
++    for p in probs:
++        print('cozykit.body: ' + p)
++    print('cozykit.body: %s' % ('ok' if not probs else '%d problems' % len(probs)))
++    return 0 if not probs else 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/pipeline/tests/fake_unreal/unreal.py b/pipeline/tests/fake_unreal/unreal.py
+index 553cf8c..4b58591 100644
+--- a/pipeline/tests/fake_unreal/unreal.py
++++ b/pipeline/tests/fake_unreal/unreal.py
+@@ -105,6 +105,9 @@ class _Sim(object):
+         self.engine_content_writes = []   # set_editor_property on a material outside /Game/ (must stay empty)
+         # added by stage 2 of the play line (the blocking run for -run=pythonscript) ------------------
+         self.wait_for_completion_calls = 0
++        # added by body stage 2 (a skinned figure: SourceAssets/bodies/<id>.fbx | .glb) --------------------
++        self.no_skeletal_ext = set()      # file extensions ("fbx", "glb") whose import leaves no SkeletalMesh
++        self.body_bones = 81              # bones of the simulated SkeletalMesh (80 + the FBX armature node)
+ 
+     # -- helpers used by tests -------------------------------------------
+     def tick(self, n=1, dt=1.0 / 60.0):
+@@ -500,6 +503,25 @@ class _Texture2D(_Asset):
+               "flip_green_channel": False}
+ 
+ 
++class Skeleton(_Asset):            # facts: unreal.Skeleton (python) VERIFIED (round 7: the import's <name>_Skeleton)
++    _UNAME = "Skeleton"
++    _CLASS = "Skeleton"
++    _PROPS = {}
++
++
++class SkeletalMesh(_Asset):        # facts: unreal.SkeletalMesh (python) VERIFIED; skeleton read-only (round 7)
++    _UNAME = "SkeletalMesh"
++    _CLASS = "SkeletalMesh"
++    _PROPS = {"skeleton": None}
++    _READONLY = ("skeleton",)
++
++
++class _PhysicsAsset(_Asset):       # listed by the registry only (round 7: <name>_PhysicsAsset); not a Python name used
++    _UNAME = "PhysicsAsset"
++    _CLASS = "PhysicsAsset"
++    _PROPS = {}
++
++
+ class StaticMesh(_Asset):          # facts: unreal.StaticMesh (python) VERIFIED
+     _UNAME = "StaticMesh"
+     _CLASS = "StaticMesh"
+@@ -732,6 +754,17 @@ def _read_glb(path):
+             "image_names": [im.get("name") or "" for im in images]}
+ 
+ 
++def _is_skinned(path):
++    """A GLB with a skin (body stage 2)."""
++    try:
++        with open(path, "rb") as fh:
++            data = fh.read()
++        clen, _ctype = struct.unpack_from("<II", data, 12)
++        return bool(json.loads(data[20:20 + clen].decode("utf-8")).get("skins"))
++    except Exception:
++        return False
++
++
+ def _stem(path):
+     return os.path.splitext(os.path.basename(str(path)))[0]
+ 
+@@ -798,6 +831,30 @@ def _create_mesh_assets(filename, dest, strategy, override):
+     return created
+ 
+ 
++def _create_skeletal_assets(filename, dest):
++    """A skinned figure as rounds 7 and 11 saw Interchange import one (FBX: all in the destination folder: <stem>
++    SkeletalMesh, <stem>_Skeleton, <stem>_PhysicsAsset, one material instance per material, the textures). A skinned
++    GLB is assumed to land the same way (not seen on a real engine)."""
++    stem = _stem(filename)
++    ext = os.path.splitext(filename)[1].lower().lstrip(".")
++    created = []
++    parent = _MaterialInstanceConstant()
++    parent._path = "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
++    mi = _MaterialInstanceConstant(parent=parent)._place("%s/tripo_material.tripo_material" % dest)
++    created.append(mi._path)
++    for name in ("Color_body", "NormalGL_body") + (("ORM_body",) if ext == "glb" else ()):
++        created.append(_Texture2D()._place("%s/%s.%s" % (dest, name, name))._path)
++    if ext in _sim.no_skeletal_ext:
++        return created
++    skel = Skeleton()._place("%s/%s_Skeleton.%s_Skeleton" % (dest, stem, stem))
++    created.append(skel._path)
++    mesh = SkeletalMesh(skeleton=skel)._place("%s/%s.%s" % (dest, stem, stem))
++    mesh._bones = _sim.body_bones
++    created.append(mesh._path)
++    created.append(_PhysicsAsset()._place("%s/%s_PhysicsAsset.%s_PhysicsAsset" % (dest, stem, stem))._path)
++    return created
++
++
+ def _create_sound(filename, dest):
+     stem = _stem(filename)
+     name = _sim.rename.get(stem, stem)
+@@ -844,7 +901,9 @@ class AssetTools(_Object):         # facts: unreal.AssetTools VERIFIED
+                 continue
+             if _hit(_sim.never_complete, strategy, stem):
+                 continue
+-            if ext == "glb":
++            if ext == "fbx" or (ext == "glb" and _is_skinned(filename)):
++                fn = (lambda f=filename, d=dest: _create_skeletal_assets(f, d))
++            elif ext == "glb":
+                 fn = (lambda f=filename, d=dest, o=override, s=strategy: _create_mesh_assets(f, d, s, o))
+             elif ext in ("wav", "ogg"):
+                 fac = v["factory"]
+diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
+index 0604ac6..1f88d0f 100644
+--- a/pipeline/tests/test_setup.py
++++ b/pipeline/tests/test_setup.py
+@@ -180,8 +180,12 @@ class SetupTestBase(unittest.TestCase):
+     def assertValidManifest(self, m):
+         problems = importlib.import_module("sunturn_setup.manifest").validate(m)
+         self.assertEqual(problems, [])
+-        self.assertEqual(set(m), {"version", "engine_version", "generated_at", "meshes", "audio",
+-                                  "enhancements", "errors"})
++        # body stage 2: "skeletal" only when a body was imported (BodyTests); every other manifest keeps these keys
++        self.assertEqual(set(m) - {"skeletal"}, {"version", "engine_version", "generated_at", "meshes", "audio",
++                                                 "enhancements", "errors"})
++        for bid, e in m.get("skeletal", {}).items():
++            self.assertTrue(e["path"].startswith("/Game/Sunturn/Gen/Body/%s/" % bid))
++            self.assertIn(e["route"], ("fbx", "glb"))
+         self.assertEqual(m["version"], 1)
+         self.assertRegex(m["engine_version"], r"^\d+\.\d+\.\d+$")
+         self.assertRegex(m["generated_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
+@@ -1334,6 +1338,100 @@ class BlockingRunTests(KitPieceTests):
+         self.assertEqual(self.summary()[2], 0)
+ 
+ 
++class BodyTests(SetupTestBase):
++    """Body stage 2: the heroine's skinned body (SourceAssets/bodies/<id>.fbx and .glb, pipeline/cozykit/body.py) imports
++    as a SkeletalMesh into Gen/Body/<id>/ (cooked; the friends' cook keeps it), its routes tried in a fixed order, the
++    route and the bone count logged, and gen_manifest.json lists it in "skeletal"."""
++
++    BODIES = os.path.join(REPO, "Sunturn", "SourceAssets", "bodies")
++
++    def _add_body(self, routes=("fbx", "glb")):
++        names = sorted(f for f in os.listdir(self.BODIES) if f.endswith(".asset.json"))
++        self.assertTrue(names, "no body in Sunturn/SourceAssets/bodies (python -m cozykit.body ship)")
++        bid = names[0][:-len(".asset.json")]
++        dst = self.path("SourceAssets", "bodies")
++        os.makedirs(dst)
++        for r in routes:
++            shutil.copyfile(os.path.join(self.BODIES, bid + "." + r), os.path.join(dst, bid + "." + r))
++        return bid
++
++    def test_no_body_no_skeletal_section(self):
++        m = self.run_setup()
++        self.assertValidManifest(m)
++        self.assertNotIn("skeletal", m)
++        self.assertNotIn("body ", self.log_text().replace("nobody", ""))
++
++    def test_body_imports_as_a_skeletal_mesh_by_the_first_route(self):
++        bid = self._add_body()
++        m = self.run_setup()
++        self.assertValidManifest(m)
++        e = m["skeletal"][bid]
++        self.assertEqual(e["route"], "fbx")
++        self.assertEqual(e["path"], "/Game/Sunturn/Gen/Body/%s/%s.%s" % (bid, bid, bid))
++        self.assertEqual(e["bones"], -1)        # the fake has no Python call that counts them: the fallback
++        self.assertTrue(e["skeleton"].endswith("%s_Skeleton" % bid))
++        self.assertNotIn(bid, m["meshes"])
++        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + bid), [])
++        self.assertEqual([c for c in SIM.import_calls if c[1] == bid], [("assettools_default", bid)])   # the FBX only
++        log = self.log_text()
++        self.assertIn("body %s: routes fbx (%s.fbx), glb (%s.glb) (tried in this order)" % (bid, bid, bid), log)
++        self.assertRegex(log, r"body %s: route fbx made a SkeletalMesh with bones unknown \(/Game/Sunturn/Gen/Body/%s/" % (bid, bid))
++        self.assertIn("body %s: bone count no Python call answered (the game logs the count at start)" % bid, log)
++        self.assertRegex(log, r"kit textures %s: NormalGL_body \(compression TC_DEFAULT, srgb False" % bid)
++        self.assertEqual(self.summary()[2], 0)
++        self.assertRegex(log, r"Sunturn setup finished: \d+ meshes, \d+ sounds, 0 errors, 1 skeletal \(%s\)" % bid)
++        # the next start: up to date, nothing imported, the entry carried
++        n_calls = len(SIM.import_calls)
++        m2 = self.run_setup()
++        self.assertEqual(m2["skeletal"][bid]["path"], e["path"])
++        self.assertEqual(len(SIM.import_calls), n_calls)
++        self.assertIn("body %s: routes fbx (%s.fbx), glb (%s.glb) (tried in this order); up to date" % (bid, bid, bid), self.log_text())
++
++    def test_second_route_when_the_first_makes_no_skeletal_mesh(self):
++        bid = self._add_body()
++        SIM.no_skeletal_ext = {"fbx"}
++        m = self.run_setup()
++        self.assertValidManifest(m)
++        self.assertEqual(m["skeletal"][bid]["route"], "glb")
++        log = self.log_text()
++        self.assertIn("strategy fbx failed: import finished without a SkeletalMesh", log)
++        self.assertRegex(log, r"body %s: route glb made a SkeletalMesh" % bid)
++        self.assertIn("by route glb (after fbx: import finished without a SkeletalMesh", log)
++        self.assertEqual(self.summary()[2], 0)
++
++    def test_no_route_makes_one(self):
++        bid = self._add_body()
++        SIM.no_skeletal_ext = {"fbx", "glb"}
++        m = self.run_setup()
++        self.assertValidManifest(m)
++        self.assertNotIn("skeletal", m)
++        self.assertTrue(any(bid in x and "import failed" in x for x in m["errors"]))
++        self.assertEqual(self.summary()[2], 1)
++
++    def test_a_changed_route_imports_again(self):
++        bid = self._add_body()
++        self.run_setup()
++        n_calls = len(SIM.import_calls)
++        with open(self.path("SourceAssets", "bodies", bid + ".glb"), "ab") as fh:
++            fh.write(b"\0\0\0\0")
++        self.run_setup()
++        self.assertEqual(len(SIM.import_calls), n_calls + 1)
++
++    def test_blocking_run_imports_the_body(self):
++        bid = self._add_body()
++        runner = importlib.import_module("sunturn_setup.runner")
++        orig = runner._sleep
++        runner._sleep = lambda _s: None
++        try:
++            self.assertEqual(self.pkg.run_blocking(), 0)
++        finally:
++            runner._sleep = orig
++        m = self.manifest()
++        self.assertEqual(m["skeletal"][bid]["route"], "fbx")
++        self.assertIn("SunturnSetup: blocking run done, %d imported, 0 failed" % (len(self.mesh_ids) + len(self.audio_ids) + 1),
++                      self.log_text())
++
++
+ class BackdropCardTests(SetupTestBase):
+     """Pass K: the street's picture cards (SourceAssets/meshes/bkd) import into their own folder, log what
+     came with them, and switch to the unlit fallback and back without a new build."""
+diff --git a/tools/version.py b/tools/version.py
+index cc61b39..6681e06 100755
+--- a/tools/version.py
++++ b/tools/version.py
+@@ -257,7 +257,7 @@ def cook_targets(repo, manifest_path):
+         man = json.load(open(manifest_path, encoding='utf-8'))
+     except (OSError, ValueError) as e:
+         return None, 'cannot read %s: %s' % (manifest_path, e)
+-    for key in ('meshes', 'audio', 'enhancements'):
++    for key in ('meshes', 'audio', 'enhancements', 'skeletal'):   # skeletal: body stage 2 (the heroine's body)
+         for k, e in sorted((man.get(key) or {}).items()):
+             if isinstance(e, dict) and e.get('path') and e.get('ok', True):
+                 targets[e['path']] = '%s %s' % (key, k)
 diff --git a/tools/workflows/sunturn-body-in-engine.js b/tools/workflows/sunturn-body-in-engine.js
 index 23d1abf..fa82f7b 100644
 --- a/tools/workflows/sunturn-body-in-engine.js
