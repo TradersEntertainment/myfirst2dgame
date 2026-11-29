@@ -909,6 +909,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 22:40 UTC: PC ROUND BODY'S FIRST PUSH: SHE STANDS IN THE GAME** (`DIRECTOR_NOTES.md` §63; the
+  stills `body_128.jpg` and `body_rest.jpg` of that round were shown to the owner). FBX road, 104 bones, axes right
+  with no yaw, the showpiece replays to its digest. The helper repaired one build error by a rename in
+  `Shell/SunturnBody.cpp` (`cb89631`, on the branch): **to do here: a lint rule (and a selftest mutation) against
+  engine-common names such as `Map` at file scope in the shell's .cpp files; the mock compile cannot see a unity
+  build's collisions.** A waiter watches that report for its zip section; when it comes: the owner gets the path,
+  a task entry, and what is still a stand-in in it (the plain pole, the round-2 strike).
 - **29 Nov, about 22:00 UTC: THE BODY'S STAGE 2 IS MERGED (`51fd4cd`, gate green on `6104cff`) AND PC ROUND BODY
   IS WITH THE SECOND HELPER** (brief `docs/handoff/briefs/feel_lab_pc_roundBody.md`; a waiter watches for
   `docs/handoff/pc_runs/<date>/feel_lab_roundBody/REPORT.md`). Workflow `wf_4b371a8f-6eb`: nine review findings,
