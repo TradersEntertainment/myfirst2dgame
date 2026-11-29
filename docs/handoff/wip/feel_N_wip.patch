@@ -677,7 +677,7 @@ index 7abdef3..e37a2e0 100644
  
  }  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index d1a7da2..4b95572 100644
+index d1a7da2..fa8f341 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -2520,6 +2520,8 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
@@ -781,7 +781,7 @@ index d1a7da2..4b95572 100644
          for (std::int32_t i = 0; i < show_.mote_count(); ++i) {
              const ShowMote& m = show_.mote(i);
              if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
-@@ -3520,6 +3555,12 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3520,21 +3555,51 @@ void FeelLab::world_view(LabWorldView& v) const {
          for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
              const ShowMote m = show_.spark(i);
              if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
@@ -793,12 +793,57 @@ index d1a7da2..4b95572 100644
 +            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
          }
          {
++            // round 2 (the engine: "a solid dome round her"): the exhale is light on the stone: low glows that hug
++            // the lane either side of her feet and a short warm point light
              const ShowMote m = show_.exhale_glow();
+-            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
++            if (m.intensity > 0.0f) {
++                for (std::int32_t j = -2; j <= 2; ++j) {
++                    const float off = 0.32f * static_cast<float>(j) * (0.6f + m.size);
++                    const float fall = 1.0f - 0.22f * static_cast<float>(j < 0 ? -j : j);
++                    add_glow(LabGlowKind::Ribbon, st::Vec3{m.pos.x + off, m.pos.y - 0.05f, m.pos.z}, 0.16f + 0.25f * m.size, m.r, m.g, m.b,
++                             0.45f * m.intensity * fall);
++                }
++                if (v.light_count < lab_max_lights) {
++                    LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
++                    L.id = v.light_count;
++                    L.pos = st::Vec3{m.pos.x, m.pos.y + 0.25f, m.pos.z};
++                    L.r = m.r;
++                    L.g = m.g;
++                    L.b = m.b;
++                    L.candela = 1.6f * m.intensity;
++                    L.radius = 3.0f;
++                    ++v.light_count;
++                }
++            }
+         }
+         for (std::int32_t i = 0; i < show_max_birds; ++i) {
+             const ShowBird& bd = show_.bird(i);
+             if (!bd.on) continue;
+             const float flap = std::sin(bd.wing);
+             add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, bd.pos.x, bd.pos.y - 0.06f, bd.pos.z, 0.22f, 0.12f, 0.12f));
+-            LabPart wing = shape_part(LabShape::Box, LabTint::Pigeon, 0.0f, 0.0f, bd.pos.z - 0.02f, 0.05f, 0.24f, 0.10f);
+-            // the wing beats about its root on the bird's back: up over the back, then down under it
+-            wing.base = st::Vec3{bd.pos.x - bd.dir * 0.02f, bd.pos.y - 0.02f, bd.pos.z - 0.02f};
+-            wing.roll_deg = (-bd.dir * (35.0f + 55.0f * flap));
+-            add_part(wing);
++            // round 2 (the engine: "grey leaves"): a body and two wings that beat, the far one a little behind the near
++            for (std::int32_t w = 0; w < 2; ++w) {
++                const float side = w == 0 ? 1.0f : -1.0f;
++                const float fl = w == 0 ? flap : std::sin(bd.wing - 0.5f);
++                LabPart wing = shape_part(LabShape::Box, LabTint::Pigeon, 0.0f, 0.0f, bd.pos.z - 0.02f * side, 0.05f, 0.26f, 0.10f);
++                wing.base = st::Vec3{bd.pos.x - bd.dir * 0.02f, bd.pos.y - 0.02f, bd.pos.z - 0.02f * side};
++                wing.roll_deg = side * (-bd.dir * (35.0f + 60.0f * fl)) + (w == 0 ? 0.0f : bd.dir * 180.0f);
++                add_part(wing);
++            }
+         }
+     }
+     add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index c67a55c..d96bd93 100644
+index c67a55c..27f4ca9 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -631,7 +631,11 @@ void LabFigure::advance(const FigureFrame& f) {
+@@ -631,7 +631,12 @@ void LabFigure::advance(const FigureFrame& f) {
      Rig t;
      pose_targets(f, s, t);
      blend_channels(s, t);
@@ -807,10 +852,11 @@ index c67a55c..d96bd93 100644
 +    raw_sk_ = sk_;
 +    settle_pops();
 +    apply_recoil(f, s);
++    apply_vault_flight(f, s);
      step_chains(f, s);
      emit_parts(f, s);
      prev_pos_ = f.body->pos;
-@@ -881,8 +885,11 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+@@ -881,8 +886,11 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
          // (landing at a run her speed carries her on: the fold is shallower and she is out of it within a stride)
          land_hard_ = s.land_hard && s.grounded;
          const float flow = st::smoothstep(1.2f, 3.6f, s.speed);
@@ -824,7 +870,7 @@ index c67a55c..d96bd93 100644
          crouch_zeta_ = land_hard_ ? 0.8f : 0.55f;             // (a light landing comes up a little past standing, and settles)
          const float peak = land_hard_ ? 0.283f : 0.521f;      // of v0 / omega that the fold reaches
          crouch_.v += drop * crouch_omega_ / peak;
-@@ -892,7 +899,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
+@@ -892,7 +900,8 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
          ++land_age_;
      }
      spring_to(crouch_, 0.0f, crouch_omega_, crouch_zeta_);
@@ -834,7 +880,7 @@ index c67a55c..d96bd93 100644
      if (land_age_ >= 30) land_hard_ = false;
  }
  
-@@ -1839,8 +1847,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -1839,8 +1848,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
      }
      wheel_ask_ = wheel_ask;
      // pass M-2: a long exhale's pole round (once)
@@ -847,7 +893,7 @@ index c67a55c..d96bd93 100644
      // each act's weight in her posture: the one she is moving into, and the one she is leaving
      act_w_ = {};
      {
-@@ -2351,6 +2362,17 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+@@ -2351,6 +2363,17 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
  
      // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
      // lifts her head toward what she lit (and the pole comes round, its foot to the stone: the idle's wheel, below)
@@ -865,7 +911,7 @@ index c67a55c..d96bd93 100644
      if (f.exhale_size >= 2 && f.exhale_age < 200 && s.grounded) {
          const float a = static_cast<float>(f.exhale_age);
          const float e = st::smoothstep(4.0f, 26.0f, a) * (1.0f - st::smoothstep(120.0f, 200.0f, a));
-@@ -3686,6 +3708,357 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3686,6 +3709,407 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      }
  }
  
@@ -970,7 +1016,7 @@ index c67a55c..d96bd93 100644
 +    const bool aim_tip = pole_aimed_ && f.strike != nullptr && f.strike->phase == st::StrikePhase::Sweep;
 +    const bool aim_foot = pole_aimed_ && !aim_tip;
 +    const st::Vec3 aim_at = aim_tip ? sk_.pole_tip : sk_.pole_foot;
-+    const float pole_len = st::length(sk_.pole_tip - sk_.pole_foot);
++    const float pole_now = st::length(sk_.pole_tip - sk_.pole_foot);
 +    const float ca = std::cos(a);
 +    const float sa = std::sin(a);
 +    const st::Vec3 pivot = sk_.waist;
@@ -1045,14 +1091,14 @@ index c67a55c..d96bd93 100644
 +        const st::Vec3 h = sk_.hand[1];
 +        st::Vec3 dir = h - aim_at;
 +        const float dl = st::length(dir);
-+        if (dl > 1.0e-3f && pole_len > 1.0e-3f) {
++        if (dl > 1.0e-3f && pole_now > 1.0e-3f) {
 +            dir = dir / dl;
 +            if (aim_tip) {
 +                sk_.pole_tip = aim_at;
-+                sk_.pole_foot = aim_at + dir * pole_len;
++                sk_.pole_foot = aim_at + dir * pole_now;
 +            } else {
 +                sk_.pole_foot = aim_at;
-+                sk_.pole_tip = aim_at + dir * pole_len;
++                sk_.pole_tip = aim_at + dir * pole_now;
 +            }
 +            for (std::size_t k = 0; k < 2; ++k) {
 +                if (!sk_.on_pole[k]) continue;
@@ -1061,6 +1107,56 @@ index c67a55c..d96bd93 100644
 +                sk_.grip[k] = sk_.pole_foot + along * u;
 +            }
 +        }
++    }
++}
++
++// -------------------------------------------------------------------------------------------------
++// Pass N round 2: the vault's flight (the juries: "a long float, the pose barely changes, her legs splay stiffly
++// like a puppet"). Off the pole her legs gather and lead: both thighs come up in front of her, the shins hang
++// under the knees (the one a little behind the other), held over the top, and they reach down again for the
++// landing. Drawn only; springs, so nothing pops.
++// -------------------------------------------------------------------------------------------------
++void LabFigure::apply_vault_flight(const FigureFrame& f, const Situation& s) {
++    using namespace figure_detail;
++    const float age = static_cast<float>(f.release_age);
++    float want = 0.0f;
++    if (f.hit_answer && s.air && f.release_age < 120) {
++        // gathered from the push off the top, held, and let down as she comes to her landing
++        const st::BodyMotion& b = *f.body;
++        const float down = b.vel.y < 0.0f ? st::smoothstep(0.0f, -3.5f, b.vel.y) : 0.0f;
++        want = st::smoothstep(1.0f, 10.0f, age) * (1.0f - down);
++    }
++    if (!f.hit_answer) {
++        vault_tuck_ = FigureSpring{};
++        return;
++    }
++    spring_to(vault_tuck_, want, 22.0f, 1.0f);
++    const float k = st::clamp01(vault_tuck_.x);
++    if (k < 1.0e-3f) return;
++    const float fx = s.facing;
++    for (std::size_t i = 0; i < 2; ++i) {
++        // the near leg a little higher and further forward than the far one: two legs, not one
++        const float lift = i == 0 ? 0.75f : 0.45f;
++        const st::Vec3 hip = sk_.hip[i];
++        const st::Vec3 thigh{fx * std::cos(lift), std::sin(lift), 0.0f};
++        const st::Vec3 shin = st::normalized(st::Vec3{fx * (i == 0 ? -0.25f : -0.55f), -1.0f, 0.0f});
++        const st::Vec3 knee_to{hip.x + thigh.x * thigh_len, hip.y + thigh.y * thigh_len, sk_.knee[i].z};
++        const st::Vec3 knee = sk_.knee[i] + (knee_to - sk_.knee[i]) * k;
++        const st::Vec3 shin_now = sk_.ankle[i] - sk_.knee[i];
++        const st::Vec3 ankle_to{knee.x + shin.x * shin_len, knee.y + shin.y * shin_len, sk_.ankle[i].z};
++        const st::Vec3 ankle_from = knee + shin_now;
++        const st::Vec3 ankle = ankle_from + (ankle_to - ankle_from) * k;
++        const st::Vec3 toe_off = sk_.toe[i] - sk_.ankle[i];
++        // (the limbs keep their lengths: knee on the thigh's length from the hip, the ankle on the shin's)
++        st::Vec3 kd = knee - hip;
++        const float kl = st::length(kd);
++        const st::Vec3 knee_f = kl > 1.0e-4f ? hip + kd * (thigh_len / kl) : knee;
++        st::Vec3 ad = ankle - knee_f;
++        const float al = st::length(ad);
++        const st::Vec3 ankle_f = al > 1.0e-4f ? knee_f + ad * (shin_len / al) : ankle;
++        sk_.knee[i] = knee_f;
++        sk_.ankle[i] = ankle_f;
++        sk_.toe[i] = ankle_f + toe_off;
 +    }
 +}
 +
@@ -1223,7 +1319,7 @@ index c67a55c..d96bd93 100644
  // -------------------------------------------------------------------------------------------------
  // Cloth and hair
  // -------------------------------------------------------------------------------------------------
-@@ -4124,29 +4497,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4124,29 +4548,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
      // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
      {
          const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
@@ -1264,7 +1360,7 @@ index c67a55c..d96bd93 100644
          }
      }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-index 4513660..31b3eb9 100644
+index 4513660..1f79fe3 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 @@ -189,6 +189,8 @@ struct FigureFrame {
@@ -1286,16 +1382,17 @@ index 4513660..31b3eb9 100644
      // The frame's parts: out.count and out.parts (kind, root and pelvis_drop are the caller's).
      void write_parts(LabPose& out) const;
  
-@@ -335,6 +340,8 @@ private:
+@@ -335,6 +340,9 @@ private:
      void solve(const FigureFrame& f, const Situation& s);
      void step_chains(const FigureFrame& f, const Situation& s);
      void emit_parts(const FigureFrame& f, const Situation& s);
 +    void settle_pops();
 +    void apply_recoil(const FigureFrame& f, const Situation& s);
++    void apply_vault_flight(const FigureFrame& f, const Situation& s);
  
      bool ready_ = false;
      std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
-@@ -519,6 +526,35 @@ private:
+@@ -519,6 +527,36 @@ private:
      FigureChain braid_;
      FigureChain scarf_;
      std::array<FigureChain, 2> flap_ = {};
@@ -1321,6 +1418,7 @@ index 4513660..31b3eb9 100644
 +    // about the waist, the arms and the pole with it) and rebounds past her pose; in the air all of her is thrown
 +    // back off it a little. Drawn only: raw_sk_ never sees it. ----
 +    FigureSpring recoil_turn_;               // radians about the waist (+: counter-clockwise as the camera sees it)
++    FigureSpring vault_tuck_;                // round 2: the vault's flight, 0 .. 1 her legs gathered and leading
 +    FigureSpring recoil_kick_;               // the pole's own kick about her right hand (radians)
 +    FigureSpring recoil_x_;                  // metres (in the air only)
 +    FigureSpring recoil_y_;
