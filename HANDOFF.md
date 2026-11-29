@@ -909,6 +909,17 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 23:20 UTC: THE OWNER PLAYS; THREE THINGS FROM HIM** (1) "The default keys are not clever", then
+  corrected: **one layout, one hand on W A S D and round it, the other on the mouse**: brief
+  `docs/handoff/briefs/keys_defaults.md` (rewritten for that), one engineer running in `/home/user/wt/east`
+  (base `/home/user/wt/.keys_base`, backup `backup3.sh 1 8 east Keys .keys_base`); when it returns: merge on three
+  zero exit codes, then a PC round with a new zip. (2) He asked for the exe: he has
+  `Gundondu_0.1.0_38dff7e.zip` (unzip, `Sunturn.exe`); the second helper was told to make round Body's zip (the
+  new heroine inside) before its remaining measurements; **tell him the moment that zip's path is in round Body's
+  REPORT.md** (a waiter watches). (3) "Whatever I did, one lamp did not light": post 5 takes only a morning flame
+  and he had overwritten post 4's; explained to him; **the refusal must teach at once** (`docs/quality/GAP_PLAN.md`,
+  newest section): a small pass after the keys pass, in the same working copy (the 60 s of `lab_goal_hint_steps` is
+  pinned by a test and the goal record has a digest: the hint is presentation, the record must not move).
 - **29 Nov, about 22:40 UTC: PC ROUND BODY'S FIRST PUSH: SHE STANDS IN THE GAME** (`DIRECTOR_NOTES.md` §63; the
   stills `body_128.jpg` and `body_rest.jpg` of that round were shown to the owner). FBX road, 104 bones, axes right
   with no yaw, the showpiece replays to its digest. The helper repaired one build error by a rename in

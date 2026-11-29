@@ -347,3 +347,11 @@ technology-production §5, with the household count from Q12).
 | No black hole between the townhouse and the tower house | a void with a pole | a readable wall or stair there, with the view's pass |
 | The wall, the lane's top, the raised blocks and the gate pier as stone that is there | pictures of code-built stone on boxes | generated geometry under real light (stage 2 of the play line) |
 | Sparks as streaks | two discs per spark: dots | an angle on the shell's glow quad |
+
+## What the owner's first evening with the kit build showed (2026-11-29)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| A refusal that teaches at once: the lamp that takes only a morning flame says why the moment it turns a flame away | the owner: "whatever I did, one lamp did not light"; the hint comes only after 60 s beside the lamp (`lab_goal_hint_steps`), and the dead end (the morning flame overwritten) only says "E: again" after the same wait | a small pass: on a refused strike the hint shows at once for a few seconds; the moment the last flame of a needed hour is overwritten the game says so; the lamp that holds the needed hour is marked for her eye (its hour's colour on its shaft, as the refusing lamp wears its own) |
+| One layout a newcomer finds unaided: one hand on W A S D, the other on the mouse | being built (`docs/handoff/briefs/keys_defaults.md`) | the next zip |
+| An engine-common name at file scope in the shell is caught before the PC builds | `SunturnBody.cpp`'s `Map` broke the unity build (C4459) | a lint rule and a selftest mutation |
