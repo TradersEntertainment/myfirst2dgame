@@ -122,6 +122,106 @@ They wait, under their rules (ten idle minutes, or the owner's own word).
   - So the setup apparently schedules its import on the editor's tick, which a commandlet never reaches. **Nothing
     was imported.**
   - A headless entry point that imports synchronously would make this possible next time.
-- **Next:** an idle waiter is running. When the PC has been idle for ten minutes, I open the editor for the import,
-  then do the rest of `feel_lab_pc_roundS2a.md` and the one final zip. **Until then the zip of record is pass O's:
-  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_84379a9.zip` (251.7 MB).**
+- **What happened then:** an idle waiter ran. When the PC had been idle for ten minutes, I opened the editor for the
+  import (the idle time read 615 s just before), then did the rest of `feel_lab_pc_roundS2a.md` and the one final
+  zip (below).
+
+### Stage 2a done
+
+**Sahip için (Türkçe):**
+1. **Son zip:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_978e0bf.zip` (**254 MB**): bu geçiş ve sokağın doğu ucu birlikte. Yalnızca senin bakman için. Eski zip'lerin hepsi `GONDERME_…` adını taşıyor.
+2. Yeni taş kartlar temiz içeri alındı; yere yatan ve yandan duran kartlar yapıldıkları gibi duruyor; dört kayıt da birebir tuttu.
+3. Bakman gereken: sokağın sonundaki boşluğun üstünden sırıkla atla. Yol taş, son evde ışıklar ve fener, arkada vadi açılıyor.
+
+**The import** (the editor opened visibly; rule 2 was met):
+- `found 107 meshes and 239 sounds ...; 25 to import`, ending `Sunturn setup finished: 107 meshes, 239 sounds, 0 errors (19 s)`.
+- 25 `backdrop card` lines and 25 `imported as /Game/Sunturn/Gen/Backdrops/...` lines (`S2a_setup_lines.txt`).
+- In full:
+  - `backdrop card bkd_serit_26: 1 textures (bkd_serit_26_picture...), material emit_card (parent /InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque...)`
+    → `imported as .../bkd_serit_26..., slots ['emit_card'], bounds_cm [-715.0, -202.0, 0.0, 715.0, 0.0, 0.0]`
+  - `backdrop card bkd_serit_36: 1 textures (...), material emit_card (parent .../MI_Default_Opaque...)`
+    → `bounds_cm [0.0, -202.0, 0.0, 0.0, 0.0, 416.0]`
+  - `backdrop card bkd_serit_37: 1 textures (...), material emit_card (parent .../MI_Default_Mask...)`
+    → `bounds_cm [-1425.0, 0.0, 0.0, 1425.0, 0.0, 116.0]` (cut-out, 1 texture, as a house-row tile)
+
+**The lying cards' shape after import (2.3): as built.**
+- `bkd_serit_26` is **1430 × 202 × 0 cm**: flat.
+- `bkd_serit_36` is **0 × 202 × 416 cm**: side-on.
+- The import did not re-orient them.
+
+**Mips (2.4):** not checked (that needs the editor's texture view). No shimmer was measured (screen item).
+
+**Build:** `Succeeded, 0 errors, 0 warnings`, 28 s (`st_feel_lab` changed).
+
+**Replays** (silent): A 137/137 `687493cdf1204f21`, B 95/95 `e8476e68a6db4556`, goal 50/50 `34c1bfed92fb8254`,
+breath 128/128 `8425b391d40eb753`. **All RESULT OK.**
+- Every start logs `feel lab: 44 backdrop cards behind the strip, 0 skipped (goal end hour 20.60)`, with **44**
+  `slot emission: bkd_* slot 0 'emit_card'` lines.
+- **No warning names `facing`.**
+
+**The start (`S2a_start.jpg`) against round S2's `S2_start.jpg`:** wall 13.5 / 13.5, house 30.6 / 30.6, lane top in
+the shade 27.1 / 27.0. Every difference is ≤ 0.1, so **the old stretch did not change.**
+
+**The east end:** the breath record's own pictures beside the nearest composite, engine left:
+`east_S2a_<mark>.jpg`.
+
+| mark | composite |
+|---|---|
+| `s3_exhale` | `frame_82` |
+| `s4_vault_gap` | `frame_87` |
+| `s4_ordinary_plant` | `frame_94` |
+| `s4_perfect_plant` | `frame_94` |
+| `s4_upper_landing` | `frame_97` |
+
+- **(a) The lane's tops: stone,** as in the composites: setts in the lane, the kerb's lit lip, the terrace's flags.
+  - **No flicker or striping of two surfaces is visible in any still.** A still cannot fully exclude flicker in
+    motion; the screen walk was not done.
+  - At x 78.7 the new paving begins as a straight edge against the old flat top. It reads as a change of stone, not
+    as a step.
+- **(b) The lane's back:** the pavement's kerb face under the houses' feet; from about x 95 the parapet with its lit
+  coping. **The posts stand behind it with their feet hidden**, as in the composites.
+- **(c) The flanks:** the terrace's, the step's and the landing's flanks are stone, side-on, and meet their faces at
+  the corners.
+  - **The gate pier's west face at x 103 is stone now**, a dark stone pillar, as in `frame_97`.
+  - None is missing, upright or dark from behind.
+- **(d) The row's end:** the last house with its lit rooms and the wall lantern, as in the composites. **No seam** is
+  visible at x 92 or at x 79.2.
+  - **Behind where she flies (x 96-102, y 0.5-4) the view is pale:** the rose-lavender sky above the fields.
+  - **She reads as a pale figure on it, not a dark one,** at `s4_ordinary_plant`, `s4_perfect_plant` and
+    `s4_upper_landing`. The contrast is weak there. This matches the composites, which are pale there too.
+- **(e) The view card's west edge** stays hidden behind the last house and the cypress.
+
+**Brightness:** not tuned. The tops at 1.8 sit visibly with the old lane's lit top in the x 82-87 stills, the back
+card and the flanks sit with the wall below them, and the tiles and view read as in the composites. No new values.
+
+**Screen items** (the approach by hand, F1 at x 97, shimmer): **not measured.** After the import the owner's PC was
+not idle long enough again, and I made no keyed run.
+
+**The final zip (one, of the final state):**
+- **The cook:** `Paketle.bat arkadas`: **BASARILI**, `0.1.0+978e0bf`, 0 errors, 0 warnings. Build 46.46 s, cook
+  37.44 s, stage 52.94 s, BuildCookRun 139.46 s.
+  - `978e0bf` is the branch head after my pull. Its code and data are identical to `dd0b24a`'s: the diff
+    `dd0b24a..978e0bf` over `Sunturn/Source`, `Config`, `Content`, `SourceAssets` and `.uproject` is empty.
+- **The zip: `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_978e0bf.zip`, 253.8 MB (266,126,396 bytes), build
+  `978e0bf`: pass O + stage 2a. For the owner's eyes only.**
+- **The moves:** `Gen/Meshes` (349) and the 11 music files went out and back; the counts match. `Gen/Backdrops`
+  (132 files) stayed in.
+- **Proof table:**
+
+  | string | count |
+  |---|---:|
+  | `mus_` | 0 |
+  | `Characters/` | 0 |
+  | `Mannequin` | 0 |
+  | `T_UE_Logo` | 0 |
+  | `Gen/Exp` | 0 |
+  | `Gen/Meshes` | 0 |
+  | `Plugins/NNE` | 0 |
+  | onnxruntime / DirectML files | 0 |
+  | **`Gen/Backdrops/bkd_gurup_`** | **24** |
+  | **`Gen/Backdrops/bkd_serit_`** | **152** |
+  | `M_Sunturn_Card` | 1 |
+  | `MI_Default_*` | 6 |
+
+- **Renamed:** `GONDERME_Gundondu_0.1.0_84379a9.zip`, pass O's fallback. The only zip without `GONDERME_` is the new
+  one.
