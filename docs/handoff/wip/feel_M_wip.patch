@@ -29,7 +29,7 @@ index 713bee7..595f3f8 100644
    "feedback": {
      "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1. landing_min_speed / landing_k_from / landing_k_span (pass J): the old 4 / 6 / 3.5 m/s x sqrt(51.2 / 22.5) = 1.5085, so the landing rumble answers the same fall heights under the heavier fall (nothing below a 0.36 m fall, full at a 2.0 m fall).",
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
-index e5f903c..247ad44 100644
+index e5f903c..f29ae94 100644
 --- a/Sunturn/Content/Sunturn/Data/probe_feel.json
 +++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
 @@ -105,6 +105,12 @@
@@ -45,7 +45,26 @@ index e5f903c..247ad44 100644
      {"asset": "shape_cube", "pos": [51.9, -6, 0.9], "scale": [1, 5.54, 0.6], "tint": "#1C1B1A", "shadows": false},
      {"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
      {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
-@@ -209,11 +215,21 @@
+@@ -166,8 +172,16 @@
+     {"asset": "shape_cube", "pos": [70.5, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
+     {"asset": "shape_cylinder", "pos": [71.2, -0.46, 0.35], "scale": [0.1, 5.76, 0.1], "tint": "#CFC9BD"},
+     {"asset": "shape_cube", "pos": [70.54, 5.24, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"},
+-    {"asset": "shape_cylinder", "pos": [72.95, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"},
+-    {"asset": "shape_cube", "pos": [72.95, 2.14, 0.35], "scale": [1.8, 0.05, 0.05], "tint": "#CFC9BD"}
++    {"asset": "shape_cylinder", "pos": [76.8, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
++    {"asset": "shape_cube", "pos": [76.8, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
++    {"asset": "shape_cube", "pos": [76.8, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
++    {"asset": "shape_cylinder", "pos": [78.9, -0.46, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"},
++    {"asset": "shape_cube", "pos": [78.9, 0.08, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"},
++    {"asset": "shape_cube", "pos": [78.9, 0.135, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#F6E7BE"},
++    {"asset": "shape_cylinder", "pos": [79.4, -0.46, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"},
++    {"asset": "shape_cube", "pos": [79.73, 2.44, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"},
++    {"asset": "shape_cylinder", "pos": [76.5, -0.46, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"},
++    {"asset": "shape_cube", "pos": [76.5, 2.14, 0.35], "scale": [8.9, 0.05, 0.05], "tint": "#CFC9BD"}
+   ],
+   "collision": {
+     "plane_z": 0,
+@@ -209,11 +223,21 @@
        {"a": [51.4, -6], "b": [52.4, -6], "kind": "ground"},
        {"a": [51.4, -8], "b": [51.4, -6], "kind": "wall"},
        {"a": [52.4, -8], "b": [52.4, -6], "kind": "wall"},
@@ -69,6 +88,20 @@ index e5f903c..247ad44 100644
      ],
      "voids": [{"min": [51.4, -6], "max": [52.4, -0.6]}]
    },
+@@ -248,7 +272,12 @@
+       {"id": "post_6.port", "kind": "port", "at": [70.5, 1.74], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 5},
+       {"id": "high_bell.bell", "kind": "bell", "at": [70, 4.79], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+       {"id": "sign_1.sign", "kind": "sign", "at": [72.2, 1.69], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+-      {"id": "sign_2.sign", "kind": "sign", "at": [73.7, 1.49], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"}
++      {"id": "sign_2.sign", "kind": "sign", "at": [73.7, 1.49], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
++      {"id": "bollard_5.top", "kind": "iron", "at": [76.8, 0.14], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
++      {"id": "sign_3.sign", "kind": "sign", "at": [77.9, 1.39], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
++      {"id": "bollard_6.top", "kind": "iron", "at": [78.9, 0.14], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
++      {"id": "lane_bell.bell", "kind": "bell", "at": [80, 1.99], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
++      {"id": "sign_4.sign", "kind": "sign", "at": [80.8, 1.59], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"}
+     ],
+     "lamps": [
+       {"id": "post_1", "flame": [54, 1.74], "lit": true, "hour": 1110, "kindled": 1, "takes": [-1, -1]},
 diff --git a/Sunturn/Source/Sunturn/Core/st_breath.cpp b/Sunturn/Source/Sunturn/Core/st_breath.cpp
 new file mode 100644
 index 0000000..286fbba
@@ -643,10 +676,10 @@ index 74c966b..45a8f05 100644
  
  struct Feel {
 diff --git a/Sunturn/Source/Sunturn/Core/st_strike.cpp b/Sunturn/Source/Sunturn/Core/st_strike.cpp
-index a3f72ab..34ec5e9 100644
+index a3f72ab..74bd007 100644
 --- a/Sunturn/Source/Sunturn/Core/st_strike.cpp
 +++ b/Sunturn/Source/Sunturn/Core/st_strike.cpp
-@@ -1030,6 +1030,111 @@ SweepChoice choose_sweep_target(const SweepArc& a, const StrikeWorld& w, const P
+@@ -1030,6 +1030,114 @@ SweepChoice choose_sweep_target(const SweepArc& a, const StrikeWorld& w, const P
  // The step
  // ---------------------------------------------------------------------------------------------
  
@@ -685,7 +718,8 @@ index a3f72ab..34ec5e9 100644
 +         Vec2{body.pos.x + dir * 0.9f, body.pos.y}, 1.0f, -1, false, -1);
 +}
 +
-+// One step of a vault under way (vault steps 2 .. plant + pivot). Returns true when it ended on this step.
++// One step of a vault under way (vault steps 2 .. plant + pivot; sooner if she runs off a lip). Returns true when
++// it ended on this step.
 +bool advance_vault(StrikeState& s, BodyMotion& body, const BodyTuning& bt, const FeelStrike& p, BodyEvents& body_events,
 +                   StrikeEvents& out) {
 +    ++s.phase_steps;
@@ -700,7 +734,9 @@ index a3f72ab..34ec5e9 100644
 +        emit(out, StrikeEventKind::VaultTick, StrikeTargetKind::None, StrikeContact::None, body.step, body.pos, 1.0f, -1,
 +             !body_grounded(body), -1);
 +    }
-+    if (s.phase_steps < p.vault_plant_steps + p.vault_pivot_steps) return false;
++    // she leaves the ground on step plant + pivot, or sooner when the ground ends under her (she ran off a lip
++    // during the plant or the pivot: the pole carries her from there; she never drops into the gap first)
++    if (s.phase_steps < p.vault_plant_steps + p.vault_pivot_steps && body.phase == BodyPhase::Grounded) return false;
 +    // A4.2: the held jump is judged at the vertical: perfect within +- vault_perfect_steps of it
 +    const bool perfect = s.vault_jump >= 0 && std::abs(s.vault_jump - vertical) <= p.vault_perfect_steps;
 +    const float apex = s.vault_ground_y + (perfect ? p.vault_apex_perfect : p.vault_apex);
@@ -758,7 +794,7 @@ index a3f72ab..34ec5e9 100644
  void init_strike(StrikeState& s, const StrikeWorld& w) {
      const PoleFlame pole = s.pole;
      s = StrikeState{};
-@@ -1047,10 +1152,15 @@ void hold_strike(StrikeState& s, const BodyInput& in) {
+@@ -1047,10 +1155,15 @@ void hold_strike(StrikeState& s, const BodyInput& in) {
  
  void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const BodyTuning& bt, const FeelStrike& p,
                   StrikeWorld& w, BodyEvents& body_events, StrikeEvents& out) {
@@ -775,7 +811,7 @@ index a3f72ab..34ec5e9 100644
      strike_detail::step_swings(s, p);
      bool cap_press_later = false;   // R3: a lit pole's fresh cap press, decided after this step's strike
      strike_detail::step_cap(s, body, in, p, w, out, cap_press_later);
-@@ -1076,6 +1186,9 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
+@@ -1076,6 +1189,9 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
          case StrikePhase::Plant:
              ended = strike_detail::advance_plant(s, body, bt, p, w, body_events, out);
              break;
@@ -785,7 +821,7 @@ index a3f72ab..34ec5e9 100644
      }
  
      // A new strike: from idle (not on the step a plant / gather ended: usable on the next, A3.1), or
-@@ -1100,8 +1213,20 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
+@@ -1100,8 +1216,20 @@ void step_strike(StrikeState& s, BodyMotion& body, const BodyInput& in, const Bo
              s.latched = -1;
              s.latch_steps = 0;
              strike_detail::advance_plant(s, body, bt, p, w, body_events, out);
@@ -807,7 +843,7 @@ index a3f72ab..34ec5e9 100644
              s.phase = StrikePhase::Sweep;
              s.phase_steps = 0;
              s.sweep_air = body.phase == BodyPhase::Airborne;
-@@ -1148,6 +1273,7 @@ std::string_view strike_phase_name(StrikePhase p) {
+@@ -1148,6 +1276,7 @@ std::string_view strike_phase_name(StrikePhase p) {
          case StrikePhase::Sweep: return "sweep";
          case StrikePhase::Gather: return "gather";
          case StrikePhase::Plant: return "plant";
@@ -815,7 +851,7 @@ index a3f72ab..34ec5e9 100644
      }
      return "?";
  }
-@@ -1164,6 +1290,10 @@ std::string_view strike_event_name(StrikeEventKind k) {
+@@ -1164,6 +1293,10 @@ std::string_view strike_event_name(StrikeEventKind k) {
          case StrikeEventKind::CheckSwing: return "check_swing";
          case StrikeEventKind::Whiff: return "whiff";
          case StrikeEventKind::Hitch: return "hitch";
@@ -826,7 +862,7 @@ index a3f72ab..34ec5e9 100644
      }
      return "?";
  }
-@@ -1260,6 +1390,11 @@ std::uint64_t strike_digest(const StrikeState& s, const StrikeWorld& w) {
+@@ -1260,6 +1393,11 @@ std::uint64_t strike_digest(const StrikeState& s, const StrikeWorld& w) {
      h.i32(s.cap_anim_left);
      h.b(s.cap_pending);
      if (s.cap_after_meeting) h.b(true);   // R3 (a state with no waiting chord hashes as before)
@@ -928,7 +964,7 @@ index 7968961..12f48fe 100644
  
  // What was struck (or would have been).
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 3f146d9..e34478d 100644
+index 3f146d9..710ffe4 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -663,6 +663,17 @@ Strip default_strip() {
@@ -961,7 +997,25 @@ index 3f146d9..e34478d 100644
      s.camera_x_lo = 32.5f;
      s.camera_x_hi = 87.0f;
      s.zone2_x0 = 52.4f;
-@@ -1569,6 +1585,9 @@ void FeelLab::reset_world() {
+@@ -711,6 +727,17 @@ void build_zone2_world(Strip& s) {
+     st::add_bell(w, "high_bell", st::Vec2{70.0f, g + 5.25f});
+     st::add_sign(w, "sign_1", st::Vec2{72.2f, g + 2.15f});
+     st::add_sign(w, "sign_2", st::Vec2{73.7f, g + 1.95f});
++    // Pass M (stage M-1): iron beyond the posts, so that one breath can reach sixteen different things (ACTION
++    // A7.7's "his round" count; the brief allows bollards, a bell and signs between or beyond the posts). Zone 2
++    // alone gives eleven to a fluent line (its bars are passed over at a run: each lies 1.15 m past a bollard
++    // whose bounce clears it). East of x 76.8 (no phase B or goal record comes within a sweep's reach of it) and
++    // west of the vault terrace (x 81): no lamp, so the goal and the six posts are untouched. Appended last:
++    // every older point keeps its index.
++    st::add_bollard(w, "bollard_5", 76.8f, g);                  // a bounce off the first new iron ...
++    st::add_sign(w, "sign_3", st::Vec2{77.9f, g + 1.85f});      // ... a sign struck on its rise ...
++    st::add_bollard(w, "bollard_6", 78.9f, g);                  // ... a second bollard to bounce on ...
++    st::add_bell(w, "lane_bell", st::Vec2{80.0f, g + 2.45f});   // ... a bell (it outranks iron in the choice,
++    st::add_sign(w, "sign_4", st::Vec2{80.8f, g + 2.05f});      // A2.2, so it hangs before the last sign)
+     st::StrikeLiving pigeon;
+     pigeon.id = "pigeon";
+     pigeon.at = st::Vec2{60.95f, g + 0.12f};
+@@ -1569,6 +1596,9 @@ void FeelLab::reset_world() {
      strike_ = st::StrikeState();
      st::init_strike(strike_, world_);
      strike_events_.clear();
@@ -971,7 +1025,15 @@ index 3f146d9..e34478d 100644
      st::feedback_reset(fb_);
      fb_out_ = st::FeedbackOut();
      hands_carry_ = false;
-@@ -1789,6 +1808,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1702,6 +1732,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+     event_count_ = 0;
+     events_dropped_ = 0;
+     sev_count_ = 0;
++    brev_count_ = 0;
+     sev_dropped_ = 0;
+     cue_count_ = 0;
+     contact_clicks_ = 0;
+@@ -1789,6 +1820,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          sev_count_ = 0;
          sev_dropped_ = 0;
          cue_count_ = 0;
@@ -979,7 +1041,7 @@ index 3f146d9..e34478d 100644
      }
      const bool was_grounded = st::body_grounded(body_);
      st::BodyEvents ev;
-@@ -1811,6 +1831,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1811,6 +1843,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          const std::int32_t prev_phase = static_cast<std::int32_t>(strike_.phase);
          const std::int32_t prev_phase_steps = strike_.phase_steps;
          strike_events_.clear();
@@ -987,7 +1049,7 @@ index 3f146d9..e34478d 100644
          if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
                                 in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed)) {
              // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
-@@ -1831,15 +1852,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1831,15 +1864,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          const bool frozen = st::feedback_begin_step(fb_);
          if (frozen) {
              // A8.1: nothing moves, no gameplay timer runs; presses are buffered for after the freeze.
@@ -1010,7 +1072,7 @@ index 3f146d9..e34478d 100644
                  st::place_body(body_, start_, tuning_, strip_.collision);
                  strike_.phase = st::StrikePhase::Idle;
                  strike_.phase_steps = 0;
-@@ -1849,6 +1874,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1849,6 +1886,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                  strike_.cap_hold_steps = 0;
                  strike_.cap_lamp = -1;
                  strike_.cap_after_meeting = false;   // R3: the sweep it waited for is put away too
@@ -1020,7 +1082,7 @@ index 3f146d9..e34478d 100644
                  returned = true;
              } else {
                  std::array<std::uint8_t, 32> lit_before = {};
-@@ -1856,12 +1884,25 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1856,12 +1896,25 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                      lit_before[i] = world_.lamps[i].lit ? 1u : 0u;
                  }
                  const bool pole_lit_before = strike_.pole.lit;
@@ -1048,7 +1110,7 @@ index 3f146d9..e34478d 100644
                  // R2: the landings that end a stretch with a spring in it (light by the spring rule or not)
                  for (std::int32_t i = 0; i < ev.count; ++i) {
                      const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
-@@ -1902,6 +1943,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1902,6 +1955,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          if (trace_ != nullptr) {
              st::append_body_trace(*trace_, body_, bin, ev);
              st::append_strike_trace(*trace_, strike_, strike_events_);
@@ -1056,7 +1118,7 @@ index 3f146d9..e34478d 100644
              st::append_feedback_trace(*trace_, fb_out_);
          }
          measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
-@@ -1957,6 +1999,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1957,6 +2011,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
      take_events(ev);
      if (strike_on_) {
          take_strike_events(strike_events_);
@@ -1065,7 +1127,7 @@ index 3f146d9..e34478d 100644
      }
      goal_event_now_ = false;
      if (strike_on_) {
-@@ -2027,6 +2071,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -2027,6 +2083,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
      }
  }
  
@@ -1087,7 +1149,7 @@ index 3f146d9..e34478d 100644
  void FeelLab::take_strike_events(const st::StrikeEvents& ev) {
      for (std::int32_t i = 0; i < ev.count && i < st::strike_max_events; ++i) {
          if (sev_count_ < lab_max_strike_events) {
-@@ -2126,6 +2185,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
+@@ -2126,6 +2197,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
                  pigeon_wait_ = st::max_of(pigeon_wait_, 60);          // and stands a moment (A10.3)
                  break;
              case st::StrikeEventKind::Hitch: ++m.hitches; break;
@@ -1100,7 +1162,7 @@ index 3f146d9..e34478d 100644
          }
      }
      // a plant that ended this step (after this step's events: a latch and a resolve may share the step)
-@@ -3383,6 +3448,34 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3383,6 +3460,34 @@ void FeelLab::world_view(LabWorldView& v) const {
          lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
          add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
      }
@@ -1135,7 +1197,7 @@ index 3f146d9..e34478d 100644
      add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
  }
  
-@@ -3569,6 +3662,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+@@ -3569,6 +3674,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
              put_i(s, ss.cap_hold_steps);
          }
          state.push_back(s);
@@ -1154,7 +1216,7 @@ index 3f146d9..e34478d 100644
          s = "donma / hit-stop ";
          s += fb_out_.frozen ? "FROZEN" : "-";
          s += "  ";
-@@ -3766,6 +3871,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
+@@ -3766,6 +3883,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
          d.put(m.put_outs);
          d.put(m.freezes);
          d.put(m.frozen_steps);
@@ -1181,7 +1243,7 @@ index 3f146d9..e34478d 100644
      }
      return d.h;
  }
-@@ -3777,6 +3902,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3777,6 +3914,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      if (lab.strike_layer()) {
          d.put(static_cast<std::int64_t>(st::strike_digest(lab.strike(), lab.world())));
          d.put(static_cast<std::int64_t>(st::feedback_digest(lab.feedback())));
@@ -1192,7 +1254,7 @@ index 3f146d9..e34478d 100644
          d.put(lab.pigeon_wait());
          d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
          d.put(lab.hands_carried() ? 1 : 0);
-@@ -3784,6 +3913,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3784,6 +3925,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      return d.h;
  }
  
@@ -1237,7 +1299,7 @@ index 3f146d9..e34478d 100644
  std::string lab_strike_event_text(const LabStrikeEvent& le, const st::StrikeWorld& w) {
      using lab_detail::put_fixed;
      const st::StrikeEvent& e = le.e;
-@@ -4182,6 +4349,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
+@@ -4182,6 +4361,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
      out += " high ";
      put_fixed(out, m.frame_high_max, 2);
      out += "\n";
@@ -1365,12 +1427,25 @@ index 688c24d..80b9641 100644
  // "landed hard 8.42 m/s" etc. for the shell's log.
  std::string lab_event_text(const LabEvent& e);
  // The measures as text lines (feel_tool, the play-through, the overlay).
+diff --git a/docs/design/ACTION.md b/docs/design/ACTION.md
+index c7f36ef..5b78175 100644
+--- a/docs/design/ACTION.md
++++ b/docs/design/ACTION.md
+@@ -201,7 +201,7 @@ a lamp or Lokum, and nothing else. **The taper is the morning's tool, the pole t
+ | **Sweep, airborne** | as grounded | radius **1.90 m**, from **−75° to +40°** of the facing horizontal (centre −17.5°; while vy < 0 the centre used for choosing is −30°) |
+ | **Hitch** (air sweep that connects with a fixture) | on the contact step | `vy = max(vy, +2.8 m/s)`, once per fixture per breath (pass J: the old 1.8 m/s lift of 0.115 m under the new rise gravity) |
+ | **Plant** | press → startup **2** → seeking up to **30** steps → latched → resolve | **latch**: a capsule straight down from her feet to **1.10 m** below them, **±0.45 m** sideways, finds plantable iron and holds it as the target. **Resolve**: the step her feet come within **0.15 m** above the iron's top while above it (the pole bends; she vaults off the iron). **Spring as an absolute apex**, not a velocity: ordinary apex = iron top + **1.00 m**, perfect = iron top + **1.35 m**; `vx × 0.9` ordinary, perfect keeps `vx` and adds 0.4 m/s (capped at max(4.4, the breath's run cap)). **Perfect** = the press came **0–10 steps before the resolve step** (≈ 83 ms; Kolaylıklar 16) |
+-| **Vault** | running ≥ 2.6 m/s, grounded, down + X: plant **8**, pivot **24**, then flight; she leaves the ground on step 32 | apex **1.60 m** (feet), forward speed kept. **Perfect**: jump pressed within **±5 steps** of the pole's vertical (pivot step 12, cued by a tick and a wood creak): apex 1.85 m, +0.3 m/s. Clears ≈ 3.3 m (ordinary) to ≈ 3.8 m (perfect) lip to lip [D, to be measured]; needs 2.4 m of headroom; authored *no-vault* volumes indoors and near people |
++| **Vault** | running ≥ 2.6 m/s, grounded, down + X: plant **8**, pivot **24**, then flight; she leaves the ground on step 32 | apex **1.60 m** (feet), forward speed kept. **Perfect**: jump pressed within **±5 steps** of the pole's vertical (pivot step 12, cued by a tick and a wood creak): apex 1.85 m, +0.3 m/s. Clears **3.32 m** (ordinary) and **3.71 m** (perfect) lip to lip at the 4.8 m/s run, 3.86 / 4.29 m at the grown cap of 5.7 m/s [measured, feel lab pass M-1, test `vault_2_5_clears_lip_to_lip_3_0_ordinary_3_6_only_perfect`]; needs 2.4 m of headroom; authored *no-vault* volumes indoors and near people |
+ | **Cap** | 8 steps, an additive thumb flick; ground, air | — |
+ | **Put out** | cap held 72 steps (0.6 s), standing within 1.2 m of a lamp or Lokum | the hood is brought down over the flame (R10) |
+ | **Socket plant** (A12) | standing within 0.6 m of a socket (she slides in from up to 1.5 m when slower than 2.6 m/s), down + X, held: plant **30**, then the pool grows **48** steps to 1.5 m | flame point = socket + 1.9 m up. Release: lift **18** steps; the pool shuts in **12** |
 diff --git a/docs/handoff/reports/feel_lab__M_PROGRESS.md b/docs/handoff/reports/feel_lab__M_PROGRESS.md
 new file mode 100644
-index 0000000..e02a1ab
+index 0000000..9afb451
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__M_PROGRESS.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,32 @@
 +# Feel lab pass M — progress (stage M-1, the rules)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passM_breath.md. Stage M-1 only.
@@ -1390,7 +1465,13 @@ index 0000000..e02a1ab
 +      88.6-90.4 top 0.14), Strip::vault_* fields; probe_feel.json regenerated. (First put at 75-79: moved record A,
 +      whose jump-length run reaches x 79.5; moved east.) Checked: A and goal records change only the feel hash line;
 +      B text changes only rumble levels (link bonus) + exhale + pass M measures; B marks move from b3.
-+      NEXT: demo test of the gap (ordinary clears 3.0, only perfect reaches the upper), measure clears.
++      Vault gap moved east: terrace 81-85, lower 88-88.6, upper 88.6-90.4. Rule fix: a vault whose plant/pivot runs
++      off a lip launches at once (no drop into the gap; without it a deep pit gave 5 m clears). Clears measured
++      (test vault_2_5_clears...): 3.32 / 3.71 m lip to lip at 4.8 m/s; 3.86 / 4.29 at 5.7; written into ACTION 2.5.
++- [x] 3b. Iron added beyond the posts (x 76.8-80.8: bollard_5, sign_3, bollard_6, lane_bell, sign_4), appended.
++- [~] 5. Showpiece: PlaythroughB::play_breath + feel_tool play-breath written; returns 0: beginner 1 link, vault ->
++      post_2 bar -> crown, long line 16 links (answers 4/8/12/16), gap ordinary->lower, perfect->upper.
++      NEXT: Makefile (feel_playthrough + test compare + replay + trace per hit-stop), regenerate records, demo tests.
 +- [ ] 4. Records re-made; digests.
 +- [ ] 5. Showpiece record play-breath.
 +- [ ] 6. Report feel_lab__M1_rules.md; all tests green; mock_compile.
@@ -1411,12 +1492,483 @@ index 57f0216..9251119 100644
  
  WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
          -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
+diff --git a/native/demo/feel_script_b.cpp b/native/demo/feel_script_b.cpp
+index a872891..8635532 100644
+--- a/native/demo/feel_script_b.cpp
++++ b/native/demo/feel_script_b.cpp
+@@ -89,6 +89,27 @@ void PlaythroughB::report() {
+             line("             " + stdemo::lab_cue_text(c, lab_.world()));
+         }
+     }
++    // pass M: the breath's lines (the answers and the exhale stand for what stage M-2 will show)
++    for (std::int32_t i = 0; i < lab_.breath_event_count(); ++i) {
++        const stdemo::LabBreathEvent& e = lab_.breath_event_at(i);
++        if (e.e.kind == st::BreathEventKind::Start) {
++            breath_from_ = e.step;
++            breath_top_ = 0.0f;
++        }
++        if (e.e.kind == st::BreathEventKind::End && e.e.links > 0) {
++            BreathRow row;
++            row.links = e.e.links;
++            row.top_speed = breath_top_;
++            row.from = breath_from_;
++            row.to = e.step;
++            breath_rows_.push_back(row);
++        }
++        const bool quiet_kind = e.e.kind == st::BreathEventKind::Link || e.e.kind == st::BreathEventKind::Kept;
++        if (quiet_kind && !breath_verbose_) continue;
++        const std::string text = stdemo::lab_breath_event_text(e, lab_.world());
++        if (!text.empty()) line("  " + fixed(static_cast<double>(e.step) / 120.0, 3) + " s  " + text);
++    }
++    if (lab_.breath().alive) breath_top_ = st::max_of(breath_top_, std::fabs(lab_.body().vel.x));
+     const stdemo::LabMeasures& m = lab_.measures();
+     if (m.freezes != freezes_seen_) {
+         line("             hit-stop granted (" + st::fmt_int(m.freezes - freezes_seen_) + "): the world holds, the flame moves on");
+@@ -722,4 +743,321 @@ std::int32_t PlaythroughB::play_goal() {
+     return done && again ? 0 : 1;
+ }
+ 
++
++// =================================================================================================
++// Pass M (stage M-1): the showpiece of the breath
++// =================================================================================================
++
++void PlaythroughB::still(std::string_view mark) {
++    lab_.mark(mark);
++    mark_names_.push_back(std::string(mark));
++    mark_steps_.push_back(lab_.steps());
++    line("  [still " + std::string(mark) + " at " + fixed(static_cast<double>(lab_.steps()) / 120.0, 3) + " s, x " +
++         fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + "]");
++}
++
++void PlaythroughB::flow(std::vector<Beat>& beats, float x_stop, std::int32_t max_frames) {
++    for (std::int32_t f = 0; f < max_frames && x() < x_stop; ++f) {
++        // a beat counts when the breath linked its point; a beat she has passed is let go
++        std::size_t cur = beats.size();
++        for (std::size_t i = 0; i < beats.size(); ++i) {
++            if (beats[i].done) continue;
++            const st::Vec2 at = lab_.world().points[static_cast<std::size_t>(beats[i].point)].at;
++            if (lab_.breath().alive && st::breath_visited(lab_.breath(), beats[i].point)) {
++                beats[i].done = true;
++                continue;
++            }
++            if (at.x < x() - (beats[i].plant ? 0.5f : 1.0f)) {
++                beats[i].done = true;
++                line("  (let go: " + lab_.world().points[static_cast<std::size_t>(beats[i].point)].id + ")");
++                continue;
++            }
++            cur = i;
++            break;
++        }
++        stdemo::LabInput in = move_in(1.0f);
++        const st::BodyMotion& b = lab_.body();
++        const bool idle_pole = lab_.strike().phase == st::StrikePhase::Idle;
++        if (b.phase == st::BodyPhase::Grounded && lab_.strike().phase != st::StrikePhase::Vault) {
++            ++flow_ground_frames_;
++            // the step (A7.4): off again within 24 steps; when the next beat is iron to plant on, she runs on until
++            // a running jump would come down on it (about 0.41 s of air), as far as the step allows
++            bool go = true;
++            if (cur < beats.size() && beats[cur].plant) {
++                const float ix = lab_.world().points[static_cast<std::size_t>(beats[cur].point)].at.x;
++                go = x() >= ix - std::fabs(b.vel.x) * 0.41f || flow_ground_frames_ >= 10;
++            }
++            if (go) {
++                in.jump_pressed = true;
++                in.jump_held = true;
++                flow_jump_frames_ = 18;
++            }
++        } else {
++            flow_ground_frames_ = 0;
++            if (flow_jump_frames_ > 0) {
++                in.jump_held = true;
++                --flow_jump_frames_;
++            }
++        }
++        if (b.phase == st::BodyPhase::Airborne && idle_pole && cur < beats.size()) {
++            const Beat& bt = beats[cur];
++            const st::Vec2 top = lab_.world().points[static_cast<std::size_t>(bt.point)].at;
++            if (bt.plant) {
++                if (b.vel.y < 0.0f) {
++                    const float above = b.pos.y - (top.y + lab_.strike_numbers().plant_resolve_height);
++                    const float per_step = -b.vel.y * stdemo::lab_step_s;
++                    const float steps_left = per_step > 0.0f ? above / per_step : 1.0e6f;
++                    const float arrive_x = b.pos.x + b.vel.x * steps_left * stdemo::lab_step_s;
++                    if (steps_left <= static_cast<float>(bt.lead) && steps_left >= 0.0f && std::fabs(arrive_x - top.x) < 0.4f) {
++                        in.down = true;
++                        in.strike_pressed = true;
++                        in.strike_held = true;
++                    }
++                }
++            } else if (in_air_arc_ahead(bt.point, 6)) {
++                in.strike_pressed = true;
++                in.strike_held = true;
++            }
++        }
++        frame(in);
++    }
++}
++
++std::int32_t PlaythroughB::play_breath() {
++    breath_verbose_ = true;
++    auto pt = [&](std::string_view id) { return point_index(id); };
++    line("Sunturn - the feel lab strip, pass M stage M-1: the showpiece of the breath (tek nefes), played as a fluent");
++    line("player could (60 frames per second, 2 steps a frame; times are lab time). Every link is a line; the place's");
++    line("answers (links 4, 8, 12, 16) and the exhale are log lines until stage M-2 draws them. Nothing here is shown");
++    line("to the player as a number (A7.10).");
++
++    heading("0. start: zone 2's west end (the phase B start; the friends' build begins here)", "s0_start");
++    idle(0.5f);
++
++    // ---------------------------------------------------------------------------------------------
++    heading("1. a beginner's breath: one jump, post 1's port struck in the air, a landing (one link, and it ends)", "s1_beginner");
++    bool beginner = false;
++    {
++        const std::int32_t port = pt("post_1.port");
++        go_to(53.1f, true);
++        face(1.0f);
++        stdemo::LabInput in;
++        in.jump_pressed = true;
++        in.jump_held = true;
++        frame(in);
++        in.jump_pressed = false;
++        until(0.0f, 30, [&]() { return lab_.body().vel.y < 2.5f; });
++        still("s1_struck");
++        strike(0.0f, false, false);
++        until(0.0f, 20, [&]() { return st::breath_visited(lab_.breath(), port); });
++        const std::size_t rows = breath_rows_.size();
++        wait_grounded(2.0f);
++        until(0.0f, 40, [&]() { return breath_rows_.size() > rows; });
++        still("s1_exhale");
++        beginner = breath_rows_.size() > rows && breath_rows_.back().links == 1;
++        stop_and_settle();
++    }
++
++    // ---------------------------------------------------------------------------------------------
++    heading("2. the vault over bollard 1 onto post 2's bar, then its bracket and its crown: the upper route", "s2_vault");
++    bool vaulted = false;
++    bool upper = false;
++    {
++        const std::int32_t bar = pt("post_2.bar");
++        const std::int32_t bracket = pt("post_2.bracket");
++        const std::int32_t crown = pt("post_2.crown");
++        go_to(52.9f, true);
++        face(1.0f);
++        // full speed, then down + X where the release comes 1.75 m before the bar (the flight passes over bollard 1)
++        const float plant_x = 57.3f - 1.75f - 1.28f;
++        run_until(plant_x, 1.0f);
++        const std::int32_t vaults_before = lab_.measures().vaults;
++        strike(1.0f, true, true);
++        still("s2_vault_plant");
++        vaulted = lab_.measures().vaults > vaults_before;
++        // an ordinary vault (no jump held): its flight comes down onto the bar
++        until(1.0f, 40, [&]() { return lab_.body().phase == st::BodyPhase::Airborne; });
++        still("s2_vault_release");
++        const std::int32_t r0 = lab_.measures().plant_resolves;
++        if (wait_for_plant(bar, 20, 1.0f)) strike(1.0f, true, true);
++        until(1.0f, 40, [&]() { return lab_.measures().plant_resolves > r0; });
++        still("s2_bar");
++        // brake in the air (air control brakes to 0, never reverses): she stops within the capsule's reach of the
++        // bracket's arm and of the crown above the bar; the plant takes the highest iron it finds (A3.1), so off a
++        // perfect bar it is the crown, off an ordinary one the bracket
++        until(-1.0f, 20, [&]() { return std::fabs(lab_.body().vel.x) < 0.05f; });
++        if (wait_for_plant(crown, 20, 0.0f)) strike(0.0f, true, true);
++        until(0.0f, 40, [&]() { return lab_.measures().plant_resolves > r0 + 1; });
++        const bool on_crown = st::breath_visited(lab_.breath(), crown);
++        const bool on_bracket = st::breath_visited(lab_.breath(), bracket);
++        still(on_crown ? "s2_crown" : "s2_bracket");
++        upper = st::breath_visited(lab_.breath(), bar) && (on_crown || on_bracket);
++        const std::int32_t high = on_crown ? crown : bracket;
++        float top = y();
++        until(0.0f, 80, [&]() {
++            top = st::max_of(top, y());
++            return lab_.body().vel.y <= 0.0f;
++        });
++        still("s2_upper_apex");
++        line("  the upper route: post 2's bar, then its " + std::string(on_crown ? "crown" : (on_bracket ? "bracket" : "NOTHING")) +
++             "; apex feet " + fixed(static_cast<double>(top), 2) + " (that iron's top + 1.00 / 1.35 = " +
++             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(high)].at.y + 1.0f), 2) + " / " +
++             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(high)].at.y + 1.35f), 2) + ")");
++        wait_grounded(3.0f);
++        stop_and_settle();
++    }
++
++    // ---------------------------------------------------------------------------------------------
++    heading("3. the long line through zone 2: every port, the bollards and the bars, the bell, the signs; one breath", "s3_long_line");
++    std::int32_t long_links = 0;
++    {
++        go_to(52.6f, true);
++        face(1.0f);
++        std::vector<Beat> beats;
++        auto add = [&](std::string_view id, bool plant) {
++            Beat b;
++            b.point = pt(id);
++            b.plant = plant;
++            b.lead = 30;
++            if (b.point >= 0) beats.push_back(b);
++        };
++        // a post's port is swept on the rise toward it, then its bar is planted on (from the bar the port is behind
++        // her); bollards and bars are planted ordinary (an early press: the bounce that reaches the next iron)
++        add("post_1.port", false);
++        add("bollard_1.top", true);
++        add("post_2.port", false);
++        add("post_2.bar", true);
++        add("bollard_2.top", true);
++        add("post_3.port", false);
++        add("post_3.bar", true);
++        add("bell.bell", false);
++        add("post_4.port", false);
++        add("bollard_3.top", true);
++        add("post_5.port", false);
++        add("post_5.bar", true);
++        add("bollard_4.top", true);
++        add("post_6.port", false);
++        add("post_6.bar", true);
++        add("sign_1.sign", false);
++        add("sign_2.sign", false);
++        add("bollard_5.top", true);
++        add("sign_3.sign", false);
++        add("bollard_6.top", true);
++        add("lane_bell.bell", false);
++        add("sign_4.sign", false);
++        const std::size_t rows = breath_rows_.size();
++        const std::int32_t answers_before = lab_.measures().answers;
++        bool marked4 = false;
++        bool marked8 = false;
++        bool marked12 = false;
++        bool marked16 = false;
++        // run a few steps first (the line begins at a run)
++        flow_jump_frames_ = 0;
++        flow_ground_frames_ = 0;
++        for (std::int32_t i = 0; i < 10; ++i) frame(move_in(1.0f));
++        for (std::int32_t chunk = 0; chunk < 80 && x() < 82.0f; ++chunk) {
++            flow(beats, 82.0f, 10);
++            if (!marked4 && lab_.measures().answers > answers_before) {
++                still("s3_answer_4");
++                marked4 = true;
++            }
++            if (!marked8 && lab_.measures().answers > answers_before + 1) {
++                still("s3_answer_8");
++                marked8 = true;
++            }
++            if (!marked12 && lab_.measures().answers > answers_before + 2) {
++                still("s3_answer_12");
++                marked12 = true;
++            }
++            if (!marked16 && lab_.measures().answers > answers_before + 3) {
++                still("s3_answer_16");
++                marked16 = true;
++            }
++        }
++        // she stands still: the exhale
++        wait_grounded(2.0f);
++        until(0.0f, 60, [&]() { return breath_rows_.size() > rows; });
++        still("s3_exhale");
++        for (std::size_t i = rows; i < breath_rows_.size(); ++i) long_links = st::max_of(long_links, breath_rows_[i].links);
++        stop_and_settle();
++    }
++
++    // ---------------------------------------------------------------------------------------------
++    heading("4. the vault gap east of the signs: an ordinary vault over the 3.0 m gap, then a perfect one to the upper landing 3.6 m out", "s4_vault_gap");
++    bool gap_ordinary = false;
++    bool gap_perfect = false;
++    {
++        const stdemo::Strip& vs = lab_.strip();
++        // onto the terrace from the west with a running jump, then down + X where the release comes at the lip
++        // (offset: how far past the plant point 1.28 m before the lip she plants; jump: the held jump at the
++        // pole's vertical, 9 frames after the plant frame)
++        auto vault_from_terrace = [&](float offset, bool jump, std::string_view mark) {
++            go_to(vs.vault_lip_x - 5.5f, true);
++            face(1.0f);
++            running_jump(vs.vault_lip_x - 4.9f, 0.3f);
++            wait_grounded(2.0f);
++            until(1.0f, 120, [&]() { return x() >= vs.vault_lip_x - 1.28f + offset; });
++            strike(1.0f, true, true);
++            still(mark);
++            for (std::int32_t i = 0; i < 8; ++i) frame(move_in(1.0f));
++            stdemo::LabInput in = move_in(1.0f);
++            if (jump) {
++                in.jump_pressed = true;
++                in.jump_held = true;
++            }
++            frame(in);
++            until(1.0f, 40, [&]() { return lab_.body().phase == st::BodyPhase::Airborne; });
++            const float left_x = x();
++            wait_grounded(3.0f);
++            line("  left the ground at x " + fixed(static_cast<double>(left_x), 2) + " (the lip + " +
++                 fixed(static_cast<double>(left_x - vs.vault_lip_x), 2) + "), came down at x " + fixed(static_cast<double>(x()), 2) + " y " +
++                 fixed(static_cast<double>(y()), 2));
++            stop_and_settle();
++        };
++        vault_from_terrace(0.0f, false, "s4_ordinary_plant");
++        gap_ordinary = y() > vs.vault_low_y - 0.05f && y() < vs.vault_low_y + 0.05f;
++        line(std::string("  the ordinary vault cleared the 3.0 m gap onto the lower landing: ") + (gap_ordinary ? "yes" : "NO"));
++        // back west across the street and up the terrace's east wall with a running jump, round to its west end
++        go_to(vs.vault_lip_x + 1.9f, true);
++        face(-1.0f);
++        {
++            const float target = vs.vault_lip_x + 0.9f;
++            std::int32_t guard = 0;
++            while (x() > target && guard++ < 200) frame(move_in(-1.0f));
++            stdemo::LabInput in = move_in(-1.0f);
++            in.jump_pressed = true;
++            in.jump_held = true;
++            frame(in);
++            in.jump_pressed = false;
++            for (std::int32_t i = 0; i < 18; ++i) frame(in);
++            wait_grounded(2.0f);
++            stop_and_settle();
++        }
++        vault_from_terrace(0.15f, true, "s4_perfect_plant");
++        still("s4_upper_landing");
++        gap_perfect = x() >= vs.vault_upper_x - 0.25f && y() > vs.vault_top_y - 0.05f;
++        line(std::string("  the perfect vault reached the upper landing 3.6 m out: ") + (gap_perfect ? "yes" : "NO"));
++    }
++
++    heading("end", "s9_end");
++    idle(0.5f);
++    line("");
++    line("breaths that ended with a link (links, top speed while it lived, lab seconds):");
++    for (const BreathRow& r : breath_rows_) {
++        line("  " + st::fmt_int(r.links) + (r.links == 1 ? " link " : " links ") + fixed(static_cast<double>(r.top_speed), 3) + " m/s  " +
++             fixed(static_cast<double>(r.from) / 120.0, 3) + " - " + fixed(static_cast<double>(r.to) / 120.0, 3) + " s");
++    }
++    line(std::string("the beginner's breath (1 link): ") + (beginner ? "yes" : "NO"));
++    line(std::string("the vault: ") + (vaulted ? "yes" : "NO") + "; the upper route (the bar, then the bracket or the crown): " + (upper ? "yes" : "NO"));
++    line("the long line: " + st::fmt_int(long_links) + " links in one breath" + (long_links >= 16 ? " (sixteen reached)" : ""));
++    line(std::string("the vault gap: ordinary onto the lower landing ") + (gap_ordinary ? "yes" : "NO") + ", perfect onto the upper landing " +
++         (gap_perfect ? "yes" : "NO"));
++    std::string m;
++    stdemo::append_measures(m, lab_.measures());
++    out_ += m;
++    if (!quiet_) std::fwrite(m.data(), 1, m.size(), stdout);
++    line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " + stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) + ")");
++    return beginner && vaulted && upper && long_links >= 8 && gap_ordinary && gap_perfect ? 0 : 1;
++}
++
+ }  // namespace feel_script
+diff --git a/native/demo/feel_script_b.h b/native/demo/feel_script_b.h
+index ceac44a..190cc84 100644
+--- a/native/demo/feel_script_b.h
++++ b/native/demo/feel_script_b.h
+@@ -34,6 +34,22 @@ public:
+     // then the end, and E starts again. Returns 0 when every lamp that counts burned, the round's result was
+     // made and E laid the lamps out again; else 1.
+     std::int32_t play_goal();
++    // Pass M (stage M-1): the showpiece of the breath (feel_tool play-breath; feel_playthrough_breath.txt and
++    // its record), on a fresh lab from the phase B start (zone 2's west end, where the friends' build begins):
++    // a beginner's breath (one jump, a port struck in the air, a landing), the vault over a bollard onto post 2's
++    // bar and up its bracket to the crown (the upper route), the long line through zone 2 (8 links or more, the
++    // answers of the 4th and 8th, the exhale), and as many different things as the strip gives in one breath.
++    // Marks for stills on every moment worth a still. Returns 0 when the beginner's breath, the vault, the upper
++    // route and a breath of 8 links or more were all seen; else 1.
++    std::int32_t play_breath();
++    // Per breath that ended with a link (showpiece): its links, the top speed while it lived, its steps.
++    struct BreathRow {
++        std::int32_t links = 0;
++        float top_speed = 0.0f;
++        std::uint32_t from = 0;
++        std::uint32_t to = 0;
++    };
++    const std::vector<BreathRow>& breath_rows() const { return breath_rows_; }
+ 
+     const stdemo::FeelLab& lab() const { return lab_; }
+     const std::string& output() const { return out_; }
+@@ -44,6 +60,19 @@ public:
+     const std::vector<stdemo::LabStrikeEvent>& strike_events() const { return sevents_; }
+ 
+ private:
++    // A beat of a breath line: strike this point (a sweep, or a plant with down when plant is set).
++    struct Beat {
++        std::int32_t point = -1;
++        bool plant = false;
++        std::int32_t lead = 4;   // a plant: pressed this many steps before the resolve (over 10: ordinary)
++        bool done = false;
++    };
++    // Runs east through the beats as a fluent player would: re-jumps the moment she lands, sweeps a beat's point
++    // when it will be in the air arc, plants on a beat's iron a few steps before the resolve; a beat counts when
++    // the breath links its point; a beat she has passed is let go. Ends past x_stop or after max_frames.
++    void flow(std::vector<Beat>& beats, float x_stop, std::int32_t max_frames);
++    // A still's mark without a heading (the lab's mark, listed with the headings').
++    void still(std::string_view mark);
+     void line(std::string_view text);
+     void heading(std::string_view text, std::string_view mark);
+     void frame(const stdemo::LabInput& in);
+@@ -96,6 +125,12 @@ private:
+     float contact_low_ = 0.0f;    // the previous frame's levels (the frame that ran the contact step)
+     float contact_high_ = 0.0f;
+     std::int32_t frozen_seen_ = 0;
++    bool breath_verbose_ = false;
++    std::int32_t flow_jump_frames_ = 0;    // flow: frames the jump is still held
++    std::int32_t flow_ground_frames_ = 0;  // flow: frames on the ground since the last landing   // the showpiece prints every link and every kept landing
++    std::vector<BreathRow> breath_rows_;
++    float breath_top_ = 0.0f;
++    std::uint32_t breath_from_ = 0;
+ };
+ 
+ }  // namespace feel_script
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index 754a117..6bd2115 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -13,6 +13,7 @@
+ //                                                     format-2 record, Content/Sunturn/Data/feel_playthrough_B_replay.txt;
+ //                                                     --trace feel writes body, strike and feedback lines per step)
+ //   feel_tool play-goal [--data <dir>] [--record <file>]
++//   feel_tool play-breath [--data <dir>] [--record <file>] [--trace feel <file>] [--hitstop on|reduced|off]
+ //                                                     pass J-2 (J5): the goal "light them all" as a first-time
+ //                                                     player could play it (native/demo/feel_playthrough_goal.txt;
+ //                                                     --record: Content/Sunturn/Data/feel_playthrough_goal_replay.txt)
+@@ -522,6 +523,36 @@ int cmd_play_goal(int argc, char** argv, const std::string& data) {
+     return r;
+ }
+ 
++// Pass M (stage M-1): the showpiece of the breath (prints native/demo/feel_playthrough_breath.txt; --record writes
++// Content/Sunturn/Data/feel_playthrough_breath_replay.txt; --trace feel <file>; --hitstop on|reduced|off).
++int cmd_play_breath(int argc, char** argv, const std::string& data) {
++    const std::string record = arg_value(argc, argv, "--record", "");
++    const std::string trace = trace_path(argc, argv);
++    const std::string hs = arg_value(argc, argv, "--hitstop", "on");
++    st::HitstopSetting hitstop = st::HitstopSetting::On;
++    if (hs == "reduced") {
++        hitstop = st::HitstopSetting::Reduced;
++    } else if (hs == "off") {
++        hitstop = st::HitstopSetting::Off;
++    } else if (hs != "on") {
++        std::fprintf(stderr, "feel_tool: --hitstop wants on, reduced or off\n");
++        return 2;
++    }
++    stdemo::FeelRecorder rec;
++    std::string trace_text;
++    feel_script::PlaythroughB play(false, record.empty() ? nullptr : &rec, feel_text(data), trace.empty() ? nullptr : &trace_text, hitstop);
++    const std::int32_t r = play.play_breath();
++    if (!record.empty() && !write_file(record, rec.text(stdemo::lab_digest(play.lab())))) {
++        std::fprintf(stderr, "feel_tool: could not write %s\n", record.c_str());
++        return 2;
++    }
++    if (!trace.empty() && !write_file(trace, trace_text)) {
++        std::fprintf(stderr, "feel_tool: could not write %s\n", trace.c_str());
++        return 2;
++    }
++    return r;
++}
++
+ int cmd_play_b(int argc, char** argv, const std::string& data) {
+     const std::string record = arg_value(argc, argv, "--record", "");
+     const std::string trace = trace_path(argc, argv);
+@@ -1805,6 +1836,7 @@ int main(int argc, char** argv) {
+     if (cmd == "play") return cmd_play(argc, argv, data);
+     if (cmd == "play-b") return cmd_play_b(argc, argv, data);
+     if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
++    if (cmd == "play-breath") return cmd_play_breath(argc, argv, data);
+     if (cmd == "replay") return cmd_replay(argc, argv);
+     if (cmd == "probe-json") {
+         std::vector<stdemo::LabCard> cards;
 diff --git a/native/tests/test_breath.cpp b/native/tests/test_breath.cpp
 new file mode 100644
-index 0000000..84ad660
+index 0000000..a1081d2
 --- /dev/null
 +++ b/native/tests/test_breath.cpp
-@@ -0,0 +1,722 @@
+@@ -0,0 +1,820 @@
 +// test_breath.cpp - the breath (Core/st_breath, ACTION A7.1-A7.6, A7.10, A7.12; A2.6) and the vault
 +// (Core/st_strike, ACTION A4, 2.5's vault row), pass M stage M-1. Every test is named by its rule.
 +#include <cmath>
@@ -2138,6 +2690,104 @@ index 0000000..84ad660
 +    }
 +    ST_EXPECT(kept && !ended);
 +    ST_EXPECT(r.br.alive && r.br.links == 1);   // the vault itself added nothing
++}
++
++// ---- 2.5 the vault's clears, lip to lip (measured; written into ACTION 2.5) ----
++
++namespace breath_test {
++// A gap [0, w) between two floors at the same height (a pit 10 m deep under it). She runs at full speed (plus a
++// run-cap bonus) and plants when her feet pass plant_x; perfect: the jump on vault step 20 (the vertical).
++// Whether she comes down on the far floor.
++bool vault_clears(float w, float plant_x, bool perfect, float bonus) {
++    Rig r;
++    r.c = Collision();
++    auto seg = [&r](Vec2 a, Vec2 b, bool safe) {
++        CollisionSegment g;
++        g.a = a;
++        g.b = b;
++        g.safe = safe;
++        r.c.segments.push_back(g);
++    };
++    seg(Vec2{-200.0f, 0.0f}, Vec2{0.0f, 0.0f}, true);
++    seg(Vec2{0.0f, 0.0f}, Vec2{0.0f, -10.0f}, false);
++    seg(Vec2{0.0f, -10.0f}, Vec2{w, -10.0f}, false);
++    seg(Vec2{w, -10.0f}, Vec2{w, 0.0f}, false);
++    seg(Vec2{w, 0.0f}, Vec2{200.0f, 0.0f}, true);
++    r.place(plant_x - 12.0f, 0.0f);
++    r.b.run_cap_bonus = bonus;
++    std::int32_t k = 0;
++    for (std::int32_t n = 0; n < 2000; ++n) {
++        BodyInput in = run();
++        if (k == 0 && r.b.pos.x >= plant_x) {
++            in.down = true;
++            in.strike_pressed = true;
++            in.strike_held = true;
++            k = 1;
++        } else if (k > 0) {
++            ++k;
++            if (perfect && k == 20) {
++                in.jump_pressed = true;
++                in.jump_held = true;
++            }
++        }
++        strike_filter_input(r.s, in);
++        step_body(r.b, in, r.bt, r.c, r.bev);
++        r.b.run_cap_bonus = bonus;   // no breath here: the bonus is held as given
++        step_strike(r.s, r.b, in, r.bt, r.p, r.w, r.bev, r.sev, &r.c);
++        for (std::int32_t i = 0; i < r.bev.count; ++i) {
++            const BodyEvent& e = r.bev.items[static_cast<std::size_t>(i)];
++            if (e.kind == BodyEventKind::Landed && k > 1) return e.at.y > -0.5f && e.at.x > 0.1f;
++        }
++    }
++    return false;
++}
++bool vault_clears_somewhere(float w, bool perfect, float bonus) {
++    for (std::int32_t i = 0; i <= 200; ++i) {
++        if (vault_clears(w, -3.0f + 0.02f * static_cast<float>(i), perfect, bonus)) return true;
++    }
++    return false;
++}
++}  // namespace breath_test
++
++ST_TEST(vault_2_5_clears_lip_to_lip_3_0_ordinary_3_6_only_perfect) {
++    // measured (pass M-1): at the 4.8 m/s run the ordinary vault clears 3.32 m lip to lip, the perfect 3.71 m;
++    // at the grown cap (+0.9, 5.7 m/s) 3.86 and 4.29 m. The original plan's gap: 3.0 m by an ordinary vault, the
++    // landing 3.6 m out only by a perfect one.
++    ST_EXPECT(breath_test::vault_clears_somewhere(3.0f, false, 0.0f));
++    ST_EXPECT(breath_test::vault_clears_somewhere(3.30f, false, 0.0f));
++    ST_EXPECT(!breath_test::vault_clears_somewhere(3.36f, false, 0.0f));
++    ST_EXPECT(!breath_test::vault_clears_somewhere(3.6f, false, 0.0f));
++    ST_EXPECT(breath_test::vault_clears_somewhere(3.6f, true, 0.0f));
++    ST_EXPECT(breath_test::vault_clears_somewhere(3.69f, true, 0.0f));
++    ST_EXPECT(!breath_test::vault_clears_somewhere(3.75f, true, 0.0f));
++    ST_EXPECT(breath_test::vault_clears_somewhere(3.84f, false, 0.9f));
++    ST_EXPECT(breath_test::vault_clears_somewhere(4.27f, true, 0.9f));
++}
++
++ST_TEST(vault_A4_1_running_off_a_lip_during_the_pivot_leaves_at_once) {
++    // she never drops into the gap first: the pole carries her from the lip
++    breath_test::Rig r;
++    r.c = Collision();
++    CollisionSegment a;
++    a.a = Vec2{-200.0f, 0.0f};
++    a.b = Vec2{0.0f, 0.0f};
++    a.safe = true;
++    r.c.segments.push_back(a);
++    r.place(-12.0f, 0.0f);
++    std::int32_t guard = 0;
++    while (r.b.pos.x < -0.6f && guard++ < 400) r.step(breath_test::run());
++    r.step(breath_test::strike(1.0f, true));
++    ST_EXPECT(r.s.phase == StrikePhase::Vault);
++    bool launched = false;
++    float lowest = 0.0f;
++    for (std::int32_t k = 2; k <= 32 && !launched; ++k) {
++        r.step(breath_test::run());
++        lowest = min_of(lowest, r.b.pos.y);
++        launched = r.had_strike(StrikeEventKind::VaultRelease);
++        if (launched) ST_EXPECT(k < 32);
++    }
++    ST_EXPECT(launched);
++    ST_EXPECT(lowest > -0.01f);
 +}
 diff --git a/native/tests/test_strike.cpp b/native/tests/test_strike.cpp
 index ed404e9..7f2f18e 100644
