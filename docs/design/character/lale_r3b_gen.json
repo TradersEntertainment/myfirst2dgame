@@ -1,0 +1,47 @@
+{
+ "about": "Round 3b of the heroine (2026-11-29). After the four figures of round 3 the owner sent a model he had found (a woman in brass and leather with a long sea-green coat, carrying a diving helmet) and wrote: 'bu modeli koyalım oyuna; elinde bir şey var ya, onu da saat yapabiliriz, veya asa, ama saatli asa' (let us put this one in the game; the thing she carries could be a clock, or a staff, a staff with a clock). The file he sent is a statue: no skeleton, one arm welded to what she carries and to her body, hair and coat welded, a standing pose that cannot be rigged; its source and licence are not known. This round asks the generator for OUR OWN figure in that spirit, in an A-pose with empty hands, and for the staff with a clock as a piece of its own. Generic words only: never the game's, the owner's, the town's or a character's name in a prompt or a task name. The owner's file is NOT used as an input.",
+ "the_limit": "As in round 3 (lale_r3_gen.json): an adult of about thirty, fully clothed. This outfit has a corset: the blouse under it keeps an open collar, no more. Nothing revealing beyond that, nothing exaggerated, nothing that reads as a teenager or a doll. A figure that comes back otherwise is retried once or dropped, never kept.",
+ "settings_text": {
+  "tool": "tripo_text_to_model",
+  "family": "hd",
+  "model_version": "the newest HD version the server lists at call time; record it",
+  "texture": true,
+  "pbr": true,
+  "texture_quality": "detailed",
+  "delight": true,
+  "quad": false,
+  "face_limit": 60000,
+  "then": "tripo_export_model to GLB (texture_size 2048) for both. Then the tool's automatic biped rig on the figure r3_e, with both exports (rigged.glb and the engine-ready rigged_export.fbx / .glb as in round 2). No rig for the staff (face_limit 20000 for it)."
+ },
+ "prompts": [
+  {
+   "id": "r3_e",
+   "what": "the clock-keeper in brass and leather: a laced corset over a blouse, fitted leather trousers, tall boots, a long sea-green coat that hangs free, long wavy hair tied back; hands empty",
+   "prompt": "the full figure of a beautiful athletic woman of about thirty, 1.70 m tall, long legs, defined waist, natural feminine curves, standing straight in an A-pose, feet apart, arms 45 degrees down and clear of the body, fingers spread apart, both hands empty; a steampunk clock-keeper: a fitted brown leather corset laced at the front over a cream blouse with an open collar, a brass choker with a small cog, fitted dark leather trousers with brass buckles and thigh straps, brass knee guards, tall lace-up leather boots with a low heel, small brass shoulder guards, fingerless gloves; a long sea-green coat open at the front that hangs free and clear of the legs to the calf; long wavy brown hair tied back in one loose ponytail hanging free down her back; a striking face: strong cheekbones, light eyes, full lips, calm. Adult proportions, realistic PBR textures, cinematic game character, neutral even lighting, single figure, plain background.",
+   "negative_prompt": "child, teenager, cartoon, cute, chibi, toy, doll, anime, big head, big eyes, nudity, lingerie, swimsuit, bare midriff, miniskirt, stiletto heels, exaggerated bust, exaggerated hips, plastic, latex, weapon, gun, helmet, bag, hat, goggles on the face, fused fingers, mitten hands, extra fingers, fused legs, arms against the body, hands holding anything, text, logo, base, pedestal, multiple figures",
+   "prompt_chars": 942,
+   "negative_prompt_chars": 397
+  },
+  {
+   "id": "r3_staff",
+   "what": "her staff: a lamp-lighter's pole with a clock at its head (a blank dial: the game draws the hands, they show the hour of the flame she carries) and a small lantern cage above it",
+   "prompt": "A lamp-lighter's staff as one object lying flat, about two metres twenty long and thin as a broom handle: a perfectly straight slender shaft of dark oiled wood with three narrow brass bands and a brass ferrule at the foot; at the top a round brass clock case about twelve centimetres across, like a large pocket watch held in a brass fork, with a blank white enamel dial that has twelve plain hour marks, no numerals and no hands, behind a small domed glass; above the clock a small open brass lantern cage with a wick cup, and a short hook at its side. Steampunk, worn brass and old wood, realistic PBR textures, cinematic game prop, neutral even lighting, a single object on a plain background.",
+   "negative_prompt": "cartoon, toy, plastic, glossy, low poly, fantasy crystal, magic glow, skull, blade, numerals, letters, text, logo, clock hands, multiple separate objects, hand, person, base, pedestal",
+   "prompt_chars": 696,
+   "negative_prompt_chars": 183
+  }
+ ],
+ "gate0": "The figure: as round 3's gate0, and also retried if her hands hold anything, if a helmet, goggles or a weapon came back, or if the coat is welded to the legs. The staff: retried if it is bent, thick as a club, shorter than the figure in proportion, if the dial carries numerals, letters or hands, or if it came back as more than one object. One retry at most for each.",
+ "renders": "The figure as round 3's renders (front, three-quarter, side, back, the head close, the black silhouette at the game's size) on one sheet previews/character/lale_r3e.jpg, with the staff beside her at her scale. GPU only when no Unreal session uses it.",
+ "plan": {
+  "calls": "2 text-to-model at HD with detailed texture, 2 exports, at most 2 retries (with their exports), 1 rig call and its export: 10 calls at the very most, beyond round 3's.",
+  "files": "pipeline/_explore/lale_round3/r3_e/ and pipeline/_explore/lale_round3/r3_staff/ (model.glb, model_preview.webp, model_retry.*, rigged.glb, rigged_export.fbx/.glb for the figure); manifest.json as in round 3; every file under 8 MB in git or under _big/ with a 2K copy.",
+  "push": "after each of the two, and again after the rig and the sheet."
+ },
+ "do_not": [
+  "Do not add any name to a prompt or a task name.",
+  "Do not use the owner's found file, a picture of it, or a photograph of a real person as input.",
+  "Do not keep, render or push a figure that breaks 'the_limit'; say that it was dropped and why.",
+  "No Unreal Editor, build or game on the GPU while you render; no render while another session builds or the game runs."
+ ]
+}
