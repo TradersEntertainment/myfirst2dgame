@@ -1,0 +1,4 @@
+2026-11-29 19:49:47 INFO  blocking run: no editor tick; every phase runs in this call (asynchronous imports skipped)
+2026-11-29 19:49:48 INFO  found 158 meshes and 239 sounds in C:\Sunturn\Sunturn\SourceAssets; 23 to import
+2026-11-29 19:50:20 INFO  Sunturn setup finished: 158 meshes, 239 sounds, 0 errors (32 s)
+2026-11-29 19:50:20 INFO  SunturnSetup: blocking run done, 23 imported, 0 failed
