@@ -1375,3 +1375,34 @@ next engineer starts the hour L is merged. What I ruled in it:
 - **Order after L:** PC round L with the one cook and the friends' zip first (he and his friends have waited for
   a build with a living figure); pass M in the working copy while the PC works. The strip's stone and the
   generated posts follow M unless the usage allows an artist beside the engineer.
+
+## 44. The jury gave the living body 7, three times: not signed (2026-11-29, early)
+
+Workflow `sunturn-living-body`, three rounds, three fresh blind viewers each: **7.0 / 7.0, 6.7 / 6.7, 7.0 / 7.0**
+("alive" / "want to go on watching"; the mannequin it replaces 3.0 / 2.7). Eight of nine viewers gave exactly 7.
+The owner's gate is 8, so **pass L is not signed**, and he is told so in those words.
+- **What I saw myself in round 3's sheets:** the run, the jumps, the landings and the plant read as a person with
+  weight (lean, a braid and a scarf that arrive late, a fold on landing and a recovery). The turn at a run has
+  two or three cells where limbs and pole cross into a knot. The idle and the walk cannot be judged from stills.
+- **Merged all the same** (`a90c3a8`, gate green on the commit, digests unchanged): it is far above the mannequin,
+  it changes no rule, and the engine has to be asked early whether it draws 40 parts and two new tints. With it:
+  round K2's dusk values in the generator, the dark plate behind the top-left words, the PC brief for round L on
+  the silent path. PC round L is sent; **its zip is for the owner's own eyes, not one to send on.**
+- **Why it stands at 7, as far as the notes tell:** (a) real faults named again and again: the idle is "four
+  seconds of almost nothing" (all three rounds), the arms and the pole at a run "glide level as if on a rail",
+  the turn tangles for two or three cells, the stop's first cells read as a stumble; (b) possibly the instrument:
+  strict viewers looking at flat shapes may not go above 7 whatever moves. Each new animator fixed what was
+  named and the next viewers named the next thing; the score did not move.
+- **Pass L2** (`docs/handoff/briefs/feel_lab_passL2.md`, workflow `tools/workflows/sunturn-living-body-2.js`):
+  one animator on exactly those four things, with the idle rebuilt as a run of **acts drawn for the side view**
+  (leaning on the staff, looking back, the staff across her shoulders, a wheel of the staff, a hand to the
+  scarf, a crouch), key-pose cards looked at before any sheet, a planted foot that keeps its direction, a
+  standing about-face. **The gate does not change** (mean 8, nobody under 7). Added to the instrument, so that
+  it can show where it is short and whether it is saturated: each viewer scores each of thirteen moves by itself
+  and says what holds the better figure back (moments that look wrong / the drawing too simple / nothing
+  exciting happens). Two rounds at most; I close it myself (tests, gate) instead of a verifier agent.
+- **If L2 also stands at 7** and the viewers say it is the drawing: I say so to the owner, stop spending rounds
+  on sheets, and the judges become the engine's picture, his own eyes, and the real heroine's mesh on this
+  skeleton. If they say "nothing exciting happens": that is pass M's job, and it is next either way.
+- **The coat:** pale in the engine (`#C9C1B3`), dark in the sheets. On the dark street a dark coat would lose her
+  trunk; PC round L tries one mid blue-grey and reports. Decided after its stills.
