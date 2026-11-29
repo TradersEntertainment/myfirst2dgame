@@ -1953,3 +1953,20 @@ this one in the game; the thing she carries could be a clock, or a staff, a staf
    will carry it. `DIRECTION_V2.md` gets an addendum once he has chosen his figure.
 4. **The limit.** The figure he found shows the neckline he accepts; the new prompt keeps a blouse with an open
    collar under the corset, and I told him so, so that he can ask for more or less.
+
+## 61. PC round Kit2: the play line is a place in the engine (2026-11-29)
+
+`docs/handoff/pc_runs/2026-11-29/feel_lab_roundKit2/REPORT.md`; I looked at `kit2_engine_g4_post6.jpg` (shown to
+the owner as the game's own frame). The repaired ground imports headless (23 pieces, 45 s), the build is clean,
+four records replay to their digests, the frame rate is 104.7 as the median of three starts (118.1 before the
+kit). **In the engine the wall under the lane is one continuous rubble wall, lit by the lamps** (wall patch 45.2
+against the slabs' 67.6: no fill light is needed for stone); her soles stand on the slabs; the pale squares are
+gone and the strike points carry small worn-brass glints on the metal itself; the joins at x 52.4 and x 93 are a
+visible change of stone, not a slot or a line. Weaker than before the kit: the strike points in the dark stretch
+(x 58 to 61) are harder to find than the pale shapes were (dark iron on a dark stair: the picture I asked for, and
+its price); the engine's stone is greener and greyer than the drafts' warm brown (the drafts' colour response is
+off, not the engine). **The owner's order of §54 is met for the iron and the ground of the play line from x 52.4 to
+93: everything he stands in front of there is a generated piece under real light.** Still stand-ins: her figure
+(the body's stage 2 runs), her pole (the staff with a clock is fitted by the animator), zone 1 and the east end's
+ground, the street's grey panel at the grocer's. Open for a later pass: findability of the strike points in the
+dark (a warmer glint, or a lamp's rim light on the bars), the two joins, the drafts' stone colour.
