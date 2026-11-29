@@ -36,8 +36,24 @@ CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
 
 
 
+# Stage 2 of the play line from generated pieces: the kit (lamp posts, lanterns, bollards, the bell, sign boards and
+# posts, door lamps, the ground's tiles; cozykit/kit.py) gets a content folder of its own, one sub-folder per piece:
+# KIT_ROOT/<assetId>/. Like the cards it stays in place when the friends' cook moves Gen/Meshes out, so the owner's
+# zip carries it. Its materials are the glTF importer's own (lit: base colour, normal, metallic-roughness).
+KIT_ROOT = GEN_ROOT + "/Kit"
+KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders whose meshes are kit pieces
+# The kit's data textures, by the glTF image name's prefix: (prefix, wanted compression, wanted flip of the green
+# channel). Both are linear data, so the setup clears their sRGB; compression and the flip are read and logged against
+# these wanted values for the PC helper to confirm (the compression enum is not in the facts; the flip is the
+# translator's to make, since a GL normal map flipped twice is as wrong as one not flipped). glTF normal maps are
+# OpenGL (+Y up); Unreal reads DirectX, so the wanted flip is True.
+KIT_DATA_TEXTURES = (("NormalGL_", "TC_NORMALMAP", True), ("ORM_", "TC_MASKS", False))
+
+
 def mesh_root_for(category):
     """The content root of a mesh by its SourceAssets/meshes/<set>/ folder."""
+    if category in KIT_SETS:
+        return KIT_ROOT
     return BACKDROP_ROOT if category in BACKDROP_SETS else MESH_ROOT
 
 
@@ -93,6 +109,12 @@ OGG_FAIL_STREAK = 2
 # consecutive polls before an import is considered finished (Interchange creates
 # the mesh, its materials and textures in several steps).
 STABLE_POLLS = 2
+
+# Blocking run (runner.run_blocking, the commandlet path that never ticks): the pause
+# between two polls of a waiting import (it is also the "tick delta" the timeouts add
+# up), and a guard against a phase that never ends (about 14 hours of polling).
+BLOCKING_POLL_S = 0.05
+BLOCKING_MAX_STEPS = 1000000
 
 # Mesh import strategies in the order they are tried (names defined in importer.py).
 MESH_STRATEGIES = ("assettools_default", "assettools_override", "interchange_async")

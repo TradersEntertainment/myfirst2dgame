@@ -1,7 +1,7 @@
 """draw_breath.py - pass M stage M-2: the breath's sheets, drawn as the screen over the dusk backdrop (draw_street.py's
 way), from the showpiece record (feel_playthrough_breath_replay.txt) replayed by the lab itself (`feel_tool dump-breath`).
 
-usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>]
+usage: /opt/sunturn/venv/bin/python native/demo/draw_breath.py <out_dir> [--names Q,P] [--strips 1,2,3,4,5,6] [--clips <dir>] [--jpg]
                                                              [--tool <feel_tool>] [--styles on,off]
 writes <out_dir>/<Q>1.png .. <Q>4.png (the breath's layer and her body's heat ON) and <P>1.png .. <P>4.png (both OFF):
 the four strips of the brief, S1 the beginner's breath, S2 the vault and the upper route, S3 the long line with its two
@@ -73,8 +73,10 @@ GLOW_EXPOSURE = 1.1 / GLOW_GAIN
 
 
 def dump(style, a, b, every, tool=None):
-    out = subprocess.check_output([tool or TOOL, 'dump-breath', RECORD_NOW[0], '--style', style, '--from', str(a), '--to', str(b),
-                                   '--every', str(every)])
+    cmd = [tool or TOOL, 'dump-breath', RECORD_NOW[0], '--style', style, '--from', str(a), '--to', str(b), '--every', str(every)]
+    if tool is None:
+        cmd += ['--kit', os.path.join(ds.DATA, 'probe_feel.json')]   # stage 2: the moving parts as the kit's pieces
+    out = subprocess.check_output(cmd)
     d = json.loads(out)
     # pass O round 2: every glow drawn under the lab's one gain (lab_glow_gain 0.12, the director's verdict on PC round
     # N); an older build's dump has no gain in it: it is put on here, so that old and new are drawn alike
@@ -93,7 +95,9 @@ class Backdrops:
         with open(os.path.join(ds.DATA, 'probe_feel.json'), encoding='utf-8') as f:
             self.probe = json.load(f)
         self.files = ds.card_files()
-        self.cards = sorted(self.probe.get('backdrop', []), key=lambda c: (-c['z'], c['x']))
+        self.kit = ds.Kit(self.probe)      # stage 2: the play line's pieces (stage 1's renders, the ground's GLBs)
+        # the engine hides the ground's cards when every tile is there (cards_not_covered)
+        self.cards = sorted(self.kit.cards_shown(self.probe.get('backdrop', [])), key=lambda c: (-c['z'], c['x']))
         self.cache = {}
 
     def cam(self, c):
@@ -116,6 +120,9 @@ class Backdrops:
         statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
         for s in statics:
             ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
+        still = ('gallows', 'sign_post', 'door_lamp')
+        backs = [q for q in near if q.get('facing', 'front') == 'front' and q['z'] > 0.5]
+        ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=True)   # behind the lane's back card
         for q in near:
             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
                 ds.draw_card(canvas, cam, q, self.files[q['asset']])
@@ -123,6 +130,10 @@ class Backdrops:
         for s in statics:
             if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
                 ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
+        # stage 2: the ground's tiles (when complete), the still pieces (gallows, sign posts, door lamps); the moving ones
+        # come with each frame
+        self.kit.draw_ground(canvas, cam)
+        ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=False)
         if len(self.cache) > 64:
             self.cache.clear()
         self.cache[key] = canvas
@@ -133,10 +144,18 @@ def dusk(rgb, k=DUSK_TINT):
     return tuple(int(min(255, v * k)) for v in rgb)
 
 
-def draw_shapes(img, cam, parts):
+def draw_shapes(img, cam, parts, kit=None):
     dr = ImageDraw.Draw(img)
     for q in sorted(parts, key=lambda q: -q[4]):
         z = q[4]
+        if len(q) > 8 and kit is not None:
+            # stage 2: a piece of the kit (its index into probe_feel.json "kit".pieces), its origin at (x, y, z), turned
+            # by its roll: stage 1's render of it; a missing render: the outline of its box
+            asset = kit.pieces[int(q[8])]['asset']
+            if not kit.draw(img, cam, asset, (q[2], q[3], q[4]), q[7], k=DUSK_TINT):
+                dr.rectangle([cam.project((q[2] - 0.15, q[3] - 0.3, z))[0], cam.project((q[2] + 0.15, q[3], z))[0]], outline=(200, 196, 188))
+            dr = ImageDraw.Draw(img)
+            continue
 
         def to_px(x, y, z=z):
             return cam.project((x, y, z))[0]
@@ -155,7 +174,8 @@ def add_glows(img, cam, glows):
     keep = np.ones_like(a)
     for g in glows:
         kind, x, y, z, size, r, gg, b, inten = g[:9]
-        height = g[9] if len(g) > 9 else size
+        height = g[9] if len(g) > 9 and g[9] > 0 else size
+        angle = math.radians(g[10]) if len(g) > 10 else 0.0   # stage 2: a streak along its angle
         if kind == 6:           # dust: a pale puff (drawn over, not added)
             continue
         (sx, sy), zc = cam.project((x, y, z))
@@ -164,12 +184,16 @@ def add_glows(img, cam, glows):
         rx = max(0.8, size / 3.0 * cam.fpx / zc)
         ry = max(0.8, height / 3.0 * cam.fpx / zc)
         bloom = 1.9
-        x0, x1 = int(max(0, sx - rx * bloom - 2)), int(min(w, sx + rx * bloom + 3))
-        y0, y1 = int(max(0, sy - ry * bloom - 2)), int(min(h, sy + ry * bloom + 3))
+        reach = max(rx, ry) if angle else 0.0
+        x0, x1 = int(max(0, sx - max(rx, reach) * bloom - 2)), int(min(w, sx + max(rx, reach) * bloom + 3))
+        y0, y1 = int(max(0, sy - max(ry, reach) * bloom - 2)), int(min(h, sy + max(ry, reach) * bloom + 3))
         if x1 <= x0 or y1 <= y0:
             continue
         yy, xx = np.mgrid[y0:y1, x0:x1]
-        d = np.sqrt(((xx - sx) / rx) ** 2 + ((yy - sy) / ry) ** 2)
+        ca, sa = math.cos(angle), math.sin(angle)
+        u = (xx - sx) * ca - (yy - sy) * sa          # along the streak (the screen's y runs down)
+        v = (xx - sx) * sa + (yy - sy) * ca
+        d = np.sqrt((u / rx) ** 2 + (v / ry) ** 2)
         disc = np.clip((1.0 - d) / 0.18 + 0.5, 0.0, 1.0)          # solid, a thin soft rim
         halo = np.exp(-np.maximum(d - 1.0, 0.0) ** 2 / 0.35) * (d > 1.0) * 0.10
         col = np.array([r, gg, b], dtype=np.float32) * inten
@@ -206,7 +230,7 @@ def draw_dust(img, cam, glows):
 def frame_image(bd, f):
     cam = bd.cam(f['cam'])
     img = bd.render(f['cam'])
-    draw_shapes(img, cam, f['world'] + draw_body.parts(f)); draw_body.paste(img, cam, f)
+    draw_shapes(img, cam, f['world'] + draw_body.parts(f), bd.kit); draw_body.paste(img, cam, f)
     draw_dust(img, cam, f['glows'])
     return add_glows(img, cam, f['glows']), cam
 
@@ -262,6 +286,7 @@ def main(argv):
     clips = None
     tool = None
     styles = ('on', 'off')
+    jpeg = False
     i = 1
     while i < len(argv):
         if argv[i] == '--names':
@@ -285,6 +310,9 @@ def main(argv):
         elif argv[i] == '--record':
             RECORD_NOW[0] = argv[i + 1]
             i += 2
+        elif argv[i] == '--jpg':
+            jpeg = True
+            i += 1
         elif argv[i] == '--styles':
             styles = tuple(argv[i + 1].split(','))
             i += 2
@@ -318,8 +346,11 @@ def main(argv):
                 cells.append(crop(img, cam, f, wm, hm, mid, cell_w, fixed))
                 held.append(1)
                 prev = f
-            path = os.path.join(out_dir, '%s%d.png' % (name, n))
-            sheet(cells, font, held).save(path)
+            path = os.path.join(out_dir, '%s%d.%s' % (name, n, 'jpg' if jpeg else 'png'))
+            if jpeg:
+                sheet(cells, font, held).save(path, 'JPEG', quality=90)   # repair round: a sheet stays under 8 MB
+            else:
+                sheet(cells, font, held).save(path)
             print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
             if clips:
                 os.makedirs(clips, exist_ok=True)

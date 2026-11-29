@@ -43,18 +43,24 @@ namespace
 	const TCHAR* const TintColorParameter = TEXT("BaseColor");
 
 	// The transform of a glow (quad facing the camera, or a small sphere without the glow material).
-	FTransform GlowTransform(const FSunturnVecS& Pos, float SizeX, float SizeY, bool bQuad)
+	FTransform GlowTransform(const FSunturnVecS& Pos, float SizeX, float SizeY, bool bQuad, float AngleDeg = 0.0f)
 	{
 		FSunturnXformS X;
 		X.Pos = Pos;
 		if (bQuad)
 		{
 			// An engine plane is 1 m square and faces +Y in S; pitched -90 degrees it faces the camera (-Z).
-			X.Rot = FSunturnProbe::MakeRotation(0.0f, -90.0f, 0.0f);
+			// Stage 2: a glow with an angle is turned about the view axis afterwards (its SizeX along the angle).
+			X.Rot = AngleDeg != 0.0f ? FSunturnProbe::MakeGlowRotation(AngleDeg) : FSunturnProbe::MakeRotation(0.0f, -90.0f, 0.0f);
 			X.Scale = FSunturnVecS(SizeX, 1.0f, SizeY);
 		}
 		else
 		{
+			// A glow with an angle (a spark's streak) turns its ellipsoid the same way: +X toward +Y.
+			if (AngleDeg != 0.0f)
+			{
+				X.Rot = FSunturnProbe::MakeRotation(0.0f, 0.0f, AngleDeg);
+			}
 			X.Scale = FSunturnVecS(0.6f * SizeX, 0.6f * SizeY, 0.6f * FMath::Min(SizeX, SizeY));
 		}
 		return SunturnSpace::Transform(X);
@@ -204,7 +210,7 @@ void ASunturnDirector::ApplyDemoVisuals()
 		{
 			continue;
 		}
-		Comp->SetWorldTransform(GlowTransform(Glow.Pos, Glow.SizeX, Glow.SizeY, bGlow));
+		Comp->SetWorldTransform(GlowTransform(Glow.Pos, Glow.SizeX, Glow.SizeY, bGlow, Glow.AngleDeg));
 		// Parameters only when they changed (a dynamic instance per quad, made once).
 		const FLinearColor Key(Glow.Color.R, Glow.Color.G, Glow.Color.B, Glow.Intensity);
 		const FLinearColor* Applied = DemoGlowApplied.Find(Glow.Id);

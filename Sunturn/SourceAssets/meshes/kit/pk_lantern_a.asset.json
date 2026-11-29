@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_lantern_a",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_lantern_a.glb",
+  "fileBytes": 1377896,
+  "glb_sha1": "d271dce504f70231806172499bd2845e208de42e",
+  "bounds": {
+    "min": [
+      -0.1916,
+      -0.4281,
+      -0.1965
+    ],
+    "max": [
+      0.1827,
+      -0.0599,
+      0.2001
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3743,
+    0.3682,
+    0.3967
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 4999,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 989515
+    },
+    {
+      "name": "Color_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 139556
+    },
+    {
+      "name": "ORM_01a22152-22a5-765c-92d8-b92becbe73b7",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 58934
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_lantern_a.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "9375d1a453baf5e9c7cd72fed6a8ea0aab241813",
+  "kit_version": "1.0",
+  "notes": "playkit pk_lantern_a (lantern); origin the pivot; the lamp post head's cage (frame and struts), its burner (2143 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+}

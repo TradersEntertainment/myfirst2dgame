@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_bell",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_bell.glb",
+  "fileBytes": 2309804,
+  "glb_sha1": "9082229d602e3d0dd15a44cdcc9a0f29abe6376f",
+  "bounds": {
+    "min": [
+      -0.1622,
+      -0.7361,
+      -0.1642
+    ],
+    "max": [
+      0.1621,
+      0.0056,
+      0.1639
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3243,
+    0.7418,
+    0.3281
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 5000,
+  "budget": 15000,
+  "materials": [
+    "opaque_bronze"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 791333
+    },
+    {
+      "name": "pk_bell_bronze_base",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1239295
+    },
+    {
+      "name": "ORM_01a2211e-bf72-71da-9d11-214ea5f194cb",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 73522
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_bell.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "e7317f315c7e5b10fe75fc981a682fc659742193",
+  "kit_version": "1.0",
+  "notes": "playkit pk_bell (bell); origin the pivot; bell, clapper, pull chain and ring and the hanger link, at 1.47; darkened by code from verdigris (mean sRGB 0.33 0.34 0.28) to an old dark bronze (0.29 0.21 0.12)"
+}

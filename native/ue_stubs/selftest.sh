@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # native/ue_stubs/selftest.sh - mutation self-test of the mock compile (run: native/mock_compile.sh --selftest).
 #
-# Each case copies the shell sources to /tmp/sunturn-stubs/selftest/<case>/, injects ONE deliberate
+# Each case copies the shell sources to /tmp/sunturn-stubs/selftest.<pid>/<case>/, injects ONE deliberate
 # error into a shell file, runs native/mock_compile.sh on the copy, and requires (1) a non-zero exit,
 # (2) the expected diagnostic in the compiler logs or the lint output, and (3) that the same diagnostic
 # is ABSENT from the baseline: one run over the unmodified sources, made first. (3) is what makes a case
@@ -14,8 +14,11 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 SRC="$REPO/Sunturn/Source/Sunturn"
-WORK="/tmp/sunturn-stubs/selftest"
+# A folder of its own per run. With one shared folder, two working copies that ran this at the same time wiped
+# each other's cases and a third of them came back "mutation anchor not found" (two gates, 2026-11-29).
+WORK="${SUNTURN_SELFTEST_WORK:-/tmp/sunturn-stubs/selftest.$$}"
 PY="${PYTHON:-python3}"
+find /tmp/sunturn-stubs -maxdepth 1 -name 'selftest.*' -mmin +120 -exec rm -rf {} + 2>/dev/null
 rm -rf "$WORK"
 mkdir -p "$WORK"
 

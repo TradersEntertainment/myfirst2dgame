@@ -84,6 +84,93 @@ def after_import(asset_id, folder):
                                          ", ".join(mats) or "?", config.BACKDROP_TEXTURE_COMPRESSION))
 
 
+def after_kit_import(asset_id, folder):
+    """Stage 2: one log line per kit piece after its import (the line the PC helper looks for), the same reading as a
+    card's: its textures and each slot's material with its parent (the glTF importer's lit material, never emissive):
+
+        kit piece pk_post_full_a: 6 textures (...), materials opaque_iron (parent ...), opaque_bracket (parent ...); lit
+    """
+    mesh_path, tex, _mis = _parts(folder)
+    mesh = load(mesh_path) if mesh_path else None
+    mats = []
+    for sm in _slot_materials(mesh) if mesh is not None else []:
+        mi = getp(sm, "material_interface", default=None, quiet=True)
+        parent = getp(mi, "parent", default=None, quiet=True) if mi is not None else None
+        mats.append("%s (parent %s)" % (to_str(getp(sm, "material_slot_name", default="", quiet=True)),
+                                        path_of(parent) or "?"))
+    LOG.info("kit piece %s: %d textures (%s), materials %s; lit (base colour, normal, metallic-roughness)"
+             % (asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none", ", ".join(mats) or "?"))
+    _kit_data_textures(asset_id, tex)
+
+
+def _short(value):
+    """An enum or a value as its member name ("TextureCompressionSettings.TC_NORMALMAP" and
+    "<TextureCompressionSettings.TC_NORMALMAP: 1>" -> "TC_NORMALMAP")."""
+    text = to_str(value).strip().strip("<>").split(":", 1)[0] if value is not None else ""
+    return text.rsplit(".", 1)[-1] if text else "?"
+
+
+def _kit_data_textures(asset_id, tex):
+    """Stage 2: the normal and ORM pictures are data, not colour. Clears their sRGB (saved at once) and logs, per
+    texture, the compression, sRGB and green flip as read back, beside the wanted values (the PC helper confirms):
+
+        kit textures pk_post_full_a: NormalGL_... (compression TC_NORMALMAP, srgb False, flip_green True; wanted
+        TC_NORMALMAP, srgb False, flip_green True), ORM_... (...)
+    """
+    parts = []
+    for path in tex:
+        name = path.rsplit("/", 1)[-1].split(".", 1)[0]
+        want = None
+        for prefix, comp, flip in config.KIT_DATA_TEXTURES:
+            if name.startswith(prefix):
+                want = (comp, flip)
+        if want is None:
+            continue
+        t = load(path)
+        if t is None:
+            parts.append("%s (not loadable)" % name)
+            continue
+        changed = ""
+        if getp(t, "srgb", default=None, quiet=True) is not False:
+            if setp(t, "srgb", False, quiet=True):
+                changed = " (srgb set False)"
+                try:
+                    unreal.EditorAssetLibrary.save_loaded_asset(t, False)
+                except Exception as exc:
+                    LOG.warn("save_loaded_asset(%s) failed: %s" % (path, exc))
+            else:
+                changed = " (srgb could not be set)"
+        parts.append("%s (compression %s, srgb %s, flip_green %s%s; wanted %s, srgb False, flip_green %s)" % (
+            name, _short(getp(t, "compression_settings", default=None, quiet=True)),
+            _short(getp(t, "srgb", default=None, quiet=True)),
+            _short(getp(t, "flip_green_channel", default=None, quiet=True)), changed, want[0], want[1]))
+    LOG.info("kit textures %s: %s" % (asset_id, ", ".join(parts) or "no normal or ORM texture"))
+
+
+def set_kit_normal_flip(flip):
+    """The kit's normal-map fallback (PC helper, editor's Python console, no new build): if a close still shows the
+    stone and the iron lit from below, the green channel of the GL normal maps is the wrong way round:
+
+        import sunturn_setup.cards as c; c.set_kit_normal_flip(True)    # or False, to undo
+
+    Sets flip_green_channel on every NormalGL_ texture under KIT_ROOT, saves it. Returns the number changed."""
+    done = 0
+    for a in assets_in(config.KIT_ROOT, recursive=True, rescan=True):
+        if a["class"] != TEXTURE_CLASS or not a["asset_name"].startswith(config.KIT_DATA_TEXTURES[0][0]):
+            continue
+        t = load(a["object_path"])
+        if t is None or not setp(t, "flip_green_channel", bool(flip)):
+            LOG.error("kit texture %s: flip_green_channel not set" % a["object_path"])
+            continue
+        try:
+            unreal.EditorAssetLibrary.save_loaded_asset(t, False)
+        except Exception as exc:
+            LOG.warn("save_loaded_asset(%s) failed: %s" % (a["object_path"], exc))
+        done += 1
+    LOG.info("kit normal maps: %d set to flip_green_channel %s" % (done, bool(flip)))
+    return done
+
+
 def _card_material():
     path = "%s/M_Sunturn_Card.M_Sunturn_Card" % config.MATERIALS_ROOT
     mat = load(path) if asset_exists(path) else None

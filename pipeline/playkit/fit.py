@@ -199,6 +199,10 @@ class Lamp:
         inhead = (ce[:, 2] >= h0) & (ce[:, 2] <= h1 + 0.01)
         r = np.hypot(ce[:, 0], ce[:, 1])
         burner = inhead & (r < 0.075) & (ce[:, 2] > 3.20) & (ce[:, 2] < 3.60)      # the vase-shaped burner and its stem
+        # stage 2: the burner's top collar (a ring r 0.06-0.12 standing on the cage's top plate, z 3.535-3.589: the
+        # fragment stage 1 left inside pk_lantern_a, and inside pk_lantern_b, the same cage turned) goes with it; the
+        # plate itself (z >= 3.589) and the frame (r >= 0.20 at that height) stay
+        burner |= inhead & (r >= 0.055) & (r < 0.125) & (ce[:, 2] > 3.53) & (ce[:, 2] < 3.589)
         stem = inhead & (r < LAMP['stem_r']) & ~burner & (ce[:, 2] < LAMP['roof'])
         roof = inhead & (ce[:, 2] >= LAMP['roof'])
         if not finial:
@@ -219,6 +223,50 @@ def arm_bell(src_bell, name):
     """The bell bracket without its bell: (object, piece frame)."""
     ce, _, _ = bl.face_arrays(src_bell)
     return keep_faces(src_bell, ~bell_mask(ce), name)
+
+
+# Stage 2 (brief play_line_kit_engine, item 1): the bell from verdigris to an old dark bronze, by code. The bell gets a
+# material and a base colour image of its own (the gallows' arms keep the bracket's texture); every pixel's luminance
+# is laid on a dark bronze ramp, and a little of the original hue's departure from grey stays (a trace of patina in
+# the hollows). The image is sRGB as stored (Blender's pixels of a byte image are the file's values / 255).
+BRONZE_LO = np.array([0.055, 0.041, 0.028], np.float32)     # the ramp's dark end (sRGB)
+BRONZE_HI = np.array([0.50, 0.37, 0.22], np.float32)       # its bright end, a worn edge
+PATINA_KEEP = 0.12
+
+
+def bronze_pixels(px):
+    """px: (h, w, 4) sRGB floats. Returns the recoloured copy (alpha kept)."""
+    rgb = px[..., :3]
+    lum = rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
+    t = np.clip(lum / max(float(np.percentile(lum, 98)), 1e-3), 0.0, 1.0) ** 1.6
+    out = px.copy()
+    grey = lum[..., None]
+    out[..., :3] = np.clip(BRONZE_LO + (BRONZE_HI - BRONZE_LO) * t[..., None] + PATINA_KEEP * (rgb - grey), 0.0, 1.0)
+    return out
+
+
+def darken_bell(ob):
+    """Give ob (the bell) its own material and base colour image, recoloured to dark bronze. Returns a note."""
+    img = bl.base_image(ob)
+    if img is None:
+        return 'verdigris bronze as generated (no base colour image found: not darkened)'
+    mat = ob.data.materials[0].copy()
+    mat.name = 'pk_bell_bronze'
+    ob.data.materials[0] = mat
+    own = img.copy()
+    own.name = 'pk_bell_bronze_base'
+    for n in mat.node_tree.nodes:
+        if n.type == 'TEX_IMAGE' and n.image == img:
+            n.image = own
+    px = bl.image_pixels(own)
+    before = px[..., :3].reshape(-1, 3).mean(0)
+    out = bronze_pixels(px)
+    own.pixels.foreach_set(out.ravel())
+    own.update()
+    own.pack()
+    after = out[..., :3].reshape(-1, 3).mean(0)
+    return ('darkened by code from verdigris (mean sRGB %.2f %.2f %.2f) to an old dark bronze (%.2f %.2f %.2f)'
+            % (before[0], before[1], before[2], after[0], after[1], after[2]))
 
 
 def bell_mask(ce):
@@ -397,12 +445,11 @@ def build():
     ce_b, _, _ = bl.face_arrays(src_bell)
     bell = keep_faces(src_bell, bell_mask(ce_b), 'pk_bell')
     xform(bell, lambda co: np.column_stack([(co[:, 0] - BELLB['axis_x']) * s_bell, co[:, 1] * s_bell, (co[:, 2] - BELLB['hang_z']) * s_bell]))
-    co = bl.coords(bell)
-    body = co[co[:, 2] > -0.30 * s_bell / 1.47 - 0.2]
+    bronze = darken_bell(bell)
     done(bell, 'pk_bell', 'bell', ['env_bell_bracket'], [0.0, 0.0], dict(bell=[0.0, -bshape['pivot_above']]),
          dict(bell=[0.0, round(float((BELLB['bell_mid'] - BELLB['hang_z']) * s_bell), 3)],
               mouth_y=round(float((0.22 - BELLB['hang_z']) * s_bell), 3), width=round(float(0.214 * s_bell), 3)),
-         moving=True, note='bell, clapper, pull chain and ring and the hanger link, at %.2f; verdigris bronze as generated' % s_bell)
+         moving=True, note='bell, clapper, pull chain and ring and the hanger link, at %.2f; %s' % (s_bell, bronze))
     for t in table['things']:
         if t['kind'] != 'bell':
             continue
