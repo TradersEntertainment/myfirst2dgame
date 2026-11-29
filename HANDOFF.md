@@ -909,6 +909,16 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 14:00 UTC: PC ROUND O'S FIRST PUSH IS IN; STAGE 2a RETURNED AT 5 AND IS BEING MERGED**
+  (`DIRECTOR_NOTES.md` §55 addendum and §56). Round O: build clean, four records OK, 118.1 fps median; the strike's
+  poses read in the engine; sparks are dots (the shell's glow needs an angle); at a lamp the burst drowns in the
+  lantern's white. **The helper HOLDS the zip** until a message from here says "stage 2a is merged" with the commit
+  id. Stage 2a (workflow `wf_e318fb59-690`: finished 4.7, art 5.0, not signed) is ONE clean commit `53fd046` on the
+  local branch `wt/east` (parent: main at `2b06b62`); its lab tests, mock compile and gate run in the background.
+  If green: commit the studies' files in main, `git merge 53fd046`, push, then send the second helper "stage 2a is
+  merged, commit <id>" (its brief: `feel_lab_pc_roundS2a.md`; a defect in the flat or side-on cards means the zip
+  is made from pass O's state `a5ec4b5`). Both backup base files under `/home/user/wt/` are removed (nothing left
+  to back up there).
 - **29 Nov, about 13:10 UTC: PASS O'S WORKFLOW RETURNED, NOT AT 8** (run `wf_79aba909-9fc`; full result in the
   session's task output; strips in `/tmp/mv_o1/` and `/tmp/mv_o2/`). Round 1 beat pass N on its jury (exciting
   6.0 against 4.7, hit 6.0 against 4.0; disliked: the fat ribbon, the freeze as a stall, the soft landing, a

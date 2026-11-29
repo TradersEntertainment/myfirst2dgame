@@ -1,0 +1,3289 @@
+{
+ "about": "playkit stage 1 hand-over: the play line from generated pieces (docs/handoff/reports/playkit__fit_study.md)",
+ "axes": "glTF +Y up, metres; front of every asset toward glTF +Z = scene -Z (the camera). Scene (x, y, z) = (gltf.x, gltf.y, -gltf.z); Unreal = 100 * (x, -z, y) of the scene.",
+ "variants_seed": "sunturn-playkit-1",
+ "assets": [
+  {
+   "asset": "pk_lantern_a",
+   "file": "pipeline/playkit/out/meshes/pk_lantern_a.glb",
+   "kind": "lantern",
+   "moving": true,
+   "pivot": [
+    0.0,
+    2.4
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.374,
+    0.396,
+    0.368
+   ],
+   "rule_points": {
+    "port": [
+     0.0,
+     -0.19999999999999973
+    ]
+   },
+   "fitted_features": {
+    "port": [
+     -0.004,
+     -0.244
+    ]
+   },
+   "triangles": 5000,
+   "triangles_before": 10215,
+   "megabytes": 1.35,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "the lamp post head's cage (frame and struts), its burner (1811 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+  },
+  {
+   "asset": "pk_lantern_b",
+   "file": "pipeline/playkit/out/meshes/pk_lantern_b.glb",
+   "kind": "lantern",
+   "moving": true,
+   "pivot": [
+    0.0,
+    2.4
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.396,
+    0.374,
+    0.368
+   ],
+   "rule_points": {
+    "port": [
+     0.0,
+     -0.19999999999999973
+    ]
+   },
+   "fitted_features": {
+    "port": [
+     -0.002,
+     -0.244
+    ]
+   },
+   "triangles": 5000,
+   "triangles_before": 10215,
+   "megabytes": 1.35,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "the lamp post head's cage (frame and struts), its burner (1811 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+  },
+  {
+   "asset": "pk_post_full_a",
+   "file": "pipeline/playkit/out/meshes/pk_post_full_a.glb",
+   "kind": "lamp_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.853,
+    0.758,
+    2.6
+   ],
+   "rule_points": {
+    "bar": [
+     0.0,
+     1.4
+    ],
+    "port": [
+     0.0,
+     2.2
+    ],
+    "crown": [
+     0.0,
+     2.6
+    ],
+    "bracket": [
+     0.45,
+     2.1
+    ]
+   },
+   "fitted_features": {
+    "bar": null,
+    "port": [
+     -0.004,
+     2.156
+    ],
+    "lantern_box": [
+     -0.191,
+     1.972,
+     0.183,
+     2.34
+    ],
+    "crown": [
+     -0.005,
+     2.6
+    ],
+    "bracket_tip": [
+     0.477,
+     2.12
+    ]
+   },
+   "triangles": 14999,
+   "triangles_before": 41793,
+   "megabytes": 2.64,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_bell_bracket",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-15-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bell_bracket/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "column turned 0 deg, shaft cut at phase 0.0, arm from env_bell_bracket scaled 1.17"
+  },
+  {
+   "asset": "pk_post_full_b",
+   "file": "pipeline/playkit/out/meshes/pk_post_full_b.glb",
+   "kind": "lamp_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.849,
+    0.751,
+    2.6
+   ],
+   "rule_points": {
+    "bar": [
+     0.0,
+     1.4
+    ],
+    "port": [
+     0.0,
+     2.2
+    ],
+    "crown": [
+     0.0,
+     2.6
+    ],
+    "bracket": [
+     0.45,
+     2.1
+    ]
+   },
+   "fitted_features": {
+    "bar": [
+     0.0,
+     1.404
+    ],
+    "port": [
+     -0.004,
+     2.156
+    ],
+    "lantern_box": [
+     -0.191,
+     1.972,
+     0.183,
+     2.34
+    ],
+    "crown": [
+     0.0,
+     2.6
+    ],
+    "bracket_tip": [
+     0.47,
+     2.103
+    ]
+   },
+   "triangles": 15000,
+   "triangles_before": 39060,
+   "megabytes": 2.94,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "column turned 90 deg, shaft cut at phase 0.5, arm from env_shop_sign scaled 0.46"
+  },
+  {
+   "asset": "pk_post_full_c",
+   "file": "pipeline/playkit/out/meshes/pk_post_full_c.glb",
+   "kind": "lamp_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.802,
+    0.758,
+    2.6
+   ],
+   "rule_points": {
+    "bar": [
+     0.0,
+     1.4
+    ],
+    "port": [
+     0.0,
+     2.2
+    ],
+    "crown": [
+     0.0,
+     2.6
+    ],
+    "bracket": [
+     0.45,
+     2.1
+    ]
+   },
+   "fitted_features": {
+    "bar": null,
+    "port": [
+     -0.004,
+     2.156
+    ],
+    "lantern_box": [
+     -0.191,
+     1.972,
+     0.183,
+     2.34
+    ],
+    "crown": [
+     0.005,
+     2.6
+    ],
+    "bracket_tip": [
+     0.426,
+     2.061
+    ]
+   },
+   "triangles": 15000,
+   "triangles_before": 50739,
+   "megabytes": 2.73,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_wall_lantern_arm",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-13-1",
+     "file": "pipeline/_explore/street_kit/round1/env_wall_lantern_arm/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "column turned 180 deg, shaft cut at phase 1.0, arm from env_wall_lantern_arm scaled 0.52"
+  },
+  {
+   "asset": "pk_post_plain_a",
+   "file": "pipeline/playkit/out/meshes/pk_post_plain_a.glb",
+   "kind": "lamp_post_plain",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.758,
+    0.751,
+    2.471
+   ],
+   "rule_points": {
+    "bar": [
+     0.0,
+     1.4
+    ],
+    "port": [
+     0.0,
+     2.2
+    ]
+   },
+   "fitted_features": {
+    "bar": [
+     0.0,
+     1.404
+    ],
+    "port": [
+     -0.004,
+     2.156
+    ],
+    "lantern_box": [
+     -0.191,
+     1.972,
+     0.183,
+     2.34
+    ]
+   },
+   "triangles": 14999,
+   "triangles_before": 31004,
+   "megabytes": 1.62,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "no finial (no crown point) and no arm (no bracket point); column turned 270 deg"
+  },
+  {
+   "asset": "pk_post_plain_b",
+   "file": "pipeline/playkit/out/meshes/pk_post_plain_b.glb",
+   "kind": "lamp_post_plain",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.758,
+    0.751,
+    2.471
+   ],
+   "rule_points": {
+    "bar": [
+     0.0,
+     1.4
+    ],
+    "port": [
+     0.0,
+     2.2
+    ]
+   },
+   "fitted_features": {
+    "bar": [
+     0.0,
+     1.404
+    ],
+    "port": [
+     -0.004,
+     2.156
+    ],
+    "lantern_box": [
+     -0.191,
+     1.972,
+     0.183,
+     2.34
+    ]
+   },
+   "triangles": 15000,
+   "triangles_before": 32035,
+   "megabytes": 1.63,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "no finial (no crown point) and no arm (no bracket point); column turned 90 deg"
+  },
+  {
+   "asset": "pk_bollard_a",
+   "file": "pipeline/playkit/out/meshes/pk_bollard_a.glb",
+   "kind": "bollard",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.257,
+    0.214,
+    0.6
+   ],
+   "rule_points": {
+    "cap": [
+     0.0,
+     0.6
+    ]
+   },
+   "fitted_features": {
+    "cap": [
+     -0.007,
+     0.6
+    ]
+   },
+   "triangles": 4999,
+   "triangles_before": 19834,
+   "megabytes": 1.55,
+   "sources": [
+    {
+     "piece": "env_bollard_chain",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-18-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bollard_chain/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "the piece at 0.857 (0.60 m), turned 0 deg"
+  },
+  {
+   "asset": "pk_bollard_b",
+   "file": "pipeline/playkit/out/meshes/pk_bollard_b.glb",
+   "kind": "bollard",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.235,
+    0.224,
+    0.6
+   ],
+   "rule_points": {
+    "cap": [
+     0.0,
+     0.6
+    ]
+   },
+   "fitted_features": {
+    "cap": [
+     0.002,
+     0.6
+    ]
+   },
+   "triangles": 4999,
+   "triangles_before": 19834,
+   "megabytes": 1.55,
+   "sources": [
+    {
+     "piece": "env_bollard_chain",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-18-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bollard_chain/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "the piece at 0.857 (0.60 m), turned 150 deg"
+  },
+  {
+   "asset": "pk_bollard_c",
+   "file": "pipeline/playkit/out/meshes/pk_bollard_c.glb",
+   "kind": "bollard",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.22,
+    0.254,
+    0.6
+   ],
+   "rule_points": {
+    "cap": [
+     0.0,
+     0.6
+    ]
+   },
+   "fitted_features": {
+    "cap": [
+     0.009,
+     0.6
+    ]
+   },
+   "triangles": 4999,
+   "triangles_before": 19834,
+   "megabytes": 1.55,
+   "sources": [
+    {
+     "piece": "env_bollard_chain",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-18-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bollard_chain/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "the piece at 0.857 (0.60 m), turned -100 deg"
+  },
+  {
+   "asset": "pk_bell",
+   "file": "pipeline/playkit/out/meshes/pk_bell.glb",
+   "kind": "bell",
+   "moving": true,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.324,
+    0.328,
+    0.742
+   ],
+   "rule_points": {
+    "bell": [
+     0.0,
+     -0.28
+    ]
+   },
+   "fitted_features": {
+    "bell": [
+     0.0,
+     -0.28
+    ],
+    "mouth_y": -0.413,
+    "width": 0.315
+   },
+   "triangles": 5000,
+   "triangles_before": 19445,
+   "megabytes": 1.15,
+   "sources": [
+    {
+     "piece": "env_bell_bracket",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-15-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bell_bracket/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "bell, clapper, pull chain and ring and the hanger link, at 1.47; verdigris bronze as generated"
+  },
+  {
+   "asset": "pk_gallows_bell",
+   "file": "pipeline/playkit/out/meshes/pk_gallows_bell.glb",
+   "kind": "bell_gallows",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.941,
+    0.55,
+    3.115
+   ],
+   "rule_points": {
+    "bell_pivot": [
+     -0.6,
+     2.78
+    ]
+   },
+   "fitted_features": {
+    "arm_bar": [
+     -0.6,
+     2.795
+    ],
+    "arm_tip_x": -0.656
+   },
+   "triangles": 15000,
+   "triangles_before": 32494,
+   "megabytes": 2.62,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_bell_bracket",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-15-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bell_bracket/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "post 0.60 m east of the bell; the bracket's straight bar lengthened by 0.08 m"
+  },
+  {
+   "asset": "pk_gallows_high_bell",
+   "file": "pipeline/playkit/out/meshes/pk_gallows_high_bell.glb",
+   "kind": "bell_gallows",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    1.531,
+    0.55,
+    5.865
+   ],
+   "rule_points": {
+    "bell_pivot": [
+     -1.2,
+     5.53
+    ]
+   },
+   "fitted_features": {
+    "arm_bar": [
+     -1.2,
+     5.545
+    ],
+    "arm_tip_x": -1.256
+   },
+   "triangles": 15000,
+   "triangles_before": 42533,
+   "megabytes": 2.65,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_bell_bracket",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-15-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bell_bracket/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "post 1.20 m east of the bell; the bracket's straight bar lengthened by 0.68 m"
+  },
+  {
+   "asset": "pk_gallows_lane_bell",
+   "file": "pipeline/playkit/out/meshes/pk_gallows_lane_bell.glb",
+   "kind": "bell_gallows",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.937,
+    0.547,
+    3.065
+   ],
+   "rule_points": {
+    "bell_pivot": [
+     0.6,
+     2.73
+    ]
+   },
+   "fitted_features": {
+    "arm_bar": [
+     0.6,
+     2.745
+    ],
+    "arm_tip_x": 0.656
+   },
+   "triangles": 15000,
+   "triangles_before": 32384,
+   "megabytes": 2.62,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_bell_bracket",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-15-1",
+     "file": "pipeline/_explore/street_kit/round1/env_bell_bracket/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "post 0.60 m west of the bell; the bracket's straight bar lengthened by 0.08 m"
+  },
+  {
+   "asset": "pk_board_sign_1",
+   "file": "pipeline/playkit/out/meshes/pk_board_sign_1.glb",
+   "kind": "sign_board",
+   "moving": true,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.605,
+    0.062,
+    0.591
+   ],
+   "rule_points": {
+    "board": [
+     0.0,
+     -0.4500000000000002
+    ]
+   },
+   "fitted_features": {
+    "board": [
+     0.001,
+     -0.441
+    ],
+    "board_size": [
+     0.605,
+     0.287
+    ]
+   },
+   "triangles": 4999,
+   "triangles_before": 26181,
+   "megabytes": 1.52,
+   "sources": [
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "board at 0.75; its two chains lengthened to 0.31 m by 5 copies of the piece's own chain"
+  },
+  {
+   "asset": "pk_board_sign_2",
+   "file": "pipeline/playkit/out/meshes/pk_board_sign_2.glb",
+   "kind": "sign_board",
+   "moving": true,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.605,
+    0.062,
+    0.791
+   ],
+   "rule_points": {
+    "board": [
+     0.0,
+     -0.6500000000000001
+    ]
+   },
+   "fitted_features": {
+    "board": [
+     0.001,
+     -0.641
+    ],
+    "board_size": [
+     0.605,
+     0.287
+    ]
+   },
+   "triangles": 4999,
+   "triangles_before": 28626,
+   "megabytes": 1.53,
+   "sources": [
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "board at 0.75; its two chains lengthened to 0.51 m by 8 copies of the piece's own chain"
+  },
+  {
+   "asset": "pk_board_sign_3",
+   "file": "pipeline/playkit/out/meshes/pk_board_sign_3.glb",
+   "kind": "sign_board",
+   "moving": true,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.605,
+    0.062,
+    0.891
+   ],
+   "rule_points": {
+    "board": [
+     0.0,
+     -0.75
+    ]
+   },
+   "fitted_features": {
+    "board": [
+     0.001,
+     -0.741
+    ],
+    "board_size": [
+     0.605,
+     0.287
+    ]
+   },
+   "triangles": 5000,
+   "triangles_before": 29441,
+   "megabytes": 1.53,
+   "sources": [
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "board at 0.75; its two chains lengthened to 0.61 m by 9 copies of the piece's own chain"
+  },
+  {
+   "asset": "pk_board_sign_4",
+   "file": "pipeline/playkit/out/meshes/pk_board_sign_4.glb",
+   "kind": "sign_board",
+   "moving": true,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.605,
+    0.062,
+    0.691
+   ],
+   "rule_points": {
+    "board": [
+     0.0,
+     -0.5500000000000003
+    ]
+   },
+   "fitted_features": {
+    "board": [
+     0.001,
+     -0.541
+    ],
+    "board_size": [
+     0.605,
+     0.287
+    ]
+   },
+   "triangles": 5000,
+   "triangles_before": 26996,
+   "megabytes": 1.52,
+   "sources": [
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "board at 0.75; its two chains lengthened to 0.41 m by 6 copies of the piece's own chain"
+  },
+  {
+   "asset": "pk_signpost_pair_1_2",
+   "file": "pipeline/playkit/out/meshes/pk_signpost_pair_1_2.glb",
+   "kind": "sign_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.122,
+    0.547,
+    2.959
+   ],
+   "rule_points": {
+    "sign_1.board_pivot": [
+     -0.75,
+     2.6
+    ],
+    "sign_2.board_pivot": [
+     0.75,
+     2.6
+    ]
+   },
+   "fitted_features": {
+    "arm_bar": [
+     0.0,
+     2.619
+    ]
+   },
+   "triangles": 14999,
+   "triangles_before": 33938,
+   "megabytes": 2.94,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "post at x 72.95 carrying sign_1 and sign_2; the shop sign's arm at 0.75, its straight bar lengthened by [0.35, 0.35] m"
+  },
+  {
+   "asset": "pk_signpost_sign_3",
+   "file": "pipeline/playkit/out/meshes/pk_signpost_sign_3.glb",
+   "kind": "sign_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.99,
+    0.55,
+    2.959
+   ],
+   "rule_points": {
+    "sign_3.board_pivot": [
+     0.4,
+     2.6
+    ]
+   },
+   "fitted_features": {
+    "arm_bar": [
+     0.0,
+     2.619
+    ]
+   },
+   "triangles": 14999,
+   "triangles_before": 28759,
+   "megabytes": 2.92,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "post at x 77.50 carrying sign_3; the shop sign's arm at 0.75, its straight bar lengthened by [0.0] m"
+  },
+  {
+   "asset": "pk_signpost_sign_4",
+   "file": "pipeline/playkit/out/meshes/pk_signpost_sign_4.glb",
+   "kind": "sign_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.981,
+    0.55,
+    2.959
+   ],
+   "rule_points": {
+    "sign_4.board_pivot": [
+     -0.4,
+     2.6
+    ]
+   },
+   "fitted_features": {
+    "arm_bar": [
+     0.0,
+     2.619
+    ]
+   },
+   "triangles": 14999,
+   "triangles_before": 28759,
+   "megabytes": 2.92,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_shop_sign",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-14-1",
+     "file": "pipeline/_explore/street_kit/round1/env_shop_sign/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "post at x 81.20 carrying sign_4; the shop sign's arm at 0.75, its straight bar lengthened by [0.0] m"
+  },
+  {
+   "asset": "pk_door_lamp_a",
+   "file": "pipeline/playkit/out/meshes/pk_door_lamp_a.glb",
+   "kind": "door_lamp_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.927,
+    0.55,
+    2.5
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 15000,
+   "triangles_before": 54210,
+   "megabytes": 2.74,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_wall_lantern_arm",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-13-1",
+     "file": "pipeline/_explore/street_kit/round1/env_wall_lantern_arm/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "zone 3 dressing (no strike point): column with the wall lantern arm at 0.75; its white panes (2326 faces) cut"
+  },
+  {
+   "asset": "pk_door_lamp_b",
+   "file": "pipeline/playkit/out/meshes/pk_door_lamp_b.glb",
+   "kind": "door_lamp_post",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    0.923,
+    0.547,
+    2.5
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 15000,
+   "triangles_before": 54210,
+   "megabytes": 2.74,
+   "sources": [
+    {
+     "piece": "env_lamp_post",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-12-1b",
+     "file": "pipeline/_explore/street_kit/round1/env_lamp_post/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    },
+    {
+     "piece": "env_wall_lantern_arm",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-13-1",
+     "file": "pipeline/_explore/street_kit/round1/env_wall_lantern_arm/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "zone 3 dressing (no strike point): column with the wall lantern arm at 0.75; its white panes (2326 faces) cut"
+  },
+  {
+   "asset": "pk_wall_garden",
+   "file": "pipeline/playkit/out/meshes/pk_wall_garden.glb",
+   "kind": "wall_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    9.697,
+    0.836,
+    2.458
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 12000,
+   "triangles_before": 18985,
+   "megabytes": 1.71,
+   "sources": [
+    {
+     "piece": "env_garden_gate",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-08-1",
+     "file": "pipeline/_explore/street_kit/round1/env_garden_gate/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "the garden wall's clean back face (6.9 x 1.66 m in the piece) at 1.410; origin at its centre on its front plane"
+  },
+  {
+   "asset": "pk_top_step0",
+   "file": "pipeline/playkit/out/meshes/pk_top_step0.glb",
+   "kind": "coping_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.783,
+    0.542,
+    0.336
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 1199,
+   "triangles_before": 1199,
+   "megabytes": 1.3,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser and tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_tread0",
+   "file": "pipeline/playkit/out/meshes/pk_top_tread0.glb",
+   "kind": "top_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.771,
+    0.469,
+    0.152
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 473,
+   "triangles_before": 473,
+   "megabytes": 1.27,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_step1",
+   "file": "pipeline/playkit/out/meshes/pk_top_step1.glb",
+   "kind": "coping_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.859,
+    0.525,
+    0.265
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 1190,
+   "triangles_before": 1190,
+   "megabytes": 1.3,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser and tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_tread1",
+   "file": "pipeline/playkit/out/meshes/pk_top_tread1.glb",
+   "kind": "top_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.81,
+    0.443,
+    0.145
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 551,
+   "triangles_before": 551,
+   "megabytes": 1.27,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_step2",
+   "file": "pipeline/playkit/out/meshes/pk_top_step2.glb",
+   "kind": "coping_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.867,
+    0.512,
+    0.275
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 1137,
+   "triangles_before": 1137,
+   "megabytes": 1.29,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser and tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_tread2",
+   "file": "pipeline/playkit/out/meshes/pk_top_tread2.glb",
+   "kind": "top_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.845,
+    0.461,
+    0.113
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 504,
+   "triangles_before": 504,
+   "megabytes": 1.27,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_step3",
+   "file": "pipeline/playkit/out/meshes/pk_top_step3.glb",
+   "kind": "coping_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.79,
+    0.439,
+    0.286
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 1096,
+   "triangles_before": 1096,
+   "megabytes": 1.29,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser and tread), origin at the nose's top edge"
+  },
+  {
+   "asset": "pk_top_tread3",
+   "file": "pipeline/playkit/out/meshes/pk_top_tread3.glb",
+   "kind": "top_tile",
+   "moving": false,
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "pivot_note": "the asset origin; scene metres (x right, y up) relative to the foot (statics) or the hanging pivot (moving parts)",
+   "size_m": [
+    2.79,
+    0.428,
+    0.151
+   ],
+   "rule_points": {},
+   "fitted_features": {},
+   "triangles": 441,
+   "triangles_before": 441,
+   "megabytes": 1.27,
+   "sources": [
+    {
+     "piece": "env_step_street",
+     "generator": "Tripo tripo_text_to_model (v3.1-20260211), hd",
+     "key": "sk1-09-1",
+     "file": "pipeline/_explore/street_kit/round1/env_step_street/model_2k.glb",
+     "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+    }
+   ],
+   "note": "one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+  }
+ ],
+ "placements": [
+  {
+   "asset": "pk_post_full_c",
+   "at": [
+    54,
+    -0.46,
+    0.35
+   ],
+   "thing": "post_1",
+   "role": "post"
+  },
+  {
+   "asset": "pk_lantern_b",
+   "at": [
+    54,
+    1.94,
+    0.35
+   ],
+   "thing": "post_1",
+   "role": "lantern"
+  },
+  {
+   "asset": "pk_bollard_a",
+   "at": [
+    56.15,
+    -0.46,
+    0.35
+   ],
+   "thing": "bollard_1",
+   "role": "bollard"
+  },
+  {
+   "asset": "pk_post_full_b",
+   "at": [
+    57.3,
+    -0.46,
+    0.35
+   ],
+   "thing": "post_2",
+   "role": "post"
+  },
+  {
+   "asset": "pk_lantern_a",
+   "at": [
+    57.3,
+    1.94,
+    0.35
+   ],
+   "thing": "post_2",
+   "role": "lantern"
+  },
+  {
+   "asset": "pk_bollard_b",
+   "at": [
+    59.45,
+    -0.46,
+    0.35
+   ],
+   "thing": "bollard_2",
+   "role": "bollard"
+  },
+  {
+   "asset": "pk_post_full_a",
+   "at": [
+    60.6,
+    -0.46,
+    0.35
+   ],
+   "thing": "post_3",
+   "role": "post"
+  },
+  {
+   "asset": "pk_lantern_b",
+   "at": [
+    60.6,
+    1.94,
+    0.35
+   ],
+   "thing": "post_3",
+   "role": "lantern"
+  },
+  {
+   "asset": "pk_gallows_bell",
+   "at": [
+    62.9,
+    -0.46,
+    0.35
+   ],
+   "thing": "bell",
+   "role": "gallows"
+  },
+  {
+   "asset": "pk_bell",
+   "at": [
+    62.3,
+    2.32,
+    0.35
+   ],
+   "thing": "bell",
+   "role": "bell"
+  },
+  {
+   "asset": "pk_post_full_b",
+   "at": [
+    63.9,
+    -0.46,
+    0.35
+   ],
+   "thing": "post_4",
+   "role": "post"
+  },
+  {
+   "asset": "pk_lantern_a",
+   "at": [
+    63.9,
+    1.94,
+    0.35
+   ],
+   "thing": "post_4",
+   "role": "lantern"
+  },
+  {
+   "asset": "pk_bollard_c",
+   "at": [
+    66.05,
+    -0.46,
+    0.35
+   ],
+   "thing": "bollard_3",
+   "role": "bollard"
+  },
+  {
+   "asset": "pk_post_plain_b",
+   "at": [
+    67.2,
+    -0.46,
+    0.35
+   ],
+   "thing": "post_5",
+   "role": "post"
+  },
+  {
+   "asset": "pk_lantern_b",
+   "at": [
+    67.2,
+    1.94,
+    0.35
+   ],
+   "thing": "post_5",
+   "role": "lantern"
+  },
+  {
+   "asset": "pk_bollard_b",
+   "at": [
+    69.35,
+    -0.46,
+    0.35
+   ],
+   "thing": "bollard_4",
+   "role": "bollard"
+  },
+  {
+   "asset": "pk_post_plain_a",
+   "at": [
+    70.5,
+    -0.46,
+    0.35
+   ],
+   "thing": "post_6",
+   "role": "post"
+  },
+  {
+   "asset": "pk_lantern_a",
+   "at": [
+    70.5,
+    1.94,
+    0.35
+   ],
+   "thing": "post_6",
+   "role": "lantern"
+  },
+  {
+   "asset": "pk_gallows_high_bell",
+   "at": [
+    71.2,
+    -0.46,
+    0.35
+   ],
+   "thing": "high_bell",
+   "role": "gallows"
+  },
+  {
+   "asset": "pk_bell",
+   "at": [
+    70.0,
+    5.07,
+    0.35
+   ],
+   "thing": "high_bell",
+   "role": "bell"
+  },
+  {
+   "asset": "pk_signpost_pair_1_2",
+   "at": [
+    72.95,
+    -0.46,
+    0.35
+   ],
+   "thing": "sign_1",
+   "role": "sign_post"
+  },
+  {
+   "asset": "pk_board_sign_1",
+   "at": [
+    72.2,
+    2.14,
+    0.35
+   ],
+   "thing": "sign_1",
+   "role": "board"
+  },
+  {
+   "asset": "pk_board_sign_2",
+   "at": [
+    73.7,
+    2.14,
+    0.35
+   ],
+   "thing": "sign_2",
+   "role": "board"
+  },
+  {
+   "asset": "pk_bollard_c",
+   "at": [
+    76.8,
+    -0.46,
+    0.35
+   ],
+   "thing": "bollard_5",
+   "role": "bollard"
+  },
+  {
+   "asset": "pk_signpost_sign_3",
+   "at": [
+    77.5,
+    -0.46,
+    0.35
+   ],
+   "thing": "sign_3",
+   "role": "sign_post"
+  },
+  {
+   "asset": "pk_board_sign_3",
+   "at": [
+    77.9,
+    2.14,
+    0.35
+   ],
+   "thing": "sign_3",
+   "role": "board"
+  },
+  {
+   "asset": "pk_bollard_a",
+   "at": [
+    78.9,
+    -0.46,
+    0.35
+   ],
+   "thing": "bollard_6",
+   "role": "bollard"
+  },
+  {
+   "asset": "pk_gallows_lane_bell",
+   "at": [
+    79.4,
+    -0.46,
+    0.35
+   ],
+   "thing": "lane_bell",
+   "role": "gallows"
+  },
+  {
+   "asset": "pk_bell",
+   "at": [
+    80.0,
+    2.27,
+    0.35
+   ],
+   "thing": "lane_bell",
+   "role": "bell"
+  },
+  {
+   "asset": "pk_signpost_sign_4",
+   "at": [
+    81.2,
+    -0.46,
+    0.35
+   ],
+   "thing": "sign_4",
+   "role": "sign_post"
+  },
+  {
+   "asset": "pk_board_sign_4",
+   "at": [
+    80.8,
+    2.14,
+    0.35
+   ],
+   "thing": "sign_4",
+   "role": "board"
+  },
+  {
+   "asset": "pk_door_lamp_a",
+   "at": [
+    81.6,
+    -0.46,
+    1.66
+   ],
+   "thing": "door_lamp_0",
+   "role": "door_lamp"
+  },
+  {
+   "asset": "pk_door_lamp_b",
+   "at": [
+    89.6,
+    -0.46,
+    1.66
+   ],
+   "thing": "door_lamp_1",
+   "role": "door_lamp"
+  }
+ ],
+ "ground": [
+  {
+   "asset": "pk_wall_garden",
+   "at": [
+    57.263,
+    -1.83,
+    -0.8
+   ],
+   "scale": [
+    1,
+    -1
+   ],
+   "part": "wall",
+   "row": 0
+  },
+  {
+   "asset": "pk_wall_garden",
+   "at": [
+    66.95,
+    -1.83,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    -1
+   ],
+   "part": "wall",
+   "row": 0
+  },
+  {
+   "asset": "pk_wall_garden",
+   "at": [
+    76.636,
+    -1.83,
+    -0.8
+   ],
+   "scale": [
+    1,
+    -1
+   ],
+   "part": "wall",
+   "row": 0
+  },
+  {
+   "asset": "pk_wall_garden",
+   "at": [
+    86.323,
+    -1.83,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    -1
+   ],
+   "part": "wall",
+   "row": 0
+  },
+  {
+   "asset": "pk_wall_garden",
+   "at": [
+    96.009,
+    -1.83,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1
+   ],
+   "part": "wall",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step2",
+   "at": [
+    53.75,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step2",
+   "at": [
+    56.41,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step1",
+   "at": [
+    59.07,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step3",
+   "at": [
+    61.73,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step0",
+   "at": [
+    64.39,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step3",
+   "at": [
+    67.05,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step3",
+   "at": [
+    69.71,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step2",
+   "at": [
+    72.37,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step2",
+   "at": [
+    75.03,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step0",
+   "at": [
+    77.69,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step1",
+   "at": [
+    80.35,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step2",
+   "at": [
+    83.01,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step3",
+   "at": [
+    85.67,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step3",
+   "at": [
+    88.33,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step1",
+   "at": [
+    90.99,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_step3",
+   "at": [
+    93.65,
+    -0.46,
+    -0.8
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 0
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    52.4,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    55.06,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    57.72,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    60.38,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    63.04,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    65.7,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    68.36,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    71.02,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    73.68,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    76.34,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    79.0,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    81.66,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    84.32,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    86.98,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    89.64,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    92.3,
+    -0.46,
+    -0.46
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 1
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    53.75,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    56.41,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    59.07,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    61.73,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    64.39,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    67.05,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    69.71,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    72.37,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    75.03,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    77.69,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    80.35,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    83.01,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    85.67,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    88.33,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    90.99,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    93.65,
+    -0.46,
+    -0.12
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 2
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    52.4,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    55.06,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    57.72,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    60.38,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    63.04,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    65.7,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    68.36,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    71.02,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    73.68,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    76.34,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    79.0,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    81.66,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    84.32,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    86.98,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    89.64,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    92.3,
+    -0.46,
+    0.22
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 3
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    53.75,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    56.41,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    59.07,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    61.73,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    64.39,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    67.05,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    69.71,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    72.37,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    75.03,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    77.69,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    80.35,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    83.01,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    85.67,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    88.33,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    90.99,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    93.65,
+    -0.46,
+    0.56
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 4
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    52.4,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    55.06,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    57.72,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    60.38,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    63.04,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    65.7,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    68.36,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    71.02,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    73.68,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    76.34,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    79.0,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    81.66,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread1",
+   "at": [
+    84.32,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread2",
+   "at": [
+    86.98,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread0",
+   "at": [
+    89.64,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  },
+  {
+   "asset": "pk_top_tread3",
+   "at": [
+    92.3,
+    -0.46,
+    0.9
+   ],
+   "scale": [
+    -1,
+    1,
+    1
+   ],
+   "part": "top",
+   "row": 5
+  }
+ ],
+ "sign_posts": [
+  {
+   "id": "sign_1",
+   "post_x": 72.95,
+   "asset": "pk_signpost_pair_1_2"
+  },
+  {
+   "id": "sign_2",
+   "post_x": 72.95,
+   "asset": "pk_signpost_pair_1_2"
+  },
+  {
+   "id": "sign_3",
+   "post_x": 77.5,
+   "asset": "pk_signpost_sign_3"
+  },
+  {
+   "id": "sign_4",
+   "post_x": 81.2,
+   "asset": "pk_signpost_sign_4"
+  }
+ ]
+}

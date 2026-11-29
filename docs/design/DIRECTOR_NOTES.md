@@ -1805,3 +1805,31 @@ contact of the long line reads at the game's size, nothing hides her, no light s
 
 **Left weak, on purpose:** the exhale's spark cloud hangs about a second over her after the long line's landing;
 the snap's first step leaves a short row of dots; a vault's plant on a bollard has no burst (it is not a contact).
+
+**PC round O, first push (the same afternoon; `docs/handoff/pc_runs/2026-11-29/feel_lab_roundO/REPORT.md`, stills
+`hit_00..28_*.jpg`, crops `zoom_1..3.jpg`; I looked at the crops).** Build clean with no fix; all four records
+replay to their digests (the showpiece's 29 marks); frame rate 118.1 as the median of three starts against round
+N's 122.9. In the engine: at the first contact she is one long diagonal from the trailing foot to the pole's tip at
+the lantern, as drawn; the kneel holds; the trail is a thin gold line; the pole's tip is warm amber, not white; the
+line of light along the lane is a line. **What the engine shows that the drafts did not:** (1) a spark is two discs,
+so a ring of sparks is a ring of dots, not of streaks: the shell's glow has a width and a height but no angle; an
+angle on a glow is on the list of the next engine pass; (2) at a LAMP the burst drowns in the lit lantern's own
+white (the pale box under its point light), on iron and bollards it is a clear cream disc the size of her head; the
+generated lantern without panes is what cures the first; (3) the vault's bow cannot be seen at the game's size;
+(4) glows draw in front of her body, as the drafts assume. The zip waits for stage 2a.
+
+## 56. Stage 2a, the east end: a place, at 5 of 10; merged unsigned as the interim (2026-11-29)
+
+Three blind viewers on the game camera's frames against the finished stretch: round 1 finished 4.0, art 4.8
+("clearly below"); round 2 finished 4.7, art 5.0 ("a little below"). I looked at the frames (`/tmp/east_r2/`, kept
+as `previews/street/east/`). What holds: the row's end (the townhouse with lit rooms, the tower house with its
+lantern over the bougainvillea wall): every viewer's best thing, and all of it is generated pieces under painted
+light. What does not: the wall under the lane ("one tiled texture repeated, wallpaper, a third of the screen"),
+the raised blocks and the gate pier ("textured boxes"), the lane's top ("a thin band with a plastic edge"), the
+valley ("a smooth plain from another game"), the cypress ("a paper cut-out"), a black hole between two houses.
+**Reading:** everything the viewers praise is a generated piece; everything they call a box or a wallpaper is
+stone built by code and laid on the lab's blocks as pictures. That is the owner's order (§54) said by strangers.
+**Rulings:** merged as the interim (it replaces bare boxes, the row's end and the lit windows stay); no third
+round on the stone cards: the wall, the tops, the blocks and the pier are rebuilt as generated geometry under real
+light (stage 2 of the play line); the valley is a painting that has not been painted yet (DIRECTION_V2 §4.6d): a
+pass of its own, logged in `docs/quality/GAP_PLAN.md`.

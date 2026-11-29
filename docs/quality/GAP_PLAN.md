@@ -337,3 +337,13 @@ technology-production §5, with the household count from Q12).
 | The engine's look of a hit | never seen: rings, tails, strands, the gain | PC round N (`docs/handoff/briefs/feel_lab_pc_roundN.md`) |
 | Marks at the keys of a hit | the showpiece's marks stand on events, not on a hit's contact, recoil or landing pictures | marks added with pass O's record so the engine's stills show the same moments as the close strips |
 
+
+## The east end after stage 2a (2026-11-29; `DIRECTOR_NOTES.md` §56)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| The valley behind the gap as a painting: terraces, olive and cypress rows, haze in layers, a lit sky | a smooth rendered plain, "from another game" | a painter's pass on the view card, in the hand of the facades |
+| The cypress with tone and a rim of the last light | a black cut-out | with the view's pass |
+| No black hole between the townhouse and the tower house | a void with a pole | a readable wall or stair there, with the view's pass |
+| The wall, the lane's top, the raised blocks and the gate pier as stone that is there | pictures of code-built stone on boxes | generated geometry under real light (stage 2 of the play line) |
+| Sparks as streaks | two discs per spark: dots | an angle on the shell's glow quad |
