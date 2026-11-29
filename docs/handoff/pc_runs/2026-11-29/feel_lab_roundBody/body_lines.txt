@@ -1,0 +1,211 @@
+# setup log (import)
+2026-11-29 21:27:32 INFO  Sunturn setup 1.0.0 starting (force=False, engine 5.8.4)
+2026-11-29 21:27:32 INFO    project_dir   C:\Sunturn\Sunturn
+2026-11-29 21:27:32 INFO    source_dir    C:\Sunturn\Sunturn\SourceAssets
+2026-11-29 21:27:32 INFO    manifest_path C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json
+2026-11-29 21:27:32 INFO    state_path    C:\Sunturn\Sunturn\Saved\SunturnImportState.json
+2026-11-29 21:27:32 INFO    log_path      C:\Sunturn\Sunturn\Saved\Logs\SunturnSetup.log
+2026-11-29 21:27:32 INFO  blocking run: no editor tick; every phase runs in this call (asynchronous imports skipped)
+2026-11-29 21:27:32 INFO  found 158 meshes and 239 sounds in C:\Sunturn\Sunturn\SourceAssets; 1 to import
+2026-11-29 21:27:32 INFO  body body_r3_e: routes fbx (body_r3_e.fbx), glb (body_r3_e.glb) (tried in this order)
+2026-11-29 21:27:32 INFO  import order: meshes, then the probe sounds (amb_kap_dawn_chorus, amb_pro_crickets, ui_select), then the other sounds
+2026-11-29 21:27:32 INFO  body body_r3_e (bodies/body_r3_e): strategy fbx (new)
+2026-11-29 21:27:35 INFO  body body_r3_e: route fbx made a SkeletalMesh with 104 bones (/Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e); skeleton /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e_Skeleton.body_r3_e_Skeleton; 2 textures (Color_01a22802-5c9c-7981-b2be-b3e75176d6b1, NormalGL_01a22802-5c9c-7981-b2be-b3e75176d6b1), 1 materials (tripo_material_01a22802-5c9c-7981-b2be-b3e75176d6b1); colour yes, normal yes, ORM no (roughness and metal: the importer's defaults)
+2026-11-29 21:27:35 INFO  body body_r3_e: bone count AnimPoseExtensions.get_bone_names(get_reference_pose(skeleton))
+2026-11-29 21:27:35 INFO  body body_r3_e: in the folder: MaterialInstanceConstant x1, PhysicsAsset x1, SkeletalMesh x1, Skeleton x1, Texture2D x2
+2026-11-29 21:27:35 INFO  kit textures body_r3_e: NormalGL_01a22802-5c9c-7981-b2be-b3e75176d6b1 (compression TC_NORMALMAP, srgb False, flip_green False; wanted TC_NORMALMAP, srgb False, flip_green True)
+2026-11-29 21:27:35 INFO  body body_r3_e (bodies/body_r3_e): imported as /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e by route fbx
+2026-11-29 21:27:35 INFO  import progress: 1/1
+2026-11-29 21:27:35 INFO  instancing: 0 meshes checked, 158 skipped (marked), 0 material instances changed, 0 incomplete
+2026-11-29 21:27:35 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (158 meshes, 239 sounds, 3 of 8 enhancements built, 0 errors, skeletal body_r3_e)
+2026-11-29 21:27:35 INFO  enhancement glow up to date (/Game/Sunturn/Gen/Materials/M_Sunturn_Glow.M_Sunturn_Glow)
+2026-11-29 21:27:35 INFO  enhancement tint_opaque up to date (/Game/Sunturn/Gen/Materials/M_Sunturn_TintOpaque.M_Sunturn_TintOpaque)
+2026-11-29 21:27:35 INFO  enhancement card up to date (/Game/Sunturn/Gen/Materials/M_Sunturn_Card.M_Sunturn_Card)
+2026-11-29 21:27:35 INFO  manifest written: C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json (158 meshes, 239 sounds, 3 of 8 enhancements built, 0 errors, skeletal body_r3_e)
+2026-11-29 21:27:35 INFO  assets saved
+2026-11-29 21:27:35 INFO  Oyun Play (PIE) içinde açıksa F5'e basın ya da Stop ve tekrar Play: yeni varlıklar yüklenir. / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.
+2026-11-29 21:27:35 INFO  Sunturn setup finished: 158 meshes, 239 sounds, 0 errors, 1 skeletal (body_r3_e) (4 s)
+2026-11-29 21:27:35 INFO  SunturnSetup: blocking run done, 1 imported, 0 failed
+
+# Body_rest.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw), -SunturnBodyRest: every bone at its reference, only the pelvis' place from the lab
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 30.7 us per frame (average of 600 frames); pelvis at X=5334.153 Y=5.988 Z=38.684 cm
+LogSunturn: body: 104 bones written, 19.7 us per frame (average of 600 frames); pelvis at X=5311.603 Y=0.526 Z=71.898 cm
+LogSunturn: body: 104 bones written, 16.9 us per frame (average of 600 frames); pelvis at X=5317.202 Y=0.501 Z=39.771 cm
+LogSunturn: body: 104 bones written, 15.9 us per frame (average of 600 frames); pelvis at X=5718.853 Y=0.324 Z=197.669 cm
+LogSunturn: body: 104 bones written, 17.8 us per frame (average of 600 frames); pelvis at X=5774.803 Y=-1.374 Z=13.696 cm
+LogSunturn: body: 104 bones written, 35.4 us per frame (average of 600 frames); pelvis at X=5801.560 Y=0.324 Z=92.431 cm
+LogSunturn: body: 104 bones written, 19.3 us per frame (average of 600 frames); pelvis at X=6936.292 Y=0.324 Z=153.862 cm
+LogSunturn: body: 104 bones written, 20.0 us per frame (average of 600 frames); pelvis at X=8221.242 Y=0.324 Z=1.361 cm
+LogSunturn: body: 104 bones written, 12.8 us per frame (average of 600 frames); pelvis at X=8249.512 Y=0.394 Z=4.565 cm
+LogSunturn: body: 104 bones written, 27.7 us per frame (average of 600 frames); pelvis at X=8980.064 Y=0.207 Z=38.157 cm
+LogSunturn: body: 104 bones written, 28.6 us per frame (average of 600 frames); pelvis at X=9997.733 Y=-0.342 Z=25.850 cm
+LogSunturn: body: 104 bones written, 28.0 us per frame (average of 600 frames); pelvis at X=9426.505 Y=0.325 Z=138.923 cm
+LogSunturn: replay finished: 3726 updates, 29 marks, events 128/128 matched, digest 8425b391d40eb753 expected 8425b391d40eb753 RESULT OK
+LogSunturn: body: 104 bones written, 23.1 us per frame (average of 600 frames); pelvis at X=10104.300 Y=1.878 Z=76.272 cm
+
+# Body_breath.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 30.4 us per frame (average of 600 frames); pelvis at X=5334.187 Y=6.037 Z=38.778 cm
+LogSunturn: body: 104 bones written, 25.3 us per frame (average of 600 frames); pelvis at X=5332.210 Y=1.754 Z=36.721 cm
+LogSunturn: body: 104 bones written, 19.7 us per frame (average of 600 frames); pelvis at X=5316.604 Y=0.467 Z=29.548 cm
+LogSunturn: body: 104 bones written, 20.4 us per frame (average of 600 frames); pelvis at X=5563.144 Y=0.318 Z=93.573 cm
+LogSunturn: body: 104 bones written, 19.3 us per frame (average of 600 frames); pelvis at X=5783.776 Y=0.324 Z=383.714 cm
+LogSunturn: body: 104 bones written, 26.1 us per frame (average of 600 frames); pelvis at X=5284.487 Y=-0.240 Z=34.285 cm
+LogSunturn: body: 104 bones written, 24.2 us per frame (average of 600 frames); pelvis at X=6587.125 Y=0.324 Z=132.465 cm
+LogSunturn: body: 104 bones written, 20.6 us per frame (average of 600 frames); pelvis at X=7651.761 Y=0.324 Z=-1.278 cm
+LogSunturn: body: 104 bones written, 19.1 us per frame (average of 600 frames); pelvis at X=8221.090 Y=0.293 Z=-4.133 cm
+LogSunturn: body: 104 bones written, 21.6 us per frame (average of 600 frames); pelvis at X=8537.720 Y=0.278 Z=34.197 cm
+LogSunturn: body: 104 bones written, 31.1 us per frame (average of 600 frames); pelvis at X=9390.919 Y=0.325 Z=148.129 cm
+LogSunturn: body: 104 bones written, 30.2 us per frame (average of 600 frames); pelvis at X=9523.310 Y=-0.203 Z=98.490 cm
+LogSunturn: body: 104 bones written, 27.5 us per frame (average of 600 frames); pelvis at X=9855.099 Y=0.324 Z=244.097 cm
+LogSunturn: replay finished: 3726 updates, 29 marks, events 128/128 matched, digest 8425b391d40eb753 expected 8425b391d40eb753 RESULT OK
+
+# r_A.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 31.8 us per frame (average of 600 frames); pelvis at X=5333.120 Y=4.478 Z=38.421 cm
+LogSunturn: body: 104 bones written, 24.8 us per frame (average of 600 frames); pelvis at X=2741.635 Y=1.308 Z=83.856 cm
+LogSunturn: body: 104 bones written, 24.1 us per frame (average of 600 frames); pelvis at X=2800.258 Y=-0.312 Z=69.211 cm
+LogSunturn: body: 104 bones written, 28.2 us per frame (average of 600 frames); pelvis at X=2932.721 Y=0.527 Z=76.203 cm
+LogSunturn: body: 104 bones written, 28.9 us per frame (average of 600 frames); pelvis at X=3435.202 Y=0.384 Z=258.450 cm
+LogSunturn: body: 104 bones written, 27.5 us per frame (average of 600 frames); pelvis at X=3833.401 Y=0.224 Z=39.930 cm
+LogSunturn: body: 104 bones written, 28.3 us per frame (average of 600 frames); pelvis at X=4244.081 Y=0.408 Z=23.656 cm
+LogSunturn: body: 104 bones written, 30.6 us per frame (average of 600 frames); pelvis at X=3814.723 Y=3.662 Z=251.108 cm
+LogSunturn: body: 104 bones written, 25.3 us per frame (average of 600 frames); pelvis at X=4579.619 Y=0.323 Z=183.319 cm
+LogSunturn: body: 104 bones written, 28.6 us per frame (average of 600 frames); pelvis at X=4924.999 Y=0.210 Z=35.932 cm
+LogSunturn: body: 104 bones written, 28.4 us per frame (average of 600 frames); pelvis at X=5436.008 Y=0.243 Z=18.779 cm
+LogSunturn: body: 104 bones written, 33.2 us per frame (average of 600 frames); pelvis at X=5627.889 Y=-0.415 Z=40.506 cm
+LogSunturn: body: 104 bones written, 29.3 us per frame (average of 600 frames); pelvis at X=6336.871 Y=0.354 Z=49.061 cm
+LogSunturn: body: 104 bones written, 33.1 us per frame (average of 600 frames); pelvis at X=7811.432 Y=0.363 Z=19.384 cm
+LogSunturn: replay finished: 5564 updates, 17 marks, events 137/137 matched, digest 687493cdf1204f21 expected 687493cdf1204f21 RESULT OK
+
+# r_B.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 32.0 us per frame (average of 600 frames); pelvis at X=5334.050 Y=5.841 Z=38.736 cm
+LogSunturn: body: 104 bones written, 23.1 us per frame (average of 600 frames); pelvis at X=5332.210 Y=1.754 Z=36.721 cm
+LogSunturn: body: 104 bones written, 21.7 us per frame (average of 600 frames); pelvis at X=5816.934 Y=0.396 Z=9.201 cm
+LogSunturn: body: 104 bones written, 24.2 us per frame (average of 600 frames); pelvis at X=5996.507 Y=0.240 Z=34.123 cm
+LogSunturn: body: 104 bones written, 23.1 us per frame (average of 600 frames); pelvis at X=6092.710 Y=0.207 Z=39.282 cm
+LogSunturn: body: 104 bones written, 23.6 us per frame (average of 600 frames); pelvis at X=6427.296 Y=0.466 Z=73.683 cm
+LogSunturn: body: 104 bones written, 28.4 us per frame (average of 600 frames); pelvis at X=6524.834 Y=-0.400 Z=33.892 cm
+LogSunturn: body: 104 bones written, 22.7 us per frame (average of 600 frames); pelvis at X=6588.037 Y=1.220 Z=36.428 cm
+LogSunturn: body: 104 bones written, 27.0 us per frame (average of 600 frames); pelvis at X=7203.432 Y=0.428 Z=11.443 cm
+LogSunturn: body: 104 bones written, 26.1 us per frame (average of 600 frames); pelvis at X=6722.839 Y=2.590 Z=9.962 cm
+LogSunturn: body: 104 bones written, 24.2 us per frame (average of 600 frames); pelvis at X=7125.299 Y=1.062 Z=35.316 cm
+LogSunturn: body: 104 bones written, 24.2 us per frame (average of 600 frames); pelvis at X=7449.236 Y=1.038 Z=37.075 cm
+LogSunturn: replay finished: 4122 updates, 19 marks, events 95/95 matched, digest e8476e68a6db4556 expected e8476e68a6db4556 RESULT OK
+
+# r_goal.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 27.6 us per frame (average of 600 frames); pelvis at X=5333.458 Y=4.994 Z=38.542 cm
+LogSunturn: body: 104 bones written, 23.7 us per frame (average of 600 frames); pelvis at X=5332.210 Y=1.754 Z=36.721 cm
+LogSunturn: body: 104 bones written, 24.4 us per frame (average of 600 frames); pelvis at X=5654.732 Y=0.346 Z=32.232 cm
+LogSunturn: body: 104 bones written, 24.8 us per frame (average of 600 frames); pelvis at X=6162.317 Y=0.358 Z=36.538 cm
+LogSunturn: body: 104 bones written, 28.2 us per frame (average of 600 frames); pelvis at X=6913.026 Y=0.226 Z=40.386 cm
+LogSunturn: body: 104 bones written, 25.9 us per frame (average of 600 frames); pelvis at X=6502.720 Y=-0.304 Z=34.367 cm
+LogSunturn: body: 104 bones written, 27.0 us per frame (average of 600 frames); pelvis at X=6577.032 Y=0.231 Z=40.455 cm
+LogSunturn: body: 104 bones written, 26.3 us per frame (average of 600 frames); pelvis at X=5332.595 Y=2.053 Z=36.857 cm
+LogSunturn: replay finished: 2974 updates, 8 marks, events 50/50 matched, digest 34c1bfed92fb8254 expected 34c1bfed92fb8254 RESULT OK
+
+# Body_start_1.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 32.0 us per frame (average of 600 frames); pelvis at X=5333.015 Y=4.212 Z=38.396 cm
+LogSunturn: body: 104 bones written, 29.2 us per frame (average of 600 frames); pelvis at X=5338.169 Y=7.084 Z=38.454 cm
+
+# Body_start_2.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 32.2 us per frame (average of 600 frames); pelvis at X=5333.229 Y=4.657 Z=38.464 cm
+LogSunturn: body: 104 bones written, 34.5 us per frame (average of 600 frames); pelvis at X=5336.865 Y=6.072 Z=38.207 cm
+
+# Body_start_3.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 29.9 us per frame (average of 600 frames); pelvis at X=5333.273 Y=4.731 Z=38.479 cm
+
+# Body_start_4.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: the lab wears r3_e (body_r3_e, 103 bones, skirt yes, braid bones 2); her measures in the lab
+LogSunturn: body: body_r3_e, mesh /Game/Sunturn/Gen/Body/body_r3_e/body_r3_e.body_r3_e, 104 bones (rig, root, pelvis, spine_01, spine_02, spine_03 ...), yaw 0 (-SunturnBodyYaw)
+LogSunturn: body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: none; mesh bones the lab does not name: rig (follows its parent; reference location X=0.000 Y=0.000 Z=0.000 scale X=100.000 Y=100.000 Z=100.000)
+LogSunturn: body: reference pose pelvis at X=2.270 Y=-0.324 Z=87.215 cm (component space), rotation P=-6.797126 Y=6.959625 R=88.643073
+LogSunturn: body: reference pose head at X=3.566 Y=-0.324 Z=148.816 cm (component space), rotation P=-19.575651 Y=22.395713 R=82.138917
+LogSunturn: body: reference pose thigh_l at X=2.270 Y=-11.348 Z=85.918 cm (component space), rotation P=3.967008 Y=4.917942 R=-77.770325
+LogSunturn: body: reference pose thigh_r at X=2.270 Y=10.051 Z=85.918 cm (component space), rotation P=6.022374 Y=4.933251 R=-101.369865
+LogSunturn: body: reference pose hand_r at X=-2.238 Y=37.787 Z=96.768 cm (component space), rotation P=16.003198 Y=4.792717 R=-146.842117
+LogSunturn: body: reference pose foot_l at X=-0.973 Y=-24.965 Z=15.238 cm (component space), rotation P=19.766473 Y=34.610111 R=-58.428079
+LogSunturn: body: 104 bones written, 29.8 us per frame (average of 600 frames); pelvis at X=5334.303 Y=6.202 Z=38.813 cm
+
+# Body_fallback.log
+LogSunturn: feel lab: body.json names r3_e (asset body_r3_e, rest file C:/Sunturn/Sunturn/Content/Sunturn/Data/body/rest_r3_e.json: 33405 bytes)
+LogSunturn: feel lab: body: body_r3_e is not imported (gen_manifest.json "skeletal" does not list it): the capsule figure, pass O's measures
