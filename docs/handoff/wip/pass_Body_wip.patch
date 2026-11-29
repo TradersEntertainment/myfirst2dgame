@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
-index 076c179..bccc0d0 100644
+index 076c179..8cadb8e 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 @@ -310,8 +310,8 @@ bool parse_body_rest(std::string_view text, BodyRest& out, std::vector<std::stri
@@ -82,8 +82,127 @@ index 076c179..bccc0d0 100644
          for (std::size_t j = 0; j < nj; ++j) {
              const std::size_t bi = static_cast<std::size_t>(sr.bone[c][j]);
              const BodyV3 aim_now = sub(state.x[c][j + 1], state.x[c][j]);
+@@ -726,6 +741,118 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+     }
+ }
+ 
++// ------------------------------------------------------------------------------------------------- hands, free arm, gaze
++
++namespace body_detail {
++
++bool in_subtree(const BodyRest& rest, std::size_t j, std::size_t i) {
++    std::int32_t q = static_cast<std::int32_t>(j);
++    while (q >= 0) {
++        if (static_cast<std::size_t>(q) == i) return true;
++        q = rest.bones[static_cast<std::size_t>(q)].parent;
++    }
++    return false;
++}
++
++BodyM3 axis_angle(BodyV3 axis, double ang) {
++    const BodyV3 a = norm(axis);
++    return cols(turn(BodyV3{1.0, 0.0, 0.0}, a, ang), turn(BodyV3{0.0, 1.0, 0.0}, a, ang), turn(BodyV3{0.0, 0.0, 1.0}, a, ang));
++}
++
++// the bone i and everything hanging from it turned by r about i's head
++void turn_subtree(const BodyRest& rest, BodyPose& pose, std::size_t i, const BodyM3& r) {
++    const BodyV3 pivot = pose.pos[i];
++    for (std::size_t j = i; j < rest.bones.size(); ++j) {
++        if (!in_subtree(rest, j, i)) continue;
++        pose.pos[j] = add(pivot, body_apply(r, sub(pose.pos[j], pivot)));
++        pose.rot[j] = body_mul(r, pose.rot[j]);
++    }
++}
++
++}  // namespace body_detail
++
++void body_present_apply(const BodyRest& rest, const FigureSkeleton& sk, const BodyPresent& in, BodyPose& pose) {
++    using namespace body_detail;
++    if (pose.pos.size() != rest.bones.size()) return;
++    const std::int32_t head_i = body_bone(rest, "head");
++    // 1. a free arm: a soft elbow, its hand off her face
++    for (std::size_t k = 0; k < 2 && in.free_arm; ++k) {
++        if (sk.on_pole[k]) continue;
++        const BodyLimb& am = rest.arm[k];
++        const std::size_t a = static_cast<std::size_t>(am.a);
++        const std::size_t b = static_cast<std::size_t>(am.b);
++        const std::size_t c = static_cast<std::size_t>(am.c);
++        const BodyV3 root = pose.pos[a];
++        BodyV3 target = pose.pos[c];
++        if (head_i >= 0) {
++            // (her face: ahead of and above the head joint, in the head's own frame)
++            const BodyM3 dhd = body_delta(rest, pose, head_i);
++            const BodyV3 hp = add(pose.pos[static_cast<std::size_t>(head_i)], add(body_apply(dhd, BodyV3{0.09, 0.0, 0.0}), body_apply(dhd, BodyV3{0.0, 0.07, 0.0})));
++            const BodyV3 d = sub(target, hp);
++            if (length(d) < in.face_clear) {
++                // (out from her face and a little down: a hand near the mouth is brought to her collar's side)
++                const BodyV3 out = norm_or(add(norm_or(d, BodyV3{0.0, -1.0, 0.0}), BodyV3{0.0, -0.6, 0.0}), BodyV3{0.0, -1.0, 0.0});
++                target = add(hp, mul(out, in.face_clear));
++            }
++        }
++        const double most = in.free_reach * (am.l1 + am.l2);
++        const BodyV3 dr = sub(target, root);
++        if (length(dr) > most) target = add(root, mul(norm(dr), most));
++        if (length(sub(target, pose.pos[c])) < 1.0e-4) continue;
++        const BodyV3 hint = sub(pose.pos[b], add(root, mul(norm(sub(pose.pos[c], root)), dot(sub(pose.pos[b], root), norm(sub(pose.pos[c], root))))));
++        const TwoBone tb = two_bone(root, target, am.l1, am.l2, length(hint) > 1.0e-4 ? hint : body_apply(body_delta(rest, pose, am.a), am.bend));
++        // the upper arm onto its new line (the whole arm with it), then the forearm (the hand with it)
++        const BodyV3 ua_now = sub(pose.pos[b], root);
++        const BodyV3 ua_new = sub(tb.mid, root);
++        const BodyV3 ax1 = cross(ua_now, ua_new);
++        const double s1 = length(ax1);
++        if (s1 > 1.0e-9) turn_subtree(rest, pose, a, axis_angle(ax1, std::atan2(s1, dot(ua_now, ua_new))));
++        const BodyV3 fa_now = sub(pose.pos[c], pose.pos[b]);
++        const BodyV3 fa_new = sub(tb.end, pose.pos[b]);
++        const BodyV3 ax2 = cross(fa_now, fa_new);
++        const double s2 = length(ax2);
++        if (s2 > 1.0e-9) turn_subtree(rest, pose, b, axis_angle(ax2, std::atan2(s2, dot(fa_now, fa_new))));
++    }
++    // 2. the fingers: closed round the pole, or relaxed
++    static constexpr std::array<std::string_view, 4> fingers = {"index", "middle", "ring", "pinky"};
++    for (std::size_t k = 0; k < 2 && in.hands; ++k) {
++        const BodyLimb& am = rest.arm[k];
++        if (am.knuck_from < 0 || am.knuck_to < 0 || am.c < 0) continue;
++        const std::string side = k == 0 ? "_l" : "_r";
++        const double per = (sk.on_pole[k] ? in.curl_held_deg : in.curl_free_deg) * pi / 180.0;
++        const BodyM3 dh = body_delta(rest, pose, am.c);
++        const BodyV3 knuck_rest = norm(sub(rest.bones[static_cast<std::size_t>(am.knuck_to)].head, rest.bones[static_cast<std::size_t>(am.knuck_from)].head));
++        const BodyV3 hand_rest = rest.bones[static_cast<std::size_t>(am.c)].head;
++        const BodyV3 tip_rest = rest.bones[static_cast<std::size_t>(am.tip)].head;
++        const BodyV3 fdir = norm(sub(tip_rest, hand_rest));
++        // the palm faces her thighs at rest (the generator's A-pose): toward her hips' middle
++        const BodyV3 palm = norm_or(perp(sub(rest.hip_mid, hand_rest), fdir), BodyV3{0.0, -1.0, 0.0});
++        const double sgn = dot(cross(knuck_rest, fdir), palm) >= 0.0 ? 1.0 : -1.0;
++        const BodyV3 axis_w = body_apply(dh, knuck_rest);
++        for (const std::string_view f : fingers) {
++            for (std::int32_t j = 1; j <= 3; ++j) {
++                const std::int32_t bi = body_bone(rest, std::string(f) + "_0" + st::fmt_int(static_cast<std::int64_t>(j)) + side);
++                if (bi < 0) continue;
++                turn_subtree(rest, pose, static_cast<std::size_t>(bi), axis_angle(axis_w, sgn * per * (j == 3 ? 0.7 : 1.0)));
++            }
++        }
++    }
++    // 3. her gaze onto the point she strikes
++    if (head_i >= 0 && in.look_weight > 0.0) {
++        const std::size_t hi = static_cast<std::size_t>(head_i);
++        const BodyV3 fwd = body_apply(body_delta(rest, pose, head_i), BodyV3{1.0, 0.0, 0.0});
++        const BodyV3 want = norm_or(sub(in.look_at, pose.pos[hi]), fwd);
++        const BodyV3 ax = cross(fwd, want);
++        const double sn = length(ax);
++        if (sn > 1.0e-9) {
++            double ang = std::atan2(sn, dot(fwd, want));
++            const double most = in.look_most_deg * pi / 180.0;
++            ang = (ang > most ? most : ang) * (in.look_weight > 1.0 ? 1.0 : in.look_weight);
++            turn_subtree(rest, pose, hi, axis_angle(ax, ang));
++        }
++    }
++}
++
+ // ------------------------------------------------------------------------------------------------- the braid
+ 
+ void body_hair_apply(const BodyRest& rest, const std::array<BodyV3, figure_chain_points>& chain, std::int32_t count,
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
-index d66d97c..d65f4c4 100644
+index d66d97c..ef7c869 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 @@ -71,9 +71,12 @@ constexpr std::int32_t body_skirt_bones = 3;      // per chain, belt to hem
@@ -117,8 +236,36 @@ index d66d97c..d65f4c4 100644
                                    // cloth: without gravity in the springs a turn would throw a panel up over the belt)
      double thigh_margin = 0.02;   // m beyond the thighs' radius
      bool ring = true;             // the ring pass on (off: for looking at the springs alone)
+@@ -178,6 +183,27 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+ void body_hair_apply(const BodyRest& rest, const std::array<BodyV3, figure_chain_points>& chain, std::int32_t count,
+                      BodyPose& pose);
+ 
++// ---- her hands, her free arm and her gaze (body stage 1, item 7): presentation after the solve ----
++// With fused fingers a hand has two attitudes: on the pole its fingers close round it (the finger bones curl toward the
++// palm), off it they are relaxed, a little curled, in line with the forearm. A free arm is a counterweight with a soft
++// elbow: it never reaches its full length (its wrist is drawn in to `free_reach` of the arm), and it keeps its hand
++// off her face (`face_clear` from it). From the snap to the contact her head turns onto the point she
++// strikes (`look_weight` 0..1 toward `look_at`, at most `look_most_deg` from where the lab holds it). Every bone keeps
++// its length; the arm's chain, the fingers and the head turn as rigid subtrees. Call after body_skirt_step and before
++// body_hair_apply (a braid hangs from the head as it is then).
++struct BodyPresent {
++    bool hands = true;
++    bool free_arm = true;
++    double curl_held_deg = 62.0;  // per finger joint, on the pole
++    double curl_free_deg = 22.0;  // per finger joint, off it
++    double free_reach = 0.86;     // of the arm's length
++    double face_clear = 0.22;     // m from her face (9 cm ahead of the head joint, 7 cm above it)
++    BodyV3 look_at;
++    double look_weight = 0.0;
++    double look_most_deg = 40.0;
++};
++void body_present_apply(const BodyRest& rest, const FigureSkeleton& sk, const BodyPresent& in, BodyPose& pose);
++
+ // ---- small maths the tests and tools use ----
+ BodyM3 body_mul(const BodyM3& a, const BodyM3& b);
+ BodyM3 body_transpose(const BodyM3& a);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 1d03043..5892af3 100644
+index 1d03043..2186e39 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -818,6 +818,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
@@ -208,21 +355,25 @@ index 1d03043..5892af3 100644
                  pitch -= 2.5f * deg;
              }
              solve_two_bone(hip, goal, ms_.thigh_len, ms_.shin_len, bend, knee, end);
-@@ -4345,10 +4362,13 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4345,6 +4362,9 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
              braid_.z = st::lerp(braid_.z, a3.z - (braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
          }
      }
-+    // (body stage 1: the scarf's end, the coat's tail and flaps in proportion to her legs: pass O's links and radii
-+    // on a shorter figure reach past her knees and are combed by her shins at every step)
++    // (body stage 1: the coat's tail and flaps below in proportion to her legs: pass O's links and radii on a shorter
++    // figure reach past her knees and are combed by her shins at every step)
 +    const float cs = ms_.leg() == FigureMeasures{}.leg() ? 1.0f : ms_.leg_scale();
      // ---- the scarf's free end: light, from the back of her neck; it flutters in her wake ----
      {
          ChainLook look;
--        look.link = 0.125f;
-+        look.link = 0.125f * cs;
-         look.drag = 0.952f;
-         look.stiff = 0.6f;
-         look.straight = 0.02f;
+@@ -4355,7 +4375,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+         look.hang = 0.012f;
+         look.flutter = 30.0f;
+         look.weight = 2.0f;
+-        look.carry = 0.5f;
++        look.carry = cs != 1.0f ? 0.7f : 0.5f;   // (body stage 1: her own measures: it goes with her neck a little more)
+         look.follow = 0.05f;
+         look.passes = 3;
+         const st::Vec3 a3 = sk.neck - cf * 0.10f + cu * 0.02f;
 @@ -4380,7 +4400,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
      // ---- the coat's back tail: wool, soft in its links (the hem lags a take-off, slaps on a landing) ----
      {
@@ -272,10 +423,10 @@ index 1d03043..5892af3 100644
          const st::Vec2 rest = st::normalized(st::Vec2{0.10f * pf.x, -1.0f});
          FigureChain& c = flap_[k];
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index ac0f6a4..4a55614 100644
+index ac0f6a4..ee2634c 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -223,3 +223,73 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+@@ -223,3 +223,108 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
  - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
  - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
  - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
@@ -349,27 +500,295 @@ index ac0f6a4..4a55614 100644
 +   doubled the pops (A 29, B 60), not kept.
 +After 1 + 2: A 7 / 0 (14 / 0), B 27 / 2 on, 31 / 3 off (26 / 3), goal 0 / 0 (0 / 0), showpiece 32 / 1 on, 50 / 16 off
 +(49 / 14). Slide 0. Digests unchanged.
++4. Her pelvis rises out of a sink eased (never more than a fifth of what is left in a step; was 1.1 cm a step).
++5. Her standing knees keep a little bend: the sink's reach 0.985 of her leg (pass O 0.996) and a planted foot's reach
++   0.987 (0.998): a leg at its full length throws its knee 5-7 cm at the least change (goal #353: a settling step lifted
++   a straight rear leg).
++6. The capsule coat's tail and flaps in proportion to her legs (links, anchors, the legs' radii x leg_scale): pass O's
++   on her shorter legs reached past the knees and were combed by the shins (B #1881, #3649 flap pops).
++7. The scarf's end goes with her neck a little more (carry 0.5 -> 0.7): after the freeze at #1431-1434 its link popped.
++   Tried and thrown away: her stance's feet apart x leg_scale (no gain, the showpiece worse), the scarf's links x
++   leg_scale (no change), a pace limit on the scarf (19 cloth pops).
++Every change is gated on "her measures are not the lab's own" (ms_.leg() != the default's, or the ankle 0.08), so the
++default figure is byte-identical (cmp of figure-measures on and off against the reference, after every change).
++**Result (her measures, pops_ceiling.awk green): A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0
++(0 / 0), showpiece 31 / 0 on, 49 / 14 off (49 / 14). Slide 0.00000. Four digests unchanged.**
++
++## Step A4 - her hands, free arm and gaze (item 7) and the staff (the owner's ask)
++- `st_lab_body.h: body_present_apply` (after the skirt's springs, before the braid; dump-bones calls it, `--present off`
++  for looking without): (1) a free arm (not on the pole) never at full length: its wrist drawn in to 0.86 of her arm
++  (a soft elbow, a counterweight, not a flung paddle) and kept 0.22 m off her face (9 cm ahead of / 7 cm above the head
++  joint; it is brought out and a little down); the arm re-solved with her lengths, its chain turned as a rigid subtree;
++  (2) her fused fingers: the finger bones (index/middle/ring/pinky 01-03) curl toward the palm, 62 degrees a joint on
++  the pole (the hand reads as holding), 22 off it (relaxed, in line with the forearm); (3) her gaze: from the snap to
++  the contact (dump-bones: the strike's Sweep while the pole is aimed or on the snap step, eased in at 0.35 a step and
++  out at 0.08) her head turns onto the pole's lit end (on the lamp), at most 40 degrees. Every bone keeps its length.
++  Tests (test_body.cpp `present`): lengths and rotations, a hand at her mouth taken off her face, the head onto the
++  point, the held hand's fingers curl, everything off = untouched.
++- The staff: `pipeline/body/wear.py: Staff` (draw_body.py `STAFF = True`, `--body-pole` for the plain pole; cache key
++  'staff2'). The generated piece (r3_staff/model_2k.glb, 12312 vertices) measured by its radius along its long axis:
++  shaft to u 0.70 (radius 0.0155 a unit), collar, clock u 0.775-0.925, lantern cage 0.925-1.0. Fitted at every cell:
++  the head and the shaft's thickness at 0.95 m a unit (clock 0.17 m across, shaft 1.5 cm: the pole's own), the shaft's
++  LENGTH alone stretched so that the cage's centre is the pole's tip (the flame burns in the cage) and the butt is its
++  foot; bent with the lab's pole (every vertex at its arc length along the pole's parts as drawn, the vault's plant and
++  the press at a contact bow it); the clock's face toward the camera (first fit had it edge-on: fixed, looked at,
++  /tmp/bm1/look/STF99.png). The dial's hand is the generated one, untouched.
++- Looked at: strike close 118-150 (/tmp/bm1/look/STR99.png): contact with the head on the lamp, held hands closed round
++  the staff, the free arm still behind her at the contact but bent; the staff's clock reads at close scale.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
-index 6742e0c..d995d4e 100644
+index 6742e0c..c8ca63c 100644
 --- a/native/demo/draw_body.py
 +++ b/native/demo/draw_body.py
-@@ -34,6 +34,7 @@ import figure  # noqa: E402
+@@ -34,10 +34,14 @@ import figure  # noqa: E402
  
  STATE = {'on': False, 'rest': None, 'tag': None, 'samples': 24, 'tool': None, 'frames': {}, 'sprites': {}, 'style': 'on'}
  MARGIN = 0.45          # metres round her bones and pole that the sprite's border keeps
 +LIGHT = 'rim2'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
++STAFF = True           # the clock-headed staff in place of the plain pole (pipeline/body/wear.py Staff; --body-pole: the pole)
  
  
  def take_args(argv):
-@@ -160,7 +161,7 @@ def _render(frames, style):
+-    """Strips --body [rest], --body-samples n, --body-tool path from argv; with --body, replaces draw_breath's dump."""
++    """Strips --body [rest], --body-samples n, --body-tool path, --body-pole from argv; with --body, replaces
++    draw_breath's dump."""
++    global STAFF
+     out = []
+     i = 0
+     while i < len(argv):
+@@ -50,6 +54,8 @@ def take_args(argv):
+         elif a == '--body-samples':
+             STATE['samples'] = int(argv[i + 1])
+             i += 1
++        elif a == '--body-pole':
++            STAFF = False
+         elif a == '--body-tool':
+             STATE['tool'] = os.path.abspath(argv[i + 1])
+             i += 1
+@@ -160,7 +166,7 @@ def _render(frames, style):
          cell = {'bones': {names[i]: bf['b'][i][:7] for i in range(len(names))}, 'pole': bf['pole'], 'tip': bf['lab']['pole_tip'],
                  'lights': bf['lights'], 'cam': [[float(v) for v in cam.p], _target(cam), BD_PROBE.probe['lab']['camera']['fov_v']],
                  'border': border}
 -        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend)], sort_keys=True).encode()).hexdigest()[:16]
-+        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend), LIGHT], sort_keys=True).encode()).hexdigest()[:16]
++        key = hashlib.sha1(json.dumps([cell, STATE['samples'], os.path.getmtime(blend), LIGHT, STAFF and 'staff2'], sort_keys=True).encode()).hexdigest()[:16]
          out = os.path.join(cache, '%s_%05d_%s.png' % (style, f['step'], key))
          STATE['sprites'][(style, f['step'])] = (out, border)
          if not os.path.exists(out):
+@@ -168,7 +174,7 @@ def _render(frames, style):
+             cells.append(cell)
+     if not cells:
+         return
+-    job = {'blend': blend, 'W': ds.W, 'H': ds.H, 'samples': STATE['samples'], 'cells': cells}
++    job = {'blend': blend, 'W': ds.W, 'H': ds.H, 'samples': STATE['samples'], 'cells': cells, 'staff': STAFF}
+     jp = os.path.join(cache, 'job_%s.json' % style)
+     with open(jp, 'w') as fh:
+         json.dump(job, fh)
+diff --git a/native/demo/feel_tool_body.cpp b/native/demo/feel_tool_body.cpp
+index 85f5931..1562e49 100644
+--- a/native/demo/feel_tool_body.cpp
++++ b/native/demo/feel_tool_body.cpp
+@@ -128,6 +128,8 @@ int cmd_dump_bones(int argc, char** argv) {
+     tuning.ring = sk_parts == "all" || sk_parts == "ring";
+     tuning.thighs = sk_parts == "all" || sk_parts == "thighs";
+     stdemo::LabWorldView wv;
++    stdemo::BodyPresent present;
++    double look_w = 0.0;
+     const double dt = static_cast<double>(st::body_step_dt);
+     while (!rp.finished()) {
+         rp.step(lab, nullptr);
+@@ -139,6 +141,15 @@ int cmd_dump_bones(int argc, char** argv) {
+         const bool air = lab.body().phase == st::BodyPhase::Airborne;
+         const double speed = std::fabs(static_cast<double>(lab.body().vel.x));
+         stdemo::body_skirt_step(rest, tuning, speed, air, dt, skirt, pose);
++        // her hands, her free arm and her gaze (item 7): from the snap to the contact her head is on the point (the
++        // pole's lit end, which the lab puts on it), eased in quickly and out slowly
++        {
++            const bool striking = lab.strike().phase == st::StrikePhase::Sweep && (fig.pole_aimed() || fig.snap_step());
++            look_w += ((striking ? 1.0 : 0.0) - look_w) * (striking ? 0.35 : 0.08);
++            present.look_weight = look_w;
++            present.look_at = stdemo::BodyV3{static_cast<double>(sk.pole_tip.x), static_cast<double>(sk.pole_tip.y) + pose.drop, static_cast<double>(sk.pole_tip.z)};
++            if (arg_of(argc, argv, "--present", "on") != "off") stdemo::body_present_apply(rest, sk, present, pose);
++        }
+         const stdemo::FigureChain& br = fig.braid();
+         std::array<stdemo::BodyV3, stdemo::figure_chain_points> chain = {};
+         for (std::size_t k = 0; k < chain.size(); ++k) {
+diff --git a/native/demo/test_body.cpp b/native/demo/test_body.cpp
+index 67658d5..ce140f1 100644
+--- a/native/demo/test_body.cpp
++++ b/native/demo/test_body.cpp
+@@ -11,6 +11,8 @@
+ //   her measures in the lab, the solve lowers nothing and no limb falls short when she stands;
+ // - the coat skirt's springs: deterministic, lengths kept, out of the thighs, the hem round, a bell with speed, a
+ //   figure without a skirt passed through untouched; a free braid aimed along the lab's braid.
++// - items 6-8 (r3_e): a coat open in front (chains only where there is cloth) whose tails fly behind her at a run; her
++//   hands, free arm and gaze after the solve (lengths kept, a free hand off her face, the head onto the point).
+ #include <array>
+ #include <cmath>
+ #include <cstddef>
+@@ -565,6 +567,139 @@ void test_hair_chain(Suite& s) {
+     s.expect(rest.hair.count > 0 || same, "a figure without free hair passes through untouched");
+ }
+ 
++// items 6-8 (the animator, r3_e): a coat open in front (chains only where there is cloth), its tails behind her at a run
++void test_open_coat(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    if (rest.bones.empty()) return;
++    if (!rest.skirt.present) add_test_skirt(rest);
++    // drop the front chain: seven chains from 45 to 315 degrees, an opening in front
++    BodyRest open = rest;
++    for (std::size_t c = 0; c + 1 < 8; ++c) {
++        open.skirt.bone[c] = rest.skirt.bone[c + 1];
++        open.skirt.point[c] = rest.skirt.point[c + 1];
++        open.skirt.angle_deg[c] = rest.skirt.angle_deg[c + 1];
++    }
++    open.skirt.count = 7;
++    const stdemo::BodySkirtTuning tun;
++    const double dt = static_cast<double>(st::body_step_dt);
++    auto run = [&](std::vector<double>& trace, double& behind_stand, double& behind_run, double& worst_len) {
++        stdemo::BodySkirt st;
++        BodyPose pose;
++        double x = 0.0;
++        double v = 0.0;
++        worst_len = 0.0;
++        for (std::int32_t i = 0; i < 480; ++i) {
++            const double want = i >= 240 ? 4.8 : 0.0;
++            v += (want - v) * 0.05;
++            x += v * dt;
++            stdemo::body_solve(open, stand_at(open, x), upright(), open.hip_h, open.ankle_h, pose);
++            stdemo::body_skirt_step(open, tun, v, false, dt, st, pose);
++            double behind = 0.0;
++            for (std::size_t c = 0; c < 7; ++c) {
++                behind += (open.hip_mid.x + x - st.x[c][3].x) / 7.0;
++                for (std::size_t j = 1; j <= 3; ++j) {
++                    trace.push_back(st.x[c][j].x);
++                    trace.push_back(st.x[c][j].z);
++                    worst_len = std::fmax(worst_len, std::fabs(len(sub(st.x[c][j], st.x[c][j - 1])) -
++                                                               len(sub(open.skirt.point[c][j], open.skirt.point[c][j - 1]))));
++                }
++            }
++            if (i == 230) behind_stand = behind;
++            if (i == 470) behind_run = behind;
++        }
++        check_pose(s, open, pose, "the open coat");
++    };
++    std::vector<double> t1;
++    std::vector<double> t2;
++    double bs = 0.0;
++    double br = 0.0;
++    double wl = 0.0;
++    run(t1, bs, br, wl);
++    double a = 0.0;
++    double b = 0.0;
++    double c = 0.0;
++    run(t2, a, b, c);
++    s.expect(t1 == t2, "the open coat's springs are deterministic");
++    s.expect(wl < 1.0e-6, "the open coat's bones keep their lengths (" + f6(wl) + ")");
++    s.expect(br > bs + 0.05, "at a run her tails fly behind her (the hem " + f6(bs) + " -> " + f6(br) + " m behind her hips)");
++    // the figure of round 3 (pipeline/body/rest_r3_e.json, beside the test body's file): seven chains, a ponytail of two
++    const std::size_t slash = g_rest_path.find_last_of('/');
++    const std::string r3 = (slash == std::string::npos ? std::string() : g_rest_path.substr(0, slash + 1)) + "rest_r3_e.json";
++    std::string text;
++    if (read_file(r3, text)) {
++        BodyRest e;
++        std::vector<std::string> msgs;
++        s.expect(stdemo::parse_body_rest(text, e, msgs), "rest_r3_e.json reads " + (msgs.empty() ? std::string() : msgs[0]));
++        s.expect(e.skirt.present && e.skirt.count == 7 && e.hair.count == 2,
++                 "r3_e: her open coat has seven chains (none in front) and her ponytail two bones (" + st::fmt_int(e.skirt.count) + ", " +
++                     st::fmt_int(e.hair.count) + ")");
++    }
++}
++
++// item 7: her hands, her free arm and her gaze, after the solve
++void test_present(Suite& s) {
++    BodyRest rest;
++    s.expect(load_rest(rest), "the rest file reads");
++    if (rest.bones.empty()) return;
++    stdemo::FigureSkeleton sk = stand_at(rest, 0.0);
++    // her left hand flung up to her mouth, her right on the pole
++    const BodyV3 hd = rest.bones[static_cast<std::size_t>(stdemo::body_bone(rest, "head"))].head;
++    sk.hand[0] = st::Vec3{static_cast<float>(hd.x + 0.10), static_cast<float>(hd.y + 0.02), static_cast<float>(hd.z + 0.03)};
++    sk.on_pole = {false, true};
++    BodyPose pose;
++    stdemo::body_solve(rest, sk, upright(), rest.hip_h, rest.ankle_h, pose);
++    const BodyPose before = pose;
++    stdemo::BodyPresent in;
++    in.look_at = BodyV3{hd.x + 1.0, hd.y + 1.0, hd.z};
++    in.look_weight = 1.0;
++    stdemo::body_present_apply(rest, sk, in, pose);
++    check_pose(s, rest, pose, "hands, free arm and gaze");
++    const std::int32_t hi = stdemo::body_bone(rest, "head");
++    const BodyM3 dh = stdemo::body_delta(rest, pose, hi);
++    const BodyV3 face{pose.pos[static_cast<std::size_t>(hi)].x + dh.m[0] * 0.09 + dh.m[1] * 0.07, pose.pos[static_cast<std::size_t>(hi)].y + dh.m[3] * 0.09 + dh.m[4] * 0.07,
++                      pose.pos[static_cast<std::size_t>(hi)].z + dh.m[6] * 0.09 + dh.m[7] * 0.07};
++    const BodyV3 wrist = pose.pos[static_cast<std::size_t>(rest.arm[0].c)];
++    const BodyM3 db = stdemo::body_delta(rest, before, hi);
++    const BodyV3 face0{before.pos[static_cast<std::size_t>(hi)].x + db.m[0] * 0.09 + db.m[1] * 0.07, before.pos[static_cast<std::size_t>(hi)].y + db.m[3] * 0.09 + db.m[4] * 0.07,
++                       before.pos[static_cast<std::size_t>(hi)].z + db.m[6] * 0.09 + db.m[7] * 0.07};
++    s.expect(len(sub(before.pos[static_cast<std::size_t>(rest.arm[0].c)], face0)) < in.face_clear &&
++                 len(sub(wrist, face0)) > in.face_clear - 1.0e-6,
++             "a free hand is kept off her face (" + f6(len(sub(before.pos[static_cast<std::size_t>(rest.arm[0].c)], face0))) + " -> " + f6(len(sub(wrist, face0))) + " m)");
++    (void)face;
++    // the head turned toward the point, at most look_most_deg
++    auto fwd_of = [&](const BodyPose& p) {
++        const BodyM3 d = stdemo::body_delta(rest, p, hi);
++        return BodyV3{d.m[0], d.m[3], d.m[6]};
++    };
++    auto ang = [&](BodyV3 a, BodyV3 b) {
++        const double c = (a.x * b.x + a.y * b.y + a.z * b.z) / (len(a) * len(b));
++        return std::acos(c > 1.0 ? 1.0 : (c < -1.0 ? -1.0 : c)) * 180.0 / 3.14159265358979323846;
++    };
++    const BodyV3 to = sub(in.look_at, pose.pos[static_cast<std::size_t>(hi)]);
++    const double a0 = ang(fwd_of(before), sub(in.look_at, before.pos[static_cast<std::size_t>(hi)]));
++    const double a1 = ang(fwd_of(pose), to);
++    s.expect(a1 < a0 - 20.0 && ang(fwd_of(before), fwd_of(pose)) <= in.look_most_deg + 1.0e-6,
++             "her head turns onto the point (" + f6(a0) + " -> " + f6(a1) + " deg off it)");
++    // the hand on the pole closes: its middle finger's tip comes toward the palm
++    const std::int32_t m3 = stdemo::body_bone(rest, "middle_03_r");
++    const std::int32_t m1 = stdemo::body_bone(rest, "middle_01_r");
++    if (m3 >= 0 && m1 >= 0) {
++        const double moved = len(sub(sub(pose.pos[static_cast<std::size_t>(m3)], pose.pos[static_cast<std::size_t>(m1)]),
++                                     sub(before.pos[static_cast<std::size_t>(m3)], before.pos[static_cast<std::size_t>(m1)])));
++        s.expect(moved > 0.01, "the hand on the pole curls its fingers (" + f6(moved) + " m)");
++    }
++    // nothing at all with everything off
++    BodyPose same = before;
++    stdemo::BodyPresent off;
++    off.hands = false;
++    off.free_arm = false;
++    stdemo::body_present_apply(rest, sk, off, same);
++    bool eq = true;
++    for (std::size_t i = 0; i < same.pos.size(); ++i) eq = eq && len(sub(same.pos[i], before.pos[i])) == 0.0;
++    s.expect(eq, "with hands, arm and gaze off the pose passes through untouched");
++}
++
+ struct Test {
+     const char* name;
+     void (*fn)(Suite&);
+@@ -593,6 +728,8 @@ int main(int argc, char** argv) {
+         {"lab_frames_and_her_measures", test_lab_frames_and_her_measures},
+         {"skirt_springs", test_skirt_springs},
+         {"hair_chain", test_hair_chain},
++        {"open_coat", test_open_coat},
++        {"present", test_present},
+     };
+     Suite s;
+     std::int32_t run = 0;
+diff --git a/pipeline/body/figure.py b/pipeline/body/figure.py
+index eae2140..ddc06b2 100644
+--- a/pipeline/body/figure.py
++++ b/pipeline/body/figure.py
+@@ -22,6 +22,11 @@ RECORD = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'feel_playt
+ PY = '/opt/sunturn/venv/bin/python'
+ FEEL_TOOL = os.path.join(REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')
+ OUT = os.path.join(HERE, 'out')
++# the lamp-lighter's staff with the clock at its head (the owner's ask, round 3: in place of the plain pole); fitted to
++# the lab's pole by code at draw time (wear.py fit_staff): the shaft's length only is scaled, the lantern cage at the
++# pole's tip (where its flame burns), the clock just under it
++STAFF = os.path.join(REPO, 'pipeline', '_explore', 'lale_round3', 'r3_staff', 'model_2k.glb')
++STAFF_HEAD = 0.95      # metres per unit of the generated staff's head (its clock 0.17 m across; the shaft 1.5 cm thick)
+ 
+ 
+ def rest_path(tag=None):
 diff --git a/pipeline/body/out/r3_e/manifest.json b/pipeline/body/out/r3_e/manifest.json
 new file mode 100644
 index 0000000..1863c02
@@ -5595,7 +6014,7 @@ index 6d04605..61297a0 100644
      """Front, side and back of the rest figure: each skirt vertex in its chain's hue, darker down the chain; free hair
      in yellow; the trousers kept on the generator's leg weights in grey-blue; the rest of her pale grey."""
 diff --git a/pipeline/body/wear.py b/pipeline/body/wear.py
-index a7c466f..12f0e62 100644
+index a7c466f..4dcdfa3 100644
 --- a/pipeline/body/wear.py
 +++ b/pipeline/body/wear.py
 @@ -287,6 +287,19 @@ def setup_dusk(js):
@@ -5618,6 +6037,103 @@ index a7c466f..12f0e62 100644
      cam = bpy.data.cameras.new('cam')
      co = bpy.data.objects.new('cam', cam)
      sc.collection.objects.link(co)
+@@ -342,6 +355,72 @@ def pose_named(arm, bones):
+             pb.matrix_basis = rel.inverted() @ pw.inverted() @ world[b.name]
+ 
+ 
++class Staff:
++    """The generated staff (figure.STAFF), fitted to the lab's pole by code. Its long axis is the file's Z (Blender's
++    import: height 1, from -0.5 to 0.5). Found by its radius along it: the shaft (radius ~0.0155) up to u = 0.70, the
++    brass collar, the clock (u 0.775-0.925) and the lantern cage (u 0.925-1.0, its centre at u 0.96); the clock's face looks along the file's X. Fitted: the head
++    (u > 0.70) and the shaft's thickness at figure.STAFF_HEAD metres a unit; the shaft's LENGTH alone is scaled so that
++    the cage's centre is the pole's tip (the flame burns in the cage) and the butt is the pole's foot. Bent with the
++    pole: every vertex goes to its arc length along the lab's pole as drawn (up to four parts along its bow), its
++    offset in the frame of the part it is on; the clock's face toward the camera. The generated dial's hand is left as
++    it is (the game draws the hour later)."""
++    SHAFT_TOP = 0.70
++    CAGE = 0.96
++
++    def __init__(self, sc):
++        path = figure.decoded_source(figure.STAFF)
++        before = set(bpy.data.objects)
++        bpy.ops.import_scene.gltf(filepath=path)
++        new = [o for o in bpy.data.objects if o not in before]
++        self.obj = [o for o in new if o.type == 'MESH'][0]
++        for o in new:
++            if o is not self.obj:
++                bpy.data.objects.remove(o, do_unlink=True)
++        self.obj.parent = None
++        mw = self.obj.matrix_world.copy()
++        self.obj.data.transform(mw)
++        self.obj.matrix_world = Matrix.Identity(4)
++        import numpy as np
++        self.np = np
++        n = len(self.obj.data.vertices)
++        co = np.zeros(n * 3)
++        self.obj.data.vertices.foreach_get('co', co)
++        co = co.reshape(n, 3)
++        z0, z1 = co[:, 2].min(), co[:, 2].max()
++        self.u = (co[:, 2] - z0) / (z1 - z0)
++        self.xy = co[:, :2] - np.median(co[:, :2], axis=0)          # x across the clock's face, y through it
++        self.height = z1 - z0
++
++    def fit(self, segs):
++        """segs: the pole's parts [[foot, end], ...] in scene metres (foot first, tip last)."""
++        np = self.np
++        pts = [np.array(segs[0][0], float)] + [np.array(s_[1], float) for s_ in segs]
++        lens = [float(np.linalg.norm(pts[k + 1] - pts[k])) for k in range(len(pts) - 1)]
++        total = sum(lens)
++        hs = figure.STAFF_HEAD * self.height                          # metres per unit of u in the head
++        head_below_tip = (self.CAGE - self.SHAFT_TOP) * hs
++        shaft_len = max(total - head_below_tip, 0.3)
++        u = self.u
++        s = np.where(u <= self.SHAFT_TOP, u / self.SHAFT_TOP * shaft_len, shaft_len + (u - self.SHAFT_TOP) * hs)
++        out = np.zeros((len(u), 3))
++        acc = np.concatenate([[0.0], np.cumsum(lens)])
++        seg = np.clip(np.searchsorted(acc, s, side='right') - 1, 0, len(lens) - 1)
++        cam_dir = np.array([0.0, 0.0, -1.0])                          # scene: toward the camera
++        for k in range(len(lens)):
++            m = seg == k
++            if not m.any():
++                continue
++            t = (pts[k + 1] - pts[k]) / max(lens[k], 1e-9)
++            nrm = cam_dir - t * float(cam_dir @ t)
++            nrm /= max(float(np.linalg.norm(nrm)), 1e-9)
++            bi = np.cross(t, nrm)
++            along = (s[m] - acc[k])[:, None]
++            out[m] = pts[k] + along * t + (self.xy[m, 0:1] * figure.STAFF_HEAD * self.height) * nrm + (self.xy[m, 1:2] * figure.STAFF_HEAD * self.height) * bi
++        bl = out[:, [0, 2, 1]]                                        # scene -> Blender (S)
++        self.obj.data.vertices.foreach_set('co', bl.ravel())
++        self.obj.data.update()
++
++
+ def cmd_sprites(argv):
+     """sprites <job.json>: one Blender run renders every cell of the job (one at a time) from the lab's camera to
+     a transparent PNG cropped to the cell's border (pixels of the 1920 x 1080 frame, top-left origin)."""
+@@ -350,11 +429,14 @@ def cmd_sprites(argv):
+     bpy.ops.wm.open_mainfile(filepath=js['blend'])
+     arm = bpy.data.objects['rig']
+     sc, co, pole, hood, lamps = setup_dusk(js)
++    staff = Staff(sc) if js.get('staff') else None
+     for cell in js['cells']:
+         pose_named(arm, cell['bones'])
+         segs = cell['pole']
++        if staff is not None:
++            staff.fit(segs)
+         for k, o in enumerate(pole):
+-            if k >= len(segs):
++            if staff is not None or k >= len(segs):
+                 o.hide_render = True
+                 continue
+             o.hide_render = False
+@@ -366,6 +448,7 @@ def cmd_sprites(argv):
+             o.rotation_quaternion = d.to_track_quat('Z', 'Y')
+             o.scale = (1, 1, max(d.length, 1e-4) + 0.01)
+         hood.location = Vector(S(cell['tip']))
++        hood.hide_render = staff is not None
+         for k, o in enumerate(lamps):
+             if k < len(cell['lights']):
+                 lx, ly, lz, r, g, b, cd, rad = cell['lights'][k]
 diff --git a/tools/workflows/sunturn-body-motion.js b/tools/workflows/sunturn-body-motion.js
 index 8aebb18..741da4d 100644
 --- a/tools/workflows/sunturn-body-motion.js
