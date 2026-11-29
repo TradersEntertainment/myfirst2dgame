@@ -909,6 +909,20 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 19:20 UTC: THE GROUND FIX IS MERGED (`3eaaf72`, gate green) AND ROUND KIT2 IS WITH THE SECOND
+  HELPER; THE BODY'S STAGE 2 (SHE STANDS IN THE GAME) RUNS** The ground: the lab drew the lane's block and 82 % of
+  the wall's seen surface lay behind its face; now a bed behind the complete ground, tiles on the rule's surface,
+  a depth buffer in the drafts and the test `kit_ground_seen`, 33 worn-brass strike marks; no Unreal-side line
+  changed. A waiter watches for `docs/handoff/pc_runs/<date>/feel_lab_roundKit2/REPORT.md`; the owner's zip with
+  the kit inside is made in that round only if nothing looks worse than `978e0bf`. **Three things run now:**
+  (1) the motion pass, workflow `wf_e419c67e-41a`, in `/home/user/wt/feel-j` (tag `r3_e`, `BODY_WORK` default);
+  (2) the body's stage 2, workflow `wf_4b371a8f-6eb` (`tools/workflows/sunturn-body-in-engine.js`, brief
+  `docs/handoff/briefs/body_stage2_in_engine.md`, args base `5a66de5` and four extra points) in
+  `/home/user/wt/east` with `BODY_WORK=/tmp/sunturn_body_work_stage2` (base file `/home/user/wt/.body2_base`,
+  backup `backup3.sh 1 11 east Body2 .body2_base`): engineer, two reviewers, repair; then gate, merge on three
+  zero exit codes, PC round Body (`feel_lab_pc_roundBody.md`); (3) round Kit2 on the PC. Whichever of (1) and (2)
+  returns second is merged over the first (merge main into its working copy first); after both: re-export `r3_e`
+  with the animator's coat and hair bones, the staff with a clock as a mesh on the pole, pass P.
 - **29 Nov, about 18:40 UTC: `r3_e` IS RIGGED AND ON THE MOTION; THE MOTION PASS RUNS** The helper pushed
   `pipeline/_explore/lale_round3/r3_e/rigged_2k.glb` and the staff `r3_staff/model_2k.glb` (both shown to the
   owner as previews). The recipe ran in `/home/user/wt/feel-j` with tag `r3_e` (rest, rig extras, reach: lowering

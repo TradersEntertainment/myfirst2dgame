@@ -11,6 +11,7 @@ export const meta = {
 const WT = '/home/user/wt/east'
 const BRIEF = WT + '/docs/handoff/briefs/body_stage2_in_engine.md'
 const BASE = (args && args.base) || 'HEAD'
+const EXTRA = (args && args.extra) || ''
 
 const BUILD_SCHEMA = {
   type: 'object',
@@ -73,6 +74,7 @@ const COMMON = `The project is a side-view action game: an Unreal Engine 5.8 C++
 function buildPrompt() {
   return `You are the engineer of stage 2 of "the heroine's body": she goes into the game as one posed skeletal mesh. ${COMMON}\n\n` +
     `Your brief is ${BRIEF}. Read it whole before anything else; it is binding, and it names what to open first. Work in the order of its items. Before you write shell code, read the whole of how the kit's meshes travel today, end to end (pipeline/cozykit/kit.py and its profile, the sidecars under Sunturn/SourceAssets/meshes/kit/, Sunturn/Content/Python/sunturn_setup/ with run_blocking, the part of Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp that places kit pieces and draws the lab's parts, the pack step), and how the project posed a skeletal figure once before (Sunturn/Source/Sunturn/Shell/SunturnSkelTest.cpp and every skeletal entry of docs/ue_api_facts.json). Her body takes the same road with as few new ideas as possible.\n\n` +
+    (EXTRA ? `From the director, beyond the brief:\n${EXTRA}\n\n` : '') +
     `Keep ${WT}/docs/handoff/reports/body__stage2_PROGRESS.md current after every step, so that a successor could go on from it if you stopped. If an item cannot be built as written, say so with the evidence and build the nearest honest thing; never claim something you did not run. Two reviewers will read your Unreal code and your data after you: write the list of every Unreal call you add as you add it.\n\n` +
     `Before you finish: make -C native/demo test JOBS=2 green in five configurations, bash native/mock_compile.sh green, the four records' digests unchanged, probe_feel.json regenerated, and the gate as the brief says. Your final message is the structured result, in plain complete sentences.`
 }
