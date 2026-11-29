@@ -34,10 +34,11 @@ FONT = os.path.join(figure.REPO, 'Sunturn', 'Content', 'Sunturn', 'Data', 'fonts
 STRIPS = {
     'run': (262, 294, 3, 'koşu', 'the run (4.8 m/s), steps 262-294'),
     'jump': (2600, 2662, 6, 'zıplama', 'a jump onto the step, 2600-2662'),
-    'strike': (116, 162, 4, 'ilk vuruş', 'the first strike (jump + overhead), 116-162'),
+    'strike': (118, 162, 4, 'ilk vuruş', 'the first strike (contact 126), 118-162'),
     'line': (286, 380, 8, 'uzun çizgi', 'the long line (plant, vault, strike), 286-380'),
     'landing': (496, 544, 4, 'iniş', 'the landing from 2.2 m, 496-544'),
     'vault': (2692, 2812, 10, 'sırıkla atlama', 'the second vault, 2692-2812'),
+    'kneel': (1572, 1624, 4, 'diz üstü karşılama', 'the catch on one knee after the long line, 1572-1624'),
 }
 # size: (full frame width in px for the lab's 16.4 m, the crop window in metres (w, h))
 SIZES = {'game': (1920, (3.0, 2.6)), 'close': (4800, (2.6, 2.4))}
@@ -89,6 +90,32 @@ def crop_of(cam, f, win):
     (x0, y0), _ = cam.project((px - win[0] / 2, py + win[1] / 2, 0.0))
     (x1, y1), _ = cam.project((px + win[0] / 2, py - win[1] / 2, 0.0))
     return [int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))]
+
+
+def pole_segments(f, dv):
+    """The pole as the lab draws it (pass O: up to four parts along its bow, tint 3), lowered with her; the depth of
+    each joint is taken along the skeleton's pole line (the parts' own z is a drawing layer). A straight pole when
+    the lab draws none."""
+    a, b = f['sk']['pole_foot'], f['sk']['pole_tip']
+    ab = solve.sub(b, a)
+    L2 = max(solve.dot(ab, ab), 1e-9)
+    segs = []
+    for q in f['parts']:
+        if q[1] != 3 or q[0] != 1:
+            continue
+        r = math.radians(q[7])
+        p0 = (q[2], q[3])
+        p1 = (q[2] - math.sin(r) * q[6], q[3] + math.cos(r) * q[6])
+        pts = []
+        for x, y in (p0, p1):
+            t = max(0.0, min(1.0, ((x - a[0]) * ab[0] + (y - a[1]) * ab[1]) / max(ab[0] ** 2 + ab[1] ** 2, 1e-9)))
+            pts.append(solve.add((x, y, a[2] + ab[2] * t), dv))
+        segs.append(pts)
+    if not segs:
+        segs = [[solve.add(a, dv), solve.add(b, dv)]]
+    segs.sort(key=lambda sg: solve.length(solve.sub(sg[0], solve.add(a, dv))))
+    del L2
+    return segs
 
 
 def statics():
@@ -167,7 +194,7 @@ def build(args):
                 cam = Cam(f['cam'], W, H)
                 crop = crop_of(cam, f, win)
                 dv = (0.0, info['drop'], 0.0)
-                pole = [solve.add(f['sk']['pole_foot'], dv), solve.add(f['sk']['pole_tip'], dv)]
+                pole = pole_segments(f, dv)
                 cells.append({'name': '%s_%s_%05d' % (name, size, s), 'step': s, 'pos': pos, 'rot': rot, 'pole': pole,
                               'cam': f['cam'], 'crop': crop})
                 report.setdefault(name, {})[s] = {k: round(v, 4) for k, v in info['short'].items() if v > 0.0005}
@@ -226,10 +253,10 @@ def pc_reference(args):
     crop = crop_of(cam, f, win)
     pos, rot, info = solve.solve(rest, lab_of(f))
     dv = (0.0, info['drop'], 0.0)
-    pole = [solve.add(f['sk']['pole_foot'], dv), solve.add(f['sk']['pole_tip'], dv)]
+    pole = pole_segments(f, dv)
     px = f['sk']['pelvis'][0] - rest.hip_mid[0]              # the rest pose stood where she stands at 126
     rpos = [solve.add(h, (px, -0.46, 0.0)) for h in rest.head]
-    far = [(0.0, -50.0, 0.0), (0.0, -50.0, 0.1)]
+    far = [[(0.0, -50.0, 0.0), (0.0, -50.0, 0.1)]]
     cells = [{'name': 'pcref_rest', 'step': 126, 'pos': rpos, 'rot': rest.rot, 'pole': far, 'cam': f['cam'], 'crop': crop},
              {'name': 'pcref_126', 'step': 126, 'pos': pos, 'rot': rot, 'pole': pole, 'cam': f['cam'], 'crop': crop}]
     ppath = os.path.join(figure.WORK, 'poses_%s_pcref.json' % args.tag)

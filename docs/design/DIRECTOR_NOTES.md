@@ -1759,3 +1759,49 @@ lane's top from round 1's generated stone, and posts for bells and signs joined 
 arms); the body the study picks among the earlier generated figures is the heroine he will see until he decides
 otherwise, so it is chosen on its merits for him, not as a throwaway. If the pieces we own cannot carry a kind
 honestly, he is shown the best attempt and told what one new piece would buy, once.
+
+## 55. Pass O: the strike is a move; two juries, two verdicts; what the light of a contact is for; merged unsigned (2026-11-29)
+
+**What was built** (`docs/handoff/reports/feel_lab__O_final.md`; commit `a20cf91`, gate green): her strike as poses
+of the whole body (the snap over the shoulder, one long bow at the contact held and shaking, a press through the
+freeze, the recoil, the coil toward the next point), the struck thing's answer within four steps, the flame's
+tongue along the pole on a take, the landing after a long line as a catch on one knee with the pole planted, the
+vault's plant and pivot with a bowed pole, `lab_glow_gain = 0.12` (PC round N's verdict), eight new marks.
+
+| | exciting | watch | hit | first | landing |
+|---|---|---|---|---|---|
+| round 1, new | 6.0 | 6.0 | 6.0 | 6.3 | 5.7 |
+| round 1, pass N | 4.7 | 4.0 | 4.0 | 4.0 | 3.3 |
+| round 2, new | 4.0 | 4.0 | 3.0 | 4.0 | 4.3 |
+| round 2, pass N | 6.0 | 5.7 | 6.0 | 6.0 | 4.3 |
+
+**What happened.** Round 1's jury preferred the new strike (the bow, the flame climbing the pole) and named four
+faults: a fat beaded ribbon over her, the freeze as a stall, a soft landing, a ring left floating. Round 2 repaired
+the four, and also did what I had written after PC round N: the ring of sparks out, the contact's flash small and
+in the flame's colour, every glow under the gain. Its jury then preferred pass N: "the strikes are quiet", "you
+cannot tell whether she hit anything", and their best moment of pass N was "the lamp bursts white with a ring of
+sparks". The same bow that round 1 called "her whole body into the swing" was "leaning against the lamp" without
+its light. A closing round put the burst back (a cream-white disc about 0.30 m across through the freeze, gone six
+steps after it, a fan of 14 to 16 sparks, never over her body) and made the trail the tip's last 20 steps as a thin
+band. I looked at its strips (`/tmp/mv_o3/`, now `previews/feel_lab/hit/new_*.jpg`): the bow reads as a blow, every
+contact of the long line reads at the game's size, nothing hides her, no light stays. No jury saw it.
+
+**Rulings.**
+1. **A hit is three things at once: the body's pose, a bright brief burst at the point, the struck thing's answer.**
+   None of them carries it alone. My mistake after PC round N: I judged a flash from a still. A still of a flash
+   that lives a fifth of a second always looks like a ball. From now on a flash is judged by its size and its life
+   in steps, and by a strip that is true to time, never by one still.
+2. **The trail is the tip's last third of a second, thin; the chain's memory is the ember wake.** Both juries
+   asked for exactly this in their own words.
+3. **No further juried round on the capsule figure.** Both juries name the stand-in as what holds the score at 6
+   ("a flat paper doll", "a simple puppet"); the owner said the same the same day (§54). The next jury sees the
+   generated body on this motion. Nothing is called passed until then: the gate of 8 stands.
+4. **The rule's numbers the animator named** (a quarter second of hang after a link; 30 to 34 steps between
+   presses in the chain, which leave the coil 8 to 10 steps): the first is pass P's question for the owner's hand
+   (hang or bounce); the second stays.
+5. **Unverified until PC round O** (`docs/handoff/briefs/feel_lab_pc_roundO.md`, sent): the burst in the engine (a
+   pop, not a ball that stays); whether glows draw over her body (the drafts assume no depth test); a lamp's hour
+   colour at the gain; the kneel; the vault's bow.
+
+**Left weak, on purpose:** the exhale's spark cloud hangs about a second over her after the long line's landing;
+the snap's first step leaves a short row of dots; a vault's plant on a bollard has no burst (it is not a contact).
