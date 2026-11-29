@@ -1,0 +1,86 @@
+# Feel lab round N (the hit answers, the ribbon in steps, lower glow levels): PC report, 2026-11-29
+
+**Sahip için (Türkçe):**
+1. **Zip:** henüz hazırlanmadı; bu dosyanın sonraki güncellemesinde yolu ve boyutu yazacak. Yine yalnızca senin bakman için (jüri 10 üzerinden 6 verdi).
+2. Derleme temiz (bu sefer düzeltme gerekmedi), dört kaydın dördü de birebir tuttu.
+3. Vuruş artık vurulan şeyde görünüyor: temas noktasında ışıktan bir halka açılıyor, çanlar eğiliyor, kuşların kanadı var. Ama alevler hâlâ beyaza yakın: fenerlerin camı ve şeridin ortası beyaz.
+
+**Changed in this round:** nothing committed except this report and its stills. No configuration, facts, data or
+code file; no compile fix. HEAD is `d7dc3c5`. Every start used the silent path (hidden, off-screen, `-nosound`,
+watchdog clean).
+
+## Build card
+
+`Build.bat SunturnEditor Win64 Development`: **Succeeded, 0 errors, 0 warnings**, 39 s. No fix.
+
+## The start (`N_start.jpg`)
+
+- **Log:** `feel lab: feel.json 8ad66e329df63af0, ...`, then
+  `feel lab: 22 backdrop cards behind the strip, 0 skipped (goal end hour 20.60)`. No warning.
+- **Equal to round M's `M_start.jpg`:** wall 13.5 / 13.5, house 30.6 / 30.6, lane top 27.0 / 27.0. Only her idle
+  pose differs.
+- **Frame rate:** `fps: 111.7 viewport 1920x1080` against round M's **134.5**, at the same idle start, where nothing
+  of the breath is lit. The scenery line is unchanged: `138 static instances in 32 groups, 82 props, 2 local lights`.
+  That is a **17 % drop**, measured once and off-screen, so provisional. I did not repeat it.
+
+## The four replays (silent, no keys)
+
+| record | result |
+|---|---|
+| A | 17 OK, events 137/137, `digest 687493cdf1204f21 ... RESULT OK` |
+| B | 19 OK, events 95/95, `digest e8476e68a6db4556 ... RESULT OK` |
+| goal | 8 OK, events 50/50, `digest 34c1bfed92fb8254 ... RESULT OK` |
+| breath (showpiece) | 21 OK, events 128/128, `digest 8425b391d40eb753 ... RESULT OK` |
+
+## How a hit looks now
+
+Pictures: the 21 stills `hit_<nn>_<mark>.jpg`. Round M beside N, cropped around her:
+`compare_M_vs_N_1.jpg` (`s1_struck`, `s1_exhale`, `s2_bar`, `s2_crown`, `s3_answer_4`) and `compare_M_vs_N_2.jpg`
+(`s3_answer_8`, `_12`, `_16`, `s3_exhale`, `s4_upper_landing`).
+
+I compared against round M only. **I did not hold the stills against the Linux drafts in `previews/feel_lab/hit/`**
+(not done in this push), so there are no draft corrections here.
+
+1. **The ribbon: better than round M, but its core is still white.**
+   - **Shape:** at `s3_answer_4` it is a smooth tapered band, no longer beads. At `_8` to `_16` it is mostly smooth,
+     with single beads only at its thin tail.
+   - **Colour:** the core is **near white**, with a pale gold edge.
+   - **Length** (her height is about 1.65 m):
+
+     | mark | length |
+     |---|---|
+     | `_4` | about 1.5 × her height (2.5 m) |
+     | `_8` | about 1.5 × (2.5 m) |
+     | `_12` | about 1.7 × (2.8 m) |
+     | `_16` | about 2 × (3.3 m) |
+
+     So it grows a little, not in clear steps.
+   - **Strands:** **I do not see a second and third fine strand** at `_8` or `_12`; there is one band and loose
+     sparks.
+2. **The hit: clearly better than round M.**
+   - **The ring:** within a few steps of a contact (`s2_bar`, `s2_crown`, `s3_answer_4`, `_8`), **a ring opens from
+     the contact point**. It is a circle of separate bright dots (pale yellow-white) around a white-hot round core
+     about the size of her head. Round M had nothing there.
+   - **Sparks:** some sparks now have **short tails**, clearest as small vertical streaks at `s3_answer_12`, left of
+     her. Most are warm-white dots.
+   - **The thing struck moves:** at `s3_answer_12` and `_16` **the bell boxes hang tilted**; the sign boxes at
+     `_8` / `_12` are turned. One still cannot show a swing.
+3. **The lamps: the same as round M.** A lit lamp's glass is **white**, and so is the pole's tip; neither keeps a
+   colour I can name.
+4. **The exhale: different, partly better.**
+   - **`s3_exhale`:** round M's dome **is gone**. In its place there is **a row of five round warm glows along the
+     lane**, with a warm light on her body. **That row reads as a row of beads on the ground.**
+   - **`s1_exhale`:** a low warm glow strip on the lane under her, softer than round M's.
+5. **The pigeons (`s3_answer_8`): better.** They now have **two wings each**: grey X-shaped forms, no longer leaves.
+6. **Her body:**
+   - **Nothing detached, left behind or stretched** in any still.
+   - **`s3_exhale`:** she lands in a **deep crouch with an arm forward and down**.
+   - **`s4_upper_landing`:** **a deep crouch on the block's edge**, the pole upright behind her.
+7. **The caption in the `s4_*` stills:** "**Bölge 3 / Zone 3**", with nothing about "not built".
+
+## Sections 5, 6 and 7
+
+They follow in a later push of this file:
+- the gain trials (0.6 and 1.6);
+- the owner's zip;
+- the screen items, under their rules.
