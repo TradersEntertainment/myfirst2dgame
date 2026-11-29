@@ -840,7 +840,7 @@ index d1a7da2..fa8f341 100644
      }
      add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index c67a55c..70e07cd 100644
+index c67a55c..67cd32b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -631,7 +631,12 @@ void LabFigure::advance(const FigureFrame& f) {
@@ -912,7 +912,7 @@ index c67a55c..70e07cd 100644
      if (f.exhale_size >= 2 && f.exhale_age < 200 && s.grounded) {
          const float a = static_cast<float>(f.exhale_age);
          const float e = st::smoothstep(4.0f, 26.0f, a) * (1.0f - st::smoothstep(120.0f, 200.0f, a));
-@@ -3686,6 +3710,448 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+@@ -3686,6 +3710,451 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
      }
  }
  
@@ -965,7 +965,9 @@ index c67a55c..70e07cd 100644
 +            if (st::length(d) < 0.05f) d = st::Vec2{s.facing, 0.0f};
 +            d = st::normalized(d);
 +            recoil_turn_to_ = (d.x >= 0.0f ? 1.0f : -1.0f) * turn * (0.55f + 0.45f * std::fabs(d.x));
-+            recoil_push_ = st::Vec2{-d.x * push, -d.y * push};
++            // (a flame that passes is followed by the pole's wheel, which leads the pole: all of her takes the hit)
++            const float whole = flame_passed_ ? 1.5f : 1.0f;
++            recoil_push_ = st::Vec2{-d.x * push * whole, -d.y * push * whole};
 +            recoil_left_ = 8;
 +        }
 +    }
@@ -988,7 +990,8 @@ index c67a55c..70e07cd 100644
 +    const float a = recoil_turn_.x;
 +    const st::Vec3 off{recoil_x_.x, recoil_y_.x, 0.0f};
 +    if (wheel_ || flame_passed_) {
-+        recoil_wheel_ = FigureSpring{1.0f, 0.0f};   // (known at the contact itself, before her trunk has turned at all)
++        recoil_wheel_ = FigureSpring{0.7f, 0.0f};   // (known at the contact itself, before her trunk has turned at all;
++                                                    // the pole still takes a little of the trunk's throw)
 +    } else {
 +        spring_to(recoil_wheel_, 0.0f, 20.0f, 1.0f);
 +    }
@@ -1361,7 +1364,7 @@ index c67a55c..70e07cd 100644
  // -------------------------------------------------------------------------------------------------
  // Cloth and hair
  // -------------------------------------------------------------------------------------------------
-@@ -4124,29 +4590,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
+@@ -4124,29 +4593,31 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
      // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
      {
          const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
