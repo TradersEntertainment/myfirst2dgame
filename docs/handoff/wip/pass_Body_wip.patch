@@ -1609,10 +1609,10 @@ index bd4f595..d30e12d 100644
  jury sees the result.
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
 new file mode 100644
-index 0000000..c25e303
+index 0000000..83175a5
 --- /dev/null
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,183 @@
 +# The heroine's body, stage 1 — progress (the engineer's foundations, items 1 to 5)
 +
 +Brief: `docs/handoff/briefs/body_stage1_measures_and_bones.md`. Study: `docs/handoff/reports/body__wear_study.md`.
@@ -1763,6 +1763,39 @@ index 0000000..c25e303
 +- one strip: `nice -n 10 /opt/sunturn/venv/bin/python native/demo/draw_breath.py previews/character/body/stage1_raw --body pipeline/body/rest_h1.json --strips 5 --styles on --names S`
 +- all eight: the same with `--strips 1,2,3,4,5,6,7,8`
 +- a window while authoring: `... --body --styles on --names L --look 118:130:4:53.6:1.0:5.0:3.3:650`
++
++## Checks (2026-11-29)
++- `nice -n 10 make -C native/demo test JOBS=2`: green in gcc17, gcc20, clang17, clang20, asan (2 min 13 s), with the
++  new body_tests and the new "four digests with her measures in the lab, breath style on and off" step.
++- `bash native/mock_compile.sh`: all passed (22 s).
++- The four digests 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753: unchanged with pass O's
++  measures and with hers, breath style on and off.
++- NOT green with her measures (information only, not in the suite): the pops ceilings. With her measures in the lab
++  pops_ceiling.awk counts A 19 body / 1 cloth (ceiling 14 / 0), B 30 / 1-3 (26 / 3), goal 6 / 0 (0 / 0), showpiece
++  cloth 15 with the style off (14). The ceilings guard the game's figure, which is still pass O's until the shell takes
++  her measures; the animator (item 6) repairs these in the motion before the shell switches.
++
++## THE RECIPE: a new rigged figure arrived (what to run, in order, how long)
++From /home/user/wt/feel-j, the new figure's rigged GLB at <glb>, a short tag <t> (e.g. r3a):
++1. `nice -n 10 /opt/sunturn/venv/bin/python pipeline/body/wear.py rest --tag <t> --source <glb>`
++   (decodes the meshopt GLB with cozykit's Node tool, brings her to figure.HEIGHT = 1.66 m: edit HEIGHT if her stature
++   differs; writes /tmp/sunturn_body_work/<t>.blend and <t>_rest.json). ~20 s first time, 1 s cached.
++   Needs the 80-bone UE-mannequin rig (the solve names: pelvis, spine_01-05, neck_01-02, head, clavicle, upperarm,
++   lowerarm, hand, middle_01, pinky/index_metacarpal, thigh, calf, foot, ball); a missing one is refused by name.
++2. `nice -n 10 /opt/sunturn/venv/bin/python pipeline/body/rig_extras.py --tag <t>` (~10 s): the skirt and braid by rule;
++   writes pipeline/body/rest_<t>.json, the rig blend, pipeline/body/out/<t>/ (GLB + manifest) and
++   previews/character/body/stage1_weights_<t>.png. LOOK at the picture: the printed "skirt_rule" says what it found
++   (no skirt: no skirt bones; free hair: a braid chain).
++3. `/opt/sunturn/venv/bin/python pipeline/body/measures.py pipeline/body/rest_<t>.json` and
++   `/opt/sunturn/venv/bin/python pipeline/body/reach.py --body pipeline/body/rest_<t>.json` (2 s): her measures beside
++   pass O's; the drop must read 0 and standing shortfalls 0.
++4. `nice -n 10 make -C native/demo -j2 build/gcc20/feel_tool` (only if the tool is not built; 1-2 min from scratch).
++5. One strip to look: `nice -n 10 /opt/sunturn/venv/bin/python native/demo/draw_breath.py previews/character/body/stage1_raw_<t> --body pipeline/body/rest_<t>.json --strips 5 --styles on --names S`
++   (~3 min); then all eight with `--strips 1,2,3,4,5,6,7,8` (see the timing below; in the background).
++6. To make her the default figure of the tools: set TAG = '<t>' and SOURCE = <glb> in pipeline/body/figure.py
++   (draw_body's bare `--body` and reach.py then take her). The game's shell (next stage) loads rest_<t>.json and calls
++   `lab.set_figure_measures(figure_measures_of(rest))`; the engine imports out/<t>/<t>_body.glb with manifest.json.
++Nothing in the C++ changes for a new figure; the test suite keeps testing the solve on h1 (Makefile BODY_REST).
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 967d95a..7c2869c 100644
 --- a/native/demo/Makefile
