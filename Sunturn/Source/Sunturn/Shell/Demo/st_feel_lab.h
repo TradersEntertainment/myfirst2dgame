@@ -70,6 +70,10 @@ constexpr std::int32_t lab_max_strike_events = 32;           // strike events ke
 constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
 constexpr std::int32_t lab_max_world_parts = 96;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
 constexpr std::int32_t lab_max_glows = 256;                  // flames, glints and flashes per frame
+// Pass O round 2 (the director, PC round N, section A: the game with every glow at 1, 0.5, 0.25, 0.12 and 0.06 of its
+// level): one gain on every glow the lab hands the shell. At 0.12 the ribbon's core is a warm cream that still reads at a
+// glance; the lamps' white glass is not a glow (the lantern box lit by its own point light) and does not change.
+constexpr float lab_glow_gain = 0.12f;
 constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
@@ -447,6 +451,8 @@ struct LabGlow {
     float g = 1.0f;
     float b = 1.0f;
     float intensity = 0.0f;       // emissive level; 0 hides it
+    float height = 0.0f;          // pass O (the director, PC round N): metres; 0 = square (size by size). A line of
+                                  // light on the lane (the landing's wave) is a glow longer than it is high
 };
 
 struct LabLight {

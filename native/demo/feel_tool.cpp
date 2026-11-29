@@ -1059,7 +1059,7 @@ void part_ends(const stdemo::LabPart& part, st::Vec2 root, st::Vec2& a, st::Vec2
     b = st::Vec2{a.x - std::sin(r) * part.size.y, a.y + std::cos(r) * part.size.y};
 }
 
-// The mannequin's 18 parts (before pass L), and the living body's 40 (st_lab_figure.h).
+// The mannequin's 18 parts (before pass L), and the living body's 43 (st_lab_figure.h; pass O: the pole in four).
 const char* part_name(std::int32_t id, bool living) {
     static const char* names[] = {"pelvis",   "torso",    "head",     "far thigh", "far shin",  "near thigh", "near shin",
                                   "far upper arm", "far forearm", "near upper arm", "near forearm", "coat",  "coat tail 1",
@@ -1068,8 +1068,9 @@ const char* part_name(std::int32_t id, bool living) {
                                          "right shin", "right foot", "left upper arm", "left forearm", "left hand", "right upper arm", "right forearm",
                                          "right hand", "braid 1", "braid 2", "braid 3", "braid 4", "braid 5", "braid tie", "scarf", "scarf end 1",
                                          "scarf end 2", "scarf end 3", "coat tail 1", "coat tail 2", "coat tail 3", "coat tail 4", "left flap 1",
-                                         "left flap 2", "right flap 1", "right flap 2", "pole", "pole hood", "pole sleeve 1", "pole sleeve 2"};
-    if (living) return id >= 0 && id < 40 ? living_names[id] : "part";
+                                         "left flap 2", "right flap 1", "right flap 2", "pole", "pole hood", "pole sleeve 1", "pole sleeve 2",
+                                         "pole 2", "pole 3", "pole 4"};
+    if (living) return id >= 0 && id < 43 ? living_names[id] : "part";
     return id >= 0 && id < 18 ? names[id] : "part";
 }
 
@@ -1082,6 +1083,7 @@ struct PopMeter {
     std::array<std::array<float, counted>, 3> moved = {};
     std::array<bool, 3> valid = {false, false, false};
     std::array<std::uint32_t, 3> at = {};
+    std::array<bool, 3> snap = {};    // pass O: a step of the snap (the brief: her hands may move fast there, nothing else)
     stdemo::LabPose last;
     bool have = false;
     float over = 0.06f;
@@ -1090,7 +1092,10 @@ struct PopMeter {
     float worst = 0.0f;
     std::int32_t worst_part = -1;
     std::uint32_t worst_step = 0;
-    void feed(const stdemo::LabPose& now, bool placed, std::uint32_t step) {
+    void feed(const stdemo::LabPose& now, bool placed, std::uint32_t step, bool snap_step = false) {
+        snap[0] = snap[1];
+        snap[1] = snap[2];
+        snap[2] = snap_step;
         moved[0] = moved[1];
         moved[1] = moved[2];
         valid[0] = valid[1];
@@ -1115,6 +1120,7 @@ struct PopMeter {
             for (std::int32_t i = 0; i < counted; ++i) {
                 const std::size_t k = static_cast<std::size_t>(i);
                 const float m = moved[1][k];
+                if (snap[1] && (i == stdemo::figure_part_arm + 2 || i == stdemo::figure_part_arm + 5)) continue;
                 if (m > over && m > 2.5f * st::max_of(moved[0][k], moved[2][k])) {
                     if (std::getenv("FEEL_FIGURE_DEBUG") != nullptr) {
                         std::fprintf(stderr, "  pop %.3f m step %u part %d\n", static_cast<double>(m), at[1], i);
@@ -1731,7 +1737,9 @@ int cmd_dump_breath(int argc, char** argv) {
         std::fprintf(stderr, "feel_tool: replay refused: %s\n", why.c_str());
         return 1;
     }
-    std::string s = std::string("{\"style\": \"") + (on ? "on" : "off") + "\", \"frames\": [";
+    // (pass O round 2: the gain the lab put on every glow, so that a drawing of an older build's dump can put it on too)
+    std::string s = std::string("{\"style\": \"") + (on ? "on" : "off") + "\", \"glow_gain\": " + num(static_cast<double>(stdemo::lab_glow_gain)) +
+                    ", \"frames\": [";
     bool first = true;
     std::int32_t step = 0;
     stdemo::LabWorldView wv;
@@ -1748,7 +1756,8 @@ int cmd_dump_breath(int argc, char** argv) {
              num(static_cast<double>(lab.body().pos.x)) + ", " + num(static_cast<double>(lab.body().pos.y)) + "], \"links\": " + st::fmt_int(lab.breath().links) +
              ", \"ribbon\": " + num(static_cast<double>(lab.breath_show().ribbon_shown())) + ", \"phase\": [" +
              st::fmt_int(static_cast<std::int32_t>(lab.strike().phase)) + ", " + st::fmt_int(lab.strike().phase_steps) + ", " +
-             st::fmt_int(lab.feedback_out().frozen ? 1 : 0) + ", " + st::fmt_int(static_cast<std::int32_t>(lab.body().phase)) + "], \"parts\": [";
+             st::fmt_int(lab.feedback_out().frozen ? 1 : 0) + ", " + st::fmt_int(static_cast<std::int32_t>(lab.body().phase)) + ", " +
+             st::fmt_int(lab.figure().move_phase()) + "], \"parts\": [";
         first = false;
         for (std::int32_t k = 0; k < pose.count; ++k) s += std::string(k > 0 ? ", " : "") + part_json(pose.parts[static_cast<std::size_t>(k)]);
         s += "], \"world\": [";
@@ -1761,7 +1770,7 @@ int cmd_dump_breath(int argc, char** argv) {
             s += std::string(g0 ? "" : ", ") + "[" + st::fmt_int(static_cast<std::int32_t>(g.kind)) + ", " + num(static_cast<double>(g.pos.x)) + ", " +
                  num(static_cast<double>(g.pos.y)) + ", " + num(static_cast<double>(g.pos.z)) + ", " + num(static_cast<double>(g.size)) + ", " +
                  num(static_cast<double>(g.r)) + ", " + num(static_cast<double>(g.g)) + ", " + num(static_cast<double>(g.b)) + ", " +
-                 num(static_cast<double>(g.intensity)) + "]";
+                 num(static_cast<double>(g.intensity)) + (g.height > 0.0f ? ", " + num(static_cast<double>(g.height)) : std::string()) + "]";
             g0 = false;
         }
         s += "]}";
@@ -1819,16 +1828,27 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
         bool parts = true;
         PopMeter pops;
         std::int32_t returns = lab.measures().returns;
+        // pass O round 2: the glows the lab hands the shell, under its one gain: the busiest step and the highest level
+        stdemo::LabWorldView gv;
+        std::int32_t glows_most = 0;
+        std::uint32_t glows_most_step = 0;
+        float glow_top = 0.0f;
         while (!rp.finished()) {
             rp.step(lab, nullptr);
             ++steps;
+            lab.world_view(gv);
+            if (gv.glow_count > glows_most) {
+                glows_most = gv.glow_count;
+                glows_most_step = steps;
+            }
+            for (std::int32_t k = 0; k < gv.glow_count; ++k) glow_top = st::max_of(glow_top, gv.glows[static_cast<std::size_t>(k)].intensity);
             parts = parts && lab.pose().count == stdemo::figure_part_count;
             bool placed = lab.measures().returns != returns;
             returns = lab.measures().returns;
             for (std::int32_t k = 0; k < lab.event_count(); ++k) {
                 if (lab.event_at(k).e.kind == st::BodyEventKind::Respawned) placed = true;
             }
-            pops.feed(lab.pose(), placed, steps);
+            pops.feed(lab.pose(), placed, steps, lab.figure().snap_step());
             for (std::int32_t i = 0; i < 2; ++i) {
                 const stdemo::FigureFoot& ft = lab.figure().foot(i);
                 if (ft.planted && !ft.sliding) {
@@ -1861,11 +1881,18 @@ int cmd_figure_measures(int argc, char** argv, const std::string& data) {
         s += "  " + path.substr(path.find_last_of('/') + 1) + ": " + st::fmt_int(static_cast<std::int64_t>(steps)) + " steps, replay " + (ok ? "OK" : "FAILED") + " (final digest " +
              stdemo::replay_hex(stdemo::lab_digest(lab)) + "); largest slide of a planted foot " + feel_script::fixed(static_cast<double>(rec_slide), 5) + " m over " +
              st::fmt_int(planted_steps) + " planted foot-steps (a skid's feet slide by design, " + feel_script::fixed(static_cast<double>(rec_skid), 3) + " m at most); " + st::fmt_int(aimed) + " aimed steps, largest error " + feel_script::fixed(static_cast<double>(aim), 5) +
-             " m; 40 parts every step: " + (parts ? "yes" : "NO") + "\n    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): " +
+             " m; " + st::fmt_int(stdemo::figure_part_count) + " parts every step: " + (parts ? "yes" : "NO") + "\n    glows: " + st::fmt_int(glows_most) +
+             " at the busiest step (" + st::fmt_int(static_cast<std::int64_t>(glows_most_step)) + "; cap " + st::fmt_int(stdemo::lab_max_glows) + "), the highest level " +
+             feel_script::fixed(static_cast<double>(glow_top), 3) + " (under the gain " + feel_script::fixed(static_cast<double>(stdemo::lab_glow_gain), 2) + "; at most 1.5)" +
+             "\n    single-step pops over 6 cm (a move in one step more than 2.5 x the steps before and after): " +
              st::fmt_int(pops.body) + " of her body's parts, " + st::fmt_int(pops.cloth) + " of her cloth and hair; the largest " +
              feel_script::fixed(static_cast<double>(pops.worst), 3) + " m (" + (pops.worst_part >= 0 ? part_name(pops.worst_part, true) : "none") + ", step " +
              st::fmt_int(static_cast<std::int64_t>(pops.worst_step)) + ")\n";
         worst = st::max_of(worst, rec_slide);
+        if (glow_top > 1.5f || glows_most >= stdemo::lab_max_glows) {
+            out(s + "  *** a glow above level 1.5 under the gain, or the glows at their cap\n");
+            return 1;
+        }
         if (!ok) {
             out(s);
             return 1;

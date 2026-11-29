@@ -635,12 +635,21 @@ void LabFigure::advance(const FigureFrame& f) {
     solve(f, s);
     raw_sk_ = sk_;
     settle_pops();
-    apply_recoil(f, s);
+    if (f.hit_answer) {
+        apply_move(f, s);   // pass O: the strike as a move (it takes the place of pass N's recoil layer)
+    } else {
+        apply_recoil(f, s);
+    }
     apply_vault_flight(f, s);
     step_chains(f, s);
     emit_parts(f, s);
     prev_pos_ = f.body->pos;
     prev_vel_ = f.body->vel;
+    last_root_ = s.root;
+    last_facing_ = s.facing;
+    last_grounded_ = s.grounded;
+    last_roll_ = s.roll;
+    held_steps_ = 0;
     prev_phase_ = s.mode;
     prev_speed_ = s.speed;
     ++age_;
@@ -4589,38 +4598,1030 @@ void LabFigure::emit_parts(const FigureFrame& f, const Situation& s) {
             }
         }
     }
-    // 36 the pole, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves
+    // 36 the pole's first quarter, 37 its hood (the thumb flick of the cap tilts it), 38..39 its brass sleeves, 40..42
+    // its other three quarters (pass O: a bowed pole is a chain of four short parts along its bow; a straight one is
+    // four in one line)
     {
         const float zb = (sk.hand[1].z > plane ? 0.03f : -0.03f) + pole_far_;
         // (the pole as drawn: pass N's pop filter may have eased it off the solve's line)
         const st::Vec3 pdir = st::normalized(sk.pole_tip - sk.pole_foot);
-        put_bone(part(figure_part_pole), figure_part_pole, LabShape::Cylinder, LabTint::Pole, sk.pole_foot, sk.pole_tip, 0.036f, 0.036f, zb);
-        st::Vec3 hood = pdir;
+        // pass M-2: the vault bends the pole (its bow toward where she is going) and the release whips it past
+        // straight; pass O: a strike bows it under the push through the freeze and it snaps back past straight
+        const float bend = f.pole_bend + bow_;
+        st::Vec2 n{-pdir.y, pdir.x};
+        if (n.x * s.facing < 0.0f) n = st::Vec2{-n.x, -n.y};
+        const float along_len = st::length(sk.pole_tip - sk.pole_foot);
+        auto on_bow = [&](float t) {
+            const float b = bend * std::sin(pi * t);
+            return sk.pole_foot + pdir * (along_len * t) + st::Vec3{n.x * b, n.y * b, 0.0f};
+        };
+        auto bow_dir = [&](float t) {
+            const float db = bend * pi * std::cos(pi * t);
+            return st::normalized(pdir * along_len + st::Vec3{n.x * db, n.y * db, 0.0f});
+        };
+        for (std::int32_t q = 0; q < 4; ++q) {
+            const std::int32_t id = q == 0 ? figure_part_pole : figure_part_pole_bow + q - 1;
+            put_bone(part(id), id, LabShape::Cylinder, LabTint::Pole, on_bow(0.25f * static_cast<float>(q)), on_bow(0.25f * static_cast<float>(q + 1)), 0.036f,
+                     0.036f, zb);
+        }
+        const st::Vec3 tdir = bow_dir(1.0f);
+        st::Vec3 hood = tdir;
         if (f.strike != nullptr && f.strike_numbers != nullptr && f.strike->cap_anim_left > 0) {
             const float k = static_cast<float>(f.strike->cap_anim_left) / static_cast<float>(st::max_of(f.strike_numbers->cap_steps, 1));
-            const st::Vec2 r = st::rotate_deg(st::Vec2{pdir.x, pdir.y}, 70.0f * k);
-            hood = st::Vec3{r.x, r.y, pdir.z};
+            const st::Vec2 r = st::rotate_deg(st::Vec2{tdir.x, tdir.y}, 70.0f * k);
+            hood = st::Vec3{r.x, r.y, tdir.z};
         }
-        put_bone(part(figure_part_pole + 1), figure_part_pole + 1, LabShape::Cylinder, LabTint::Brass, sk.pole_tip - pdir * 0.02f, sk.pole_tip + hood * 0.11f,
+        put_bone(part(figure_part_pole + 1), figure_part_pole + 1, LabShape::Cylinder, LabTint::Brass, sk.pole_tip - tdir * 0.02f, sk.pole_tip + hood * 0.11f,
                  0.074f, 0.074f, zb + (zb > 0.0f ? 0.003f : -0.003f));
         for (std::int32_t i = 0; i < 2; ++i) {
-            const st::Vec3 c = sk.pole_foot + pdir * (0.6f * static_cast<float>(i + 1));
+            const float t = st::clamp01(0.6f * static_cast<float>(i + 1) / st::max_of(along_len, 0.1f));
+            const st::Vec3 c = on_bow(t);
+            const st::Vec3 d = bow_dir(t);
             const std::int32_t id = figure_part_pole + 2 + i;
-            put_bone(part(id), id, LabShape::Cylinder, LabTint::Brass, c - pdir * 0.03f, c + pdir * 0.03f, 0.050f, 0.050f, zb + (zb > 0.0f ? 0.003f : -0.003f));
-        }
-        // pass M-2: the vault bends the pole (its bow toward where she is going) and the release whips it past
-        // straight: drawn as two halves meeting at the bowed middle, the first sleeve carrying the second half
-        if (std::fabs(f.pole_bend) > 0.004f) {
-            st::Vec2 n{-pdir.y, pdir.x};
-            if (n.x * s.facing < 0.0f) n = st::Vec2{-n.x, -n.y};
-            const st::Vec3 mid = (sk.pole_foot + sk.pole_tip) * 0.5f + st::Vec3{n.x * f.pole_bend, n.y * f.pole_bend, 0.0f};
-            put_bone(part(figure_part_pole), figure_part_pole, LabShape::Cylinder, LabTint::Pole, sk.pole_foot, mid, 0.036f, 0.036f, zb);
-            put_bone(part(figure_part_pole + 2), figure_part_pole + 2, LabShape::Cylinder, LabTint::Pole, mid, sk.pole_tip, 0.036f, 0.036f, zb);
-            put_bone(part(figure_part_pole + 3), figure_part_pole + 3, LabShape::Cylinder, LabTint::Brass, mid - pdir * 0.03f, mid + pdir * 0.03f, 0.050f, 0.050f,
-                     zb + (zb > 0.0f ? 0.003f : -0.003f));
+            put_bone(part(id), id, LabShape::Cylinder, LabTint::Brass, c - d * 0.03f, c + d * 0.03f, 0.050f, 0.050f, zb + (zb > 0.0f ? 0.003f : -0.003f));
         }
     }
     part_count_ = figure_part_count;
+}
+
+
+// -------------------------------------------------------------------------------------------------
+// Pass O: the strike as a move (the juries of pass N, all six: "the flash is there, but her body does not feel the
+// hit"; the director: "her body in the hit is the jump's tuck with one arm solved to the lamp"). Offsets laid over
+// the solve's pose did not make a strike, so the move layer AUTHORS her whole body, key by key, as poses of their
+// own (FigureKin: every segment an angle in the picture's plane), blended angle by angle so that no limb shortens:
+// - the snap (the press to the contact, 2 to 4 steps): the pole whips to the point over the top, along an arc, and
+//   her body stretches after it (it lags the pole); no pose is held;
+// - the contact: in the air one bow from the trailing foot to the pole's tip (the rear leg long behind and below,
+//   the front knee up, the hips driven at the target, the striking arm straight, the free arm thrown back, the
+//   head on the target); on the ground a lunge with the same line. Held through the freeze, but not dead
+//   (hold_step: she and the pole shake, dying out by its last step; cloth and hair go on);
+// - the aim's last steps: the tip stays on the point and her arms take the push;
+// - the recoil: the pole rebounds off the iron, her trunk is thrown back from the point, her legs swing through;
+// - the coil: if she is still high in the air, the recoil's last picture is her body coiled away from the next
+//   point with the pole drawn back over her shoulder: the recoil of one hit is the wind-up of the next;
+// - a plant's latch: the butt driven down on the iron, her body stacked over it, her knees tucked to spring;
+// - the landing that ends a breath: the catch (one knee to the stone, the other foot planted, her back upright,
+//   the pole's butt struck down beside her) and the rise along the pole; after one or two links a small catch.
+// Drawn only (raw_sk_ never sees it); an aimed end stays exact; a planted foot stays where it is planted.
+// -------------------------------------------------------------------------------------------------
+namespace figure_detail {
+
+constexpr std::array<float, 5> spine_lens = {pelvis_up, waist_len, chest_len, neck_len, head_up};
+
+float plane_ang(st::Vec3 v) {
+    return std::atan2(v.y, v.x);
+}
+
+float plane_len(st::Vec3 v) {
+    return std::sqrt(v.x * v.x + v.y * v.y);
+}
+
+st::Vec3 plane_seg(float a, float l, float dz) {
+    return st::Vec3{std::cos(a) * l, std::sin(a) * l, dz};
+}
+
+// her local angle (0 her forward, pi/2 up, pi back) as an angle of the world's plane, and back
+float world_ang(float local, float fx) {
+    return fx >= 0.0f ? local : pi - local;
+}
+
+float local_of(float world, float fx) {
+    return wrap_pi(fx >= 0.0f ? world : pi - world);
+}
+
+st::Vec2 local_dir(float local, float fx) {
+    const float a = world_ang(local, fx);
+    return st::Vec2{std::cos(a), std::sin(a)};
+}
+
+float ease_out3(float t) {
+    const float u = 1.0f - st::clamp01(t);
+    return 1.0f - u * u * u;
+}
+
+// Two bones in the picture's plane from a to the target; the middle joint on the side of `hint` (a direction).
+void plane_ik(st::Vec2 a, st::Vec2 target, float l1, float l2, st::Vec2 hint, float& a1, float& a2) {
+    st::Vec2 d = target - a;
+    float dist = st::length(d);
+    if (dist < 1.0e-4f || !std::isfinite(dist)) {
+        d = st::Vec2{0.0f, -1.0f};
+        dist = 1.0e-4f;
+    }
+    const float base = std::atan2(d.y, d.x);
+    const float r = st::clamp_of(dist, std::fabs(l1 - l2) + 0.02f, (l1 + l2) * 0.999f);
+    const float c = st::clamp_of((l1 * l1 + r * r - l2 * l2) / (2.0f * l1 * r), -1.0f, 1.0f);
+    const float alpha = std::acos(c);
+    const float side = (d.x * hint.y - d.y * hint.x) >= 0.0f ? 1.0f : -1.0f;
+    a1 = base + side * alpha;
+    const st::Vec2 mid{a.x + std::cos(a1) * l1, a.y + std::sin(a1) * l1};
+    const st::Vec2 end{a.x + std::cos(base) * r, a.y + std::sin(base) * r};
+    a2 = std::atan2(end.y - mid.y, end.x - mid.x);
+}
+
+void turn_z(st::Vec3& v, float d) {
+    const float c = std::cos(d);
+    const float s = std::sin(d);
+    const float x = v.x;
+    v.x = x * c - v.y * s;
+    v.y = x * s + v.y * c;
+}
+
+FigureKin kin_of(const FigureSkeleton& k, st::Vec3 neck_top, const std::array<float, 2>& pitch, st::Vec2 feet) {
+    FigureKin q;
+    q.pelvis = k.pelvis - st::Vec3{feet.x, feet.y, 0.0f};
+    auto put = [&](std::size_t i, st::Vec3 a, st::Vec3 b) {
+        const st::Vec3 d = b - a;
+        q.ang[i] = plane_ang(d);
+        q.len[i] = plane_len(d);
+        q.dz[i] = d.z;
+    };
+    put(0, k.pelvis, k.waist);
+    put(1, k.waist, k.chest);
+    put(2, k.chest, k.neck);
+    put(3, k.neck, neck_top);
+    put(4, neck_top, k.head);
+    for (std::size_t j = 0; j < 2; ++j) {
+        put(5 + 2 * j, k.hip[j], k.knee[j]);
+        put(6 + 2 * j, k.knee[j], k.ankle[j]);
+        put(9 + 2 * j, k.shoulder[j], k.elbow[j]);
+        put(10 + 2 * j, k.elbow[j], k.hand[j]);
+        const st::Vec3 h = k.hip[j] - k.pelvis;
+        q.hip_ang[j] = wrap_pi(plane_ang(h) - q.ang[0]);
+        q.hip_len[j] = plane_len(h);
+        q.hip_dz[j] = h.z;
+        const st::Vec3 sh = k.shoulder[j] - k.neck;
+        q.sh_ang[j] = wrap_pi(plane_ang(sh) - q.ang[2]);
+        q.sh_len[j] = plane_len(sh);
+        q.sh_dz[j] = sh.z;
+        q.toe_off[j] = k.toe[j] - k.ankle[j];
+        q.pitch[j] = pitch[j];
+        q.on_pole[j] = k.on_pole[j];
+    }
+    const st::Vec3 d = k.pole_tip - k.pole_foot;
+    const float l = st::length(d);
+    const st::Vec3 dir = l > 1.0e-4f ? d * (1.0f / l) : st::Vec3{0.0f, 1.0f, 0.0f};
+    q.pole_ang = plane_ang(dir);
+    q.pole_tilt = dir.z;
+    q.pole_grip = st::dot(k.hand[1] - k.pole_foot, dir);
+    q.pole_off = k.hand[1] - (k.pole_foot + dir * q.pole_grip);
+    return q;
+}
+
+st::Vec3 pole_dir_of(const FigureKin& q) {
+    const float c = std::sqrt(st::max_of(1.0f - q.pole_tilt * q.pole_tilt, 0.0f));
+    return st::Vec3{std::cos(q.pole_ang) * c, std::sin(q.pole_ang) * c, q.pole_tilt};
+}
+
+void kin_build(const FigureKin& q, st::Vec2 feet, FigureSkeleton& k, st::Vec3& neck_top) {
+    // (a blend of two poses mixes each segment's length in the plane and its depth apart: every bone is put back to
+    // its own length here, so that no limb ever stretches or shrinks)
+    constexpr std::array<float, figure_kin_segs> bone = {pelvis_up, waist_len, chest_len, neck_len, head_up, thigh_len, shin_len, thigh_len, shin_len,
+                                                         upper_arm_len, forearm_len, upper_arm_len, forearm_len};
+    auto seg = [&](std::size_t i) {
+        st::Vec3 v = plane_seg(q.ang[i], q.len[i], q.dz[i]);
+        const float l = st::length(v);
+        if (i >= 5 && l > 1.0e-5f) v = v * (bone[i] / l);   // (the limbs; the spine keeps the solve's own lengths)
+        return v;
+    };
+    k.pelvis = st::Vec3{feet.x, feet.y, 0.0f} + q.pelvis;
+    k.waist = k.pelvis + seg(0);
+    k.chest = k.waist + seg(1);
+    k.neck = k.chest + seg(2);
+    neck_top = k.neck + seg(3);
+    k.head = neck_top + seg(4);
+    for (std::size_t j = 0; j < 2; ++j) {
+        k.hip[j] = k.pelvis + plane_seg(q.ang[0] + q.hip_ang[j], q.hip_len[j], q.hip_dz[j]);
+        k.knee[j] = k.hip[j] + seg(5 + 2 * j);
+        k.ankle[j] = k.knee[j] + seg(6 + 2 * j);
+        k.toe[j] = k.ankle[j] + q.toe_off[j];
+        k.shoulder[j] = k.neck + plane_seg(q.ang[2] + q.sh_ang[j], q.sh_len[j], q.sh_dz[j]);
+        k.elbow[j] = k.shoulder[j] + seg(9 + 2 * j);
+        k.hand[j] = k.elbow[j] + seg(10 + 2 * j);
+        k.on_pole[j] = q.on_pole[j];
+    }
+    const st::Vec3 dir = pole_dir_of(q);
+    k.pole_foot = k.hand[1] - q.pole_off - dir * q.pole_grip;
+    k.pole_tip = k.pole_foot + dir * pole_len;
+    k.grip[1] = k.pole_foot + dir * q.pole_grip;
+    k.grip[0] = k.pole_foot + dir * st::clamp_of(st::dot(k.hand[0] - k.pole_foot, dir), 0.0f, pole_len);
+}
+
+FigureKin kin_blend(const FigureKin& a, const FigureKin& b, float w) {
+    if (w <= 0.0f) return a;
+    if (w >= 1.0f) return b;
+    FigureKin q = a;
+    q.pelvis = st::lerp(a.pelvis, b.pelvis, w);
+    // (a turn of nearly half a circle goes one way, counter-clockwise: a blend toward a limb pointing the other way must
+    // never flip its way from one step to the next)
+    auto turn = [](float from, float to) {
+        const float d = wrap_pi(to - from);
+        return std::fabs(d) > 2.9f ? std::fabs(d) : d;
+    };
+    for (std::size_t i = 0; i < static_cast<std::size_t>(figure_kin_segs); ++i) {
+        q.ang[i] = a.ang[i] + turn(a.ang[i], b.ang[i]) * w;
+        q.len[i] = st::lerp(a.len[i], b.len[i], w);
+        q.dz[i] = st::lerp(a.dz[i], b.dz[i], w);
+    }
+    for (std::size_t j = 0; j < 2; ++j) {
+        q.hip_ang[j] = a.hip_ang[j] + wrap_pi(b.hip_ang[j] - a.hip_ang[j]) * w;
+        q.hip_len[j] = st::lerp(a.hip_len[j], b.hip_len[j], w);
+        q.hip_dz[j] = st::lerp(a.hip_dz[j], b.hip_dz[j], w);
+        q.sh_ang[j] = a.sh_ang[j] + wrap_pi(b.sh_ang[j] - a.sh_ang[j]) * w;
+        q.sh_len[j] = st::lerp(a.sh_len[j], b.sh_len[j], w);
+        q.sh_dz[j] = st::lerp(a.sh_dz[j], b.sh_dz[j], w);
+        q.toe_off[j] = st::lerp(a.toe_off[j], b.toe_off[j], w);
+        q.pitch[j] = a.pitch[j] + wrap_pi(b.pitch[j] - a.pitch[j]) * w;
+        q.on_pole[j] = w < 0.5f ? a.on_pole[j] : b.on_pole[j];
+    }
+    q.pole_ang = a.pole_ang + wrap_pi(b.pole_ang - a.pole_ang) * w;
+    q.pole_tilt = st::lerp(a.pole_tilt, b.pole_tilt, w);
+    q.pole_grip = st::lerp(a.pole_grip, b.pole_grip, w);
+    q.pole_off = st::lerp(a.pole_off, b.pole_off, w);
+    return q;
+}
+
+// An authored pose: the solve's (for its depths and its side-to-side places), with angles set in her own frame.
+struct KinAuthor {
+    FigureKin q;
+    float fx = 1.0f;
+    st::Vec2 feet;
+    void spine(float l0, float l1, float l2, float l3, float l4) {
+        const std::array<float, 5> l = {l0, l1, l2, l3, l4};
+        for (std::size_t i = 0; i < 5; ++i) seg(i, l[i], spine_lens[i]);
+    }
+    void seg(std::size_t i, float local_deg, float full) {
+        q.ang[i] = world_ang(local_deg * deg, fx);
+        q.len[i] = std::sqrt(st::max_of(full * full - q.dz[i] * q.dz[i], 1.0e-4f));
+    }
+    void leg(std::size_t j, float thigh_deg, float shin_deg, float pitch_deg) {
+        seg(5 + 2 * j, thigh_deg, thigh_len);
+        seg(6 + 2 * j, shin_deg, shin_len);
+        q.pitch[j] = wrap_pi(pitch_deg * deg);
+    }
+    void arm(std::size_t j, float upper_deg, float fore_deg) {
+        seg(9 + 2 * j, upper_deg, upper_arm_len);
+        seg(10 + 2 * j, fore_deg, forearm_len);
+    }
+    FigureSkeleton build() const {
+        FigureSkeleton k;
+        st::Vec3 nt;
+        kin_build(q, feet, k, nt);
+        return k;
+    }
+    // her hand j to a point of the plane, the elbow to the side of `hint_local` (a direction in her frame)
+    void reach(std::size_t j, st::Vec2 to, st::Vec2 hint_local) {
+        const FigureSkeleton k = build();
+        const float l1 = std::sqrt(st::max_of(upper_arm_len * upper_arm_len - q.dz[9 + 2 * j] * q.dz[9 + 2 * j], 1.0e-4f));
+        const float l2 = std::sqrt(st::max_of(forearm_len * forearm_len - q.dz[10 + 2 * j] * q.dz[10 + 2 * j], 1.0e-4f));
+        float a1 = 0.0f;
+        float a2 = 0.0f;
+        plane_ik(st::Vec2{k.shoulder[j].x, k.shoulder[j].y}, to, l1, l2, st::Vec2{hint_local.x * fx, hint_local.y}, a1, a2);
+        q.ang[9 + 2 * j] = a1;
+        q.len[9 + 2 * j] = l1;
+        q.ang[10 + 2 * j] = a2;
+        q.len[10 + 2 * j] = l2;
+    }
+    // her foot j's ankle to a point, the knee to the side of `hint_local`
+    void step_to(std::size_t j, st::Vec2 to, st::Vec2 hint_local) {
+        const FigureSkeleton k = build();
+        const float l1 = std::sqrt(st::max_of(thigh_len * thigh_len - q.dz[5 + 2 * j] * q.dz[5 + 2 * j], 1.0e-4f));
+        const float l2 = std::sqrt(st::max_of(shin_len * shin_len - q.dz[6 + 2 * j] * q.dz[6 + 2 * j], 1.0e-4f));
+        float a1 = 0.0f;
+        float a2 = 0.0f;
+        plane_ik(st::Vec2{k.hip[j].x, k.hip[j].y}, to, l1, l2, st::Vec2{hint_local.x * fx, hint_local.y}, a1, a2);
+        q.ang[5 + 2 * j] = a1;
+        q.len[5 + 2 * j] = l1;
+        q.ang[6 + 2 * j] = a2;
+        q.len[6 + 2 * j] = l2;
+    }
+    // the pole through her right hand, its tip (or with `butt` its butt) at a point
+    void pole_through(st::Vec2 at, bool butt) {
+        const FigureSkeleton k = build();
+        const st::Vec2 h{k.hand[1].x, k.hand[1].y};
+        st::Vec2 d = butt ? h - at : at - h;
+        if (st::length(d) < 1.0e-3f) d = st::Vec2{fx, 0.0f};
+        q.pole_ang = std::atan2(d.y, d.x);
+        q.pole_tilt = 0.0f;
+        q.pole_grip = butt ? st::length(h - at) : pole_len - st::length(at - h);
+        q.pole_off = st::Vec3{0.0f, 0.0f, q.pole_off.z};
+    }
+    void pole_at(float local_deg, float grip) {
+        q.pole_ang = world_ang(local_deg * deg, fx);
+        q.pole_tilt = 0.0f;
+        q.pole_grip = grip;
+        q.pole_off = st::Vec3{0.0f, 0.0f, q.pole_off.z};
+    }
+    float local_to(st::Vec3 from, st::Vec2 at) const {
+        return std::atan2(at.y - from.y, fx * (at.x - from.x)) / deg;
+    }
+};
+
+}  // namespace figure_detail
+
+FigureKin LabFigure::kin_now(st::Vec2 feet) const {
+    return figure_detail::kin_of(sk_, neck_top_, foot_pitch_, feet);
+}
+
+void LabFigure::put_kin(const FigureKin& q, st::Vec2 feet) {
+    using namespace figure_detail;
+    const FigureKin was = kin_now(feet);
+    FigureSkeleton k = sk_;
+    kin_build(q, feet, k, neck_top_);
+    k.spine_bend = sk_.spine_bend;
+    sk_ = k;
+    foot_pitch_ = q.pitch;
+    for (std::size_t i = 0; i < 3; ++i) {
+        turn_z(pelvis_b_[i], wrap_pi(q.ang[0] - was.ang[0]));
+        turn_z(waist_b_[i], wrap_pi(q.ang[1] - was.ang[1]));
+        turn_z(chest_b_[i], wrap_pi(q.ang[2] - was.ang[2]));
+        turn_z(head_b_[i], wrap_pi(q.ang[4] - was.ang[4]));
+    }
+}
+
+void LabFigure::watch_joints(std::array<st::Vec3, figure_watch>& out) const {
+    const FigureSkeleton& k = sk_;
+    out = {k.pelvis, k.waist, k.chest, k.neck, k.head, k.hip[0], k.hip[1], k.knee[0], k.knee[1], k.ankle[0], k.ankle[1], k.shoulder[0], k.shoulder[1],
+           k.elbow[0], k.elbow[1], k.hand[0], k.hand[1]};
+}
+
+void LabFigure::begin_move(std::int32_t phase, std::int32_t len) {
+    mv_from_ = mv_last_;
+    mv_phase_ = phase;
+    mv_age_ = 0;
+    mv_len_ = st::max_of(len, 1);
+}
+
+void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+    using namespace figure_detail;
+    if (!f.hit_answer || f.body == nullptr) {
+        mv_phase_ = figure_move_none;
+        mv_have_ = false;
+        bow_ = 0.0f;
+        bow_v_ = 0.0f;
+        return;
+    }
+    const st::BodyMotion& b = *f.body;
+    const st::Vec2 feet = b.pos;
+    const FigureKin solve = kin_now(feet);
+    const FigureSkeleton solve_sk = sk_;
+    for (std::size_t j = 0; j < 2; ++j) pin_[j] = s.grounded ? st::min_of(1.0f, pin_[j] + 0.34f) : 0.0f;
+    if (mv_phase_ == figure_move_none && s.grounded) pin_ = {1.0f, 1.0f};
+    if (!mv_have_ || s.void_cut) {
+        mv_last_ = solve;
+        mv_have_ = true;
+        mv_phase_ = figure_move_none;
+    }
+    const st::StrikeState* ss = f.strike;
+    const st::FeelStrike* sn = f.strike_numbers;
+    const std::int32_t k = ss != nullptr ? ss->phase_steps : 0;
+    const bool sweep = ss != nullptr && ss->phase == st::StrikePhase::Sweep;
+    const bool plant = ss != nullptr && ss->phase == st::StrikePhase::Plant;
+    const bool vault = ss != nullptr && ss->phase == st::StrikePhase::Vault;
+    const std::int32_t su = sn != nullptr ? st::max_of(sn->sweep_startup_steps, 1) : 3;
+    const std::int32_t ac = sn != nullptr ? st::max_of(sn->sweep_active_steps, 1) : 8;
+    ++mv_age_;
+    // the strike's bow (pass O round 2): loaded through the contact, a spring out of it that snaps back past straight
+    if (mv_phase_ == figure_move_contact) {
+        bow_ = st::max_of(bow_, 0.05f + 0.07f * press_);
+        bow_v_ = 0.0f;
+    } else {
+        const float wb = 46.0f;
+        bow_v_ += (-wb * wb * bow_ - 2.0f * 0.24f * wb * bow_v_) * st::body_step_dt;
+        bow_ += bow_v_ * st::body_step_dt;
+        if (std::fabs(bow_) < 1.0e-4f && std::fabs(bow_v_) < 1.0e-3f) {
+            bow_ = 0.0f;
+            bow_v_ = 0.0f;
+        }
+    }
+    auto point_of = [&](std::int32_t i, st::Vec2& at, std::int32_t& kind) {
+        if (f.world == nullptr || i < 0 || static_cast<std::size_t>(i) >= f.world->points.size()) return false;
+        const st::StrikePoint& p = f.world->points[static_cast<std::size_t>(i)];
+        at = p.at;
+        kind = p.kind == st::StrikeKind::Port ? 0 : (p.kind == st::StrikeKind::Bell ? 1 : (p.kind == st::StrikeKind::Sign ? 2 : 3));
+        return true;
+    };
+    const float ground_s = s.air ? seconds_to_ground(f.collision, b.pos, b.vel, f.tuning->p.fall_gravity, 1.0f) : 0.0f;
+
+    // ---- the phase ----
+    if (vault) {
+        // pass O round 2 (item 5): the vault's plant and pivot are her own poses
+        if (mv_phase_ != figure_move_vault) {
+            begin_move(figure_move_vault, 9);
+            mv_fx_ = s.facing;
+        }
+    } else {
+        if (mv_phase_ == figure_move_vault) begin_move(figure_move_out, 12);
+        if (sweep && k == 1) {
+            begin_move(figure_move_snap, 1);
+            mv_fx_ = ss->sweep_facing < 0 ? -1.0f : 1.0f;
+            mv_pole_from_ = local_of(mv_last_.pole_ang, mv_fx_);
+            mv_snap_ = su + 1;
+            mv_point_ = -1;
+            mv_kind_ = 4;
+        }
+        if (sweep && mv_phase_ == figure_move_snap && contact_k_ > 0 && k >= contact_k_) {
+            const st::Vec2 expected = mv_at_;
+            begin_move(figure_move_contact, 1);
+            press_ = 0.0f;
+            press_have_ = false;
+            bow_ = 0.05f;   // the pole takes the blow on the contact step: it bows under the push
+            bow_v_ = 0.0f;
+            mv_point_ = ss->last_choice.point;
+            if (!point_of(mv_point_, mv_at_, mv_kind_)) mv_kind_ = 4;
+            mv_retarget_ = st::length(mv_at_ - expected) > 0.25f;   // (it met another point than the one it swung at)
+        } else if (mv_phase_ == figure_move_snap && (!sweep || (contact_k_ == 0 && k > su + ac))) {
+            begin_move(figure_move_recoil, 6);   // a whiff: its follow-through
+        }
+        if (mv_phase_ == figure_move_contact && (!sweep || k > contact_k_ + 3)) begin_move(figure_move_recoil, 6);
+        if (plant && ss->latched >= 0 && mv_phase_ != figure_move_latch) {
+            begin_move(figure_move_latch, 2);
+            mv_point_ = ss->latched;
+            mv_fx_ = s.facing;
+            if (!point_of(mv_point_, mv_at_, mv_kind_)) mv_kind_ = 4;
+        }
+        if (mv_phase_ == figure_move_latch && !(plant && ss->latched >= 0)) begin_move(figure_move_out, 10);
+        // (the coil while she is held up in the air, in a breath's hang or high: the recoil's end is the next wind-up;
+        // once she really falls, her legs reach for the ground and the pole comes to the carry: the solve's own)
+        float under = b.pos.y - 5.0f;
+        const float above = floor_below(f.collision, b.pos.x, b.pos.y + 0.02f, under) ? b.pos.y - under : 5.0f;
+        const bool held_up = s.air && ((b.vel.y > -1.6f && ground_s > 0.30f) || (f.breath_links >= 1 && above > 0.20f && b.vel.y > -3.2f));
+        if (mv_phase_ == figure_move_recoil && mv_age_ >= 9) {
+            if (held_up) {
+                begin_move(figure_move_coil, 8);
+            } else {
+                begin_move(figure_move_out, 12);
+            }
+        }
+        if (mv_phase_ == figure_move_coil && (!s.air || b.vel.y < -5.0f || ground_s < 0.13f)) begin_move(figure_move_out, 10);
+        if (s.landed && f.breath_links >= 1 && s.grounded && mv_phase_ != figure_move_latch) {
+            begin_move(figure_move_catch, 4);
+            mv_fx_ = s.facing;
+            land_size_ = f.breath_links >= 3 ? 2 : 1;
+            land_ground_ = b.pos.y;
+            land_front_ = (sk_.ankle[0].x - sk_.ankle[1].x) * mv_fx_ >= 0.0f ? 0 : 1;
+            const st::Vec3 fa = sk_.ankle[static_cast<std::size_t>(land_front_)];
+            const float px = fa.x - mv_fx_ * 0.44f;
+            land_knee_ = st::Vec3{px - mv_fx_ * 0.04f, land_ground_ + 0.07f, 0.0f};
+            land_rear_ = st::Vec3{land_knee_.x - mv_fx_ * 0.40f, land_ground_ + 0.10f, 0.0f};
+            land_butt_ = st::Vec3{(land_size_ == 2 ? fa.x + mv_fx_ * 0.18f : b.pos.x + mv_fx_ * 0.32f), land_ground_, 0.0f};
+        }
+        const bool moving = std::fabs(f.move) > 0.05f || !s.grounded;
+        // (round 2, the jury: "she barely crouches before she is upright and strolling again": the catch is held for a
+        // beat, and when she walks off before the rise is done she goes on rising as she walks, over a third of a second)
+        if ((mv_phase_ == figure_move_catch || mv_phase_ == figure_move_rise) && moving) begin_move(figure_move_out, land_size_ == 2 ? 30 : 12);
+        if (mv_phase_ == figure_move_catch && mv_age_ >= (land_size_ == 2 ? 15 : 8)) begin_move(figure_move_rise, 1);
+        if (mv_phase_ == figure_move_rise && mv_age_ >= (land_size_ == 2 ? 44 : 30)) begin_move(figure_move_out, 18);
+    }
+    if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
+    if (mv_phase_ == figure_move_none) {
+        mv_last_ = solve;
+        std::array<st::Vec3, figure_watch> now = {};
+        watch_joints(now);
+        for (std::size_t i = 0; i < static_cast<std::size_t>(figure_watch); ++i) {
+            watch_d_[i] = watch_have_ ? st::length(now[i] - watch_[i]) : 0.0f;
+            watch_[i] = now[i];
+        }
+        watch_have_ = true;
+        return;
+    }
+
+    // ---- the keys ----
+    KinAuthor A;
+    A.q = solve;
+    A.fx = mv_fx_;
+    A.feet = feet;
+    const float fx = mv_fx_;
+    // (the keys stand on the rule's body, her feet, not on the solve's pose of the moment: in the air her hips are
+    // 0.86 m over her feet in every key, so that nothing the solve does under them makes a key jump)
+    const float hip_h = s.air ? 0.86f : solve.pelvis.y;
+    const st::Vec3 p0{feet.x + solve.pelvis.x * (s.air ? 0.0f : 1.0f), feet.y + hip_h, sk_.pelvis.z};
+    auto hips_by = [&](st::Vec2 d) {
+        A.q.pelvis = st::Vec3{(s.air ? 0.0f : solve.pelvis.x) + d.x, hip_h + d.y, solve.pelvis.z};
+    };
+    // the contact (push 0 .. 1: the aim's last steps, her arms taking the push)
+    // (press 0 .. 1, pass O round 2: through the freeze she presses on into the blow: her hips driven 9 cm further at
+    // the point and a little down, her trunk over them, her striking arm folding, her front knee up, her free arm flung
+    // further back: the freeze is the blow going in, not a held picture)
+    auto contact_key = [&](st::Vec2 at, float push, float press) {
+        A.q = solve;
+        const float beta = st::clamp_of(A.local_to(p0, at), -50.0f, 80.0f);
+        const st::Vec2 toward = local_dir(beta * deg, fx);
+        // (round 2: a point close in front of her chest (post 3's port from above, step 1206) cannot take the bow: her
+        // body would lie on the lamp. There she rears back from it and jabs: her hips 0.2 m off the point, her trunk
+        // upright and back, the pole short in her hands)
+        const float close = s.air ? st::smoothstep(0.95f, 0.55f, st::length(at - st::Vec2{p0.x, p0.y})) : 0.0f;
+        const float pr = press * (1.0f - close);
+        if (s.air) {
+            hips_by(toward * (st::lerp(0.15f, -0.20f, close) + 0.09f * pr - 0.08f * push) + st::Vec2{0.0f, -0.03f * pr});
+        } else {
+            hips_by(st::Vec2{0.0f, 0.0f});   // (on the ground the lunge is her trunk over her planted legs: her hips stay)
+        }
+        // (the trunk carries on the rear leg's line toward the point: one bow, a little open at the chest)
+        const float s0_far = (s.air ? st::clamp_of(beta - 4.0f, 34.0f, 96.0f) : st::clamp_of(beta + 20.0f, 55.0f, 100.0f)) - 7.0f * pr;
+        const float s0 = st::lerp(s0_far, st::max_of(s0_far + 40.0f, 100.0f), close);
+        A.spine(s0, s0 + 8.0f, s0 + 16.0f, s0 + 20.0f, s0 + 20.0f);
+        if (!s.air) {
+            A.q.ang[0] = solve.ang[0];
+            A.q.len[0] = solve.len[0];
+        }
+        {
+            const FigureSkeleton t = A.build();
+            const float gaze = A.local_to(t.head, at);
+            const float hd = st::clamp_of(gaze + 90.0f - 8.0f * pr, 55.0f, 150.0f);
+            A.seg(3, 0.5f * (s0 + 16.0f + hd), neck_len);
+            A.seg(4, hd, head_up);
+        }
+        if (s.air) {
+            const float rear = st::clamp_of(beta + 194.0f, 205.0f, 262.0f);
+            A.leg(1, rear, rear - 12.0f, rear - 30.0f);
+            const float front = st::clamp_of(beta - 30.0f, -25.0f, 25.0f) + 20.0f * pr;
+            A.leg(0, front, front - 105.0f - 15.0f * pr, -55.0f);
+        }
+        A.arm(0, 168.0f + 16.0f * pr, 152.0f + 26.0f * pr);
+        A.q.on_pole[0] = false;
+        A.q.on_pole[1] = true;
+        const FigureSkeleton t = A.build();
+        const st::Vec2 sh{t.shoulder[1].x, t.shoulder[1].y};
+        const st::Vec2 d = at - sh;
+        const float dist = st::length(d);
+        const float r = st::clamp_of(dist - 0.12f, 0.20f, 0.515f) - 0.13f * push - 0.09f * pr;
+        // (the hand a little under the line to the point: the pole is steeper than her arm and its butt passes under
+        // her arm, clear of her body's line, so that both read)
+        const float a = std::atan2(d.y, d.x) - fx * 24.0f * deg;
+        if (s.air) {
+            A.reach(1, sh + st::Vec2{std::cos(a), std::sin(a)} * r, st::Vec2{0.6f, -0.8f});
+            A.pole_through(at, false);
+        }
+        // (on the ground her striking arm and the pole are the solve's own thrust, aimed exactly: the lunge is the rest
+        // of her, her trunk over her planted legs and her free arm thrown back)
+        return A.q;
+    };
+    auto recoil_key = [&](st::Vec2 at) {
+        A.q = solve;
+        const float beta = st::clamp_of(A.local_to(p0, at), -50.0f, 80.0f);
+        const float scale = mv_kind_ == 3 ? 0.6f : (mv_kind_ == 2 ? 0.85f : 1.0f);
+        hips_by(s.air ? local_dir((beta + 180.0f) * deg, fx) * (0.16f * scale) + st::Vec2{0.0f, 0.04f} : st::Vec2{0.0f, 0.0f});
+        const float s0 = st::clamp_of(beta + 8.0f, 38.0f, 100.0f) + 30.0f * scale;
+        A.spine(s0, s0 + 18.0f * scale, s0 + 32.0f * scale, s0 + 40.0f * scale, s0 + 48.0f * scale);
+        if (!s.air) {
+            // (on the ground her pelvis stays on her planted legs: the trunk takes the throw above it)
+            A.q.ang[0] = solve.ang[0];
+            A.q.len[0] = solve.len[0];
+        }
+        if (s.air) {
+            A.leg(1, -50.0f, -85.0f, -40.0f);
+            A.leg(0, 235.0f, 215.0f, 200.0f);
+        }
+        A.arm(0, 70.0f, 40.0f);
+        A.q.on_pole[0] = false;
+        A.q.on_pole[1] = true;
+        const FigureSkeleton t = A.build();
+        const st::Vec2 sh{t.shoulder[1].x, t.shoulder[1].y};
+        const float to = A.local_to(t.shoulder[1], at);
+        A.reach(1, sh + local_dir((to + 25.0f) * deg, fx) * 0.36f, st::Vec2{0.0f, -1.0f});
+        A.pole_at(st::clamp_of(to, -40.0f, 80.0f) + 48.0f, 0.75f);
+        return A.q;
+    };
+    auto coil_key = [&](st::Vec2 next) {
+        A.q = solve;
+        const float bn = st::clamp_of(A.local_to(p0, next), -40.0f, 70.0f);
+        hips_by(local_dir((bn + 180.0f) * deg, fx) * 0.06f);
+        A.spine(102.0f, 112.0f, 120.0f, 112.0f, 100.0f);
+        {
+            const FigureSkeleton t = A.build();
+            const float hd = st::clamp_of(A.local_to(t.head, next) + 90.0f, 60.0f, 140.0f);
+            A.seg(3, 0.5f * (120.0f + hd), neck_len);
+            A.seg(4, hd, head_up);
+        }
+        if (s.air) {
+            A.leg(0, 10.0f, -115.0f, -60.0f);
+            A.leg(1, -25.0f, -145.0f, -60.0f);
+        }
+        const FigureSkeleton t = A.build();
+        const float to_next = A.local_to(t.shoulder[0], next);
+        A.arm(0, to_next - 4.0f, to_next + 2.0f);
+        A.q.on_pole[0] = false;
+        A.q.on_pole[1] = true;
+        A.reach(1, st::Vec2{t.shoulder[1].x, t.shoulder[1].y} + local_dir(150.0f * deg, fx) * 0.47f, st::Vec2{0.3f, -1.0f});
+        A.pole_at(145.0f, 1.05f);
+        return A.q;
+    };
+    auto latch_key = [&](st::Vec2 iron) {
+        A.q = solve;
+        hips_by(st::Vec2{0.0f, 0.0f});
+        A.spine(96.0f, 92.0f, 84.0f, 78.0f, 75.0f);
+        A.leg(0, -20.0f, -135.0f, -45.0f);
+        A.leg(1, -40.0f, -150.0f, -45.0f);
+        const FigureSkeleton t = A.build();
+        const st::Vec2 top = st::Vec2{t.chest.x + fx * 0.10f, t.chest.y + 0.45f};
+        st::Vec2 dir = st::normalized(top - iron);
+        if (st::length(dir) < 0.5f) dir = st::Vec2{0.0f, 1.0f};
+        const st::Vec2 sh1{t.shoulder[1].x, t.shoulder[1].y};
+        const float g1 = st::clamp_of(st::dot(sh1 - iron, dir) - 0.12f, 0.45f, 1.55f);
+        A.reach(1, iron + dir * g1, st::Vec2{-0.6f, -1.0f});
+        A.reach(0, iron + dir * (g1 + 0.28f), st::Vec2{-0.6f, -1.0f});
+        A.q.on_pole[0] = true;
+        A.q.on_pole[1] = true;
+        A.pole_through(iron, true);
+        return A.q;
+    };
+    auto land_key = [&](float rise) {
+        // rise 0: the catch; 1: standing (the solve's own place for her hips)
+        A.q = solve;
+        const std::size_t fr = static_cast<std::size_t>(land_front_);
+        const std::size_t re = 1 - fr;
+        const float e = st::smoothstep(0.0f, 1.0f, rise);
+        if (land_size_ == 2) {
+            const st::Vec3 fa = sk_.ankle[fr];
+            const st::Vec3 kneel{fa.x - fx * 0.44f, land_ground_ + 0.56f, 0.0f};
+            const st::Vec3 hips = st::lerp(kneel, p0, e);
+            A.q.pelvis = st::Vec3{hips.x - feet.x, hips.y - feet.y, solve.pelvis.z};
+            A.spine(93.0f, 90.0f, st::lerp(86.0f, 91.0f, e), st::lerp(84.0f, 95.0f, e), st::lerp(80.0f, 97.0f, e));
+            A.step_to(fr, st::Vec2{fa.x, fa.y}, st::Vec2{1.0f, 0.3f});
+            // the rear foot: from its place behind the knee it steps up to where the solve stands it (lifted, an arc)
+            const float u = st::smoothstep(0.15f, 0.6f, rise);
+            const st::Vec3 to = sk_.ankle[re];
+            st::Vec3 at = st::lerp(land_rear_, to, u);
+            at.y += 0.09f * std::sin(pi * u);
+            A.step_to(re, st::Vec2{at.x, at.y}, rise < 0.3f ? st::Vec2{0.0f, -1.0f} : st::Vec2{1.0f, 0.2f});
+            A.q.pitch[re] = st::lerp(-70.0f * deg, solve.pitch[re], u);
+            A.q.pitch[fr] = solve.pitch[fr];
+        } else {
+            hips_by(st::Vec2{-fx * 0.03f, -0.15f * (1.0f - e)});
+            A.spine(92.0f, 90.0f, st::lerp(84.0f, 90.0f, e), st::lerp(82.0f, 92.0f, e), st::lerp(80.0f, 95.0f, e));
+        }
+        const FigureSkeleton t = A.build();
+        const st::Vec2 butt{land_butt_.x, land_butt_.y};
+        const st::Vec2 dir = local_dir(st::lerp(84.0f, 88.0f, e) * deg, fx);
+        const float gh = st::clamp_of(t.shoulder[1].y - land_ground_ - 0.30f, 0.55f, 1.25f);
+        A.reach(1, butt + dir * gh, st::Vec2{-0.4f, -1.0f});
+        {
+            // her free hand: on the pole in the catch, it leaves it as she rises (the arm's angles blend: no leap)
+            const float off = land_size_ == 2 ? st::smoothstep(0.25f, 0.55f, rise) : 1.0f;
+            KinAuthor L = A;
+            L.reach(0, butt + dir * (gh + 0.26f), st::Vec2{-0.4f, -1.0f});
+            A.arm(0, 262.0f, 268.0f);
+            for (std::size_t i = 9; i <= 10; ++i) A.q.ang[i] = L.q.ang[i] + wrap_pi(A.q.ang[i] - L.q.ang[i]) * off;
+            A.q.on_pole[0] = false;
+        }
+        A.q.on_pole[1] = true;
+        A.pole_through(butt, true);
+        return A.q;
+    };
+    // the vault (u 0: the plant, a lunge with both hands high on the pole and the pole bowed under her; u 1: the
+    // pivot, she rides the pole up, her hips above her hands, her legs leading in a pike over it)
+    auto vault_key = [&](float u) {
+        A.q = solve;
+        const st::Vec2 butt{solve_sk.pole_foot.x, solve_sk.pole_foot.y};
+        const float e = st::smoothstep(0.0f, 1.0f, u);
+        // her hips rise over her hands as she rides it (at most 0.25 m over the solve's own)
+        const float lift = st::clamp_of(solve_sk.hand[1].y + 0.10f - solve_sk.pelvis.y, 0.0f, 0.25f) * e;
+        A.q.pelvis = st::Vec3{solve.pelvis.x + fx * 0.04f * e, solve.pelvis.y + lift, solve.pelvis.z};
+        A.spine(st::lerp(68.0f, 62.0f, e), st::lerp(72.0f, 66.0f, e), st::lerp(78.0f, 72.0f, e), st::lerp(82.0f, 80.0f, e), st::lerp(86.0f, 88.0f, e));
+        if (u > 0.05f) {
+            // the legs: from the run's lunge (the solve's, planted) up into a pike, leading over the pole
+            KinAuthor L = A;
+            L.leg(0, 40.0f, 5.0f, -10.0f);
+            L.leg(1, 28.0f, -8.0f, -10.0f);
+            for (std::size_t i = 5; i <= 8; ++i) A.q.ang[i] = A.q.ang[i] + wrap_pi(L.q.ang[i] - A.q.ang[i]) * e;
+            for (std::size_t j = 0; j < 2; ++j) A.q.pitch[j] = A.q.pitch[j] + wrap_pi(L.q.pitch[j] - A.q.pitch[j]) * e;
+        }
+        const FigureSkeleton t = A.build();
+        const st::Vec2 sh{t.shoulder[1].x, t.shoulder[1].y};
+        // the hands: high at the plant (over her head, up the pole), down at her hips on the pole under her in the pivot
+        const st::Vec2 high = sh + local_dir(72.0f * deg, fx) * 0.47f;
+        const st::Vec2 low = st::Vec2{t.pelvis.x + fx * 0.22f, t.pelvis.y - 0.06f};
+        st::Vec2 h1 = high + (low - high) * e;
+        if (st::length(h1 - sh) > 0.5f) h1 = sh + st::normalized(h1 - sh) * 0.5f;
+        if (st::length(h1 - butt) > pole_len - 0.25f) h1 = butt + st::normalized(h1 - butt) * (pole_len - 0.25f);
+        A.reach(1, h1, st::Vec2{-0.3f, -1.0f});
+        const st::Vec2 along = st::normalized(h1 - butt);
+        A.reach(0, h1 + along * 0.26f, st::Vec2{-0.3f, -1.0f});
+        A.q.on_pole[0] = true;
+        A.q.on_pole[1] = true;
+        A.pole_through(butt, true);
+        return A.q;
+    };
+    auto next_point = [&]() {
+        // the nearest point ahead of her that a sweep could meet (read only): the coil turns away from it
+        st::Vec2 best{feet.x + fx * 2.2f, feet.y + 1.6f};
+        float nearest_dx = 4.2f;
+        if (f.world != nullptr) {
+            const float dir = std::fabs(b.vel.x) > 0.3f ? (b.vel.x > 0.0f ? 1.0f : -1.0f) : fx;
+            for (const st::StrikePoint& p : f.world->points) {
+                if (!p.sweep || !p.present || p.bird) continue;
+                const float dx = (p.at.x - feet.x) * dir;
+                if (dx < 0.6f || dx > nearest_dx || std::fabs(p.at.y - feet.y) > 3.0f) continue;
+                if (st::length(p.at - mv_at_) < 0.05f) continue;
+                nearest_dx = dx;
+                best = p.at;
+            }
+        }
+        return best;
+    };
+
+    FigureKin target = solve;
+    float w = 1.0f;
+    bool snap_pole = false;
+    float snap_up = 1.0f;
+    switch (mv_phase_) {
+        case figure_move_snap: {
+            st::Vec2 at{feet.x + fx * 1.0f, feet.y + 1.9f};
+            if (ss != nullptr && f.world != nullptr && sn != nullptr) {
+                const st::SweepArc arc = st::make_sweep_arc(b.pos, ss->sweep_facing, ss->sweep_air, b.vel.y, *sn);
+                const st::SweepChoice c = st::choose_sweep_target(arc, *f.world, ss->pole, st::motion_of(b, *sn), *sn);
+                std::int32_t kind = 4;
+                if (c.point >= 0) point_of(c.point, at, kind);
+            }
+            mv_at_ = at;
+            target = contact_key(at, 0.0f, 0.0f);
+            // (a contact later than the expected step: the move goes on closing, ever slower, so that the contact
+            // step itself has little left: no step of it is a leap)
+            const float u = k >= mv_snap_ ? 1.0f - 0.25f * std::pow(0.55f, static_cast<float>(k - mv_snap_ + 1))
+                                          : st::clamp01(static_cast<float>(k) / static_cast<float>(mv_snap_));
+            snap_up = u;
+            w = std::pow(u, 1.8f);
+            snap_pole = true;
+            break;
+        }
+        case figure_move_contact: {
+            const float push = st::clamp01(static_cast<float>(k - contact_k_) / 3.0f);
+            if (!press_have_) {
+                // the pose she presses into through the freeze (hold_step blends to it), authored on the contact step
+                press_kin_ = contact_key(mv_at_, 0.0f, 1.0f);
+                press_have_ = true;
+            }
+            target = contact_key(mv_at_, push, press_);
+            w = 1.0f;
+            break;
+        }
+        case figure_move_recoil:
+            target = recoil_key(mv_at_);
+            {
+                const float t = st::clamp01(static_cast<float>(mv_age_ + 1) / 5.0f);   // (round 2: a sharper throw off the point)
+                w = t * t * (3.0f - 2.0f * t) * 0.35f + (1.0f - (1.0f - t) * (1.0f - t)) * 0.65f;
+            }
+            break;
+        case figure_move_coil:
+            mv_next_ = next_point();
+            target = coil_key(mv_next_);
+            w = st::smoothstep(0.0f, 1.0f, static_cast<float>(mv_age_ + 1) / static_cast<float>(mv_len_));
+            break;
+        case figure_move_latch:
+            target = latch_key(mv_at_);
+            w = st::smoothstep(0.0f, 1.0f, static_cast<float>(mv_age_ + 1) / static_cast<float>(mv_len_ + 1));
+            break;
+        case figure_move_catch:
+            target = land_key(0.0f);
+            {
+                const float t = st::clamp01(static_cast<float>(mv_age_ + 1) / 6.0f);
+                w = 1.0f - (1.0f - t) * (1.0f - t);
+            }
+            break;
+        case figure_move_vault: {
+            const float vp = sn != nullptr ? static_cast<float>(sn->vault_plant_steps) : 8.0f;
+            const float total = sn != nullptr ? static_cast<float>(sn->vault_plant_steps + sn->vault_pivot_steps) : 32.0f;
+            const float u = st::clamp01((static_cast<float>(k) - vp + 2.0f) / (total - vp - 2.0f));
+            target = vault_key(u);
+            w = st::smoothstep(0.0f, 1.0f, static_cast<float>(mv_age_ + 1) / static_cast<float>(mv_len_ + 1));
+            break;
+        }
+        case figure_move_rise:
+            target = land_key(st::clamp01(static_cast<float>(mv_age_) / (land_size_ == 2 ? 44.0f : 30.0f)));
+            w = 1.0f;
+            break;
+        default:   // out: back into the solve's own pose
+            target = solve;
+            w = st::smoothstep(0.0f, 1.0f, static_cast<float>(mv_age_ + 1) / static_cast<float>(mv_len_ + 1));
+            break;
+    }
+    FigureKin drawn = kin_blend(mv_from_, target, w);
+    if (snap_pole && s.air) {
+        // the pole leads her body, over the top: its angle never passes through pointing straight down
+        auto range = [](float a) {
+            float x = a;
+            while (x < -0.5f * pi) x += two_pi;
+            while (x >= 1.5f * pi) x -= two_pi;
+            return x;
+        };
+        const float a0 = range(mv_pole_from_);
+        const float a1 = range(local_of(target.pole_ang, fx));
+        // (a whip, not a turn: on its first step the tip is thrown back over her shoulder, then it comes over the top
+        // to the point in even, quickening steps; the pole runs long out of her hand through the swing and is driven
+        // through it onto the point on the contact step)
+        const float cock = st::max_of(a0, a1 + 95.0f * deg);
+        const float u1 = 1.0f / static_cast<float>(st::max_of(mv_snap_, 2));
+        float pa = a1;
+        if (snap_up <= u1) {
+            pa = st::lerp(a0, cock, snap_up / u1);
+        } else {
+            pa = st::lerp(cock, a1, std::pow(st::clamp01((snap_up - u1) / (1.0f - u1)), 1.15f));
+        }
+        drawn.pole_ang = world_ang(pa, fx);
+        drawn.pole_tilt = st::lerp(mv_from_.pole_tilt, 0.0f, snap_up);
+        drawn.pole_grip = st::lerp(mv_from_.pole_grip, 0.55f, st::clamp01(snap_up / u1));
+        drawn.pole_off = st::lerp(mv_from_.pole_off, target.pole_off, snap_up);
+        drawn.on_pole[0] = false;   // (her free hand lets go at the press: its arm blends from where it held the pole)
+        // her striking hand leads the pole round: up over her shoulder with the cock, out along the arc after it
+        KinAuthor H;
+        H.q = drawn;
+        H.fx = fx;
+        H.feet = feet;
+        const FigureSkeleton t = H.build();
+        const float ha = st::clamp_of(pa / deg - 45.0f, -30.0f, 125.0f);
+        const st::Vec2 sh{t.shoulder[1].x, t.shoulder[1].y};
+        const st::Vec2 h_arc = sh + local_dir(ha * deg, fx) * 0.47f;
+        const st::Vec2 h_now{t.hand[1].x, t.hand[1].y};
+        // (on the ground her hand goes half as far round: her shoulders are on her planted legs)
+        const float lead = st::min_of(1.0f, static_cast<float>(st::max_of(k, 1)) / 2.0f) * (1.0f - w) * (s.air ? 1.0f : 0.5f);
+        // (the elbow keeps the side it was drawn on last step: as the hand passes over her shoulder it never flips)
+        st::Vec2 side_was{0.6f, -0.8f};
+        if (watch_have_) {
+            const st::Vec3 e = watch_[14] - watch_[12];
+            const st::Vec3 hm = (watch_[16] - watch_[12]) * 0.5f;
+            const st::Vec3 off = e - hm;
+            if (st::length(off) > 0.01f) side_was = st::Vec2{off.x * fx, off.y};
+        }
+        H.reach(1, h_now + (h_arc - h_now) * lead, side_was);
+        drawn = H.q;
+    }
+    put_kin(drawn, feet);
+    auto exact = [&]() {
+
+        // ---- what stays exact ----
+        FigureSkeleton& sk = sk_;
+        if (pole_aimed_ && sweep && ss->last_choice.point >= 0 && f.world != nullptr &&
+            static_cast<std::size_t>(ss->last_choice.point) < f.world->points.size()) {
+            const st::Vec2 at = f.world->points[static_cast<std::size_t>(ss->last_choice.point)].at;
+            const st::Vec3 tip{at.x, at.y, sk.pole_tip.z};
+            st::Vec3 d = sk.hand[1] - tip;
+            if (st::length(d) < 1.0e-3f) d = st::Vec3{-fx, 0.0f, 0.0f};
+            d = st::normalized(d);
+            sk.pole_tip = tip;
+            sk.pole_foot = tip + d * pole_len;
+        } else if (pole_aimed_ && !sweep) {
+            // a plant's butt on the iron, the vault's on the stone: as the solve put it
+            st::Vec3 d = sk.hand[1] - solve_sk.pole_foot;
+            if (st::length(d) < 1.0e-3f) d = st::Vec3{0.0f, 1.0f, 0.0f};
+            d = st::normalized(d);
+            sk.pole_foot = solve_sk.pole_foot;
+            sk.pole_tip = solve_sk.pole_foot + d * pole_len;
+        }
+        {
+            const st::Vec3 along = sk.pole_tip - sk.pole_foot;
+            const float l2 = st::max_of(st::dot(along, along), 1.0e-6f);
+            sk.grip[1] = sk.pole_foot + along * st::clamp01(st::dot(sk.hand[1] - sk.pole_foot, along) / l2);
+            // (her free hand on the pole is authored on it in the keys: it is never pulled onto it here, a pull is a leap)
+            if (sk.on_pole[0]) sk.grip[0] = sk.pole_foot + along * st::clamp01(st::dot(sk.hand[0] - sk.pole_foot, along) / l2);
+        }
+        // a planted foot stays where it is planted (the landing's rear foot is her own: it is set down where she kneels)
+        if (s.grounded) {
+            for (std::size_t j = 0; j < 2; ++j) {
+                const FigureFoot& ft = feet_[j];
+                const bool rear_own = (mv_phase_ == figure_move_catch || mv_phase_ == figure_move_rise) && land_size_ == 2 &&
+                                      static_cast<std::int32_t>(j) != land_front_;
+                // (on the ground every foot stays where the solve has it, planted or stepping: the move is the body over
+                // them. Coming down inside a move, a foot is taken there over three steps, not at once)
+                (void)ft;
+                if (rear_own) continue;
+                // (the vault's pivot: her legs lead in the air over the pole; the solve has already lifted her feet)
+                if (mv_phase_ == figure_move_vault && vault && k > (sn != nullptr ? sn->vault_plant_steps : 8) + 2) continue;
+                const st::Vec3 goal = st::lerp(sk.ankle[j], solve_sk.ankle[j], pin_[j]);
+                const st::Vec3 hint = solve_sk.knee[j] - (solve_sk.hip[j] + solve_sk.ankle[j]) * 0.5f;   // (the solve's own knee: it never swings in depth)
+                st::Vec3 knee;
+                st::Vec3 ankle;
+                solve_two_bone(sk.hip[j], goal, thigh_len, shin_len, hint, knee, ankle);
+                sk.knee[j] = knee;
+                sk.ankle[j] = ankle;
+                sk.toe[j] = solve_sk.toe[j] + (ankle - solve_sk.ankle[j]);
+                foot_pitch_[j] = foot_pitch_[j] + wrap_pi(solve.pitch[j] - foot_pitch_[j]) * pin_[j];
+            }
+        }
+    };
+    exact();
+    // ---- no pop: a step of the move may be at most 1.8 times the step before it (or 4.5 cm), joint by joint; a step
+    // that would be more is taken part of the way (the rest follows on the next steps) ----
+    {
+        std::array<st::Vec3, figure_watch> now = {};
+        watch_joints(now);
+        float r = 1.0f;
+        // (the snap and the contact are authored as an accelerating move, every step larger than the one before: no
+        // step of them is a spike, and they must not be slowed; the limiter keeps watch over every other phase)
+        const bool authored_fast = mv_phase_ == figure_move_snap || (mv_phase_ == figure_move_contact && !mv_retarget_);
+        if (watch_have_ && !authored_fast) {
+            for (std::size_t i = 0; i < static_cast<std::size_t>(figure_watch); ++i) {
+                const float d = st::length(now[i] - watch_[i]);
+                const float allow = st::max_of(1.7f * watch_d_[i], 0.045f);
+                r = st::max_of(r, d / allow);
+            }
+        }
+        if (r > 1.0f) {
+            put_kin(kin_blend(mv_last_, kin_now(feet), 1.0f / r), feet);
+            exact();
+            watch_joints(now);
+        }
+        for (std::size_t i = 0; i < static_cast<std::size_t>(figure_watch); ++i) {
+            watch_d_[i] = watch_have_ ? st::length(now[i] - watch_[i]) : 0.0f;
+            watch_[i] = now[i];
+        }
+        watch_have_ = true;
+        // (the move is over when what is drawn is the solve's own pose, joint by joint: a step held back from a leap
+        // is caught up first)
+        float off = 0.0f;
+        std::array<st::Vec3, figure_watch> want = {};
+        {
+            const FigureSkeleton keep = sk_;
+            sk_ = solve_sk;
+            watch_joints(want);
+            sk_ = keep;
+        }
+        for (std::size_t i = 0; i < static_cast<std::size_t>(figure_watch); ++i) off = st::max_of(off, st::length(now[i] - want[i]));
+        off = st::max_of(off, st::length(sk_.pole_tip - solve_sk.pole_tip));
+        off = st::max_of(off, st::length(sk_.pole_foot - solve_sk.pole_foot));
+        mv_done_ = off < 0.012f;
+    }
+    mv_last_ = kin_now(feet);
+}
+
+void LabFigure::hold_step(const FigureFrame& f, std::int32_t freeze_left) {
+    using namespace figure_detail;
+    held_ = 1;
+    if (!f.hit_answer || !ready_ || f.body == nullptr) return;
+    const st::Vec2 feet = f.body->pos;
+    const bool pressing = press_have_ && mv_phase_ == figure_move_contact && !mv_retarget_;
+    if (held_steps_ == 0) {
+        held_base_ = sk_;
+        held_total_ = st::max_of(freeze_left + 1, 1);
+        held_kin_ = kin_now(feet);
+    }
+    ++held_steps_;
+    watch_d_.fill(0.0f);   // (out of the freeze she starts again from stillness: no first step may leap)
+    const float die = st::clamp01(1.0f - static_cast<float>(held_steps_) / static_cast<float>(held_total_));
+    if (pressing) {
+        // pass O round 2: she presses on into the blow through the freeze (eased out: the most on its first steps), and
+        // the pole bows under the push, a fast quiver about its load
+        press_ = ease_out3(static_cast<float>(held_steps_) / static_cast<float>(held_total_));
+        put_kin(kin_blend(held_kin_, press_kin_, press_), feet);
+        held_base_ = sk_;
+        bow_ = 0.05f + 0.07f * press_ + 0.018f * die * std::sin(static_cast<float>(held_steps_) * 2.3f);
+        bow_v_ = 0.0f;
+    }
+    st::Vec2 d{mv_fx_, 0.0f};
+    if (mv_point_ >= 0) {
+        const st::Vec2 c{held_base_.chest.x, held_base_.chest.y};
+        if (st::length(mv_at_ - c) > 0.05f) d = st::normalized(mv_at_ - c);
+    }
+    const float n = static_cast<float>(held_steps_);
+    const float a = 0.022f * die;
+    const float along = a * std::sin(n * 2.5f);
+    const float across = 0.5f * a * std::cos(n * 3.3f);
+    const st::Vec3 off{d.x * along - d.y * across, d.y * along + d.x * across, 0.0f};
+    FigureSkeleton k = held_base_;
+    auto mv = [&](st::Vec3& q) { q = q + off; };
+    mv(k.pelvis);
+    mv(k.waist);
+    mv(k.chest);
+    mv(k.neck);
+    mv(k.head);
+    for (std::size_t j = 0; j < 2; ++j) {
+        mv(k.hip[j]);
+        mv(k.knee[j]);
+        mv(k.ankle[j]);
+        mv(k.toe[j]);
+        mv(k.shoulder[j]);
+        mv(k.elbow[j]);
+        mv(k.hand[j]);
+    }
+    // the pole shakes about its end pinned on the iron (an aimed end never leaves its point)
+    if (mv_phase_ == figure_move_latch || (pole_aimed_ && f.strike != nullptr && f.strike->phase != st::StrikePhase::Sweep)) {
+        k.pole_tip = k.pole_foot + st::normalized(k.hand[1] - k.pole_foot) * pole_len;
+    } else if (pole_aimed_ || mv_phase_ == figure_move_contact) {
+        if (pressing) k.pole_tip = st::Vec3{mv_at_.x, mv_at_.y, held_base_.pole_tip.z};   // (the pressed pose's tip is on the point)
+        k.pole_foot = k.pole_tip + st::normalized(k.hand[1] - k.pole_tip) * pole_len;
+    } else {
+        mv(k.pole_foot);
+        mv(k.pole_tip);
+    }
+    const st::Vec3 al = k.pole_tip - k.pole_foot;
+    const float l2 = st::max_of(st::dot(al, al), 1.0e-6f);
+    for (std::size_t j = 0; j < 2; ++j) {
+        if (k.on_pole[j]) k.grip[j] = k.pole_foot + al * st::clamp01(st::dot(k.hand[j] - k.pole_foot, al) / l2);
+    }
+    sk_ = k;
+    if (pressing) {
+        // (what is drawn now is where the move goes on from after the freeze: no step back to the contact step's pose)
+        mv_last_ = kin_now(feet);
+        watch_joints(watch_);
+    }
+    Situation s;
+    s.grounded = last_grounded_;
+    s.air = !last_grounded_;
+    s.roll = last_roll_;
+    s.root = last_root_;
+    s.facing = last_facing_;
+    step_chains(f, s);
+    emit_parts(f, s);
 }
 
 }  // namespace stdemo

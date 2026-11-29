@@ -59,7 +59,7 @@ feel 8ad66e329df63af0
 preset 1+4
 start x42553333 xbeeb851f
 tunes 0
-counts 3726 21 75 0 53 31
+counts 3726 29 75 0 53 31
 mark 0 s0_start 18954420f9e03c3d
 in 60 0 -
 mark 60 s1_beginner f379f3fb2ab24a2d
@@ -79,6 +79,9 @@ in 76 0 -
 sev 125 contact port pole_takes_copy 1 0 54 x3fdeb852
 sev 125 kindle pole none -1 0 54 x3fdeb852
 sev 125 hitch port none 1 0 54 x3fdeb852
+mark 128 s1_contact_2 6ed342aa2dba6277
+mark 134 s1_contact_8 4a138abab7effb39
+mark 142 s1_contact_16 c919e4538994939d
 ev 161 landed 0 x40e84a6d x425475d2 xbeeb851f 37
 mark 188 s1_exhale 374515be59079dfa
 mark 200 s2_vault b3bb5ed408dce287
@@ -95,6 +98,7 @@ stick 294 x3eaf1d42 xbf708fb2 -70 x3f7fffff
 in 1 1 dsP
 mark 296 s2_vault_plant 239740eba4d5713a
 in 76 1 -
+mark 314 s2_vault_bow 7a5b4bc251f22d6a
 sev 317 vault_tick none none -1 0 x425c6f7b xbeeb851f
 ev 321 footstep 0 x4099999a x425d1353 xbeeb851f 37
 ev 329 took_off 3 x4123e2ab x425e5b03 xbeeb851f -1
@@ -196,6 +200,7 @@ sev 1346 plant_latch iron none 19 0 x4284199a x3e0f5c29
 stick 1346 0 0 0 0
 in 1 1 ds
 in 8 1 -
+mark 1350 s3_bollard_hit_2 4d35b7ede1858726
 ev 1354 took_off 3 x4110402a x428433d2 x3e8176b8 -1
 sev 1354 plant_resolve iron plant_perfect 19 1 x4284199a x3e0f5c29
 in 1 1 Ss
@@ -298,7 +303,10 @@ sev 1713 hitch sign none 32 0 x42a1999a x3fcb851f
 mark 1722 s3_answer_16 a4433580edcbd653
 in 42 0 -
 ev 1760 landed 1 x416832d7 x42a497ba xbeeb851f 37
+mark 1764 s3_landing_2 8302bef12245b6d9
+mark 1772 s3_landing_10 d7378b79a3427e0d
 mark 1786 s3_exhale fdfbc875af8dd857
+mark 1792 s3_landing_30 c3e6255ee84ec031
 mark 1798 s4_vault_gap 54ba64ae3349de7a
 in 768 1 w
 ev 1805 footstep 1 x3fc00000 x42a501de xbeeb851f 37

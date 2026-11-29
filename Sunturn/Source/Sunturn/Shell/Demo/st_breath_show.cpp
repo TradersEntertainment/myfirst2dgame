@@ -12,7 +12,6 @@ namespace show_detail {
 
 constexpr float two_pi = 6.28318531f;
 constexpr float path_spacing = 0.04f;    // m between the tip's kept points
-constexpr float mote_spacing = 0.0625f;  // m between motes along the ribbon
 constexpr std::int32_t swell_gap = 16;   // steps between one lamp's swell and the next (the order she lit them)
 constexpr std::int32_t swell_len = 44;   // one lamp's swell
 
@@ -81,10 +80,11 @@ void BreathShow::push_path(st::Vec2 at, float r, float g, float b, bool grey) {
     p.g = g;
     p.b = b;
     p.grey = grey;
+    p.moved = moved_;
     if (path_count_ < show_path_points) ++path_count_;
 }
 
-void BreathShow::add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor, float fall) {
+void BreathShow::add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor, float fall, std::int32_t life) {
     Spark& s = sparks_[static_cast<std::size_t>(spark_next_)];
     spark_next_ = (spark_next_ + 1) % show_max_sparks;
     s.at = at;
@@ -96,6 +96,7 @@ void BreathShow::add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, f
     s.age = 0;
     s.dead_at = 0;
     s.fall = fall;
+    s.life = life;
     s.on = true;
 }
 
@@ -108,13 +109,21 @@ ShowMote BreathShow::spark(std::int32_t i) const {
     m.g = s.g;
     m.b = s.b;
     const float flick = 0.75f + 0.25f * show_detail::noise(static_cast<std::uint32_t>(i), static_cast<std::uint32_t>(s.age));
+    if (s.life > 0) {
+        // pass O round 3 (the jury: "only a few thin sparks show the contact"; pass N's: "streaks that hang in the air
+        // for a second and more"): a contact's spark is bright and brief: it burns out in flight within its life
+        const float k = 1.0f - st::smoothstep(0.5f, 1.0f, static_cast<float>(s.age) / static_cast<float>(s.life));
+        m.size = 0.06f;
+        m.intensity = 10.0f * k * (0.85f + 0.15f * flick) * show_glow_gain;
+        return m;
+    }
     if (s.dead_at > 0) {
         // on the stone: a last glow that goes out over a quarter of a second
         const float k = 1.0f - st::clamp01(static_cast<float>(s.age - s.dead_at) / 60.0f);
         m.size = 0.05f;
         m.intensity = 2.8f * k * k * flick * show_glow_gain;
     } else {
-        m.size = 0.060f;
+        m.size = 0.048f;
         const float out = s.fall < 1.0f ? 1.0f - st::smoothstep(200.0f, 300.0f, static_cast<float>(s.age)) : 1.0f;
         m.intensity = 4.0f * flick * (1.0f - 0.35f * st::clamp01(static_cast<float>(s.age) / 120.0f)) * out * show_glow_gain;
     }
@@ -142,7 +151,19 @@ ShowMote BreathShow::spark_tail(std::int32_t i) const {
     const Spark& s = sparks_[static_cast<std::size_t>(i)];
     if (!s.on || s.dead_at > 0) return m;
     const float sp = st::length(s.v);
-    if (sp < 0.4f) return m;
+    if (sp < 0.8f) return m;   // (pass O: a slow spark has no tail: the glows go to the ribbon)
+    if (s.life > 0) {
+        // (a contact's spark: its tail just behind it, so that head and tail join into one short streak)
+        const float k = 1.0f - st::smoothstep(0.5f, 1.0f, static_cast<float>(s.age) / static_cast<float>(s.life));
+        const float back = st::min_of(0.008f * sp, 0.075f);
+        m.pos = st::Vec3{s.at.x - s.v.x / sp * back, s.at.y - s.v.y / sp * back, -0.215f};
+        m.r = s.r;
+        m.g = st::lerp(s.g, 0.55f, 0.3f);
+        m.b = st::lerp(s.b, 0.20f, 0.3f);
+        m.size = 0.056f;
+        m.intensity = 6.0f * k * show_glow_gain;
+        return m;
+    }
     const float back = st::min_of(0.025f * sp, 0.09f);
     m.pos = st::Vec3{s.at.x - s.v.x / sp * back, s.at.y - s.v.y / sp * back, -0.215f};
     m.r = s.r;
@@ -167,6 +188,80 @@ ShowMote BreathShow::exhale_glow() const {
     const float rise = st::clamp01(static_cast<float>(flash_age_) / 4.0f);
     m.intensity = (1.2f + 0.55f * n) * rise * (1.0f - t) * (1.0f - t);
     return m;
+}
+
+// ---- pass O: the weapon's trail and the landing's wave ----
+ShowMote BreathShow::trail(std::int32_t j) const {
+    ShowMote m;
+    const std::int32_t seg = j / show_trail_sub;
+    const std::int32_t sub = j % show_trail_sub;
+    if (seg < 0 || seg + 1 >= show_trail) return m;
+    const float k = st::min_of(trail_k_[static_cast<std::size_t>(seg)], trail_k_[static_cast<std::size_t>(seg + 1)]);
+    if (k < 0.05f) return m;
+    // (segment 0 is the newest; the older the fainter: gone after a tenth of a second)
+    const float age = (static_cast<float>(seg) + static_cast<float>(sub) / static_cast<float>(show_trail_sub)) / static_cast<float>(show_trail - 1);
+    const st::Vec2 a = trail_at_[static_cast<std::size_t>(seg)];
+    const st::Vec2 b = trail_at_[static_cast<std::size_t>(seg + 1)];
+    const st::Vec2 p = a + (b - a) * (static_cast<float>(sub) / static_cast<float>(show_trail_sub));
+    m.pos = st::Vec3{p.x, p.y, -0.205f};
+    m.r = trail_r_;
+    m.g = trail_g_;
+    m.b = trail_b_;
+    m.size = st::lerp(0.13f, 0.05f, age);   // a thin line: its glows overlap by more than half
+    m.intensity = 1.6f * k * (1.0f - age) * (1.0f - age) * show_glow_gain;
+    return m;
+}
+
+ShowMote BreathShow::wave(std::int32_t j) const {
+    ShowMote m;
+    constexpr float len_steps = 40.0f;   // a third of a second
+    if (wave_age_ >= static_cast<std::int32_t>(len_steps) || j < 0 || j >= 2 * show_wave) return m;
+    const float t = static_cast<float>(wave_age_) / len_steps;
+    const float side = j < show_wave ? -1.0f : 1.0f;
+    const std::int32_t q = j % show_wave;
+    // the front runs out four metres (less for a small one) and the light behind it fades: a line, not beads (each
+    // glow is long and low, and they overlap by more than half)
+    const float reach = 4.0f * wave_size_;
+    const float front = reach * (1.0f - (1.0f - t) * (1.0f - t));
+    const float piece = 0.70f * wave_size_ + 0.15f;
+    const float x = front - static_cast<float>(q) * piece * 0.45f;
+    if (x < 0.05f) return m;
+    const float tail = 1.0f - static_cast<float>(q) / static_cast<float>(show_wave);
+    m.pos = st::Vec3{wave_at_.x + side * x, wave_at_.y + 0.015f, -0.33f};
+    m.size = piece;
+    m.height = 0.055f + 0.025f * wave_size_;
+    m.r = wave_r_;
+    m.g = wave_g_;
+    m.b = wave_b_;
+    m.intensity = (1.2f + 1.6f * wave_size_) * tail * (1.0f - t) * show_glow_gain;
+    return m;
+}
+
+ShowMote BreathShow::tongue(std::int32_t j) const {
+    ShowMote m;
+    constexpr float out_steps = 9.0f;    // it runs out along the pole
+    constexpr float back_steps = 26.0f;  // and draws back into the tip
+    if (take_age_ >= static_cast<std::int32_t>(out_steps + back_steps) || j < 0 || j >= show_tongue) return m;
+    const float a = static_cast<float>(take_age_);
+    const float reach = a < out_steps ? 0.5f * (1.0f - (1.0f - a / out_steps) * (1.0f - a / out_steps))
+                                      : 0.5f * (1.0f - st::smoothstep(0.0f, 1.0f, (a - out_steps) / back_steps));
+    const float u = static_cast<float>(j) / static_cast<float>(show_tongue - 1);
+    // (it follows the pole as it is now: its root stays on the tip)
+    const st::Vec2 p = take_tip_ + take_back_ * (reach * u);
+    m.pos = st::Vec3{p.x, p.y, -0.215f};
+    m.r = take_r_;
+    m.g = take_g_;
+    m.b = take_b_;
+    // a tongue: wide and bright at the tip, thin at its end; its glows overlap by more than half
+    m.size = st::lerp(0.16f, 0.06f, u) * (0.6f + 0.4f * st::clamp01(reach / 0.25f));
+    m.intensity = st::lerp(2.6f, 1.2f, u) * show_glow_gain;
+    return m;
+}
+
+float BreathShow::lamp_dip(std::int32_t lamp) const {
+    if (take_age_ >= 40 || lamp != take_lamp_ || lamp < 0) return 0.0f;
+    // it dips on the contact and is back within a third of a second
+    return 0.65f * show_detail::bump(static_cast<float>(take_age_ + 2) / 40.0f);
 }
 
 // ---- pass N: the hit read with the sound off ----
@@ -200,18 +295,44 @@ void BreathShow::begin_hit(const st::StrikeEvent& e, const BreathShowInput& in) 
         h.b = 0.80f;
     }
     h.on = true;
-    // the sparks of the contact thrown along the pole's travel (a fan of 40 degrees about it), the iron's own
-    // pale ones with them
-    const std::int32_t n = h.lit ? 9 : 5;
+    // pass O round 3 (the jury of round 2: "the strikes are quiet", "only a few thin sparks show the contact"; of pass
+    // N: "the lamp bursts white with a ring of sparks: the one place where the strike lands"): the contact's burst sits
+    // on the point; when the point is close in front of her body (post 3's port from above) it sits past the point,
+    // on its far side from her, so that it never covers her
+    {
+        const st::Vec2 lo{in.feet.x, in.feet.y + 0.25f};
+        const st::Vec2 hi{in.feet.x, in.feet.y + 1.55f};
+        const st::Vec2 ab = hi - lo;
+        const float t = st::clamp01(st::dot(h.at - lo, ab) / st::dot(ab, ab));
+        const st::Vec2 closest = lo + ab * t;
+        st::Vec2 away = h.at - closest;
+        const float d = st::length(away);
+        away = d > 1.0e-3f ? away * (1.0f / d) : st::Vec2{h.side, 0.0f};
+        constexpr float clear = 0.50f;   // her half-width and the burst's drawn radius, with air between
+        h.burst_at = h.at + away * st::min_of(st::max_of(clear - d, 0.0f), 0.30f);
+    }
+    // the burst's sparks: thrown out of it in a full opening fan (the eye reads a ring of sparks as an impact; the
+    // engine draws each, a head and its tail, as a short streak), fast, each burnt out within twelve steps
+    const std::int32_t n = h.lit ? 16 : 14;
     for (std::int32_t s = 0; s < n; ++s) {
         const std::uint32_t k = static_cast<std::uint32_t>(s) + 700u;
-        const float a = (noise(k, in.step) - 0.5f) * 0.70f;
-        const float sp = 1.4f + 2.4f * noise(k + 40u, in.step);
-        const float ca = std::cos(a);
-        const float sa = std::sin(a);
-        const st::Vec2 d{travel.x * ca - travel.y * sa, travel.x * sa + travel.y * ca};
+        const float a = two_pi * (static_cast<float>(s) + 0.7f * noise(k, in.step)) / static_cast<float>(n);
+        const float sp = 7.0f + 4.0f * noise(k + 40u, in.step);
+        const st::Vec2 d{std::cos(a), std::sin(a)};
         const bool iron = s % 3 == 2 || !h.lit;
-        add_spark(h.at, st::Vec2{d.x * sp, d.y * sp + 0.6f}, iron ? 1.0f : h.r, iron ? 0.92f : h.g, iron ? 0.80f : h.b, h.floor);
+        const float out = 0.06f + 0.06f * noise(k + 80u, in.step);
+        const std::int32_t life = 9 + static_cast<std::int32_t>(3.99f * noise(k + 120u, in.step));
+        add_spark(h.burst_at + d * out, d * sp, iron ? 1.0f : st::lerp(h.r, 1.0f, 0.3f), iron ? 0.92f : st::lerp(h.g, 1.0f, 0.3f),
+                  iron ? 0.80f : st::lerp(h.b, 1.0f, 0.2f), h.floor, 1.2f, st::min_of(life, 12));
+    }
+    if (h.kind == 3) {
+        // a bollard: a few low warm sparks skitter along the lane from its foot, both ways
+        for (std::int32_t s = 0; s < 6; ++s) {
+            const std::uint32_t k = static_cast<std::uint32_t>(s) + 760u;
+            const float side = s % 2 == 0 ? 1.0f : -1.0f;
+            add_spark(st::Vec2{h.at.x, h.floor + 0.03f}, st::Vec2{side * (1.2f + 1.6f * noise(k, in.step)), 0.5f + 0.6f * noise(k + 9u, in.step)}, 1.0f, 0.62f, 0.30f,
+                      h.floor);
+        }
     }
 }
 
@@ -225,51 +346,29 @@ ShowMote BreathShow::hit_glow(std::int32_t hi, std::int32_t j) const {
     const float lit_k = h.lit ? 1.0f : 0.55f;
     constexpr std::int32_t ring_n = 16;   // (a ring of sixteen motes: it reads as a ring at the game camera's 21 m)
     if (j < ring_n) {
-        // the ring: it opens from the contact and is gone within a fifth of a second (24 steps)
-        constexpr float ring_len = 24.0f;
-        if (a >= ring_len) return m;
-        const float t = a / ring_len;
-        const float open = 1.0f - (1.0f - t) * (1.0f - t);
-        // (round 2: it starts open, so sixteen motes never pile into one white blob at the point)
-        const float rad = 0.24f + 0.55f * open;
-        const float ang = 6.28318531f * (static_cast<float>(j) + 0.5f) / static_cast<float>(ring_n);
-        m.pos = st::Vec3{h.at.x + rad * std::cos(ang), h.at.y + rad * std::sin(ang), -0.30f};
-        m.size = 0.085f - 0.035f * t;
-        m.r = h.r;
-        m.g = h.g;
-        m.b = h.b;
-        m.intensity = 6.5f * lit_k * (1.0f - t) * show_glow_gain;
+        // pass O (the engine: "a circle of sixteen separate dots, like a mark of the interface"): no ring. The hit is
+        // read from the sparks with tails thrown out of the contact (begin_hit) and the thing struck itself
         return m;
     }
     if (j == ring_n) {
-        // the flash at the contact itself (the first 8 steps)
-        if (a >= 8.0f) return m;
-        const float t = a / 8.0f;
-        m.pos = st::Vec3{h.at.x, h.at.y, -0.31f};
-        m.size = 0.08f + 0.10f * (1.0f - t);
-        m.r = st::lerp(1.0f, h.r, 0.7f);
-        m.g = st::lerp(1.0f, h.g, 0.7f);
-        m.b = st::lerp(1.0f, h.b, 0.7f);
-        m.intensity = 4.0f * lit_k * (1.0f - t) * show_glow_gain;
+        // pass O round 3, the contact's burst (the director, after two juries: "a hit needs a burst that is bright and
+        // brief"): a core about 0.30 m across (a glow quad shows about two thirds of its size across) at the brightest
+        // level the lab allows under its gain (12: 1.44), so it draws as a cream-white disc; full from the contact step
+        // through the hit-stop, gone within six steps after the freeze lets go (a hit with no freeze: held six steps).
+        // It sits at burst_at: past the point, away from her, when the point is close in front of her body
+        const float rel = static_cast<float>(h.release >= 0 ? h.release : (h.froze ? 14 : 6));   // (14: a freeze longer than the longest)
+        const float t = a <= rel ? 0.0f : (a - rel) / 6.0f;
+        if (t >= 1.0f) return m;
+        m.pos = st::Vec3{h.burst_at.x, h.burst_at.y, -0.31f};
+        m.size = 0.45f * (1.0f - 0.45f * t);
+        m.r = 1.0f;
+        m.g = st::lerp(h.g, 1.0f, 0.55f);
+        m.b = st::lerp(h.b, 1.0f, 0.45f);
+        m.intensity = 12.0f * lit_k * (1.0f - t) * (1.0f - t) * show_glow_gain;
         return m;
     }
-    if (h.kind == 3 && j > ring_n) {
-        // a bollard: a ring of dust opens at its foot (three puffs each way, the far ones smaller), 0.4 s
-        constexpr float dust_len = 48.0f;
-        if (a >= dust_len) return m;
-        const float t = a / dust_len;
-        const std::int32_t q = j - ring_n - 1;   // 0 .. 2
-        const float side = q == 1 ? -1.0f : 1.0f;
-        const float spread = (0.12f + 0.55f * (1.0f - (1.0f - t) * (1.0f - t))) * (q == 2 ? 0.55f : 1.0f);
-        m.pos = st::Vec3{h.at.x + side * spread * (q == 2 ? 0.0f : 1.0f), h.floor + 0.05f + 0.06f * t, q == 2 ? -0.35f : -0.25f};
-        m.size = 0.20f + 0.25f * t;
-        m.r = 0.75f;
-        m.g = 0.72f;
-        m.b = 0.68f;
-        m.intensity = 0.9f * (1.0f - t);
-        m.dust = true;
-        return m;
-    }
+    // (pass O: the bollard's dust was three white balls on the lane in the engine: a glow adds light, it cannot be
+    // dust. Its hit is a few low warm sparks along the lane, thrown in begin_hit)
     return m;
 }
 
@@ -297,7 +396,10 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
     // pass N: past the rule's length the ribbon runs on as a fading wake (0.5 m): one link's ribbon is then a
     // stroke that reads for what it is, not a spark at the pole's end
     const float wake = 0.5f;
-    const float want = rule_len + wake;
+    // pass O (item 6): past link 8 the rule's ribbon is at its 2.5 m; the drawn one goes on growing, 0.2 m a link, to
+    // link 16 (its tail in motes that grow larger and farther apart, where the eye does not resolve them)
+    const float more = hanging ? 0.0f : 0.2f * static_cast<float>(st::clamp_of(glow_links_ - 8, 0, 8));
+    const float want = rule_len + more + wake;
     // round 2: the ribbon grows brighter and thicker with every link (the jury: growth must read), its head flares
     // on each link, and at the exhale a wave of light runs down it from the tip to its tail (the chain cashed in).
     // Pass N: it also grows in steps (tier_, at links 4, 8, 12, 16): wider at the root, then a second strand, a
@@ -308,6 +410,33 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
     const float int_k = 1.3f + 0.5f * grow;
     const float tier = static_cast<float>(tier_);
     const float flare = (!hanging && link_age_ < 16) ? 1.0f - static_cast<float>(link_age_) / 16.0f : 0.0f;
+    // pass O round 3 (the director: "the trail must be thin and short-lived and still visible"): the band is the line
+    // the tip drew over its last moving steps (20: a sixth of a second of moving time; a hit-stop's steps do not age
+    // it), at most 1.1 m, brightest at the tip and fading to nothing; past it, the sparse wake
+    constexpr float band_steps = 20.0f;
+    constexpr float band_max = 1.1f;
+    bool in_band = true;
+    float band_len = 0.0f;   // where the band ended (the wake starts there)
+    const std::int32_t head_moved = hanging ? path_[static_cast<std::size_t>(path_head_)].moved : moved_;
+    std::int32_t prev_moved = head_moved;
+    const st::Vec2 body_lo{in.feet.x, in.feet.y + 0.25f};
+    const st::Vec2 body_hi{in.feet.x, in.feet.y + 1.55f};
+    auto clear_of = [&](st::Vec2 at) {
+        float k = 1.0f;
+        {
+            const st::Vec2 ab = body_hi - body_lo;
+            const float t = st::clamp01(st::dot(at - body_lo, ab) / st::max_of(st::dot(ab, ab), 1.0e-4f));
+            const float d = st::length(at - (body_lo + ab * t));
+            k = st::min_of(k, 0.15f + 0.85f * st::smoothstep(0.16f, 0.34f, d));
+        }
+        for (const Hit& h : hits_) {
+            if (!h.on || h.age > 24) continue;
+            const float d = st::length(at - h.at);
+            const float fresh = 1.0f - st::smoothstep(10.0f, 24.0f, static_cast<float>(h.age));
+            k = st::min_of(k, 1.0f - fresh * (1.0f - st::smoothstep(0.18f, 0.42f, d)));
+        }
+        return k;
+    };
     // walk back from the head (the tip now; the newest kept point while it hangs) along the kept points
     st::Vec2 prev = head;
     float walked = 0.0f;
@@ -320,21 +449,36 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
         while (next_mote <= walked + seg && next_mote <= want && mote_count_ < show_max_motes) {
             const float t = seg > 1.0e-5f ? (next_mote - walked) / seg : 0.0f;
             const st::Vec2 at = prev + d * t;
-            const float u = st::min_of(next_mote / st::max_of(rule_len, 0.01f), 1.0f);   // 0 at the tip .. 1 at the rule's end
-            const float fade = next_mote > rule_len ? 1.0f - (next_mote - rule_len) / wake : 1.0f;   // the wake
+            const float band_age = static_cast<float>(head_moved) - st::lerp(static_cast<float>(prev_moved), static_cast<float>(p.moved), t);
+            const float band_f = 1.0f - st::max_of(band_age / band_steps, next_mote / band_max);
+            if (in_band && band_f <= 0.0f) {
+                in_band = false;
+                band_len = next_mote;
+            }
+            const float full = rule_len + more;
+            const float u = st::min_of(next_mote / st::max_of(full, 0.01f), 1.0f);   // 0 at the tip .. 1 at the drawn end
+            const float fade = next_mote > full ? 1.0f - (next_mote - full) / wake : 1.0f;   // the wake
+            // (pass O: the engine draws a glow as a near-solid disc: the motes overlap by more than half their size, so
+            // the ribbon is a band and never beads; near the tip close and fine, toward the tail larger and farther)
+            // (pass O round 2, the jury: "fat beaded ropes of orange balls that hang too long and hide her": a thin band
+            // near the tip, its motes 0.024 m apart and overlapping by more than half; past its first 0.9 m the ribbon
+            // is a sparse wake of small embers, jittered off the line, that reads as fire trailing, not as a rope)
+            const bool band = in_band;
+            const float sp = band ? 0.024f : 0.07f + 0.07f * st::clamp01((next_mote - band_len) / 3.0f);
             ShowMote& m = motes_[static_cast<std::size_t>(mote_count_)];
             const std::uint32_t k = static_cast<std::uint32_t>(mote_count_);
-            const float flick = 0.7f + 0.3f * noise(k * 7u + 3u, in.step / 2u);
+            const float flick = band ? 0.92f + 0.08f * noise(k * 7u + 3u, in.step / 2u) : 0.7f + 0.3f * noise(k * 7u + 3u, in.step / 2u);   // (the band: no beads)
             // the motes shimmer and drift a hair off the line (the air they hang in), the more toward the end
-            const float jx = (noise(k, in.step / 3u) - 0.5f) * 0.03f * u;
-            const float jy = (noise(k + 97u, in.step / 3u) - 0.5f) * 0.03f * u;
+            const float jit = band ? 0.03f * u : 0.09f;
+            const float jx = (noise(k, in.step / 3u) - 0.5f) * jit;
+            const float jy = (noise(k + 97u, in.step / 3u) - 0.5f) * jit;
             m.pos = st::Vec3{at.x + jx, at.y + jy, -0.21f};
             m.r = p.r;
             m.g = p.g;
             m.b = p.b;
             m.dust = false;
             if (p.grey) {
-                m.size = 0.035f;
+                m.size = 0.9f * sp + 0.006f;
                 m.intensity = 0.30f * (1.0f - 0.6f * u) * fade;
             } else {
                 float boost = 1.0f + 1.2f * flare * st::max_of(0.0f, 1.0f - u / 0.4f);
@@ -353,18 +497,35 @@ void BreathShow::build_motes(const BreathShowInput& in, st::Vec2 head, bool hang
                     }
                 }
                 // wider at the root from the first step on (the root: where it leaves the pole)
-                const float root = hanging ? 1.0f : 1.0f + 0.12f * tier * (1.0f - u) * (1.0f - u);
+                const float root = hanging ? 1.0f : 1.0f + 0.05f * tier * (1.0f - u) * (1.0f - u);
                 // (round 2, the engine: 1.5 times the size merges the beads into one band; the levels come down so a
                 // core keeps its hour's hue instead of burning to white)
-                m.size = 1.5f * st::lerp(0.08f, 0.05f, u) * size_k * root * (1.0f + 0.12f * (boost - 1.0f)) * (0.6f + 0.4f * fade);
-                m.intensity = st::min_of(st::lerp(4.6f, 1.7f, u) * flick * int_k * boost * fade * fade, 9.0f) * show_glow_gain;
+                // (pass O, the engine: "as thick as her arm and white in its core": a third thinner at its root, and its
+                // levels down until the core keeps the hour's gold)
+                if (band) {
+                    // the band: 0.072 m quads at the root (a disc of about 5 cm: thinner than her arm; never over 6 cm),
+                    // 0.04 at its end. Round 3 (the jury: "at the game's size the pole tip is a small dot"): the level
+                    // first, not the width: bright at the tip (1 to 1.44 under the lab's gain), fading to nothing at its end
+                    const float bu = 1.0f - band_f;
+                    m.size = st::min_of(st::lerp(0.072f, 0.04f, bu) * (size_k / 1.3f) * root * (1.0f + 0.08f * (boost - 1.0f)), 0.078f);
+                    m.intensity = st::min_of(7.0f * band_f * flick * int_k * boost * fade * fade, 12.0f) * show_glow_gain;
+                } else {
+                    // the wake: small embers, some all but out (a flicker of their own), dimmer toward the tail
+                    const float on = noise(k * 5u + 1u, in.step / 4u);
+                    m.size = 0.030f + 0.012f * on;
+                    m.intensity = st::min_of(st::lerp(1.3f, 0.45f, u) * (0.25f + 0.75f * on) * int_k * boost * fade, 3.0f) * show_glow_gain;
+                }
+                // never over her body, nor over the thing struck at the moment of the hit: the ribbon there gives way
+                // (the jury: "a glowing noodle instead of a woman striking")
+                m.intensity *= clear_of(at);
             }
             ++mote_count_;
-            if (next_mote <= rule_len) shown_len_ = next_mote;
-            next_mote += mote_spacing;
+            if (next_mote <= full) shown_len_ = next_mote;
+            next_mote += sp;
         }
         walked += seg;
         prev = p.at;
+        prev_moved = p.moved;
         if (walked > want) break;
         idx = (idx - 1 + show_path_points) % show_path_points;
     }
@@ -389,12 +550,12 @@ void BreathShow::add_strand_motes(const BreathShowInput& in, std::int32_t main_c
             const st::Vec2 n{-along.y, along.x};
             const float u = static_cast<float>(i) / static_cast<float>(main_count);
             const float phase = show_detail::two_pi * (3.0f * u - static_cast<float>(in.step) / 50.0f) + 3.14159265f * static_cast<float>(s);
-            const float amp = (0.09f + 0.08f * u) * std::sin(phase);
+            const float amp = (0.04f + 0.04f * u) * std::sin(phase);
             ShowMote& m = motes_[static_cast<std::size_t>(mote_count_)];
             m = a;
             m.pos = st::Vec3{a.pos.x + n.x * amp, a.pos.y + n.y * amp, a.pos.z - 0.01f};
-            m.intensity = a.intensity * 0.55f;
-            m.size = 0.045f;
+            m.intensity = a.intensity * 0.5f;
+            m.size = 0.024f;
             ++mote_count_;
             if (mote_count_ >= show_max_motes + 2 * show_max_strand) return;
         }
@@ -446,6 +607,10 @@ void BreathShow::step_sparks() {
     for (Spark& s : sparks_) {
         if (!s.on) continue;
         ++s.age;
+        if (s.life > 0 && s.age >= s.life) {
+            s.on = false;
+            continue;
+        }
         if (s.dead_at == 0) {
             s.v.y -= s.fall * st::body_step_dt;
             s.v.x *= 0.985f;
@@ -479,6 +644,7 @@ void BreathShow::step(const BreathShowInput& in) {
                 if (!have && chain_count_ < show_max_chain) chain_[static_cast<std::size_t>(chain_count_++)] = static_cast<std::int32_t>(i);
             }
             lamp_hour_[i] = now;
+            wave_lamp_x_[i] = L.flame.x;
         }
         lamps_seen_ = true;
     }
@@ -489,6 +655,7 @@ void BreathShow::step(const BreathShowInput& in) {
             if (e.kind == st::BreathEventKind::Start) {
                 chain_count_ = 0;
                 hanging_ = false;
+                fallen_ = false;
                 tier_ = 0;
                 pulse_age_ = 1000;
             } else if (e.kind == st::BreathEventKind::Link) {
@@ -533,8 +700,10 @@ void BreathShow::step(const BreathShowInput& in) {
                 }
                 chain_count_ = 0;
                 if (e.links > 0) {
-                    hanging_ = true;
-                    hang_len_ = br.ribbon;
+                    // (pass O round 2: a ribbon that already fell round her at the landing does not come back to hang as
+                    // a knot over her head: the jury read it as "a glowing ring floating over her head, a bug")
+                    hanging_ = !fallen_;
+                    hang_len_ = fallen_ ? 0.0f : br.ribbon;
                     glow_links_ = e.links;
                     // the payoff (round 2): a flash on the stone where she came down, a wave of light down the
                     // hanging ribbon, and from three links a burst from the tip, bigger the longer the breath
@@ -550,6 +719,7 @@ void BreathShow::step(const BreathShowInput& in) {
                     flash_g_ = g;
                     flash_b_ = b;
                     if (!fire) flash_links_ = 0;
+                    if (wave_age_ < 60) flash_links_ = 0;   // pass O: the wave was this landing's light
                     if (fire && e.links >= 1 && e.links < 3) {
                         // pass N: the first strike's promise: a small exhale of sparks when she lands, up and out of
                         // the tip, slow, lingering
@@ -594,6 +764,15 @@ void BreathShow::step(const BreathShowInput& in) {
         for (std::int32_t i = 0; i < in.strike_events->count; ++i) {
             const st::StrikeEvent& e = in.strike_events->items[static_cast<std::size_t>(i)];
             if ((e.kind == st::StrikeEventKind::Contact || e.kind == st::StrikeEventKind::PlantLatch) && e.point >= 0) begin_hit(e, in);
+            if (e.kind == st::StrikeEventKind::Contact && (e.contact == st::StrikeContact::PoleTakesCopy || e.contact == st::StrikeContact::PoleTakesFromYounger) &&
+                in.world != nullptr && e.point >= 0 && static_cast<std::size_t>(e.point) < in.world->points.size()) {
+                // pass O: she takes fire from the lamp: a tongue of its flame in its own hour runs down the pole
+                take_age_ = 0;
+                take_lamp_ = in.world->points[static_cast<std::size_t>(e.point)].lamp;
+                const std::int32_t hour = e.hour_min >= 0 ? e.hour_min : (in.strike != nullptr ? in.strike->pole.hour_min : -1);
+                hour_colour(hour, take_r_, take_g_, take_b_);
+                ++takes_shown_;
+            }
             if (e.kind == st::StrikeEventKind::VaultPlant) {
                 vault_point_ = st::Vec2{e.at.x, e.at.y};
                 vault_perfect_ = false;
@@ -623,9 +802,99 @@ void BreathShow::step(const BreathShowInput& in) {
     for (Hit& h : hits_) {
         if (!h.on) continue;
         ++h.age;
+        // (pass O round 3: the burst holds through the hit-stop and goes when it lets go)
+        if (h.release < 0) {
+            if (in.frozen && h.age <= 6) {
+                h.froze = true;          // (its own hit-stop begins within a few steps of the contact)
+            } else if (h.froze && !in.frozen) {
+                h.release = h.age;
+            } else if (!h.froze && h.age > 6) {
+                h.release = 6;           // a hit with no hit-stop: held six steps (the strike reads at the game's size)
+            }
+        }
         if (h.age > 120) h.on = false;
     }
+    if (!in.frozen) ++moved_;
     if (pulse_age_ < 1000) ++pulse_age_;
+    if (take_age_ < 100000) ++take_age_;
+    {
+        st::Vec2 back = in.pole_foot - in.pole_tip;
+        take_back_ = st::length(back) > 1.0e-3f ? st::normalized(back) : st::Vec2{0.0f, -1.0f};
+        take_tip_ = in.pole_tip;
+    }
+    {
+        // pass O: the weapon's trail: the arc the tip drew in its fast steps (a capped pole's pale iron, a lit one's
+        // hour); it is the strike's own line, apart from the breath's ribbon, and on the first strike too
+        const float sp = have_tip_ && !in.frozen ? st::length(in.pole_tip - last_tip_) / st::body_step_dt : 0.0f;
+        for (std::int32_t i = show_trail - 1; i > 0; --i) {
+            trail_at_[static_cast<std::size_t>(i)] = trail_at_[static_cast<std::size_t>(i - 1)];
+            trail_k_[static_cast<std::size_t>(i)] = trail_k_[static_cast<std::size_t>(i - 1)];
+        }
+        trail_at_[0] = in.pole_tip;
+        // (only the snap's arc: a pole that swings at any other time leaves no trail)
+        trail_k_[0] = in.frozen ? trail_k_[1] : (in.snap ? st::smoothstep(4.0f, 12.0f, sp) : 0.0f);
+        if (in.strike != nullptr && in.strike->pole.lit) {
+            hour_colour(in.strike->pole.hour_min, trail_r_, trail_g_, trail_b_);
+        } else {
+            trail_r_ = 1.0f;
+            trail_g_ = 0.86f;
+            trail_b_ = 0.66f;
+        }
+        // pass O: the landing that ends a breath. She came down inside a breath with a link; four steps on, still down,
+        // the light runs out from her feet along the lane's edge both ways, the lamps beside her swell and settle, and
+        // the ribbon over her falls round her as embers (it never hangs over her head as a bright knot)
+        const std::int32_t links = br.alive ? br.links : 0;
+        if (in.grounded && !was_grounded_ && links >= 1) {
+            land_age_ = 0;
+            land_links_ = links;
+        } else if (land_age_ < 100000) {
+            ++land_age_;
+        }
+        if (!in.grounded) {
+            land_age_ = 100000;
+            fallen_ = false;
+        }
+        if (land_age_ == 4 && in.grounded) {
+            wave_age_ = 0;
+            ++waves_shown_;
+            wave_at_ = in.feet;
+            wave_size_ = land_links_ >= 3 ? st::clamp01(0.55f + 0.06f * static_cast<float>(land_links_)) : 0.35f;
+            const bool fire = in.strike != nullptr && in.strike->pole.lit;
+            if (fire) {
+                hour_colour(in.strike->pole.hour_min, wave_r_, wave_g_, wave_b_);
+            } else {
+                wave_r_ = 0.9f;
+                wave_g_ = 0.85f;
+                wave_b_ = 0.75f;
+            }
+            // sparks jump off the stone as it passes (a few for a small one)
+            const std::int32_t n = land_links_ >= 3 ? 14 : 4;
+            for (std::int32_t q = 0; q < n; ++q) {
+                const std::uint32_t k = static_cast<std::uint32_t>(q) + 1300u;
+                const float side = q % 2 == 0 ? 1.0f : -1.0f;
+                const float x = in.feet.x + side * (0.3f + 3.4f * wave_size_ * noise(k, in.step));
+                add_spark(st::Vec2{x, in.feet.y + 0.02f}, st::Vec2{side * 0.6f * noise(k + 5u, in.step), 0.9f + 1.4f * noise(k + 7u, in.step)}, wave_r_, wave_g_,
+                          wave_b_, in.feet.y, 3.2f);
+            }
+            if (land_links_ >= 3 && mote_count_ > 0 && fire) {
+                // the ribbon falls round her as embers, slowly, from where it was
+                for (std::int32_t i = 0; i < mote_count_; i += 2) {
+                    const ShowMote& mo = motes_[static_cast<std::size_t>(i)];
+                    if (mo.intensity < 0.5f) continue;
+                    const std::uint32_t k = static_cast<std::uint32_t>(i) + 1400u;
+                    const st::Vec2 at{mo.pos.x, mo.pos.y};
+                    const float out = at.x >= in.feet.x ? 1.0f : -1.0f;
+                    add_spark(at, st::Vec2{out * (0.2f + 0.5f * noise(k, in.step)), -0.1f + 0.4f * noise(k + 3u, in.step)}, mo.r, mo.g, mo.b,
+                              ground_under(in.collision, at.x, at.y, in.feet.y), 0.9f);
+                }
+                path_count_ = 0;
+                mote_count_ = 0;
+                fallen_ = true;
+            }
+        }
+        if (wave_age_ < 100000) ++wave_age_;
+        was_grounded_ = in.grounded;
+    }
     if (in.frozen) {
         // a hit-stop: only the fire lives (the motes shimmer where they are; round 2: the sparks fly on through it,
         // the contact's sparks would otherwise pile into one white blob at the point)
@@ -636,7 +905,9 @@ void BreathShow::step(const BreathShowInput& in) {
         return;
     }
     // ---- the ribbon: the tip's path, each point in the hour of the flame that shed it ----
-    if (!hanging_ && (br.alive || br.ribbon > 0.0f)) {
+    if (fallen_) {
+        path_count_ = 0;
+    } else if (!hanging_ && (br.alive || br.ribbon > 0.0f)) {
         bool grey = true;
         float r = 0.55f;
         float g = 0.55f;
@@ -791,11 +1062,18 @@ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) cons
         if (!h.on || h.point != point) continue;
         const float t = static_cast<float>(h.age) * st::body_step_dt;
         const float tau = show_detail::two_pi;
-        if (h.kind == 2) kick += h.side * 0.80f * std::sin(tau * 3.0f * t) * std::exp(-t / 0.45f);
-        if (h.kind == 1) kick += h.side * 0.55f * std::sin(tau * 1.25f * t) * std::exp(-t / 1.0f);
-        // round 2: the lantern is knocked out on its shaft and swings back through (the juries: "the lamp itself
-        // does not shake")
-        if (h.kind == 0) kick += h.side * 0.50f * std::sin(tau * 1.35f * t) * std::exp(-t / 0.9f);
+        // pass O (the director: "the lantern stands still through the freeze"): the struck thing is kicked to its far
+        // swing within four steps of the contact (a freeze's steps too) and rings back and forth from there at its
+        // own pace: the first quarter of its swing is the blow's, the rest the pendulum's
+        auto rung = [&](float amp, float hz, float decay) {
+            const float kick_s = 4.0f * st::body_step_dt;
+            const float ph = t < kick_s ? 0.5f * 3.14159265f * std::sin(0.5f * 3.14159265f * t / kick_s)
+                                        : 0.5f * 3.14159265f + tau * hz * (t - kick_s);
+            return h.side * amp * std::sin(ph) * std::exp(-st::max_of(0.0f, t - kick_s) / decay);
+        };
+        if (h.kind == 2) kick += rung(0.80f, 2.2f, 0.55f);
+        if (h.kind == 1) kick += rung(0.55f, 1.25f, 1.0f);
+        if (h.kind == 0) kick += rung(0.50f, 1.35f, 0.9f);
     }
     if (p.kind == st::StrikeKind::Sign && sign_age_ < 600) {
         // the wave runs outward from her: 0.09 s a metre
@@ -815,13 +1093,19 @@ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) cons
 
 float BreathShow::lamp_swell(std::int32_t lamp) const {
     using namespace show_detail;
-    if (swell_age_ >= 100000) return 0.0f;
+    float wave_swell = 0.0f;
+    if (wave_age_ < 90 && lamp >= 0 && static_cast<std::size_t>(lamp) < wave_lamp_x_.size()) {
+        // the wave reaches the lamps beside her (12 m/s) and they swell and settle
+        const float d = std::fabs(wave_lamp_x_[static_cast<std::size_t>(lamp)] - wave_at_.x);
+        if (d < 4.5f * wave_size_ + 0.5f) wave_swell = 0.8f * wave_size_ * bump((static_cast<float>(wave_age_) - d / 0.1f) / 40.0f);
+    }
+    if (swell_age_ >= 100000) return wave_swell;
     for (std::int32_t i = 0; i < swell_count_; ++i) {
         if (swell_[static_cast<std::size_t>(i)] != lamp) continue;
         const float t = static_cast<float>(swell_age_ - 10 - i * swell_gap) / static_cast<float>(swell_len);
-        return bump(t);
+        return st::max_of(bump(t), wave_swell);
     }
-    return 0.0f;
+    return wave_swell;
 }
 
 }  // namespace stdemo

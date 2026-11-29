@@ -44,14 +44,18 @@ namespace stdemo {
 // (the ribbon, its strands, the sparks, the hits' rings and flashes, the exhale), for the next PC round to trial.
 constexpr float show_glow_gain = 1.0f;
 constexpr std::int32_t show_path_points = 160;   // the tip's path (about 6 m at 0.04 m apart)
-constexpr std::int32_t show_max_motes = 40;      // motes drawn along the ribbon (one every 0.0625 m of 2.5 m)
-constexpr std::int32_t show_max_strand = 16;     // pass N: motes of each fine strand beside it (from link 8, 12)
+constexpr std::int32_t show_max_motes = 74;      // motes drawn along the ribbon (pass O round 2: a thin band of 0.9 m, 0.024 m apart, then a wake of small embers; 4.1 m at link 16)
+constexpr std::int32_t show_max_strand = 12;     // pass N: motes of each fine strand beside it (from link 8, 12)
 constexpr std::int32_t show_max_hits = 6;        // pass N: hits answered at once (the ring, the struck thing's answer)
 constexpr std::int32_t show_hit_glows = 20;      // pass N: glows of one hit (its ring, its flash, its dust)
-constexpr std::int32_t show_max_sparks = 72;     // falling sparks (the exhaled ribbon, each link's spit, the bursts)
+constexpr std::int32_t show_max_sparks = 48;     // falling sparks (the exhaled ribbon, each link's spit, the bursts)
 constexpr std::int32_t show_max_birds = 7;       // the answer's pigeons
 constexpr std::int32_t show_streak = 10;         // round 2: the wheel's streak (the tip's last positions)
 constexpr std::int32_t show_max_chain = 16;      // lamps remembered in the order she lit them in one breath
+constexpr std::int32_t show_trail = 9;          // pass O: the weapon's trail (the tip's last steps: a tenth of a second)
+constexpr std::int32_t show_trail_sub = 4;       // glows between two of its points
+constexpr std::int32_t show_tongue = 9;          // pass O: glows of the taken flame's tongue along the pole
+constexpr std::int32_t show_wave = 7;            // pass O: the landing's wave: glows of each of its two streaks
 
 struct ShowMote {
     st::Vec3 pos;
@@ -61,6 +65,7 @@ struct ShowMote {
     float b = 0.3f;
     float intensity = 0.0f;   // 0: hidden
     bool dust = false;        // pass N: a puff of dust, not a light
+    float height = 0.0f;      // pass O: a glow's own height (a line of light on the lane); 0: square
 };
 
 struct ShowBird {
@@ -79,6 +84,8 @@ struct BreathShowInput {
     const st::FeelStrike* numbers = nullptr;
     const st::Collision* collision = nullptr;
     st::Vec2 pole_tip;        // the figure's pole tip (the drawn one)
+    st::Vec2 pole_foot;       // pass O: its butt (the drawn one): the taken flame runs down the pole toward it
+    bool snap = false;        // pass O: a step of the strike's snap (the press to the contact): its arc leaves the trail
     st::Vec2 feet;
     st::Vec2 vel;
     bool grounded = true;
@@ -112,6 +119,19 @@ public:
     ShowMote streak(std::int32_t j) const;   // round 2: its tail along its velocity (intensity 0: none)
     // The exhale's flash (round 2): a warm pool of light where the breath ended, sized by its links (intensity 0: none).
     ShowMote exhale_glow() const;
+    // Pass O: the weapon's trail (the arc the tip drew in its fast steps, gone in a tenth of a second): j below
+    // show_trail * show_trail_sub; and the landing's wave along the lane's edge (two streaks running out from her feet,
+    // gone in a third of a second): j below 2 * show_wave. Intensity 0: none.
+    ShowMote trail(std::int32_t j) const;
+    ShowMote wave(std::int32_t j) const;
+    // Pass O (item 3, the first strike says what the game is): what her pole takes from a lamp is that lamp's hour. On
+    // the contact a tongue of the lamp's flame, in that hour, runs out along the last half metre of the pole and draws
+    // back to its tip, where it stays as the pole's ember (j below show_tongue); the lamp dips for a moment and comes
+    // back (it gave a copy, it lost nothing): lamp_dip, 0 .. 1.
+    ShowMote tongue(std::int32_t j) const;
+    float lamp_dip(std::int32_t lamp) const;
+    std::int32_t takes_shown() const { return takes_shown_; }
+    std::int32_t waves_shown() const { return waves_shown_; }
     const ShowBird& bird(std::int32_t i) const { return birds_[static_cast<std::size_t>(i)]; }
     // The answers' swing added to a sign's or a bell's own (radians); 0 for any other point.
     float point_swing(const st::StrikeWorld& w, std::int32_t point) const;
@@ -143,6 +163,7 @@ private:
         float g = 0.6f;
         float b = 0.3f;
         bool grey = false;
+        std::int32_t moved = 0;     // pass O round 3: the count of moving (unfrozen) steps when it was kept (the band's age)
     };
     struct Spark {
         st::Vec2 at;
@@ -154,6 +175,7 @@ private:
         std::int32_t age = 0;
         std::int32_t dead_at = 0;   // the step of its age it touched the stone (0: still falling)
         float fall = 2.6f;          // m/s^2 it falls by (an ember shed by a long ribbon floats: less)
+        std::int32_t life = 0;      // pass O round 3: a contact's spark burns out in this many steps (0: it falls to the stone)
         bool on = false;
     };
     struct Hit {
@@ -167,12 +189,15 @@ private:
         float b = 0.6f;
         bool lit = true;            // the pole carried a flame (a capped pole's tock is paler)
         std::int32_t age = 0;
+        st::Vec2 burst_at;          // pass O round 3: the contact's burst (the point; past it, away from her, if she is close)
+        std::int32_t release = -1;  // the age at which its hit-stop let go (-1: not yet)
+        bool froze = false;         // a hit-stop step was seen since the contact
         bool on = false;
     };
     void push_path(st::Vec2 at, float r, float g, float b, bool grey);
     void build_motes(const BreathShowInput& in, st::Vec2 head, bool hanging);
     void shed_sparks(const BreathShowInput& in);
-    void add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor, float fall = 2.6f);
+    void add_spark(st::Vec2 at, st::Vec2 v, float r, float g, float b, float floor, float fall = 2.6f, std::int32_t life = 0);
     void begin_answer(std::int32_t links, const BreathShowInput& in);
     void begin_hit(const st::StrikeEvent& e, const BreathShowInput& in);
     void add_strand_motes(const BreathShowInput& in, std::int32_t main_count);
@@ -181,7 +206,9 @@ private:
     std::array<PathPoint, show_path_points> path_ = {};
     std::int32_t path_head_ = 0;    // index of the newest point
     std::int32_t path_count_ = 0;
+    std::int32_t moved_ = 0;        // pass O round 3: moving (unfrozen) steps since reset: the band's clock
     bool hanging_ = false;          // the exhaled ribbon hangs where it was drawn
+    bool fallen_ = false;           // pass O round 2: the landing's ribbon fell as embers: nothing more is kept or hung till the next breath
     float hang_len_ = 0.0f;         // its length while it hangs
     std::array<ShowMote, show_max_motes + 2 * show_max_strand> motes_ = {};
     std::int32_t mote_count_ = 0;
@@ -243,6 +270,33 @@ private:
     float streak_r_ = 1.0f;
     float streak_g_ = 0.5f;
     float streak_b_ = 0.18f;
+    // pass O: the weapon's trail: the tip's positions on the last steps and how fast it went there
+    std::array<st::Vec2, show_trail> trail_at_ = {};
+    std::array<float, show_trail> trail_k_ = {};     // 0 .. 1: how much of a trail each step leaves (its speed)
+    float trail_r_ = 1.0f;
+    float trail_g_ = 0.85f;
+    float trail_b_ = 0.6f;
+    // pass O: the landing that ends a breath: the wave along the lane, the lamps beside her that swell
+    bool was_grounded_ = true;
+    std::int32_t land_age_ = 100000;  // steps since she came down inside a breath (with a link)
+    std::int32_t land_links_ = 0;
+    std::int32_t wave_age_ = 100000;  // steps since the wave began
+    st::Vec2 wave_at_;
+    float wave_size_ = 1.0f;          // 0.35 a small one (one or two links) .. 1
+    float wave_r_ = 1.0f;
+    float wave_g_ = 0.5f;
+    float wave_b_ = 0.18f;
+    std::int32_t waves_shown_ = 0;
+    std::array<float, 64> wave_lamp_x_ = {};   // each lamp's flame (x), for the wave's swell
+    // pass O: the taking of a flame
+    std::int32_t take_age_ = 100000;
+    std::int32_t take_lamp_ = -1;
+    float take_r_ = 1.0f;
+    float take_g_ = 0.5f;
+    float take_b_ = 0.18f;
+    st::Vec2 take_tip_;
+    st::Vec2 take_back_;              // from the tip toward her hand along the pole (unit)
+    std::int32_t takes_shown_ = 0;
 };
 
 }  // namespace stdemo

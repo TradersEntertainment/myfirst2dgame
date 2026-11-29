@@ -2084,6 +2084,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         si.numbers = &strike_p_;
         si.collision = &strip_.collision;
         si.pole_tip = pole_tip_;
+        si.pole_foot = st::Vec2{figure_.skeleton().pole_foot.x, figure_.skeleton().pole_foot.y};
+        si.snap = figure_style_ == LabFigureStyle::Living && figure_.snap_step();
         si.feet = body_.pos;
         si.vel = body_.vel;
         si.grounded = st::body_grounded(body_);
@@ -2491,7 +2493,7 @@ PoseKind FeelLab::read_pose_kind() const {
 void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance) {
     pose_.kind = read_pose_kind();
     pose_.root = body_.pos;
-    if (advance || !figure_.started()) {
+    {
         FigureFrame f;
         f.body = &body_;
         f.tuning = &tuning_;
@@ -2522,6 +2524,16 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
             f.exhale_age = show_.exhale_age();
             f.exhale_links = show_.exhale_links();
             f.hit_answer = true;
+            f.breath_links = breath_.alive ? breath_.links : 0;
+        }
+        if (!advance && figure_.started()) {
+            // a hit-stop: she holds (pass N: she comes out of it at an easing pace); pass O: with the breath's style on
+            // the freeze is held but not dead (she and the pole shake, dying out by its last step; cloth goes on)
+            figure_.hold_step(f, fb_.freeze_left);
+            figure_.write_parts(pose_);
+            pose_.pelvis_drop = figure_.pelvis_drop();
+            pole_tip_ = figure_.pole_tip();
+            return;
         }
         figure_.advance(f);
         // dust the living body asks for (a stop's heel): one of the J-2 layer's puffs (the oldest gives way)
@@ -2537,8 +2549,6 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
             }
             motion_.dust[slot] = LabDust{puff.at, puff.strength, puff.drift, 0};
         }
-    } else {
-        figure_.hold();   // pass N: she comes out of a freeze at an easing pace
     }
     figure_.write_parts(pose_);
     pose_.pelvis_drop = figure_.pelvis_drop();
@@ -3381,7 +3391,7 @@ void FeelLab::world_view(LabWorldView& v) const {
             ++v.part_count;
         }
     };
-    auto add_glow = [&v](LabGlowKind kind, st::Vec3 pos, float size, float r, float g, float b, float intensity) {
+    auto add_glow = [&v](LabGlowKind kind, st::Vec3 pos, float size, float r, float g, float b, float intensity, float height = 0.0f) {
         if (v.glow_count < lab_max_glows) {
             LabGlow& q = v.glows[static_cast<std::size_t>(v.glow_count)];
             q.id = v.glow_count;
@@ -3391,7 +3401,8 @@ void FeelLab::world_view(LabWorldView& v) const {
             q.r = r;
             q.g = g;
             q.b = b;
-            q.intensity = intensity;
+            q.intensity = intensity * lab_glow_gain;
+            q.height = height;
             ++v.glow_count;
         }
     };
@@ -3450,14 +3461,20 @@ void FeelLab::world_view(LabWorldView& v) const {
                 // pass M-2, the exhale's answer: the lamps she lit in the breath swell once, in the order she lit them
                 const float swell = breath_style_ == LabBreathStyle::On ? show_.lamp_swell(li) : 0.0f;
                 // pass N: struck, the glass flares and the flame leaps before it settles to its hour's glow
-                const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
+                const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) * (1.0f - show_.lamp_dip(li)) : 0.0f;
+                // pass O: a lamp that gives a copy of its flame dips for a moment and comes back (it lost nothing)
+                const float dip = breath_style_ == LabBreathStyle::On ? show_.lamp_dip(li) : 0.0f;
                 const st::Vec3 flame_up{flame.x, flame.y + 0.10f * leap, flame.z};
-                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.6f * leap), r, g, b, 6.0f * (1.0f + 1.5f * swell + 0.5f * leap));
-                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap), 1.0f, 0.85f, 0.6f, 12.0f);
+                // (pass O round 2: the struck lamp's leap smaller: struck from close by, it was a white ball over her;
+                // round 3: the lamp's own swell goes with the contact's burst again, brief: its flame to the core's level)
+                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.5f * leap) * (1.0f - 0.45f * dip), r, g, b,
+                         st::min_of(6.0f * (1.0f + 1.5f * swell + 1.0f * leap), 12.0f) * (1.0f - 0.7f * dip));   // (at most the core's 12: 1.44 under the gain)
+                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap) * (1.0f - 0.45f * dip), 1.0f,
+                         0.85f, 0.6f, 12.0f * (1.0f - 0.7f * dip));
                 if (leap > 0.01f) {
                     // (round 2: smaller and in its hour, so the lantern's jolt and swing read through it, not a white blob)
-                    add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.20f + 0.14f * leap, st::lerp(1.0f, r, 0.75f),
-                             st::lerp(1.0f, g, 0.75f), st::lerp(1.0f, b, 0.75f), 3.2f * leap * show_glow_gain);
+                    add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.13f + 0.07f * leap, st::lerp(1.0f, r, 0.85f),
+                             st::lerp(1.0f, g, 0.85f), st::lerp(1.0f, b, 0.85f), 2.2f * leap * show_glow_gain);
                 }
                 if (v.light_count < lab_max_lights) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
@@ -3513,12 +3530,19 @@ void FeelLab::world_view(LabWorldView& v) const {
             add_glow(LabGlowKind::SoftGlint, at, 0.12f, 1.0f, 0.93f, 0.75f, 0.8f);
         }
         if (i < flash_left_.size() && flash_left_[i] > 0) {
-            add_glow(LabGlowKind::Flash, at, 0.18f, 1.0f, 0.95f, 0.85f, 10.0f);
+            if (breath_style_ == LabBreathStyle::On) {
+                // (pass O round 2, the director: the contact's flash must not be a white ball that hides the thing struck:
+                // small, in the flame's warm colour, at a level that keeps its hue)
+                add_glow(LabGlowKind::Flash, at, 0.13f, 1.0f, 0.66f, 0.34f, 3.0f);
+            } else {
+                add_glow(LabGlowKind::Flash, at, 0.18f, 1.0f, 0.95f, 0.85f, 10.0f);
+            }
         }
         if (p.kind == st::StrikeKind::Iron && breath_style_ == LabBreathStyle::On) {
             // pass N: struck iron flashes (a bollard's brass cap, a post's bar, bracket or crown)
             const float cap = show_.point_flare(pi);
-            if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.22f + 0.30f * cap, 1.0f, 0.90f, 0.62f, 11.0f * cap);
+            // (pass O round 3: the contact's burst is the flash now; the cap's own light smaller, so no ball stays after it)
+            if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.14f + 0.12f * cap, 1.0f, 0.90f, 0.62f, 8.0f * cap);
         }
     }
     // the pigeon (a body and a head; it hops when the pole is gathered near it)
@@ -3535,7 +3559,25 @@ void FeelLab::world_view(LabWorldView& v) const {
         float g = 0.8f;
         float b = 0.6f;
         lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
-        add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
+        if (breath_style_ == LabBreathStyle::On) {
+            // pass O (item 3): the tip burns in its hour (a level that keeps the hue in the engine) round a small hot
+            // core, and lights her hand (a point light lights her body; on the emissive cards it does nothing)
+            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.17f, r, g, b, 2.4f);
+            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.205f}, 0.06f, 1.0f, 0.85f, 0.6f, 4.0f);
+            if (v.light_count < lab_max_lights) {
+                LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
+                L.id = v.light_count;
+                L.pos = st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.25f};
+                L.r = r;
+                L.g = g;
+                L.b = b;
+                L.candela = 0.9f;
+                L.radius = 1.4f;
+                ++v.light_count;
+            }
+        } else {
+            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
+        }
     }
     // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
     // shed it (a capped pole: a faint grey trail, no glow), its sparks, a perfect vault's burst; the answer's pigeons
@@ -3562,16 +3604,31 @@ void FeelLab::world_view(LabWorldView& v) const {
             const ShowMote m = show_.streak(j);
             if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
         }
+        // pass O: the weapon's trail (the strike's arc, gone in a tenth of a second) and the landing's wave along the lane
+        for (std::int32_t j = 0; j < show_trail * show_trail_sub; ++j) {
+            const ShowMote m = show_.trail(j);
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+        }
+        for (std::int32_t j = 0; j < show_tongue; ++j) {
+            const ShowMote m = show_.tongue(j);
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+        }
+        for (std::int32_t j = 0; j < 2 * show_wave; ++j) {
+            const ShowMote m = show_.wave(j);
+            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity, m.height);
+        }
         {
             // round 2 (the engine: "a solid dome round her"): the exhale is light on the stone: low glows that hug
             // the lane either side of her feet and a short warm point light
             const ShowMote m = show_.exhale_glow();
             if (m.intensity > 0.0f) {
+                // (pass O, the engine: "a row of five separate blobs": a line of light on the lane, long low glows that
+                // overlap by more than half)
                 for (std::int32_t j = -2; j <= 2; ++j) {
-                    const float off = 0.32f * static_cast<float>(j) * (0.6f + m.size);
+                    const float off = 0.25f * static_cast<float>(j) * (0.6f + m.size);
                     const float fall = 1.0f - 0.22f * static_cast<float>(j < 0 ? -j : j);
-                    add_glow(LabGlowKind::Ribbon, st::Vec3{m.pos.x + off, m.pos.y - 0.05f, m.pos.z}, 0.16f + 0.25f * m.size, m.r, m.g, m.b,
-                             0.45f * m.intensity * fall);
+                    add_glow(LabGlowKind::Ribbon, st::Vec3{m.pos.x + off, m.pos.y - 0.06f, m.pos.z}, 0.30f + 0.40f * m.size, m.r, m.g, m.b,
+                             0.30f * m.intensity * fall, 0.06f);
                 }
                 if (v.light_count < lab_max_lights) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
