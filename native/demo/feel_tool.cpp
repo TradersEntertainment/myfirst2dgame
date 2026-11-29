@@ -31,10 +31,12 @@
 //                                                     byte: a failure for the script record, information only
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
-//   feel_tool probe-json [--backdrop <backdrop.json>] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
+//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
 //                                                     with the street's backdrop.json (the Makefile passes
 //                                                     pipeline/backdrop/gurup/backdrop.json) the file gains the
-//                                                     "backdrop" cards and the strip is dressed for dusk
+//                                                     "backdrop" cards and the strip is dressed for dusk; pass S:
+//                                                     --strip adds the strip's own stone cards (bkd_serit_*,
+//                                                     pipeline/backdrop/serit/lab_cards.json by cozykit/strip.py)
 //   feel_tool dump-strip | dump-route | dump-arcs | dump-landings | dump-zone2 | dump-route-b | dump-motion | dump-goal [--data <dir>]
 //                                                     JSON for the diagrams (previews/feel_lab, draw_feel.py,
 //                                                     draw_motion.py, draw_goal.py)
@@ -63,6 +65,7 @@
 
 #include "Core/st_body.h"
 #include "Core/st_feel.h"
+#include "Core/st_json.h"
 #include "Core/st_str.h"
 #include "Core/st_strike.h"
 #include "feel_script.h"
@@ -135,7 +138,11 @@ const char* look_tint(stdemo::StripLook l) {
 // still reads against the dark picture, brass and the polished patches as they are.
 // PC round K2 (2026-11-29): #3A3B3E came out warm under any light (36, 30, 25 in the engine frame); #313D44 reads
 // neutral there (27.0, 27.4, 27.7). The wall and the blocks keep #4B4741: cooling them over-blues the wall.
-const char* dusk_lane_top = "#313D44";
+// Pass S (stage 1): the lane's tops are the kerb's own stone seen from above at dusk (the kerb card under them,
+// previews/street/strip/kerb.jpg, ~(44, 40, 44) on screen; its top a little darker, wet: ~(40, 38, 39)). Through the
+// engine's response measured in K2 for #313D44 ((27, 27.4, 27.7) / (49, 61, 68) per channel) that wants #49555F.
+// Unverified until the PC round (the brief: the tops' tint is the knob).
+const char* dusk_lane_top = "#49555F";
 // Pass K2: the chalk paler (#C2BBAE -> #CFC9BD, albedo ~0.50 -> ~0.58): in the engine (round K) the posts, bars,
 // bollards and sign plates were dark on the dark house row; the key light (look) does most of the work, the paler
 // tint gives the margin where a post stands before a lit wall (post 1 before the lantern). Brass stays brass.
@@ -672,7 +679,8 @@ int cmd_dump_strip() {
     for (std::size_t i = 0; i < strip.blocks.size(); ++i) {
         const stdemo::StripBlock& b = strip.blocks[i];
         s += std::string(i > 0 ? ", " : "") + "{\"x0\": " + num(static_cast<double>(b.x0)) + ", \"x1\": " + num(static_cast<double>(b.x1)) +
-             ", \"y0\": " + num(static_cast<double>(b.y0)) + ", \"y1\": " + num(static_cast<double>(b.y1)) + ", \"look\": \"" +
+             ", \"y0\": " + num(static_cast<double>(b.y0)) + ", \"y1\": " + num(static_cast<double>(b.y1)) + ", \"z0\": " +
+             num(static_cast<double>(b.z0)) + ", \"z1\": " + num(static_cast<double>(b.z1)) + ", \"look\": \"" +
              look_name(b.look) + "\", \"solid\": " + (b.solid ? "true" : "false") + ", \"round\": " + (b.round ? "true" : "false") + "}";
     }
     s += "], \"collision\": " + collision_json(strip.collision, "") + ", \"start\": " + xy(strip.start) + ", \"gap\": [" +
@@ -1817,6 +1825,36 @@ int main(int argc, char** argv) {
             while (source.rfind("../", 0) == 0) {
                 source = source.substr(3);
             }
+        }
+        // pass S: the strip's front faces as cards (cozykit/strip.py writes them in the "backdrop" list's own
+        // format; read with the shell's reader), added to the street's and sorted far to near again
+        const std::string strip_cards = arg_value(argc, argv, "--strip", "");
+        if (!strip_cards.empty()) {
+            std::string text;
+            st::json::Value root;
+            st::json::ParseError pe;
+            std::vector<stdemo::LabCard> more;
+            std::vector<std::string> messages;
+            float unused_hour = 0.0f;
+            const bool ok = read_file(strip_cards, text) && st::json::parse(text, root, pe) &&
+                            stdemo::read_probe_feel_backdrop(root, more, unused_hour, messages) && messages.empty() && !more.empty();
+            if (!ok || cards.empty()) {
+                std::fprintf(stderr, "feel_tool probe-json: cannot use %s%s\n", strip_cards.c_str(),
+                             cards.empty() ? " (it needs --backdrop)" : "");
+                for (const std::string& m : messages) {
+                    std::fprintf(stderr, "  %s\n", m.c_str());
+                }
+                return 1;
+            }
+            for (const stdemo::LabCard& c : more) {
+                cards.push_back(c);
+            }
+            stdemo::sort_cards_far_to_near(cards);
+            std::string src = strip_cards;
+            while (src.rfind("../", 0) == 0) {
+                src = src.substr(3);
+            }
+            source += "; the strip's faces (pass S) from " + src;
         }
         out(probe_json(cards, source));
         return 0;

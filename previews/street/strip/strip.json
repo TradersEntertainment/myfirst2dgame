@@ -1,0 +1,52 @@
+{
+ "about": "Sunturn: the retaining wall under the lane and its kerb (feel lab pass S), round-3 dusk light and grade (previz/street/strip.py). Game metres: +X right, +Y up; rect = [x0, x1, y0, y1]. The wall picture is valid only inside its \"valid\" rects; the kerb is one course 0.18 m tall, its top = the top of a face.",
+ "ppm": 100,
+ "face_z": -0.8,
+ "wall": {
+  "file": "wall.jpg",
+  "rect": [
+   24.0,
+   96.0,
+   -4.0,
+   6.2
+  ],
+  "px": [
+   7200,
+   1020
+  ],
+  "valid": [
+   [
+    24.0,
+    96.0,
+    -4.0,
+    2.2
+   ],
+   [
+    25.6,
+    27.0,
+    2.0,
+    4.2
+   ],
+   [
+    92.6,
+    94.0,
+    2.0,
+    6.2
+   ]
+  ]
+ },
+ "kerb": {
+  "file": "kerb.jpg",
+  "rect": [
+   24.0,
+   96.0,
+   0.0,
+   0.18
+  ],
+  "px": [
+   7200,
+   18
+  ]
+ },
+ "how": "Blender Cycles, orthographic camera looking north, round-3 dusk (backdrop.build), 64 spp + OIDN; graded with backdrop.grade_card (the house tiles' curve), damp toward the foot, one grain field"
+}

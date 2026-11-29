@@ -44,6 +44,8 @@ FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
 FEEL_REPLAY_GOAL := $(DATA)/feel_playthrough_goal_replay.txt
 # pass K: the street's picture tiles behind the strip (cozykit/cards.py made the bkd_* cards from it)
 BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
+# pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
+STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -165,7 +167,7 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_r.txt || \
 	  (echo "*** --trace feel: the committed record replayed traces differently from the play-through in configuration $(1)"; exit 1)
 	@echo "        [$(1)] --trace feel: the play-through twice and its record replayed give byte-equal body traces"
-	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
+	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
 	  (cat $(BUILD)/$(1)/probe_feel.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
 	@cmp -s $(BUILD)/$(1)/probe_feel.json $(FEEL_PROBE) || \
 	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_feel.json | head -n 20; \
@@ -253,7 +255,7 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
 
 probe_feel: $(BUILD)/gcc20/feel_tool
-	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) > $(FEEL_PROBE)
+	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(FEEL_PROBE)
 	@echo "wrote Sunturn/Content/Sunturn/Data/probe_feel.json"
 
 street_previews: $(BUILD)/gcc20/feel_tool

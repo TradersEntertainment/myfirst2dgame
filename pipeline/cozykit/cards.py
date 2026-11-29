@@ -42,7 +42,7 @@ SET = 'bkd'
 PROFILE = 'backdrop'
 CATEGORY = 'backdrop'
 SLOT = 'emit_card'
-LAYER_OF = {'front': 'close', 'far': 'distant'}   # vocab.LAYERS by the tile's layer
+LAYER_OF = {'front': 'close', 'far': 'distant', 'strip': 'close'}   # vocab.LAYERS by the tile's layer (strip: pass S)
 DEFAULT_JSON = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'gurup', 'backdrop.json')
 
 
@@ -51,6 +51,8 @@ class CardError(Exception):
 
 
 def card_id(street, layer, n):
+    if layer == 'strip':          # pass S: the strip's own faces (cozykit/strip.py): bkd_serit_<n>
+        return '%s_%s_%d' % (SET, street, n)
     return '%s_%s_%s_%d' % (SET, street, layer, n)
 
 

@@ -63,6 +63,24 @@
     "bkd_gurup_far_0": {"bounds": [[-110.5, 0, 0], [110.5, 154.7, 0]], "category": "backdrop", "layer": "distant", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_far_0.jpg"},
     "bkd_gurup_front_0": {"bounds": [[-10.75, 0, 0], [10.75, 15.5, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_front_0.jpg"},
     "bkd_gurup_front_1": {"bounds": [[-16.125, 0, 0], [16.125, 15.5, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_front_1.jpg"},
-    "bkd_gurup_front_2": {"bounds": [[-11.125, 0, 0], [11.125, 15.5, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_front_2.jpg"}
+    "bkd_gurup_front_2": {"bounds": [[-11.125, 0, 0], [11.125, 15.5, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_gurup_front_2.jpg"},
+    "bkd_serit_0": {"bounds": [[-0.3, 0, 0], [0.3, 8, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_0.jpg"},
+    "bkd_serit_1": {"bounds": [[-2, 0, 0], [2, 4, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_1.jpg"},
+    "bkd_serit_10": {"bounds": [[-0.5, 0, 0], [0.5, 0.24, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_10.jpg"},
+    "bkd_serit_11": {"bounds": [[-0.6, 0, 0], [0.6, 4.14, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_11.jpg"},
+    "bkd_serit_12": {"bounds": [[-0.5, 0, 0], [0.5, 5.14, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_12.jpg"},
+    "bkd_serit_13": {"bounds": [[-1.1, 0, 0], [1.1, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_13.jpg"},
+    "bkd_serit_14": {"bounds": [[-0.6, 0, 0], [0.6, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_14.jpg"},
+    "bkd_serit_15": {"bounds": [[-0.5, 0, 0], [0.5, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_15.jpg"},
+    "bkd_serit_16": {"bounds": [[-20.3, 0, 0], [20.3, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_16.jpg"},
+    "bkd_serit_17": {"bounds": [[-0.3, 0, 0], [0.3, 10, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_17.jpg"},
+    "bkd_serit_2": {"bounds": [[-0.2, 0, 0], [0.2, 4.6, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_2.jpg"},
+    "bkd_serit_3": {"bounds": [[-0.6, 0, 0], [0.6, 4, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_3.jpg"},
+    "bkd_serit_4": {"bounds": [[-0.125, 0, 0], [0.125, 4.18, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_4.jpg"},
+    "bkd_serit_5": {"bounds": [[-0.125, 0, 0], [0.125, 4.36, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_5.jpg"},
+    "bkd_serit_6": {"bounds": [[-0.65, 0, 0], [0.65, 4.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_6.jpg"},
+    "bkd_serit_7": {"bounds": [[-0.8, 0, 0], [0.8, 5.74, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_7.jpg"},
+    "bkd_serit_8": {"bounds": [[-5.1, 0, 0], [5.1, 3.54, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_8.jpg"},
+    "bkd_serit_9": {"bounds": [[-0.7, 0, 0], [0.7, 0.24, 0]], "category": "backdrop", "layer": "close", "tris": 2, "materials": ["emit_card"], "sway": "none", "preview": "previews/assets/bkd/bkd_serit_9.jpg"}
   }
 }
