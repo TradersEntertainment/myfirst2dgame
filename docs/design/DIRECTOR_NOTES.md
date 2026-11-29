@@ -2006,3 +2006,21 @@ walk.
    (`tools/workflows/sunturn-body-motion.js`, run `wf_3a03541d-603`).
 6. **She goes into the game without waiting for the 8** (the body's stage 2): the owner asked for her there, and
    the zip is for his eyes; "passed" is a word for the jury, not for the build.
+
+## 63. PC round Body, first push: she stands in the game (2026-11-29)
+
+`docs/handoff/pc_runs/2026-11-29/feel_lab_roundBody/REPORT.md`; I looked at `body_128.jpg` and showed it and
+`body_rest.jpg` to the owner as the game's own frames. The headless import made a SkeletalMesh by the FBX road (104
+bones: her 103 and the armature's own); every reference bone is within 0.1 cm of the table; **she stands upright,
+faces +X, her soles on the slabs, and at the first contact the engine's frame is the reference's pose: no yaw was
+needed.** The lab wears `r3_e` with her coat's chains and her ponytail; the showpiece replays to its digest. One
+build error, repaired by the helper with a rename (`cb89631`): a file-scope `Map` in `SunturnBody.cpp` hid a local of
+the engine's `Atomic.h` in the unity build (C4459); the mock compile cannot see a unity build, so the lint gets a
+rule against engine-common names at file scope in the shell. Known from the import: no roughness/metal picture on
+the FBX road (her brass takes the importer's defaults) and her normal map is not green-flipped as the kit's is; both
+are judged in the round's next push with her brightness, her coat, her hands and the zip.
+
+**What this closes and what it does not.** The owner's two orders of §54 are in the engine: the play line's objects
+and the heroine are generated pieces, and the motion wears her. Not closed: the jury's 8 (five juries at 6; the
+strike is being re-authored as a two-handed swing), her staff with a clock in the game, the east end's and zone 1's
+ground, the valley's painting, pass P (hang or bounce).
