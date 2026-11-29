@@ -285,6 +285,8 @@ namespace
 		case stdemo::LabTint::Glass:   return TEXT("glass");
 		case stdemo::LabTint::Polish:  return TEXT("polish");
 		case stdemo::LabTint::Pigeon:  return TEXT("pigeon");
+		case stdemo::LabTint::Dark:    return TEXT("dark");     // pass L: the living body's hair and boots
+		case stdemo::LabTint::Scarf:   return TEXT("scarf");    // pass L: her scarf
 		default:                       return TEXT("body");
 		}
 	}
@@ -1703,6 +1705,17 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		return (Found != nullptr) ? *Found : FString();
 	};
 
+	// ---- the goal's lines are read first: the plate behind the words is sized by them ----
+	std::vector<std::string> GoalLines;
+	FeelLab.goal_lines(GoalLines);
+	// PC round K2 (2026-11-29): with the street's picture behind the strip the words at the top left stood on a lit
+	// window at the goal's end and could not be read. They get the dark plate the key legend already has.
+	if (bFeelBackdrop)
+	{
+		const float PlateBottom = GoalLines.empty() ? 100.0f : 114.0f + 34.0f * float(GoalLines.size());
+		UiRoundRect(Ui, 32.0f, 18.0f, 904.0f, PlateBottom - 18.0f, 14.0f, Panel);
+	}
+
 	// ---- title (top left): a test rig, not the look of the game ----
 	UiText(Ui, Word(TEXT("title")), 48.0f, 30.0f, ESunturnFont::Title, 30.0f, Ink, ESunturnAlign::Left);
 	UiText(Ui, Word(TEXT("not_game")) + TEXT("   ") + Word(TEXT("title_en")) + TEXT(" \u00B7 ") + Word(TEXT("not_game_en")), 48.0f, 72.0f,
@@ -1710,8 +1723,6 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 
 	// ---- pass J-2: the goal's line under the title (Turkish first) and a lamp's hint beside the lamp ----
 	{
-		std::vector<std::string> GoalLines;
-		FeelLab.goal_lines(GoalLines);
 		const bool bDusk = bCreamInk;   // the sky darkens (or is dark): cream on it
 		for (std::size_t Index = 0; Index < GoalLines.size(); ++Index)
 		{

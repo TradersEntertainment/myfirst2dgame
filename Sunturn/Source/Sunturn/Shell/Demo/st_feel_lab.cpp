@@ -1609,11 +1609,35 @@ void FeelLab::reset_presentation() {
     cam_y_ = body_.pos.y;
     motion_ = LabMotion();
     advance_motion(st::BodyEvents());
-    build_pose();
-    step_coat();
-    build_pose();
-    motion_ = motion_next_;
+    if (figure_style_ == LabFigureStyle::Living) {
+        figure_.reset();
+        step_figure(st::BodyEvents(), LabInput(), true);
+    } else {
+        build_pose();
+        step_coat();
+        build_pose();
+        motion_ = motion_next_;
+    }
     step_camera(true);
+}
+
+// Pass L: the drawing changes, nothing else: the body, the strike, the camera and every counter stay as they are.
+void FeelLab::set_figure_style(LabFigureStyle style) {
+    if (style == figure_style_) {
+        return;
+    }
+    figure_style_ = style;
+    coat_ = CoatTail();
+    figure_.reset();
+    if (figure_style_ == LabFigureStyle::Living) {
+        step_figure(st::BodyEvents(), LabInput(), true);
+    } else {
+        motion_.shown_ready = false;
+        build_pose();
+        step_coat();
+        build_pose();
+        motion_ = motion_next_;
+    }
 }
 
 bool FeelLab::reload_feel(std::string_view text, st::FeelReport& report) {
@@ -1941,14 +1965,20 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
     if (preset_flash_steps_ > 0) {
         --preset_flash_steps_;
     }
+    const bool living = figure_style_ == LabFigureStyle::Living;   // pass L: which drawing (the body above is the same)
     if (returned) {
         coat_ = CoatTail();
         motion_ = LabMotion();   // J4: placed: the next pose is shown as it is
         advance_motion(ev);
-        build_pose();
-        step_coat();
-        build_pose();
-        motion_ = motion_next_;
+        if (living) {
+            figure_.reset();
+            step_figure(ev, in, true);
+        } else {
+            build_pose();
+            step_coat();
+            build_pose();
+            motion_ = motion_next_;
+        }
         step_camera(true);
     } else {
         // A8.2: in a hit-stop everything holds but the fire: the coat tail and the camera's follow too
@@ -1960,18 +1990,23 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 // world-space coat would otherwise swing across the 1.4 m she was carried)
                 coat_ = CoatTail();
                 motion_ = LabMotion();
+                figure_.reset();
             }
         }
         if (!hold) {
             advance_motion(ev);
         }
-        build_pose();
-        if (!hold) {
-            step_coat();
-        }
-        build_pose();
-        if (!hold) {
-            motion_ = motion_next_;
+        if (living) {
+            step_figure(ev, in, !hold);   // pass L: the living body (it holds in a hit-stop too)
+        } else {
+            build_pose();
+            if (!hold) {
+                step_coat();
+            }
+            build_pose();
+            if (!hold) {
+                motion_ = motion_next_;
+            }
         }
         step_camera(false, hold);
     }
@@ -2320,6 +2355,73 @@ void FeelLab::step_coat() {
             c.ready = false;   // never reached with finite input; start the chain again next step
         }
     }
+}
+
+// Pass L: the pose kind from the body's state alone, exactly as build_pose reads it (ACTION 9.1): the living
+// body does not decide it, it only draws it.
+PoseKind FeelLab::read_pose_kind() const {
+    const st::BodyMotion& b = body_;
+    const st::FeelBody& p = tuning_.p;
+    switch (b.phase) {
+        case st::BodyPhase::Airborne:
+            if (b.vel.y > 0.8f) return PoseKind::Rise;
+            if (b.vel.y < -0.8f) return PoseKind::Fall;
+            return PoseKind::Apex;
+        case st::BodyPhase::Mantle: return PoseKind::Mantle;
+        case st::BodyPhase::Roll: return PoseKind::Roll;
+        case st::BodyPhase::VoidCut: return PoseKind::VoidCut;
+        case st::BodyPhase::Grounded: break;
+    }
+    if (b.recovery_left > 0) {
+        return b.recovery_class == st::LandingClass::Hard ? PoseKind::LandHard : PoseKind::LandLight;
+    }
+    if (b.turn_skid_left > 0) {
+        return PoseKind::Skid;
+    }
+    const float speed = std::fabs(b.vel.x);
+    if (speed < 0.1f) {
+        return PoseKind::Idle;
+    }
+    return speed > p.walk_speed + 0.3f ? PoseKind::Run : PoseKind::Walk;
+}
+
+// Pass L: one step of the living body (st_lab_figure.h). advance false: a hit-stop, everything holds (A8.2).
+void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance) {
+    pose_.kind = read_pose_kind();
+    pose_.root = body_.pos;
+    if (advance || !figure_.started()) {
+        FigureFrame f;
+        f.body = &body_;
+        f.tuning = &tuning_;
+        f.events = &ev;
+        f.collision = &strip_.collision;
+        if (strike_on_) {
+            f.strike = &strike_;
+            f.strike_numbers = &strike_p_;
+            f.world = &world_;
+            f.strike_events = &strike_events_;
+        }
+        f.kind = pose_.kind;
+        f.move = in.move;
+        f.run = in.move != 0.0f && !in.walk && std::fabs(in.move) >= tuning_.p.walk_stick_below;
+        figure_.advance(f);
+        // dust the living body asks for (a stop's heel): one of the J-2 layer's puffs (the oldest gives way)
+        FigurePuff puff;
+        if (advance && figure_style_ == LabFigureStyle::Living && figure_.puff(puff)) {
+            std::size_t slot = 0;
+            for (std::size_t i = 0; i < motion_.dust.size(); ++i) {
+                if (motion_.dust[i].strength <= 0.0f) {
+                    slot = i;
+                    break;
+                }
+                if (motion_.dust[i].age > motion_.dust[slot].age) slot = i;
+            }
+            motion_.dust[slot] = LabDust{puff.at, puff.strength, puff.drift, 0};
+        }
+    }
+    figure_.write_parts(pose_);
+    pose_.pelvis_drop = figure_.pelvis_drop();
+    pole_tip_ = figure_.pole_tip();
 }
 
 void FeelLab::build_pose() {

@@ -1,0 +1,23 @@
+Linux gate (tools/ci/gate.sh, working-tree mode) on the working copy wt/feel-j at commit 1587f37 (feel lab pass L, the living body, snapshot 33; Sunturn/Source and native equal to HEAD), 2026-11-29 01:22 - 01:27 UTC
+Command: GATE_JOBS=3 GATE_TMP=/tmp/feel-l-gate bash tools/ci/gate.sh    (run once; exit 0; logs /tmp/feel-l-gate/sunturn-gate-run.swwp4D/gate-logs)
+
+| step | result | seconds | what |
+|---|---|---:|---|
+| tree | green | 0 | needed files in HEAD |
+| snapshot | green | 1 | Source+native == HEAD |
+| core | green | 214 | lint + 6 configs |
+| mock | green | 11 | shell vs stubs |
+| mock-selftest | green | 60 | mutations caught |
+| setup | green | 2 | editor setup tests |
+| data | green | 2 | schemas + V1..V18 |
+| sim-check | green | 4 | st_sim --check-data |
+| sim-clips | green | 0 | st_sim --check-clips |
+| solve | green | 2 | st_sim --solve-all |
+| assets | green | 0 | cozykit validate |
+| toolchain | green | 0 | pins vs PC report |
+| **total** | **green** | 296 | mode worktree, HEAD 1587f37 |
+
+Not in the gate: the feel lab's own suite. It was run apart, before the gate, on the same tree:
+make -C native/demo test JOBS=3 -> "demo: all configurations passed (gcc17 gcc20 clang17 clang20 asan)", once on the
+working copy's build folder and once built from nothing into a scratch folder (115 compiles, 35 links).
+Later commits up to the hand-over (17ac04b and after) add only files under previews/ and docs/: nothing the gate reads.
