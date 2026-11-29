@@ -909,6 +909,22 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 13:50 UTC (the clock here; the entries below guessed the hour a little late): STAGE 2a IS MERGED;
+  THE KIT GOES INTO THE GAME** Stage 2a: gate green on `53fd046`, merged as `dd0b24a`, pushed; the second helper was
+  told "stage 2a is merged" and does `feel_lab_pc_roundS2a.md` inside round O, then ONE zip (a fallback zip of pass
+  O alone already exists: `Gundondu_0.1.0_84379a9.zip`; it becomes `GONDERME_...` when the final one is made; a
+  waiter here watches round O's REPORT.md for the stage 2a section). **The fit study is done**
+  (`docs/handoff/reports/playkit__fit_study.md`; 32 meshes and `manifest.json` under `pipeline/playkit/out/`;
+  drafts `previews/feel_lab/kit/frame_*_ground*.jpg`; two of them were shown to the owner as drafts): every iron
+  thing and the ground from x 52.4 to 93 from round 1's pieces, no rule point moved, no new credit. **Running:
+  workflow `wf_67cb1825-08a` (`tools/workflows/sunturn-kit-in-engine.js`, brief
+  `docs/handoff/briefs/play_line_kit_engine.md`) in `/home/user/wt/east` (reset to `dd0b24a`; base in
+  `/home/user/wt/.kit2_base`): engineer, two reviewers (the Unreal side, the data side), repair.** Its backup:
+  `backup3.sh 1 11 east Kit .kit2_base` (patch `docs/handoff/wip/pass_Kit_wip.patch`; restart with `12 22` while
+  the pass is open). When it returns: read the findings and what was declined, look at its drafts, then the merge
+  recipe (merge main into the working copy first, one clean commit, lab tests + mock + `gate.sh --head`, merge,
+  push), then PC round Kit (`feel_lab_pc_roundKit.md`). `/home/user/wt/feel-j` is reset to `dd0b24a` and free
+  (pass P). The body study still runs in the main checkout.
 - **29 Nov, about 14:00 UTC: PC ROUND O'S FIRST PUSH IS IN; STAGE 2a RETURNED AT 5 AND IS BEING MERGED**
   (`DIRECTOR_NOTES.md` §55 addendum and §56). Round O: build clean, four records OK, 118.1 fps median; the strike's
   poses read in the engine; sparks are dots (the shell's glow needs an angle); at a lamp the burst drowns in the
