@@ -148,3 +148,35 @@ for the director and the owner's hand.
 ## Rules
 Never run a state-changing git command. At most 2 build jobs (the machine has 4 cores and a second pass runs
 beside you). Look at every picture you produce. Read only what a step needs.
+
+## Added by the director after PC round N (while round 1 was running): what the ENGINE shows of pass N
+The engine drew pass N: `/home/user/myfirst2dgame/docs/handoff/pc_runs/2026-11-29/feel_lab_roundN/` (read-only).
+Open `compare_M_vs_N_1.jpg` and `compare_M_vs_N_2.jpg` first (left pass M, right pass N, both the game itself),
+then `REPORT.md`'s section "How a hit looks now". **Your drafts must agree with these stills before a jury sees
+them** (round 2 starts here; round 1, if you read this in time):
+
+1. **What a glow quad is in the engine:** a nearly solid disc about two thirds of its size across with a thin
+   soft rim, white as soon as its level is much above 1. It is not a soft cloud. Draw it so in `draw_breath.py`.
+   (The lab's own lamps are at levels 6 and 12, the pole's flame at 6: that is why they are white. The helper is
+   trying one gain on every glow of the lab; when `REPORT.md` has that verdict, use it for your levels. Do not
+   change the lamps' own levels yourself.)
+2. **The hit's ring is a circle of sixteen separate dots**, like a mark of the interface (`s2_bar`, `s2_crown`).
+   A ring must be a line (motes that overlap by more than half their size) or it is not drawn. Prefer what the
+   engine does well: sparks with tails thrown out from the contact (they read as streaks, `s3_answer_12`).
+3. **The contact's flash is a white ball the size of her head** that hides the thing struck. At most a quarter
+   of a metre, at most four steps at its peak, in the flame's colour.
+4. **The bollard's dust is three white balls on the lane** (`s3_answer_8`). A glow adds light; it cannot be
+   dust. Take it out, or make it a few low warm sparks.
+5. **The exhale's light on the lane is a row of five separate blobs** (`s3_exhale`). The wave of item 4 of this
+   brief must be a line of light. For that, and only for that kind of thing, you may give a glow a height of its
+   own: one field in `LabGlow` (`height`, 0 = square as today) and the one line of
+   `Shell/SunturnProbeDemo.cpp` that copies a lab glow's size (`Glow.SizeY = G.size;` becomes the height when it
+   is set). Nothing else in the shell. The engine's glow already has a width and a height. Her body lit warm by
+   the point light works in the engine: keep it.
+6. **The ribbon is a smooth band now** (good), but as thick as her arm and white in its core with a gold rim.
+   A third thinner at its root; its level down until the core is gold.
+7. **No mark stands on the first strike's contact:** `s1_struck` is four steps before it, so the engine has
+   never shown the game's first hit. Use the marks this brief allows, at least: the first strike's contact + 2
+   steps, + 8 and + 16; a bollard hit's contact + 2; the long line's landing + 2, + 10 and + 30; the vault's
+   plant at its deepest bow.
+8. The pigeons with two wings read as birds now; the struck bells and signs hang turned in the stills. Keep.
