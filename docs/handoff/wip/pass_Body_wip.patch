@@ -1,0 +1,352 @@
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+index 8e7c1b6..6b74b7f 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
+@@ -14,6 +14,7 @@
+ // Angles are radians unless a name says deg. Leg 0 / arm 0 are her left (the side axis' +), 1 her right; the
+ // pole is in her right hand.
+ #include "st_lab_figure.h"
++#include "st_lab_measures.h"
+ 
+ #include <array>
+ #include <cmath>
+@@ -31,24 +32,31 @@ constexpr float deg = pi / 180.0f;            // radians per degree
+ constexpr float step_s = st::body_step_dt;
+ 
+ // ---- proportions: an adult of 1.70 m, long in the leg ----
+-constexpr float thigh_len = 0.46f;
+-constexpr float shin_len = 0.45f;
+-constexpr float ankle_h = 0.08f;              // the ankle joint above the sole
++// Body stage 1: her measures (st_lab_measures.h, written from pipeline/body/rest_h1.json by pipeline/body/measures.py;
++// pass O had thigh 0.46, shin 0.45, ankle 0.08, hips 0.085 and shoulders 0.17 apart (halves), pelvis 0.09, waist
++// 0.15, chest 0.21, neck 0.09, shoulders 0.04 down and on the chest's axis, upper arm 0.28, forearm 0.25)
++constexpr float thigh_len = lab_measures::thigh_len;
++constexpr float shin_len = lab_measures::shin_len;
++constexpr float ankle_h = lab_measures::ankle_h;      // the ankle joint above the sole
+ constexpr float heel_back = 0.06f;            // the heel behind the ankle
+ constexpr float ball_fwd = 0.12f;             // the ball of the foot ahead of the ankle
+ constexpr float toe_fwd = 0.19f;              // the toe's tip ahead of the ankle
+-constexpr float hip_half = 0.085f;
+-constexpr float stand_hip = 0.980f;           // the hip joints above her feet, standing (the legs reach 0.99: knees soft, not bent)
+-constexpr float pelvis_up = 0.09f;            // the lumbar joint above the hip joints
+-constexpr float waist_len = 0.15f;            // lumbar joint to thoracic joint
+-constexpr float chest_len = 0.21f;            // thoracic joint to the neck's base
+-constexpr float shoulder_half = 0.17f;
+-constexpr float shoulder_down = 0.04f;        // the shoulders below the neck's base
+-constexpr float neck_len = 0.09f;
++constexpr float hip_half = lab_measures::hip_half;
++constexpr float stand_hip = 0.980f;           // the hip joints above her feet, standing (the legs reach 0.99: knees soft, not bent; in pass O's metres: x leg_scale)
++// Body stage 1: the pose channels of hip height and hip ahead are authored in pass O's metres (a leg of 0.99);
++// they are scaled to her leg as they leave pose_targets (and a height measured on her is taken back by it)
++constexpr float leg_scale = lab_measures::leg_scale;
++constexpr float pelvis_up = lab_measures::pelvis_up;   // the lumbar joint above the hip joints
++constexpr float waist_len = lab_measures::waist_len;   // lumbar joint to thoracic joint
++constexpr float chest_len = lab_measures::chest_len;   // thoracic joint to the neck's base
++constexpr float shoulder_half = lab_measures::shoulder_half;
++constexpr float shoulder_down = lab_measures::shoulder_down;   // the shoulders below the neck's base
++constexpr float shoulder_back = lab_measures::shoulder_back;   // ... and behind the chest's axis (body stage 1)
++constexpr float neck_len = lab_measures::neck_len;
+ constexpr float head_up = 0.10f;              // the head's centre above the neck's top
+ constexpr float head_r = 0.108f;
+-constexpr float upper_arm_len = 0.28f;
+-constexpr float forearm_len = 0.25f;
++constexpr float upper_arm_len = lab_measures::upper_arm_len;
++constexpr float forearm_len = lab_measures::forearm_len;
+ constexpr float pole_len = 1.8f;
+ constexpr float carry_grip = 0.80f;           // her hand from the pole's butt when she carries it
+ constexpr float turn_out = 0.66f;             // radians her hips are turned toward the camera at rest
+@@ -630,6 +638,9 @@ void LabFigure::advance(const FigureFrame& f) {
+     step_yaw(s);
+     Rig t;
+     pose_targets(f, s, t);
++    // body stage 1: hip height and hip ahead from pass O's metres to her leg
++    t.v[static_cast<std::size_t>(figure_detail::ch_hip_h)] *= figure_detail::leg_scale;
++    t.v[static_cast<std::size_t>(figure_detail::ch_hip_x)] *= figure_detail::leg_scale;
+     blend_channels(s, t);
+     if (ready_) sk_ = raw_sk_;
+     solve(f, s);
+@@ -2302,9 +2313,10 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+             // off the ground: the hips are held to the ground she left (they dip while her feet rise away under
+             // the body's own number), then let go of it for the pose's height: a crouch, and a stretch out of it
+             const float rise = b.pos.y - launch_floor_;
+-            const float low = st::max_of(launch_hip_ - st::lerp(0.17f, 0.085f, rj) * dip_at(b.air_steps), 0.62f);
++            // (body stage 1: launch_hip_ and rise are measured on her: taken back to pass O's metres, the channel's)
++            const float low = st::max_of(launch_hip_ / leg_scale - st::lerp(0.17f, 0.085f, rj) * dip_at(b.air_steps), 0.62f);
+             const float w = st::smoothstep(static_cast<float>(push_blend_from), static_cast<float>(push_blend_to), static_cast<float>(b.air_steps));
+-            at(ch_hip_h) = st::lerp(low - rise, o[0], w);
++            at(ch_hip_h) = st::lerp(low - rise / leg_scale, o[0], w);
+         } else {
+             at(ch_hip_h) = o[0] - 0.13f * sq;
+         }
+@@ -2655,7 +2667,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+     const float roll_p = ch(ch_roll) - lean * std::sin(yaw_p);
+     const Basis pb = basis_of(yaw_p, pitch_p, roll_p);
+     st::Vec3 pelvis = root + f0 * ch(ch_hip_x) + up * (ch(ch_hip_h) + root_lift_.x);
+-    pelvis.x += 0.46f * lean + turn_dir_ * (-0.05f) * brake_.x;
++    pelvis.x += 0.46f * leg_scale * lean + turn_dir_ * (-0.05f) * brake_.x;
+     // A planted foot holds: where a leg could not reach its plant (a long first stride, a change of pace), the
+     // pelvis comes down to it (a foot behind her first lifts its heel as far as it goes).
+     if (s.grounded) {
+@@ -2901,7 +2913,7 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
+     for (std::int32_t i = 0; i < 2; ++i) {
+         const std::size_t k = static_cast<std::size_t>(i);
+         const float side = i == 0 ? 1.0f : -1.0f;
+-        sk.shoulder[k] = neck - cb.u * (shoulder_down - ch(ch_shrug)) + cb.s * (side * shoulder_half);
++        sk.shoulder[k] = neck - cb.u * (shoulder_down - ch(ch_shrug)) - cb.f * shoulder_back + cb.s * (side * shoulder_half);
+         const float sw = ch(ch_arm + 3 * i);
+         const float out = ch(ch_arm + 3 * i + 1);
+         const float el = ch(ch_arm + 3 * i + 2);
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+index bc46335..9e039f2 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+@@ -313,6 +313,17 @@ struct FigureSkeleton {
+     float hip_height = 0.0f;                    // the hip joints above her feet
+ };
+ 
++// Body stage 1: the figure's torso frames as drawn on the last advance (what the skinned body's solve turns her by,
++// st_lab_body.h). Each is {forward, up, side} as unit vectors in scene space, the side toward HER LEFT (index 0 of
++// the pairs above); the neck's top is the head's base. Presentation only (nothing reads it back).
++struct FigureFrames {
++    std::array<st::Vec3, 3> pelvis = {};
++    std::array<st::Vec3, 3> waist = {};
++    std::array<st::Vec3, 3> chest = {};
++    std::array<st::Vec3, 3> head = {};
++    st::Vec3 neck_top;
++};
++
+ // Dust the figure asks for (a heel dug in at a stop): the lab draws it with its own (the J-2 layer's puffs).
+ struct FigurePuff {
+     st::Vec2 at;
+@@ -350,6 +361,16 @@ public:
+     float breath() const { return breath_now_; }
+     float exertion() const { return exert_; }
+     const FigureSkeleton& skeleton() const { return sk_; }
++    // Body stage 1: the pelvis, waist, chest and head frames that go with skeleton() (exact: no derivation needed)
++    FigureFrames frames() const {
++        FigureFrames out;
++        out.pelvis = pelvis_b_;
++        out.waist = waist_b_;
++        out.chest = chest_b_;
++        out.head = head_b_;
++        out.neck_top = neck_top_;
++        return out;
++    }
+     const FigureFoot& foot(std::int32_t i) const { return feet_[static_cast<std::size_t>(i == 0 ? 0 : 1)]; }
+     const FigureChain& braid() const { return braid_; }
+     const FigureChain& scarf() const { return scarf_; }
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_measures.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_measures.h
+new file mode 100644
+index 0000000..99b6480
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_measures.h
+@@ -0,0 +1,27 @@
++// st_lab_measures.h - WRITTEN BY pipeline/body/measures.py FROM pipeline/body/rest_h1.json; do not edit by hand
++// (make -C native/demo test fails when it differs from what the script writes). Body stage 1: the lab's figure
++// takes the measures of the generated heroine (lale_r2_h1 at 1.66 m), so that her skinned body (st_lab_body.h)
++// is driven without lowering her pelvis and without limbs that cannot reach. Metres, scene space.
++#pragma once
++
++namespace stdemo {
++namespace lab_measures {
++
++constexpr float thigh_len = 0.357407f;  // hip joint to knee
++constexpr float shin_len = 0.355874f;  // knee to ankle (the lab's straight leg is her rest hip height)
++constexpr float ankle_h = 0.113477f;  // the ankle joint above the sole
++constexpr float hip_h = 0.826758f;  // the hip joints above the soles at rest (thigh + shin + ankle)
++constexpr float hip_half = 0.100508f;  // half the spacing of the hip joints
++constexpr float upper_arm_len = 0.229623f;  // shoulder to elbow (her shorter side)
++constexpr float forearm_len = 0.222684f;  // elbow to wrist (her shorter side)
++constexpr float pelvis_up = 0.123203f;  // the lumbar joint above the hip joints
++constexpr float waist_len = 0.154783f;  // lumbar joint to thoracic joint
++constexpr float chest_len = 0.286155f;  // thoracic joint to the neck's base
++constexpr float neck_len = 0.084296f;  // the neck's base to its top
++constexpr float shoulder_half = 0.152383f;  // half the spacing of the shoulders
++constexpr float shoulder_down = 0.110235f;  // the shoulders below the neck's base
++constexpr float shoulder_back = 0.047928f;  // the shoulders behind the chest's axis
++constexpr float leg_scale = 0.835109f;  // her leg over pass O's (0.99 m): the pose channels' hip height and hip ahead are authored in pass O's metres
++
++}  // namespace lab_measures
++}  // namespace stdemo
+diff --git a/docs/handoff/briefs/body_stage1_measures_and_bones.md b/docs/handoff/briefs/body_stage1_measures_and_bones.md
+index bd4f595..d30e12d 100644
+--- a/docs/handoff/briefs/body_stage1_measures_and_bones.md
++++ b/docs/handoff/briefs/body_stage1_measures_and_bones.md
+@@ -1,5 +1,15 @@
+ # The heroine's body, stage 1 — the lab's figure takes her measures, her coat gets bones, one set of numbers drives Blender and the game (the portable half)
+ 
++> **Changed by the owner the same afternoon (`docs/design/DIRECTOR_NOTES.md` §58): `lale_r2_h1` is NOT the
++> heroine.** He saw her on the game's motion and rejected her; a new round of figures is asked for
++> (`docs/design/character/lale_r3_gen.json`: one striking adult woman in four outfits, two of them rigged).
++> **Only "Foundations" (items 1 to 5) is built now, and everything in it must take another figure by changing one
++> path:** a figure's measures enter the lab as data read from that figure's rest file, never as numbers typed
++> into the code; the skirt tool finds a skirt by rule, and a figure without one (a short jacket, a waistcoat)
++> passes through it untouched; hair that hangs free (a braid, a ponytail) gets a chain of its own, driven by the
++> lab's own braid points, when the figure has one. `lale_r2_h1` is the test body only. "The motion on her body"
++> (items 6 to 8) and the jury wait until the owner has chosen his figure.
++
+ From the creative director, 2026-11-29. Two people in turn in one working copy (the one the director names):
+ first an engineer (the foundations), then an animator who is also an engineer (the motion on her body). A blind
+ jury sees the result.
+diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
+new file mode 100644
+index 0000000..f636487
+--- /dev/null
++++ b/docs/handoff/reports/body__stage1_PROGRESS.md
+@@ -0,0 +1,15 @@
++# The heroine's body, stage 1 — progress (the engineer's foundations, items 1 to 5)
++
++Brief: `docs/handoff/briefs/body_stage1_measures_and_bones.md`. Study: `docs/handoff/reports/body__wear_study.md`.
++Working copy: `/home/user/wt/feel-j`. Machine rules: JOBS=2, everything under `nice -n 10`, Blender 2 threads, one render
++at a time.
++
++## Step 0 — the jury's "old" tool (done)
++- `cd native/demo && nice -n 10 make -j2 build/gcc20/feel_tool && cp build/gcc20/feel_tool /tmp/feel_tool_passO`
++  (built before any change; the capsule figure of pass O).
++- Its measures (`figure-measures`, the four records): digests 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254,
++  8425b391d40eb753; pops (style on) A 14 / 0, B 15 / 2, goal 0 / 0, showpiece 28 / 1 (ceilings 14/0, 26/3, 0/0, 49/14).
++  Saved in `/tmp/body1/fm_passO_on.txt`, `/tmp/body1/fm_passO_off.txt`.
++
++## Next
++Item 1 (the frames accessor).
+diff --git a/pipeline/body/measures.py b/pipeline/body/measures.py
+new file mode 100644
+index 0000000..de9192f
+--- /dev/null
++++ b/pipeline/body/measures.py
+@@ -0,0 +1,135 @@
++"""measures.py - her measures, from ONE file, for Blender and the game (body stage 1, item 2).
++
++    python3 pipeline/body/measures.py            # print the table and (re)write Shell/Demo/st_lab_measures.h
++    python3 pipeline/body/measures.py --check    # exit 1 when the header differs from what this writes (make -C native/demo test)
++
++The source is pipeline/body/rest_h1.json (the figure's rest pose in scene space, written by wear.py rest from the
++generator's rig): the same file the skinned body's solve reads (solve.py; Shell/Demo/st_lab_body.{h,cpp} parses it).
++The lab's figure (st_lab_figure.cpp) carries its measures as compile-time constants, like every other number of its
++drawing; this script writes them into Shell/Demo/st_lab_measures.h, and the lab's test runs --check, so the figure in
++the game can never drift from the file (the same way probe_feel.json must equal what feel_tool writes).
++
++How each measure is taken (her rest pose, metres; L/R averaged unless said):
++- the leg: thigh = |calf - thigh| (the joints); ankle = the ankle joints' height above the soles; the lab's SHIN is
++  her rest hip height minus thigh and ankle, so that the lab's whole straight leg is exactly her hip height: the
++  solve's lowering of the pelvis is then 0, and her own shin (3 mm longer, her legs stand a little apart at rest)
++  always reaches where the lab's does.
++- the arms: upper arm and forearm, the SHORTER of her two sides (her right forearm is 1 cm shorter than her left
++  in the generated rig): every point the lab's hand reaches, both of hers reach.
++- the trunk: pelvis_up = spine_01 above the hip joints; waist = spine_04 above spine_01 (the chest's pivot);
++  chest = neck_01 above spine_04 (the neck's base); neck = head above neck_01; shoulders: half their spacing, how
++  far below the neck's base and how far behind the chest's axis (along its forward) they sit.
++- leg_scale: her leg over the leg the lab's poses were authored for (pass O: 0.46 + 0.45 + 0.08 = 0.99 m). The
++  lab's pose channels of hip height and hip ahead are authored in pass O's metres and multiplied by it.
++The head (its centre above the neck's top, its radius) and the foot's heel / ball / toe stay the lab's: they only
++draw the capsules and aim the foot; the solve does not read them.
++"""
++import json
++import math
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = os.path.dirname(os.path.dirname(HERE))
++REST = os.path.join(HERE, 'rest_h1.json')
++HEADER = os.path.join(REPO, 'Sunturn', 'Source', 'Sunturn', 'Shell', 'Demo', 'st_lab_measures.h')
++LAB_LEG_PASS_O = 0.99
++
++
++def measures(rest):
++    h = {b['name']: b['head'] for b in rest['bones']}
++
++    def dist(a, b):
++        return math.sqrt(sum((h[a][i] - h[b][i]) ** 2 for i in range(3)))
++
++    def avg(f):
++        return 0.5 * (f('l') + f('r'))
++    hip_h = rest['hip_h']
++    ankle_h = rest['ankle_h']
++    thigh = avg(lambda s: dist('thigh_' + s, 'calf_' + s))
++    m = {}
++    m['thigh_len'] = thigh
++    m['shin_len'] = hip_h - thigh - ankle_h
++    m['ankle_h'] = ankle_h
++    m['hip_half'] = 0.5 * abs(h['thigh_l'][2] - h['thigh_r'][2])
++    m['upper_arm_len'] = min(dist('upperarm_l', 'lowerarm_l'), dist('upperarm_r', 'lowerarm_r'))
++    m['forearm_len'] = min(dist('lowerarm_l', 'hand_l'), dist('lowerarm_r', 'hand_r'))
++    m['pelvis_up'] = h['spine_01'][1] - hip_h
++    m['waist_len'] = h['spine_04'][1] - h['spine_01'][1]
++    m['chest_len'] = h['neck_01'][1] - h['spine_04'][1]
++    m['neck_len'] = h['head'][1] - h['neck_01'][1]
++    sh_y = 0.5 * (h['upperarm_l'][1] + h['upperarm_r'][1])
++    sh_x = 0.5 * (h['upperarm_l'][0] + h['upperarm_r'][0])
++    m['shoulder_half'] = 0.5 * abs(h['upperarm_l'][2] - h['upperarm_r'][2])
++    m['shoulder_down'] = h['neck_01'][1] - sh_y
++    m['shoulder_back'] = h['spine_04'][0] - sh_x
++    m['leg_scale'] = hip_h / LAB_LEG_PASS_O
++    m['hip_h'] = hip_h
++    return m
++
++
++NOTES = {
++    'thigh_len': 'hip joint to knee',
++    'shin_len': 'knee to ankle (the lab\'s straight leg is her rest hip height)',
++    'ankle_h': 'the ankle joint above the sole',
++    'hip_half': 'half the spacing of the hip joints',
++    'upper_arm_len': 'shoulder to elbow (her shorter side)',
++    'forearm_len': 'elbow to wrist (her shorter side)',
++    'pelvis_up': 'the lumbar joint above the hip joints',
++    'waist_len': 'lumbar joint to thoracic joint',
++    'chest_len': 'thoracic joint to the neck\'s base',
++    'neck_len': 'the neck\'s base to its top',
++    'shoulder_half': 'half the spacing of the shoulders',
++    'shoulder_down': 'the shoulders below the neck\'s base',
++    'shoulder_back': 'the shoulders behind the chest\'s axis',
++    'leg_scale': 'her leg over pass O\'s (0.99 m): the pose channels\' hip height and hip ahead are authored in pass O\'s metres',
++    'hip_h': 'the hip joints above the soles at rest (thigh + shin + ankle)',
++}
++
++
++def header_text(m):
++    lines = [
++        '// st_lab_measures.h - WRITTEN BY pipeline/body/measures.py FROM pipeline/body/rest_h1.json; do not edit by hand',
++        '// (make -C native/demo test fails when it differs from what the script writes). Body stage 1: the lab\'s figure',
++        '// takes the measures of the generated heroine (lale_r2_h1 at 1.66 m), so that her skinned body (st_lab_body.h)',
++        '// is driven without lowering her pelvis and without limbs that cannot reach. Metres, scene space.',
++        '#pragma once',
++        '',
++        'namespace stdemo {',
++        'namespace lab_measures {',
++        '',
++    ]
++    for k in ('thigh_len', 'shin_len', 'ankle_h', 'hip_h', 'hip_half', 'upper_arm_len', 'forearm_len', 'pelvis_up', 'waist_len',
++              'chest_len', 'neck_len', 'shoulder_half', 'shoulder_down', 'shoulder_back', 'leg_scale'):
++        lines.append('constexpr float %s = %.6ff;  // %s' % (k, m[k], NOTES[k]))
++    lines += ['', '}  // namespace lab_measures', '}  // namespace stdemo', '']
++    return '\n'.join(lines)
++
++
++def main():
++    with open(REST) as f:
++        rest = json.load(f)
++    m = measures(rest)
++    text = header_text(m)
++    if '--check' in sys.argv:
++        try:
++            with open(HEADER) as f:
++                have = f.read()
++        except OSError:
++            have = ''
++        if have != text:
++            print('*** %s differs from what pipeline/body/measures.py writes from rest_h1.json '
++                  '(run: python3 pipeline/body/measures.py)' % os.path.relpath(HEADER, REPO))
++            return 1
++        print('        [measures] st_lab_measures.h: identical to what pipeline/body/measures.py writes from rest_h1.json')
++        return 0
++    for k, v in m.items():
++        print('%-14s %.4f' % (k, v))
++    with open(HEADER, 'w') as f:
++        f.write(text)
++    print('wrote', os.path.relpath(HEADER, REPO))
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
