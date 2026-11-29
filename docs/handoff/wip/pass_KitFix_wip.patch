@@ -1,0 +1,343 @@
+diff --git a/docs/handoff/reports/playkit__ground_fix_PROGRESS.md b/docs/handoff/reports/playkit__ground_fix_PROGRESS.md
+new file mode 100644
+index 0000000..f3403cf
+--- /dev/null
++++ b/docs/handoff/reports/playkit__ground_fix_PROGRESS.md
+@@ -0,0 +1,40 @@
++# The kit's ground after its first run in the engine: progress
++
++Brief: the director's task of 2026-11-29 (after PC round Kit, `docs/handoff/pc_runs/2026-11-29/feel_lab_roundKit/REPORT.md`).
++Working copy `/home/user/wt/east` (HEAD 2bd5a01). Read: `play_line_kit_engine.md`, `playkit__engine_final.md`,
++`playkit__engine_PROGRESS.md`, the round's REPORT, `Kit_start_1.jpg`, `kit_60.jpg`.
++
++## Step 1: the diagnosis in numbers (scratch script `measure.py` / `profile.py`)
++Data: the lab's statics in `Sunturn/Content/Sunturn/Data/probe_feel.json`, the kit's placements in its "kit", the GLBs and
++sidecars in `Sunturn/SourceAssets/meshes/kit/`. Scene space (+Z into the screen; the camera stands at z -21).
++
++**The block.** `shape_cube` pos (72.7, -6, 0.2), scale (40.6, 5.54, 2): x 52.4 .. 93.0, y -6.0 .. -0.46, **front face at
++z -0.80**, back at 1.20; its 1 cm lane skin at y -0.466 .. -0.456 over the same x and z. Both are drawn today whatever the
++kit does.
++
++**The wall tiles** (5 placements at z -0.80, y -1.83; sidecar bounds z -0.328 .. +0.508): the rubble lies between
++z -1.128 and -0.292, i.e. the block's front face cuts through it 0.33 m behind its nearest stone. The surface the camera
++sees (the nearest point in each 2 cm x 2 cm cell, sampled from the triangles):
++
++| tile | seen z min | p10 | median | p90 | max | cells behind z -0.80 |
++|---|---|---|---|---|---|---|
++| pk_wall_garden_my @57.263 | -1.128 | -0.821 | -0.702 | -0.490 | -0.319 | 83.6 % |
++| pk_wall_garden_mxy @66.95 | -1.128 | -0.821 | -0.702 | -0.490 | -0.310 | 83.5 % |
++| pk_wall_garden_my @76.636 | -1.128 | -0.820 | -0.702 | -0.489 | -0.319 | 83.6 % |
++| pk_wall_garden_mxy @86.323 | -1.128 | -0.820 | -0.702 | -0.489 | -0.319 | 83.5 % |
++| pk_wall_garden_mx_en301 @96.009 | -0.940 | -0.871 | -0.796 | -0.689 | -0.327 | 52.2 % |
++
++All tiles together: **82.1 % of the wall's seen surface lies behind the block's front face** (hidden by the depth test);
++only the stones that stand out of it (8.7 % within 3 cm in front of it) are seen: exactly the engine's "near-black face
++with scattered lit stones" (the face is the block's #4B4741 under dusk). The diagnosis holds. The wall's face is nearly
++upright (the median seen z is -0.67 .. -0.77 at every height from y -3.1 to -0.6). Its top edge is at y -0.661 on average
++(-0.618 at most); its bottom at y -3.085.
++
++**The top tiles** (96 placements at y -0.46, the nose's top edge; rows at z -0.80, -0.46, -0.12, 0.22, 0.56, 0.90): the
++walking surface (the highest point in each 2 cm cell, x 52.4 .. 93) against the rule's lane top y -0.46:
++mean **+1.81 cm**, median +1.88, p5 -0.36, p95 +4.27, max **+8.38 cm**; on her own band |z| < 0.3 mean +2.07 cm. By asset
++the mean runs from +0.3 cm (`pk_top_step0_mx`) to +3.1 cm (`pk_top_tread1`, `_mx`), the max to +8.4 cm (`tread3`,
++`step3`). The rule asks for within 1 cm on average: off by 1.8 cm (her feet sink about 2 cm into the slabs).
++The front row's nose reaches z -0.93 (the wall's median face is 0.15-0.23 m behind it) and down to y -0.65 (p5) / -0.72.
++Holes: 3.5 % of the wall's x-y cells (x 52.4 .. 93, y -3.0 .. -0.7) have no stone (most at the cut west edge x 52.4 .. 52.6,
++the rest small gaps between stones); 4.9 % of the top's x-z cells (between the rows). Today the block fills them.
+diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
+index cac01c3..2f82080 100644
+--- a/native/demo/draw_breath.py
++++ b/native/demo/draw_breath.py
+@@ -116,23 +116,24 @@ class Backdrops:
+             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
+                 ds.draw_card(canvas, cam, q, self.files[q['asset']])
+         dr = ImageDraw.Draw(canvas)
+-        statics = [s for s in self.probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
+-        statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
++        statics = ds.strip_statics(self.probe, self.kit)     # with the ground's blocks or its bed (ground fix)
++        depth = ds.Depth(cam)                                # the ground is drawn with a depth test, as in the engine
+         for s in statics:
+             ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
++            depth.add_box(s['pos'], s['scale'])
+         still = ('gallows', 'sign_post', 'door_lamp')
+         backs = [q for q in near if q.get('facing', 'front') == 'front' and q['z'] > 0.5]
+         ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=True)   # behind the lane's back card
+         for q in near:
+             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
+-                ds.draw_card(canvas, cam, q, self.files[q['asset']])
++                ds.draw_card(canvas, cam, q, self.files[q['asset']], depth)
+         dr = ImageDraw.Draw(canvas)
+         for s in statics:
+             if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
+                 ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
+         # stage 2: the ground's tiles (when complete), the still pieces (gallows, sign posts, door lamps); the moving ones
+         # come with each frame
+-        self.kit.draw_ground(canvas, cam)
++        self.kit.draw_ground(canvas, cam, depth=depth)
+         ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=False)
+         if len(self.cache) > 64:
+             self.cache.clear()
+diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
+index 90bbb6c..7f97e0e 100644
+--- a/native/demo/draw_street.py
++++ b/native/demo/draw_street.py
+@@ -111,7 +111,7 @@ def card_corners(card):
+     return [(x0, y + h, z), (x1, y + h, z), (x1, y, z), (x0, y, z)]
+ 
+ 
+-def draw_card(canvas, cam, card, path):
++def draw_card(canvas, cam, card, path, depth=None):
+     pic = Image.open(path).convert('RGBA')
+     pw, ph = pic.size
+     corners = card_corners(card)   # image TL, TR, BR, BL
+@@ -125,6 +125,75 @@ def draw_card(canvas, cam, card, path):
+     a = np.array(layer)
+     a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)   # the cut-out (alphaMode MASK, 0.5)
+     canvas.alpha_composite(Image.fromarray(a))
++    if depth is not None:
++        depth.add_card(card, a[..., 3] > 0)
++
++
++class Depth:
++    """What the draft has drawn so far, as the engine's depth buffer sees it: per pixel, the distance along the camera's
++    forward axis to the nearest drawn surface (inf: nothing). The ground's tiles are drawn with a depth test against it
++    (ground fix, 2026-11-29: the painter's order hid that the strip's block cut through the wall tiles; the engine's
++    depth test did not). The boxes are whole boxes (all six faces, as the engine's cube), the cards their cut-out planes."""
++
++    def __init__(self, cam):
++        self.cam = cam
++        self.z = np.full((H, W), np.inf, np.float32)
++        self._rays = None
++
++    def rays(self):
++        """(H, W, 3) ray directions through the pixels' centres, scaled so their forward component is 1."""
++        if self._rays is None:
++            c = self.cam
++            xs = (np.arange(W) + 0.5 - W / 2.0) / c.fpx
++            ys = (np.arange(H) + 0.5 - H / 2.0) / c.fpx
++            self._rays = (c.f[None, None, :] + xs[None, :, None] * c.r[None, None, :] -
++                          ys[:, None, None] * c.u[None, None, :])
++        return self._rays
++
++    def _window(self, corners):
++        """The pixel rectangle the given scene points project into (clipped to the frame), or None."""
++        xs, ys = [], []
++        for q in corners:
++            (sx, sy), zc = self.cam.project(q)
++            if zc <= 0.1:
++                return (0, W, 0, H)
++            xs.append(sx)
++            ys.append(sy)
++        x0, x1 = max(0, int(math.floor(min(xs))) - 1), min(W, int(math.ceil(max(xs))) + 2)
++        y0, y1 = max(0, int(math.floor(min(ys))) - 1), min(H, int(math.ceil(max(ys))) + 2)
++        if x1 <= x0 or y1 <= y0:
++            return None
++        return (x0, x1, y0, y1)
++
++    def add_box(self, pos, scale):
++        cx, y0, cz = pos
++        w, h, d = scale
++        lo = np.array([cx - w / 2.0, y0, cz - d / 2.0])
++        hi = np.array([cx + w / 2.0, y0 + h, cz + d / 2.0])
++        win = self._window([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
++        if win is None:
++            return
++        x0, x1, y0p, y1p = win
++        d3 = self.rays()[y0p:y1p, x0:x1]
++        p = self.cam.p
++        with np.errstate(divide='ignore', invalid='ignore'):
++            t1 = (lo - p) / d3
++            t2 = (hi - p) / d3
++        tn = np.nanmax(np.minimum(t1, t2), axis=2)
++        tf = np.nanmin(np.maximum(t1, t2), axis=2)
++        hit = (tn <= tf) & (tf > 0.1)
++        t = np.where(tn > 0.1, tn, tf)
++        sub = self.z[y0p:y1p, x0:x1]
++        np.minimum(sub, np.where(hit, t, np.inf).astype(np.float32), out=sub)
++
++    def add_card(self, card, mask):
++        f = card.get('facing', 'front')
++        axis, at = {'front': (2, card['z']), 'up': (1, card['y'])}.get(f, (0, card['x']))
++        d3 = self.rays()
++        with np.errstate(divide='ignore', invalid='ignore'):
++            t = (at - self.cam.p[axis]) / d3[..., axis]
++        t = np.where(mask & (t > 0.1), t, np.inf).astype(np.float32)
++        np.minimum(self.z, t, out=self.z)
+ 
+ 
+ def back_top(card, files, x):
+@@ -198,6 +267,9 @@ class Kit:
+         k = probe.get('kit') or {}
+         self.pieces = k.get('pieces', [])
+         self.covers = k.get('covers', [])
++        # ground fix: the strip's blocks the ground stands in (drawn only while it is not complete) and its dark bed
++        self.ground_stand_in = k.get('ground_stand_in', [])
++        self.ground_bed = k.get('ground_bed', [])
+         self.cache = {}
+         self.meshes = {}
+         ground = [p for p in self.pieces if p['role'] in GROUND_ROLES]
+@@ -216,13 +288,25 @@ class Kit:
+             self.meshes[asset] = _read_kit_glb(path) if os.path.exists(path) else None
+         return self.meshes[asset]
+ 
+-    def draw_ground(self, canvas, cam, response=None):
+-        """Every wall and top tile, as one painter's list of triangles (far first). Nothing unless the ground is complete.
+-        response: per channel, what the dusk engine makes of a surface's colour (default K2_RESPONSE, measured in round
+-        K2 on the lane's flat top); the fixed light only models its relief about that."""
++    def ground_statics(self):
++        """The lab's shapes that go with the ground (probe_feel.json kit "ground_stand_in" / "ground_bed", as
++        kit_frame_statics gives them): the strip's blocks under the ground when it is not complete, its dark bed when it
++        is."""
++        g = self.ground_stand_in if not self.ground_complete else self.ground_bed
++        return [dict(s) for s in g]
++
++    def draw_ground(self, canvas, cam, response=None, depth=None):
++        """Every wall and top tile, with a depth test against what is drawn already (depth: a Depth; None: an empty
++        one), as the engine draws them: each triangle is sampled densely in the scene (about 1.6 samples per pixel along
++        its longest edge), every sample projected; per pixel the nearest sample wins, and is drawn only where it is nearer
++        than depth's surface. Nothing unless the ground is complete. response: per channel, what the dusk engine makes of
++        a surface's colour (default K2_RESPONSE, measured in round K2 on the lane's flat top); the fixed light only models
++        its relief about that."""
+         resp = np.asarray(K2_RESPONSE if response is None else response, dtype=float)
+         if not self.ground_complete:
+             return
++        if depth is None:
++            depth = Depth(cam)
+         tris, cols = [], []
+         half_w = (W / 2.0) / cam.fpx
+         for p in self.pieces:
+@@ -255,12 +339,42 @@ class Kit:
+         sx = W / 2.0 + (d @ cam.r) / zc * cam.fpx
+         sy = H / 2.0 - (d @ cam.u) / zc * cam.fpx
+         vis = (sx.max(1) >= 0) & (sx.min(1) <= W) & (sy.max(1) >= 0) & (sy.min(1) <= H)
+-        order = np.argsort(-zc.mean(1)[vis], kind='stable')
+-        sx, sy, col = sx[vis][order], sy[vis][order], col[vis][order]
+-        dr = ImageDraw.Draw(canvas)
+-        for i in range(len(sx)):
+-            c = (int(col[i, 0]), int(col[i, 1]), int(col[i, 2]), 255)
+-            dr.polygon([(sx[i, 0], sy[i, 0]), (sx[i, 1], sy[i, 1]), (sx[i, 2], sy[i, 2])], fill=c, outline=c)
++        q, col, sx, sy = q[vis], col[vis], sx[vis], sy[vis]
++        # samples per edge: by the triangle's longest edge on the screen, in a few buckets
++        edge = np.max(np.stack([np.hypot(sx[:, a] - sx[:, b], sy[:, a] - sy[:, b]) for a, b in ((0, 1), (1, 2), (2, 0))], 1), 1)
++        need = np.ceil(edge * 1.6).astype(int) + 1
++        buckets = np.array([2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256])
++        nb = buckets[np.minimum(np.searchsorted(buckets, need), len(buckets) - 1)]
++        lins, zs, ids = [], [], []
++        for n in np.unique(nb):
++            sel = np.nonzero(nb == n)[0]
++            bary = np.array([(i / n, j / n, 1.0 - (i + j) / n) for i in range(n + 1) for j in range(n + 1 - i)])
++            for s0 in range(0, len(sel), max(1, 2000000 // len(bary))):
++                part = sel[s0:s0 + max(1, 2000000 // len(bary))]
++                pts = np.einsum('kb,tbc->tkc', bary, q[part]) - cam.p
++                z = pts @ cam.f
++                px = np.floor(W / 2.0 + (pts @ cam.r) / z * cam.fpx).astype(np.int64)
++                py = np.floor(H / 2.0 - (pts @ cam.u) / z * cam.fpx).astype(np.int64)
++                ok = (z > 0.1) & (px >= 0) & (px < W) & (py >= 0) & (py < H)
++                lins.append((py * W + px)[ok])
++                zs.append(z[ok].astype(np.float32))
++                ids.append(np.broadcast_to(part[:, None], z.shape)[ok])
++        if not lins:
++            return
++        lin, z, tid = np.concatenate(lins), np.concatenate(zs), np.concatenate(ids)
++        order = np.lexsort((z, lin))
++        lin, z, tid = lin[order], z[order], tid[order]
++        first = np.r_[True, lin[1:] != lin[:-1]]
++        lin, z, tid = lin[first], z[first], tid[first]
++        win = z < depth.z.ravel()[lin] - 1e-4          # the depth test
++        lin, z, tid = lin[win], z[win], tid[win]
++        a = np.array(canvas)
++        flat = a.reshape(-1, 4)
++        flat[lin, :3] = col[tid]
++        flat[lin, 3] = 255
++        canvas.paste(Image.fromarray(a))
++        dz = depth.z.ravel()
++        dz[lin] = z
+ 
+     def _load(self, asset):
+         if asset not in self.cache:
+@@ -414,6 +528,16 @@ def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None)
+             draw_box(dr, cam, t['pos'], t['scale'], t.get('tint', '#808080'))
+ 
+ 
++def strip_statics(probe, kit=None):
++    """The lab's box and cylinder shapes the engine draws, far to near: probe_feel.json "statics" and, with the kit, the
++    shapes that go with its ground (Kit.ground_statics: the blocks while the ground is incomplete, its bed when it is)."""
++    out = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
++    if kit is not None:
++        out += [s for s in kit.ground_statics() if s['asset'] in ('shape_cube', 'shape_cylinder')]
++    out.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
++    return out
++
++
+ def feet_y(blocks, x):
+     best = None
+     for b in blocks:
+@@ -439,12 +563,14 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+         if c['asset'] in files and os.path.exists(files[c['asset']]):
+             draw_card(canvas, cam, c, files[c['asset']])
+     dr = ImageDraw.Draw(canvas)
+-    statics = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
+-    statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
++    statics = strip_statics(probe, kit)
++    depth = Depth(cam) if kit is not None else None
+     for s in statics:
+         skin = dressed and abs(s['scale'][1] - 0.01) < 1e-6
+         draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'), response=K2_RESPONSE if skin else None,
+                  sides=sides and s['scale'][0] >= 0.5 and not skin)
++        if depth is not None:
++            depth.add_box(s['pos'], s['scale'])
+     # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts. Pass S2a round 2,
+     # painter's order for what a sketch has no depth test for: the lane's back (upright, behind the lane), the tops
+     # (lowest first), the flanks, then the faces
+@@ -463,7 +589,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+         draw_kit_statics(canvas, cam, kit, backs=backs, behind=True)
+     for c in sorted(near, key=rank):
+         if c['asset'] in files and os.path.exists(files[c['asset']]):
+-            draw_card(canvas, cam, c, files[c['asset']])
++            draw_card(canvas, cam, c, files[c['asset']], depth)
+     dr = ImageDraw.Draw(canvas)
+     # the posts, bollards and their brass stand on the lane behind the faces' plane, never under a face card:
+     # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
+@@ -472,7 +598,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
+     if kit is not None:
+         # stage 2: the ground's tiles from their GLBs (when complete), then the pieces (stage 1's renders) where the lab's
+         # shapes were; a missing render: the stand-in shapes
+-        kit.draw_ground(canvas, cam)
++        kit.draw_ground(canvas, cam, depth=depth)
+         draw_kit_statics(canvas, cam, kit, backs=backs, behind=False)
+         dr = ImageDraw.Draw(canvas)
+     for s in statics:
+diff --git a/pipeline/cozykit/kit.py b/pipeline/cozykit/kit.py
+index 62dd8ba..7640a8f 100644
+--- a/pipeline/cozykit/kit.py
++++ b/pipeline/cozykit/kit.py
+@@ -28,6 +28,17 @@ What it does to stage 1's files (pure Python: no Blender; byte-stable for the sa
+     as stage 2a left them (the strip's own cards);
+   - the cards the kit's ground covers (pipeline/backdrop/serit/lab_cards.json: a front face or a top lying wholly
+     inside the limits) are named in lab_kit.json "covers": the lab hides them only when every ground tile is there.
++Ground fix (2026-11-29, after PC round Kit: the strip's block, drawn in front of the wall, hid 82 % of its rubble):
++  - the TOP tiles stand so that their walking surface (the highest point in each 2 cm cell seen from above) is at the
++    rule's lane top on average: each tile's y is the lane top less its own mean surface (the cells within 5 cm of its
++    median: the stair's nose turning down is not walked on). Before: +0.3 .. +3.1 cm by tile, +1.8 cm on average;
++    and the crowns of single stones that stood more than CROWN_M above the tile's mean surface are BAKED down to it
++    (her feet stand on the rule's surface; the stone keeps its own relief of a centimetre or two);
++  - the WALL tiles stand WALL_LIFT higher than stage 1 put them, so that their top reaches up behind the slabs' nose
++    (stage 1 left the wall's top under the nose in only two columns of three: a thin dark gap);
++  - lab_kit.json "ground_bed": where the lab's dark bed stands when the ground is complete, in place of the strip's block
++    it covers (that block's front face at z -0.80 cut through the wall's rubble): its front behind the wall tiles'
++    deepest point, its top under the top tiles' lowest walked point (feel_tool probe-json builds it from the block).
+ """
+ import hashlib
+ import io
+@@ -50,6 +61,11 @@ GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(
+ # kinds the lab moves although the manifest's 'moving' is false (they ring / jolt when struck; the sidecar's tag)
+ LAB_MOVING_KINDS = ('lamp_post', 'lamp_post_plain', 'bollard')
+ CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
++LANE_Y = -0.46                   # the rule's lane top (the strip's block top; stage 1's table "lane_y")
++CROWN_M = 0.025                  # ground fix: a top tile's stone crowns are baked down to this above its mean surface
++WALL_LIFT = 0.04                 # ground fix: the wall tiles stand this much higher than stage 1's layout
++BED_GAP = 0.02                   # ground fix: the bed's front this far behind the wall tiles' deepest point
++SURFACE_CELL = 0.02              # the cell of the walking surface (m)
+ DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
+ LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
+ PIECE_RENDERS = os.path.join(paths.REPO, 'previews', 'feel_lab', 'kit', 'pieces')
