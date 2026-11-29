@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "backdrop",
+  "assetId": "bkd_gurup_far_1",
+  "set": "bkd",
+  "category": "backdrop",
+  "tags": [
+    "backdrop",
+    "far",
+    "gurup"
+  ],
+  "default_layer": "distant",
+  "sway": "none",
+  "file": "bkd_gurup_far_1.glb",
+  "fileBytes": 495624,
+  "glb_sha1": "76e7d528cd3b6591cc91a1aacc5b31bc6fe39122",
+  "bounds": {
+    "min": [
+      -7.75,
+      0,
+      0
+    ],
+    "max": [
+      7.75,
+      13,
+      0
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    15.5,
+    13,
+    0
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2,
+  "budget": 12,
+  "materials": [
+    "emit_card"
+  ],
+  "textures": [
+    {
+      "name": "bkd_gurup_far_1_picture",
+      "mime": "image/jpeg",
+      "size": [
+        1552,
+        1300
+      ],
+      "bytes": 493867
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/bkd/bkd_gurup_far_1.jpg",
+  "generator": "pipeline/cozykit/cards.py",
+  "source_hash": "52b5f958373331ad073ed7fb9399ddc0f10e8f48",
+  "kit_version": "1.0",
+  "notes": "far tile layer_view_1.jpg: rect x 94.50..110.00 y -1.50..11.50 m at z 3.50 behind the lane, 100 px/m, 1550x1300 px, opaque; padded 1550x1300 -> 1552x1300 with its edge pixels (UVs exclude the padding)"
+}

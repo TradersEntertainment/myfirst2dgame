@@ -58,7 +58,7 @@
   "sockets": {},
   "preview": "previews/assets/bkd/bkd_gurup_front_1.jpg",
   "generator": "pipeline/cozykit/cards.py",
-  "source_hash": "ba56f99861029bb376ae7fa5977ad88bfdcf6e92",
+  "source_hash": "862fd2c5c0fb758e58c13e94ab2a43d84c3aaf61",
   "kit_version": "1.0",
   "notes": "front tile layer_front_2.png: rect x 37.50..69.75 y -3.50..12.00 m at z 2.50 behind the lane, 100 px/m, 3225x1550 px, cut-out alpha; padded 3225x1550 -> 3228x1552 with its edge pixels (UVs exclude the padding)"
 }

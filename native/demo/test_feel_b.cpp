@@ -1183,6 +1183,20 @@ void test_backdrop_cards(Suite& s) {
         s.expect(stdemo::read_probe_feel_backdrop(root, cards2, end_hour, msgs) && cards2.size() == 1 && cards2[0].asset == "bkd_a" &&
                      msgs.size() == 1 && end_hour == stdemo::lab_goal_dusk_hour && cards2[0].nits == 0.5f,
                  "a broken card is left out with one message; no goal_end_hour: the old dusk hour");
+        // pass S2a round 2: a card may lie flat (a top) or stand side-on (a flank); anything else is left out
+        s.expect(st::json::parse("{\"backdrop\": [{\"asset\": \"bkd_t\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 2, \"facing\": \"up\"},"
+                                 " {\"asset\": \"bkd_w\", \"x\": 3, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 1, \"facing\": \"west\"},"
+                                 " {\"asset\": \"bkd_f\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 1},"
+                                 " {\"asset\": \"bkd_x\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 1, \"facing\": \"down\"}]}", root, pe),
+                 "a backdrop list with lying cards parses");
+        msgs.clear();
+        s.expect(stdemo::read_probe_feel_backdrop(root, cards2, end_hour, msgs) && cards2.size() == 3 && msgs.size() == 1,
+                 "up and west are read, an unknown facing is left out with one message");
+        bool facings = cards2.size() == 3;
+        for (const stdemo::LabCard& c : cards2) {
+            facings = facings && c.facing == (c.asset == "bkd_t" ? "up" : (c.asset == "bkd_w" ? "west" : "front"));
+        }
+        s.expect(facings, "each card keeps its facing; absent means front");
     }
     // the end hour is presentation: two labs, the same steps, the same digest
     {

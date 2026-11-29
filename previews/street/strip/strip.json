@@ -48,5 +48,154 @@
    18
   ]
  },
- "how": "Blender Cycles, orthographic camera looking north, round-3 dusk (backdrop.build), 64 spp + OIDN; graded with backdrop.grade_card (the house tiles' curve), damp toward the foot, one grain field"
+ "how": "Blender Cycles, orthographic camera looking north, round-3 dusk (backdrop.build), 64 spp + OIDN; graded with backdrop.grade_card (the house tiles' curve), damp toward the foot, one grain field",
+ "wall_e": {
+  "file": "wall_e.jpg",
+  "rect": [
+   92.0,
+   107.0,
+   -4.0,
+   6.2
+  ],
+  "px": [
+   1500,
+   1020
+  ],
+  "valid": [
+   [
+    92.0,
+    96.0,
+    -4.0,
+    2.2
+   ],
+   [
+    95.0,
+    107.0,
+    -4.0,
+    4.7
+   ]
+  ],
+  "how": "pass S stage 2a: wall.jpg's own pixels to x 95.3, a crossfade to x 96, beyond: the east render (build_east: rubble, the gate pier, the gap's drain), graded as wall.jpg"
+ },
+ "kerb_e": {
+  "file": "kerb_e.jpg",
+  "rect": [
+   92.0,
+   107.0,
+   0.0,
+   0.18
+  ],
+  "px": [
+   1500,
+   18
+  ]
+ },
+ "pier": {
+  "x": [
+   103.0,
+   103.6
+  ],
+  "top": 4.3,
+  "about": "the end wall drawn as a gate pier: its face carries the pier's own dressed blocks, no kerb"
+ },
+ "caps": [
+  {
+   "rect": [
+    102.95,
+    103.65,
+    -0.46,
+    0.34
+   ],
+   "about": "the gate pier's plinth course, proud of its face"
+  },
+  {
+   "rect": [
+    102.84,
+    103.76,
+    4.3,
+    4.45
+   ],
+   "about": "the gate pier's cap slab, proud on three sides"
+  },
+  {
+   "rect": [
+    102.93,
+    103.67,
+    4.45,
+    4.63
+   ],
+   "about": "the block on the cap slab"
+  }
+ ],
+ "beyond": [
+  {
+   "rect": [
+    103.6,
+    106.6,
+    -4.0,
+    -0.46
+   ],
+   "about": "the street's wall past the gate pier, to the frame's edge: a face with no block behind it (the lane goes on through the gate)"
+  }
+ ],
+ "patches": [
+  {
+   "file": "wall_m.jpg",
+   "rect": [
+    77.6,
+    110.6,
+    -4.0,
+    4.7
+   ],
+   "blend": [
+    78.0,
+    78.25
+   ],
+   "px": [
+    3300,
+    870
+   ],
+   "how": "pass S2a round 2: the wall from x 77.6 on rendered again as one stretch of rubble to the gate pier (build_mid), laid over whatever picture a face is cut from, crossfaded over x 78..78.25"
+  }
+ ],
+ "tops": {
+  "file": "tops_e.jpg",
+  "rect": [
+   78.7,
+   106.6,
+   -0.81,
+   1.21
+  ],
+  "px": [
+   2790,
+   202
+  ],
+  "how": "pass S2a round 2: the lane's tops from above (build_tops), x by z, the top row the far edge; the setts, the terrace's and landing's flags (x 93.5..97.5, 101.1..103), the step (100.5..101.1), the cross drain (78.7..78.98)"
+ },
+ "back": {
+  "file": "back_e.png",
+  "rect": [
+   78.7,
+   107.2,
+   -0.46,
+   0.7
+  ],
+  "z": 1.22,
+  "px": [
+   2850,
+   116
+  ],
+  "how": "pass S2a round 2: the lane's back (build_back), cut-out: the raised pavement's kerb face to y 0.14, the parapet from x 95.4 to y 0.5"
+ },
+ "flanks": {
+  "pier": [
+   108.56,
+   110.58
+  ],
+  "rubble": [
+   104.3,
+   106.32
+  ],
+  "about": "where in wall_m.jpg the flanks are cut from: the pier's own flank, built face-on with its courses (its right end is the corner), and rubble for the low flanks"
+ }
 }

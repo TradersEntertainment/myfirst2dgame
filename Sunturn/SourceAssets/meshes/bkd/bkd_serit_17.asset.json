@@ -12,25 +12,25 @@
   "default_layer": "close",
   "sway": "none",
   "file": "bkd_serit_17.glb",
-  "fileBytes": 20364,
-  "glb_sha1": "3068fc49323b2107348d86ea7b1a095b84bc2565",
+  "fileBytes": 109748,
+  "glb_sha1": "2e3eb079783cc5133d2f346dac59babda08741eb",
   "bounds": {
     "min": [
-      -0.3,
+      -5,
       0,
       0
     ],
     "max": [
-      0.3,
-      10,
+      5,
+      3.54,
       0
     ],
     "space": "S",
     "units": "m"
   },
   "size": [
-    0.6,
     10,
+    3.54,
     0
   ],
   "origin": "ground",
@@ -49,16 +49,16 @@
       "name": "bkd_serit_17_picture",
       "mime": "image/jpeg",
       "size": [
-        60,
-        1000
+        1000,
+        356
       ],
-      "bytes": 18585
+      "bytes": 108001
     }
   ],
   "sockets": {},
   "preview": "previews/assets/bkd/bkd_serit_17.jpg",
   "generator": "pipeline/cozykit/cards.py",
-  "source_hash": "29bf8cd58f9c31e217395e2a825be1a09f248677",
+  "source_hash": "ba06e1e8110624bf1a77ea0b2309a12778743bc6",
   "kit_version": "1.0",
-  "notes": "strip tile serit_17.jpg: rect x 93.00..93.60 y -4.00..6.00 m at z -0.81 behind the lane, 100.0 px/m, 60x1000 px, opaque"
+  "notes": "strip tile serit_17.jpg: rect x 93.00..103.00 y -4.00..-0.46 m at z -0.81 behind the lane, 100.0 px/m, 1000x354 px, opaque; padded 1000x354 -> 1000x356 with its edge pixels (UVs exclude the padding)"
 }

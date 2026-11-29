@@ -194,6 +194,12 @@ struct LabCard {
     float width = 0.0f;
     float height = 0.0f;
     float nits = 0.5f;
+    // Pass S2a round 2: how the card's quad lies (its GLB is built so; the shell places it by position only).
+    // "front": upright, facing the camera (x, y = middle of the lower edge, width x height).
+    // "up": flat, facing the sky (a top: x = middle, y = its height, z = its near edge; width along x,
+    //       height = its depth along +z). "west" / "east": upright side-on, facing -x / +x (a flank: x = its
+    //       plane, y = its foot, z = its near edge; width = its depth along +z, height along y).
+    std::string facing = "front";
 };
 
 // One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).

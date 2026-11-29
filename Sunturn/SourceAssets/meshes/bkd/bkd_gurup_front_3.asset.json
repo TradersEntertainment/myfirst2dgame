@@ -1,0 +1,64 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "backdrop",
+  "assetId": "bkd_gurup_front_3",
+  "set": "bkd",
+  "category": "backdrop",
+  "tags": [
+    "backdrop",
+    "front",
+    "gurup"
+  ],
+  "default_layer": "close",
+  "sway": "none",
+  "file": "bkd_gurup_front_3.glb",
+  "fileBytes": 4018848,
+  "glb_sha1": "662c499735e25546a3f54eea9c713a5331704b32",
+  "bounds": {
+    "min": [
+      -10,
+      0,
+      0
+    ],
+    "max": [
+      10,
+      15.5,
+      0
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    20,
+    15.5,
+    0
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2,
+  "budget": 12,
+  "materials": [
+    "emit_card"
+  ],
+  "textures": [
+    {
+      "name": "bkd_gurup_front_3_picture",
+      "mime": "image/png",
+      "size": [
+        2000,
+        1552
+      ],
+      "bytes": 4017038
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/bkd/bkd_gurup_front_3.jpg",
+  "generator": "pipeline/cozykit/cards.py",
+  "source_hash": "bb137478360db7602905da84b2d3ba37413048ba",
+  "kit_version": "1.0",
+  "notes": "front tile layer_front_4.png: rect x 92.00..112.00 y -3.50..12.00 m at z 2.50 behind the lane, 100 px/m, 2000x1550 px, cut-out alpha; padded 2000x1550 -> 2000x1552 with its edge pixels (UVs exclude the padding)"
+}

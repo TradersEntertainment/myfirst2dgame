@@ -12,8 +12,8 @@
   "default_layer": "close",
   "sway": "none",
   "file": "bkd_gurup_front_2.glb",
-  "fileBytes": 4934384,
-  "glb_sha1": "81d9c6a67e231d0b40039fc64c1e88ef10f7ddec",
+  "fileBytes": 4922872,
+  "glb_sha1": "05bc7ddd6380925667069779af083d5368527432",
   "bounds": {
     "min": [
       -11.125,
@@ -52,13 +52,13 @@
         2228,
         1552
       ],
-      "bytes": 4932570
+      "bytes": 4921060
     }
   ],
   "sockets": {},
   "preview": "previews/assets/bkd/bkd_gurup_front_2.jpg",
   "generator": "pipeline/cozykit/cards.py",
-  "source_hash": "30d2dc136b75ffd942de923b2532229615f8d45d",
+  "source_hash": "0a8941d4c6f89092ad9f5c76c06432ee8a3bdf0a",
   "kit_version": "1.0",
   "notes": "front tile layer_front_3.png: rect x 69.75..92.00 y -3.50..12.00 m at z 2.50 behind the lane, 100 px/m, 2225x1550 px, cut-out alpha; padded 2225x1550 -> 2228x1552 with its edge pixels (UVs exclude the padding)"
 }

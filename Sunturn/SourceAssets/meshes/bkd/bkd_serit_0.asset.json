@@ -58,7 +58,7 @@
   "sockets": {},
   "preview": "previews/assets/bkd/bkd_serit_0.jpg",
   "generator": "pipeline/cozykit/cards.py",
-  "source_hash": "b5bee8ee19022409d5f14c1cd01cb04737f51656",
+  "source_hash": "f50999d8d6ea4c206f4b79bb916b91327deecbbe",
   "kit_version": "1.0",
   "notes": "strip tile serit_0.jpg: rect x 26.00..26.60 y -4.00..4.00 m at z -0.81 behind the lane, 100.0 px/m, 60x800 px, opaque"
 }

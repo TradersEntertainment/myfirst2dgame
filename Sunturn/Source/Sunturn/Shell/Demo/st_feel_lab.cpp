@@ -1251,7 +1251,11 @@ bool read_probe_feel_backdrop(const st::json::Value& root, std::vector<LabCard>&
                 c.width = f.req_num("width");
                 c.height = f.req_num("height");
                 c.nits = f.num("nits", c.nits);
+                c.facing = f.str("facing", "front");
                 f.finish();
+                if (c.facing != "front" && c.facing != "up" && c.facing != "west" && c.facing != "east") {
+                    one.error(list->at(i), "backdrop[]: facing must be front, up, west or east");
+                }
                 if (c.asset.empty()) {
                     one.error(list->at(i), "backdrop[]: no asset id");
                 }
