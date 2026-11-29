@@ -2609,6 +2609,68 @@ index 056e02d..c144b82 100644
      for t in table['things']:
          if t['kind'] != 'bell':
              continue
+diff --git a/pipeline/playkit/out/manifest.json b/pipeline/playkit/out/manifest.json
+index 0e165c6..57b1b78 100644
+--- a/pipeline/playkit/out/manifest.json
++++ b/pipeline/playkit/out/manifest.json
+@@ -30,8 +30,8 @@
+      -0.244
+     ]
+    },
+-   "triangles": 5000,
+-   "triangles_before": 10215,
++   "triangles": 4999,
++   "triangles_before": 9883,
+    "megabytes": 1.35,
+    "sources": [
+     {
+@@ -42,7 +42,7 @@
+      "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+     }
+    ],
+-   "note": "the lamp post head's cage (frame and struts), its burner (1811 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
++   "note": "the lamp post head's cage (frame and struts), its burner (2143 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+   },
+   {
+    "asset": "pk_lantern_b",
+@@ -71,8 +71,8 @@
+      -0.244
+     ]
+    },
+-   "triangles": 5000,
+-   "triangles_before": 10215,
++   "triangles": 4999,
++   "triangles_before": 9883,
+    "megabytes": 1.35,
+    "sources": [
+     {
+@@ -83,7 +83,7 @@
+      "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+     }
+    ],
+-   "note": "the lamp post head's cage (frame and struts), its burner (1811 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
++   "note": "the lamp post head's cage (frame and struts), its burner (2143 faces) cut away; hung at the rule's pivot; roof and finial stay on the post"
+   },
+   {
+    "asset": "pk_post_full_a",
+@@ -577,7 +577,7 @@
+    },
+    "triangles": 5000,
+    "triangles_before": 19445,
+-   "megabytes": 1.15,
++   "megabytes": 2.28,
+    "sources": [
+     {
+      "piece": "env_bell_bracket",
+@@ -587,7 +587,7 @@
+      "licence": "docs/legal/LICENSES.md, row \"Tripo\": paid-plan outputs, commercial use allowed (second-hand; provisionally usable until the Terms are saved and re-read)"
+     }
+    ],
+-   "note": "bell, clapper, pull chain and ring and the hanger link, at 1.47; verdigris bronze as generated"
++   "note": "bell, clapper, pull chain and ring and the hanger link, at 1.47; darkened by code from verdigris (mean sRGB 0.33 0.34 0.28) to an old dark bronze (0.29 0.21 0.12)"
+   },
+   {
+    "asset": "pk_gallows_bell",
 diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
 index ebd29ca..28f9f5a 100644
 --- a/pipeline/tests/test_setup.py
