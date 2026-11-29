@@ -1,3 +1,986 @@
+diff --git a/Sunturn/Content/Python/sunturn_setup/cards.py b/Sunturn/Content/Python/sunturn_setup/cards.py
+index fc7d553..569b5e8 100644
+--- a/Sunturn/Content/Python/sunturn_setup/cards.py
++++ b/Sunturn/Content/Python/sunturn_setup/cards.py
+@@ -84,6 +84,24 @@ def after_import(asset_id, folder):
+                                          ", ".join(mats) or "?", config.BACKDROP_TEXTURE_COMPRESSION))
+ 
+ 
++def after_kit_import(asset_id, folder):
++    """Stage 2: one log line per kit piece after its import (the line the PC helper looks for), the same reading as a
++    card's: its textures and each slot's material with its parent (the glTF importer's lit material, never emissive):
++
++        kit piece pk_post_full_a: 6 textures (...), materials opaque_iron (parent ...), opaque_bracket (parent ...); lit
++    """
++    mesh_path, tex, _mis = _parts(folder)
++    mesh = load(mesh_path) if mesh_path else None
++    mats = []
++    for sm in _slot_materials(mesh) if mesh is not None else []:
++        mi = getp(sm, "material_interface", default=None, quiet=True)
++        parent = getp(mi, "parent", default=None, quiet=True) if mi is not None else None
++        mats.append("%s (parent %s)" % (to_str(getp(sm, "material_slot_name", default="", quiet=True)),
++                                        path_of(parent) or "?"))
++    LOG.info("kit piece %s: %d textures (%s), materials %s; lit (base colour, normal, metallic-roughness)"
++             % (asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none", ", ".join(mats) or "?"))
++
++
+ def _card_material():
+     path = "%s/M_Sunturn_Card.M_Sunturn_Card" % config.MATERIALS_ROOT
+     mat = load(path) if asset_exists(path) else None
+diff --git a/Sunturn/Content/Python/sunturn_setup/config.py b/Sunturn/Content/Python/sunturn_setup/config.py
+index 0203ee1..d7e56ed 100644
+--- a/Sunturn/Content/Python/sunturn_setup/config.py
++++ b/Sunturn/Content/Python/sunturn_setup/config.py
+@@ -36,8 +36,18 @@ CARD_DEFAULT_TEXTURE = "/Engine/EngineResources/DefaultTexture.DefaultTexture"
+ 
+ 
+ 
++# Stage 2 of the play line from generated pieces: the kit (lamp posts, lanterns, bollards, the bell, sign boards and
++# posts, door lamps, the ground's tiles; cozykit/kit.py) gets a content folder of its own, one sub-folder per piece:
++# KIT_ROOT/<assetId>/. Like the cards it stays in place when the friends' cook moves Gen/Meshes out, so the owner's
++# zip carries it. Its materials are the glTF importer's own (lit: base colour, normal, metallic-roughness).
++KIT_ROOT = GEN_ROOT + "/Kit"
++KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders whose meshes are kit pieces
++
++
+ def mesh_root_for(category):
+     """The content root of a mesh by its SourceAssets/meshes/<set>/ folder."""
++    if category in KIT_SETS:
++        return KIT_ROOT
+     return BACKDROP_ROOT if category in BACKDROP_SETS else MESH_ROOT
+ 
+ 
+diff --git a/Sunturn/Content/Python/sunturn_setup/importer.py b/Sunturn/Content/Python/sunturn_setup/importer.py
+index dcea775..6315785 100644
+--- a/Sunturn/Content/Python/sunturn_setup/importer.py
++++ b/Sunturn/Content/Python/sunturn_setup/importer.py
+@@ -402,7 +402,7 @@ class MeshJob(_Job):
+ 
+     def __init__(self, src):
+         _Job.__init__(self, src)
+-        self.dest = "%s/%s" % (config.mesh_root_for(src.category), src.id)   # pass K: cards in Backdrops
++        self.dest = "%s/%s" % (config.mesh_root_for(src.category), src.id)   # pass K: cards in Backdrops; stage 2: the kit in Kit
+         self.before = set()
+         self.replace_mode = False
+ 
+@@ -504,6 +504,9 @@ class MeshJob(_Job):
+         if self.src.category in config.BACKDROP_SETS:
+             from . import cards
+             cards.after_import(self.src.id, self.dest)
++        if self.src.category in config.KIT_SETS:
++            from . import cards
++            cards.after_kit_import(self.src.id, self.dest)
+         entry, details, err = describe_mesh(path)
+         if err:
+             self._strategy_failed(err)
+diff --git a/Sunturn/Content/Python/sunturn_setup/manifest.py b/Sunturn/Content/Python/sunturn_setup/manifest.py
+index dda8c66..cea7e97 100644
+--- a/Sunturn/Content/Python/sunturn_setup/manifest.py
++++ b/Sunturn/Content/Python/sunturn_setup/manifest.py
+@@ -105,7 +105,7 @@ def validate(manifest):
+             problems.append("meshes.%s not an object" % mid)
+             continue
+         p = e.get("path")
+-        roots = (config.MESH_ROOT, config.BACKDROP_ROOT)
++        roots = (config.MESH_ROOT, config.BACKDROP_ROOT, config.KIT_ROOT)
+         if not isinstance(p, str) or not any(p.startswith(r + "/" + mid + "/") for r in roots) or "." not in p:
+             problems.append("meshes.%s.path bad: %r" % (mid, p))
+         slots = e.get("slots")
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
+index 87395e2..129164f 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.cpp
+@@ -1052,6 +1052,18 @@ st::Vec2 BreathShow::point_jolt(std::int32_t point) const {
+     return j;
+ }
+ 
++st::Vec2 BreathShow::iron_answer(std::int32_t point) const {
++    st::Vec2 j;
++    for (const Hit& h : hits_) {
++        if (!h.on || h.point != point || h.kind < 3 || h.age >= 20) continue;
++        const float t = static_cast<float>(h.age) * st::body_step_dt;
++        const float k = std::exp(-t / 0.06f);
++        j.x += h.side * std::sin(show_detail::two_pi * 14.0f * t + 0.5f * 3.14159265f) * k;
++        j.y += 0.4f * std::sin(show_detail::two_pi * 19.0f * t + 1.1f) * k;
++    }
++    return j;
++}
++
+ float BreathShow::point_swing(const st::StrikeWorld& w, std::int32_t point) const {
+     if (point < 0 || static_cast<std::size_t>(point) >= w.points.size()) return 0.0f;
+     const st::StrikePoint& p = w.points[static_cast<std::size_t>(point)];
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
+index f14bd74..eb241e8 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_breath_show.h
+@@ -137,6 +137,11 @@ public:
+     float point_swing(const st::StrikeWorld& w, std::int32_t point) const;
+     // Round 2: the struck thing's jolt (m, added to its hanging point): a lantern, a bell, a sign shudder.
+     st::Vec2 point_jolt(std::int32_t point) const;
++    // Stage 2 (the kit: a post and a bollard are pieces now, no longer statics): a struck post's iron or a struck
++    // bollard rings for the length of its answer (point_flare's: 20 steps), a damped shudder the way the pole went:
++    // x (+-1 at its first swing) and y (+-0.4), unit amplitude; the lab scales it (a post's top a few millimetres,
++    // a bollard's jolt a little more). (0, 0) for any other point, or after the answer.
++    st::Vec2 iron_answer(std::int32_t point) const;
+     // The exhale's answer: how much a lamp's flame swells now (0 none .. 1 the top of its swell).
+     float lamp_swell(std::int32_t lamp) const;
+     float heat() const { return heat_; }
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index a2e37e2..43c94c7 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -81,6 +81,7 @@ namespace stdemo {
+ namespace lab_detail {
+ 
+ constexpr float deg = 3.14159265f / 180.0f;
++LabPart shape_part(LabShape shape, LabTint tint, float cx, float y0, float z, float w, float h, float d);   // zone 2 drawn (below)
+ constexpr std::uint32_t record_reserve_cap = 65536u;   // entries reserved up front when a record is read
+ constexpr float two_pi = 6.28318531f;
+ 
+@@ -1312,6 +1313,202 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
+     }
+ }
+ 
++// =================================================================================================
++// Stage 2 of the play line from generated pieces: the kit (probe_feel.json "kit")
++// =================================================================================================
++const char* kit_role_name(LabKitRole r) {
++    switch (r) {
++        case LabKitRole::Post: return "post";
++        case LabKitRole::Lantern: return "lantern";
++        case LabKitRole::Bollard: return "bollard";
++        case LabKitRole::Bell: return "bell";
++        case LabKitRole::Board: return "board";
++        case LabKitRole::Gallows: return "gallows";
++        case LabKitRole::SignPost: return "sign_post";
++        case LabKitRole::DoorLamp: return "door_lamp";
++        case LabKitRole::Wall: return "wall";
++        case LabKitRole::Top: return "top";
++    }
++    return "?";
++}
++
++bool kit_role_from_name(std::string_view name, LabKitRole& out) {
++    const LabKitRole all[] = {LabKitRole::Post, LabKitRole::Lantern, LabKitRole::Bollard, LabKitRole::Bell, LabKitRole::Board,
++                              LabKitRole::Gallows, LabKitRole::SignPost, LabKitRole::DoorLamp, LabKitRole::Wall, LabKitRole::Top};
++    for (const LabKitRole r : all) {
++        if (name == kit_role_name(r)) {
++            out = r;
++            return true;
++        }
++    }
++    return false;
++}
++
++bool kit_role_moving(LabKitRole r) {
++    return r == LabKitRole::Post || r == LabKitRole::Lantern || r == LabKitRole::Bollard || r == LabKitRole::Bell ||
++           r == LabKitRole::Board;
++}
++
++namespace lab_kit_detail {
++
++bool read_vec3(st::json::Fields& f, std::string_view key, st::Vec3& out, bool required) {
++    float v[3] = {0.0f, 0.0f, 0.0f};
++    if (!f.floats(key, v, 3, required)) return false;
++    out = st::Vec3{v[0], v[1], v[2]};
++    return true;
++}
++
++}  // namespace lab_kit_detail
++
++bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages) {
++    kit = LabKit();
++    if (!root.is_object()) {
++        return false;
++    }
++    const st::json::Value* k = root.find("kit");
++    if (k == nullptr) {
++        return true;
++    }
++    st::json::Diag diag("probe_feel.json");
++    if (!k->is_object()) {
++        diag.warn(*k, "kit: not an object (no kit: the lab's shapes are drawn)");
++    } else {
++        if (const st::json::Value* covers = k->find("covers")) {
++            if (covers->is_array()) {
++                for (std::size_t i = 0; i < covers->size(); ++i) {
++                    if (covers->at(i).is_string()) kit.covers.push_back(std::string(covers->at(i).as_string()));
++                }
++            } else {
++                diag.warn(*covers, "kit.covers: not a list (ignored)");
++            }
++        }
++        const st::json::Value* list = k->find("pieces");
++        if (list == nullptr || !list->is_array()) {
++            diag.warn(*k, "kit: no \"pieces\" list (no kit)");
++        } else {
++            for (std::size_t i = 0; i < list->size(); ++i) {
++                st::json::Diag one("probe_feel.json");
++                st::json::Fields f(list->at(i), one, "kit.pieces[]");
++                LabKitPiece pc;
++                pc.asset = f.str("asset", "");
++                pc.thing = f.str("thing", "");
++                const std::string role = f.str("role", "");
++                const std::string point = f.str("point", "");
++                lab_kit_detail::read_vec3(f, "pos", pc.pos, true);
++                if (const st::json::Value* si = f.opt("stand_in")) {
++                    if (!si->is_array()) {
++                        one.warn(*si, "kit.pieces[].stand_in: not a list (none)");
++                    } else {
++                        for (std::size_t j = 0; j < si->size(); ++j) {
++                            st::json::Fields g(si->at(j), one, "kit.pieces[].stand_in[]");
++                            LabStatic st_in;
++                            st_in.asset = g.str("asset", "");
++                            lab_kit_detail::read_vec3(g, "pos", st_in.pos, true);
++                            lab_kit_detail::read_vec3(g, "scale", st_in.scale, false);
++                            st_in.tint = g.str("tint", "");
++                            st_in.shadows = g.flag("shadows", true);
++                            g.finish();
++                            if (!st_in.asset.empty()) pc.stand_in.push_back(st_in);
++                        }
++                    }
++                }
++                f.finish();
++                if (pc.asset.empty()) one.error(list->at(i), "kit.pieces[]: no asset id");
++                if (!kit_role_from_name(role, pc.role)) one.error(list->at(i), "kit.pieces[]: unknown role '" + role + "'");
++                if (one.ok() && kit_role_moving(pc.role)) {
++                    for (std::size_t q = 0; q < world.points.size(); ++q) {
++                        if (world.points[q].id == point) pc.point = static_cast<std::int32_t>(q);
++                    }
++                    if (pc.point < 0) one.error(list->at(i), "kit.pieces[]: " + pc.asset + " names no strike point of this world ('" + point + "')");
++                }
++                if (one.ok() && static_cast<std::int32_t>(kit.pieces.size()) >= lab_max_kit_pieces) {
++                    one.error(list->at(i), "kit.pieces[]: more than lab_max_kit_pieces");
++                }
++                for (const std::string& w : one.warnings()) messages.push_back(w);
++                if (!one.ok()) {
++                    for (const std::string& e : one.errors()) messages.push_back(e + " (piece left out)");
++                    continue;
++                }
++                kit.pieces.push_back(pc);
++            }
++        }
++    }
++    for (const std::string& w : diag.warnings()) messages.push_back(w);
++    return true;
++}
++
++void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
++                       std::vector<std::string>& lines) {
++    out.clear();
++    ground_complete = false;
++    std::int32_t there = 0;
++    std::int32_t ground = 0;
++    std::int32_t ground_there = 0;
++    std::string missing;
++    std::int32_t missing_n = 0;
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        const LabKitPiece& pc = kit.pieces[i];
++        const bool have = present != nullptr && i < present->size() && (*present)[i];
++        const bool is_ground = pc.role == LabKitRole::Wall || pc.role == LabKitRole::Top;
++        if (is_ground) {
++            ++ground;
++            if (have) ++ground_there;
++        }
++        if (have) {
++            ++there;
++            if (!kit_role_moving(pc.role)) {
++                LabStatic item;
++                item.asset = pc.asset;
++                item.pos = pc.pos;
++                item.shadows = true;
++                out.push_back(item);
++            }
++            continue;
++        }
++        if (missing.find(pc.asset) == std::string::npos) {
++            ++missing_n;
++            if (missing_n <= 12) missing += (missing.empty() ? "" : ", ") + pc.asset;
++        }
++        for (const LabStatic& s : pc.stand_in) out.push_back(s);
++    }
++    ground_complete = ground > 0 && ground_there == ground;
++    std::string line = "kit: " + st::fmt_int(there) + " of " + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) +
++                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards hidden)" :
++                       (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) + "; the cards stay)"
++                                         : "absent (the cards stay)"));
++    lines.push_back(line);
++    if (missing_n > 0) {
++        lines.push_back("kit: not imported, drawn as the pale shapes: " + missing + (missing_n > 12 ? " and " + st::fmt_int(missing_n - 12) + " more" : ""));
++    }
++}
++
++std::vector<LabCard> cards_not_covered(const std::vector<LabCard>& cards, const LabKit& kit, bool ground_complete) {
++    std::vector<LabCard> out;
++    for (const LabCard& c : cards) {
++        bool hide = false;
++        if (ground_complete) {
++            for (const std::string& a : kit.covers) {
++                if (a == c.asset) hide = true;
++            }
++        }
++        if (!hide) out.push_back(c);
++    }
++    return out;
++}
++
++void sign_post_stand_in(float post_x, const std::vector<float>& board_x, float z, std::vector<LabPart>& out) {
++    const float ground = -0.46f;
++    const float top = ground + 2.6f;
++    float x0 = post_x;
++    float x1 = post_x;
++    for (const float b : board_x) {
++        x0 = st::min_of(x0, b);
++        x1 = st::max_of(x1, b);
++    }
++    out.push_back(lab_detail::shape_part(LabShape::Cylinder, LabTint::Chalk, post_x, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
++    out.push_back(lab_detail::shape_part(LabShape::Box, LabTint::Chalk, 0.5f * (x0 + x1), top, z, x1 - x0 + 0.3f, 0.05f, 0.05f));
++}
++
+ // =================================================================================================
+ // Pass K2: the street's look (probe_feel.json "look")
+ // =================================================================================================
+@@ -3116,35 +3313,47 @@ void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
+ }  // namespace lab_detail
+ 
+ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
++    std::vector<std::string> owner;
++    zone2_statics_owned(s, out, owner);
++}
++
++void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<std::string>& owner) {
+     using lab_detail::shape_part;
+     out.clear();
++    owner.clear();
+     const float z = zone2_z;
+     const float patch = 0.12f;
++    std::string thing;   // the thing the next shapes belong to (the strike point's id before its '.')
++    auto push = [&](const LabPart& q) {
++        out.push_back(q);
++        owner.push_back(q.tint == LabTint::Polish ? std::string() : thing);   // a polished patch stays in every case
++    };
+     auto fitting = [&](st::Vec2 at, float w) {
+         // a brass fitting on the strike point and its polished patch facing the camera (z toward the camera)
+-        out.push_back(shape_part(LabShape::Box, LabTint::Brass, at.x, at.y - 0.05f, z, w, 0.10f, 0.12f));
+-        out.push_back(shape_part(LabShape::Box, LabTint::Polish, at.x, at.y - 0.06f, z - 0.065f, patch, patch, 0.01f));
++        push(shape_part(LabShape::Box, LabTint::Brass, at.x, at.y - 0.05f, z, w, 0.10f, 0.12f));
++        push(shape_part(LabShape::Box, LabTint::Polish, at.x, at.y - 0.06f, z - 0.065f, patch, patch, 0.01f));
+     };
+     std::int32_t asset = -1;
+     for (const st::StrikePoint& p : s.world.points) {
+         const bool new_asset = p.asset != asset;
+         asset = p.asset;
+         const std::string_view id(p.id);
++        thing = std::string(id.substr(0, id.find('.')));
+         const bool part_of_post = id.find(".bar") != std::string_view::npos || id.find(".port") != std::string_view::npos ||
+                                   id.find(".crown") != std::string_view::npos || id.find(".bracket") != std::string_view::npos;
+         if (part_of_post) {
+             if (id.find(".bar") != std::string_view::npos) {
+                 const float ground = p.at.y - 1.4f;
+                 if (new_asset) {
+-                    out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, ground, z, 0.10f, 2.48f, 0.10f));   // the shaft
++                    push(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, ground, z, 0.10f, 2.48f, 0.10f));   // the shaft
+                 }
+-                out.push_back(shape_part(LabShape::Box, LabTint::Chalk, p.at.x, p.at.y - 0.05f, z, 0.56f, 0.05f, 0.05f));   // the ladder bar
++                push(shape_part(LabShape::Box, LabTint::Chalk, p.at.x, p.at.y - 0.05f, z, 0.56f, 0.05f, 0.05f));   // the ladder bar
+                 fitting(p.at, 0.16f);
+             } else if (id.find(".crown") != std::string_view::npos) {
+-                out.push_back(shape_part(LabShape::Sphere, LabTint::Brass, p.at.x, p.at.y - 0.16f, z, 0.16f, 0.16f, 0.16f));
+-                out.push_back(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.13f, z - 0.085f, patch, patch, 0.01f));
++                push(shape_part(LabShape::Sphere, LabTint::Brass, p.at.x, p.at.y - 0.16f, z, 0.16f, 0.16f, 0.16f));
++                push(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.13f, z - 0.085f, patch, patch, 0.01f));
+             } else if (id.find(".bracket") != std::string_view::npos) {
+-                out.push_back(shape_part(LabShape::Box, LabTint::Chalk, p.at.x - 0.22f, p.at.y - 0.04f, z, 0.50f, 0.04f, 0.04f));   // the arm
++                push(shape_part(LabShape::Box, LabTint::Chalk, p.at.x - 0.22f, p.at.y - 0.04f, z, 0.50f, 0.04f, 0.04f));   // the arm
+                 fitting(p.at, 0.14f);
+             }
+             // the port is on the lantern (world_view: it swings)
+@@ -3153,9 +3362,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+         switch (p.kind) {
+             case st::StrikeKind::Iron: {   // a bollard (its top centre)
+                 const float h = 0.6f;
+-                out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, p.at.y - h, z, 0.24f, h - 0.06f, 0.24f));
+-                out.push_back(shape_part(LabShape::Box, LabTint::Brass, p.at.x, p.at.y - 0.06f, z, 0.24f, 0.06f, 0.24f));
+-                out.push_back(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.005f, z, patch, 0.01f, patch));
++                push(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x, p.at.y - h, z, 0.24f, h - 0.06f, 0.24f));
++                push(shape_part(LabShape::Box, LabTint::Brass, p.at.x, p.at.y - 0.06f, z, 0.24f, 0.06f, 0.24f));
++                push(shape_part(LabShape::Box, LabTint::Polish, p.at.x, p.at.y - 0.005f, z, patch, 0.01f, patch));
+                 break;
+             }
+             case st::StrikeKind::Bell: {   // a gallows: its post 0.6 m east, or the nearest place clear of the iron below
+@@ -3173,8 +3382,8 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+                         break;
+                     }
+                 }
+-                out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x + off, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
+-                out.push_back(shape_part(LabShape::Box, LabTint::Chalk, p.at.x + 0.45f * off, top, z, std::fabs(off) + 0.16f, 0.05f, 0.05f));
++                push(shape_part(LabShape::Cylinder, LabTint::Chalk, p.at.x + off, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
++                push(shape_part(LabShape::Box, LabTint::Chalk, p.at.x + 0.45f * off, top, z, std::fabs(off) + 0.16f, 0.05f, 0.05f));
+                 break;
+             }
+             case st::StrikeKind::Sign:
+@@ -3184,22 +3393,9 @@ void zone2_statics(const Strip& s, std::vector<LabPart>& out) {
+                 break;
+         }
+     }
+-    // the signs' gallows: one post between the signs, arms both ways at G+2.6
+-    float sx0 = 1.0e9f;
+-    float sx1 = -1.0e9f;
+-    for (const st::StrikePoint& p : s.world.points) {
+-        if (p.kind == st::StrikeKind::Sign) {
+-            sx0 = st::min_of(sx0, p.at.x);
+-            sx1 = st::max_of(sx1, p.at.x);
+-        }
+-    }
+-    if (sx1 >= sx0) {
+-        const float ground = -0.46f;
+-        const float top = ground + 2.6f;
+-        const float mid = 0.5f * (sx0 + sx1);
+-        out.push_back(shape_part(LabShape::Cylinder, LabTint::Chalk, mid, ground, z, 0.10f, top + 0.06f - ground, 0.10f));
+-        out.push_back(shape_part(LabShape::Box, LabTint::Chalk, mid, top, z, sx1 - sx0 + 0.3f, 0.05f, 0.05f));
+-    }
++    // (stage 2: the signs' one gallows (a post at x 76.5 with an 8.9 m arm across the lane since pass M appended sign_3
++    // and sign_4) is no longer drawn: the signs hang from the kit's three sign posts, whose stand-ins are a post and an
++    // arm each (sign_post_stand_in))
+     for (std::size_t i = 0; i < out.size(); ++i) {
+         out[i].id = static_cast<std::int32_t>(i);
+     }
+@@ -3376,6 +3572,46 @@ float FeelLab::goal_sky_hour(float base_hour) const {
+     return st::lerp(base_hour, goal_end_hour_, k);
+ }
+ 
++void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
++    const std::size_t n = world_.points.size();
++    kit_at_point_.assign(n, -1);
++    kit_answer_of_point_.assign(n, -1);
++    kit_post_.clear();
++    kit_post_point_.clear();
++    kit_post_pos_.clear();
++    kit_post_is_bollard_.clear();
++    for (std::size_t i = 0; i < kit.pieces.size() && i < static_cast<std::size_t>(lab_max_kit_pieces); ++i) {
++        const LabKitPiece& pc = kit.pieces[i];
++        if (!kit_role_moving(pc.role) || pc.point < 0 || static_cast<std::size_t>(pc.point) >= n) continue;
++        if (i >= present.size() || !present[i]) continue;
++        const std::int16_t k = static_cast<std::int16_t>(i);
++        if (pc.role == LabKitRole::Post || pc.role == LabKitRole::Bollard) {
++            kit_post_.push_back(k);
++            kit_post_point_.push_back(pc.point);
++            kit_post_pos_.push_back(pc.pos);
++            kit_post_is_bollard_.push_back(pc.role == LabKitRole::Bollard ? 1u : 0u);
++            // every iron point of the same thing makes it answer (a post's bar, crown and bracket)
++            const std::string& id = world_.points[static_cast<std::size_t>(pc.point)].id;
++            const std::string prefix = id.substr(0, id.find('.') + 1);
++            for (std::size_t q = 0; q < n; ++q) {
++                if (world_.points[q].kind == st::StrikeKind::Iron && world_.points[q].id.compare(0, prefix.size(), prefix) == 0) {
++                    kit_answer_of_point_[q] = k;
++                }
++            }
++        } else {
++            kit_at_point_[static_cast<std::size_t>(pc.point)] = k;
++        }
++    }
++}
++
++std::int32_t FeelLab::kit_parts_drawn() const {
++    std::int32_t c = static_cast<std::int32_t>(kit_post_.size());
++    for (const std::int16_t k : kit_at_point_) {
++        if (k >= 0) ++c;
++    }
++    return c;
++}
++
+ void FeelLab::world_view(LabWorldView& v) const {
+     using lab_detail::hang;
+     using lab_detail::shape_part;
+@@ -3387,6 +3623,15 @@ void FeelLab::world_view(LabWorldView& v) const {
+         return;
+     }
+     const float z = zone2_z;
++    // stage 2: the kit piece drawn at point i instead of its shapes (-1: the shapes), and its part: the piece's origin
++    // at the pivot, turned by the swing
++    auto kit_mesh = [this](std::size_t i) -> std::int16_t { return i < kit_at_point_.size() ? kit_at_point_[i] : std::int16_t(-1); };
++    auto kit_part = [z](std::int16_t k, st::Vec2 pivot, float angle) {
++        LabPart m = lab_detail::shape_part(LabShape::Box, LabTint::Iron, pivot.x, pivot.y, z, 1.0f, 1.0f, 1.0f);
++        m.roll_deg = angle / lab_detail::deg;
++        m.kit = k;
++        return m;
++    };
+     auto add_part = [&v](const LabPart& p) {
+         if (v.part_count < lab_max_world_parts) {
+             LabPart& q = v.parts[static_cast<std::size_t>(v.part_count)];
+@@ -3434,12 +3679,16 @@ void FeelLab::world_view(LabWorldView& v) const {
+             const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
+             const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.20f + sh.y + jolt.y};
+             const float a = swing_of(i);
+-            LabPart glass = shape_part(LabShape::Box, LabTint::Glass, 0.0f, 0.0f, z, 0.24f, 0.36f, 0.24f);
+-            hang(glass, pivot, 0.36f, a, z);
+-            add_part(glass);
+-            LabPart ring = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.125f, 0.16f, 0.08f, 0.02f);
+-            hang(ring, pivot, 0.24f, a, z - 0.125f);
+-            add_part(ring);
++            if (kit_mesh(i) >= 0) {
++                add_part(kit_part(kit_mesh(i), pivot, a));   // stage 2: the generated lantern, hung at the pivot
++            } else {
++                LabPart glass = shape_part(LabShape::Box, LabTint::Glass, 0.0f, 0.0f, z, 0.24f, 0.36f, 0.24f);
++                hang(glass, pivot, 0.36f, a, z);
++                add_part(glass);
++                LabPart ring = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.125f, 0.16f, 0.08f, 0.02f);
++                hang(ring, pivot, 0.24f, a, z - 0.125f);
++                add_part(ring);
++            }
+             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.14f, 0.12f, 0.12f, 0.01f);
+             hang(polish, pivot, 0.26f, a, z - 0.14f);
+             add_part(polish);
+@@ -3495,9 +3744,13 @@ void FeelLab::world_view(LabWorldView& v) const {
+         } else if (p.kind == st::StrikeKind::Bell) {
+             const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
+             const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.28f + sh.y + jolt.y};
+-            LabPart bell = shape_part(LabShape::Cylinder, LabTint::Brass, 0.0f, 0.0f, z, 0.30f, 0.40f, 0.30f);
+-            hang(bell, pivot, 0.46f, swing_of(i), z);
+-            add_part(bell);
++            if (kit_mesh(i) >= 0) {
++                add_part(kit_part(kit_mesh(i), pivot, swing_of(i)));   // stage 2: the generated bell
++            } else {
++                LabPart bell = shape_part(LabShape::Cylinder, LabTint::Brass, 0.0f, 0.0f, z, 0.30f, 0.40f, 0.30f);
++                hang(bell, pivot, 0.46f, swing_of(i), z);
++                add_part(bell);
++            }
+             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
+             hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
+             add_part(polish);
+@@ -3512,16 +3765,20 @@ void FeelLab::world_view(LabWorldView& v) const {
+             const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
+             const st::Vec2 pivot{p.at.x + sh.x + jolt.x, -0.46f + 2.6f + sh.y + jolt.y};
+             const float drop = pivot.y - p.at.y + 0.17f;
+-            LabPart rods = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.30f, drop - 0.34f, 0.02f);
+-            hang(rods, pivot, drop - 0.34f, swing_of(i), z);
+-            // rods hang from the pivot: their base is drop - 0.34 below it
+-            add_part(rods);
+-            LabPart plate = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.52f, 0.34f, 0.04f);
+-            hang(plate, pivot, drop, swing_of(i), z);
+-            add_part(plate);
+-            LabPart edge = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.025f, 0.52f, 0.04f, 0.01f);
+-            hang(edge, pivot, drop - 0.30f, swing_of(i), z - 0.025f);
+-            add_part(edge);
++            if (kit_mesh(i) >= 0) {
++                add_part(kit_part(kit_mesh(i), pivot, swing_of(i)));   // stage 2: the generated board on its chains
++            } else {
++                LabPart rods = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.30f, drop - 0.34f, 0.02f);
++                hang(rods, pivot, drop - 0.34f, swing_of(i), z);
++                // rods hang from the pivot: their base is drop - 0.34 below it
++                add_part(rods);
++                LabPart plate = shape_part(LabShape::Box, LabTint::Chalk, 0.0f, 0.0f, z, 0.52f, 0.34f, 0.04f);
++                hang(plate, pivot, drop, swing_of(i), z);
++                add_part(plate);
++                LabPart edge = shape_part(LabShape::Box, LabTint::Brass, 0.0f, 0.0f, z - 0.025f, 0.52f, 0.04f, 0.01f);
++                hang(edge, pivot, drop - 0.30f, swing_of(i), z - 0.025f);
++                add_part(edge);
++            }
+             LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.03f, 0.12f, 0.12f, 0.01f);
+             hang(polish, pivot, drop - 0.11f, swing_of(i), z - 0.03f);
+             add_part(polish);
+@@ -3549,6 +3806,26 @@ void FeelLab::world_view(LabWorldView& v) const {
+             if (cap > 0.01f) add_glow(LabGlowKind::Ribbon, st::Vec3{at.x, at.y + 0.02f, at.z - 0.02f}, 0.14f + 0.12f * cap, 1.0f, 0.90f, 0.62f, 8.0f * cap);
+         }
+     }
++    // stage 2: the generated posts and bollards (their stand-ins are statics); a struck one answers: a post's column
++    // rings a few millimetres at its top (turned about its foot), a bollard jolts (iron_answer, the answer's length)
++    for (std::size_t k = 0; k < kit_post_.size(); ++k) {
++        st::Vec2 ans;
++        if (breath_style_ == LabBreathStyle::On) {
++            for (std::size_t q = 0; q < kit_answer_of_point_.size(); ++q) {
++                if (kit_answer_of_point_[q] == kit_post_[k]) ans = ans + show_.iron_answer(static_cast<std::int32_t>(q));
++            }
++        }
++        const st::Vec3 foot = kit_post_pos_[k];
++        LabPart m = shape_part(LabShape::Box, LabTint::Iron, foot.x, foot.y, foot.z, 1.0f, 1.0f, 1.0f);
++        m.kit = kit_post_[k];
++        if (kit_post_is_bollard_[k] != 0u) {
++            m.base = st::Vec3{foot.x + lab_kit_jolt_m * ans.x, foot.y + 0.2f * lab_kit_jolt_m * ans.y, foot.z};
++            m.roll_deg = -(0.5f * lab_kit_jolt_m * ans.x / 0.6f) / lab_detail::deg;
++        } else {
++            m.roll_deg = -(lab_kit_ring_m * ans.x / 2.6f) / lab_detail::deg;   // its top moves lab_kit_ring_m
++        }
++        add_part(m);
++    }
+     // the pigeon (a body and a head; it hops when the pole is gathered near it)
+     if (!world_.living.empty()) {
+         const st::StrikeLiving& L = world_.living[0];
+@@ -3600,8 +3877,24 @@ void FeelLab::world_view(LabWorldView& v) const {
+         }
+         for (std::int32_t i = 0; i < show_.spark_count(); ++i) {
+             const ShowMote m = show_.spark(i);
+-            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+             const ShowMote t = show_.spark_tail(i);
++            if (m.intensity > 0.0f && t.intensity > 0.0f) {
++                // stage 2 (PC round O: "a spark is two discs"): head and tail as ONE long thin quad along its velocity,
++                // from the tail's far edge to the head's, in the head's colour and level
++                const float dx = m.pos.x - t.pos.x;
++                const float dy = m.pos.y - t.pos.y;
++                const float len = std::sqrt(dx * dx + dy * dy);
++                const st::Vec3 mid{0.5f * (m.pos.x + t.pos.x), 0.5f * (m.pos.y + t.pos.y), m.pos.z};
++                const std::int32_t before = v.glow_count;
++                add_glow(LabGlowKind::Ribbon, mid, len + 0.5f * (m.size + t.size), m.r, m.g, m.b, m.intensity, 0.5f * m.size);
++                if (v.glow_count > before) {
++                    const float ang = st::det_atan2_deg(dy, dx);
++                    // (a streak lying exactly along +x is still a streak: never exactly 0, the square's mark)
++                    v.glows[static_cast<std::size_t>(before)].angle_deg = ang != 0.0f ? ang : 1.0e-3f;
++                }
++                continue;
++            }
++            if (m.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, m.pos, m.size, m.r, m.g, m.b, m.intensity);
+             if (t.intensity > 0.0f) add_glow(LabGlowKind::Ribbon, t.pos, t.size, t.r, t.g, t.b, t.intensity);
+         }
+         for (std::int32_t j = 0; j < show_streak; ++j) {
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index 1023dd1..6f6aeef 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -205,10 +205,14 @@ struct LabCard {
+ // One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).
+ struct LabStatic {
+     std::string asset;
+-    st::Vec3 pos;                 // the asset's origin (scene metres); scale 1, no rotation
+-    std::string slot;             // the emissive slot the shell drives ("emit_card")
++    st::Vec3 pos;                 // the asset's origin (scene metres); no rotation
++    std::string slot;             // the emissive slot the shell drives ("emit_card"); empty: none
+     float nits = 0.0f;
+     bool shadows = false;
++    // Stage 2 (the kit): a kit piece is drawn at scale 1 with no tint (its own lit material); its stand-in, the
++    // lab's pale engine shape, carries the shape's scale and tint as probe_feel.json "statics" do.
++    st::Vec3 scale{1.0f, 1.0f, 1.0f};
++    std::string tint;
+ };
+ 
+ // The cards' brightness, measured in the engine. PC round K (2026-11-28, before the dusk look): 0.8 (house row 34.3
+@@ -237,6 +241,64 @@ void sort_cards_far_to_near(std::vector<LabCard>& cards);
+ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector<bool>* present, std::vector<LabStatic>& out,
+                             std::vector<std::string>& skipped);
+ 
++// Stage 2 of the play line from generated pieces (docs/handoff/briefs/play_line_kit_engine.md): the KIT. Every iron
++// thing of zone 2 and the ground between x 52.4 and 93 names a generated piece (an asset of the set "kit", made by
++// pipeline/cozykit/kit.py from pipeline/playkit/out/manifest.json, whose seeded choice of variants it keeps) and the
++// origin it is drawn at, in probe_feel.json "kit" (feel_tool probe-json --kit, as the cards come from lab_cards.json).
++// Presentation only: no piece is collision, none is part of any digest, and the lab's engine shapes stay the rule's
++// truth and the fallback: a piece whose mesh is not imported draws its stand-in (the pale shapes of before), never
++// nothing.
++//   post, bollard           moving parts (FeelLab::world_view): standing at their foot; a struck post's column rings a
++//                           few millimetres at its top, a struck bollard jolts, for the length of their answer.
++//                           Their stand-ins (shaft, bar, crown, arm, cylinder and brass) are statics.
++//   lantern, bell, board    moving parts hung at their pivot (the lab's own); their stand-ins are world_view's shapes.
++//   gallows, sign_post,     statics at pos, scale 1, no rotation; their stand-ins are statics (a gallows' post and
++//   door_lamp, wall, top    arm, a sign post's shaft and arm to its boards, a door lamp's pale post; the ground has
++//                           none: the strip's blocks stay, and its cards stay unless every ground piece is there).
++// The polished patches at the strike points (A9.2) stay in every case, until the meshes carry worn metal themselves.
++enum class LabKitRole : std::uint8_t { Post, Lantern, Bollard, Bell, Board, Gallows, SignPost, DoorLamp, Wall, Top };
++
++struct LabKitPiece {
++    std::string asset;            // "pk_post_full_c"
++    std::string thing;            // "post_1", "bell", "sign_3", "door_lamp_0", "ground"
++    LabKitRole role = LabKitRole::Post;
++    st::Vec3 pos;                 // its origin (scene metres); a moving part's: its pivot at rest
++    std::int32_t point = -1;      // a moving part's strike point (index into the strip's world.points); -1: a static
++    std::vector<LabStatic> stand_in;   // statics drawn when its mesh is missing (may be empty)
++};
++
++struct LabKit {
++    std::vector<LabKitPiece> pieces;
++    std::vector<std::string> covers;   // the strip's cards the ground replaces (hidden only when every ground piece is there)
++    bool empty() const { return pieces.empty(); }
++};
++
++constexpr std::int32_t lab_max_kit_pieces = 512;   // a LabPart's kit index is 16 bits
++constexpr float lab_kit_ring_m = 0.006f;           // a struck post's top rings this far at its first swing (~0.7 px at 21 m)
++constexpr float lab_kit_jolt_m = 0.02f;            // a struck bollard jolts this far (and a fifth of it up and down)
++const char* kit_role_name(LabKitRole r);
++bool kit_role_from_name(std::string_view name, LabKitRole& out);
++bool kit_role_moving(LabKitRole r);   // post, lantern, bollard, bell, board
++// probe_feel.json "kit" ({"covers": [...], "pieces": [{"asset", "thing", "role", "pos", "point"?, "stand_in"?: [{"asset",
++// "pos", "scale", "tint"}]}]}). A moving part names its strike point by id; it is resolved against world (a point that is
++// not there: the piece is reported and left out). No "kit": empty, true. A broken entry is reported and left out (the lab
++// never fails on its dressing).
++bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages);
++// The frame's statics for the kit. present (may be null = none imported): one flag per piece. A static piece that is
++// there: its mesh at pos (scale 1, no tint); missing: its stand-in. A moving piece: nothing when it is there (world_view
++// draws it), its stand-in when it is missing. ground_complete: every wall and top piece is there (then the cards it
++// covers are hidden). lines: one summary line, and one naming the missing pieces (if any).
++void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
++                       std::vector<std::string>& lines);
++// The cards still shown: every card, less those the kit's ground covers when the ground is complete.
++std::vector<LabCard> cards_not_covered(const std::vector<LabCard>& cards, const LabKit& kit, bool ground_complete);
++// Zone 2's still shapes with the thing each belongs to ("post_1" for post_1.bar's shaft, bar, brass, crown, arm; "bell"
++// for the bell's gallows; "" for a polished patch: those stay in every case). Same parts and order as zone2_statics.
++void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<std::string>& owner);
++// A sign post's stand-in when its mesh is missing: a pale shaft from the lane to G+2.66 and an arm at G+2.6 over its
++// boards (board_x: the boards it carries), as the lab's gallows were drawn (0.10 m shaft, 0.05 m arm).
++void sign_post_stand_in(float post_x, const std::vector<float>& board_x, float z, std::vector<LabPart>& out);
++
+ // Pass K2: the street's look as data. probe_feel.json's optional top-level "look" object, read only when a
+ // backdrop stands behind the strip, overrides (or, for the fog's density, scales) the frame's sky state after
+ // the hour's evaluation, so the pictures, which carry their own air, are not tinted twice. Every field is
+@@ -452,13 +514,17 @@ struct LabGlow {
+     std::int32_t id = 0;
+     LabGlowKind kind = LabGlowKind::Flame;
+     st::Vec3 pos;                 // centre of the quad (scene metres)
+-    float size = 0.1f;            // metres (square)
++    float size = 0.1f;            // metres (square; with an angle or a height: its length)
+     float r = 1.0f;               // linear colour
+     float g = 1.0f;
+     float b = 1.0f;
+     float intensity = 0.0f;       // emissive level; 0 hides it
+     float height = 0.0f;          // pass O (the director, PC round N): metres; 0 = square (size by size). A line of
+                                   // light on the lane (the landing's wave) is a glow longer than it is high
++    // Stage 2 (PC round O: a spark drew as two discs, a ring of sparks as a ring of dots): degrees in the play plane,
++    // counter-clockwise from +x. Non-zero: one long thin quad, size long along the angle and height thick (a spark's
++    // streak along its velocity). 0: as before.
++    float angle_deg = 0.0f;
+ };
+ 
+ struct LabLight {
+@@ -823,6 +889,11 @@ public:
+     float goal_end_hour() const { return goal_end_hour_; }
+     // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
+     void world_view(LabWorldView& out) const;
++    // Stage 2 (the kit): which moving parts world_view draws as generated pieces (presentation only: no digest, record
++    // or rule reads it). present: one flag per kit piece, whether its mesh is imported; a missing one keeps its shapes.
++    // An empty kit (the default) draws the shapes of before.
++    void set_kit(const LabKit& kit, const std::vector<bool>& present);
++    std::int32_t kit_parts_drawn() const;   // pieces world_view draws as meshes (measures, the log)
+     bool page_item_changed() const { return page_item_changed_; }
+     bool camera_switched() const { return camera_switched_; }  // in the last update
+     bool preset_flash() const { return preset_flash_steps_ > 0; }   // "ayar secildi" shows now
+@@ -890,6 +961,14 @@ private:
+     LabBreathStyle breath_style_ = LabBreathStyle::On;     // pass M-2
+     bool breath_camera_ = true;
+     BreathShow show_;                                       // pass M-2: presentation only
++    // stage 2 (the kit), per strike point: the kit piece world_view draws there (-1: the shapes), and for a post
++    // or a bollard the piece's index again on every point whose strike makes it answer (its bar, crown, bracket)
++    std::vector<std::int16_t> kit_at_point_;
++    std::vector<std::int16_t> kit_answer_of_point_;
++    std::vector<std::int16_t> kit_post_;          // kit index of each standing piece (post, bollard) drawn as a mesh
++    std::vector<std::int32_t> kit_post_point_;    // its strike point (bar / top)
++    std::vector<st::Vec3> kit_post_pos_;          // its foot
++    std::vector<std::uint8_t> kit_post_is_bollard_;
+     LabFigure figure_;
+     LabMotion motion_;
+     LabGoal goal_;
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+index bc46335..498d080 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
+@@ -108,6 +108,11 @@ struct LabPart {
+     std::int32_t id = 0;
+     LabShape shape = LabShape::Box;
+     LabTint tint = LabTint::Body;
++    // Stage 2 of the play line from generated pieces: >= 0, this part is a generated piece of the kit (an index into
++    // the LabKit the shell gave FeelLab::set_kit): drawn with that piece's mesh at unit scale, its origin at base,
++    // turned by roll; shape, tint and size are then unused. -1: an engine shape as before. (It sits in the padding
++    // after shape and tint: LabPart keeps its 36 bytes.)
++    std::int16_t kit = -1;
+     st::Vec3 base;
+     st::Vec3 size;
+     float roll_deg = 0.0f;
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
+index 2e877fd..3e048d2 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp
+@@ -43,14 +43,15 @@ namespace
+ 	const TCHAR* const TintColorParameter = TEXT("BaseColor");
+ 
+ 	// The transform of a glow (quad facing the camera, or a small sphere without the glow material).
+-	FTransform GlowTransform(const FSunturnVecS& Pos, float SizeX, float SizeY, bool bQuad)
++	FTransform GlowTransform(const FSunturnVecS& Pos, float SizeX, float SizeY, bool bQuad, float AngleDeg = 0.0f)
+ 	{
+ 		FSunturnXformS X;
+ 		X.Pos = Pos;
+ 		if (bQuad)
+ 		{
+ 			// An engine plane is 1 m square and faces +Y in S; pitched -90 degrees it faces the camera (-Z).
+-			X.Rot = FSunturnProbe::MakeRotation(0.0f, -90.0f, 0.0f);
++			// Stage 2: a glow with an angle is turned about the view axis afterwards (its SizeX along the angle).
++			X.Rot = AngleDeg != 0.0f ? FSunturnProbe::MakeGlowRotation(AngleDeg) : FSunturnProbe::MakeRotation(0.0f, -90.0f, 0.0f);
+ 			X.Scale = FSunturnVecS(SizeX, 1.0f, SizeY);
+ 		}
+ 		else
+@@ -204,7 +205,7 @@ void ASunturnDirector::ApplyDemoVisuals()
+ 		{
+ 			continue;
+ 		}
+-		Comp->SetWorldTransform(GlowTransform(Glow.Pos, Glow.SizeX, Glow.SizeY, bGlow));
++		Comp->SetWorldTransform(GlowTransform(Glow.Pos, Glow.SizeX, Glow.SizeY, bGlow, Glow.AngleDeg));
+ 		// Parameters only when they changed (a dynamic instance per quad, made once).
+ 		const FLinearColor Key(Glow.Color.R, Glow.Color.G, Glow.Color.B, Glow.Intensity);
+ 		const FLinearColor* Applied = DemoGlowApplied.Find(Glow.Id);
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
+index 94d602c..1b6e25f 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
+@@ -41,6 +41,9 @@ struct FSunturnGlowState
+ 	float SizeY = 0.1f;
+ 	FLinearColor Color = FLinearColor(1.0f, 1.0f, 1.0f);   // linear
+ 	float Intensity = 0.0f;        // emissive level; 0 hides it
++	// Stage 2 (the kit brief): degrees in the play plane, counter-clockwise from +X; non-zero turns the quad so its
++	// SizeX runs along that angle (a spark's streak). 0: the quad faces the camera unturned, as before.
++	float AngleDeg = 0.0f;
+ };
+ 
+ struct FSunturnMoteGroup
+@@ -109,6 +112,9 @@ public:
+ 	// Pass K: the feel lab's backdrop cards (probe_feel.json "backdrop") join the statics, far to near, each
+ 	// with its emit_card emission; a card whose asset the manifest does not list is skipped with one log line.
+ 	// Call after Load (the manifest must be read).
++	// Stage 2 (the kit): also places the kit's static pieces (probe_feel.json "kit") whose meshes the manifest lists,
++	// the pale stand-in of every piece it does not list, and tells the lab which moving pieces to draw as meshes; the
++	// cards the kit's ground covers are left out when every ground piece is there.
+ 	void PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
+ 
+ 	// -SunturnHour=<h> on the command line.
+@@ -170,6 +176,9 @@ public:
+ 
+ 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
+ 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
++	// Stage 2: a glow quad (an engine plane pitched -90 degrees to face the camera) turned by AngleDeg in the play
++	// plane afterwards (+X toward +Y): roll(AngleDeg) * pitch(-90).
++	static FSunturnQuatS MakeGlowRotation(float AngleDeg);
+ 
+ 	// ---- KF1 (SunturnProbeKf1.cpp): a fixed frame from probe_kf1.json's "kf1" block ----
+ 	bool IsKf1() const { return Kf1.bActive; }
+@@ -307,6 +316,8 @@ private:
+ 	std::vector<stdemo::LabCard> FeelCards;          // pass K: the street's picture cards (far to near)
+ 	TArray<FSunturnSlotEmission> FeelCardEmission;   // pass K: their emit_card strengths (with the statics)
+ 	bool bFeelBackdrop = false;                      // pass K: a picture stands behind the strip (HUD in cream)
++	stdemo::LabKit FeelKit;                          // stage 2: the play line's generated pieces (probe_feel.json "kit")
++	std::vector<bool> FeelKitPresent;                // stage 2: per piece, whether the manifest lists its mesh
+ 	stdemo::LabLook FeelLook;                        // pass K2: probe_feel.json "look" over the hour's sky (only with a backdrop)
+ 	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
+ 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+index 9aa9801..af64f07 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+@@ -326,6 +326,14 @@ FSunturnQuatS FSunturnProbe::MakeRotation(float YawDeg, float PitchDeg, float Ro
+ 	return Mul(Mul(SunturnSpace::YawQuat(YawDeg), Pitch), Roll);
+ }
+ 
++FSunturnQuatS FSunturnProbe::MakeGlowRotation(float AngleDeg)
++{
++	// Stage 2: the camera-facing quad (pitched -90 degrees), then turned about the view axis: +X toward +Y.
++	const float HalfRoll = 0.5f * AngleDeg * 3.14159265f / 180.0f;
++	const FSunturnQuatS Roll(0.0f, 0.0f, std::sin(HalfRoll), std::cos(HalfRoll));
++	return Mul(Roll, MakeRotation(0.0f, -90.0f, 0.0f));
++}
++
+ bool FSunturnProbe::SetDemoState(const FString& Name)
+ {
+ 	const std::string Utf8(TCHAR_TO_UTF8(*Name));
+@@ -1344,6 +1352,18 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+ 	}
+ 	FeelLab.set_goal_end_hour(GoalEndHour);
+ 	bFeelBackdrop = !FeelCards.empty();
++	// ---- stage 2: the play line's generated pieces (placed and handed to the lab by PlaceFeelBackdrop) ----
++	FeelKit = stdemo::LabKit();
++	FeelKitPresent.clear();
++	std::vector<std::string> KitMessages;
++	if (Root != nullptr)
++	{
++		stdemo::read_probe_feel_kit(*Root, FeelLab.world(), FeelKit, KitMessages);
++	}
++	for (const std::string& Line : KitMessages)
++	{
++		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
++	}
+ 	// ---- pass K2: the street's look over the hour's sky (read only with a backdrop; F5 reloads it) ----
+ 	FeelLook = stdemo::LabLook();
+ 	std::vector<std::string> LookMessages;
+@@ -1363,18 +1383,53 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+ void FSunturnProbe::PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
+ {
+ 	FeelCardEmission.Reset();
+-	if (!bFeelLab || FeelCards.empty())
++	if (!bFeelLab)
++	{
++		return;
++	}
++	// ---- stage 2: the kit. A piece whose mesh the manifest lists is drawn (a static here, a moving part by the lab);
++	// one it does not list draws its pale stand-in (never nothing) ----
++	FeelKitPresent.clear();
++	for (const stdemo::LabKitPiece& Piece : FeelKit.pieces)
++	{
++		FeelKitPresent.push_back(Library.HasManifestMesh(SunturnFiles::Utf8ToString(Piece.asset)));
++	}
++	std::vector<stdemo::LabStatic> KitStatics;
++	std::vector<std::string> KitLines;
++	bool bGroundComplete = false;
++	stdemo::kit_frame_statics(FeelKit, &FeelKitPresent, KitStatics, bGroundComplete, KitLines);
++	FeelLab.set_kit(FeelKit, FeelKitPresent);
++	for (const stdemo::LabStatic& Piece : KitStatics)
++	{
++		FSunturnPlacement Placement;
++		Placement.AssetId = SunturnFiles::Utf8ToString(Piece.asset);
++		Placement.Xform.Pos = ToS(Piece.pos);
++		Placement.Xform.Scale = ToS(Piece.scale);
++		Placement.TintHex = SunturnFiles::Utf8ToString(Piece.tint);
++		Placement.bCastShadows = Piece.shadows;
++		Statics.Add(Placement);
++	}
++	if (!FeelKit.empty())
++	{
++		for (const std::string& Line : KitLines)
++		{
++			Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
++		}
++		Diag.Info(FString::Printf(TEXT("feel lab: kit: %d moving pieces drawn as meshes by the lab"), static_cast<int32>(FeelLab.kit_parts_drawn())));
++	}
++	if (FeelCards.empty())
+ 	{
+ 		return;
+ 	}
++	const std::vector<stdemo::LabCard> ShownCards = stdemo::cards_not_covered(FeelCards, FeelKit, bGroundComplete);
+ 	std::vector<bool> Present;
+-	for (const stdemo::LabCard& Card : FeelCards)
++	for (const stdemo::LabCard& Card : ShownCards)
+ 	{
+ 		Present.push_back(Library.HasManifestMesh(SunturnFiles::Utf8ToString(Card.asset)));
+ 	}
+ 	std::vector<stdemo::LabStatic> CardStatics;
+ 	std::vector<std::string> Skipped;
+-	stdemo::backdrop_frame_statics(FeelCards, &Present, CardStatics, Skipped);
++	stdemo::backdrop_frame_statics(ShownCards, &Present, CardStatics, Skipped);
+ 	for (const std::string& Line : Skipped)
+ 	{
+ 		Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+@@ -1591,6 +1646,23 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 		const stdemo::LabPart& Part = FeelWorld.parts[std::size_t(Index)];
+ 		FSunturnDynamicState State;
+ 		State.Id = 300 + Part.id;
++		if (Part.kit >= 0)
++		{
++			// Stage 2: a generated piece (the lab draws it only when the manifest lists its mesh): its own lit
++			// material (no tint), unit scale, its origin (a hanging part's pivot, a post's foot) at base, turned by roll.
++			if (static_cast<std::size_t>(Part.kit) >= FeelKit.pieces.size())
++			{
++				continue;
++			}
++			State.AssetId = SunturnFiles::Utf8ToString(FeelKit.pieces[std::size_t(Part.kit)].asset);
++			State.TintHex = FString();
++			State.bCastShadows = true;
++			State.Xform.Pos = ToS(Part.base);
++			State.Xform.Scale = FSunturnVecS(1.0f, 1.0f, 1.0f);
++			State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
++			Out.Dynamics.Add(State);
++			continue;
++		}
+ 		State.AssetId = FeelShapeAsset(Part.shape);
+ 		const FString* Tint = FeelLooks.Find(FString(FeelTintKey(Part.tint)));
+ 		State.TintHex = (Tint != nullptr) ? *Tint : FString(TEXT("#ECE7DD"));
+@@ -1610,6 +1682,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 		Glow.SizeY = G.height > 0.0f ? G.height : G.size;   // pass O: a line of light on the lane (the director's one line)
+ 		Glow.Color = FLinearColor(G.r, G.g, G.b);
+ 		Glow.Intensity = G.intensity;
++		Glow.AngleDeg = G.angle_deg;   // stage 2: a spark's streak (0: the square of before)
+ 		DemoGlows.Add(Glow);
+ 	}
+ 	for (int32 Index = 0; Index < FeelWorld.light_count && Index < stdemo::lab_max_lights; ++Index)
 diff --git a/docs/handoff/briefs/play_line_kit_engine.md b/docs/handoff/briefs/play_line_kit_engine.md
 index df617e4..335cf28 100644
 --- a/docs/handoff/briefs/play_line_kit_engine.md
@@ -53,6 +1036,1032 @@ index 0000000..85fc4de
 +
 +## Unreal calls added (kept as I add them)
 +(none yet)
+diff --git a/native/demo/Makefile b/native/demo/Makefile
+index 967d95a..ceb5307 100644
+--- a/native/demo/Makefile
++++ b/native/demo/Makefile
+@@ -48,6 +48,9 @@ FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
+ BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
+ # pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
+ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
++# stage 2 of the play line from generated pieces: the kit's pieces for the lab (cozykit/kit.py wrote them beside the
++# playkit manifest; the assets are in Sunturn/SourceAssets/meshes/kit/)
++KIT := $(REPO)/pipeline/playkit/out/lab_kit.json
+ 
+ DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
+ CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
+@@ -170,7 +173,7 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	@cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_r.txt || \
+ 	  (echo "*** --trace feel: the committed record replayed traces differently from the play-through in configuration $(1)"; exit 1)
+ 	@echo "        [$(1)] --trace feel: the play-through twice and its record replayed give byte-equal body traces"
+-	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
++	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
+ 	  (cat $(BUILD)/$(1)/probe_feel.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
+ 	@cmp -s $(BUILD)/$(1)/probe_feel.json $(FEEL_PROBE) || \
+ 	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_feel.json | head -n 20; \
+@@ -286,7 +289,7 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
+ 	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
+ 
+ probe_feel: $(BUILD)/gcc20/feel_tool
+-	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(FEEL_PROBE)
++	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(FEEL_PROBE)
+ 	@echo "wrote Sunturn/Content/Sunturn/Data/probe_feel.json"
+ 
+ street_previews: $(BUILD)/gcc20/feel_tool
+diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
+index 620a076..27f9475 100644
+--- a/native/demo/feel_tool.cpp
++++ b/native/demo/feel_tool.cpp
+@@ -32,7 +32,7 @@
+ //                                                     byte: a failure for the script record, information only
+ //                                                     for a session. Exit 0 only when every check that counts
+ //                                                     passes.
+-//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
++//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] [--kit <lab_kit.json>] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
+ //                                                     with the street's backdrop.json (the Makefile passes
+ //                                                     pipeline/backdrop/gurup/backdrop.json) the file gains the
+ //                                                     "backdrop" cards and the strip is dressed for dusk; pass S:
+@@ -60,6 +60,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
++#include <initializer_list>
+ #include <string>
+ #include <string_view>
+ #include <vector>
+@@ -315,8 +316,67 @@ std::string strike_json(const stdemo::Strip& strip) {
+ }
+ 
+ // probe_feel.json: the probe file the shell loads with -SunturnProbeFile=probe_feel.
+-std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::string& backdrop_source) {
++// Stage 2 (the kit): one static or stand-in as probe_feel.json writes it.
++std::string static_json(const stdemo::LabStatic& t) {
++    return "{\"asset\": \"" + t.asset + "\", \"pos\": [" + num(static_cast<double>(t.pos.x)) + ", " + num(static_cast<double>(t.pos.y)) + ", " +
++           num(static_cast<double>(t.pos.z)) + "], \"scale\": [" + num(static_cast<double>(t.scale.x)) + ", " + num(static_cast<double>(t.scale.y)) +
++           ", " + num(static_cast<double>(t.scale.z)) + "], \"tint\": \"" + t.tint + "\"" + (t.shadows ? "" : ", \"shadows\": false") + "}";
++}
++
++stdemo::LabStatic stand_in_of(const stdemo::LabPart& p, bool dusk) {
++    stdemo::LabStatic t;
++    t.asset = shape_asset(p.shape);
++    t.pos = p.base;
++    t.scale = p.size;
++    t.tint = dusk ? tint_hex_dusk(p.tint) : tint_hex(p.tint);
++    t.shadows = true;
++    return t;
++}
++
++// probe_feel.json "kit": the pieces of lab_kit.json (cozykit/kit.py) with the stand-in of each (the lab's pale shapes
++// it replaces, taken out of "statics"; a sign post's is a post and an arm over its boards) and the cards it covers.
++std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
++    std::string s = "  \"kit\": {\n";
++    s += "    \"about\": \"Stage 2 of the play line from generated pieces: every iron thing of zone 2 and the ground between x 52.4 and 93 "
++         "as a generated piece (assets of the set kit, cozykit/kit.py, from " + source + "). role post / lantern / bollard / bell / board: "
++         "a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / "
++         "door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is "
++         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.\",\n";
++    s += "    \"covers\": [";
++    for (std::size_t i = 0; i < kit.covers.size(); ++i) s += std::string(i > 0 ? ", " : "") + "\"" + kit.covers[i] + "\"";
++    s += "],\n    \"pieces\": [\n";
++    const stdemo::Strip strip = stdemo::default_strip();
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        const stdemo::LabKitPiece& p = kit.pieces[i];
++        s += "      {\"asset\": \"" + p.asset + "\", \"thing\": \"" + p.thing + "\", \"role\": \"" + stdemo::kit_role_name(p.role) +
++             "\", \"pos\": [" + num(static_cast<double>(p.pos.x)) + ", " + num(static_cast<double>(p.pos.y)) + ", " + num(static_cast<double>(p.pos.z)) + "]";
++        if (p.point >= 0) s += ", \"point\": \"" + strip.world.points[static_cast<std::size_t>(p.point)].id + "\"";
++        if (!p.stand_in.empty()) {
++            s += ", \"stand_in\": [";
++            for (std::size_t k = 0; k < p.stand_in.size(); ++k) s += std::string(k > 0 ? ", " : "") + static_json(p.stand_in[k]);
++            s += "]";
++        }
++        s += std::string("}") + (i + 1 < kit.pieces.size() ? "," : "") + "\n";
++    }
++    s += "    ]\n  },\n";
++    return s;
++}
++
++std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::string& backdrop_source, const stdemo::LabKit* kit_in = nullptr,
++                       const std::string& kit_source = std::string()) {
+     const bool dusk = !cards.empty();
++    // stage 2: the kit's pieces take their stand-ins out of "statics" (filled below as the statics are written)
++    stdemo::LabKit kit;
++    if (kit_in != nullptr) kit = *kit_in;
++    auto kit_piece = [&kit](const std::string& thing, std::initializer_list<stdemo::LabKitRole> roles) -> stdemo::LabKitPiece* {
++        for (stdemo::LabKitPiece& p : kit.pieces) {
++            if (p.thing != thing) continue;
++            for (const stdemo::LabKitRole r : roles) {
++                if (p.role == r) return &p;
++            }
++        }
++        return nullptr;
++    };
+     const stdemo::Strip strip = stdemo::default_strip();
+     const stdemo::LabCameraParams cam;
+     std::string s = "{\n";
+@@ -405,6 +465,22 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+         const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
+         const double h = top - static_cast<double>(b.y0);
+         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
++        if (b.round && !kit.empty()) {
++            // stage 2: a door-lamp post the kit replaces (its piece stands at the same x): its stand-in
++            stdemo::LabKitPiece* door = nullptr;
++            for (stdemo::LabKitPiece& p : kit.pieces) {
++                if (p.role == stdemo::LabKitRole::DoorLamp && std::fabs(static_cast<double>(p.pos.x) - cx) < 0.05) door = &p;
++            }
++            if (door != nullptr) {
++                stdemo::LabStatic t;
++                t.asset = "shape_cylinder";
++                t.pos = st::Vec3{static_cast<float>(cx), b.y0, static_cast<float>(cz)};
++                t.scale = st::Vec3{static_cast<float>(w), static_cast<float>(h), static_cast<float>(d)};
++                t.tint = dusk ? look_tint_dusk(b.look) : look_tint(b.look);
++                door->stand_in.push_back(t);
++                continue;
++            }
++        }
+         items.push_back(std::string("    {\"asset\": \"") + (b.round ? "shape_cylinder" : "shape_cube") + "\", \"pos\": [" + num(cx) + ", " +
+                         num(static_cast<double>(b.y0)) + ", " + num(cz) + "], \"scale\": [" + num(w) + ", " + num(h) + ", " + num(d) +
+                         "], \"tint\": \"" + (east_end ? east_wall_tint : (dusk ? look_tint_dusk(b.look) : look_tint(b.look))) + "\"}");
+@@ -423,8 +499,16 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+     }
+     // zone 2's still iron (phase B): posts, bars, crowns, brackets, bollards, gallows, brass and polish
+     std::vector<stdemo::LabPart> iron;
+-    stdemo::zone2_statics(strip, iron);
+-    for (const stdemo::LabPart& p : iron) {
++    std::vector<std::string> owner;
++    stdemo::zone2_statics_owned(strip, iron, owner);
++    for (std::size_t k = 0; k < iron.size(); ++k) {
++        const stdemo::LabPart& p = iron[k];
++        // stage 2: a shape of a thing the kit draws goes to that piece's stand-in (a polished patch has no owner: it stays)
++        if (stdemo::LabKitPiece* piece = owner[k].empty() ? nullptr :
++                kit_piece(owner[k], {stdemo::LabKitRole::Post, stdemo::LabKitRole::Bollard, stdemo::LabKitRole::Gallows})) {
++            piece->stand_in.push_back(stand_in_of(p, dusk));
++            continue;
++        }
+         items.push_back(std::string("    {\"asset\": \"") + shape_asset(p.shape) + "\", \"pos\": [" + num(static_cast<double>(p.base.x)) + ", " +
+                         num(static_cast<double>(p.base.y)) + ", " + num(static_cast<double>(p.base.z)) + "], \"scale\": [" +
+                         num(static_cast<double>(p.size.x)) + ", " + num(static_cast<double>(p.size.y)) + ", " + num(static_cast<double>(p.size.z)) +
+@@ -434,6 +518,25 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+         s += items[i] + (i + 1 < items.size() ? ",\n" : "\n");
+     }
+     s += "  ],\n";
++    if (!kit.empty()) {
++        // a sign post's stand-in: a post and an arm over the boards nearest to it
++        for (stdemo::LabKitPiece& post : kit.pieces) {
++            if (post.role != stdemo::LabKitRole::SignPost) continue;
++            std::vector<float> boards;
++            for (const stdemo::LabKitPiece& b : kit.pieces) {
++                if (b.role != stdemo::LabKitRole::Board) continue;
++                const stdemo::LabKitPiece* nearest = nullptr;
++                for (const stdemo::LabKitPiece& q : kit.pieces) {
++                    if (q.role == stdemo::LabKitRole::SignPost && (nearest == nullptr || std::fabs(q.pos.x - b.pos.x) < std::fabs(nearest->pos.x - b.pos.x))) nearest = &q;
++                }
++                if (nearest == &post) boards.push_back(b.pos.x);
++            }
++            std::vector<stdemo::LabPart> parts;
++            stdemo::sign_post_stand_in(post.pos.x, boards, post.pos.z, parts);
++            for (const stdemo::LabPart& p : parts) post.stand_in.push_back(stand_in_of(p, dusk));
++        }
++        s += kit_json(kit, kit_source);
++    }
+     s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
+     s += "  \"strike\": " + strike_json(strip) + ",\n";
+     s += "  \"lab\": {\n";
+@@ -2001,7 +2104,30 @@ int main(int argc, char** argv) {
+             }
+             source += "; the strip's faces (pass S) from " + src;
+         }
+-        out(probe_json(cards, source));
++        // stage 2: the kit (cozykit/kit.py writes lab_kit.json beside the playkit manifest)
++        const std::string kit_path = arg_value(argc, argv, "--kit", "");
++        stdemo::LabKit kit;
++        std::string kit_src;
++        if (!kit_path.empty()) {
++            std::string text;
++            st::json::Value root;
++            st::json::ParseError pe;
++            std::vector<std::string> messages;
++            const bool ok = read_file(kit_path, text) && st::json::parse("{\"kit\": " + text + "}", root, pe) &&
++                            stdemo::read_probe_feel_kit(root, stdemo::default_strip().world, kit, messages) && messages.empty() && !kit.empty();
++            if (!ok) {
++                std::fprintf(stderr, "feel_tool probe-json: cannot use %s\n", kit_path.c_str());
++                for (const std::string& m : messages) {
++                    std::fprintf(stderr, "  %s\n", m.c_str());
++                }
++                return 1;
++            }
++            kit_src = kit_path;
++            while (kit_src.rfind("../", 0) == 0) {
++                kit_src = kit_src.substr(3);
++            }
++        }
++        out(probe_json(cards, source, kit.empty() ? nullptr : &kit, kit_src));
+         return 0;
+     }
+     if (cmd == "dump-strip") return cmd_dump_strip();
+diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
+index 60bcf5a..e84dc72 100644
+--- a/native/demo/test_feel_b.cpp
++++ b/native/demo/test_feel_b.cpp
+@@ -1366,6 +1366,271 @@ void test_street_look(Suite& s) {
+              "the day without a picture: the dark ink");
+ }
+ 
++// ------------------------------------------------------------------------------------------------
++// Stage 2 of the play line from generated pieces (docs/handoff/briefs/play_line_kit_engine.md): the kit.
++std::string repo_dir() {
++    return g_data_dir + "/../../../..";   // Data -> Sunturn -> Content -> Sunturn -> the repository
++}
++
++bool read_committed_kit(Suite& s, stdemo::LabKit& kit) {
++    std::string text;
++    st::json::Value root;
++    st::json::ParseError pe;
++    if (!read_file(g_data_dir + "/probe_feel.json", text) || !st::json::parse(text, root, pe)) {
++        s.expect(false, "probe_feel.json parses");
++        return false;
++    }
++    std::vector<std::string> messages;
++    const bool ok = stdemo::read_probe_feel_kit(root, stdemo::default_strip().world, kit, messages);
++    s.expect(ok && messages.empty(), "probe_feel.json's \"kit\" reads cleanly" + (messages.empty() ? std::string() : ": " + messages[0]));
++    return ok;
++}
++
++// Every asset the lab names is in the kit's set with its sidecar (Sunturn/SourceAssets/meshes/kit/).
++void test_kit_assets(Suite& s) {
++    stdemo::LabKit kit;
++    if (!read_committed_kit(s, kit)) return;
++    s.expect(kit.pieces.size() >= 30, "the kit names its pieces (" + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) + ")");
++    std::int32_t missing = 0;
++    std::int32_t bad_sidecar = 0;
++    std::string first;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        const std::string base = repo_dir() + "/Sunturn/SourceAssets/meshes/kit/" + p.asset;
++        std::string glb;
++        std::string side;
++        const bool have = read_file(base + ".glb", glb) && read_file(base + ".asset.json", side);
++        if (!have) {
++            ++missing;
++            if (first.empty()) first = p.asset;
++            continue;
++        }
++        st::json::Value sc;
++        st::json::ParseError pe;
++        const bool sc_ok = st::json::parse(side, sc, pe) && sc.find("assetId") != nullptr && sc.find("assetId")->is_string() &&
++                           sc.find("assetId")->as_string() == p.asset && sc.find("set") != nullptr && sc.find("set")->is_string() &&
++                           sc.find("set")->as_string() == "kit" && sc.find("profile") != nullptr && sc.find("profile")->is_string() &&
++                           sc.find("profile")->as_string() == "kit" && glb.size() < 8u * 1024u * 1024u;
++        if (!sc_ok) {
++            ++bad_sidecar;
++            if (first.empty()) first = p.asset;
++        }
++    }
++    s.expect(missing == 0, "every named asset has its .glb and sidecar in the kit's set (missing " + st::fmt_int(missing) + (first.empty() ? "" : ", first " + first) + ")");
++    s.expect(bad_sidecar == 0, "every sidecar names its asset, the set kit and the profile kit, every file under 8 MB (" + st::fmt_int(bad_sidecar) + " bad)");
++    // every moving piece found its strike point; every static piece has its origin on the lane or the ground's planes
++    std::int32_t moving = 0;
++    std::int32_t moving_ok = 0;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        if (!stdemo::kit_role_moving(p.role)) continue;
++        ++moving;
++        moving_ok += p.point >= 0 ? 1 : 0;
++    }
++    s.expect(moving == 25 && moving_ok == moving, "25 moving pieces (6 posts, 6 lanterns, 6 bollards, 3 bells, 4 boards), each on its strike point (" +
++                                                      st::fmt_int(moving_ok) + " of " + st::fmt_int(moving) + ")");
++}
++
++// No rule point moved: stage 1's table (pipeline/playkit/out/play_line_table.json) against the lab's own points.
++void test_kit_rule_points(Suite& s) {
++    std::string text;
++    st::json::Value root;
++    st::json::ParseError pe;
++    s.expect(read_file(repo_dir() + "/pipeline/playkit/out/play_line_table.json", text) && st::json::parse(text, root, pe),
++             "stage 1's table of the play line parses");
++    const st::json::Value* things = root.find("things");
++    if (things == nullptr || !things->is_array()) {
++        s.expect(false, "the table lists its things");
++        return;
++    }
++    const stdemo::Strip strip = stdemo::default_strip();
++    const float lane = root.find("lane_y") != nullptr ? root.find("lane_y")->as_float(-0.46f) : -0.46f;
++    std::int32_t matched = 0;
++    float worst = 0.0f;
++    std::string worst_id;
++    for (std::size_t i = 0; i < things->size(); ++i) {
++        const st::json::Value& t = things->at(i);
++        const std::string id(t.find("id")->as_string());
++        float fx = 0.0f;
++        float fy = lane;
++        const st::json::Value* foot = t.find("foot");
++        if (foot != nullptr && foot->is_array() && foot->size() == 2) {
++            fx = foot->at(0).as_float(0.0f);
++            fy = foot->at(1).as_float(lane);
++        } else if (const st::json::Value* ax = t.find("at_x")) {
++            fx = ax->as_float(0.0f);
++        }
++        const st::json::Value* rule = t.find("rule");
++        for (std::size_t k = 0; rule != nullptr && k < rule->size(); ++k) {
++            const st::json::Member& m = rule->member(k);
++            std::string name(m.key);
++            if (name == "cap") name = "top";
++            if (name == "board") name = "sign";
++            const std::int32_t pi = point_index(strip.world, id + "." + name);
++            if (pi < 0) {
++                s.expect(false, "the lab has the table's point " + id + "." + name);
++                continue;
++            }
++            const st::Vec2 at = strip.world.points[static_cast<std::size_t>(pi)].at;
++            const float d = st::max_of(std::fabs(at.x - (fx + m.value.at(0).as_float(0.0f))), std::fabs(at.y - (fy + m.value.at(1).as_float(0.0f))));
++            if (d > worst) {
++                worst = d;
++                worst_id = id + "." + name;
++            }
++            ++matched;
++        }
++    }
++    s.expect(matched == static_cast<std::int32_t>(strip.world.points.size()), "the table names every strike point of the lab (" + st::fmt_int(matched) + " of " +
++                                                                              st::fmt_int(static_cast<std::int64_t>(strip.world.points.size())) + ")");
++    s.expect(worst < 0.0005f, "no rule point moved: the largest difference " + f3(static_cast<double>(worst)) + " m" + (worst_id.empty() ? "" : " (" + worst_id + ")"));
++}
++
++// The fallback: a missing mesh draws the pale shapes (never nothing); a present one draws the piece instead of them.
++void test_kit_fallback(Suite& s) {
++    stdemo::LabKit kit;
++    if (!read_committed_kit(s, kit)) return;
++    // nothing imported: every stand-in, no mesh, the cards stay
++    std::vector<stdemo::LabStatic> none;
++    std::vector<std::string> lines;
++    bool ground = true;
++    stdemo::kit_frame_statics(kit, nullptr, none, ground, lines);
++    std::size_t stand_ins = 0;
++    for (const stdemo::LabKitPiece& p : kit.pieces) stand_ins += p.stand_in.size();
++    bool any_mesh = false;
++    for (const stdemo::LabStatic& t : none) any_mesh = any_mesh || t.asset.rfind("pk_", 0) == 0;
++    s.expect(none.size() == stand_ins && !any_mesh && !ground, "nothing imported: the " + st::fmt_int(static_cast<std::int64_t>(stand_ins)) +
++                                                                   " pale shapes, no piece, the ground's cards stay");
++    // every still thing has a stand-in: 6 posts, 6 bollards, 3 gallows, 3 sign posts, 2 door lamps
++    std::int32_t with = 0;
++    std::int32_t things = 0;
++    for (const stdemo::LabKitPiece& p : kit.pieces) {
++        if (p.role == stdemo::LabKitRole::Post || p.role == stdemo::LabKitRole::Bollard || p.role == stdemo::LabKitRole::Gallows ||
++            p.role == stdemo::LabKitRole::SignPost || p.role == stdemo::LabKitRole::DoorLamp) {
++            ++things;
++            with += p.stand_in.empty() ? 0 : 1;
++        }
++    }
++    s.expect(things == 20 && with == things, "every post, bollard, gallows, sign post and door lamp has its pale stand-in (" + st::fmt_int(with) + " of " +
++                                                 st::fmt_int(things) + ")");
++    // the 8.9 m sign gallows is gone: no still shape is wider than 2 m above the lane
++    std::vector<stdemo::LabPart> parts;
++    stdemo::zone2_statics(stdemo::default_strip(), parts);
++    bool long_arm = false;
++    for (const stdemo::LabPart& q : parts) long_arm = long_arm || q.size.x > 2.0f;
++    s.expect(!long_arm, "the 8.9 m sign gallows is no longer drawn");
++    // everything imported: one mesh per static piece, no stand-in, the ground complete and its cards hidden
++    std::vector<bool> all(kit.pieces.size(), true);
++    std::vector<stdemo::LabStatic> full;
++    lines.clear();
++    stdemo::kit_frame_statics(kit, &all, full, ground, lines);
++    std::size_t statics = 0;
++    for (const stdemo::LabKitPiece& p : kit.pieces) statics += stdemo::kit_role_moving(p.role) ? 0u : 1u;
++    bool only_meshes = true;
++    for (const stdemo::LabStatic& t : full) only_meshes = only_meshes && t.asset.rfind("pk_", 0) == 0 && t.scale.x == 1.0f && t.tint.empty();
++    s.expect(full.size() == statics && only_meshes && ground, "all imported: " + st::fmt_int(static_cast<std::int64_t>(statics)) +
++                                                                 " static pieces at scale 1 with no tint, the ground complete");
++    std::vector<stdemo::LabCard> cards;
++    for (const std::string& c : kit.covers) {
++        stdemo::LabCard card;
++        card.asset = c;
++        cards.push_back(card);
++    }
++    stdemo::LabCard other;
++    other.asset = "bkd_serit_17";
++    cards.push_back(other);
++    s.expect(!kit.covers.empty() && stdemo::cards_not_covered(cards, kit, true).size() == 1 &&
++                 stdemo::cards_not_covered(cards, kit, false).size() == cards.size(),
++             "the ground's cards hidden only when the ground is complete (" + st::fmt_int(static_cast<std::int64_t>(kit.covers.size())) + " covered)");
++    // one ground piece missing: the ground incomplete, the cards stay
++    std::vector<bool> one_off = all;
++    for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
++        if (kit.pieces[i].role == stdemo::LabKitRole::Wall) {
++            one_off[i] = false;
++            break;
++        }
++    }
++    stdemo::kit_frame_statics(kit, &one_off, full, ground, lines);
++    s.expect(!ground, "a wall tile missing: the ground is not complete (the cards stay)");
++    // the moving parts: with every mesh the lab draws 25 pieces and no lantern glass; without, the shapes of before
++    FeelLab lab = make_lab(stdemo::default_strip().start_b);
++    stdemo::LabWorldView before;
++    lab.world_view(before);
++    lab.set_kit(kit, all);
++    stdemo::LabWorldView v;
++    lab.world_view(v);
++    std::int32_t meshes = 0;
++    std::int32_t glass = 0;
++    std::int32_t polish = 0;
++    bool unit = true;
++    bool rest = true;
++    for (std::int32_t i = 0; i < v.part_count; ++i) {
++        const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
++        if (q.kit >= 0) {
++            ++meshes;
++            const stdemo::LabKitPiece& p = kit.pieces[static_cast<std::size_t>(q.kit)];
++            unit = unit && q.size.x == 1.0f && q.size.y == 1.0f && q.size.z == 1.0f;
++            // at rest (nothing struck, nothing swinging at the start) each piece stands at its manifest origin
++            rest = rest && std::fabs(q.base.x - p.pos.x) < 0.002f && std::fabs(q.base.y - p.pos.y) < 0.002f;
++        }
++        glass += q.tint == stdemo::LabTint::Glass ? 1 : 0;
++        polish += q.tint == stdemo::LabTint::Polish ? 1 : 0;
++    }
++    s.expect(meshes == 25 && lab.kit_parts_drawn() == 25, "every mesh present: 25 pieces drawn as meshes (" + st::fmt_int(meshes) + ")");
++    s.expect(glass == 0 && polish == 13, "no lantern glass box; the polished patches stay on every port, bell and sign (" + st::fmt_int(polish) + ")");
++    s.expect(unit && rest, "a piece is drawn at unit scale, at rest at the origin its manifest names (its pivot)");
++    s.expect(v.part_count <= stdemo::lab_max_world_parts && v.part_count <= before.part_count + 12,
++             "within lab_max_world_parts (" + st::fmt_int(v.part_count) + " parts, " + st::fmt_int(before.part_count) + " before)");
++    // the meshes missing again: the shapes of before, part for part
++    lab.set_kit(kit, std::vector<bool>(kit.pieces.size(), false));
++    lab.world_view(v);
++    bool same = v.part_count == before.part_count;
++    for (std::int32_t i = 0; same && i < v.part_count; ++i) {
++        const stdemo::LabPart& a = v.parts[static_cast<std::size_t>(i)];
++        const stdemo::LabPart& b = before.parts[static_cast<std::size_t>(i)];
++        same = a.kit < 0 && a.tint == b.tint && a.base.x == b.base.x && a.base.y == b.base.y && a.size.x == b.size.x;
++    }
++    s.expect(same, "every mesh missing: world_view draws the shapes of before, part for part");
++}
++
++// A glow with an angle: one long thin quad (a spark's streak); the square default stays.
++void test_glow_angle(Suite& s) {
++    stdemo::LabGlow g;
++    s.expect(g.angle_deg == 0.0f && g.height == 0.0f, "a glow is square by default");
++    // run the showpiece record far enough that sparks fly, and look for streaks
++    std::string text;
++    if (!read_file(g_data_dir + "/feel_playthrough_breath_replay.txt", text)) {
++        s.expect(false, "the showpiece record exists");
++        return;
++    }
++    stdemo::FeelRecord rec;
++    stdemo::ReplayError err;
++    if (!stdemo::parse_feel_record(text, rec, err)) {
++        s.expect(false, "the showpiece record reads");
++        return;
++    }
++    FeelLab lab;
++    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
++    stdemo::FeelReplay rp;
++    std::string why;
++    if (!rp.begin(rec, lab, 0.0f, why)) {
++        s.expect(false, "the showpiece record replays: " + why);
++        return;
++    }
++    std::int32_t streaks = 0;
++    bool thin = true;
++    for (std::int32_t step = 0; !rp.finished() && step < 40000; ++step) {
++        rp.step(lab, nullptr);
++        if (step % 4 != 0) continue;
++        stdemo::LabWorldView v;
++        lab.world_view(v);
++        for (std::int32_t i = 0; i < v.glow_count; ++i) {
++            const stdemo::LabGlow& q = v.glows[static_cast<std::size_t>(i)];
++            if (q.angle_deg == 0.0f) continue;
++            ++streaks;
++            thin = thin && q.height > 0.0f && q.height < q.size;
++        }
++    }
++    s.expect(streaks > 20 && thin, "sparks in flight draw as streaks along their velocity, longer than thick (" + st::fmt_int(streaks) + ")");
++}
++
+ int main(int argc, char** argv) {
+     std::string filter;
+     for (int i = 1; i < argc; ++i) {
+@@ -1395,6 +1660,10 @@ int main(int argc, char** argv) {
+         {"goal_light_them_all", test_goal_light_them_all},
+         {"backdrop_cards", test_backdrop_cards},
+         {"street_look", test_street_look},
++        {"kit_assets", test_kit_assets},
++        {"kit_rule_points", test_kit_rule_points},
++        {"kit_fallback", test_kit_fallback},
++        {"glow_angle", test_glow_angle},
+     };
+     Suite s;
+     std::int32_t run = 0;
+diff --git a/pipeline/cozykit/kit.py b/pipeline/cozykit/kit.py
+new file mode 100644
+index 0000000..8e3209f
+--- /dev/null
++++ b/pipeline/cozykit/kit.py
+@@ -0,0 +1,489 @@
++"""The play line's KIT: stage 1's generated pieces (pipeline/playkit/out/) as assets of the project.
++
++usage (from pipeline/, with the venv's python: needs numpy and pillow):
++  python -m cozykit.kit [--manifest playkit/out/manifest.json] [--out <root>] [--no-catalog]
++    --out R        write meshes / previews / lab_kit.json under R instead of the repository (tests)
++    --no-catalog   do not merge the pk_* entries into Content/Sunturn/Data/assets.json
++
++The same road as the backdrop cards (cozykit/cards.py): one GLB and one sidecar per asset in
++Sunturn/SourceAssets/meshes/kit/ (set folder "kit", ids pk_* as stage 1 named them), profile "kit" (LIT: the
++piece's own base colour, normal and metallic-roughness maps, imported with the glTF importer's own material),
++a preview JPG under previews/assets/kit/ and the assets.json entries. Then the lab's data: lab_kit.json beside
++the manifest (feel_tool probe-json --kit reads it, as it reads the strip's lab_cards.json).
++
++What it does to stage 1's files (pure Python: no Blender; byte-stable for the same input):
++  - names: node and mesh are the asset id; every material slot is named in the slot vocabulary by the piece it
++    came from (opaque_iron: the lamp post; opaque_bracket: the bell bracket's arm; opaque_bronze: the bell;
++    opaque_sign: the shop sign; opaque_lantern: the wall lantern; opaque_stone: the bollard, the step street and
++    the garden wall);
++  - only the assets the lab places (manifest "placements" and "ground") are written;
++  - the GROUND's mirrored and turned tiles are BAKED as assets of their own (no negative scale reaches the
++    engine): scale (-1, 1) -> <id>_mx (mirrored across x), (1, -1) -> <id>_my (flipped), (-1, -1) -> <id>_mxy
++    (turned 180 degrees about the face normal: no mirror). Positions and normals are reflected; a mirror (an
++    odd number of reflected axes) reverses every triangle's winding so the front stays the front. Unreal builds
++    the tangents from the mirrored geometry at import (the files carry none);
++  - the ground stays between the manifest's limits (x 52.4 .. 93.0, stage 1's coverage): a tile that runs more
++    than 0.10 m past a limit is cut there (triangles whose centre lies past it are dropped) and baked as an asset
++    of its own, <variant id>_<w|e>[n]<cm from its origin to the cut; n: on its -x side>; past the limits the east end and the void stay
++    as stage 2a left them (the strip's own cards);
++  - the cards the kit's ground covers (pipeline/backdrop/serit/lab_cards.json: a front face or a top lying wholly
++    inside the limits) are named in lab_kit.json "covers": the lab hides them only when every ground tile is there.
++"""
++import hashlib
++import io
++import json
++import os
++import sys
++
++import numpy as np
++
++from . import KIT_VERSION
++from . import glb as glbmod
++from . import paths, sidecar
++from . import profile as profmod
++
++SET = 'kit'
++ID_PREFIX = 'pk'
++PROFILE = 'kit'
++CATEGORY = 'kit'
++GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(52.4, 93.0, ...))
++CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
++DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
++LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
++PIECE_RENDERS = os.path.join(paths.REPO, 'previews', 'feel_lab', 'kit', 'pieces')
++ROUND1 = os.path.join(paths.PIPELINE_DIR, '_explore', 'street_kit', 'round1')
++
++# the slot of a material by the round-1 piece its textures came from
++PIECE_SLOT = {'env_lamp_post': 'opaque_iron', 'env_bell_bracket': 'opaque_bracket', 'env_shop_sign': 'opaque_sign',
++              'env_wall_lantern_arm': 'opaque_lantern', 'env_bollard_chain': 'opaque_stone',
++              'env_step_street': 'opaque_stone', 'env_garden_gate': 'opaque_stone'}
++OWN_SLOT = {'pk_bell_bronze': 'opaque_bronze'}     # materials stage 2 made (playkit/fit.py darken_bell)
++VARIANTS = {(1, 1): '', (-1, 1): '_mx', (1, -1): '_my', (-1, -1): '_mxy'}
++MOVING_ROLES = ('lantern', 'bell', 'board')
++# roles the lab draws as moving parts (FeelLab::world_view) and the strike point each hangs on / stands under
++POINT_OF_ROLE = {'post': 'bar', 'lantern': 'port', 'bollard': 'top', 'bell': 'bell', 'board': 'sign'}
++
++
++class KitError(Exception):
++    pass
++
++
++def kit_id_of(asset):
++    if not asset.startswith(ID_PREFIX + '_'):
++        raise KitError('%s: a kit id starts with %s_' % (asset, ID_PREFIX))
++    return asset
++
++
++def material_piece_map():
++    """{material name: round-1 piece id} from the round-1 files' own material names."""
++    out = {}
++    for pid in PIECE_SLOT:
++        d = os.path.join(ROUND1, pid)
++        if not os.path.isdir(d):
++            continue
++        for f in sorted(os.listdir(d)):
++            if f.endswith('.glb'):
++                try:
++                    g = glbmod.read_glb(os.path.join(d, f))
++                except (OSError, glbmod.GlbError):
++                    continue
++                for m in g.json.get('materials', []):
++                    out.setdefault(m.get('name', ''), pid)
++    return out
++
++
++def slot_name(mat_name, pieces):
++    base = mat_name.split('.', 1)[0] if mat_name.startswith('tripo_material_') else mat_name
++    if base in OWN_SLOT:
++        return OWN_SLOT[base]
++    if base in pieces:
++        return PIECE_SLOT[pieces[base]]
++    raise KitError('material %r: no round-1 piece has it (cozykit/kit.py PIECE_SLOT)' % mat_name)
++
++
++# ------------------------------------------------------------------------------------------------
++# geometry
++# ------------------------------------------------------------------------------------------------
++
++def read_prims(g):
++    """[(pos (n,3), nrm (n,3), uv (n,2), idx (m,3), material)] in glTF space."""
++    out = []
++    mesh = g.json['meshes'][0]
++    for p in mesh['primitives']:
++        if p.get('mode', 4) != 4:
++            raise KitError('a primitive is not triangles')
++        a = p['attributes']
++        extra = sorted(k for k in a if k not in ('POSITION', 'NORMAL', 'TEXCOORD_0'))
++        if extra:
++            raise KitError('unexpected attributes %s' % extra)
++        pos = np.asarray(g.accessor(a['POSITION'])[0], np.float64).reshape(-1, 3)
++        nrm = np.asarray(g.accessor(a['NORMAL'])[0], np.float64).reshape(-1, 3)
++        uv = np.asarray(g.accessor(a['TEXCOORD_0'])[0], np.float64).reshape(-1, 2)
++        idx = np.asarray(g.accessor(p['indices'])[0], np.int64).reshape(-1, 3)
++        out.append([pos, nrm, uv, idx, p.get('material', 0)])
++    return out
++
++
++def mirror(prims, sx, sy):
++    """Reflect x (sx -1) and / or y (sy -1), glTF space (= scene x, y). An odd number of reflections reverses the
++    winding."""
++    k = np.array([sx, sy, 1.0])
++    flip = (sx < 0) != (sy < 0)
++    out = []
++    for pos, nrm, uv, idx, m in prims:
++        i2 = idx[:, [0, 2, 1]] if flip else idx
++        out.append([pos * k, nrm * k, uv, i2, m])
++    return out
++
++
++def cut(prims, x_lo, x_hi):
++    """Drop the triangles whose centre lies outside x_lo .. x_hi (glTF x), then the vertices nobody uses."""
++    out = []
++    for pos, nrm, uv, idx, m in prims:
++        cx = pos[idx, 0].mean(1)
++        keep = idx[(cx >= x_lo) & (cx <= x_hi)]
++        if not len(keep):
++            continue
++        used = np.unique(keep)
++        remap = -np.ones(len(pos), np.int64)
++        remap[used] = np.arange(len(used))
++        out.append([pos[used], nrm[used], uv[used], remap[keep], m])
++    if not out:
++        raise KitError('the cut left nothing')
++    return out
++
++
++def x_extent(prims):
++    return (min(float(p[0][:, 0].min()) for p in prims), max(float(p[0][:, 0].max()) for p in prims))
++
++
++def pack(aid, src, prims, pieces):
++    """The asset's GLB: the source's materials and pictures (bytes unchanged), our geometry and names."""
++    js = src.json
++    mats_used = sorted(set(m for *_, m in prims))
++    mat_index = {m: i for i, m in enumerate(mats_used)}
++    tex_used = []
++    mats = []
++    seen_slots = set()
++    for m in mats_used:
++        mat = json.loads(json.dumps(js['materials'][m]))
++        name = slot_name(mat.get('name', ''), pieces)
++        if name in seen_slots:
++            raise KitError('%s: two materials would both be %s' % (aid, name))
++        seen_slots.add(name)
++        mat['name'] = name
++        mat.pop('extras', None)
++        mat.pop('doubleSided', None)
++        mat.pop('alphaMode', None)
++
++        def remap_tex(d):
++            t = d['index']
++            if t not in tex_used:
++                tex_used.append(t)
++            d['index'] = tex_used.index(t)
++            d.pop('texCoord', None) if d.get('texCoord', 0) == 0 else None
++        for key in ('normalTexture', 'occlusionTexture', 'emissiveTexture'):
++            if key in mat:
++                remap_tex(mat[key])
++        pbr = mat.get('pbrMetallicRoughness', {})
++        for key in ('baseColorTexture', 'metallicRoughnessTexture'):
++            if key in pbr:
++                remap_tex(pbr[key])
++        mats.append(mat)
++    images = []
++    for t in tex_used:
++        src_img = js['textures'][t]['source']
++        im = js['images'][src_img]
++        images.append((im.get('name', '%s_%d' % (aid, len(images))), im['mimeType'], src.image_bytes(src_img)))
++    plist = []
++    for pos, nrm, uv, idx, m in prims:
++        n = np.linalg.norm(nrm, axis=1, keepdims=True)
++        nrm = nrm / np.where(n > 0, n, 1.0)
++        plist.append({'pos': [float(v) for v in np.round(pos.astype(np.float32), 6).ravel()],
++                      'nrm': [float(v) for v in nrm.astype(np.float32).ravel()],
++                      'uv': [float(v) for v in uv.astype(np.float32).ravel()],
++                      'idx': [int(v) for v in idx.ravel()], 'material': mat_index[m]})
++    return glbmod.write_glb(aid, plist, mats, images=images, generator='cozykit kit (playkit stage 1 pieces)')
++
++
++# ------------------------------------------------------------------------------------------------
++# plan: what the lab places, and the assets that needs
++# ------------------------------------------------------------------------------------------------
++
++def plan(man, lab_cards=None):
++    """(assets {id: recipe}, pieces [lab entries], covers [card ids]). A recipe: source asset, mirror (sx, sy),
++    cut (x_lo, x_hi in the asset's own frame, or None)."""
++    assets = {}
++    pieces = []
++    for p in man['placements']:
++        aid = kit_id_of(p['asset'])
++        assets.setdefault(aid, dict(source=aid, mirror=(1, 1), cut=None))
++        e = dict(asset=aid, thing=p['thing'], role=p['role'], pos=[round(float(v), 4) for v in p['at']])
++        if p['role'] in POINT_OF_ROLE:
++            e['point'] = '%s.%s' % (p['thing'], POINT_OF_ROLE[p['role']])
++        pieces.append(e)
++    src_ext = {}
++    ground = []
++    for k, g in enumerate(man.get('ground', [])):
++        base = kit_id_of(g['asset'])
++        s = list(g['scale'])
++        sx, sy = int(round(s[0])), int(round(s[1])) if g.get('part') == 'wall' else 1
++        if g.get('part') != 'wall' and len(s) > 2 and int(round(s[2])) != 1:
++            raise KitError('%s: a top tile turned in z is not baked (scale %s)' % (base, s))
++        vid = base + VARIANTS[(sx, sy)]
++        if base not in src_ext:
++            src_ext[base] = x_extent(read_prims(glbmod.read_glb(source_path(man, base))))
++        lo, hi = src_ext[base]
++        lo, hi = (lo, hi) if sx > 0 else (-hi, -lo)
++        x = float(g['at'][0])
++        cut_lo, cut_hi, name = None, None, vid
++        if x + lo < GROUND_X[0] - CUT_SLACK:
++            cut_lo = GROUND_X[0] - x
++            name = '%s_w%s%03d' % (vid, 'n' if cut_lo < 0 else '', int(round(abs(cut_lo) * 100)))
++        if x + hi > GROUND_X[1] + CUT_SLACK:
++            cut_hi = GROUND_X[1] - x
++            name = '%s_e%s%03d' % (vid, 'n' if cut_hi < 0 else '', int(round(abs(cut_hi) * 100)))
++        if cut_lo is not None and cut_hi is not None:
++            raise KitError('%s at %.3f runs past both limits' % (base, x))
++        recipe = dict(source=base, mirror=(sx, sy),
++                      cut=None if cut_lo is None and cut_hi is None else (cut_lo if cut_lo is not None else -1e9,
++                                                                          cut_hi if cut_hi is not None else 1e9))
++        if name in assets and assets[name] != recipe:
++            raise KitError('%s: two different recipes' % name)
++        assets[name] = recipe
++        ground.append(dict(asset=name, thing='ground', role='wall' if g.get('part') == 'wall' else 'top',
++                           pos=[round(float(v), 4) for v in g['at']]))
++    pieces.extend(ground)
++    covers = covered_cards(lab_cards) if lab_cards else []
++    return assets, pieces, covers
++
++
++def covered_cards(lab_cards):
++    """The strip's cards the kit's ground stands in front of: a front face (z <= -0.8) or a top lying wholly inside
++    the limits, at the lane (top -0.46)."""
++    out = []
++    for c in lab_cards.get('backdrop', []):
++        x0, x1 = c['x'] - c['width'] / 2.0, c['x'] + c['width'] / 2.0
++        if x0 < GROUND_X[0] - 0.01 or x1 > GROUND_X[1] + 0.01:
++            continue
++        facing = c.get('facing', 'front')
++        front = facing == 'front' and c['z'] <= -0.8 and abs(c['y'] + c['height'] - (-0.46)) < 0.02
++        top = facing == 'up' and abs(c['y'] - (-0.46)) < 0.02
++        if front or top:
++            out.append(c['asset'])
++    return out
++
++
++def source_path(man, aid):
++    for a in man['assets']:
++        if a['asset'] == aid:
++            return os.path.join(paths.REPO, a['file'])
++    return os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'meshes', aid + '.glb')
++
++
++def manifest_asset(man, aid):
++    for a in man['assets']:
++        if a['asset'] == aid:
++            return a
++    raise KitError('%s is not in the manifest' % aid)
++
++
++class _Spec:
++    def __init__(self, aid, origin, notes, size_reason, moving):
++        self.id = aid
++        self.set = SET
++        self.profile = PROFILE
++        self.category = CATEGORY
++        self.tags = ['kit', 'playkit', 'moving' if moving else 'static']
++        self.layer = 'play'
++        self.sway = 'none'
++        self.origin = origin
++        self.budget = profmod.get(PROFILE).budgets[CATEGORY]
++        self.notes = notes
++        self.size_reason = size_reason
++
++
++def preview(aid, source, prims, mirror_xy, out_path):
++    """Stage 1's render of the piece (previews/feel_lab/kit/pieces/<source>.png) when there is one (mirrored like
++    the asset), else a flat front view of the geometry (grey by the normal's facing): 512 px on a grey checker."""
++    from PIL import Image, ImageDraw
++    from .export import write_if_changed
++    src = os.path.join(PIECE_RENDERS, source + '.png')
++    if os.path.exists(src):
++        im = Image.open(src).convert('RGBA')
++        if mirror_xy[0] < 0:
++            im = im.transpose(Image.FLIP_LEFT_RIGHT)
++        if mirror_xy[1] < 0:
++            im = im.transpose(Image.FLIP_TOP_BOTTOM)
++        bbox = im.getchannel('A').getbbox() if im.mode == 'RGBA' else None
++        if bbox:
++            im = im.crop(bbox)
++    else:
++        allp = np.concatenate([p[0] for p in prims])
++        lo, hi = allp.min(0), allp.max(0)
++        plan_view = (hi[1] - lo[1]) < 0.4 * (hi[2] - lo[2])     # a top tile: seen from above (x across, scene z up)
++        ax = 2 if plan_view else 1
++        span = max(hi[0] - lo[0], hi[ax] - lo[ax], 1e-3)
++        k = 480.0 / span
++        w, h = int((hi[0] - lo[0]) * k) + 16, int((hi[ax] - lo[ax]) * k) + 16
++        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
++        dr = ImageDraw.Draw(im)
++        tris = []
++        for pos, nrm, uv, idx, m in prims:
++            for t in idx:
++                depth = pos[t, 1].mean() if plan_view else -pos[t, 2].mean()   # higher / nearer drawn last
++                facing = -nrm[t, 1].mean() if plan_view else -nrm[t, 2].mean()
++                tris.append((-depth if plan_view else depth, pos[t][:, [0, ax]], facing))
++        tris.sort(key=lambda t: -t[0])
++        for _, p2, nz in tris:
++            g = int(70 + 130 * max(0.0, -nz))
++            dr.polygon([(8 + (x - lo[0]) * k, h - 8 - (y - lo[ax]) * k) for x, y in p2], fill=(g, g - 6, g - 14, 255))
++    im.thumbnail((480, 480))
++    bg = Image.new('RGBA', (512, 512), (96, 96, 96, 255))
++    px = bg.load()
++    for y in range(512):
++        for x in range(512):
++            if ((x // 16) + (y // 16)) % 2:
++                px[x, y] = (128, 128, 128, 255)
++    bg.alpha_composite(im, ((512 - im.size[0]) // 2, (512 - im.size[1]) // 2))
++    buf = io.BytesIO()
++    bg.convert('RGB').save(buf, 'JPEG', quality=88)
++    os.makedirs(os.path.dirname(out_path), exist_ok=True)
++    write_if_changed(out_path, buf.getvalue())
++
++
++def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print):
++    """Build every asset the lab places, its sidecar and preview, and lab_kit.json. Returns (ids, errors)."""
++    from .export import write_if_changed
++    from .validate import check_file
++    with open(manifest_path, encoding='utf-8') as f:
++        man = json.load(f)
++    cards = None
++    if os.path.exists(LAB_CARDS):
++        with open(LAB_CARDS, encoding='utf-8') as f:
++            cards = json.load(f)
++    assets, pieces, covers = plan(man, cards)
++    P = profmod.get(PROFILE)
++    with open(os.path.abspath(__file__), 'rb') as f:
++        tool_bytes = f.read()
++    mat_pieces = material_piece_map()
++    mesh_dir = paths.mesh_dir(SET, out_root)
++    os.makedirs(mesh_dir, exist_ok=True)
++    ids, errors = [], []
++    for aid in sorted(assets):
++        r = assets[aid]
++        spath = source_path(man, r['source'])
++        with open(spath, 'rb') as f:
++            src_bytes = f.read()
++        src = glbmod.read_glb(src_bytes)
++        prims = read_prims(src)
++        sx, sy = r['mirror']
++        if (sx, sy) != (1, 1):
++            prims = mirror(prims, sx, sy)
++        if r['cut'] is not None:
++            prims = cut(prims, r['cut'][0], r['cut'][1])
++        raw = pack(aid, src, prims, mat_pieces)
++        a = manifest_asset(man, r['source'])
++        moving = bool(a.get('moving'))
++        ground = a.get('kind') in ('wall_tile', 'top_tile', 'coping_tile')
++        origin = 'custom' if (moving or ground) else 'ground'
++        how = []
++        if (sx, sy) != (1, 1):
++            how.append({(-1, 1): 'mirrored across x', (1, -1): 'flipped (mirrored across y)',
++                        (-1, -1): 'turned 180 degrees about the face normal'}[(sx, sy)] + ' (baked)')
++        if r['cut'] is not None:
++            lo, hi = r['cut']
++            how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
++                       (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
++        notes = 'playkit %s (%s)%s; origin %s; %s' % (r['source'], a.get('kind'), (': ' + ', '.join(how)) if how else '',
++                                                      'the pivot' if moving else ('its centre on its front plane' if a.get('kind') == 'wall_tile'
++                                                                                  else ('the nose\'s top edge' if ground else 'the foot')),
++                                                      a.get('note', ''))
++        size_reason = 'the piece\'s own 1024 px colour, normal and ORM pictures (one or two pieces)' if len(raw) > P.size_guide_bytes else None
++        spec = _Spec(aid, origin, notes, size_reason, moving)
++        glb_path = os.path.join(mesh_dir, aid + '.glb')
++        wrote = write_if_changed(glb_path, raw)
++        h_src = hashlib.sha1(tool_bytes + json.dumps(r, sort_keys=True).encode() + src_bytes).hexdigest()
++        an = sidecar.analyse(glbmod.read_glb(raw))
++        sc = sidecar.make_sidecar(spec, glb_path, raw, an, paths.preview_rel(SET, aid), 'pipeline/cozykit/kit.py', h_src,
++                                  KIT_VERSION, {})
++        write_if_changed(os.path.join(mesh_dir, aid + '.asset.json'), sidecar.dumps(sc))
++        preview(aid, r['source'], prims, (sx, sy), os.path.join(paths.preview_dir(SET, out_root), aid + '.jpg'))
++        rep = check_file(glb_path, expect_set=ID_PREFIX)
++        log('%s %-26s %6d tris %2d slots %6.2f MB%s' % ('wrote' if wrote else 'same ', aid, an['triangles'], len(an['materials']),
++                                                       len(raw) / 1e6, ('  [%s]' % '; '.join(how)) if how else ''))
++        for c, m in rep.errors:
++            log('      error %s %s' % (c, m))
++            errors.append('%s %s %s' % (aid, c, m))
++        for c, m in rep.warnings:
++            if not (c == 'V13' and 'preview' in m):
++                log('      warn  %s %s' % (c, m))
++        ids.append(aid)
++    # assets of this set the lab no longer places
++    for f in sorted(os.listdir(mesh_dir)):
++        stem = f.split('.', 1)[0]
++        if stem not in ids and (f.endswith('.glb') or f.endswith('.asset.json')):
++            os.remove(os.path.join(mesh_dir, f))
++            log('removed %s (the lab no longer places it)' % f)
++    pdir = paths.preview_dir(SET, out_root)
++    for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
++        if f.endswith('.jpg') and f[:-4] not in ids:
++            os.remove(os.path.join(pdir, f))
++    lab = dict(about='The play line\'s kit for the lab (cozykit/kit.py from %s): every iron thing of the strip and the ground '
++                     'between x %.1f and %.1f names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, '
++                     'scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike '
++                     'point ("point"; a moving part\'s origin is its pivot, the position given is the rest pose); gallows / '
++                     'sign_post / door_lamp / wall / top: statics at "pos", unit scale, no rotation. covers: the strip\'s cards the '
++                     'ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit '
++                     'reads this file.' % (paths.rel_to_repo(manifest_path), GROUND_X[0], GROUND_X[1]),
++               variants_seed=man.get('variants_seed', ''), ground_x=list(GROUND_X), covers=covers, pieces=pieces)
++    lab_path = os.path.join(os.path.dirname(os.path.abspath(manifest_path)) if out_root is None else
++                            os.path.join(paths.out_root(out_root)), 'lab_kit.json')
++    write_if_changed(lab_path, (json.dumps(lab, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
++    log('lab_kit.json: %d pieces (%d ground), covers %s -> %s' % (len(pieces), sum(1 for p in pieces if p['thing'] == 'ground'),
++                                                                  ', '.join(covers) or 'none', paths.rel_to_repo(lab_path)))
++    if catalog and not errors:
++        merge_catalog(out_root, log)
++    return ids, errors
++
++
++def merge_catalog(out_root=None, log=print):
++    """Replace / add / remove the pk_* entries of assets.json (every other entry is kept byte for byte)."""
++    from . import catalog as cat
++    from .export import write_if_changed
++    ents = {aid: e for aid, e in cat.entries(out_root).items() if aid.startswith(ID_PREFIX + '_')}
++    target = os.path.join(paths.out_root(out_root), 'Sunturn', 'Content', 'Sunturn', 'Data', 'assets.json')
++    if not os.path.exists(target):
++        log('assets.json: %s not found, not merged' % target)
++        return
++    with open(target, encoding='utf-8') as f:
++        text = f.read()
++    merged, rep = cat.merge_text(text, ents, {ID_PREFIX})
++    write_if_changed(target, merged)
++    log('assets.json: %s' % ', '.join('%s %d' % kv for kv in sorted(rep.items())))
++
++
++def main(argv=None):
++    argv = list(sys.argv[1:] if argv is None else argv)
++
++    def opt(name, default=None):
++        if name in argv:
++            i = argv.index(name)
++            v = argv[i + 1]
++            del argv[i:i + 2]
++            return v
++        return default
++    manifest = opt('--manifest', DEFAULT_MANIFEST)
++    out_root = opt('--out')
++    catalog = '--no-catalog' not in argv
++    try:
++        ids, errors = build(manifest, out_root, catalog)
++    except (KitError, OSError, ValueError, KeyError, glbmod.GlbError) as e:
++        print('kit: %s' % e)
++        return 1
++    print('kit: %d assets, %d errors' % (len(ids), len(errors)))
++    return 1 if errors else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/pipeline/cozykit/profiles/kit.json b/pipeline/cozykit/profiles/kit.json
+new file mode 100644
+index 0000000..4518816
+--- /dev/null
++++ b/pipeline/cozykit/profiles/kit.json
+@@ -0,0 +1,16 @@
++{
++  "name": "kit",
++  "about": "The play line's generated pieces (stage 2 of the play line from generated pieces, cozykit/kit.py): lamp posts, lanterns, bollards, the bell and its gallows, sign boards and posts, the door lamps and the ground's wall and top tiles, cut and joined from Tripo pieces by pipeline/playkit. LIT: base colour, normal and metallic-roughness (ORM) maps from the piece itself, imported with the glTF importer's own materials (no emissive: the lab's flames are glow quads and point lights). One or two slots (a post joined from two pieces carries both pieces' materials). Pictures 1024 px (playkit/export.py); every file under 8 MB (the brief's limit).",
++  "max_slots": 2,
++  "budgets": {"kit": 15000},
++  "tex_max_px": 2048,
++  "texture_kinds": {
++    "baseColorTexture": "allow", "emissiveTexture": "error", "metallicRoughnessTexture": "allow",
++    "normalTexture": "allow", "occlusionTexture": "allow"
++  },
++  "opaque_base_formats": ["jpeg", "png"],
++  "data_formats": ["png", "jpeg"],
++  "size_guide_kb": 4096,
++  "size_hard_kb": 8192,
++  "allowed_extensions": []
++}
 diff --git a/pipeline/playkit/build.sh b/pipeline/playkit/build.sh
 index c1bd449..dfedfe0 100755
 --- a/pipeline/playkit/build.sh
@@ -155,3 +2164,46 @@ index 056e02d..c144b82 100644
      for t in table['things']:
          if t['kind'] != 'bell':
              continue
+diff --git a/pipeline/tests/test_setup.py b/pipeline/tests/test_setup.py
+index ebd29ca..28f9f5a 100644
+--- a/pipeline/tests/test_setup.py
++++ b/pipeline/tests/test_setup.py
+@@ -190,7 +190,8 @@ class SetupTestBase(unittest.TestCase):
+             name = e["path"].rsplit("/", 1)[-1]
+             pkg, obj = name.split(".")
+             self.assertEqual(pkg, obj)
+-            root = "/Game/Sunturn/Gen/Backdrops/" if aid.startswith("bkd_") else "/Game/Sunturn/Gen/Meshes/"
++            root = ("/Game/Sunturn/Gen/Backdrops/" if aid.startswith("bkd_") else
++                    ("/Game/Sunturn/Gen/Kit/" if aid.startswith("pk_") else "/Game/Sunturn/Gen/Meshes/"))
+             self.assertTrue(e["path"].startswith(root + "%s/" % aid))
+         for aid, e in m["audio"].items():
+             self.assertEqual(set(e), {"path"})
+@@ -1213,6 +1214,28 @@ def _facts_python_names():
+     return names
+ 
+ 
++class KitPieceTests(SetupTestBase):
++    """Stage 2 of the play line from generated pieces: the kit (SourceAssets/meshes/kit) imports into a folder of its
++    own (Gen/Kit, which the friends' cook keeps), with the importer's own lit materials, and logs one line per piece."""
++
++    KIT = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "kit")
++
++    def test_piece_imports_into_kit(self):
++        pieces = sorted(f for f in os.listdir(self.KIT) if f.endswith(".glb") and f.startswith("pk_post_full"))
++        self.assertTrue(pieces, "no pk_post_full_* piece in the repository")
++        dst = self.path("SourceAssets", "meshes", "kit")
++        os.makedirs(dst)
++        shutil.copyfile(os.path.join(self.KIT, pieces[0]), os.path.join(dst, pieces[0]))
++        aid = pieces[0][:-4]
++        m = self.run_setup()
++        self.assertValidManifest(m)
++        self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Kit/%s/" % aid))
++        self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
++        self.assertRegex(self.log_text(), r"kit piece %s: \d+ textures .*materials .*; lit" % aid)
++        for cal in self.mesh_ids:
++            self.assertTrue(m["meshes"][cal]["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % cal))
++
++
+ class BackdropCardTests(SetupTestBase):
+     """Pass K: the street's picture cards (SourceAssets/meshes/bkd) import into their own folder, log what
+     came with them, and switch to the unlit fallback and back without a new build."""
