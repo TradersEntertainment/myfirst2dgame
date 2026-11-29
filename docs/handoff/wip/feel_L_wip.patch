@@ -305,10 +305,10 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..7ed91cb
+index 0000000..519ebed
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,3461 @@
+@@ -0,0 +1,3465 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
 +// One advance, in order: read her state (read_situation: also where she is along an arc in the air), note a
@@ -2812,7 +2812,7 @@ index 0000000..7ed91cb
 +    float grip_a = carry_grip + 0.35f;
 +    if (braking || (brake_staff_ && stand_steps_ < 10)) hurry = 0.34f;   // a brake is dug in briskly (never thrown down)
 +    const float tap_t = static_cast<float>(tap_age_);
-+    const float tap = 0.15f * (tap_age_ < 30 ? std::sin(pi * tap_t / 30.0f)
++    const float tap = 0.19f * (tap_age_ < 30 ? std::sin(pi * tap_t / 30.0f)
 +                                             : (tap_age_ >= 35 && tap_age_ < 55 ? 0.5f * std::sin(pi * (tap_t - 35.0f) / 20.0f) : 0.0f));
 +    if (mode == pole_staff) {
 +        // a staff at rest: its butt stands on the ground beside her leading foot, her right hand on it
@@ -2849,11 +2849,15 @@ index 0000000..7ed91cb
 +        // she turns out toward the camera, her hand goes to it)
 +        const float beside = root.z - s.facing * 0.22f;
 +        staff_z_ = (ready_ && pole_mode_ == pole_staff) ? approach(staff_z_, beside, 0.012f) : (ready_ ? st::clamp_of(wrist_pose[1].z, root.z - 0.3f, root.z + 0.3f) : beside);
-+        foot_target = st::Vec3{staff_at_.x, staff_at_.y + tap + hop, staff_z_};
++        // (a tap: lifted, its butt swung in toward her so that its top tips forward, and set down again with a
++        // knock: a little dust rises where it lands)
++        foot_target = st::Vec3{staff_at_.x - s.facing * 0.55f * tap, staff_at_.y + tap + hop, staff_z_};
++        if (s.grounded && (tap_age_ == 30 || tap_age_ == 55)) puff_ = FigurePuff{staff_at_, tap_age_ == 30 ? 0.24f : 0.2f, 0.0f};
 +        // (the staff runs from its butt to her hand, in the picture's plane: whichever way she is turned, and
 +        // while she turns, her hand is on it)
 +        st::Vec3 wrist = wrist_pose[1];
 +        wrist.z = staff_z_;
++        wrist.x += s.facing * 0.45f * tap;   // (her hand carries the tap's tip forward)
 +        {
 +            // settled, her hand's place on it is her stance's: near her on the back leg (the staff leans to her),
 +            // out at arm's length on the front leg (it leans away from her)
@@ -3592,7 +3596,7 @@ index 0000000..7ed91cb
 +        look.passes = 3;
 +        Bound thigh;
 +        thigh.dir = bounds ? fdir : 0.0f;
-+        thigh.most = 0.022f;
++        thigh.most = 0.014f;   // (a thigh that is suddenly somewhere else, a settling foot landing, combs the flap over: it never flicks it)
 +        thigh.add(sk.hip[k] + pu * 0.06f, sk.knee[k], 0.088f);
 +        thigh.add(sk.knee[k], sk.ankle[k], 0.070f);
 +        const float side = i == 0 ? 1.0f : -1.0f;
@@ -4286,10 +4290,10 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..7dc055b
+index 0000000..02752b2
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,377 @@
+@@ -0,0 +1,474 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
@@ -4667,6 +4671,103 @@ index 0000000..7dc055b
 +  0.6 .. 2.6) and within 0.35 rad of half a turn at the end; the chest's lead is taken as a magnitude). THREE NEW
 +  tests: `figure_pivot` (16 turns: 8 footings x 2 ways), `figure_stop_settles`, `figure_rest_and_start`. 44 tests,
 +  503 checks in all.
++- [x] 00:40 `make -C native/demo test JOBS=3`: all five configurations passed (44 tests, 503 checks; lint 0 findings;
++  A, B, goal replay to their digests under the living body). After it, more looking and measuring (all in
++  st_lab_figure.{h,cpp} unless said):
++  - at rest the staff stands BESIDE her (pinned a hand's width off the play plane on her right, `staff_z_`; it
++    wandered in depth with her turn-out and crossed her face), her hand's place on it is her stance's (near her on
++    the back leg, out at arm's length on the front leg: `staff_calm_`), and where it would pass her face her hand
++    puts it a hand's breadth ahead of her nose (`staff_push_`, eased). The turn-out is two thirds of a radian.
++    A second, quicker sway (2.3 s) under the slow one: the stillest second of 15 s at rest moves a part 3.3 cm.
++  - legs in the air are posed in the lane's plane (`yaw_legs`), not the plane her hips happen to face (a jump out
++    of the turned-out stance or out of a turn leapt 0.43 m at the take-off and showed short legs); the hips' sink
++    toward a planted foot was counted twice at a take-off (`launch_hip_`): record B step 3283, 16 parts popped.
++  - the carried pole swinging over the top: her hand lifts it to her chest while it stands upright (its butt went
++    5 cm into the ground under her dipped hips); the pole comes out of the floor briskly (0.09 m a step; back
++    down through her hand at leisure).
++  - a staff taken out of another grip is brought to its place at a hand's pace (0.07 m a step) and her hand never
++    passes through her own shoulder (it did, coming down out of a strike: the arm folded shut and the elbow
++    flipped, 0.48 m of her upper arm in a step: record B step 4018).
++  - out of a stop she PANTS while she leans on the staff (quick, deep breath whatever is left of her exertion).
++  - the pivot's lean is 0.44 rad (0.50 looked like a fall on one footing).
++- [x] 01:01 - 01:04 FINAL STATE OF ROUND 3 (after the last change to the code):
++  - `make -C native/demo test JOBS=3`: all five configurations passed (gcc17 gcc20 clang17 clang20 asan; feel lab 44
++    tests, 503 checks, 0 failures in each; lint 0 findings over 11 files; A 687493cdf1204f21, B e8476e68a6db4556,
++    goal 34c1bfed92fb8254 replay under the living body in every configuration; the committed records and
++    play-throughs compare byte for byte as before).
++  - `bash native/mock_compile.sh`: all passed.
++  - `make -C native/demo motion_sheets`: strips, clips and `previews/feel_lab/motion/measures.txt` rendered at 01:02.
++    Checked: the rendered strips are the final binary's frames (`dump-sheets` equals `build/sheets_new.json` /
++    `sheets_old.json` byte for byte) and the old and the new sheets have the same step, feet, pose kind and facing on
++    all 1006 frames. Every strip of the new body was looked at in full after the last change.
++  - `/tmp/mv_r3/` made fresh: exactly `Q1..Q4.png` (the NEW body) and `P1..P4.png` (the body before pass L), the
++    same sizes strip for strip (3078 x 3343, 2610 x 2241, 3078 x 4981, 3078 x 4695), pixel chunks only.
++  ROUND 3 IS HANDED OVER. Nothing is running. If the jury still does not give 8: start from "Round 3: not verified /
++  known weak" below and from their words.
++
++### Round 3: what changed (files)
++- `Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.{h,cpp}`: everything above (the unwrapped yaw and the plant and
++  pivot, the pole's swing over the top, the stop that is never held with its catch and recovery steps and its dust,
++  the winded lean and the pant, the stance turned toward the camera with the staff beside her, the nose, the idle's
++  first phrase, the start that drives from its first step, the fixes the pop measure found). Still portable
++  C++17/20, no Unreal include, no macro; still 40 parts, every id one shape, no new tint. The header's opening
++  comment describes the new behaviour. New in the interface: `FigureFrame::run`, `FigurePuff`, `LabFigure::puff`,
++  `figure_part_nose` (was `figure_part_neck`, the same id 3 and the same shape).
++- `Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp`: `FeelLab::step_figure` sets `FigureFrame::run` and puts the
++  figure's dust into the J-2 layer's puffs (living body only). Nothing a digest reads.
++- `native/demo/test_feel_lab.cpp`: 3 new tests (`figure_pivot`, `figure_stop_settles`, `figure_rest_and_start`): 44
++  tests, 503 checks. ONE existing check was rewritten, none loosened: `figure_start_stop_turn`'s "a turn at speed is
++  a rotation" (see the entry above: it sampled the 7th step of a spring through the back; it now takes how far her
++  hips have turned, whichever way round, on the 12th step, with the same bounds, and half a turn at the end).
++- `native/demo/feel_tool.cpp`: `FEEL_SHEET_SHIFT=<steps>` / `FEEL_SHEET_MIRROR=1` (development only: the sheets'
++  turn and stop on other footings; unset, the sheets are the sheets), the part's name "nose", and with
++  `FEEL_FIGURE_DEBUG` set every single-step pop is listed.
++- `native/demo/draw_motion.py`: the far limbs are drawn in shade (TINTS[1] and its edge), for both bodies.
++- `previews/feel_lab/motion/`: all strips, clips and `measures.txt` re-rendered (01:02).
++- The Unreal shell: NOT TOUCHED in round 3 (`git diff` against the round's first snapshot shows no file outside
++  `Shell/Demo/`, the tools, the tests, this report and the previews). What rounds 1 and 2 left unverified until the
++  PC round still stands (40 dynamic parts instead of 18, the tint keys "dark" and "scarf", part sizes that change
++  every frame), and round 3 adds two things to look at there, neither needing a line of shell code: part id 3 is
++  now her nose (a cylinder 4.4 cm across and 7 cm long on the front of her head: the smallest part), and the stop's
++  dust arrives through the existing dust glows.
++
++### Round 3: measures (gcc20, `previews/feel_lab/motion/measures.txt`)
++- A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254: replay OK under the living body (all five
++  configurations).
++- Largest slide of a planted foot: 0.00000 m over the four strips' inputs and the three records (13.5 k planted
++  foot-steps). A skid's feet slide by design and are measured apart: 0.396 m at most (round 2: 0.456).
++- 194 aimed steps, largest aim error 0.00000 m. 40 parts every step.
++- Single-step pops over 6 cm, body parts over the three records: 68 (A 20, B 44, goal 4; round 2: 93), cloth and
++  hair 19 (A 3, B 15, goal 1; round 2: 8: more, because the coat's panels are wider and the test counts their
++  ends). The largest: 0.449 m, her left hand on record B step 258 (the strike's 3-step wind-up, by rule); outside
++  the strike 0.232 m (a hand on a take-off's first step, record A step 2977).
++- The turn at a run (test `figure_pivot`, 16 turns: 8 footings, both ways): the planted foot is her outside foot in
++  16 of 16; 8 through the front, 8 through the back; her hips are between a fifth and four fifths of the way round
++  for 10 steps at least; coming round her neck is 0.29 m past her hips at least and her hips 0.67 m at most; the
++  carried pole is seen at its full 1.8 m throughout and turns 8.2 degrees in a step at most.
++- The stop out of a sprint (test `figure_stop_settles`): the body stops in 10 steps; her hips reach their lowest
++  (0.73 m) on step 19 and are within 12 mm of it for 5 steps; 2 steps of her feet after the body has stopped.
++- 15 s at rest: in its stillest second a body part still moved 0.033 m (round 2: 0.073, when the staff's lean
++  moved her hand with every sway; round 1: 0.026).
++
++### Round 3: not verified / known weak (the agent's own eye)
++- Nothing Unreal-side (see above).
++- The clips were again looked at only as tiles of consecutive frames, never played: rhythm is unjudged.
++- The turn: the body itself reverses in 6 steps and the drawn hips take about 20, so for one or two cells of the
++  strip she already travels the new way while still turned away (strip 2, cell 18 is a back view: narrow, the
++  head all hair). Its deepest lean is about 45 degrees with the trunk low over the outstretched leg: meant as a
++  sprinter's push, it may read as nearly falling.
++- The stop: everything it shows is drawn after the body has stopped (it stops within 0.13 m). After a sprint she
++  leans on the staff for about two thirds of a second: the last ten cells of strip 1 are one posture that changes
++  slowly (her pant moves her shoulders 3 - 6 cm: little at 200 px).
++- The idle: the acts of its first four seconds each show in a cell or two (look up, shift and step, hand to the
++  scarf, tap, look back, lean); between them only sway and breath move, and breath cannot be seen at this size.
++  The standstill before the start in strip 2 (cells 57 - 62) is six near-copies.
++- The start: the body is at full speed after 12 steps, so the change from standing to the full lean takes three
++  cells (62, 63, 64): an anticipation cannot be drawn without costing input time.
++- The strike's wind-up is 3 steps by rule (unchanged); the take-off's crouch is 17 cm in 3 steps (unchanged).
++- At rest she is turned toward the camera but her feet and the staff are placed for the side view: seen at the
++  engine's camera this has not been checked (the sheets are orthographic side views).
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 4bd7a95..fc49da0 100644
 --- a/native/demo/Makefile
