@@ -3903,10 +3903,10 @@ index 0000000..2d503aa
 +None of this may change a digest, a jump height or a step of timing: it is all in the drawn body.
 diff --git a/docs/handoff/reports/feel_lab__L_PROGRESS.md b/docs/handoff/reports/feel_lab__L_PROGRESS.md
 new file mode 100644
-index 0000000..07dcd9b
+index 0000000..d592215
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__L_PROGRESS.md
-@@ -0,0 +1,278 @@
+@@ -0,0 +1,320 @@
 +# Feel lab pass L: the living body (progress; whoever continues reads this first)
 +
 +> **Director's notes on round 1's sheets: `docs/handoff/reports/feel_lab__L_DIRECTOR.md` (read before the next change to the body).**
@@ -4185,6 +4185,48 @@ index 0000000..07dcd9b
 +  flight, she leaves with both legs blending into the launch.
 +- The spring off the pole: for about 3 cells her legs are level ahead of her; it may read as sitting in the air.
 +- Two run cycles still differ only a little (round 1's note 6 was not worked on).
++
++## Round 3 (began 23:46 UTC of 2026-11-28; times below are UTC, most of them past midnight: 2026-11-29)
++
++Round 2's jury (three blind viewers; in round 2's folder P was the NEW body) gave the new body 7 / 6 / 7 for "alive"
++and for "wants to keep watching" (the old one 3 / 3 / 3 and 3 / 2 / 2): NOT 8. In round 3 the jury's folder is
++`/tmp/mv_r3/` and the letters are swapped back: `Q1..Q4.png` = the NEW body, `P1..P4.png` = the body before pass L.
++
++What the viewers named (frame numbers are the strips' indices), most often first:
++1. The turn at a run (strip 2, 16 - 21; two viewers' weakest): "squashes into an unreadable twist, faces the camera,
++   the pole snaps to the opposite side: a pop, not a pivot", "a thin edge-on pose... the feet seem to slide". Wanted:
++   the outside foot digs in, the body dips and leans into the turn, pole and torso come round over 6 - 8 frames with
++   follow-through.
++2. The stop (strip 1, 99 - 102 and 108 - 118; two viewers): "hunches abruptly, the pole flips back to upright in a
++   jerky way", then "goes noticeably upright and wooden". Wanted: a clear braking lean back, one or two shortening
++   steps, a settle onto both feet.
++3. The idle (strip 4, 5 - 120; one viewer's weakest): "nearly a still picture, no visible breathing, weight shift or
++   head movement".
++4. The start from standing (strip 2, 57 - 63; one viewer): "from an upright pose it jumps straight into a full lean".
++
++### Log
++- [x] 23:46 - 00:00 read the progress file, the whole figure (st_lab_figure.cpp), the sheet tool, the figure's tests;
++  looked at round 2's strips at the jury's places step by step at a larger scale (a scratch viewer, not in the repo)
++  and traced the body there. What is behind their words:
++  - the turn: the body itself reverses in 17 steps (4.8 -> 0 in 6.5 steps, -> -4.8 in 10 more) and moves 0.10 m on
++    and back. The drawn yaw (a spring) is 60 % round after 8 steps while the lean (two springs behind the body's
++    acceleration) only shows after 10: at the moment she is seen from behind she stands upright with her arms
++    hanging, bent knees pointing into the depth (short legs). The carried pole lies in her own sagittal plane, so it
++    foreshortens to a short upright stick and comes out the other way: the "snap". When the foot that plants is her
++    left one and she turns with her back to the camera, the legs cross.
++  - the stop: the body stops within 8 steps; the brace (hips -22 cm, trunk from +12 deg to -24 deg, head down,
++    shoulders up, the pole's butt down 0.5 m) arrives in 4 - 6 steps: one cell. Then the brace is HELD for 8 cells,
++    and she rises into a plumb stand.
++  - the idle: in profile the far arm's acts are hidden behind her trunk, a weight shift happens in depth, breath
++    moves a part 2 px: 16 of 24 cells are copies.
++  - the start: the body is at full speed after 12 steps; the drawn lean begins on step 8 and is whole on step 14.
++- [ ] PLAN: (a) a real yaw: unwrapped, the pivot's sense by the foot that plants (the planted foot is the OUTSIDE
++  foot: she opens toward her free leg, through the front or the back), a scripted S over about 20 steps, the lean and
++  the dip at once; the free knee leads into the new way; the carried pole keeps its line and swings over the top in
++  the picture's plane on a spring with an overshoot; (b) at rest she stands turned a little toward the camera (both
++  arms and the hips' shift show), the far foot ahead; (c) the stop: the brace arrives over 3 - 4 cells with overlap,
++  is never held, a catch step, a rise with an overshoot into the stance; (d) the start: lean and drop from the first
++  step; (e) the idle: acts that show in a cell every sixth of a second.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 4bd7a95..fc49da0 100644
 --- a/native/demo/Makefile
