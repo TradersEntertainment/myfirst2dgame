@@ -502,3 +502,134 @@ the gate of 8; whether a fourth round runs is the director's decision. Read next
   hips (up to 180 degrees in one stance; the slide measure does not see it), and the sheets paint the coat dark
   while the engine's `looks.coat` is pale.
 - `docs/handoff/briefs/feel_lab_pc_roundL.md`: the PC round, written for the silent path.
+
+## L2 (pass L2, round 1; 2026-11-29 UTC; written by the round's animator and kept current)
+
+Brief: `docs/handoff/briefs/feel_lab_passL2.md` (the idle's acts, the arms and the pole at a run, the turn, the stop, a
+planted foot's direction, a standing about-face). Visual only: no rule, no record and no digest moved.
+
+### L2: what changed (files)
+- `Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.{h,cpp}` (the body: still 40 parts, every id keeps its shape; the
+  header's opening comment has a block "Pass L2"):
+  - **The idle is a run of acts** (`figure_act_*`; `idle_act()`, `idle_act_age()`, `idle_act_move()`,
+    `idle_act_count()`, `rest_steps()`): a hand to the scarf while a gust lifts the scarf's end and the braid; the look
+    back along the street (head, then chest; the braid comes over her shoulder; the staff goes to her other side); the
+    lean on the staff with both hands, one knee soft, the other foot on its toe crossed behind; the staff across her
+    shoulders behind her neck, her back arched (she turns further to the camera for it); the crouch, a forearm on her
+    knee, a hand to the stone, and up; the staff turned once in her hand (the wheel); the staff changed to her other
+    side with a step. Small acts first (scarf, look back, change of side), then the lean and the wheel, then the
+    stretch and the crouch; the order is a fixed function of how many acts she has done and how long she has stood,
+    and no act follows itself. The first begins 20 to 54 steps after her stop has settled (the test asks: within 1.2 s
+    of her standing still). Each is eased in over 36 to 60 steps and held 96 to 180. **Any input ends an act on that step**: its weights are dropped at once and the pose
+    leaves through the same decaying offsets as every other change, so the body answers as from her plain stance.
+  - **The run and the sprint**: the pole is in her right hand alone, near its balance point; it see-saws about the hand
+    a little after the hand's own swing and jolts with every footfall; the carrying hand pumps at two thirds of the
+    free arm's swing, the free arm pumps from the shoulder with a bent elbow; hips and shoulders turn against each
+    other; she bobs. At a sprint the pole trails 6 degrees nearer level and swings more (see-saw 16, jolt 7 degrees).
+  - **The turn at a run in three beats** (16 footings and ways are tested): the brake (hips keep their profile for the
+    first 8 steps over a foot planted out ahead, the trunk back), the pivot (a quarter round in steps 6 - 10, then
+    square to the camera until step 20: her front or her back, by the footing; low; both feet down more than 0.6 m
+    apart; the pole planted at her right hand's side as her post (pole mode 8, new); both arms outside the trunk), the
+    drive (the last quarter in steps 20 - 28 into the low push). Braid and scarf whip round after her.
+  - **The about-face at rest is a step round**: head first, then chest, the hips only as far as hips turn over planted
+    feet (0.80 rad); the far foot steps round, then the other; the staff is carried round behind her.
+  - **The stop's first cells are a brace**: the stride's lean fades (it no longer flips), the trunk goes 3 - 14 cm back
+    at no more than 3 cm a step, the hips sink over the planted lead foot, the pole swings forward and through and is
+    planted before her. Its end is as round 3 left it.
+  - **A planted foot keeps its direction until it lifts**: each foot has a direction of its own (`FigureFoot::yaw`),
+    given when it is set down and eased only in the air; the boot is drawn by it and the knee follows it; a leg that
+    cannot reach lets its foot go on that step (the planted foot's slide stays 0).
+  - The hair draws back to a crescent on the skull's far edge as her head turns toward the camera and is behind the face
+    from three quarters round (before, a head coming round through the camera's side was all hair for three cells).
+  - Cloth: a gust per chain, a pace limit for the braid through the air, a bound before her trunk while she looks back.
+- `native/demo/feel_tool.cpp`: `dump-sheets`: strip 2 gains "a standing about-face" (after the start she walks on 60
+  steps and stands 64; a two-step tap of the stick the other way turns her round); strip 4's idle is ten seconds with a cell every 1/5 s (every 24th step: cells
+  6 - 300); every frame of the living body carries `"act": [id, age]`. New: `dump-idle [--seconds n]` (a long rest
+  alone, in the sheets' format).
+- `native/demo/draw_motion.py`: new command `cards` (key postures large, plain and as a black silhouette side by side).
+- `native/demo/test_feel_lab.cpp`: 52 tests, 554 checks (see below).
+- `previews/feel_lab/motion/`: `new_1..4.png`, `old_1..4.png`, the clips and `measures.txt` are regenerated
+  (`make -C native/demo motion_sheets`). **Stale:** `jumps_old_above_new.png` and `pc_reference_L.png` were made by
+  pass L's verifier from round 3's body and are not made by the Makefile.
+
+### L2: checks rewritten (the reason stands beside each in the code) and checks added
+Rewritten, because the brief changed what is right:
+- `figure_start_stop_turn`: the turn was sampled as an even spin; in three beats her hips have come less than 0.35 rad
+  round on the 8th step, 1.2 - 1.95 on the 16th, and are within 0.45 of the half turn at the end.
+- `figure_continuity`: the braid "hangs and only sways" at rest (0.03 m a step) when she has not looked back in the
+  last 150 steps; coming over her shoulder it may move 0.06 m a step.
+- `figure_stop_brace`: the planted pole leans more than 12 degrees in the brace (was 20: it swings through, it is not
+  thrown out).
+- `figure_pivot`: the braking foot is the planted foot furthest out (was: named as her outside foot); the lean is taken
+  where she has come more than 2.0 rad round.
+- `figure_rest_and_start`: 72 steps of rest before the start (was 300: an act would have begun; the start out of an act
+  is `figure_acts_end_on_input`'s).
+Added: `figure_acts_run` (the first act within 1.2 s out of a spawn, a walk and a run; holds of 1 to 3 s, eased moves;
+never three seconds in one posture, the plain stance included; all seven acts within half a minute; no act follows
+itself; the same order whenever asked the same; a rest does not begin as the last one did), `figure_acts_end_on_input`
+(every act x the stick, a jump, a strike = 21: the act ends on that step and the body answers on that step as from her
+plain stance), `figure_act_postures` (each act by its joints), `figure_foot_keeps_direction` (a play of every verb: no
+planted foot turns at all, over more than 6000 planted steps and 60 lifts), `figure_about_face` (both ways: each foot
+lifts once, never both; both point the new way within two thirds of a second; the head leads; the hips never leap),
+`figure_run_lives` (one hand near the balance point; the hooded end rises and falls more than 0.25 m and 15 degrees at
+a run, more and lower at a sprint; both hands pump; hips against shoulders), `figure_pivot_beats` (16 turns: the brake
+8 steps at least, square 8 steps at least and low, feet wide 6 steps at least, the post and both arms out, the drive's
+lean), `figure_stop_chosen` (the trunk's way back and its pace, the twist, the pole from behind her to before her).
+
+### L2: measures (gcc20, `previews/feel_lab/motion/measures.txt`, final state)
+- `make -C native/demo test JOBS=3`: all five configurations pass (gcc17 gcc20 clang17 clang20 asan; lint 11 files,
+  0 findings; feel lab 52 tests, 554 checks). `bash native/mock_compile.sh`: all passed.
+- The three records replay under the living body to 687493cdf1204f21 (A), e8476e68a6db4556 (B), 34c1bfed92fb8254
+  (goal). Largest slide of a planted foot over the four strips and the three records: 0.00000 m.
+- Single-step pops over 6 cm: 54 of her body's parts (A 18, B 34, goal 2; round 3: 68 = 20, 44, 4) and 3 of her cloth
+  and hair (A 0, B 3, goal 0; round 3: 7 = 1, 6, 0). The largest are round 3's (0.436 m, left hand, B step 258).
+- 15 s at rest: in its stillest second a body part still moved 0.071 m (round 3: 0.033; she is never still for a
+  second now, which is the point).
+
+### L2: the sheets, the jury's folder and the thirteen moves
+`/tmp/mv_l2r1/` holds eight strips, P1 - P4 (the body now) and Q1 - Q4 (the mannequin before pass L): copies of
+`new_1..4.png` and `old_1..4.png` (3078 px wide, the same sizes, inputs, scale and ground; a cell every 4th step,
+the index printed is step / 4; the idle a cell every 24th step). The moves, the same cells for both figures:
+
+| move | strip | first cell | last cell |
+|---|---|---|---|
+| walk | 1 | 6 | 54 |
+| run | 1 | 55 | 79 |
+| sprint | 1 | 80 | 97 |
+| stop | 1 | 98 | 118 |
+| turn at a run | 2 | 14 | 27 |
+| start from standing | 2 | 57 | 72 |
+| about-face at rest | 2 | 113 | 130 |
+| standing jump | 3 | 3 | 32 |
+| running jump | 3 | 39 | 69 |
+| landing from a height | 3 | 104 | 128 |
+| idle | 4 | 6 | 300 |
+| strike | 4 | 333 | 362 |
+| pole plant and spring | 4 | 404 | 447 |
+
+(Strip 2's segments are wider than the moves: the turn's is cells 10 - 41 with the run in and a stop after it, the
+start's 57 - 84, the about-face's 113 - 134. In the ten seconds of idle: the scarf and the gust from cell 13, the look
+back from 59, the lean from 109, the stretch from 166, the crouch from 226, the wheel from 277.)
+
+### L2: key-pose cards (the brief's point 6)
+They were made for the animator's eyes and are not kept in the repository. To make them again:
+`native/demo/build/gcc20/feel_tool dump-sheets --figure new --data Sunturn/Content/Sunturn/Data > new.json`, then
+`/opt/sunturn/venv/bin/python native/demo/draw_motion.py cards --dump new.json --out cards.png --pick <strip>.<segment>:<step>,<step> [--pick ...] [--px 520] [--width 2000]`
+(for instance `--pick 2.1:68,76,84,92` for the turn's brake, pivot and drive; `--pick 4.1:120,330,520,760,1000,1150`
+for six of the idle's acts). `feel_tool dump-idle --seconds 30` gives a long rest for the later acts.
+
+### L2: not verified / known weak (the animator's own eye)
+- Nothing Unreal-side: the shell cannot run here; the acts, the turned-out stance and the pivot's front view have been
+  seen only in the sheets' orthographic side view. The clips were looked at as tiles of frames, never played: rhythm
+  is unjudged.
+- The idle: inside an act's hold (1.2 - 1.5 s) the cells are near-copies; what moves there (her neck in the look back,
+  her head in the lean, the staff's tilt in the stretch, her hand to the stone) is small at 200 px. The scarf act
+  reads by the cloth alone: the hand that goes to her throat is the far one. The plain stance between acts is a still.
+- The sprint: the pole still lies level for about four cells of each stride (strip 1, cells 90 - 93).
+- The turn: only the front-view footing is in the strip; in the back-view one the planted pole leans toward her. Cell
+  19 (the quarter turn) is a passing pose with the pole across her leg.
+- The stop: for one cell (100) the pole passes close behind her head; its last ten cells are one posture that changes
+  slowly (kept, as the brief asks).
+- The about-face: for two cells the staff is drawn behind her while her hand is before her; the braid hangs down her
+  front as she comes round.
+- The walk, the jumps, the landing, the strike and the plant were not reworked in this pass.

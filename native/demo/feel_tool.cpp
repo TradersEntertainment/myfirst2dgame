@@ -44,6 +44,7 @@
 //   feel_tool dump-sheets [--figure old|new]          pass L: the four motion strips (scripted inputs) as JSON for
 //                                                     draw_motion.py: the figure's parts every 2nd step. old = the
 //                                                     blocked-pose mannequin as it was before pass L
+//   feel_tool dump-idle [--seconds <n>]               pass L2: a long rest in the sheets' format (every act of the idle)
 //   feel_tool figure-measures [<record>...]           pass L: the living body's measures over the strips' inputs
 //                                                     and the records: the largest slide of a planted foot, the
 //                                                     aim's error on contact steps, the longest held pose at rest
@@ -1347,7 +1348,9 @@ struct SheetFrame {
 // One run of the lab under scripted inputs; every 2nd step's drawing is kept (60 a second).
 class SheetTake {
 public:
-    SheetTake(bool old_figure, st::Vec2 start, const std::string& text) {
+    // first_step: the take's steps are numbered from there (two takes of one strip must not print the same frame
+    // index twice: the jury is told which cells hold which move)
+    SheetTake(bool old_figure, st::Vec2 start, const std::string& text, std::int32_t first_step = 0) : steps_(first_step) {
         st::Feel feel = st::feel_defaults();
         st::FeelReport rep;
         st::parse_feel(text, "1+4", feel, rep);
@@ -1403,7 +1406,7 @@ public:
                 s += std::string(i > 0 ? ", " : "") + "[" + (ft.planted ? "1" : "0") + ", " + (ft.sliding ? "1" : "0") + ", " +
                      num(static_cast<double>(ft.slide)) + ", " + num(static_cast<double>(ft.contact.x)) + ", " + num(static_cast<double>(ft.contact.y)) + "]";
             }
-            s += "]";
+            s += "], \"act\": [" + st::fmt_int(lab_.figure().idle_act()) + ", " + st::fmt_int(lab_.figure().idle_act_age()) + "]";
         }
         s += "}";
         frames_.push_back(SheetFrame{steps_, s});
@@ -1499,9 +1502,17 @@ std::string sheet_strip_2(bool old_figure, const std::string& text, float* slide
     t.idle(74);
     const std::int32_t started = t.steps();
     t.move(96, 1.0f, false);
+    // pass L2: a standing about-face. She walks on a few steps and stands; a tap of the stick the other way turns
+    // her round (the only way the body turns), well before her first idle act.
+    t.move(60, 1.0f, true);
+    t.idle(64);
+    const std::int32_t about = t.steps();
+    t.move(2, -1.0f, true);
+    t.idle(112);
     if (slide != nullptr) *slide = t.worst_slide();
-    return "{\"name\": \"turn at a run, start from standstill\", \"segments\": [" + t.segment("a turn at a run", 40, 164 + sheet_shift() + (way < 0.0f ? 62 : 0), 4, sheet_floor, 2.45f) + ", " +
-           t.segment("a start from standstill", started - 16, started + 92, 4, sheet_floor, 2.45f) + "]}";
+    return "{\"name\": \"turn at a run, start from standstill, a standing about-face\", \"segments\": [" + t.segment("a turn at a run", 40, 164 + sheet_shift() + (way < 0.0f ? 62 : 0), 4, sheet_floor, 2.45f) + ", " +
+           t.segment("a start from standstill", started - 16, started + 92, 4, sheet_floor, 2.45f) + ", " +
+           t.segment("a standing about-face", about - 12, about + 72, 4, sheet_floor, 2.45f) + "]}";
 }
 
 // Strip 3: a standing jump, a running jump, and the hard landing off H (1.6 m).
@@ -1515,10 +1526,12 @@ std::string sheet_strip_3(bool old_figure, const std::string& text, float* slide
     t.jump(40, 1.0f);
     while (t.steps() < run_jump + 96) t.move(1, 1.0f, false);
     t.idle(40);
-    SheetTake h(old_figure, st::Vec2{47.35f, 1.14f}, text);
+    // (numbered after the jumps' take: no frame index of the strip is printed twice)
+    constexpr std::int32_t h_first = 320;
+    SheetTake h(old_figure, st::Vec2{47.35f, 1.14f}, text, h_first);
     h.idle(12);
     std::int32_t landed = -1;
-    for (std::int32_t i = 0; i < 200 && h.steps() < 220; ++i) {
+    for (std::int32_t i = 0; i < 200 && h.steps() < h_first + 220; ++i) {
         const bool was_air = !h.grounded();
         h.move(1, landed < 0 ? 1.0f : 0.0f, true);
         if (landed < 0 && was_air && h.grounded()) landed = h.steps();
@@ -1531,14 +1544,17 @@ std::string sheet_strip_3(bool old_figure, const std::string& text, float* slide
            h.segment("a hard landing from 1.6 m", landed - 60, landed + 72, 4, sheet_floor, 3.85f) + "]}";
 }
 
-// Strip 4: four seconds of idle (shown every 1/6 s), then a strike (post 1: the capped pole takes its flame) and a
-// pole plant with its spring (bollard 1, as the phase B play-through does it).
+// Strip 4: ten seconds of idle (shown every 1/5 s: pass L2, the idle's acts), then, in a take of its own that begins
+// at rest again, a strike (post 1: the capped pole takes its flame) and a pole plant with its spring (bollard 1, as
+// the phase B play-through does it).
 std::string sheet_strip_4(bool old_figure, const std::string& text, float* slide) {
     const stdemo::Strip strip = stdemo::default_strip();
-    SheetTake t(old_figure, strip.start_b, text);
-    // (482, not 480: the strike's three steps of wind-up then fall across a cell of the strip, 484, instead of
-    // between two of them; the four seconds of idle shown are the same)
-    t.idle(482);
+    SheetTake rest(old_figure, strip.start_b, text);
+    rest.idle(1204);
+    // (numbered after the idle's take. 62 steps of rest, not 60: the strike's three steps of wind-up then fall
+    // across a cell of the strip instead of between two of them)
+    SheetTake t(old_figure, strip.start_b, text, 1280);
+    t.idle(62);
     const std::int32_t struck = t.steps();
     {
         stdemo::LabInput in;
@@ -1595,8 +1611,8 @@ std::string sheet_strip_4(bool old_figure, const std::string& text, float* slide
     t.move(8, 1.0f, false);
     t.idle(60);
     if (!resolved) std::fprintf(stderr, "feel_tool dump-sheets: the plant of strip 4 did not resolve\n");
-    if (slide != nullptr) *slide = t.worst_slide();
-    return "{\"name\": \"idle, strike, pole plant\", \"segments\": [" + t.segment("four seconds of idle, every 1/6 s", 20, 480, 20, sheet_floor, 2.45f) + ", " +
+    if (slide != nullptr) *slide = st::max_of(t.worst_slide(), rest.worst_slide());
+    return "{\"name\": \"idle, strike, pole plant\", \"segments\": [" + rest.segment("ten seconds of idle, every 1/5 s", 24, 1200, 24, sheet_floor, 2.85f) + ", " +
            t.segment("a strike", struck - 8, struck + 108, 4, sheet_floor, 3.25f) + ", " +
            t.segment("a pole plant with its spring", jumped - 16, landed + 40, 4, sheet_floor, 4.45f) + "]}";
 }
@@ -1624,6 +1640,20 @@ int cmd_dump_sheets(int argc, char** argv, const std::string& data) {
     s += sheet_strip_3(old_figure, text, nullptr) + ",\n";
     s += sheet_strip_4(old_figure, text, nullptr) + "\n]}\n";
     out(s);
+    return 0;
+}
+
+// dump-idle [--seconds <n>]: a long rest beside post 1 in the sheets' format (one strip, one segment, shown every
+// 1/5 s): every act of the idle in turn, for the key-pose cards and for looking (development; pass L2).
+int cmd_dump_idle(int argc, char** argv, const std::string& data) {
+    const std::string text = feel_text(data);
+    const std::int32_t seconds = st::clamp_of(std::atoi(arg_value(argc, argv, "--seconds", "40").c_str()), 2, 600);
+    const bool old_figure = arg_value(argc, argv, "--figure", "new") == "old";
+    const stdemo::Strip strip = stdemo::default_strip();
+    SheetTake t(old_figure, strip.start_b, text);
+    t.idle(seconds * 120 + 4);
+    out(std::string("{\"figure\": \"") + (old_figure ? "old" : "new") + "\", \"collision\": [], \"statics\": [], \"strips\": [\n{\"name\": \"a long rest\", \"segments\": [" +
+        t.segment("a long rest, every 1/5 s", 24, seconds * 120, 24, sheet_floor, 2.85f) + "]}\n]}\n");
     return 0;
 }
 
@@ -1801,6 +1831,7 @@ int main(int argc, char** argv) {
     if (cmd == "dump-goal") return cmd_dump_goal(data);
     if (cmd == "pose-jumps") return cmd_pose_jumps(argc, argv);
     if (cmd == "dump-sheets") return cmd_dump_sheets(argc, argv, data);
+    if (cmd == "dump-idle") return cmd_dump_idle(argc, argv, data);
     if (cmd == "figure-measures") return cmd_figure_measures(argc, argv, data);
     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
     return 2;

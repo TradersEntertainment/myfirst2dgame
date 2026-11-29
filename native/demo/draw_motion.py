@@ -291,9 +291,86 @@ def cmd_clips(a):
         print("wrote", path, len(images), "frames", "" if a.no_half else "(and its half-speed copy)")
 
 
+# ---- key-pose cards (pass L2): a few postures large, plain and as a black silhouette side by side ----
+def card_extent(parts, rx, base_y):
+    """The window of a posture in metres relative to her feet: every part's outline, with a margin."""
+    xs, ys = [], []
+    for q in parts:
+        for px, py in part_polygon(q, lambda x, y: (x, y)):
+            xs.append(px - rx)
+            ys.append(py - base_y)
+    return min(min(xs) - 0.12, -0.45), max(max(xs) + 0.12, 0.45), max(max(ys) + 0.12, 1.95)
+
+
+def cmd_cards(a):
+    data = json.load(open(a.dump))
+    k = a.px / 1.70                      # pixels per metre: she stands a.px tall
+    picks = []
+    for spec in a.pick:
+        where, steps = spec.split(":")
+        strip_i, seg_i = (int(v) for v in where.split("."))
+        seg = data["strips"][strip_i - 1]["segments"][seg_i - 1]
+        by_step = {f["step"]: f for f in seg["frames"]}
+        for st in steps.split(","):
+            st = int(st)
+            st -= st % 2                 # (every 2nd lab step is in the dump)
+            if st in by_step:
+                picks.append((seg, by_step[st], "%d.%d step %d (cell %d)" % (strip_i, seg_i, st, st // 4)))
+            else:
+                print("no frame", spec, st)
+    f_lab = font(13)
+    rows, row, row_w = [], [], 0
+    for seg, fr, label in picks:
+        x0, x1, top = card_extent(fr["parts"], fr["root"][0], seg["base_y"])
+        w = int((x1 - x0) * k) * 2 + 26
+        if row and row_w + w > a.width:
+            rows.append(row)
+            row, row_w = [], 0
+        row.append((seg, fr, label, x0, x1, top, w))
+        row_w += w
+    if row:
+        rows.append(row)
+    total_h = sum(int(max(c[5] for c in r) * k) + 46 for r in rows) + 10
+    total_w = max(sum(c[6] for c in r) for r in rows) + 10
+    img = Image.new("RGB", (total_w, total_h), (255, 255, 255))
+    y = 5
+    for r in rows:
+        top = max(c[5] for c in r)
+        h = int(top * k) + 20
+        x = 5
+        for seg, fr, label, x0, x1, _top, w in r:
+            half = (w - 26) // 2
+            for side, sil in ((0, False), (1, True)):
+                pane = Image.new("RGB", (half * SS, h * SS), (255, 255, 255) if sil else BG)
+                d = ImageDraw.Draw(pane)
+
+                def to_px(xx, yy, rx=fr["root"][0], by=seg["base_y"], x0=x0, h=h):
+                    return ((xx - rx - x0) * k * SS, (h - 12 - (yy - by) * k) * SS)
+
+                d.line([to_px(fr["root"][0] + x0, seg["base_y"]), to_px(fr["root"][0] + x1, seg["base_y"])], fill=(170, 170, 170) if sil else GROUND, width=2 * SS)
+                if sil:
+                    draw_figure(d, fr["parts"], to_px, flat=BLACK)
+                else:
+                    draw_dust(pane, fr.get("glows", []), to_px, k * SS)
+                    draw_figure(d, fr["parts"], to_px)
+                img.paste(pane.resize((half, h), Image.LANCZOS), (x + side * (half + 6), y))
+            ImageDraw.Draw(img).text((x + 2, y + h + 4), label, fill=(60, 60, 60), font=f_lab)
+            x += w
+        y += h + 46
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    img.save(a.out)
+    print("wrote", a.out, img.size)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    k = sub.add_parser("cards", help="key-pose cards: picked postures large, plain and as a black silhouette side by side")
+    k.add_argument("--dump", required=True)
+    k.add_argument("--out", required=True)
+    k.add_argument("--pick", action="append", required=True, help="<strip>.<segment>:<step>,<step>.. (1-based; lab steps)")
+    k.add_argument("--px", type=float, default=520.0, help="her standing height in pixels")
+    k.add_argument("--width", type=int, default=2000, help="wrap the row of cards at this width")
     s = sub.add_parser("strips")
     s.add_argument("--dump", required=True)
     s.add_argument("--out", required=True)
@@ -309,6 +386,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "strips":
         cmd_strips(a)
+    elif a.cmd == "cards":
+        cmd_cards(a)
     else:
         cmd_clips(a)
 

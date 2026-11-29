@@ -41,11 +41,37 @@
 // - The pole is held in her hands: one-hand carries (a staff at rest, low and trailing at a run), two-hand grips
 //   for the sweep (a thrust straight to what it will meet; its aim stays exact: ACTION 9.2), the plant's vault
 //   and the gather; after a flame passed, one wheel of the pole led by its own weight, and a settle.
-// - An idle that breathes, shifts its weight and steps, looks up to the nearest lamp and back over her shoulder,
-//   settles the scarf's knot at her throat, taps the pole, leans on it; its first seconds are one phrase of
-//   those acts, after it they come further apart.
+// - An idle that breathes and, before her first act, looks up to the nearest lamp; then the run of her acts
+//   (pass L2, below).
 // - Secondary chains on springs with drag and follow-through: a long braid, the coat's skirt as three panels (the
 //   back tail and one front flap over each thigh), a scarf end.
+//
+// Pass L2 (2026-11-29; what the blind jury still named after pass L, and the verifier's finding):
+// - The idle is a person waiting, drawn for the side view: a run of ACTS (figure_act_*), each a posture of her
+//   whole body that reads as a black silhouette: a hand to her scarf while a gust lifts its end and the braid by
+//   itself; a look back along the street (the head, then the chest; the staff set behind her, her free hand on
+//   her waist, the braid swung over her shoulder); a lean on the staff with both hands, one foot crossed behind
+//   the other on its toe; the staff across her shoulders behind her neck, both arms hung over it, her back
+//   arching, turned to the camera; a crouch with her forearm on her raised knee and a hand down to the stone;
+//   the staff turned once in a small wheel; the staff changed to her other side with a step. Each is held one to
+//   two seconds after an eased move of a third to half a second; the first begins within 1.2 s of her standing
+//   still; small ones come first; the order has no chance in it, no act follows itself and no rest begins as the
+//   last did; ANY INPUT ENDS AN ACT ON THAT STEP (no rule reads the drawing: the body answers as ever).
+// - At a run and a sprint nothing glides level: the pole is carried in one hand near its balance point and
+//   see-saws about that hand with her stride (more, and lower, at a sprint); the hand that carries it pumps; the
+//   free arm pumps fully from the shoulder; hips and shoulders turn against each other; she bounces.
+// - The turn at a run is three beats, each long enough for two cells of a strip: the BRAKE (her hips in their old
+//   profile, the braking foot out ahead, her body back), the PIVOT (her hips square to the camera, her front or
+//   her back as her feet fell; both feet down, wide apart, knees over her turned-out feet; nearly upright between
+//   them, low; the pole's butt planted at her right hand's side as her post; her hands out on either side of her
+//   trunk; hair and scarf whipped round after her), the DRIVE (she pushes off the braking foot and leans into the
+//   new way). The body itself has reversed within twenty steps: the beats fit what its motion leaves.
+// - The stop's first steps are a brace she chooses: the lead foot planted, her hips sinking, her trunk a little
+//   back and never at a stroke, no twist, the pole swinging forward and through. Its end is as it was.
+// - A PLANTED FOOT KEEPS ITS DIRECTION until it lifts (FigureFoot::yaw): her hips turn over her feet only as far
+//   as hips do; further, her feet step round. So the about-face at rest is a step round, never a spin: the foot
+//   that will lead steps first, then the other; her head leads; the staff goes round with her (it is drawn behind
+//   her while it passes her: it never stands across her face).
 //
 // The part list is fixed: 40 parts, every id keeps one shape for good (the shell recreates a component whose
 // shape changes). Id 3 is her nose since round 3 (it drew her neck, which is under the scarf's wrap: the same
@@ -128,6 +154,18 @@ constexpr std::int32_t figure_part_tail = 28;         // the coat's back tail, 4
 constexpr std::int32_t figure_part_flap = 32;         // the coat's front flaps: 2 links over thigh 0, 2 over thigh 1
 constexpr std::int32_t figure_part_pole = 36;         // the pole, its hood, its two brass sleeves
 
+// The idle's acts (pass L2): each a posture of the whole body that reads as a silhouette, held one to three
+// seconds, joined to the next by an eased move of a third to half a second. 0: her plain stance.
+constexpr std::int32_t figure_act_none = 0;
+constexpr std::int32_t figure_act_scarf = 1;          // a hand to the scarf; a gust lifts the scarf's end and the braid by itself
+constexpr std::int32_t figure_act_look_back = 2;      // a look back along the street: the head, then the chest; the braid swings over her shoulder
+constexpr std::int32_t figure_act_lean = 3;           // leaning on the staff with both hands, one knee soft, the other foot crossed behind at the ankle
+constexpr std::int32_t figure_act_stretch = 4;        // the staff across her shoulders behind her neck, both arms hung over it, her back arching
+constexpr std::int32_t figure_act_crouch = 5;         // a crouch, a forearm on her knee, a look at the stone (and up again: the next act's move)
+constexpr std::int32_t figure_act_wheel = 6;          // the staff turned once in a small, practised wheel
+constexpr std::int32_t figure_act_side = 7;           // the staff changed to the other side, with a step
+constexpr std::int32_t figure_act_count = 8;
+
 // What the figure reads on one lab step. Every pointer is owned by the lab; nothing is written back.
 struct FigureFrame {
     const st::BodyMotion* body = nullptr;
@@ -172,7 +210,10 @@ struct FigureFoot {
     float plant_z = 0.0f;         // depth
     float pitch = 0.0f;           // radians: + toe up (the heel is the contact), - heel up (the ball is)
     float pitch_from = 0.0f;      // its pitch when it lifted
-    float toe = 1.0f;             // the toe's direction along x (the cosine of her yaw; < 1 seen from behind)
+    float toe = 1.0f;             // the toe's direction along x (the cosine of the foot's yaw; < 1 turned toward or away from the camera)
+    float yaw = 0.0f;             // the toe's direction in the world (radians, measured like her own yaw): a planted foot keeps it until it lifts (pass L2)
+    float yaw_from = 0.0f;        // ... when it lifted
+    float yaw_to = 0.0f;          // ... that a timed swing sets it down with
     float contact_at = 0.0f;      // the cycle count of its last contact
     float lift_at = 0.0f;         // ... of its last lift
     float land_at = 0.0f;         // ... of its next contact (while it swings in the gait)
@@ -216,6 +257,7 @@ struct FigureSkeleton {
     float spine_bend = 0.0f;                    // radians: the angle between the two spine segments plus the pelvis' to the first (+ a crunch)
     float chest_twist = 0.0f;                   // radians: the chest's yaw against the pelvis'
     float pelvis_yaw = 0.0f;                    // radians: 0 facing +x, pi facing -x
+    float head_yaw = 0.0f;                      // radians: her head's own yaw (it leads a turn)
     float hip_height = 0.0f;                    // the hip joints above her feet
 };
 
@@ -259,6 +301,13 @@ public:
     }
     // 0 a staff at rest, 1 carried, 2 sweep, 3 plant, 4 gather, 5 flourish, 6 across (the tuck), 7 a walking staff
     std::int32_t pole_mode() const { return pole_mode_; }
+    // The idle's act now (figure_act_*; 0: her plain stance, or she is not at rest), the steps since it began, the
+    // steps its move into it takes, and how many acts this rest has had (pass L2; tests and the sheets).
+    std::int32_t idle_act() const { return act_; }
+    std::int32_t idle_act_age() const { return act_age_; }
+    std::int32_t idle_act_move() const { return act_move_; }
+    std::int32_t idle_act_count() const { return act_n_; }
+    std::int32_t rest_steps() const { return stand_steps_; }  // steps since she came to rest (0 while she moves)
     bool pole_aimed() const { return pole_aimed_; }          // the pole's end is put exactly on a point this step
 
 private:
@@ -304,7 +353,17 @@ private:
     std::int32_t turn_age_ = 1000;           // steps since a plant and pivot began to turn her (1000: none)
     std::int32_t pivot_age_ = 1000;          // steps since a plant and pivot began (its poses; 1000: none)
     float pivot_speed_ = 0.0f;               // how fast she was going when it began
+    st::Vec2 post_at_;                       // the pivot's post: where the pole's butt is planted, at her right hand's side (world)
+    std::int32_t post_from_ = 5;             // the pivot's step on which it stands there (before it, it is on its way down under her hand)
+    bool post_set_ = false;                  // the pole is the pivot's post now
+    st::Vec3 post_h0_;                       // her right hand (relative to her feet) and
+    float post_a0_ = 1.6f;                   // the pole's angle in the picture's plane when it was taken out of the carry to be the post
+    float pivot_square_ = 0.0f;              // 0 .. 1: she stands square to the camera in the pivot's middle beat (her knees over her turned-out feet)
     FigureSpring turnout_;                   // 0 in profile .. 1 at rest: she stands turned a little toward the camera
+    std::int32_t about_age_ = 1000;          // steps since her facing changed while she stood (the about-face at rest: a step round; 1000: none)
+    float about_from_ = 0.0f;                // her hips' yaw when it began
+    float about_staff_z_ = 0.0f;             // the staff's depth when it began (its place: staff_from_)
+    float pole_far_ = 0.0f;                  // metres the pole is DRAWN behind where it is (an about-face passes it behind her, never across her face)
     // ---- the gait ----
     float cycle_ = 0.0f;                     // unwrapped: foot 0 meets the ground at whole numbers, foot 1 at halves
     std::array<FigureFoot, 2> feet_ = {};
@@ -358,24 +417,32 @@ private:
     float weight_target_ = -0.9f;
     std::int32_t settle_wait_ = 0;           // steps before the next foot may step to its place at rest (one at a time)
     bool stance_flipped_ = false;            // she has moved since her last stance: the next one is the other
-    std::int32_t weight_next_ = 108;         // the idle step of the next shift
     FigureSpring look_yaw_;                  // the head toward the nearest thing she could strike, or back along the lane
     FigureSpring look_pitch_;
-    std::int32_t look_next_ = 12;
-    bool look_on_ = false;
-    std::int32_t look_count_ = 0;            // her looks in this rest (every second one is back over her shoulder)
-    std::int32_t tap_next_ = 304;            // the idle step of the pole's next tap
     std::int32_t tap_age_ = 1000;
     FigureSpring akimbo_;                    // she leans on the staff with both hands for a while
     FigureSpring tiptoe_;                    // she rises on her toes (reaching up with the pole, the flourish)
-    std::int32_t akimbo_next_ = 432;
-    std::int32_t akimbo_left_ = 0;
     FigureSpring winded_;                    // out of a stop, out of breath: she leans on the staff with both hands until she has it back
     float winded_by_ = 0.0f;                 // how far out of breath she was when she stopped (0 .. 1)
     FigureSpring tidy_;                      // her free hand goes to the scarf at her throat, and comes away
-    std::int32_t tidy_next_ = 196;
-    std::int32_t tidy_left_ = 0;
-    std::uint32_t chance_ = 0x9E3779B9u;     // the idle's own little sequence (never shared with a rule)
+    // ---- the idle's acts (pass L2) ----
+    std::int32_t act_ = 0;                   // the act now (figure_act_*)
+    std::int32_t act_prev_ = 0;              // the one before it (its posture is what the move into this one starts from)
+    std::int32_t act_age_ = 0;               // steps since it began
+    std::int32_t act_len_ = 60;              // its length: the move into it and its hold (the move out of it is the next one's move in)
+    std::int32_t act_move_ = 48;             // steps of the eased move into it
+    std::int32_t act_n_ = 0;                 // acts begun in this rest (small ones first, the larger the longer she waits)
+    std::int32_t act_small_ = 0;             // which small act comes next (kept from rest to rest: no rest begins as the last did)
+    std::int32_t act_mid_ = 0;
+    std::int32_t act_big_ = 0;
+    std::array<float, figure_act_count> act_w_ = {};      // each act's weight in her posture now (0 .. 1, eased)
+    float gust_ = 0.0f;                      // the gust now (0 .. 1): it lifts the scarf's end, the braid, the coat
+    float staff_side_ = 1.0f;                // +1 the staff stands ahead of her, -1 behind her (the change of side)
+    bool wheel_idle_ = false;                // the wheel now turning is the idle's small one (not a strike's flourish)
+    bool wheel_ask_ = false;                 // the idle asks for its small wheel on this step
+    float yoke_ = 0.0f;                      // 0 .. 1: the staff is across her shoulders (eased with its act)
+    float braid_front_ = 0.0f;               // 0 .. 1: her head is turned back: the braid lies over her shoulder, down her front
+    float touch_ = 0.0f;                     // 0 .. 1: crouched, her free hand goes down to the stone and comes back to her knee
     // ---- the pose ----
     std::array<float, figure_channels> shown_ = {};
     std::array<float, figure_channels> shown_v_ = {};     // its change per second
@@ -383,12 +450,15 @@ private:
     std::array<float, figure_channels> offset_v_ = {};
     std::array<float, figure_channels> target_prev_ = {}; // last step's targets (a leap of a target is carried as an offset)
     std::int32_t quick_steps_ = 0;           // a take-off opens fast: the blend's half life is halved for these steps
+    std::int32_t arm_quick_ = 0;             // a stop's first steps: her arms take the brace's pose briskly (the pole is out before her at once)
     bool regait_ = false;                    // the gait's cycle was begun anew on this step: its poses are blended like a change of state
     // ---- the pole ----
     std::int32_t pole_mode_ = 0;
     bool pole_aimed_ = false;
     st::Vec3 pole_foot_;                     // its butt as shown last step (relative to her feet)
     float pole_angle_ = 1.6f;                // its angle as shown last step (radians in its plane, 0 forward, pi/2 up)
+    st::Vec3 pole_foot_pace_;                // how its butt and
+    float pole_angle_pace_ = 0.0f;           // its angle were moving on the last step (per second): a change of grip takes its pace on (pass L2)
     float pole_yaw_ = 0.0f;                  // the yaw of that plane
     st::Vec3 pole_dir_{0.0f, 1.0f, 0.0f};
     st::Vec3 pole_off_;                      // the decaying offsets of a change of grip
@@ -409,6 +479,10 @@ private:
     bool staff_set_ = false;
     bool brake_staff_ = false;               // a stop dug the pole in ahead of her: it stands there until she takes it home
     std::int32_t staff_hop_ = 0;             // steps of the staff's hop to her side still to come
+    std::int32_t staff_hop_len_ = 44;        // its length in steps
+    float staff_to_ = 0.0f;                  // where it hops to (world x)
+    bool staff_hop_far_ = false;             // it passes her on the camera's side: it is drawn behind her for the hop
+    float staff_back_ = 0.0f;                // 0 .. 1: the staff stands behind her (eased: her arm hangs back to it)
     st::Vec2 staff_from_;                    // where it hops from
     st::Vec2 walk_butt_;                     // the walking staff's butt: where it stands, or where it lifted from (world)
     bool walk_planted_ = false;
