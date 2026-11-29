@@ -31,7 +31,11 @@ yok. Asa hiç değişmiyor, **büyüyor**: dokuz adımda, her adımı asanın ü
 | | **Çan Dili** | Vurduğun çan, zincirini iki kat uzun açık tutar. |
 
 Senin istediğin iki güç burada: **Geçerken Yakan** ve **Her Saatin Kibriti**. İkisine de birer sınır koydum ki
-oyun kendini oynamasın: geçerken yanan fener zincire sayılmaz ve yanan bir feneri bozmaz; kibrit bir kereliktir.
+oyun kendini oynamasın: geçerken yanan fener zincire sayılmaz ve yanan bir feneri bozmaz; kibrit bir kereliktir
+(yalnız fener ateşi geri çevirecekse harcanır).
+
+Adımları istediğin sırayla alırsın; bir parçada ne kadar çok adımın varsa sıradaki o kadar pahalıdır (ilki bir çark
+ve on köz). Tuşlar sol elin altında: **Q** yanan fitili değiştirir, **E** kibriti hazırlar, fare tekeri saati kurar.
 
 ## Kıyafetler: her biri tek bir şeyi değiştirir
 | Kıyafet | Ne yapar |
@@ -45,7 +49,7 @@ oyun kendini oynamasın: geçerken yanan fener zincire sayılmaz ve yanan bir fe
 Üçüncü turda ürettiğimiz dört figür aynı kadının dört kıyafeti; şimdiki Lale ile birlikte gardırop onlar.
 
 ## Tılsımlar: küçük, tek cümlelik
-- **Sabah Camı:** her fener, kabul ettiği saatlerin rengini her zaman gösterir.
+- **Sabah Camı:** görünen her alev saatini küçük bir kadranla gösterir; her fener de kabul ettiği saatleri.
 - **Lokum'un Çıngırağı:** arkadaşın, gereken saati taşıyan fenerin altına gidip oturur.
 - **Usta'nın Yüzüğü:** zincirin ilk halkası iki kat köz verir.
 - **Kör Fitil:** kapalı başlık son saatini bir alış daha saklar.
@@ -61,8 +65,9 @@ ulaşamadığın bir yeri açar ve sıradaki çark oradadır; sokağın sayfası
 mührü bir kıyafet verir. Zamanlayıcı, günlük görev, şans yok: bir sonraki şey hep görünürde ve hep sana bağlı.
 
 ## Sıra
-1. **Önce deneme sahasında, elimizdekilerle:** köz ve bir çark, çalışan dört şey (Geçerken Yakan, Çift Fitil,
-   Her Saatin Kibriti, Sabah Camı), Tab'da düz yazılı bir defter sayfası.
+1. **Önce deneme sahasında, elimizdekilerle:** köz ve dört çark (yüksekteki çan, sokağın mührü, sırıkla ulaşılan
+   bir yer, altı halkalık bir zincir), çalışan dört şey (Geçerken Yakan, Çift Fitil, Her Saatin Kibriti, Sabah
+   Camı), Tab'da düz yazılı bir defter sayfası.
 2. **Sonra görünür hâli:** asanın dokuz parçası, gardırop, çizilmiş defter sayfaları.
 3. **Sonra kalıcılık:** kayıt, sokak sayfaları, mühürler.
 

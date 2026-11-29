@@ -39,7 +39,10 @@ on a street's page.
   taken: a small brass glint that turns.
 
 ## The staff: nine steps in three parts
-Each step costs cogs and embers and is bought on the staff's page while she stands at a lamp she has lit.
+Each step costs cogs and embers and is bought on the staff's page while she stands within reach of a lamp that
+burns. The steps of a part can be bought in any order; the price rises with how many she already owns in that
+part (the first one cog and ten embers, the second two cogs and twenty-five, the third three cogs and fifty), so
+the only question the page ever asks is "what grows next".
 
 | part | step | what it does (one sentence) | seen as |
 |---|---|---|---|
@@ -53,10 +56,16 @@ Each step costs cogs and embers and is bought on the staff's page while she stan
 | | **Çakmak Ucu** / Flint Ferrule | The catch that ends a breath throws a ring of sparks that lights what stands low around her. | a flint set in the foot |
 | | **Çan Dili** / Bell Tongue | A bell she strikes holds her breath open twice as long. | a small clapper hung from the cage |
 
-**Guards on the two powers the owner named.** *Passing Flame* never overwrites a lamp that burns, and a lamp lit
-by passing is not a link of the breath and earns no extra ember: striking by hand stays the better play. *The
-All-Hours Match* is one use until a street is complete; *the Winding Stem* moves an hour by one, three times: the
-question "which hour does this lamp take, and who holds it" stays a question.
+**Guards on the two powers the owner named.** *Passing Flame* never overwrites a lamp that burns and never lights
+a lamp that refuses her flame's hour (the lamp says why, as it does to a strike); a lamp lit by passing earns its
+one ember and is not a link of the breath, so it neither pays nor holds a breath open: striking by hand stays the
+better play. *The All-Hours Match* is one use until a street is complete, is spent only when a lamp would have
+refused, and never moves a lamp that is fixed; *the Winding Stem* moves an hour by one, three times: the question
+"which hour does this lamp take, and who holds it" stays a question.
+
+**How the powers are worked (one hand on W A S D):** Q changes which wick burns (an empty wick is an unlit staff,
+so it can take a lamp's hour while the other wick keeps its own); E readies the match and E again puts it back
+(the flame burns white while it is ready); the winding stem is the mouse's wheel, one notch an hour.
 
 ## Outfits: one worn, each changes one thing
 Found at beats of the story or earned by a street's seal; changed on the outfit's page at a lamp she has lit.
@@ -75,7 +84,7 @@ four outfits; with `r3_e` they are the wardrobe. Each is a body the stage 1 reci
 ## Charms: small, one sentence, one slot
 | charm | what it does |
 |---|---|
-| **Sabah Camı** / Morning Glass | Every lamp wears the colours of the hours it takes, always. |
+| **Sabah Camı** / Morning Glass | Every flame in sight shows its hour on a small dial, and every lamp the hours it takes. |
 | **Lokum'un Çıngırağı** / Lokum's Bell | Her companion goes and sits under the lamp that holds the hour the nearest refusing lamp wants. |
 | **Usta'nın Yüzüğü** / the Master's Ring | The first link of a breath earns double. |
 | **Kör Fitil** / Blind Wick | A closed hood keeps its last hour for one more take. |
@@ -93,19 +102,30 @@ A breath gives embers now; embers and a cog give the staff's next step within th
 that was out of reach, where the next cog is; a street's page shows what is still dark; a seal gives an outfit. No
 timers, no daily chores, no chance. The pull is that the next thing is always in sight and always hers to reach.
 
+## What the game says without any item (the floor the items stand on)
+A lamp that turns a flame away says why at that moment, in one line beside it ("05:00 – 09:00 arası bir ateş
+ister"), and when no flame of such an hour burns anywhere it says that at once. A lamp whose hours are limited
+wears a small mark in their colour, as the lab already draws. The charms add to this; they are never what makes a
+street fair.
+
 ## How it meets the rule
 - An item's effect is a named modifier the rules read (`reach_bonus_m`, `vault_gain`, `pass_light`, `twin_wick`,
   `wind_charges`, `match_charges`, `bell_window_mul`, `breath_window_mul`, `air_control_mul`, ...). With nothing
   owned every modifier is neutral and every existing record replays to its digest.
-- A record names the items it was played with, as it names its tuning.
+- A record names the items it was played with, as it names its tuning; a purchase or a change of outfit made
+  while a record runs is an event of the record, as a retune is.
+- What she owns and has earned (items, embers, cogs) has a digest of its own; the rules' digest reads an item only
+  through what it does. Embers are earned in every old record too, and move no old digest.
 - Portable core: `Core/st_items.{h,cpp}`; data: `Content/Sunturn/Data/items.json` (id, slot, names, the one
   sentence in Turkish and English, costs, modifiers, what it shows). The shell only draws and saves.
 
 ## Phases
-- **I1, in the feel lab, with what we own** (no new generated piece): the model, the data, embers and one cog (at
-  the high bell), four things that work: **Geçerken Yakan**, **Çift Fitil**, **Her Saatin Kibriti**, **Sabah
-  Camı**; the book as a plain page of text on Tab; a record for each effect; the keys: Q changes the wick, E
-  spends the match (one hand on W A S D).
+- **I1, in the feel lab, with what we own** (no new generated piece): the model, the data, embers, four cogs
+  (the high bell; the round's seal; a place only a vault or a struck bounce reaches; a breath of six links),
+  four things that work: **Geçerken Yakan**, **Çift Fitil**, **Her Saatin Kibriti** (staff steps, bought) and
+  **Sabah Camı** (a charm, found beside the start: the first thing she picks up); the book as a plain page of
+  text on Tab; a record for each effect; the keys: Q changes the wick, E readies the match. Brief:
+  `docs/handoff/briefs/items_I1_lab.md`.
 - **I2, seen on her:** the staff's nine places as parts of the generated staff; the wardrobe from the round 3
   figures; the book as drawn pages.
 - **I3, kept:** saving, the streets' pages, the seals.
