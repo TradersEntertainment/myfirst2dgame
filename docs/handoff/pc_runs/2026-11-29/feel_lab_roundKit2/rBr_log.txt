@@ -1,0 +1,369 @@
+[2026.11.29-16.57.23:562][  0]LogSunturn: rumble: force-feedback path 'PlayDynamicForceFeedback' compiled in (UNVERIFIED until the feel lab phase-0 PC round)
+[2026.11.29-16.57.23:562][  0]LogSunturn: Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+[2026.11.29-16.57.23:562][  0]LogSunturn: -SunturnProbeFile=probe_feel
+[2026.11.29-16.57.23:562][  0]LogSunturn: data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+[2026.11.29-16.57.23:563][  0]LogSunturn: manifest v1, engine 5.8.4, 158 meshes, 239 sounds, 3 enhancements, 0 import errors
+[2026.11.29-16.57.23:565][  0]LogSunturn: feel lab: feel.json 8ad66e329df63af0, the session record is written every 10 s to C:/Sunturn/Sunturn/Saved/SunturnFeel_2026.11.29-19.57.23.txt
+[2026.11.29-16.57.23:565][  0]LogSunturn: probe_feel.json: 42 static placements, 0 calibration ids; feel lab strip (phases A and B)
+[2026.11.29-16.57.23:565][  0]LogSunturn: feel lab: kit: 134 of 134 pieces drawn as meshes; the ground complete (its cards and blocks hidden, its bed drawn)
+[2026.11.29-16.57.23:565][  0]LogSunturn: feel lab: kit: 25 moving pieces drawn as meshes by the lab
+[2026.11.29-16.57.23:565][  0]LogSunturn: feel lab: 42 backdrop cards behind the strip, 0 skipped (goal end hour 20.60)
+[2026.11.29-16.57.23:566][  0]LogSunturn: replay: feel_playthrough_breath_replay.txt loaded (feel lab record, session script): 3726 steps, 29 marks, 75 events, 0 retunes
+[2026.11.29-16.57.23:566][  0]LogSunturn: -SunturnDemoReplay=feel_playthrough_breath_replay.txt: starts 10.0 s after the level begins
+[2026.11.29-16.57.23:595][  0]LogSunturn: sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+[2026.11.29-16.57.23:595][  0]LogSunturn: player controller bound
+[2026.11.29-16.57.23:595][  0]LogSunturn: StartPlay: director spawned
+[2026.11.29-16.57.23:602][  0]LogSunturn: font title: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf
+[2026.11.29-16.57.23:602][  0]LogSunturn: font ui: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf
+[2026.11.29-16.57.23:602][  0]LogSunturn: font hand: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf
+[2026.11.29-16.57.23:602][  0]LogSunturn: font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-16.57.23:602][  0]LogSunturn: font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-16.57.23:602][  0]LogSunturn: font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-16.57.24:302][  1]LogSunturn: engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+[2026.11.29-16.57.24:302][  1]LogSunturn: rumble: held at 0 (paused 0, focus 0)
+[2026.11.29-16.57.24:974][  1]LogSunturn: slot emission: bkd_gurup_far_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_far_0/bkd_gurup_far_0/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:974][  1]LogSunturn: slot emission: bkd_gurup_far_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_far_1/bkd_gurup_far_1/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:974][  1]LogSunturn: slot emission: bkd_gurup_front_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_0/bkd_gurup_front_0/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:974][  1]LogSunturn: slot emission: bkd_gurup_front_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_1/bkd_gurup_front_1/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_gurup_front_2 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_2/bkd_gurup_front_2/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_gurup_front_3 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_3/bkd_gurup_front_3/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_37 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_37/bkd_serit_37/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_15 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_15/bkd_serit_15/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_0/bkd_serit_0/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_1/bkd_serit_1/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_2 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_2/bkd_serit_2/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_3 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_3/bkd_serit_3/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_4 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_4/bkd_serit_4/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_5 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_5/bkd_serit_5/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_6 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_6/bkd_serit_6/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:975][  1]LogSunturn: slot emission: bkd_serit_7 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_7/bkd_serit_7/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_9 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_9/bkd_serit_9/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_8 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_8/bkd_serit_8/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_10 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_10/bkd_serit_10/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_11 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_11/bkd_serit_11/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_12 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_12/bkd_serit_12/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_13 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_13/bkd_serit_13/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_14 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_14/bkd_serit_14/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_27 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_27/bkd_serit_27/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_33 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_33/bkd_serit_33/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_18 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_18/bkd_serit_18/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_29 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_29/bkd_serit_29/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:976][  1]LogSunturn: slot emission: bkd_serit_17 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_17/bkd_serit_17/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_28 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_28/bkd_serit_28/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_34 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_34/bkd_serit_34/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_19 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_19/bkd_serit_19/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_30 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_30/bkd_serit_30/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_35 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_35/bkd_serit_35/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_20 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_20/bkd_serit_20/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_31 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_31/bkd_serit_31/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_36 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_36/bkd_serit_36/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_24 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_24/bkd_serit_24/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_25 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_25/bkd_serit_25/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_32 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_32/bkd_serit_32/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:977][  1]LogSunturn: slot emission: bkd_serit_21 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_21/bkd_serit_21/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:978][  1]LogSunturn: slot emission: bkd_serit_22 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_22/bkd_serit_22/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:978][  1]LogSunturn: slot emission: bkd_serit_23 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_23/bkd_serit_23/Materials/emit_card.emit_card)
+[2026.11.29-16.57.24:978][  1]LogSunturn: statics built: 214 placements in 86 instanced groups (revision 1)
+[2026.11.29-16.57.34:835][  3]LogSunturn: replay started: 3726 updates (feel lab steps of 1/120 s), 29 marks (one recorded step per rendered frame)
+[2026.11.29-16.57.34:835][  3]LogSunturn: replay mark s0_start digest 18954420f9e03c3d expected 18954420f9e03c3d OK (after 0 updates)
+[2026.11.29-16.57.37:360][190]LogSunturn: replay mark s1_beginner digest f379f3fb2ab24a2d expected f379f3fb2ab24a2d OK (after 60 updates)
+[2026.11.29-16.57.37:710][230]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_00_s0_start.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01403.png)
+[2026.11.29-16.57.39:390][363]LogSunturn: lab 0.93s: took_off jump vy 7.70 at x 53.12 y -0.46
+[2026.11.29-16.57.39:476][372]LogSunturn: replay mark s1_struck digest 27766332fe63120b expected 27766332fe63120b OK (after 122 updates)
+[2026.11.29-16.57.39:790][408]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_01_s1_beginner.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01404.png)
+[2026.11.29-16.57.41:018][505]LogSunturn: lab 1.04s: contact port pole_takes_copy (post_1.port) hour 18:30 in the air at x 54.00 y 1.74
+[2026.11.29-16.57.41:018][505]LogSunturn: lab 1.04s: kindle pole hour 18:30 in the air at x 54.00 y 1.74
+[2026.11.29-16.57.41:018][505]LogSunturn: lab 1.04s: hitch port (post_1.port) in the air at x 54.00 y 1.74
+[2026.11.29-16.57.41:018][505]LogSunturn: lab feedback: pattern pole_takes_copy low 0.22 high 0.25
+[2026.11.29-16.57.41:018][505]LogSunturn: lab feedback: sub-bass 71 Hz 67 ms strength 0.22
+[2026.11.29-16.57.41:018][505]LogSunturn: lab feedback: flash post_1.port 2 frames after 8 steps
+[2026.11.29-16.57.41:039][507]LogSunturn: replay mark s1_contact_2 digest 6ed342aa2dba6277 expected 6ed342aa2dba6277 OK (after 128 updates)
+[2026.11.29-16.57.41:893][597]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_02_s1_struck.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01405.png)
+[2026.11.29-16.57.42:601][632]LogSunturn: replay mark s1_contact_8 digest 4a138abab7effb39 expected 4a138abab7effb39 OK (after 134 updates)
+[2026.11.29-16.57.43:467][731]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_03_s1_contact_2.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01406.png)
+[2026.11.29-16.57.44:192][769]LogSunturn: replay mark s1_contact_16 digest c919e4538994939d expected c919e4538994939d OK (after 142 updates)
+[2026.11.29-16.57.45:027][864]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_04_s1_contact_8.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01407.png)
+[2026.11.29-16.57.45:882][917]LogSunturn: lab 1.34s: landed light 7.26 m/s at x 53.12 y -0.46
+[2026.11.29-16.57.45:882][917]LogSunturn: lab feedback: pattern landing low 0.15 high 0.00
+[2026.11.29-16.57.45:882][917]LogSunturn: lab feedback: sub-bass 74 Hz 117 ms strength 0.15
+[2026.11.29-16.57.46:136][943]LogSunturn: replay mark s1_exhale digest 374515be59079dfa expected 374515be59079dfa OK (after 188 updates)
+[2026.11.29-16.57.46:605][997]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_05_s1_contact_16.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01408.png)
+[2026.11.29-16.57.47:746][ 84]LogSunturn: replay mark s2_vault digest b3bb5ed408dce287 expected b3bb5ed408dce287 OK (after 200 updates)
+[2026.11.29-16.57.48:556][173]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_06_s1_exhale.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01409.png)
+[2026.11.29-16.57.50:179][302]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_07_s2_vault.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01410.png)
+[2026.11.29-16.57.50:185][303]LogSunturn: lab 2.45s: vault_plant at x 55.25 y -0.46
+[2026.11.29-16.57.50:185][303]LogSunturn: lab feedback: pattern vault_plant low 0.25 high 0.00
+[2026.11.29-16.57.50:185][303]LogSunturn: lab feedback: sub-bass 70 Hz 67 ms strength 0.25
+[2026.11.29-16.57.50:195][304]LogSunturn: replay mark s2_vault_plant digest 239740eba4d5713a expected 239740eba4d5713a OK (after 296 updates)
+[2026.11.29-16.57.51:874][448]LogSunturn: replay mark s2_vault_bow digest 7a5b4bc251f22d6a expected 7a5b4bc251f22d6a OK (after 314 updates)
+[2026.11.29-16.57.52:624][535]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_08_s2_vault_plant.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01411.png)
+[2026.11.29-16.57.53:429][577]LogSunturn: lab 2.64s: vault_tick at x 55.11 y -0.46
+[2026.11.29-16.57.53:430][577]LogSunturn: lab feedback: pattern vault_tick low 0.00 high 0.15
+[2026.11.29-16.57.53:539][589]LogSunturn: lab 2.74s: took_off launch vy 10.24 at x 55.59 y -0.46
+[2026.11.29-16.57.53:539][589]LogSunturn: lab 2.74s: vault_release at x 56.49 y -0.46
+[2026.11.29-16.57.53:539][589]LogSunturn: replay mark s2_vault_release digest e133d70ab6374e4b expected e133d70ab6374e4b OK (after 330 updates)
+[2026.11.29-16.57.54:309][680]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_09_s2_vault_bow.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01412.png)
+[2026.11.29-16.57.55:461][764]LogSunturn: lab 3.10s: plant_latch iron (post_2.bar) in the air at x 57.30 y 0.94
+[2026.11.29-16.57.55:490][767]LogSunturn: lab 3.12s: took_off launch vy 8.92 at x 57.43 y 1.08
+[2026.11.29-16.57.55:490][767]LogSunturn: lab 3.12s: plant_resolve iron plant_perfect perfect (post_2.bar) in the air at x 57.30 y 0.94
+[2026.11.29-16.57.55:490][767]LogSunturn: lab feedback: pattern plant_perfect low 0.38 high 0.40
+[2026.11.29-16.57.55:490][767]LogSunturn: lab feedback: sub-bass 65 Hz 133 ms strength 0.38
+[2026.11.29-16.57.55:490][767]LogSunturn: lab feedback: flash post_2.bar 2 frames
+[2026.11.29-16.57.55:491][767]LogSunturn: replay mark s2_bar digest 16239a080ae1342b expected 16239a080ae1342b OK (after 376 updates)
+[2026.11.29-16.57.55:955][820]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_10_s2_vault_release.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01413.png)
+[2026.11.29-16.57.57:465][939]LogSunturn: lab 3.50s: took_off launch vy 8.91 at x 57.66 y 2.28
+[2026.11.29-16.57.57:465][939]LogSunturn: lab 3.50s: plant_latch iron (post_2.crown) in the air at x 57.30 y 2.14
+[2026.11.29-16.57.57:465][939]LogSunturn: lab 3.50s: plant_resolve iron plant_perfect perfect (post_2.crown) in the air at x 57.30 y 2.14
+[2026.11.29-16.57.57:465][939]LogSunturn: lab feedback: pattern plant_perfect low 0.40 high 0.42
+[2026.11.29-16.57.57:465][939]LogSunturn: lab feedback: sub-bass 64 Hz 133 ms strength 0.40
+[2026.11.29-16.57.57:465][939]LogSunturn: lab feedback: flash post_2.crown 2 frames
+[2026.11.29-16.57.57:474][940]LogSunturn: replay mark s2_crown digest 5e4998e8379d2f1c expected 5e4998e8379d2f1c OK (after 422 updates)
+[2026.11.29-16.57.57:919][989]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_11_s2_bar.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01414.png)
+[2026.11.29-16.57.59:368][108]LogSunturn: replay mark s2_upper_apex digest ddc116561be55355 expected ddc116561be55355 OK (after 464 updates)
+[2026.11.29-16.57.59:888][168]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_12_s2_crown.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01415.png)
+[2026.11.29-16.58.01:352][286]LogSunturn: lab 4.28s: landed hard 15.00 m/s at x 57.95 y -0.46
+[2026.11.29-16.58.01:352][286]LogSunturn: lab feedback: pattern landing low 0.70 high 0.20
+[2026.11.29-16.58.01:352][286]LogSunturn: lab feedback: sub-bass 52 Hz 150 ms strength 0.70
+[2026.11.29-16.58.01:588][310]LogSunturn: replay mark s3_long_line digest 8a6df42dffed12c2 expected 8a6df42dffed12c2 OK (after 538 updates)
+[2026.11.29-16.58.01:782][332]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_13_s2_upper_apex.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01416.png)
+[2026.11.29-16.58.04:007][538]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_14_s3_long_line.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01417.png)
+[2026.11.29-16.58.07:850][926]LogSunturn: lab 8.52s: took_off jump vy 8.51 at x 53.22 y -0.46
+[2026.11.29-16.58.07:898][931]LogSunturn: lab 8.56s: contact port flame_gives (post_1.port) hour 18:30 in the air at x 54.00 y 1.74
+[2026.11.29-16.58.07:898][931]LogSunturn: lab 8.56s: kindle port (post_1.port) hour 18:30 in the air at x 54.00 y 1.74
+[2026.11.29-16.58.07:898][931]LogSunturn: lab 8.56s: hitch port (post_1.port) in the air at x 54.00 y 1.74
+[2026.11.29-16.58.07:898][931]LogSunturn: lab feedback: pattern flame_gives low 0.18 high 0.30
+[2026.11.29-16.58.07:898][931]LogSunturn: lab feedback: sub-bass 73 Hz 150 ms strength 0.18
+[2026.11.29-16.58.07:898][931]LogSunturn: lab feedback: flash post_1.port 2 frames
+[2026.11.29-16.58.07:898][931]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-16.58.08:470][991]LogSunturn: lab 9.06s: landed light 10.74 m/s at x 55.62 y -0.46
+[2026.11.29-16.58.08:470][991]LogSunturn: lab feedback: pattern landing low 0.33 high 0.00
+[2026.11.29-16.58.08:470][991]LogSunturn: lab feedback: sub-bass 67 Hz 142 ms strength 0.33
+[2026.11.29-16.58.08:480][992]LogSunturn: lab 9.07s: took_off jump vy 8.51 at x 55.62 y -0.46
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab 9.31s: contact port flame_gives (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab 9.31s: kindle port (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab 9.31s: hitch port (post_2.port) in the air at x 57.30 y 1.74
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab feedback: pattern flame_gives low 0.20 high 0.32
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab feedback: sub-bass 72 Hz 150 ms strength 0.20
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab feedback: flash post_2.port 2 frames
+[2026.11.29-16.58.08:753][ 21]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-16.58.09:214][ 66]LogSunturn: lab 9.68s: landed light 11.10 m/s at x 58.38 y -0.46
+[2026.11.29-16.58.09:215][ 66]LogSunturn: lab feedback: pattern landing low 0.36 high 0.00
+[2026.11.29-16.58.09:215][ 66]LogSunturn: lab feedback: sub-bass 65 Hz 142 ms strength 0.36
+[2026.11.29-16.58.09:233][ 68]LogSunturn: lab 9.70s: took_off jump vy 8.51 at x 58.42 y -0.46
+[2026.11.29-16.58.09:646][109]LogSunturn: lab 10.04s: contact port flame_gives (post_3.port) hour 18:30 in the air at x 60.60 y 1.74
+[2026.11.29-16.58.09:646][109]LogSunturn: lab 10.04s: kindle port (post_3.port) hour 18:30 in the air at x 60.60 y 1.74
+[2026.11.29-16.58.09:646][109]LogSunturn: lab 10.04s: hitch port (post_3.port) in the air at x 60.60 y 1.74
+[2026.11.29-16.58.09:646][109]LogSunturn: lab feedback: pattern flame_gives low 0.21 high 0.34
+[2026.11.29-16.58.09:646][109]LogSunturn: lab feedback: sub-bass 72 Hz 150 ms strength 0.21
+[2026.11.29-16.58.09:646][109]LogSunturn: lab feedback: flash post_3.port 2 frames
+[2026.11.29-16.58.09:646][109]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-16.58.09:968][141]LogSunturn: lab 10.31s: contact bell bell (bell.bell) in the air at x 62.30 y 2.04
+[2026.11.29-16.58.09:968][141]LogSunturn: lab 10.31s: hitch bell (bell.bell) in the air at x 62.30 y 2.04
+[2026.11.29-16.58.09:968][141]LogSunturn: lab feedback: pattern bell low 0.30 high 0.26
+[2026.11.29-16.58.09:968][141]LogSunturn: lab feedback: sub-bass 68 Hz 150 ms strength 0.30
+[2026.11.29-16.58.09:968][141]LogSunturn: lab feedback: flash bell.bell 2 frames
+[2026.11.29-16.58.09:968][141]LogSunturn: lab feedback: swell attack 4 hold 10 release 40
+[2026.11.29-16.58.10:013][145]LogSunturn: replay mark s3_answer_4 digest aa7afda8a83ef613 expected aa7afda8a83ef613 OK (after 1242 updates)
+[2026.11.29-16.58.11:828][305]LogSunturn: lab 10.59s: contact port flame_gives (post_4.port) hour 18:30 in the air at x 63.90 y 1.74
+[2026.11.29-16.58.11:828][305]LogSunturn: lab 10.59s: kindle port (post_4.port) hour 18:30 in the air at x 63.90 y 1.74
+[2026.11.29-16.58.11:828][305]LogSunturn: lab 10.59s: hitch port (post_4.port) in the air at x 63.90 y 1.74
+[2026.11.29-16.58.11:828][305]LogSunturn: lab feedback: pattern flame_gives low 0.24 high 0.38
+[2026.11.29-16.58.11:828][305]LogSunturn: lab feedback: sub-bass 70 Hz 150 ms strength 0.24
+[2026.11.29-16.58.11:828][305]LogSunturn: lab feedback: flash post_4.port 2 frames
+[2026.11.29-16.58.11:828][305]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-16.58.12:130][337]LogSunturn: lab 10.86s: landed light 8.11 m/s at x 63.77 y -0.46
+[2026.11.29-16.58.12:131][337]LogSunturn: lab feedback: pattern landing low 0.15 high 0.00
+[2026.11.29-16.58.12:131][337]LogSunturn: lab feedback: sub-bass 74 Hz 117 ms strength 0.15
+[2026.11.29-16.58.12:158][340]LogSunturn: lab 10.88s: took_off jump vy 8.51 at x 63.87 y -0.46
+[2026.11.29-16.58.12:460][371]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_15_s3_answer_4.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01418.png)
+[2026.11.29-16.58.12:544][380]LogSunturn: lab 11.22s: plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
+[2026.11.29-16.58.12:572][383]LogSunturn: replay mark s3_bollard_hit_2 digest 4d35b7ede1858726 expected 4d35b7ede1858726 OK (after 1350 updates)
+[2026.11.29-16.58.14:115][518]LogSunturn: lab 11.28s: took_off launch vy 9.02 at x 66.10 y 0.25
+[2026.11.29-16.58.14:115][518]LogSunturn: lab 11.28s: plant_resolve iron plant_perfect perfect (bollard_3.top) in the air at x 66.05 y 0.14
+[2026.11.29-16.58.14:115][518]LogSunturn: lab feedback: pattern plant_perfect low 0.45 high 0.50
+[2026.11.29-16.58.14:115][518]LogSunturn: lab feedback: sub-bass 62 Hz 133 ms strength 0.45
+[2026.11.29-16.58.14:115][518]LogSunturn: lab feedback: flash bollard_3.top 2 frames
+[2026.11.29-16.58.14:230][530]LogSunturn: lab 11.38s: refuse port refused (post_5.port) in the air at x 67.20 y 1.74
+[2026.11.29-16.58.14:230][530]LogSunturn: lab 11.38s: hitch port (post_5.port) in the air at x 67.20 y 1.74
+[2026.11.29-16.58.14:230][530]LogSunturn: lab feedback: pattern refused low 0.00 high 0.55
+[2026.11.29-16.58.14:230][530]LogSunturn: lab feedback: flash post_5.port 2 frames
+[2026.11.29-16.58.14:230][530]LogSunturn: lab feedback: flash post_5.port 2 frames after 8 steps
+[2026.11.29-16.58.14:810][590]LogSunturn: lab 11.88s: plant_latch iron (bollard_4.top) in the air at x 69.35 y 0.14
+[2026.11.29-16.58.14:839][593]LogSunturn: lab 11.91s: took_off launch vy 7.81 at x 68.98 y 0.22
+[2026.11.29-16.58.14:839][593]LogSunturn: lab 11.91s: plant_resolve iron plant_ordinary ordinary (bollard_4.top) in the air at x 69.35 y 0.14
+[2026.11.29-16.58.14:839][593]LogSunturn: lab feedback: pattern plant_ordinary low 0.38 high 0.38
+[2026.11.29-16.58.14:839][593]LogSunturn: lab feedback: sub-bass 65 Hz 100 ms strength 0.38
+[2026.11.29-16.58.14:839][593]LogSunturn: lab feedback: flash bollard_4.top 2 frames
+[2026.11.29-16.58.14:915][601]LogSunturn: lab 11.97s: contact port flame_gives (post_6.port) hour 18:30 in the air at x 70.50 y 1.74
+[2026.11.29-16.58.14:915][601]LogSunturn: lab 11.97s: kindle port (post_6.port) hour 18:30 in the air at x 70.50 y 1.74
+[2026.11.29-16.58.14:915][601]LogSunturn: lab 11.97s: hitch port (post_6.port) in the air at x 70.50 y 1.74
+[2026.11.29-16.58.14:915][601]LogSunturn: lab feedback: pattern flame_gives low 0.26 high 0.40
+[2026.11.29-16.58.14:915][601]LogSunturn: lab feedback: sub-bass 70 Hz 150 ms strength 0.26
+[2026.11.29-16.58.14:915][601]LogSunturn: lab feedback: flash post_6.port 2 frames
+[2026.11.29-16.58.14:915][601]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-16.58.14:953][605]LogSunturn: replay mark s3_answer_8 digest 48151d09ca40e047 expected 48151d09ca40e047 OK (after 1442 updates)
+[2026.11.29-16.58.14:983][608]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_16_s3_bollard_hit_2.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01419.png)
+[2026.11.29-16.58.16:705][755]LogSunturn: lab 12.23s: plant_latch iron (post_6.bar) in the air at x 70.50 y 0.94
+[2026.11.29-16.58.16:723][757]LogSunturn: lab 12.25s: took_off launch vy 8.92 at x 70.49 y 1.08
+[2026.11.29-16.58.16:723][757]LogSunturn: lab 12.25s: plant_resolve iron plant_perfect perfect (post_6.bar) in the air at x 70.50 y 0.94
+[2026.11.29-16.58.16:723][757]LogSunturn: lab feedback: pattern plant_perfect low 0.45 high 0.50
+[2026.11.29-16.58.16:723][757]LogSunturn: lab feedback: sub-bass 62 Hz 133 ms strength 0.45
+[2026.11.29-16.58.16:723][757]LogSunturn: lab feedback: flash post_6.bar 2 frames
+[2026.11.29-16.58.16:772][762]LogSunturn: lab 12.29s: contact sign sign (sign_1.sign) in the air at x 72.20 y 1.69
+[2026.11.29-16.58.16:772][762]LogSunturn: lab 12.29s: hitch sign (sign_1.sign) in the air at x 72.20 y 1.69
+[2026.11.29-16.58.16:772][762]LogSunturn: lab feedback: pattern iron low 0.20 high 0.30
+[2026.11.29-16.58.16:772][762]LogSunturn: lab feedback: sub-bass 72 Hz 67 ms strength 0.20
+[2026.11.29-16.58.16:772][762]LogSunturn: lab feedback: flash sign_1.sign 2 frames
+[2026.11.29-16.58.17:287][814]LogSunturn: lab 12.72s: contact sign sign (sign_2.sign) in the air at x 73.70 y 1.49
+[2026.11.29-16.58.17:287][814]LogSunturn: lab 12.72s: hitch sign (sign_2.sign) in the air at x 73.70 y 1.49
+[2026.11.29-16.58.17:287][814]LogSunturn: lab feedback: pattern iron low 0.20 high 0.30
+[2026.11.29-16.58.17:287][814]LogSunturn: lab feedback: sub-bass 72 Hz 67 ms strength 0.20
+[2026.11.29-16.58.17:287][814]LogSunturn: lab feedback: flash sign_2.sign 2 frames
+[2026.11.29-16.58.17:376][823]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_17_s3_answer_8.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01420.png)
+[2026.11.29-16.58.17:420][828]LogSunturn: replay mark s3_answer_12 digest 2c640e401b38503b expected 2c640e401b38503b OK (after 1542 updates)
+[2026.11.29-16.58.19:298][994]LogSunturn: lab 13.17s: landed roll 15.00 m/s at x 75.02 y -0.46
+[2026.11.29-16.58.19:298][994]LogSunturn: lab 13.17s: rolled at x 75.02 y -0.46
+[2026.11.29-16.58.19:298][994]LogSunturn: lab feedback: pattern landing low 0.70 high 0.20
+[2026.11.29-16.58.19:298][994]LogSunturn: lab feedback: sub-bass 52 Hz 150 ms strength 0.70
+[2026.11.29-16.58.19:298][994]LogSunturn: lab feedback: pattern roll low 0.20 high 0.00
+[2026.11.29-16.58.19:298][994]LogSunturn: lab feedback: sub-bass 72 Hz 150 ms strength 0.20
+[2026.11.29-16.58.19:670][ 32]LogSunturn: lab 13.48s: roll_ended at x 76.54 y -0.46
+[2026.11.29-16.58.19:691][ 34]LogSunturn: lab 13.50s: took_off jump vy 8.51 at x 76.59 y -0.46
+[2026.11.29-16.58.19:840][ 49]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_18_s3_answer_12.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01421.png)
+[2026.11.29-16.58.19:891][ 55]LogSunturn: lab 13.68s: contact sign sign (sign_3.sign) in the air at x 77.90 y 1.39
+[2026.11.29-16.58.19:891][ 55]LogSunturn: lab 13.68s: hitch sign (sign_3.sign) in the air at x 77.90 y 1.39
+[2026.11.29-16.58.19:891][ 55]LogSunturn: lab feedback: pattern iron low 0.20 high 0.30
+[2026.11.29-16.58.19:891][ 55]LogSunturn: lab feedback: sub-bass 72 Hz 67 ms strength 0.20
+[2026.11.29-16.58.19:891][ 55]LogSunturn: lab feedback: flash sign_3.sign 2 frames
+[2026.11.29-16.58.20:144][ 82]LogSunturn: lab 13.90s: plant_latch iron (bollard_6.top) in the air at x 78.90 y 0.14
+[2026.11.29-16.58.20:180][ 86]LogSunturn: lab 13.93s: took_off launch vy 8.94 at x 78.72 y 0.27
+[2026.11.29-16.58.20:180][ 86]LogSunturn: lab 13.93s: plant_resolve iron plant_perfect perfect (bollard_6.top) in the air at x 78.90 y 0.14
+[2026.11.29-16.58.20:180][ 86]LogSunturn: lab feedback: pattern plant_perfect low 0.45 high 0.50
+[2026.11.29-16.58.20:180][ 86]LogSunturn: lab feedback: sub-bass 62 Hz 133 ms strength 0.45
+[2026.11.29-16.58.20:180][ 86]LogSunturn: lab feedback: flash bollard_6.top 2 frames
+[2026.11.29-16.58.20:295][ 98]LogSunturn: lab 14.03s: contact bell bell (lane_bell.bell) in the air at x 80.00 y 1.99
+[2026.11.29-16.58.20:295][ 98]LogSunturn: lab 14.03s: hitch bell (lane_bell.bell) in the air at x 80.00 y 1.99
+[2026.11.29-16.58.20:295][ 98]LogSunturn: lab feedback: pattern bell low 0.33 high 0.30
+[2026.11.29-16.58.20:295][ 98]LogSunturn: lab feedback: sub-bass 67 Hz 150 ms strength 0.33
+[2026.11.29-16.58.20:295][ 98]LogSunturn: lab feedback: flash lane_bell.bell 2 frames
+[2026.11.29-16.58.20:295][ 98]LogSunturn: lab feedback: swell attack 4 hold 10 release 40
+[2026.11.29-16.58.20:577][127]LogSunturn: lab 14.28s: contact sign sign (sign_4.sign) in the air at x 80.80 y 1.59
+[2026.11.29-16.58.20:577][127]LogSunturn: lab 14.28s: hitch sign (sign_4.sign) in the air at x 80.80 y 1.59
+[2026.11.29-16.58.20:577][127]LogSunturn: lab feedback: pattern iron low 0.20 high 0.30
+[2026.11.29-16.58.20:577][127]LogSunturn: lab feedback: sub-bass 72 Hz 67 ms strength 0.20
+[2026.11.29-16.58.20:577][127]LogSunturn: lab feedback: flash sign_4.sign 2 frames
+[2026.11.29-16.58.20:656][135]LogSunturn: replay mark s3_answer_16 digest a4433580edcbd653 expected a4433580edcbd653 OK (after 1722 updates)
+[2026.11.29-16.58.22:536][301]LogSunturn: lab 14.67s: landed hard 14.51 m/s at x 82.30 y -0.46
+[2026.11.29-16.58.22:536][301]LogSunturn: lab feedback: pattern landing low 0.70 high 0.20
+[2026.11.29-16.58.22:536][301]LogSunturn: lab feedback: sub-bass 52 Hz 150 ms strength 0.70
+[2026.11.29-16.58.22:565][304]LogSunturn: replay mark s3_landing_2 digest 8302bef12245b6d9 expected 8302bef12245b6d9 OK (after 1764 updates)
+[2026.11.29-16.58.23:065][361]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_19_s3_answer_16.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01422.png)
+[2026.11.29-16.58.24:137][438]LogSunturn: replay mark s3_landing_10 digest d7378b79a3427e0d expected d7378b79a3427e0d OK (after 1772 updates)
+[2026.11.29-16.58.24:985][537]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_20_s3_landing_2.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01423.png)
+[2026.11.29-16.58.25:770][579]LogSunturn: lab feedback: pattern exhale low 0.25 high 0.00
+[2026.11.29-16.58.25:770][579]LogSunturn: lab feedback: sub-bass 70 Hz 150 ms strength 0.25
+[2026.11.29-16.58.25:770][579]LogSunturn: replay mark s3_exhale digest fdfbc875af8dd857 expected fdfbc875af8dd857 OK (after 1786 updates)
+[2026.11.29-16.58.26:557][670]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_21_s3_landing_10.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01424.png)
+[2026.11.29-16.58.27:320][715]LogSunturn: replay mark s3_landing_30 digest c3e6255ee84ec031 expected c3e6255ee84ec031 OK (after 1792 updates)
+[2026.11.29-16.58.28:189][816]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_22_s3_exhale.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01425.png)
+[2026.11.29-16.58.28:873][850]LogSunturn: replay mark s4_vault_gap digest 54ba64ae3349de7a expected 54ba64ae3349de7a OK (after 1798 updates)
+[2026.11.29-16.58.29:733][949]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_23_s3_landing_30.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01426.png)
+[2026.11.29-16.58.31:288][ 75]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_24_s4_vault_gap.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01427.png)
+[2026.11.29-16.58.37:978][785]LogSunturn: lab 21.70s: took_off jump vy 8.51 at x 92.62 y -0.46
+[2026.11.29-16.58.38:452][836]LogSunturn: lab 22.12s: landed light 7.33 m/s at x 94.70 y 0.14
+[2026.11.29-16.58.38:452][836]LogSunturn: lab feedback: pattern landing low 0.15 high 0.00
+[2026.11.29-16.58.38:452][836]LogSunturn: lab feedback: sub-bass 74 Hz 117 ms strength 0.15
+[2026.11.29-16.58.38:830][875]LogSunturn: lab 22.45s: vault_plant at x 97.16 y 0.14
+[2026.11.29-16.58.38:830][875]LogSunturn: lab feedback: pattern vault_plant low 0.25 high 0.00
+[2026.11.29-16.58.38:830][875]LogSunturn: lab feedback: sub-bass 70 Hz 67 ms strength 0.25
+[2026.11.29-16.58.38:838][876]LogSunturn: replay mark s4_ordinary_plant digest 83f5ad93b0c9ea7e expected 83f5ad93b0c9ea7e OK (after 2696 updates)
+[2026.11.29-16.58.40:540][ 30]LogSunturn: lab 22.64s: vault_tick at x 97.02 y 0.14
+[2026.11.29-16.58.40:540][ 30]LogSunturn: lab feedback: pattern vault_tick low 0.00 high 0.15
+[2026.11.29-16.58.40:653][ 42]LogSunturn: lab 22.74s: took_off launch vy 10.24 at x 97.50 y 0.14
+[2026.11.29-16.58.40:653][ 42]LogSunturn: lab 22.74s: vault_release at x 98.40 y 0.14
+[2026.11.29-16.58.41:251][106]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_25_s4_ordinary_plant.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01428.png)
+[2026.11.29-16.58.41:359][116]LogSunturn: lab 23.36s: landed hard 14.11 m/s at x 100.46 y -0.21
+[2026.11.29-16.58.41:359][116]LogSunturn: lab feedback: pattern landing low 0.68 high 0.20
+[2026.11.29-16.58.41:359][116]LogSunturn: lab feedback: sub-bass 53 Hz 150 ms strength 0.68
+[2026.11.29-16.58.41:827][165]LogSunturn: lab 23.77s: took_off walk_off vy 0.00 at x 100.27 y -0.21
+[2026.11.29-16.58.41:994][183]LogSunturn: lab 23.92s: landed light 4.69 m/s at x 100.04 y -0.46
+[2026.11.29-16.58.42:931][283]LogSunturn: lab 24.75s: took_off jump vy 8.51 at x 98.38 y -0.46
+[2026.11.29-16.58.43:398][334]LogSunturn: lab 25.18s: landed light 7.33 m/s at x 96.30 y 0.14
+[2026.11.29-16.58.43:398][334]LogSunturn: lab feedback: pattern landing low 0.15 high 0.00
+[2026.11.29-16.58.43:398][334]LogSunturn: lab feedback: sub-bass 74 Hz 117 ms strength 0.15
+[2026.11.29-16.58.45:839][592]LogSunturn: lab 27.32s: took_off walk_off vy 0.00 at x 93.27 y 0.14
+[2026.11.29-16.58.46:070][617]LogSunturn: lab 27.53s: landed light 7.68 m/s at x 92.96 y -0.46
+[2026.11.29-16.58.46:070][617]LogSunturn: lab feedback: pattern landing low 0.15 high 0.00
+[2026.11.29-16.58.46:070][617]LogSunturn: lab feedback: sub-bass 74 Hz 117 ms strength 0.15
+[2026.11.29-16.58.47:300][749]LogSunturn: lab 28.63s: took_off jump vy 8.51 at x 92.62 y -0.46
+[2026.11.29-16.58.47:781][800]LogSunturn: lab 29.06s: landed light 7.33 m/s at x 94.70 y 0.14
+[2026.11.29-16.58.47:781][800]LogSunturn: lab feedback: pattern landing low 0.15 high 0.00
+[2026.11.29-16.58.47:781][800]LogSunturn: lab feedback: sub-bass 74 Hz 117 ms strength 0.15
+[2026.11.29-16.58.48:184][843]LogSunturn: lab 29.42s: vault_plant at x 97.32 y 0.14
+[2026.11.29-16.58.48:184][843]LogSunturn: lab feedback: pattern vault_plant low 0.25 high 0.00
+[2026.11.29-16.58.48:184][843]LogSunturn: lab feedback: sub-bass 70 Hz 67 ms strength 0.25
+[2026.11.29-16.58.48:194][844]LogSunturn: replay mark s4_perfect_plant digest 158ed6cb150cd1cd expected 158ed6cb150cd1cd OK (after 3532 updates)
+[2026.11.29-16.58.49:897][993]LogSunturn: lab 29.61s: vault_tick at x 97.18 y 0.14
+[2026.11.29-16.58.49:897][993]LogSunturn: lab feedback: pattern vault_tick low 0.00 high 0.15
+[2026.11.29-16.58.50:015][  5]LogSunturn: lab 29.71s: took_off launch vy 11.01 at x 97.66 y 0.14
+[2026.11.29-16.58.50:015][  5]LogSunturn: lab 29.71s: vault_release at x 98.56 y 0.14
+[2026.11.29-16.58.50:015][  5]LogSunturn: lab feedback: pattern vault_perfect_release low 0.00 high 0.30
+[2026.11.29-16.58.50:610][ 67]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_26_s4_perfect_plant.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01429.png)
+[2026.11.29-16.58.50:740][ 81]LogSunturn: lab 30.34s: landed hard 13.72 m/s at x 100.89 y 0.14
+[2026.11.29-16.58.50:741][ 81]LogSunturn: lab feedback: pattern landing low 0.64 high 0.20
+[2026.11.29-16.58.50:741][ 81]LogSunturn: lab feedback: sub-bass 55 Hz 150 ms strength 0.64
+[2026.11.29-16.58.50:989][105]LogSunturn: replay mark s4_upper_landing digest 10e6f8778af9ae8d expected 10e6f8778af9ae8d OK (after 3666 updates)
+[2026.11.29-16.58.50:989][105]LogSunturn: replay mark s9_end digest 10e6f8778af9ae8d expected 10e6f8778af9ae8d OK (after 3666 updates)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay marks: 29 OK, 0 MISMATCH; event mismatches: 0
+[2026.11.29-16.58.53:054][291]LogSunturn: replay finished: 3726 updates, 29 marks, events 128/128 matched, digest 8425b391d40eb753 expected 8425b391d40eb753 RESULT OK
+[2026.11.29-16.58.53:054][291]LogSunturn: replay measures (phases A and B; steps of 1/120 s):
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   played: 31.05 s (3726 steps), standing still 3.27 s
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   time to first input: 0.50 s (step 60)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   time to first move: 0.50 s (step 60)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   time to first jump: 0.93 s (step 112)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   time to first landing: 1.34 s (step 161)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   first input to first jump: 0.43 s (the gate: within 10 s)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   jumps 9, coyote jumps 0, walk-offs 2, take-off latency at most 0 step(s) (2.3: within 1)
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   landings light / hard / roll: 9 / 4 / 1, fastest 15.00 m/s
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   mantles 0 (jump-cancelled 0), rolls 1 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   falls into the first gap (1.9 m): 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0
+[2026.11.29-16.58.53:054][291]LogSunturn: replay   falls into the reach (2.3 m): 0 (after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
+[2026.11.29-16.58.53:055][291]LogSunturn: replay   presses keyboard / pad: 36 / 5, retunes (keys 1-5, F5) 0
+[2026.11.29-16.58.53:055][291]LogSunturn: replay   time per blind choice: run-up 1 (0.09 s) 31.05 s, 2 (0.12 s) 0.00 s; length 3 (2.1 m) 0.00 s, 4 (2.4 m) 31.05 s, 5 (2.7 m) 0.00 s
+[2026.11.29-16.58.53:055][291]LogSunturn: replay   phase B (strike and plant):
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     time to first strike press: 1.02 s from the start, 0.52 s from the first input
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     time to first lamp struck: 1.04 s from the start, 0.54 s from the first input (gate: within 30 s)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     time to first bounce: 3.13 s from the start, 2.63 s from the first input (gate: within 60 s)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     strike presses 31, sweeps 13, whiffs 0, hitches 13, check-swings (the pigeon) 0
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     contacts: flame_gives 5 pole_takes_copy 1 pole_takes_from_younger 0 dry_tock 0 refused 1 iron 0 bell 2 sign 4 karalti_lift 0 karalti_wrong_hour 0
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     plants pressed 6, latched 6, found no iron 1, bounces 6 (perfect 5)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     perfect plants: pad 2 / 2, keyboard 3 / 4 (gate: the two rates within 15 %)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     strike / plant confusions 0 (a plant that found no iron with a target in the arc 0, an air sweep over iron that met nothing 0): 0.00 per 10 minutes (gate: at most 1)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     air sweeps pressed over plantable iron (a possible sweep-for-plant, whatever they met) 5
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     the stick at the strike presses: 31 presses, 5 with the stick deflected; near the plant cone's edge (within 10 deg of 35.0 deg from straight down): 0 (inside the cone, a plant 0; outside it, a sweep 0)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     landings after a spring: light by the spring rule 0, by the ordinary rule (a longer fall) 3; the light ones' thump up to low 0.00 high 0.00, at or over their spring's own pulse 0 (R2: never)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     caps 0, put-outs 0, kindles 6, lamp overwrites 2, pole overwrites 0
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     hit-stops 18, frozen 100 steps, at most 16 in any 120 (A8.4: 16)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay   motor levels of the events (6.1, peaks after the link bonus):
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     roll x1: low 0.20 high 0.00
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     flame_gives x5: low 0.26 high 0.40
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     pole_takes_copy x1: low 0.22 high 0.25
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     refused x1: low 0.00 high 0.55
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     iron x4: low 0.20 high 0.30
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     plant_ordinary x1: low 0.38 high 0.38
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     plant_perfect x5: low 0.45 high 0.50
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     vault_plant x3: low 0.25 high 0.00
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     vault_tick x3: low 0.00 high 0.15
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     vault_perfect_release x1: low 0.00 high 0.30
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     bell x2: low 0.33 high 0.30
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     exhale x1: low 0.25 high 0.00
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     landing x13: low up to 0.70 high up to 0.20
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     the highest levels sent in a frame: low 0.70 high 0.55
+[2026.11.29-16.58.53:055][291]LogSunturn: replay   pass M (the breath A7, the vault A4):
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     breaths with a link 3, the most links in one 16, answers 4, top speed 5.639 m/s
+[2026.11.29-16.58.53:055][291]LogSunturn: replay     vaults 3 (perfect 1), plain jumps near the living 0
+[2026.11.29-16.58.53:055][291]LogSunturn: replay: 3726 updates in 77.5 s of real time (48 per second, the still pictures included)
+[2026.11.29-16.58.53:055][291]LogSunturn: replay: RESULT OK
+[2026.11.29-16.58.53:394][330]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_27_s4_upper_landing.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01430.png)
+[2026.11.29-16.58.53:396][330]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_28_s9_end.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01430.png)
+[2026.11.29-16.58.55:397][562]LogSunturn: replay finished (OK): ending the game
