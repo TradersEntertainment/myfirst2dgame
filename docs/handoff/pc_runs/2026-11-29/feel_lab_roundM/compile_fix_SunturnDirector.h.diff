@@ -1,0 +1,46 @@
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirector.h b/Sunturn/Source/Sunturn/Shell/SunturnDirector.h
+index 189f51c..60fcf8a 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnDirector.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnDirector.h
+@@ -115,6 +115,19 @@ private:
+ 	UPROPERTY()
+ 	TObjectPtr<USkinnedMeshComponent> SkelTest;
+ 
++	// ---- the light maquette's visuals (UPROPERTYs kept before the large plain state: see below) ----
++	UPROPERTY()
++	TMap<int32, TObjectPtr<UStaticMeshComponent>> DemoGlowComps;
++
++	UPROPERTY()
++	TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> DemoGlowMids;
++
++	UPROPERTY()
++	TArray<TObjectPtr<UInstancedStaticMeshComponent>> DemoMoteComps;
++
++	UPROPERTY()
++	TArray<TObjectPtr<UMaterialInstanceDynamic>> DemoMoteMids;
++
+ 	// ---- plain C++ state ----
+ 	TWeakObjectPtr<APlayerController> BoundController;
+ 	FSunturnDiagnostics Diagnostics;
+@@ -157,18 +170,9 @@ private:
+ 	bool bSkelQuitPlanned = false;       // EXPERIMENT: the skeleton test's burst asked to quit
+ 	FLinearColor Kf1Rayleigh = FLinearColor(1.0f, 1.0f, 1.0f);
+ 
+-	UPROPERTY()
+-	TMap<int32, TObjectPtr<UStaticMeshComponent>> DemoGlowComps;
+-
+-	UPROPERTY()
+-	TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> DemoGlowMids;
+-
+-	UPROPERTY()
+-	TArray<TObjectPtr<UInstancedStaticMeshComponent>> DemoMoteComps;
+-
+-	UPROPERTY()
+-	TArray<TObjectPtr<UMaterialInstanceDynamic>> DemoMoteMids;
+-
++	// (the light maquette's UPROPERTY containers DemoGlowComps / DemoGlowMids / DemoMoteComps / DemoMoteMids are
++	// declared above the plain C++ state: a reflected property's offset must fit in 16 bits, and the probe's state
++	// grew past 64 KB in feel lab pass M; PC round M)
+ 	TMap<int32, FLinearColor> DemoGlowApplied;   // colour + intensity last sent (A = intensity)
+ 	bool bDemoUsesGlow = false;                  // the glow material was found when the visuals were made
+ 
