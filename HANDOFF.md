@@ -909,6 +909,17 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 13:10 UTC: PASS O'S WORKFLOW RETURNED, NOT AT 8** (run `wf_79aba909-9fc`; full result in the
+  session's task output; strips in `/tmp/mv_o1/` and `/tmp/mv_o2/`). Round 1 beat pass N on its jury (exciting
+  6.0 against 4.7, hit 6.0 against 4.0; disliked: the fat ribbon, the freeze as a stall, the soft landing, a
+  floating ring). Round 2 repaired those and applied `lab_glow_gain = 0.12`, and its jury then preferred PASS N
+  (6.0 against 4.0; hit 6.0 against 3.0): "the strikes are quiet". The director's reading: the poses are right
+  (the bow into the lamp, the kneeling landing, the vault's plant); the contact's light sells the pose and round 2
+  took it away. **A closing agent works in `/home/user/wt/feel-j` now:** the burst back (bright, brief, a fan of
+  sparks), the trail thin but visible, then tests, data, `feel_lab__O_final.md` and the PC brief
+  `feel_lab_pc_roundO.md`. When it returns: look at `/tmp/mv_o3/`, then the merge recipe. No further juried round
+  on the capsule figure: both juries name the flat stand-in figure as what holds the score at 6; the body study
+  is the lever. One PC round for pass O and stage 2a together if 2a returns in time.
 - **29 Nov, about 12:30 UTC: THE OWNER'S ORDER: EVERY OBJECT FROM GENERATED PIECES; THE BODY ON THE MOTION**
   (`DIRECTOR_NOTES.md` §54; now a rule in `CLAUDE.md`). He watched the game on his PC: the lamps and posts are
   "lines", the figure "very bad", the movement "close to right"; everything on the screen, the ground included,
@@ -920,7 +931,11 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   `docs/handoff/briefs/body_wear_study.md`: the lab's joints drive an earlier rigged generated figure in Blender,
   strips under `previews/character/body/`, the portable solve, report `docs/handoff/reports/body__wear_study.md`.
   If either report is missing, that study did not finish: start it again from its brief and its PROGRESS file.
-  **Waiting for the owner's typed word in the FIRST helper's window** ("Sunturn — PC derleme mühendisi (ilk gerçek
+  **CHANGED ABOUT 13:00 UTC: THE OWNER DECLINED NEW GENERATION FOR NOW** ("ikinci tura gerek yok": what is
+  generated is simply not placed yet; `DIRECTOR_NOTES.md` §54, amendment). All three rounds below WAIT; do not
+  ask him again; the first helper was told. The fit study's scope now includes the ground from round 1's stone;
+  the body study's pick is the heroine he will see. What was prepared, should he ask for it later:
+  **waiting in the FIRST helper's window** ("Sunturn — PC derleme mühendisi (ilk gerçek
   derleme)"): three generator rounds, one sentence: figure (12 calls at most, `lale_ters_pc.md`), the play line
   kit (16, `play_line_kit3_pc.md`, list `docs/design/env/play_line_kit_round3.json`), the street kit's round 2
   (19, `street_kit2_pc.md`). Signals on the branch: `previews/character/ters_lale_tripo.jpg`,

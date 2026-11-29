@@ -1748,3 +1748,14 @@ look of the play plane (rods, boxes, a capsule figure) is what stands between hi
 7. **Order of work.** Pass O (the strike as a move) and stage 2a (the east end) finish and merge as planned; the
    two studies run beside them at low priority; then stage 2 of the play line (data, shell, ground) and the body's
    engine side; pass P (hang or bounce) after O.
+
+**Amended the same hour: the owner declines new generation for now.** He answered the request for one approval
+sentence with: *"burda gördüklerim çizgi olduğu için sordum, hem laleyi hem sokak kitini; burda yoksa, henüz
+yerleştirmediysen, ikinci tura gerek yok"* (I asked because what I see here are lines, the heroine and the street
+kit both; if they are missing only because you have not placed them yet, no second round is needed). Money is his
+call: **all three generator rounds wait, nobody asks him again, and ruling 4 is suspended.** What follows:
+the play line is served from the pieces we own (the fit study's scope now includes the ground: the wall and the
+lane's top from round 1's generated stone, and posts for bells and signs joined from the lamp post and the wall
+arms); the body the study picks among the earlier generated figures is the heroine he will see until he decides
+otherwise, so it is chosen on its merits for him, not as a throwaway. If the pieces we own cannot carry a kind
+honestly, he is shown the best attempt and told what one new piece would buy, once.
