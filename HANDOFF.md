@@ -923,8 +923,9 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   copies; pass O applies it and calibrates the drafts to the `K_0.12_*` stills). The lit lamp's glass did not
   change with the gain: it is the pale lantern box lit by its own point light, and becomes iron and glass at
   stage 2b. Frame rate at the idle start: 111.7, 125.2, 122.9, 122.5 against round M's single 134.5: no cause
-  sought; from now on a PC round gives the median of three starts. Still to come from the helper: the zip and
-  the screen items. **What was asked:**
+  sought; from now on a PC round gives the median of three starts. **The owner's zip of pass N:
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6eb2a76.zip`** (252 MB, his eyes only; `DIRECTOR_NOTES.md` §53).
+  The screen items wait on the helper's idle waiter (`feel_lab_roundN/SCREEN.md` if it fires). **What was asked:**
   one gain K on every glow of the lab (0.5, 0.25, 0.12, 0.06; a working-copy edit of the shell's copy loop;
   stills `K_<value>_<mark>.jpg`) to find the level at which a flame keeps its hour's colour; the idle start's
   frame rate three more times (it read 111.7 against round M's 134.5, once, off-screen: unverified, no cause

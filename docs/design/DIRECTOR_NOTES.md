@@ -1676,3 +1676,35 @@ nothing was pushed. No key reached another program. **New rule in every PC brief
 the game's process is not yet the game; before the first key and the first kept still the capture itself must
 be proved to be the game's frame.
 
+## 53. PC round N: a hit shows in the engine; a glow is a disc, not a cloud; one gain for the lab's glows (2026-11-29) — `docs/handoff/pc_runs/2026-11-29/feel_lab_roundN/REPORT.md`
+
+**Verified in the engine** (silent path; build clean with no fix; A, B, goal and the showpiece replay to their
+digests; the start still equals round M's): the ribbon is a smooth tapered band (round M: beads); a contact
+throws a burst and sparks with tails; struck bells and signs hang turned; pigeons have wings; the exhale's dome
+is gone and her body is lit warm by the short point light; she lands in the deep crouch put back at the merge;
+zone 3's caption reads "Bölge 3".
+
+**What the engine shows that the drafts did not** (`compare_M_vs_N_1.jpg`, `_2.jpg`; all in pass O's brief):
+- **A glow quad is a nearly solid disc** about two thirds of its size across, white as soon as its level is much
+  above 1. The drafts drew a soft cloud. So a ring of sixteen motes is a dotted circle, the contact's flash is a
+  white ball the size of her head, the bollard's "dust" is three white balls, and the exhale's low light is a row
+  of five blobs.
+- **No mark of the showpiece stands on the first strike's contact** (`s1_struck` is four steps before it): the
+  engine has never shown the game's first hit. Pass O adds marks at the keys.
+
+**The level of the lab's glows** (the helper's trial: every glow of the lab at K = 1, 0.5, 0.25, 0.12, 0.06;
+`K_compare_*.jpg`): the ribbon's core is white down to 0.25, **a warm cream at 0.12** that still reads at a
+glance, amber at 0.06 where the exhale's glows fade out. **Ruling: `lab_glow_gain = 0.12`** on every glow the
+lab hands the shell, applied in the lab (`add_glow`), tested there; pass O does it and calibrates its drafts to
+the `K_0.12_*` stills. **The lit lamp's white glass did not change with K at all:** it is not a glow but the pale
+lantern box lit by its own point light. Its colour comes with the iron (stage 2b): a dark frame, and the flame's
+glow the only bright thing in it.
+
+**Frame rate at the idle start, off-screen:** 111.7, 125.2, 122.9, 122.5; round M gave a single 134.5. Whether
+pass N costs 9 % or the afternoon did is not known; nobody looked for a cause. **From now on a PC round gives the
+median of three starts**, so that rounds can be compared.
+
+**The owner's zip:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_6eb2a76.zip` (252 MB; build `6eb2a76`, whose
+source and data equal pass N's commit; proof table clean; for his eyes only). The older one is renamed
+`GONDERME_...60f899a`. The screen items wait on an idle waiter, under the new proof rule.
+
