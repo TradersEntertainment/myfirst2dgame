@@ -1,0 +1,68 @@
+[2026.11.29-15.31.06:271][  0]LogSunturn: rumble: force-feedback path 'PlayDynamicForceFeedback' compiled in (UNVERIFIED until the feel lab phase-0 PC round)
+[2026.11.29-15.31.06:271][  0]LogSunturn: Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+[2026.11.29-15.31.06:271][  0]LogSunturn: -SunturnProbeFile=probe_feel
+[2026.11.29-15.31.06:271][  0]LogSunturn: data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+[2026.11.29-15.31.06:273][  0]LogSunturn: manifest v1, engine 5.8.4, 157 meshes, 239 sounds, 3 enhancements, 0 import errors
+[2026.11.29-15.31.06:275][  0]LogSunturn: feel lab: feel.json 8ad66e329df63af0, the session record is written every 10 s to C:/Sunturn/Sunturn/Saved/SunturnFeel_2026.11.29-18.31.06.txt
+[2026.11.29-15.31.06:275][  0]LogSunturn: probe_feel.json: 64 static placements, 0 calibration ids; feel lab strip (phases A and B)
+[2026.11.29-15.31.06:275][  0]LogSunturn: feel lab: kit: 134 of 134 pieces drawn as meshes; the ground complete (its cards hidden)
+[2026.11.29-15.31.06:275][  0]LogSunturn: feel lab: kit: 25 moving pieces drawn as meshes by the lab
+[2026.11.29-15.31.06:275][  0]LogSunturn: feel lab: 42 backdrop cards behind the strip, 0 skipped (goal end hour 20.60)
+[2026.11.29-15.31.06:303][  0]LogSunturn: sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+[2026.11.29-15.31.06:303][  0]LogSunturn: -SunturnShot=10
+[2026.11.29-15.31.06:303][  0]LogSunturn: player controller bound
+[2026.11.29-15.31.06:303][  0]LogSunturn: StartPlay: director spawned
+[2026.11.29-15.31.06:311][  0]LogSunturn: font title: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf
+[2026.11.29-15.31.06:311][  0]LogSunturn: font ui: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf
+[2026.11.29-15.31.06:311][  0]LogSunturn: font hand: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf
+[2026.11.29-15.31.06:311][  0]LogSunturn: font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-15.31.06:311][  0]LogSunturn: font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-15.31.06:311][  0]LogSunturn: font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-15.31.06:968][  1]LogSunturn: engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+[2026.11.29-15.31.06:968][  1]LogSunturn: rumble: held at 0 (paused 0, focus 0)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_gurup_far_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_far_0/bkd_gurup_far_0/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_gurup_far_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_far_1/bkd_gurup_far_1/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_gurup_front_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_0/bkd_gurup_front_0/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_gurup_front_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_1/bkd_gurup_front_1/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_gurup_front_2 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_2/bkd_gurup_front_2/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_gurup_front_3 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_3/bkd_gurup_front_3/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_serit_37 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_37/bkd_serit_37/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_serit_15 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_15/bkd_serit_15/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_serit_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_0/bkd_serit_0/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_serit_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_1/bkd_serit_1/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:664][  1]LogSunturn: slot emission: bkd_serit_2 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_2/bkd_serit_2/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_3 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_3/bkd_serit_3/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_4 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_4/bkd_serit_4/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_5 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_5/bkd_serit_5/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_6 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_6/bkd_serit_6/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_7 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_7/bkd_serit_7/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_9 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_9/bkd_serit_9/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_8 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_8/bkd_serit_8/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_10 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_10/bkd_serit_10/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_11 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_11/bkd_serit_11/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_12 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_12/bkd_serit_12/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:666][  1]LogSunturn: slot emission: bkd_serit_13 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_13/bkd_serit_13/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_14 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_14/bkd_serit_14/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_27 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_27/bkd_serit_27/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_33 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_33/bkd_serit_33/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_18 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_18/bkd_serit_18/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_29 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_29/bkd_serit_29/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_17 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_17/bkd_serit_17/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_28 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_28/bkd_serit_28/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_34 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_34/bkd_serit_34/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_19 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_19/bkd_serit_19/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:667][  1]LogSunturn: slot emission: bkd_serit_30 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_30/bkd_serit_30/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_35 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_35/bkd_serit_35/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_20 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_20/bkd_serit_20/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_31 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_31/bkd_serit_31/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_36 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_36/bkd_serit_36/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_24 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_24/bkd_serit_24/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_25 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_25/bkd_serit_25/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_32 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_32/bkd_serit_32/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_21 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_21/bkd_serit_21/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_22 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_22/bkd_serit_22/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: slot emission: bkd_serit_23 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_23/bkd_serit_23/Materials/emit_card.emit_card)
+[2026.11.29-15.31.07:668][  1]LogSunturn: statics built: 215 placements in 84 instanced groups (revision 1)
+[2026.11.29-15.31.17:527][922]LogSunturn: -SunturnShot: automatic F9
+[2026.11.29-15.31.17:587][922]LogSunturn: diagnostics written: C:/Sunturn/Sunturn/Saved/SunturnDiagnostics.txt
+[2026.11.29-15.31.21:060][198]LogSunturn: -SunturnShotQuit: ending the game
