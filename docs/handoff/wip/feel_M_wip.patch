@@ -28,24 +28,528 @@ index 713bee7..595f3f8 100644
    },
    "feedback": {
      "about": "Geri bildirim (feedback): ACTION.md 6.1 titresim, 6.2 / A8 vurus donmasi, 6.3 kamera, 6.5 klavye yerine gecenler. Read by Core/st_feedback; st_feel.h FeelFeedback defaults equal this section (native test feedback_6_1_defaults_equal_file). Hit-stop durations are steps at 120 Hz: even, 0 or at least hitstop_min (A8.4; anything else is refused at load). Pulse floors are DELIVERED milliseconds (fill them from PC round 0: the shortest pulse the owner feels on each motor); level_floor is the mixer floor. patterns: one per ACTION 6.1 row, {class 0..3, pieces}, a piece = [motor L or H, start step, peak 0..1, attack, hold, release steps]; the arithmetic is the phase 0 rumble page's, so a pattern plays here as it played there. strength_weight 0 = StrikeEvent strength does not scale the patterns (the grade is the pattern). Kicks in metres; trauma 0..1. landing_min_speed / landing_k_from / landing_k_span (pass J): the old 4 / 6 / 3.5 m/s x sqrt(51.2 / 22.5) = 1.5085, so the landing rumble answers the same fall heights under the heavier fall (nothing below a 0.36 m fall, full at a 2.0 m fall).",
+diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt
+index edebcc9..476855f 100644
+--- a/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt
++++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_A_replay.txt
+@@ -31,7 +31,7 @@
+ sunturn_feel_replay 1
+ strip defaults
+ session script
+-feel cd29be44d1a30551
++feel 8ad66e329df63af0
+ preset 1+4
+ start x41db3333 0
+ tunes 0
+diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt
+index 1b89c02..6f3b648 100644
+--- a/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt
++++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt
+@@ -55,7 +55,7 @@ sunturn_feel_replay 3
+ strip defaults
+ hitstop on
+ session script
+-feel cd29be44d1a30551
++feel 8ad66e329df63af0
+ preset 1+4
+ start x42553333 xbeeb851f
+ tunes 0
+@@ -95,7 +95,7 @@ sev 260 kindle port none 6 0 x42653333 x3fdeb852
+ sev 260 hitch port none 6 0 x42653333 x3fdeb852
+ ev 322 landed 0 x414edad2 x4268716e xbeeb851f 37
+ ev 327 footstep 1 x3f5b3826 x4268c319 xbeeb851f 37
+-mark 344 b3_take_younger 36462a6aeec6abc8
++mark 344 b3_take_younger a90c3a36dcded227
+ in 40 1 w
+ in 18 0 -
+ in 2 -1 w
+@@ -134,7 +134,7 @@ in 1 0 s
+ in 44 0 -
+ sev 779 check_swing living none -1 0 x4275999a xbeae147b
+ ev 790 landed 0 x40ccacbe x427101b6 xbeeb851f 37
+-mark 822 b6_give da77e43dd46794d6
++mark 822 b6_give fad99f9bb3bf1c77
+ in 68 -1 w
+ ev 829 footstep 0 x3fc00000 x4270aaf3 xbeeb851f 37
+ ev 885 footstep 1 x3fc00000 x426dde1b xbeeb851f 37
+@@ -261,7 +261,7 @@ ev 2752 rolled 0 x4087ef9e x428d2a3c xbeeb851f 37
+ ev 2790 roll_ended 0 x4087ef9e x428fdafc xbeeb851f 37
+ in 22 0 -
+ ev 2795 footstep 1 x3fb33124 x429017c8 xbeeb851f 37
+-mark 2814 b14_staircase 797201a307084aa1
++mark 2814 b14_staircase 52d6fcc3ea7d9549
+ in 432 -1 w
+ ev 2866 footstep 0 x3fc00000 x428ed579 xbeeb851f 37
+ ev 2922 footstep 1 x3fc00000 x428d6f29 xbeeb851f 37
+@@ -291,7 +291,7 @@ ev 3373 took_off 3 x40f1e760 x428cf429 x3f89a241 -1
+ sev 3373 plant_resolve iron plant_ordinary 23 0 x428d0000 x3f70a3d7
+ in 62 0 -
+ ev 3447 landed 1 15 x42915c45 xbeeb851f 37
+-mark 3472 b15_sign 1a194ae7f1e4655d
++mark 3472 b15_sign 75b63da162a98a0d
+ in 126 -1 w
+ ev 3479 footstep 1 x3fc00000 x429157f6 xbeeb851f 37
+ ev 3535 footstep 0 x3fc00000 x428ff1a6 xbeeb851f 37
+@@ -324,11 +324,11 @@ in 1 0 s
+ in 36 0 -
+ sev 3996 whiff none none -1 0 x42981785 x3edb6656
+ ev 4003 landed 0 x41176b24 x4294cd0d xbeeb851f 37
+-mark 4024 b17_whiff b013e96a299700a2
++mark 4024 b17_whiff b06c6f455333da8e
+ in 1 0 Ss
+ stick 4024 0 0 0 0
+ in 1 0 s
+ in 96 0 -
+ sev 4034 whiff none none -1 0 x429808d9 x3fcb7b28
+-mark 4062 b18_end f32b49d85979130b
++mark 4062 b18_end 882cf7c23e97e5bd
+ end 4122 e8476e68a6db4556
+diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt
+new file mode 100644
+index 0000000..083aebf
+--- /dev/null
++++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt
+@@ -0,0 +1,390 @@
++# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
++#
++# Format 2 as written below, plus (R5, the designer 2026-11-28):
++#   counts <steps> <marks> <events> <retunes> <strike events> <stick presses>
++#   stick <step> <x> <y> <angle> <magnitude>
++#                                  the pad stick at a strike or plant press on that step (x right, y up;
++#                                  0 0 for keys), after its 'sev' lines; angle in degrees (0 right, -90
++#                                  straight down) and magnitude: stdemo::lab_stick_angle_deg / _magnitude.
++#                                  No rule reads it: it counts presses near the plant cone's edge.
++#
++# Sunturn - the feel lab strip (his laboratuvari): a record. Format 2 (phase B: the strike and the plant).
++#
++# Format 1 (phase A) as written below, plus:
++#   hitstop on|reduced|off         ACTION 6.6 / A8.5: the hit-stop setting (only which steps freeze)
++#   tune strike.<key> <value>      the strike's numbers (feel.json "strike") and
++#   tune feedback.<key> <value>    the feedback's scalars (feel.json "feedback"), as body tunes
++#   counts <steps> <marks> <events> <retunes> <strike events>
++#   sev <step> <kind> <target> <contact> <point> <perfect> <x> <y>
++#                                  a strike event of that step (st_strike_events.h), after its 'ev' lines
++# Steps are lab steps: a hit-stop step (A8.1) is a step whose input is buffered and nothing moves.
++# Zone 2 is stdemo::default_strip()'s strike world (== probe_feel.json "strike"). A record starts
++# where the session began (zone 2's west end, x 52.9, for a phase B session).
++#
++# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
++#
++# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
++# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
++#   sunturn_feel_replay 1          format and version (first line that is not a comment)
++#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
++#   session <word>                 "script", or when the owner's session began
++#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
++#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then
++#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none
++#   start <x> <y>                  her feet at the start (st::place_body)
++#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
++#                                  st::feel_defaults() with these fields changed
++#   counts <steps> <marks> <events> <retunes>
++#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
++#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
++#                                  P the press came from the pad, '-' none (in this order)
++#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
++#                                  a body event of that step, in order (st::BodyEvents)
++#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
++#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>
++#                                  is the choices from then on (every switch of keys 1-5, and F5)
++#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
++#   end <steps> <digest>           the last line: the step count and the final digest
++# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
++# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
++# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
++# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
++# -SunturnDemoReplay=<file>.
++
++sunturn_feel_replay 3
++strip defaults
++hitstop on
++session script
++feel 8ad66e329df63af0
++preset 1+4
++start x42553333 xbeeb851f
++tunes 0
++counts 3726 21 75 0 53 31
++mark 0 s0_start 18954420f9e03c3d
++in 60 0 -
++mark 60 s1_beginner f379f3fb2ab24a2d
++in 16 -1 w
++in 18 0 -
++in 2 1 w
++in 16 0 -
++in 1 0 Jj
++ev 112 took_off 0 x40f67d8f x425475d2 xbeeb851f -1
++in 1 0 j
++in 8 0 -
++mark 122 s1_struck 27766332fe63120b
++in 1 0 Ss
++stick 122 0 0 0 0
++in 1 0 s
++in 76 0 -
++sev 125 contact port pole_takes_copy 1 0 54 x3fdeb852
++sev 125 kindle pole none -1 0 54 x3fdeb852
++sev 125 hitch port none 1 0 54 x3fdeb852
++ev 161 landed 0 x40e84a6d x425475d2 xbeeb851f 37
++mark 188 s1_exhale 374515be59079dfa
++mark 200 s2_vault b3bb5ed408dce287
++in 18 -1 w
++ev 207 footstep 0 x3fc00000 x42541f0f xbeeb851f 37
++in 18 0 -
++in 2 1 w
++in 16 0 -
++in 40 1 -
++ev 285 footstep 1 x4099999a x4257f493 xbeeb851f 37
++in 1 1 dSsP
++sev 294 vault_plant none none -1 0 x425cfed3 xbeeb851f
++stick 294 x3eaf1d42 xbf708fb2 -70 x3f7fffff
++in 1 1 dsP
++mark 296 s2_vault_plant 239740eba4d5713a
++in 76 1 -
++sev 317 vault_tick none none -1 0 x425c6f7b xbeeb851f
++ev 321 footstep 0 x4099999a x425d1353 xbeeb851f 37
++ev 329 took_off 3 x4123e2ab x425e5b03 xbeeb851f -1
++sev 329 vault_release none none -1 0 x4261f49d xbeeb851f
++mark 330 s2_vault_release e133d70ab6374e4b
++in 1 1 dSsP
++sev 372 plant_latch iron none 5 0 x42653333 x3f70a3d7
++stick 372 x3eaf1d42 xbf708fb2 -70 x3f7fffff
++in 1 1 dsP
++in 2 1 -
++ev 375 took_off 3 x410eb062 x4265b737 x3f8a5d16 -1
++sev 375 plant_resolve iron plant_perfect 5 1 x42653333 x3f70a3d7
++mark 376 s2_bar 16239a080ae1342b
++in 22 -1 -
++in 22 0 -
++in 1 0 dSsP
++ev 420 took_off 3 x410ea1a8 x4266a749 x40120c0b -1
++sev 420 plant_latch iron none 7 0 x42653333 x4008f5c3
++sev 420 plant_resolve iron plant_perfect 7 1 x42653333 x4008f5c3
++stick 420 x3eaf1d42 xbf708fb2 -70 x3f7fffff
++in 1 0 dsP
++mark 422 s2_crown 5e4998e8379d2f1c
++in 116 0 -
++mark 464 s2_upper_apex ddc116561be55355
++ev 513 landed 1 15 x4267c97b xbeeb851f 37
++mark 538 s3_long_line 8a6df42dffed12c2
++in 428 -1 w
++ev 545 footstep 1 x3fc00000 x42677461 xbeeb851f 37
++ev 601 footstep 0 x3fc00000 x4264a789 xbeeb851f 37
++ev 657 footstep 1 x3fc00000 x4261dab1 xbeeb851f 37
++ev 713 footstep 0 x3fc00000 x425f0dd9 xbeeb851f 37
++ev 769 footstep 1 x3fc00000 x425c4101 xbeeb851f 37
++ev 825 footstep 0 x3fc00000 x42597429 xbeeb851f 37
++ev 881 footstep 1 x3fc00000 x4256a751 xbeeb851f 37
++ev 937 footstep 0 x3fc00000 x4253da79 xbeeb851f 37
++in 18 0 -
++in 2 1 w
++in 16 0 -
++in 20 1 -
++in 1 1 Jj
++ev 1022 took_off 0 x41081768 x4254de0b xbeeb851f -1
++in 1 1 j
++in 1 1 jSs
++stick 1024 0 0 0 0
++in 1 1 js
++in 34 1 j
++sev 1027 contact port flame_gives 1 0 54 x3fdeb852
++sev 1027 kindle port none 1 0 54 x3fdeb852
++sev 1027 hitch port none 1 0 54 x3fdeb852
++in 6 1 -
++in 1 1 dSs
++stick 1066 0 0 0 0
++in 1 1 ds
++in 20 1 -
++ev 1087 landed 0 x412bdaac x425e77b3 xbeeb851f 37
++in 1 1 Jj
++ev 1088 took_off 0 x41081768 x425e77b3 xbeeb851f -1
++in 25 1 j
++in 1 1 jSs
++stick 1114 0 0 0 0
++in 1 1 js
++in 10 1 j
++sev 1117 contact port flame_gives 6 0 x42653333 x3fdeb852
++sev 1117 kindle port none 6 0 x42653333 x3fdeb852
++sev 1117 hitch port none 6 0 x42653333 x3fdeb852
++in 38 1 -
++ev 1162 landed 0 x413195d7 x42698201 xbeeb851f 37
++in 1 1 Jj
++ev 1164 took_off 0 x41081768 x4269ad86 xbeeb851f -1
++in 37 1 j
++in 1 1 Ss
++stick 1202 0 0 0 0
++in 1 1 s
++in 30 1 -
++sev 1205 contact port flame_gives 11 0 x42726666 x3fdeb852
++sev 1205 kindle port none 11 0 x42726666 x3fdeb852
++sev 1205 hitch port none 11 0 x42726666 x3fdeb852
++in 1 1 Ss
++stick 1234 0 0 0 0
++in 1 1 s
++in 32 1 -
++sev 1237 contact bell bell 14 0 x42793333 x40028f5c
++sev 1237 hitch bell none 14 0 x42793333 x40028f5c
++mark 1242 s3_answer_4 aa7afda8a83ef613
++in 1 1 Ss
++stick 1268 0 0 0 0
++in 1 1 s
++in 36 1 -
++sev 1271 contact port flame_gives 16 0 x427f999a x3fdeb852
++sev 1271 kindle port none 16 0 x427f999a x3fdeb852
++sev 1271 hitch port none 16 0 x427f999a x3fdeb852
++ev 1303 landed 0 x4101cc77 x427f18fc xbeeb851f 37
++in 1 1 Jj
++ev 1306 took_off 0 x41081768 x427f766c xbeeb851f -1
++in 37 1 j
++in 2 1 -
++in 1 1 dSs
++sev 1346 plant_latch iron none 19 0 x4284199a x3e0f5c29
++stick 1346 0 0 0 0
++in 1 1 ds
++in 8 1 -
++ev 1354 took_off 3 x4110402a x428433d2 x3e8176b8 -1
++sev 1354 plant_resolve iron plant_perfect 19 1 x4284199a x3e0f5c29
++in 1 1 Ss
++stick 1356 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1358 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1360 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1362 0 0 0 0
++in 1 1 s
++in 50 1 -
++sev 1366 refuse port refused 21 0 x42866666 x3fdeb852
++sev 1366 hitch port none 21 0 x42866666 x3fdeb852
++in 1 1 dSs
++stick 1414 0 0 0 0
++in 1 1 ds
++in 14 1 -
++sev 1426 plant_latch iron none 22 0 x428ab333 x3e0f5c29
++ev 1429 took_off 3 x40fa0d05 x4289f376 x3e5c7688 -1
++sev 1429 plant_resolve iron plant_ordinary 22 0 x428ab333 x3e0f5c29
++in 1 1 Ss
++stick 1430 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1432 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1434 0 0 0 0
++in 1 1 s
++in 32 1 -
++sev 1437 contact port flame_gives 24 0 x428d0000 x3fdeb852
++sev 1437 kindle port none 24 0 x428d0000 x3fdeb852
++sev 1437 hitch port none 24 0 x428d0000 x3fdeb852
++mark 1442 s3_answer_8 48151d09ca40e047
++in 1 1 dSs
++sev 1468 plant_latch iron none 23 0 x428d0000 x3f70a3d7
++stick 1468 0 0 0 0
++in 1 1 ds
++in 2 1 -
++ev 1470 took_off 3 x410ec854 x428cfd54 x3f8a26d0 -1
++sev 1470 plant_resolve iron plant_perfect 23 1 x428d0000 x3f70a3d7
++in 1 1 Ss
++stick 1472 0 0 0 0
++in 1 1 s
++in 48 1 -
++sev 1475 contact sign sign 26 0 x42906666 x3fd851ec
++sev 1475 hitch sign none 26 0 x42906666 x3fd851ec
++in 1 1 Ss
++stick 1522 0 0 0 0
++in 1 1 s
++in 96 1 -
++sev 1527 contact sign sign 27 0 x42936666 x3fbeb852
++sev 1527 hitch sign none 27 0 x42936666 x3fbeb852
++mark 1542 s3_answer_12 2c640e401b38503b
++ev 1580 landed 2 15 x42960bd6 xbeeb851f 37
++ev 1580 rolled 0 x40996e98 x42960bd6 xbeeb851f 37
++ev 1618 roll_ended 0 x40996e98 x42991534 xbeeb851f 37
++in 1 1 Jj
++ev 1620 took_off 0 x41081768 x42992b8f xbeeb851f -1
++in 17 1 j
++in 1 1 jSs
++stick 1638 0 0 0 0
++in 1 1 js
++in 18 1 j
++sev 1641 contact sign sign 29 0 x429bcccd x3fb1eb85
++sev 1641 hitch sign none 29 0 x429bcccd x3fb1eb85
++in 10 1 -
++in 1 1 dSs
++sev 1668 plant_latch iron none 30 0 x429dcccd x3e0f5c29
++stick 1668 0 0 0 0
++in 1 1 ds
++in 4 1 -
++ev 1672 took_off 3 x410f1946 x429d72fa x3e8c23be -1
++sev 1672 plant_resolve iron plant_perfect 30 1 x429dcccd x3e0f5c29
++in 1 1 Ss
++stick 1674 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1676 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1678 0 0 0 0
++in 1 1 s
++in 1 1 Ss
++stick 1680 0 0 0 0
++in 1 1 s
++in 28 1 -
++sev 1684 contact bell bell 31 0 80 x3ffeb852
++sev 1684 hitch bell none 31 0 80 x3ffeb852
++in 1 1 Ss
++stick 1710 0 0 0 0
++in 1 1 s
++in 44 1 -
++sev 1713 contact sign sign 32 0 x42a1999a x3fcb851f
++sev 1713 hitch sign none 32 0 x42a1999a x3fcb851f
++mark 1722 s3_answer_16 a4433580edcbd653
++in 42 0 -
++ev 1760 landed 1 x416832d7 x42a497ba xbeeb851f 37
++mark 1786 s3_exhale fdfbc875af8dd857
++mark 1798 s4_vault_gap 54ba64ae3349de7a
++in 768 1 w
++ev 1805 footstep 1 x3fc00000 x42a501de xbeeb851f 37
++ev 1861 footstep 0 x3fc00000 x42a6682e xbeeb851f 37
++ev 1917 footstep 1 x3fc00000 x42a7ce7e xbeeb851f 37
++ev 1973 footstep 0 x3fc00000 x42a934ce xbeeb851f 37
++ev 2029 footstep 1 x3fc00000 x42aa9b1e xbeeb851f 37
++ev 2085 footstep 0 x3fc00000 x42ac016e xbeeb851f 37
++ev 2141 footstep 1 x3fc00000 x42ad67be xbeeb851f 37
++ev 2197 footstep 0 x3fc00000 x42aece0e xbeeb851f 37
++ev 2253 footstep 1 x3fc00000 x42b0345e xbeeb851f 37
++ev 2309 footstep 0 x3fc00000 x42b19aae xbeeb851f 37
++ev 2365 footstep 1 x3fc00000 x42b300fe xbeeb851f 37
++ev 2421 footstep 0 x3fc00000 x42b4674e xbeeb851f 37
++ev 2477 footstep 1 x3fc00000 x42b5cd9e xbeeb851f 37
++ev 2533 footstep 0 x3fc00000 x42b733ee xbeeb851f 37
++in 18 0 -
++in 20 1 -
++in 1 1 Jj
++ev 2604 took_off 0 x41081768 x42b93fd0 xbeeb851f -1
++in 35 1 j
++in 16 0 -
++ev 2655 landed 0 x40ea7b57 x42bd68cc x3e0f5c29 44
++in 38 1 -
++ev 2671 footstep 1 x4099999a x42beb07c x3e0f5c29 44
++in 1 1 dSsP
++sev 2694 vault_plant none none -1 0 x42c25456 x3e0f5c29
++stick 2694 x3eaf1d42 xbf708fb2 -70 x3f7fffff
++in 1 1 dsP
++mark 2696 s4_ordinary_plant 83f5ad93b0c9ea7e
++in 34 1 -
++ev 2706 footstep 0 x4099999a x42c12b61 x3e0f5c29 44
++sev 2717 vault_tick none none -1 0 x42c20caa x3e0f5c29
++ev 2729 took_off 3 x4123e2ab x42c3026e x3e0f5c29 -1
++sev 2729 vault_release none none -1 0 x42c4cf3b x3e0f5c29
++in 98 0 -
++ev 2803 landed 1 x4161c557 x42c8edfc xbe570a3d 47
++in 94 -1 w
++ev 2835 footstep 1 x3fc00000 x42c8f5d1 xbe570a3d 47
++ev 2852 took_off 2 0 x42c8890b xbe570a3d -1
++ev 2870 landed 0 x40962fca x42c815df xbeeb851f 43
++ev 2877 footstep 0 x3fc00000 x42c7e915 xbeeb851f 43
++in 18 0 -
++in 30 -1 -
++ev 2961 footstep 1 x4099999a x42c56775 xbeeb851f 43
++in 1 -1 Jj
++ev 2970 took_off 0 x41081768 x42c4c39d xbeeb851f -1
++in 37 -1 j
++in 36 0 -
++ev 3021 landed 0 x40ea7b57 x42c09aa1 x3e0f5c29 44
++ev 3025 footstep 0 x3fb86913 x42c070d1 x3e0f5c29 44
++in 336 -1 w
++ev 3099 footstep 1 x3fc00000 x42bf08f0 x3e0f5c29 44
++ev 3155 footstep 0 x3fc00000 x42bda2a0 x3e0f5c29 44
++ev 3211 footstep 1 x3fc00000 x42bc3c50 x3e0f5c29 44
++ev 3267 footstep 0 x3fc00000 x42bad600 x3e0f5c29 44
++ev 3279 took_off 2 0 x42ba8938 x3e0f5c29 -1
++ev 3304 landed 0 x40f5c291 x42b9e942 xbeeb851f 37
++ev 3311 footstep 1 x3fc00000 x42b9bc78 xbeeb851f 37
++ev 3367 footstep 0 x3fc00000 x42b85628 xbeeb851f 37
++in 18 0 -
++in 2 1 w
++in 16 0 -
++in 20 1 -
++in 1 1 Jj
++ev 3436 took_off 0 x41081768 x42b93e5f xbeeb851f -1
++in 35 1 j
++in 16 0 -
++ev 3487 landed 0 x40ea7b57 x42bd675b x3e0f5c29 44
++in 42 1 -
++ev 3503 footstep 1 x4099999a x42beaf0b x3e0f5c29 44
++in 1 1 dSsP
++sev 3530 vault_plant none none -1 0 x42c2a4d1 x3e0f5c29
++stick 3530 x3eaf1d42 xbf708fb2 -70 x3f7fffff
++in 1 1 dsP
++mark 3532 s4_perfect_plant 158ed6cb150cd1cd
++in 16 1 -
++ev 3538 footstep 0 x4099999a x42c129f0 x3e0f5c29 44
++in 1 1 Jj
++in 1 1 j
++in 16 1 -
++sev 3553 vault_tick none none -1 0 x42c25d25 x3e0f5c29
++ev 3565 took_off 3 x41301ae1 x42c352e9 x3e0f5c29 -1
++sev 3565 vault_release none none -1 1 x42c51fb6 x3e0f5c29
++in 160 0 -
++ev 3641 landed 1 x415b86cb x42c9c8cd x3e0f5c29 49
++mark 3666 s4_upper_landing 10e6f8778af9ae8d
++mark 3666 s9_end 10e6f8778af9ae8d
++end 3726 8425b391d40eb753
+diff --git a/Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt b/Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt
+index e986ed6..4387a9e 100644
+--- a/Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt
++++ b/Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt
+@@ -55,7 +55,7 @@ sunturn_feel_replay 3
+ strip defaults
+ hitstop on
+ session script
+-feel cd29be44d1a30551
++feel 8ad66e329df63af0
+ preset 1+4
+ start x42553333 xbeeb851f
+ tunes 0
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
-index e5f903c..f29ae94 100644
+index e5f903c..405f1a8 100644
 --- a/Sunturn/Content/Sunturn/Data/probe_feel.json
 +++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
-@@ -105,6 +105,12 @@
-     {"asset": "shape_cube", "pos": [93.3, 5.994, 0.2], "scale": [0.6, 0.01, 2], "tint": "#49555F"},
+@@ -9,8 +9,8 @@
+     "title_en": "Feel lab — movement test",
+     "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
+     "not_game_en": "A test rig, not the look of the game.",
+-    "help": ["A / D koş · Shift yürü · Boşluk zıpla · J · K · S · Esc çıkış", "1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json"],
+-    "help_en": "A/D run · Shift walk · Space jump · J · K · S · Esc quit · 1 2 · 3 4 5 setting · E back to the start · Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json",
++    "help": ["A / D koş · Shift yürü · Boşluk zıpla · J · K · S · koşarken S+J · Esc çıkış", "1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json"],
++    "help_en": "A/D run · Shift walk · Space jump · J · K · S · S+J while running · Esc quit · 1 2 · 3 4 5 setting · E back to the start · Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
+@@ -101,10 +101,18 @@
+     {"asset": "shape_cube", "pos": [51.9, -8, 0.2], "scale": [1, 2, 2], "tint": "#1C1B1A"},
+     {"asset": "shape_cube", "pos": [72.7, -6, 0.2], "scale": [40.6, 5.54, 2], "tint": "#4B4741"},
+     {"asset": "shape_cube", "pos": [72.7, -0.466, 0.2], "scale": [40.6, 0.01, 2], "tint": "#49555F"},
+-    {"asset": "shape_cube", "pos": [93.3, -6, 0.2], "scale": [0.6, 12, 2], "tint": "#4B4741"},
+-    {"asset": "shape_cube", "pos": [93.3, 5.994, 0.2], "scale": [0.6, 0.01, 2], "tint": "#49555F"},
++    {"asset": "shape_cube", "pos": [103.3, -6, 0.2], "scale": [0.6, 12, 2], "tint": "#4B4741"},
++    {"asset": "shape_cube", "pos": [103.3, 5.994, 0.2], "scale": [0.6, 0.01, 2], "tint": "#49555F"},
      {"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
      {"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
-+    {"asset": "shape_cube", "pos": [83, -0.46, 0.2], "scale": [4, 0.6, 2], "tint": "#4B4741"},
-+    {"asset": "shape_cube", "pos": [83, 0.134, 0.2], "scale": [4, 0.01, 2], "tint": "#49555F"},
-+    {"asset": "shape_cube", "pos": [88.3, -0.46, 0.2], "scale": [0.6, 0.25, 2], "tint": "#4B4741"},
-+    {"asset": "shape_cube", "pos": [88.3, -0.216, 0.2], "scale": [0.6, 0.01, 2], "tint": "#49555F"},
-+    {"asset": "shape_cube", "pos": [89.5, -0.46, 0.2], "scale": [1.8, 0.6, 2], "tint": "#4B4741"},
-+    {"asset": "shape_cube", "pos": [89.5, 0.134, 0.2], "scale": [1.8, 0.01, 2], "tint": "#49555F"},
++    {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
++    {"asset": "shape_cube", "pos": [98, -0.466, 0.2], "scale": [10, 0.01, 2], "tint": "#49555F"},
++    {"asset": "shape_cube", "pos": [95.5, -0.46, 0.2], "scale": [4, 0.6, 2], "tint": "#4B4741"},
++    {"asset": "shape_cube", "pos": [95.5, 0.134, 0.2], "scale": [4, 0.01, 2], "tint": "#49555F"},
++    {"asset": "shape_cube", "pos": [100.8, -0.46, 0.2], "scale": [0.6, 0.25, 2], "tint": "#4B4741"},
++    {"asset": "shape_cube", "pos": [100.8, -0.216, 0.2], "scale": [0.6, 0.01, 2], "tint": "#49555F"},
++    {"asset": "shape_cube", "pos": [102.05, -0.46, 0.2], "scale": [1.9, 0.6, 2], "tint": "#4B4741"},
++    {"asset": "shape_cube", "pos": [102.05, 0.134, 0.2], "scale": [1.9, 0.01, 2], "tint": "#49555F"},
      {"asset": "shape_cube", "pos": [51.9, -6, 0.9], "scale": [1, 5.54, 0.6], "tint": "#1C1B1A", "shadows": false},
      {"asset": "shape_cylinder", "pos": [54, -0.46, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"},
      {"asset": "shape_cube", "pos": [54, 0.89, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"},
-@@ -166,8 +172,16 @@
+@@ -166,8 +174,16 @@
      {"asset": "shape_cube", "pos": [70.5, 0.88, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#F6E7BE"},
      {"asset": "shape_cylinder", "pos": [71.2, -0.46, 0.35], "scale": [0.1, 5.76, 0.1], "tint": "#CFC9BD"},
      {"asset": "shape_cube", "pos": [70.54, 5.24, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"},
@@ -64,31 +568,29 @@ index e5f903c..f29ae94 100644
    ],
    "collision": {
      "plane_z": 0,
-@@ -209,11 +223,21 @@
-       {"a": [51.4, -6], "b": [52.4, -6], "kind": "ground"},
-       {"a": [51.4, -8], "b": [51.4, -6], "kind": "wall"},
+@@ -211,9 +227,18 @@
        {"a": [52.4, -8], "b": [52.4, -6], "kind": "wall"},
--      {"a": [52.4, -0.46], "b": [93, -0.46], "kind": "ground", "safe": true},
-+      {"a": [52.4, -0.46], "b": [81, -0.46], "kind": "ground", "safe": true},
-+      {"a": [85, -0.46], "b": [88, -0.46], "kind": "ground", "safe": true},
-+      {"a": [90.4, -0.46], "b": [93, -0.46], "kind": "ground", "safe": true},
+       {"a": [52.4, -0.46], "b": [93, -0.46], "kind": "ground", "safe": true},
        {"a": [52.4, -6], "b": [52.4, -0.46], "kind": "wall"},
-       {"a": [93, 6], "b": [93.6, 6], "kind": "ground"},
-       {"a": [93, -0.46], "b": [93, 6], "kind": "wall"},
+-      {"a": [93, 6], "b": [93.6, 6], "kind": "ground"},
+-      {"a": [93, -0.46], "b": [93, 6], "kind": "wall"},
 -      {"a": [93.6, -6], "b": [93.6, 6], "kind": "wall"}
-+      {"a": [93.6, -6], "b": [93.6, 6], "kind": "wall"},
-+      {"a": [81, 0.14], "b": [85, 0.14], "kind": "ground", "safe": true},
-+      {"a": [81, -0.46], "b": [81, 0.14], "kind": "wall"},
-+      {"a": [85, -0.46], "b": [85, 0.14], "kind": "wall"},
-+      {"a": [88, -0.21], "b": [88.6, -0.21], "kind": "ground", "safe": true},
-+      {"a": [88, -0.46], "b": [88, -0.21], "kind": "wall"},
-+      {"a": [88.6, 0.14], "b": [90.4, 0.14], "kind": "ground", "safe": true},
-+      {"a": [88.6, -0.21], "b": [88.6, 0.14], "kind": "wall"},
-+      {"a": [90.4, -0.46], "b": [90.4, 0.14], "kind": "wall"}
++      {"a": [103, 6], "b": [103.6, 6], "kind": "ground"},
++      {"a": [103, 0.14], "b": [103, 6], "kind": "wall"},
++      {"a": [103.6, -6], "b": [103.6, 6], "kind": "wall"},
++      {"a": [93, -0.46], "b": [93.5, -0.46], "kind": "ground", "safe": true},
++      {"a": [97.5, -0.46], "b": [100.5, -0.46], "kind": "ground", "safe": true},
++      {"a": [93.5, 0.14], "b": [97.5, 0.14], "kind": "ground", "safe": true},
++      {"a": [93.5, -0.46], "b": [93.5, 0.14], "kind": "wall"},
++      {"a": [97.5, -0.46], "b": [97.5, 0.14], "kind": "wall"},
++      {"a": [100.5, -0.21], "b": [101.1, -0.21], "kind": "ground", "safe": true},
++      {"a": [100.5, -0.46], "b": [100.5, -0.21], "kind": "wall"},
++      {"a": [101.1, 0.14], "b": [103, 0.14], "kind": "ground", "safe": true},
++      {"a": [101.1, -0.21], "b": [101.1, 0.14], "kind": "wall"}
      ],
      "voids": [{"min": [51.4, -6], "max": [52.4, -0.6]}]
    },
-@@ -248,7 +272,12 @@
+@@ -248,7 +273,12 @@
        {"id": "post_6.port", "kind": "port", "at": [70.5, 1.74], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 5},
        {"id": "high_bell.bell", "kind": "bell", "at": [70, 4.79], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
        {"id": "sign_1.sign", "kind": "sign", "at": [72.2, 1.69], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
@@ -102,6 +604,15 @@ index e5f903c..f29ae94 100644
      ],
      "lamps": [
        {"id": "post_1", "flame": [54, 1.74], "lit": true, "hour": 1110, "kindled": 1, "takes": [-1, -1]},
+@@ -263,7 +293,7 @@
+   },
+   "lab": {
+     "about": "strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: TECH_SPEC 8 (21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the 14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.",
+-    "strip": {"start": [27.4, 0], "zone1": [26.6, 52.4], "zone2_x1": 75, "zone3_x1": 93, "gap": [35.6, 37.5], "reach": [38.9, 41.2], "gap_top_y": 1.74, "gap_low_y": -0.46, "camera_x": [32.5, 87]},
++    "strip": {"start": [27.4, 0], "zone1": [26.6, 52.4], "zone2_x1": 75, "zone3_x1": 103, "gap": [35.6, 37.5], "reach": [38.9, 41.2], "gap_top_y": 1.74, "gap_low_y": -0.46, "camera_x": [32.5, 97]},
+     "camera": {"distance": 21, "zone_distance": 15, "height": 2.6, "target_height": 1.9, "fov_v": 24.7, "look_walk": 1, "look_run": 2, "smooth_s": 0.6, "fstop": 1.4, "sensor_mm": 64}
+   }
+ }
 diff --git a/Sunturn/Source/Sunturn/Core/st_breath.cpp b/Sunturn/Source/Sunturn/Core/st_breath.cpp
 new file mode 100644
 index 0000000..286fbba
@@ -676,7 +1187,7 @@ index 74c966b..45a8f05 100644
  
  struct Feel {
 diff --git a/Sunturn/Source/Sunturn/Core/st_strike.cpp b/Sunturn/Source/Sunturn/Core/st_strike.cpp
-index a3f72ab..74bd007 100644
+index a3f72ab..170b81d 100644
 --- a/Sunturn/Source/Sunturn/Core/st_strike.cpp
 +++ b/Sunturn/Source/Sunturn/Core/st_strike.cpp
 @@ -1030,6 +1030,114 @@ SweepChoice choose_sweep_target(const SweepArc& a, const StrikeWorld& w, const P
@@ -693,9 +1204,9 @@ index a3f72ab..74bd007 100644
 +// the plant and the pivot (at the speed she has) plus vault_path_clear beyond the take-off.
 +void vault_path(Vec2 feet, std::int32_t facing, float speed, const FeelStrike& p, float& x0, float& x1) {
 +    const float ground = std::fabs(speed) * static_cast<float>(p.vault_plant_steps + p.vault_pivot_steps) * body_step_dt;
-+    const float far = feet.x + static_cast<float>(facing < 0 ? -1 : 1) * (ground + p.vault_path_clear);
-+    x0 = min_of(feet.x, far);
-+    x1 = max_of(feet.x, far);
++    const float end_x = feet.x + static_cast<float>(facing < 0 ? -1 : 1) * (ground + p.vault_path_clear);
++    x0 = min_of(feet.x, end_x);
++    x1 = max_of(feet.x, end_x);
 +}
 +
 +void end_vault(StrikeState& s) {
@@ -964,40 +1475,60 @@ index 7968961..12f48fe 100644
  
  // What was struck (or would have been).
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 3f146d9..710ffe4 100644
+index 3f146d9..8c8806e 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-@@ -663,6 +663,17 @@ Strip default_strip() {
+@@ -653,7 +653,7 @@ Strip default_strip() {
+     s.blocks.push_back(block(50.2f, 51.4f, -6.0f, -0.46f, StripLook::Foothold, true));   // the foothold
+     s.blocks.push_back(block(51.4f, 52.4f, -8.0f, -6.0f, StripLook::Void, false));       // the channel floor
+     s.blocks.push_back(block(52.4f, 93.0f, -6.0f, -0.46f, c, true));     // zones 2 and 3: flat floor
+-    s.blocks.push_back(block(93.0f, 93.6f, -6.0f, 6.0f, c, false));      // east end wall
++    s.blocks.push_back(block(103.0f, 103.6f, -6.0f, 6.0f, c, false));    // east end wall (pass M: moved from x 93 to 103)
+     // Zone 2 (iron, phase B): the posts, bollards, bell and signs are strike points (build_zone2_world;
+     // feel_tool draws them as statics); two houses stand behind the plane.
+     s.blocks.push_back(dressing(57.5f, 61.5f, -0.46f, 3.4f, 2.6f, 5.6f, false));
+@@ -663,20 +663,38 @@ Strip default_strip() {
      s.blocks.push_back(dressing(85.0f, 89.0f, -0.46f, 3.5f, 2.6f, 5.6f, false));
      s.blocks.push_back(dressing(81.6f - 0.06f, 81.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
      s.blocks.push_back(dressing(89.6f - 0.06f, 89.6f + 0.06f, -0.46f, 1.94f, 1.6f, 1.72f, true));
-+    // Pass M (stage M-1): the vault gap, east of the signs where no lamp is, so the six posts and the goal stay
-+    // as they were and nobody on the way to a lamp ever meets it; east of x 81 so phase A's jump-length run on the
-+    // zone 3 floor (to x 79.5) is untouched. Appended last, so every segment of zones 1 and 2
-+    // keeps its index. A 0.6 m terrace (4 m: room to land running from a jump and plant), a 3.0 m gap whose floor
-+    // is the street itself (the lower path: walk on, hop the 0.25 m and 0.6 m blocks), a lower landing 0.35 m under
-+    // the terrace that an ordinary vault reaches, and the upper landing at the terrace's height 3.6 m from its lip
-+    // that only a perfect vault reaches in flight (ACTION 8.1: "his bench on the landing"). The lower landing is
-+    // more than 0.30 m under the upper lip, so an ordinary vault that comes down on it never mantles up.
-+    s.blocks.push_back(block(81.0f, 85.0f, -0.46f, 0.14f, c, true));     // V: the take-off terrace
-+    s.blocks.push_back(block(88.0f, 88.6f, -0.46f, -0.21f, c, true));    // V: the lower landing
-+    s.blocks.push_back(block(88.6f, 90.4f, -0.46f, 0.14f, c, true));     // V: the upper landing
++    // Pass M (stage M-1): the vault gap, at the strip's east end, beyond everything (the strip is 10 m longer: the
++    // east wall stands at 103 instead of 93), so the six posts, the goal, the 38 m of flat floor the living body's
++    // tests run on (x 54.4 - 92.4) and every record stay as they were, and nobody on the way to a lamp ever meets
++    // it. Appended last, so every older segment keeps its index. The street goes on to the wall (the gap's floor
++    // is the street itself: the lower path); a 0.6 m terrace (4 m: room to land running from a jump and plant); a
++    // 3.0 m gap; a lower landing 0.35 m under the terrace that an ordinary vault reaches; the upper landing at the
++    // terrace's height 3.6 m from its lip that only a perfect vault reaches in flight (ACTION 8.1: "his bench on
++    // the landing"). The lower landing lies more than 0.30 m under the upper lip, so an ordinary vault that comes
++    // down on it never mantles up. Walkers hop the 0.25 m and 0.6 m blocks.
++    s.blocks.push_back(block(93.0f, 103.0f, -6.0f, -0.46f, c, true));    // the street on to the moved wall
++    s.blocks.push_back(block(93.5f, 97.5f, -0.46f, 0.14f, c, true));     // V: the take-off terrace
++    s.blocks.push_back(block(100.5f, 101.1f, -0.46f, -0.21f, c, true));  // V: the lower landing
++    s.blocks.push_back(block(101.1f, 103.0f, -0.46f, 0.14f, c, true));   // V: the upper landing (to the wall)
  
      s.start = st::Vec2{27.4f, 0.0f};
      s.zone1_x0 = 26.6f;
-@@ -675,6 +686,11 @@ Strip default_strip() {
+     s.zone1_x1 = 52.4f;
+     s.zone2_x1 = 75.0f;
+-    s.zone3_x1 = 93.0f;
++    s.zone3_x1 = 103.0f;   // pass M: the vault gap's end (was 93)
+     s.gap_x0 = 35.6f;
+     s.gap_x1 = 37.5f;
+     s.reach_x0 = 38.9f;
      s.reach_x1 = 41.2f;
      s.gap_top_y = 1.74f;
      s.gap_low_y = -0.46f;
-+    s.vault_lip_x = 85.0f;
-+    s.vault_far_x = 88.0f;
-+    s.vault_upper_x = 88.6f;
++    s.vault_lip_x = 97.5f;
++    s.vault_far_x = 100.5f;
++    s.vault_upper_x = 101.1f;
 +    s.vault_top_y = 0.14f;
 +    s.vault_low_y = -0.21f;
      s.camera_x_lo = 32.5f;
-     s.camera_x_hi = 87.0f;
+-    s.camera_x_hi = 87.0f;
++    s.camera_x_hi = 97.0f;   // pass M: the vault gap in frame (was 87; nothing west of x 85 frames differently)
      s.zone2_x0 = 52.4f;
-@@ -711,6 +727,17 @@ void build_zone2_world(Strip& s) {
+     build_strip_collision(s);
+     build_zone2_world(s);
+@@ -711,6 +729,17 @@ void build_zone2_world(Strip& s) {
      st::add_bell(w, "high_bell", st::Vec2{70.0f, g + 5.25f});
      st::add_sign(w, "sign_1", st::Vec2{72.2f, g + 2.15f});
      st::add_sign(w, "sign_2", st::Vec2{73.7f, g + 1.95f});
@@ -1015,7 +1546,15 @@ index 3f146d9..710ffe4 100644
      st::StrikeLiving pigeon;
      pigeon.id = "pigeon";
      pigeon.at = st::Vec2{60.95f, g + 0.12f};
-@@ -1569,6 +1596,9 @@ void FeelLab::reset_world() {
+@@ -1534,6 +1563,7 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
+     preset_ = std::string(preset);
+     lab_detail::choices_of(preset_, runup_choice_, length_choice_);
+     body_ = st::BodyMotion();
++    held_cap_bonus_ = 0.0f;
+     start_ = start;
+     st::place_body(body_, start, tuning_, strip_.collision);
+     steps_ = 0;
+@@ -1569,6 +1599,9 @@ void FeelLab::reset_world() {
      strike_ = st::StrikeState();
      st::init_strike(strike_, world_);
      strike_events_.clear();
@@ -1025,7 +1564,7 @@ index 3f146d9..710ffe4 100644
      st::feedback_reset(fb_);
      fb_out_ = st::FeedbackOut();
      hands_carry_ = false;
-@@ -1702,6 +1732,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+@@ -1702,6 +1735,7 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
      event_count_ = 0;
      events_dropped_ = 0;
      sev_count_ = 0;
@@ -1033,7 +1572,7 @@ index 3f146d9..710ffe4 100644
      sev_dropped_ = 0;
      cue_count_ = 0;
      contact_clicks_ = 0;
-@@ -1789,6 +1820,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1789,6 +1823,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          sev_count_ = 0;
          sev_dropped_ = 0;
          cue_count_ = 0;
@@ -1041,7 +1580,7 @@ index 3f146d9..710ffe4 100644
      }
      const bool was_grounded = st::body_grounded(body_);
      st::BodyEvents ev;
-@@ -1811,6 +1843,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1811,6 +1846,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          const std::int32_t prev_phase = static_cast<std::int32_t>(strike_.phase);
          const std::int32_t prev_phase_steps = strike_.phase_steps;
          strike_events_.clear();
@@ -1049,7 +1588,7 @@ index 3f146d9..710ffe4 100644
          if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
                                 in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed)) {
              // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
-@@ -1831,15 +1864,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1831,15 +1867,19 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          const bool frozen = st::feedback_begin_step(fb_);
          if (frozen) {
              // A8.1: nothing moves, no gameplay timer runs; presses are buffered for after the freeze.
@@ -1072,7 +1611,7 @@ index 3f146d9..710ffe4 100644
                  st::place_body(body_, start_, tuning_, strip_.collision);
                  strike_.phase = st::StrikePhase::Idle;
                  strike_.phase_steps = 0;
-@@ -1849,6 +1886,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1849,6 +1889,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                  strike_.cap_hold_steps = 0;
                  strike_.cap_lamp = -1;
                  strike_.cap_after_meeting = false;   // R3: the sweep it waited for is put away too
@@ -1082,7 +1621,7 @@ index 3f146d9..710ffe4 100644
                  returned = true;
              } else {
                  std::array<std::uint8_t, 32> lit_before = {};
-@@ -1856,12 +1896,25 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1856,12 +1899,26 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                      lit_before[i] = world_.lamps[i].lit ? 1u : 0u;
                  }
                  const bool pole_lit_before = strike_.pole.lit;
@@ -1094,6 +1633,7 @@ index 3f146d9..710ffe4 100644
 +                st::step_body(body_, fin, tuning_, strip_.collision, ev);
 +                st::step_strike(strike_, body_, fin, tuning_, strike_p_, world_, ev, strike_events_, &strip_.collision);
 +                st::step_breath(breath_, body_, ev, strike_events_, strike_, tuning_.p, strike_p_, breath_events_);
++                if (held_cap_bonus_ > 0.0f) body_.run_cap_bonus = st::max_of(held_cap_bonus_, body_.run_cap_bonus);
                  st::FeedbackContext ctx;
                  ctx.origin = st::Vec2{body_.pos.x, body_.pos.y + strike_p_.shoulder_height};
 +                ctx.links = breath_.links;   // 6.1: the link bonus (this step's links counted)
@@ -1110,7 +1650,7 @@ index 3f146d9..710ffe4 100644
                  // R2: the landings that end a stretch with a spring in it (light by the spring rule or not)
                  for (std::int32_t i = 0; i < ev.count; ++i) {
                      const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
-@@ -1902,6 +1955,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1902,6 +1959,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
          if (trace_ != nullptr) {
              st::append_body_trace(*trace_, body_, bin, ev);
              st::append_strike_trace(*trace_, strike_, strike_events_);
@@ -1118,7 +1658,7 @@ index 3f146d9..710ffe4 100644
              st::append_feedback_trace(*trace_, fb_out_);
          }
          measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
-@@ -1957,6 +2011,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -1957,6 +2015,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
      take_events(ev);
      if (strike_on_) {
          take_strike_events(strike_events_);
@@ -1127,7 +1667,7 @@ index 3f146d9..710ffe4 100644
      }
      goal_event_now_ = false;
      if (strike_on_) {
-@@ -2027,6 +2083,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+@@ -2027,6 +2087,21 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
      }
  }
  
@@ -1149,7 +1689,7 @@ index 3f146d9..710ffe4 100644
  void FeelLab::take_strike_events(const st::StrikeEvents& ev) {
      for (std::int32_t i = 0; i < ev.count && i < st::strike_max_events; ++i) {
          if (sev_count_ < lab_max_strike_events) {
-@@ -2126,6 +2197,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
+@@ -2126,6 +2201,12 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
                  pigeon_wait_ = st::max_of(pigeon_wait_, 60);          // and stands a moment (A10.3)
                  break;
              case st::StrikeEventKind::Hitch: ++m.hitches; break;
@@ -1162,7 +1702,7 @@ index 3f146d9..710ffe4 100644
          }
      }
      // a plant that ended this step (after this step's events: a latch and a resolve may share the step)
-@@ -3383,6 +3460,34 @@ void FeelLab::world_view(LabWorldView& v) const {
+@@ -3383,6 +3464,34 @@ void FeelLab::world_view(LabWorldView& v) const {
          lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
          add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
      }
@@ -1197,7 +1737,7 @@ index 3f146d9..710ffe4 100644
      add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
  }
  
-@@ -3569,6 +3674,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+@@ -3569,6 +3678,18 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
              put_i(s, ss.cap_hold_steps);
          }
          state.push_back(s);
@@ -1216,7 +1756,7 @@ index 3f146d9..710ffe4 100644
          s = "donma / hit-stop ";
          s += fb_out_.frozen ? "FROZEN" : "-";
          s += "  ";
-@@ -3766,6 +3883,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
+@@ -3766,6 +3887,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
          d.put(m.put_outs);
          d.put(m.freezes);
          d.put(m.frozen_steps);
@@ -1243,7 +1783,7 @@ index 3f146d9..710ffe4 100644
      }
      return d.h;
  }
-@@ -3777,6 +3914,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3777,6 +3918,10 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      if (lab.strike_layer()) {
          d.put(static_cast<std::int64_t>(st::strike_digest(lab.strike(), lab.world())));
          d.put(static_cast<std::int64_t>(st::feedback_digest(lab.feedback())));
@@ -1254,7 +1794,7 @@ index 3f146d9..710ffe4 100644
          d.put(lab.pigeon_wait());
          d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
          d.put(lab.hands_carried() ? 1 : 0);
-@@ -3784,6 +3925,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+@@ -3784,6 +3929,44 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
      return d.h;
  }
  
@@ -1299,7 +1839,7 @@ index 3f146d9..710ffe4 100644
  std::string lab_strike_event_text(const LabStrikeEvent& le, const st::StrikeWorld& w) {
      using lab_detail::put_fixed;
      const st::StrikeEvent& e = le.e;
-@@ -4182,6 +4361,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
+@@ -4182,6 +4365,23 @@ void append_measures(std::string& out, const LabMeasures& m) {
      out += " high ";
      put_fixed(out, m.frame_high_max, 2);
      out += "\n";
@@ -1323,8 +1863,17 @@ index 3f146d9..710ffe4 100644
  }
  
  // =================================================================================================
+@@ -4858,7 +5058,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+             FeelStrikeRecordEvent e;
+             std::int32_t perfect = 0;
+             if (out.format < 2 || tk.n != 9 || !read_u32(tk.t[1], e.step) ||
+-                !lab_detail::enum_from(tk.t[2], 10, st::strike_event_name, e.kind) ||
++                !lab_detail::enum_from(tk.t[2], 14, st::strike_event_name, e.kind) ||
+                 !lab_detail::enum_from(tk.t[3], 8, st::strike_target_name, e.target) ||
+                 !lab_detail::enum_from(tk.t[4], 13, st::strike_contact_name, e.contact) || !read_i32(tk.t[5], e.point) ||
+                 !read_i32(tk.t[6], perfect) || (perfect != 0 && perfect != 1) || !read_float(tk.t[7], e.at.x) ||
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 688c24d..80b9641 100644
+index 688c24d..54218f8 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 @@ -43,6 +43,7 @@
@@ -1340,8 +1889,8 @@ index 688c24d..80b9641 100644
      float gap_top_y = 0.0f;      // both gaps' lips' height
      float gap_low_y = 0.0f;      // the lower path under it
 +    // Pass M: the vault gap (the original plan's "3.0 m vault gap with a lower path and an upper landing at 3.6 m"),
-+    // in zone 3 east of the signs, on the way to no lamp: a take-off terrace, the street under the gap as the lower
-+    // path, a lower far landing and the upper landing 3.6 m out. Where the blocks are (default_strip); not read from
++    // at the strip's east end (x 93.5 - 103), on the way to no lamp: a take-off terrace, the street under the gap as
++    // the lower path, a lower far landing and the upper landing 3.6 m out. Where the blocks are (default_strip); not read from
 +    // probe_feel.json (a file strip keeps these defaults).
 +    float vault_lip_x = 0.0f;    // the take-off terrace's east lip
 +    float vault_far_x = 0.0f;    // the far lip, 3.0 m on (the lower landing's west edge)
@@ -1389,7 +1938,26 @@ index 688c24d..80b9641 100644
  };
  
  // =================================================================================================
-@@ -733,6 +758,9 @@ public:
+@@ -709,10 +734,14 @@ public:
+     // "before" of the motion sheets). Takes effect at once: the drawing starts again from her state.
+     void set_figure_style(LabFigureStyle style);
+     // Pass L: the run cap inside a breath (A7.6, st::BodyMotion::run_cap_bonus: st_breath writes it from phase C on).
+-    // The lab has no breath, so it is 0 unless a tool sets it: the motion sheets and the figure's tests show the
+-    // sprint of a full breath with it. Clamped to 0 .. run_cap_bonus_max; a restart clears it. Never called by the
+-    // shell and never part of a record (a recorded session must not use it).
+-    void set_run_cap_bonus(float bonus) { body_.run_cap_bonus = st::clamp_of(bonus, 0.0f, tuning_.p.run_cap_bonus_max); }
++    // The motion sheets and the figure's tests show the sprint of a full breath with it. Clamped to 0 ..
++    // run_cap_bonus_max; a restart clears it. Never called by the shell and never part of a record (a recorded session must not use it).
++    // A tool's held run-cap bonus (the sprint the figure's tests and sheets ask for). Pass M: the breath writes the
++    // body's bonus every step (A7.6), so the held one is a floor under the breath's: max(held, the breath's). 0 lets go.
++    void set_run_cap_bonus(float bonus) {
++        held_cap_bonus_ = st::clamp_of(bonus, 0.0f, tuning_.p.run_cap_bonus_max);
++        body_.run_cap_bonus = st::max_of(held_cap_bonus_, breath_.cap_bonus);
++    }
+     LabFigureStyle figure_style() const { return figure_style_; }
+     const LabFigure& figure() const { return figure_; }   // the living body's skeleton, feet and chains (tests, tools)
+     const LabCameraView& camera() const { return camera_; }
+@@ -733,6 +762,9 @@ public:
      const st::StrikeWorld& world() const { return world_; }
      const st::StrikeState& strike() const { return strike_; }
      const st::FeedbackState& feedback() const { return fb_; }
@@ -1399,7 +1967,7 @@ index 688c24d..80b9641 100644
      const st::FeedbackOut& feedback_out() const { return fb_out_; }   // of the last step
      bool frozen() const { return fb_out_.frozen; }                    // the last step was a hit-stop step
      // Lab state the digests read (it decides later steps): the pigeon's pause and direction, and an E
-@@ -780,6 +808,7 @@ public:
+@@ -780,6 +812,7 @@ public:
  private:
      void take_events(const st::BodyEvents& ev);
      void take_strike_events(const st::StrikeEvents& ev);
@@ -1407,18 +1975,19 @@ index 688c24d..80b9641 100644
      void measure_strike(const LabInput& in, std::int32_t prev_phase, bool prev_latched);
      void step_pigeon(bool frozen);
      void reset_world();
-@@ -873,6 +902,10 @@ private:
+@@ -873,6 +906,11 @@ private:
      st::FeedbackState fb_;
      st::FeedbackOptions fb_options_;
      st::FeedbackOut fb_out_;
 +    st::BreathState breath_;            // pass M: the breath (A7; its rule state is in the digests)
++    float held_cap_bonus_ = 0.0f;       // set_run_cap_bonus (a tool's sprint), under the breath's bonus
 +    st::BreathEvents breath_events_;
 +    std::array<LabBreathEvent, lab_max_breath_events> brevents_ = {};
 +    std::int32_t brev_count_ = 0;
      bool hands_carry_ = false;          // E pressed during a hit-stop: acted on the next free step
      bool last_press_pad_ = false;       // the device of the last strike press (perfect rates by device)
      bool plant_pad_ = false;            // ... of the current plant
-@@ -909,6 +942,8 @@ std::string_view pose_kind_name(PoseKind k);
+@@ -909,6 +947,8 @@ std::string_view pose_kind_name(PoseKind k);
  std::string lab_strike_event_text(const LabStrikeEvent& e, const st::StrikeWorld& w);
  // "sub-bass 62 Hz 96 ms" / "flash post_2.port" / "pattern plant_perfect low 0.38 high 0.40" for the log.
  std::string lab_cue_text(const st::FeedbackCue& c, const st::StrikeWorld& w);
@@ -1442,10 +2011,10 @@ index c7f36ef..5b78175 100644
  | **Socket plant** (A12) | standing within 0.6 m of a socket (she slides in from up to 1.5 m when slower than 2.6 m/s), down + X, held: plant **30**, then the pool grows **48** steps to 1.5 m | flame point = socket + 1.9 m up. Release: lift **18** steps; the pool shuts in **12** |
 diff --git a/docs/handoff/reports/feel_lab__M_PROGRESS.md b/docs/handoff/reports/feel_lab__M_PROGRESS.md
 new file mode 100644
-index 0000000..9afb451
+index 0000000..4a90c68
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__M_PROGRESS.md
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,39 @@
 +# Feel lab pass M — progress (stage M-1, the rules)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passM_breath.md. Stage M-1 only.
@@ -1471,7 +2040,14 @@ index 0000000..9afb451
 +- [x] 3b. Iron added beyond the posts (x 76.8-80.8: bollard_5, sign_3, bollard_6, lane_bell, sign_4), appended.
 +- [~] 5. Showpiece: PlaythroughB::play_breath + feel_tool play-breath written; returns 0: beginner 1 link, vault ->
 +      post_2 bar -> crown, long line 16 links (answers 4/8/12/16), gap ordinary->lower, perfect->upper.
-+      NEXT: Makefile (feel_playthrough + test compare + replay + trace per hit-stop), regenerate records, demo tests.
++      Vault gap finally at the strip's EAST END (east wall moved 93 -> 103; terrace 93.5-97.5, lower 100.5-101.1,
++      upper 101.1-103; camera_x_hi 87 -> 97; zone3_x1 103): the 81-90 placement broke pass L's figure tests, which
++      run on the 38 m flat floor 54.4-92.4. set_run_cap_bonus now a held floor under the breath's bonus.
++      Makefile: play-breath in feel_playthrough and in the test (compare, replay, trace x2 per hit-stop, figure-
++      measures with final digest 8425b391d40eb753). test_feel_b zone counts split zone 2 / beyond (pass M iron).
++      Key legend: "koşarken S+J" / "S+J while running". Records regenerated. gcc20 demo config GREEN.
++- [ ] 6. NEXT: make -C native test (all configs), make -C native/demo test JOBS=3, bash native/mock_compile.sh;
++      then the report feel_lab__M1_rules.md and GAP_PLAN lines.
 +- [ ] 4. Records re-made; digests.
 +- [ ] 5. Showpiece record play-breath.
 +- [ ] 6. Report feel_lab__M1_rules.md; all tests green; mock_compile.
@@ -1479,10 +2055,28 @@ index 0000000..9afb451
 +## Notes
 +- ACTION A7.6 says "at most 4.5 m/s"; §2.3 (pass J run 4.8) says +0.9 → 5.7 m/s. Growth +0.9 on top of present cap.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
-index 57f0216..9251119 100644
+index 57f0216..17689bb 100644
 --- a/native/demo/Makefile
 +++ b/native/demo/Makefile
-@@ -49,7 +49,8 @@ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
+@@ -9,7 +9,8 @@
+ #                                     must equal what feel_tool writes; the committed record must replay),
+ #                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
+ #                                     format-2 record must equal the committed files and replay; --trace feel twice)
+-#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5) and their records (gcc20)
++#   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5), _breath.txt (pass M)
++#                                     and their records (gcc20)
+ #   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20; pass K: with the
+ #                                     backdrop cards of pipeline/backdrop/gurup/backdrop.json)
+ #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
+@@ -42,6 +43,7 @@ FEEL_REPLAY := $(DATA)/feel_playthrough_A_replay.txt
+ FEEL_PROBE  := $(DATA)/probe_feel.json
+ FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
+ FEEL_REPLAY_GOAL := $(DATA)/feel_playthrough_goal_replay.txt
++FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
+ # pass K: the street's picture tiles behind the strip (cozykit/cards.py made the bkd_* cards from it)
+ BACKDROP := $(REPO)/pipeline/backdrop/gurup/backdrop.json
+ # pass S: the strip's front faces as the street's wall (cozykit/strip.py made the bkd_serit_* cards and this list)
+@@ -49,7 +51,8 @@ STRIP_CARDS := $(REPO)/pipeline/backdrop/serit/lab_cards.json
  
  DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
  CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -1492,6 +2086,485 @@ index 57f0216..9251119 100644
  
  WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
          -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
+@@ -207,12 +210,33 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	 cmp -s $(BUILD)/$(1)/feel_b_trace_1.txt $(BUILD)/$(1)/feel_b_trace_r.txt || \
+ 	  (echo "*** --trace feel (phase B): the play-through twice and its record replayed traced differently in configuration $(1)"; exit 1)
+ 	@echo "        [$(1)] --trace feel (phase B): the play-through twice and its record replayed give byte-equal body, strike and feedback traces"
+-	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
++	@$(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --record $(BUILD)/$(1)/feel_playthrough_breath_replay.txt > $(BUILD)/$(1)/feel_playthrough_breath.txt 2>&1 || \
++	  (cat $(BUILD)/$(1)/feel_playthrough_breath.txt; echo "*** the breath's showpiece (pass M) FAILED in configuration $(1)"; exit 1)
++	@cmp -s $(BUILD)/$(1)/feel_playthrough_breath.txt feel_playthrough_breath.txt || \
++	  (diff feel_playthrough_breath.txt $(BUILD)/$(1)/feel_playthrough_breath.txt | head -n 20; \
++	   echo "*** the showpiece of $(1) differs from native/demo/feel_playthrough_breath.txt (make -C native/demo feel_playthrough)"; exit 1)
++	@cmp -s $(BUILD)/$(1)/feel_playthrough_breath_replay.txt $(FEEL_REPLAY_BREATH) || \
++	  (diff $(FEEL_REPLAY_BREATH) $(BUILD)/$(1)/feel_playthrough_breath_replay.txt | head -n 20; \
++	   echo "*** the showpiece record of $(1) differs from Content/Sunturn/Data/feel_playthrough_breath_replay.txt (make -C native/demo feel_playthrough)"; exit 1)
++	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_BREATH) > $(BUILD)/$(1)/feel_replay_breath.log 2>&1 || \
++	  (cat $(BUILD)/$(1)/feel_replay_breath.log; echo "*** the committed showpiece record does not replay in configuration $(1)"; exit 1)
++	@echo "        [$(1)] showpiece (pass M): the vault, the upper route, sixteen links in one breath, the gap; identical to feel_playthrough_breath.txt; its record replays byte for byte"
++	@for hs in on reduced off; do \
++	  $(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --hitstop $$$$hs --trace feel $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt > /dev/null 2>&1 ; \
++	  $(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --hitstop $$$$hs --trace feel $(BUILD)/$(1)/feel_m_trace_$$$$hs-2.txt > /dev/null 2>&1 ; \
++	  test -s $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt && cmp -s $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt $(BUILD)/$(1)/feel_m_trace_$$$$hs-2.txt || \
++	    { echo "*** --trace feel (pass M, hit-stop $$$$hs): the showpiece twice traced differently in configuration $(1)"; exit 1; }; \
++	done
++	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_BREATH) --trace feel $(BUILD)/$(1)/feel_m_trace_r.txt > /dev/null 2>&1 && \
++	 cmp -s $(BUILD)/$(1)/feel_m_trace_on-1.txt $(BUILD)/$(1)/feel_m_trace_r.txt || \
++	  (echo "*** --trace feel (pass M): the showpiece record replayed traced differently from the play in configuration $(1)"; exit 1)
++	@echo "        [$(1)] --trace feel (pass M): the showpiece twice per hit-stop setting (on, reduced, off) and its record replayed give byte-equal body, strike, breath and feedback traces"
++	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
+ 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** the living body's measures FAILED in configuration $(1) (a record did not replay under it)"; exit 1)
+ 	@grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures.txt && \
+-	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt || \
++	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures.txt || \
+ 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
+-	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B and goal replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254; /'
++	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B, goal and the showpiece (pass M) replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753; /'
+ 
+ -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
+@@ -253,6 +277,8 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
+ 	@echo "wrote native/demo/feel_playthrough_B.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_B_replay.txt"
+ 	@$(BUILD)/gcc20/feel_tool play-goal --data $(DATA) --record $(FEEL_REPLAY_GOAL) > feel_playthrough_goal.txt
+ 	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
++	@$(BUILD)/gcc20/feel_tool play-breath --data $(DATA) --record $(FEEL_REPLAY_BREATH) > feel_playthrough_breath.txt
++	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
+ 
+ probe_feel: $(BUILD)/gcc20/feel_tool
+ 	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) > $(FEEL_PROBE)
+diff --git a/native/demo/feel_playthrough_B.txt b/native/demo/feel_playthrough_B.txt
+index 657ca87..3087e20 100644
+--- a/native/demo/feel_playthrough_B.txt
++++ b/native/demo/feel_playthrough_B.txt
+@@ -28,15 +28,16 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
+   2.167 s  contact port flame_gives (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
+   2.167 s  kindle port (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
+   2.167 s  hitch port (post_2.port) in the air at x 57.30 y 1.74
+-             pattern flame_gives low 0.18 high 0.30
++             pattern flame_gives low 0.20 high 0.32
+              flash post_2.port 2 frames
+              hit-stop granted (1): the world holds, the flame moves on
+-             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.24 high 0.30
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.24 high 0.32
+   2.683 s  landed light 12.93 m/s at x 58.11 y -0.46
+              pattern landing low 0.18 high 0.00
+   stands at x 58.20; post 2 lit: yes, kindled at step 249
+ 
+ == 3. back toward post 2, walking at it: a lit pole meets a younger lit lamp (the lamp gives, A2.3)   [mark b3_take_younger]
++  2.892 s  breath exhale 2 links (landed)
+   3.592 s  contact port pole_takes_from_younger (post_2.port) hour 18:30 at x 57.30 y 1.74
+   3.592 s  kindle pole hour 18:30 at x 57.30 y 1.74
+              pattern pole_takes_from_younger low 0.15 high 0.25
+@@ -92,6 +93,7 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
+   apex: feet 1.49 (perfect: bollard top + 1.35 = 1.49)
+   13.100 s  landed light 14.18 m/s at x 68.64 y -0.46
+              pattern landing low 0.23 high 0.00
++  13.308 s  breath exhale 1 link (landed)
+   15.575 s  refuse port refused (post_5.port) at x 67.20 y 1.74
+              pattern refused low 0.00 high 0.45
+              flash post_5.port 2 frames
+@@ -129,13 +131,13 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
+   22.142 s  took_off launch vy 8.94 at x 67.16 y 1.08
+   22.133 s  plant_latch iron (post_5.bar) in the air at x 67.20 y 0.94
+   22.142 s  plant_resolve iron plant_perfect perfect (post_5.bar) in the air at x 67.20 y 0.94
+-             pattern plant_perfect low 0.38 high 0.40
++             pattern plant_perfect low 0.40 high 0.42
+              flash post_5.bar 2 frames
+              hit-stop granted (1): the world holds, the flame moves on
+-             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.40
++             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.40 high 0.42
+   22.492 s  contact bell bell (high_bell.bell) in the air at x 70.00 y 4.79
+   22.492 s  hitch bell (high_bell.bell) in the air at x 70.00 y 4.79
+-             pattern bell low 0.25 high 0.20
++             pattern bell low 0.28 high 0.24
+              flash high_bell.bell 2 frames
+   22.933 s  landed roll 15.00 m/s at x 70.58 y -0.46
+   22.933 s  rolled at x 70.58 y -0.46
+@@ -145,6 +147,8 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
+   off the bar (perfect): highest feet before the bell x 68.26 y 2.26 (bar top + 1.35 = 2.29); the high bell rang: yes
+ 
+ == 14. bollard 4, then post 6's bar: a staircase of iron (ordinary, ordinary; ACTION 2.6)   [mark b14_staircase]
++             pattern exhale low 0.25 high 0.00
++  23.458 s  breath exhale 3 links (landed)
+   27.350 s  took_off jump vy 8.51 at x 67.18 y -0.46
+   27.683 s  plant_latch iron (bollard_4.top) in the air at x 69.35 y 0.14
+   27.750 s  took_off launch vy 7.65 at x 69.14 y 0.25
+@@ -156,16 +160,17 @@ post 4 07:10 (older); post 5 takes only 05:00-09:00.
+   28.000 s  plant_latch iron (post_6.bar) in the air at x 70.50 y 0.94
+   28.108 s  took_off launch vy 7.56 at x 70.48 y 1.08
+   28.108 s  plant_resolve iron plant_ordinary ordinary (post_6.bar) in the air at x 70.50 y 0.94
+-             pattern plant_ordinary low 0.30 high 0.28
++             pattern plant_ordinary low 0.32 high 0.30
+              flash post_6.bar 2 frames
+              hit-stop granted (1): the world holds, the flame moves on
+-             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.28
++             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.32 high 0.30
+   the high bell in the air arc at any step of this ordinary rise: no
+   off the bar: apex feet 1.94 (bar top + 1.00 = 1.94)
+   28.725 s  landed hard 15.00 m/s at x 72.68 y -0.46
+              pattern landing low 0.70 high 0.20
+ 
+ == 15. the swinging sign from the ground (iron that swings away)   [mark b15_sign]
++  28.933 s  breath exhale 2 links (landed)
+   30.308 s  contact sign sign (sign_1.sign) at x 72.20 y 1.69
+              pattern iron low 0.12 high 0.20
+              flash sign_1.sign 2 frames
+@@ -216,16 +221,20 @@ measures (phases A and B; steps of 1/120 s):
+   motor levels of the events (6.1, peaks after the link bonus):
+     cap x2: low 0.00 high 0.15
+     roll x1: low 0.20 high 0.00
+-    flame_gives x3: low 0.18 high 0.30
++    flame_gives x3: low 0.20 high 0.32
+     pole_takes_copy x1: low 0.22 high 0.25
+     pole_takes_from_younger x1: low 0.15 high 0.25
+     dry_tock x1: low 0.00 high 0.18
+     refused x1: low 0.00 high 0.45
+     iron x2: low 0.12 high 0.20
+-    plant_ordinary x4: low 0.30 high 0.28
+-    plant_perfect x2: low 0.38 high 0.40
+-    bell x2: low 0.25 high 0.20
++    plant_ordinary x4: low 0.32 high 0.30
++    plant_perfect x2: low 0.40 high 0.42
++    bell x2: low 0.28 high 0.24
++    exhale x1: low 0.25 high 0.00
+     landing x6: low up to 0.70 high up to 0.20
+     the highest levels sent in a frame: low 0.70 high 0.45
++  pass M (the breath A7, the vault A4):
++    breaths with a link 4, the most links in one 3, answers 0, top speed 4.800 m/s
++    vaults 0 (perfect 0), plain jumps near the living 0
+ every phase B verb seen: yes
+-lab digest at the end: e8476e68a6db4556 (exact 9551a4aa4ddd1a98)
++lab digest at the end: e8476e68a6db4556 (exact 8dd94f1a6b4c1563)
+diff --git a/native/demo/feel_playthrough_breath.txt b/native/demo/feel_playthrough_breath.txt
+new file mode 100644
+index 0000000..cd08944
+--- /dev/null
++++ b/native/demo/feel_playthrough_breath.txt
+@@ -0,0 +1,314 @@
++Sunturn - the feel lab strip, pass M stage M-1: the showpiece of the breath (tek nefes), played as a fluent
++player could (60 frames per second, 2 steps a frame; times are lab time). Every link is a line; the place's
++answers (links 4, 8, 12, 16) and the exhale are log lines until stage M-2 draws them. Nothing here is shown
++to the player as a number (A7.10).
++
++== 0. start: zone 2's west end (the phase B start; the friends' build begins here)   [mark s0_start]
++
++== 1. a beginner's breath: one jump, post 1's port struck in the air, a landing (one link, and it ends)   [mark s1_beginner]
++  0.933 s  took_off jump vy 7.70 at x 53.12 y -0.46
++  [still s1_struck at 1.017 s, x 53.12 y -0.06]
++  1.042 s  contact port pole_takes_copy (post_1.port) hour 18:30 in the air at x 54.00 y 1.74
++  1.042 s  kindle pole hour 18:30 in the air at x 54.00 y 1.74
++  1.042 s  hitch port (post_1.port) in the air at x 54.00 y 1.74
++             pattern pole_takes_copy low 0.22 high 0.25
++             flash post_1.port 2 frames after 8 steps
++  1.042 s  breath link 1 post_1.port
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.22 high 0.25
++  1.342 s  landed light 7.26 m/s at x 53.12 y -0.46
++             pattern landing low 0.15 high 0.00
++  1.550 s  breath exhale 1 link (landed)
++  [still s1_exhale at 1.567 s, x 53.12 y -0.46]
++
++== 2. the vault over bollard 1 onto post 2's bar, then its bracket and its crown: the upper route   [mark s2_vault]
++  2.450 s  vault_plant at x 55.25 y -0.46
++             pattern vault_plant low 0.25 high 0.00
++             hit-stop granted (1): the world holds, the flame moves on
++  [still s2_vault_plant at 2.467 s, x 54.35 y -0.46]
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.00
++  2.642 s  vault_tick at x 55.11 y -0.46
++             pattern vault_tick low 0.00 high 0.15
++  2.742 s  took_off launch vy 10.24 at x 55.59 y -0.46
++  2.742 s  vault_release at x 56.49 y -0.46
++  [still s2_vault_release at 2.750 s, x 55.59 y -0.46]
++  3.100 s  plant_latch iron (post_2.bar) in the air at x 57.30 y 0.94
++  3.125 s  took_off launch vy 8.92 at x 57.43 y 1.08
++  3.125 s  plant_resolve iron plant_perfect perfect (post_2.bar) in the air at x 57.30 y 0.94
++             pattern plant_perfect low 0.38 high 0.40
++             flash post_2.bar 2 frames
++  3.125 s  breath link 1 post_2.bar
++             hit-stop granted (1): the world holds, the flame moves on
++  [still s2_bar at 3.133 s, x 57.43 y 1.08]
++             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.40
++  3.500 s  took_off launch vy 8.91 at x 57.66 y 2.28
++  3.500 s  plant_latch iron (post_2.crown) in the air at x 57.30 y 2.14
++  3.500 s  plant_resolve iron plant_perfect perfect (post_2.crown) in the air at x 57.30 y 2.14
++             pattern plant_perfect low 0.40 high 0.42
++             flash post_2.crown 2 frames
++  3.500 s  breath link 2 post_2.crown
++             hit-stop granted (1): the world holds, the flame moves on
++  [still s2_crown at 3.517 s, x 57.66 y 2.28]
++             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.40 high 0.42
++  [still s2_upper_apex at 3.867 s, x 57.78 y 3.49]
++  the upper route: post 2's bar, then its crown; apex feet 3.49 (that iron's top + 1.00 / 1.35 = 3.14 / 3.49)
++  4.275 s  landed hard 15.00 m/s at x 57.95 y -0.46
++             pattern landing low 0.70 high 0.20
++
++== 3. the long line through zone 2: every port, the bollards and the bars, the bell, the signs; one breath   [mark s3_long_line]
++  4.483 s  breath exhale 2 links (landed)
++  8.517 s  took_off jump vy 8.51 at x 53.22 y -0.46
++  8.558 s  contact port flame_gives (post_1.port) hour 18:30 in the air at x 54.00 y 1.74
++  8.558 s  kindle port (post_1.port) hour 18:30 in the air at x 54.00 y 1.74
++  8.558 s  hitch port (post_1.port) in the air at x 54.00 y 1.74
++             pattern flame_gives low 0.18 high 0.30
++             flash post_1.port 2 frames
++  8.558 s  breath link 1 post_1.port
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.30
++  9.058 s  landed light 10.74 m/s at x 55.62 y -0.46
++             pattern landing low 0.33 high 0.00
++  9.067 s  took_off jump vy 8.51 at x 55.62 y -0.46
++  9.067 s  breath kept over a landing (1 link)
++  (let go: bollard_1.top)
++  9.308 s  contact port flame_gives (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
++  9.308 s  kindle port (post_2.port) hour 18:30 in the air at x 57.30 y 1.74
++  9.308 s  hitch port (post_2.port) in the air at x 57.30 y 1.74
++             pattern flame_gives low 0.20 high 0.32
++             flash post_2.port 2 frames
++  9.308 s  breath link 2 post_2.port
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.32
++  (let go: post_2.bar)
++  9.683 s  landed light 11.10 m/s at x 58.38 y -0.46
++             pattern landing low 0.36 high 0.00
++  9.700 s  took_off jump vy 8.51 at x 58.42 y -0.46
++  9.700 s  breath kept over a landing (2 links)
++  (let go: bollard_2.top)
++  10.042 s  contact port flame_gives (post_3.port) hour 18:30 in the air at x 60.60 y 1.74
++  10.042 s  kindle port (post_3.port) hour 18:30 in the air at x 60.60 y 1.74
++  10.042 s  hitch port (post_3.port) in the air at x 60.60 y 1.74
++             pattern flame_gives low 0.21 high 0.34
++             flash post_3.port 2 frames
++  10.042 s  breath link 3 post_3.port
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.34
++  (let go: post_3.bar)
++  10.308 s  contact bell bell (bell.bell) in the air at x 62.30 y 2.04
++  10.308 s  hitch bell (bell.bell) in the air at x 62.30 y 2.04
++             pattern bell low 0.30 high 0.26
++             flash bell.bell 2 frames
++  10.308 s  breath link 4 bell.bell
++  10.308 s  breath answer 4 (the place answers)
++             hit-stop granted (1): the world holds, the flame moves on
++  [still s3_answer_4 at 10.350 s, x 61.31 y 0.32]
++             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.30 high 0.26
++  10.592 s  contact port flame_gives (post_4.port) hour 18:30 in the air at x 63.90 y 1.74
++  10.592 s  kindle port (post_4.port) hour 18:30 in the air at x 63.90 y 1.74
++  10.592 s  hitch port (post_4.port) in the air at x 63.90 y 1.74
++             pattern flame_gives low 0.24 high 0.38
++             flash post_4.port 2 frames
++  10.592 s  breath link 5 post_4.port
++  10.858 s  landed light 8.11 m/s at x 63.77 y -0.46
++             pattern landing low 0.15 high 0.00
++  10.883 s  took_off jump vy 8.51 at x 63.87 y -0.46
++  10.883 s  breath kept over a landing (5 links)
++  11.217 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
++  11.283 s  took_off launch vy 9.02 at x 66.10 y 0.25
++  11.283 s  plant_resolve iron plant_perfect perfect (bollard_3.top) in the air at x 66.05 y 0.14
++             pattern plant_perfect low 0.45 high 0.50
++             flash bollard_3.top 2 frames
++  11.283 s  breath link 6 bollard_3.top
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.45 high 0.50
++  11.383 s  refuse port refused (post_5.port) in the air at x 67.20 y 1.74
++  11.383 s  hitch port (post_5.port) in the air at x 67.20 y 1.74
++             pattern refused low 0.00 high 0.55
++             flash post_5.port 2 frames
++             flash post_5.port 2 frames after 8 steps
++  11.383 s  breath link 7 post_5.port
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.39 high 0.55
++  (let go: post_5.bar)
++  11.883 s  plant_latch iron (bollard_4.top) in the air at x 69.35 y 0.14
++  11.908 s  took_off launch vy 7.81 at x 68.98 y 0.22
++  11.908 s  plant_resolve iron plant_ordinary ordinary (bollard_4.top) in the air at x 69.35 y 0.14
++             pattern plant_ordinary low 0.38 high 0.38
++             flash bollard_4.top 2 frames
++  11.908 s  breath link 8 bollard_4.top
++  11.908 s  breath answer 8 (the place answers)
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.38 high 0.38
++  11.975 s  contact port flame_gives (post_6.port) hour 18:30 in the air at x 70.50 y 1.74
++  11.975 s  kindle port (post_6.port) hour 18:30 in the air at x 70.50 y 1.74
++  11.975 s  hitch port (post_6.port) in the air at x 70.50 y 1.74
++             pattern flame_gives low 0.26 high 0.40
++             flash post_6.port 2 frames
++  11.975 s  breath link 9 post_6.port
++  [still s3_answer_8 at 12.017 s, x 69.30 y 0.66]
++  12.233 s  plant_latch iron (post_6.bar) in the air at x 70.50 y 0.94
++  12.250 s  took_off launch vy 8.92 at x 70.49 y 1.08
++  12.250 s  plant_resolve iron plant_perfect perfect (post_6.bar) in the air at x 70.50 y 0.94
++             pattern plant_perfect low 0.45 high 0.50
++             flash post_6.bar 2 frames
++  12.250 s  breath link 10 post_6.bar
++  12.292 s  contact sign sign (sign_1.sign) in the air at x 72.20 y 1.69
++  12.292 s  hitch sign (sign_1.sign) in the air at x 72.20 y 1.69
++             pattern iron low 0.20 high 0.30
++             flash sign_1.sign 2 frames
++  12.292 s  breath link 11 sign_1.sign
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.45 high 0.50
++  12.725 s  contact sign sign (sign_2.sign) in the air at x 73.70 y 1.49
++  12.725 s  hitch sign (sign_2.sign) in the air at x 73.70 y 1.49
++             pattern iron low 0.20 high 0.30
++             flash sign_2.sign 2 frames
++  12.725 s  breath link 12 sign_2.sign
++  12.725 s  breath answer 12 (the place answers)
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.20 high 0.30
++  [still s3_answer_12 at 12.850 s, x 73.29 y 1.85]
++  13.167 s  landed roll 15.00 m/s at x 75.02 y -0.46
++  13.167 s  rolled at x 75.02 y -0.46
++             pattern landing low 0.70 high 0.20
++             pattern roll low 0.20 high 0.00
++  13.483 s  roll_ended at x 76.54 y -0.46
++  13.500 s  took_off jump vy 8.51 at x 76.59 y -0.46
++  13.500 s  breath kept over a landing (12 links)
++  (let go: bollard_5.top)
++  13.675 s  contact sign sign (sign_3.sign) in the air at x 77.90 y 1.39
++  13.675 s  hitch sign (sign_3.sign) in the air at x 77.90 y 1.39
++             pattern iron low 0.20 high 0.30
++             flash sign_3.sign 2 frames
++  13.675 s  breath link 13 sign_3.sign
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.20 high 0.30
++  13.900 s  plant_latch iron (bollard_6.top) in the air at x 78.90 y 0.14
++  13.933 s  took_off launch vy 8.94 at x 78.72 y 0.27
++  13.933 s  plant_resolve iron plant_perfect perfect (bollard_6.top) in the air at x 78.90 y 0.14
++             pattern plant_perfect low 0.45 high 0.50
++             flash bollard_6.top 2 frames
++  13.933 s  breath link 14 bollard_6.top
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 8 steps; the motors' highest frame from the contact to the end of the freeze: low 0.45 high 0.50
++  14.033 s  contact bell bell (lane_bell.bell) in the air at x 80.00 y 1.99
++  14.033 s  hitch bell (lane_bell.bell) in the air at x 80.00 y 1.99
++             pattern bell low 0.33 high 0.30
++             flash lane_bell.bell 2 frames
++  14.033 s  breath link 15 lane_bell.bell
++             hit-stop granted (1): the world holds, the flame moves on
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.39 high 0.30
++  14.275 s  contact sign sign (sign_4.sign) in the air at x 80.80 y 1.59
++  14.275 s  hitch sign (sign_4.sign) in the air at x 80.80 y 1.59
++             pattern iron low 0.20 high 0.30
++             flash sign_4.sign 2 frames
++  14.275 s  breath link 16 sign_4.sign
++  14.275 s  breath answer 16 (the place answers)
++  [still s3_answer_16 at 14.350 s, x 80.46 y 1.57]
++  14.667 s  landed hard 14.51 m/s at x 82.30 y -0.46
++             pattern landing low 0.70 high 0.20
++             pattern exhale low 0.25 high 0.00
++  14.875 s  breath exhale 16 links (landed)
++  [still s3_exhale at 14.883 s, x 82.42 y -0.46]
++
++== 4. the vault gap east of the signs: an ordinary vault over the 3.0 m gap, then a perfect one to the upper landing 3.6 m out   [mark s4_vault_gap]
++  21.700 s  took_off jump vy 8.51 at x 92.62 y -0.46
++  22.125 s  landed light 7.33 m/s at x 94.70 y 0.14
++             pattern landing low 0.15 high 0.00
++  22.450 s  vault_plant at x 97.16 y 0.14
++             pattern vault_plant low 0.25 high 0.00
++             hit-stop granted (1): the world holds, the flame moves on
++  [still s4_ordinary_plant at 22.467 s, x 96.26 y 0.14]
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.00
++  22.642 s  vault_tick at x 97.02 y 0.14
++             pattern vault_tick low 0.00 high 0.15
++  22.742 s  took_off launch vy 10.24 at x 97.50 y 0.14
++  22.742 s  vault_release at x 98.40 y 0.14
++  23.358 s  landed hard 14.11 m/s at x 100.46 y -0.21
++             pattern landing low 0.68 high 0.20
++  left the ground at x 97.50 (the lip + 0.00), came down at x 100.46 y -0.21
++  the ordinary vault cleared the 3.0 m gap onto the lower landing: yes
++  23.767 s  took_off walk_off vy 0.00 at x 100.27 y -0.21
++  23.917 s  landed light 4.69 m/s at x 100.04 y -0.46
++  24.750 s  took_off jump vy 8.51 at x 98.38 y -0.46
++  25.175 s  landed light 7.33 m/s at x 96.30 y 0.14
++             pattern landing low 0.15 high 0.00
++  27.325 s  took_off walk_off vy 0.00 at x 93.27 y 0.14
++  27.533 s  landed light 7.68 m/s at x 92.96 y -0.46
++             pattern landing low 0.15 high 0.00
++  28.633 s  took_off jump vy 8.51 at x 92.62 y -0.46
++  29.058 s  landed light 7.33 m/s at x 94.70 y 0.14
++             pattern landing low 0.15 high 0.00
++  29.417 s  vault_plant at x 97.32 y 0.14
++             pattern vault_plant low 0.25 high 0.00
++             hit-stop granted (1): the world holds, the flame moves on
++  [still s4_perfect_plant at 29.433 s, x 96.42 y 0.14]
++             frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.00
++  29.608 s  vault_tick at x 97.18 y 0.14
++             pattern vault_tick low 0.00 high 0.15
++  29.708 s  took_off launch vy 11.01 at x 97.66 y 0.14
++  29.708 s  vault_release at x 98.56 y 0.14
++             pattern vault_perfect_release low 0.00 high 0.30
++  30.342 s  landed hard 13.72 m/s at x 100.89 y 0.14
++             pattern landing low 0.64 high 0.20
++  left the ground at x 97.66 (the lip + 0.16), came down at x 100.89 y 0.14
++  [still s4_upper_landing at 30.550 s, x 101.00 y 0.14]
++  the perfect vault reached the upper landing 3.6 m out: yes
++
++== end   [mark s9_end]
++
++breaths that ended with a link (links, top speed while it lived, lab seconds):
++  1 link 0.000 m/s  0.933 - 1.550 s
++  2 links 4.800 m/s  2.742 - 4.483 s
++  16 links 5.639 m/s  8.517 - 14.875 s
++the beginner's breath (1 link): yes
++the vault: yes; the upper route (the bar, then the bracket or the crown): yes
++the long line: 16 links in one breath (sixteen reached)
++the vault gap: ordinary onto the lower landing yes, perfect onto the upper landing yes
++measures (phases A and B; steps of 1/120 s):
++  played: 31.05 s (3726 steps), standing still 3.27 s
++  time to first input: 0.50 s (step 60)
++  time to first move: 0.50 s (step 60)
++  time to first jump: 0.93 s (step 112)
++  time to first landing: 1.34 s (step 161)
++  first input to first jump: 0.43 s (the gate: within 10 s)
++  jumps 9, coyote jumps 0, walk-offs 2, take-off latency at most 0 step(s) (2.3: within 1)
++  landings light / hard / roll: 9 / 4 / 1, fastest 15.00 m/s
++  mantles 0 (jump-cancelled 0), rolls 1 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
++  falls into the first gap (1.9 m): 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0
++  falls into the reach (2.3 m): 0 (after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 0
++  presses keyboard / pad: 36 / 5, retunes (keys 1-5, F5) 0
++  time per blind choice: run-up 1 (0.09 s) 31.05 s, 2 (0.12 s) 0.00 s; length 3 (2.1 m) 0.00 s, 4 (2.4 m) 31.05 s, 5 (2.7 m) 0.00 s
++  phase B (strike and plant):
++    time to first strike press: 1.02 s from the start, 0.52 s from the first input
++    time to first lamp struck: 1.04 s from the start, 0.54 s from the first input (gate: within 30 s)
++    time to first bounce: 3.13 s from the start, 2.63 s from the first input (gate: within 60 s)
++    strike presses 31, sweeps 13, whiffs 0, hitches 13, check-swings (the pigeon) 0
++    contacts: flame_gives 5 pole_takes_copy 1 pole_takes_from_younger 0 dry_tock 0 refused 1 iron 0 bell 2 sign 4 karalti_lift 0 karalti_wrong_hour 0
++    plants pressed 6, latched 6, found no iron 1, bounces 6 (perfect 5)
++    perfect plants: pad 2 / 2, keyboard 3 / 4 (gate: the two rates within 15 %)
++    strike / plant confusions 0 (a plant that found no iron with a target in the arc 0, an air sweep over iron that met nothing 0): 0.00 per 10 minutes (gate: at most 1)
++    air sweeps pressed over plantable iron (a possible sweep-for-plant, whatever they met) 5
++    the stick at the strike presses: 31 presses, 5 with the stick deflected; near the plant cone's edge (within 10 deg of 35.0 deg from straight down): 0 (inside the cone, a plant 0; outside it, a sweep 0)
++    landings after a spring: light by the spring rule 0, by the ordinary rule (a longer fall) 3; the light ones' thump up to low 0.00 high 0.00, at or over their spring's own pulse 0 (R2: never)
++    caps 0, put-outs 0, kindles 6, lamp overwrites 2, pole overwrites 0
++    hit-stops 18, frozen 100 steps, at most 16 in any 120 (A8.4: 16)
++  motor levels of the events (6.1, peaks after the link bonus):
++    roll x1: low 0.20 high 0.00
++    flame_gives x5: low 0.26 high 0.40
++    pole_takes_copy x1: low 0.22 high 0.25
++    refused x1: low 0.00 high 0.55
++    iron x4: low 0.20 high 0.30
++    plant_ordinary x1: low 0.38 high 0.38
++    plant_perfect x5: low 0.45 high 0.50
++    vault_plant x3: low 0.25 high 0.00
++    vault_tick x3: low 0.00 high 0.15
++    vault_perfect_release x1: low 0.00 high 0.30
++    bell x2: low 0.33 high 0.30
++    exhale x1: low 0.25 high 0.00
++    landing x13: low up to 0.70 high up to 0.20
++    the highest levels sent in a frame: low 0.70 high 0.55
++  pass M (the breath A7, the vault A4):
++    breaths with a link 3, the most links in one 16, answers 4, top speed 5.639 m/s
++    vaults 3 (perfect 1), plain jumps near the living 0
++lab digest at the end: 8425b391d40eb753 (exact 5435b631f907e658)
+diff --git a/native/demo/feel_playthrough_goal.txt b/native/demo/feel_playthrough_goal.txt
+index d70f660..be766c6 100644
+--- a/native/demo/feel_playthrough_goal.txt
++++ b/native/demo/feel_playthrough_goal.txt
+@@ -74,4 +74,4 @@ post 5 takes only 05:00-09:00, so the morning flame has to be carried from post
+   lamps: post_1 18:30 post_2 - post_3 - post_4 7:10 post_5 - post_6 -; pole capped
+ 
+ goal: every lamp lit, the round recorded, E started it again
+-lab digest at the end: 34c1bfed92fb8254 (exact d37e207892a0f00f)
++lab digest at the end: 34c1bfed92fb8254 (exact df91e5731091e8a9)
 diff --git a/native/demo/feel_script_b.cpp b/native/demo/feel_script_b.cpp
 index a872891..8635532 100644
 --- a/native/demo/feel_script_b.cpp
@@ -1907,7 +2980,7 @@ index ceac44a..190cc84 100644
  
  }  // namespace feel_script
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index 754a117..6bd2115 100644
+index 754a117..9618cde 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -13,6 +13,7 @@
@@ -1918,7 +2991,21 @@ index 754a117..6bd2115 100644
  //                                                     pass J-2 (J5): the goal "light them all" as a first-time
  //                                                     player could play it (native/demo/feel_playthrough_goal.txt;
  //                                                     --record: Content/Sunturn/Data/feel_playthrough_goal_replay.txt)
-@@ -522,6 +523,36 @@ int cmd_play_goal(int argc, char** argv, const std::string& data) {
+@@ -338,9 +339,11 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+     // what the body can do (native test no_teaching_text). No arrow glyph: ui.ttf (Nunito) has no U+2191.
+     // Phase B adds its keys bare (J, K, S; the pad's X, LB and the stick need no line): a key that exists,
+     // never what it does (the owner finds the strike and the bounce unprompted).
+-    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · J · K · S · Esc çıkış\", "
++    // Pass M: the vault's keys join them the same way, bare (koşarken S+J: "while running", S held with J; the
++    // plant in the air is the same chord, so the line names the one condition and nothing it does).
++    s += "    \"help\": [\"A / D koş · Shift yürü · Boşluk zıpla · J · K · S · koşarken S+J · Esc çıkış\", "
+          "\"1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json\"],\n";
+-    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · J · K · S · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
++    s += "    \"help_en\": \"A/D run · Shift walk · Space jump · J · K · S · S+J while running · Esc quit · 1 2 · 3 4 5 setting · E back to the start · "
+          "Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json\",\n";
+     s += "    \"preset_changed\": \"ayar seçildi\",\n";
+     s += "    \"preset_changed_en\": \"setting chosen\",\n";
+@@ -522,6 +525,36 @@ int cmd_play_goal(int argc, char** argv, const std::string& data) {
      return r;
  }
  
@@ -1955,7 +3042,7 @@ index 754a117..6bd2115 100644
  int cmd_play_b(int argc, char** argv, const std::string& data) {
      const std::string record = arg_value(argc, argv, "--record", "");
      const std::string trace = trace_path(argc, argv);
-@@ -1805,6 +1836,7 @@ int main(int argc, char** argv) {
+@@ -1805,6 +1838,7 @@ int main(int argc, char** argv) {
      if (cmd == "play") return cmd_play(argc, argv, data);
      if (cmd == "play-b") return cmd_play_b(argc, argv, data);
      if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
@@ -1963,6 +3050,55 @@ index 754a117..6bd2115 100644
      if (cmd == "replay") return cmd_replay(argc, argv);
      if (cmd == "probe-json") {
          std::vector<stdemo::LabCard> cards;
+diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
+index 38008dc..0e350b1 100644
+--- a/native/demo/test_feel_b.cpp
++++ b/native/demo/test_feel_b.cpp
+@@ -160,15 +160,22 @@ void test_zone2_layout(Suite& s) {
+     std::int32_t bollards = 0;
+     std::int32_t bells = 0;
+     std::int32_t signs = 0;
++    // pass M: iron beyond the posts (x 76.8 - 80.8, east of zone 2: two bollards, a bell, two signs) so that one
++    // breath can reach sixteen different things; zone 2 itself is as it was
++    std::int32_t m_bollards = 0;
++    std::int32_t m_bells = 0;
++    std::int32_t m_signs = 0;
+     for (const st::StrikePoint& p : w.points) {
++        const bool beyond = p.at.x > strip.zone2_x1;
+         if (p.id.find("bollard_") == 0) {
+-            ++bollards;
++            ++(beyond ? m_bollards : bollards);
+             s.expect(near(p.at.y - g, 0.6f) && p.sweep && p.plant, p.id + ": a 0.6 m bollard, swept and planted");
+         }
+-        bells += p.kind == st::StrikeKind::Bell ? 1 : 0;
+-        signs += p.kind == st::StrikeKind::Sign ? 1 : 0;
++        (beyond ? m_bells : bells) += p.kind == st::StrikeKind::Bell ? 1 : 0;
++        (beyond ? m_signs : signs) += p.kind == st::StrikeKind::Sign ? 1 : 0;
+     }
+-    s.expect(bollards == 4 && bells == 2 && signs == 2, "four bollards, the cold bell and the high bell, two swinging signs");
++    s.expect(bollards == 4 && bells == 2 && signs == 2, "zone 2: four bollards, the cold bell and the high bell, two swinging signs");
++    s.expect(m_bollards == 2 && m_bells == 1 && m_signs == 2, "beyond zone 2 (pass M): two bollards, a bell, two signs");
+     // the high bell (finding 25, round 2): no ordinary arc on the strip reaches it, a perfect one off post 5's
+     // bar does. An ordinary chain is any run of ordinary plants (ACTION 2.6: bollard -> bar -> bracket ->
+     // crown); each spring sets an absolute apex (A3.4), so the chain's last spring decides how high she goes.
+@@ -262,7 +269,7 @@ void test_zone2_layout(Suite& s) {
+                 }
+             }
+         }
+-        s.expect(plant_points == 18, "every plantable point is sprung from (" + st::fmt_int(plant_points) + ")");
++        s.expect(plant_points == 18 + 2, "every plantable point is sprung from, pass M's two bollards with them (" + st::fmt_int(plant_points) + ")");
+         s.expect(ordinary_rung == 0 && ordinary_in_arc == 0,
+                  "no ordinary spring off any plantable point brings the high bell into the air arc, with real sweeps and hitches (" +
+                      st::fmt_int(ordinary_in_arc) + " of " + st::fmt_int(springs) + ")" + first_bad);
+@@ -355,7 +362,7 @@ void test_zone2_statics(Suite& s) {
+         polish += v.parts[static_cast<std::size_t>(i)].tint == stdemo::LabTint::Polish ? 1 : 0;
+         glass += v.parts[static_cast<std::size_t>(i)].tint == stdemo::LabTint::Glass ? 1 : 0;
+     }
+-    s.expect(glass == 6 && polish == 6 + 2 + 2, "six lanterns; a polished patch on every port, both bells and both signs (" +
++    s.expect(glass == 6 && polish == 6 + 3 + 4, "six lanterns; a polished patch on every port, every bell and every sign (pass M: three, four) (" +
+                                                     st::fmt_int(glass) + " lanterns, " + st::fmt_int(polish) + " patches)");
+     std::int32_t flames = 0;
+     for (std::int32_t i = 0; i < v.glow_count; ++i) {
 diff --git a/native/tests/test_breath.cpp b/native/tests/test_breath.cpp
 new file mode 100644
 index 0000000..a1081d2
