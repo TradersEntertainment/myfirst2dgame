@@ -305,21 +305,23 @@ index abe01de..4508831 100644
      LabGoalEvent goal_event_;
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 new file mode 100644
-index 0000000..316c7c8
+index 0000000..30e6dda
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-@@ -0,0 +1,3377 @@
+@@ -0,0 +1,3425 @@
 +// st_lab_figure.cpp - the feel lab's living body (pass L). See st_lab_figure.h.
 +//
-+// One advance, in order: read her state (read_situation: also where she is along an arc in the air), turn
-+// (step_yaw), walk the feet (step_feet: the gait, the brace of a stop, the push-off of a jump), make the pose's
++// One advance, in order: read her state (read_situation: also where she is along an arc in the air), note a
++// change of facing (begin_yaw), walk the feet (step_feet: the gait, the brace of a stop, the plant of a pivot,
++// the push-off of a jump), turn (step_yaw: the pivot's sense is the planted foot's), make the pose's
 +// targets for her state (pose_targets), carry what is left of the last change of state (blend_channels: an
 +// offset that decays, so no pose pops and the new pose is followed exactly once it has decayed), solve the
 +// skeleton (solve: pelvis, spine, head, legs and arms by two-bone IK, the pole in her hands), swing the chains
 +// (step_chains), write the shapes (emit_parts).
 +//
 +// Axes: world metres relative to nothing (x right, y up, z into the screen). Her yaw is 0 facing +x and pi
-+// facing -x; mid-turn her forward points into the screen (her back to the camera, the braid toward it).
++// facing -x (plus whole turns: it is never wrapped); a yaw between them with a positive sine has her back to
++// the camera, with a negative sine her face.
 +// Angles are radians unless a name says deg. Leg 0 / arm 0 are her left (the side axis' +), 1 her right; the
 +// pole is in her right hand.
 +#include "st_lab_figure.h"
@@ -360,8 +362,8 @@ index 0000000..316c7c8
 +constexpr float forearm_len = 0.25f;
 +constexpr float pole_len = 1.8f;
 +constexpr float carry_grip = 0.80f;           // her hand from the pole's butt when she carries it
-+constexpr float turn_out = 0.72f;             // radians her hips are turned toward the camera at rest
-+constexpr float turn_out_chest = 0.72f;       // the part of it her chest takes
++constexpr float turn_out = 0.66f;             // radians her hips are turned toward the camera at rest
++constexpr float turn_out_chest = 0.85f;       // the part of it her chest takes
 +constexpr float turn_out_head = 0.18f;        // ... and her head (she looks along the lane)
 +
 +// ---- the pose's channels ----
@@ -1061,7 +1063,9 @@ index 0000000..316c7c8
 +        takeoff_y_ = b.pos.y;
 +        launch_ground_ = prev_phase_ == 0;
 +        launch_floor_ = prev_pos_.y;
-+        launch_hip_ = sk_.hip_height;
++        // (her hips as the pose had them: what they had come down to reach a planted foot goes on being taken off
++        // below, and fades there; counted twice it dropped her a hand's breadth on the take-off step)
++        launch_hip_ = sk_.hip_height + sink_;
 +        air_u_ = walked ? 0.5f : 0.0f;
 +        apex_steps_ = 0;
 +        push_steps_ = 0;
@@ -2066,13 +2070,13 @@ index 0000000..316c7c8
 +    at(ch_bend_hi) = (g * (st::lerp(1.5f, 4.0f, r) + 3.5f * sp) + 5.0f * dr - 8.0f * skt + 7.0f * rk + 5.0f * pv +
 +                      still * (7.0f * back - 3.0f * fore - 5.0f * breath * st::min_of(deep, 2.0f) + 7.0f * ak + 4.0f * exert_)) * deg +
 +                     spine_cycle + 1.15f * cr + 0.15f * hd;
-+    at(ch_twist) = (-g * st::lerp(9.0f, 11.0f, r) * std::cos(ph0) + still * ls * (-9.0f * back + 7.0f * fore) + 20.0f * bs * sk) * deg;
-+    at(ch_ctwist) = (g * (st::lerp(13.0f, 14.0f, r) + 5.0f * sp) * std::cos(ph0 - 0.35f) + still * ls * (9.0f * back - 6.0f * fore) - 8.0f * bs * sk) * deg;
++    at(ch_twist) = (-g * st::lerp(9.0f, 11.0f, r) * std::cos(ph0) + still * ls * (-5.0f * back + 4.0f * fore) + 20.0f * bs * sk) * deg;
++    at(ch_ctwist) = (g * (st::lerp(13.0f, 14.0f, r) + 5.0f * sp) * std::cos(ph0 - 0.35f) + still * ls * (4.0f * back - 3.0f * fore) - 8.0f * bs * sk) * deg;
 +    // (at rest the hip of the leg that carries her stands high, the other hangs: that is what lets its knee go soft)
 +    at(ch_roll) = (-g * st::lerp(5.0f, 3.0f, r) * std::sin(ph0) - still * ls * 14.0f * wt) * deg;
 +    at(ch_croll) = (g * st::lerp(4.0f, 3.0f, r) * std::sin(ph0) + still * ls * 6.0f * wt) * deg;
-+    at(ch_ctwist) += 0.34f * look_yaw_.x * still;   // her chest follows a look over the shoulder, her hips a little
-+    at(ch_twist) += 0.10f * look_yaw_.x * still;
++    at(ch_ctwist) += 0.15f * look_yaw_.x * still;   // her chest follows a look over the shoulder a little (the staff stays where it stands)
++    at(ch_twist) += 0.05f * look_yaw_.x * still;
 +    // (and a look up at a lamp lifts her chest and takes her weight back a little: the whole of her looks)
 +    at(ch_bend_hi) += 0.30f * st::min_of(look_pitch_.x, 0.0f) * still;
 +    at(ch_bend_lo) += 0.08f * st::min_of(look_pitch_.x, 0.0f) * still;
@@ -2111,10 +2115,10 @@ index 0000000..316c7c8
 +    }
 +    const float staff_walk = g * (1.0f - st::smoothstep(0.15f, 0.45f, r));   // walking with the staff
 +    arm(1, gp * st::lerp(-8.0f + st::lerp(0.5f, 0.72f, r) * swing * sw1, 15.0f + 17.0f * std::cos(ph0 + 0.5f), staff_walk / st::max_of(g, 0.001f)) +
-+               still * (12.0f - 36.0f * rest + 16.0f * fore * (1.0f - ak) + 14.0f * ak + 2.0f * sway) + 58.0f * st::min_of(1.7f * sk, 1.0f) + 6.0f * rk + 6.0f * pv_brake + 14.0f * pv - 10.0f * fold - 30.0f * hd,
++               still * (12.0f + 6.0f * rest + 24.0f * fore * (1.0f - ak) + 30.0f * ak + 3.5f * sway + 20.0f * std::fabs(look_yaw_.x)) + 58.0f * st::min_of(1.7f * sk, 1.0f) + 6.0f * rk + 6.0f * pv_brake + 14.0f * pv - 10.0f * fold - 30.0f * hd,
 +        8.0f + 12.0f * sk + 4.0f * pv_brake + 8.0f * pv + 14.0f * fold + 16.0f * hd,
 +        gp * st::lerp(38.0f, 58.0f, r) + 40.0f * st::max_of(pv, pv_brake) + staff_walk * (30.0f - 7.0f * std::cos(ph0 + 0.5f)) +
-+            still * (72.0f + 16.0f * tap + 62.0f * rest - 30.0f * fore * (1.0f - ak) - 10.0f * ak + 2.5f * breath * deep) * (1.0f - hd) + 36.0f * sk * (1.0f - still) - 30.0f * sk * still + 30.0f * hd);
++            still * (72.0f + 16.0f * tap + 24.0f * rest - 38.0f * fore * (1.0f - ak) - 10.0f * ak + 2.5f * breath * deep) * (1.0f - hd) + 36.0f * sk * (1.0f - still) - 30.0f * sk * still + 30.0f * hd);
 +    if (wn > 0.001f) {
 +        // out of breath: she holds the staff off at arm's length and hangs between her arms (the staff stands, it
 +        // is never hugged: her head is clear of it)
@@ -2590,6 +2594,11 @@ index 0000000..316c7c8
 +    neck_top_ = head_base;
 +
 +    // ---- legs ----
++    // (in the air a leg is posed in the lane's plane, not in the plane her hips happen to face: she may leave the
++    // ground while she is still turning, or turned out at rest a moment ago, and a leg posed into the depth is a
++    // short leg, and a leap of it at the take-off. The frame's yaw is her hips' drawn toward the nearer profile)
++    const float yaw_legs = std::atan2(std::sin(yaw_p), 4.0f * std::cos(yaw_p));
++    const Basis lb = basis_of(yaw_legs, pitch_p, 0.0f);
 +    for (std::int32_t i = 0; i < 2; ++i) {
 +        const std::size_t k = static_cast<std::size_t>(i);
 +        FigureFoot& ft = feet_[k];
@@ -2666,14 +2675,18 @@ index 0000000..316c7c8
 +            }
 +        }
 +        if (!on_ground) {
++            st::Vec3 air_bend = bend;
++            bool in_air = false;
 +            if (ft.swing_kind == swing_air || !s.grounded) {
 +                // in the air the leg follows the pose (thigh and knee from the pelvis)
 +                const float th = ch(ch_leg + 3 * i);
 +                const float kn = ch(ch_leg + 3 * i + 1);
-+                const st::Vec3 thigh_dir = pb.f * std::sin(th) - pb.u * std::cos(th);
-+                const st::Vec3 shin_dir = pb.f * std::sin(th - kn) - pb.u * std::cos(th - kn);
++                const st::Vec3 thigh_dir = lb.f * std::sin(th) - lb.u * std::cos(th);
++                const st::Vec3 shin_dir = lb.f * std::sin(th - kn) - lb.u * std::cos(th - kn);
 +                goal = hip + thigh_dir * thigh_len + shin_dir * shin_len;
 +                goal.z = hip.z;
++                air_bend = thigh_dir + lb.f * 0.2f;
++                in_air = true;
 +                pitch = ch(ch_leg + 3 * i + 2);
 +                ft.pitch = pitch;
 +                // never under the floor it is over (a real floor: past a ledge's edge there is none, and a leg
@@ -2688,7 +2701,7 @@ index 0000000..316c7c8
 +            }
 +            st::Vec3 knee;
 +            st::Vec3 end;
-+            solve_two_bone(hip, goal, thigh_len, shin_len, bend, knee, end);
++            solve_two_bone(hip, goal, thigh_len, shin_len, in_air ? air_bend : bend, knee, end);
 +            sk.knee[k] = knee;
 +            sk.ankle[k] = end;
 +            ft.slide = 0.0f;
@@ -2705,8 +2718,8 @@ index 0000000..316c7c8
 +        if (s.grounded || (pushing && on_ground)) {
 +            const st::Vec3 td = sk.knee[k] - hip;
 +            const st::Vec3 sd = sk.ankle[k] - sk.knee[k];
-+            const float th = std::atan2(st::dot(td, pb.f), -st::dot(td, pb.u));
-+            const float sh = std::atan2(st::dot(sd, pb.f), -st::dot(sd, pb.u));
++            const float th = std::atan2(st::dot(td, lb.f), -st::dot(td, lb.u));
++            const float sh = std::atan2(st::dot(sd, lb.f), -st::dot(sd, lb.u));
 +            shown_[static_cast<std::size_t>(ch_leg + 3 * i)] = th;
 +            shown_[static_cast<std::size_t>(ch_leg + 3 * i + 1)] = wrap_pi(th - sh);
 +            shown_[static_cast<std::size_t>(ch_leg + 3 * i + 2)] = ft.pitch;
@@ -2792,7 +2805,7 @@ index 0000000..316c7c8
 +                                             : (tap_age_ >= 35 && tap_age_ < 55 ? 0.5f * std::sin(pi * (tap_t - 35.0f) / 20.0f) : 0.0f));
 +    if (mode == pole_staff) {
 +        // a staff at rest: its butt stands on the ground beside her leading foot, her right hand on it
-+        const float home = b.pos.x + s.facing * 0.31f;
++        const float home = b.pos.x + s.facing * 0.28f;
 +        if (!staff_set_ || pole_mode_ != pole_staff) {
 +            staff_at_ = st::Vec2{braking ? b.pos.x + travel_ * 0.64f : home, 0.0f};
 +            // (on ground she stands on: beside an edge it comes in toward her)
@@ -2819,11 +2832,46 @@ index 0000000..316c7c8
 +            staff_at_.x = st::lerp(staff_from_.x, home, e);
 +            staff_at_.y = st::lerp(staff_from_.y, foot_ground(f.collision, home, b.pos.y), e);
 +            hop = 0.12f * std::sin(pi * u);
++            if (staff_hop_ == 0) brake_staff_ = false;   // (home: from here on it is her staff at rest)
 +        }
-+        foot_target = st::Vec3{staff_at_.x, staff_at_.y + tap + hop, wrist_pose[1].z};
++        // (it stands beside her, a hand's width off the play plane on her right: it does not wander in depth as
++        // she turns out toward the camera, her hand goes to it)
++        const float beside = root.z - s.facing * 0.22f;
++        staff_z_ = (ready_ && pole_mode_ == pole_staff) ? approach(staff_z_, beside, 0.012f) : (ready_ ? st::clamp_of(wrist_pose[1].z, root.z - 0.3f, root.z + 0.3f) : beside);
++        foot_target = st::Vec3{staff_at_.x, staff_at_.y + tap + hop, staff_z_};
 +        // (the staff runs from its butt to her hand, in the picture's plane: whichever way she is turned, and
 +        // while she turns, her hand is on it)
-+        const st::Vec3 d = wrist_pose[1] - foot_target;
++        st::Vec3 wrist = wrist_pose[1];
++        wrist.z = staff_z_;
++        {
++            // settled, her hand's place on it is her stance's: near her on the back leg (the staff leans to her),
++            // out at arm's length on the front leg (it leans away from her)
++            const float calm = st::clamp01((static_cast<float>(stand_steps_) - 16.0f) / 30.0f) * (1.0f - st::clamp01(2.0f * skid_.x)) * (1.0f - st::clamp01(winded_.x)) *
++                               (1.0f - st::clamp01(akimbo_.x)) * (1.0f - st::clamp01(hand_down_.x * 3.0f)) * (brake_staff_ ? 0.0f : 1.0f);
++            staff_calm_ = (ready_ && pole_mode_ == pole_staff) ? approach(staff_calm_, calm, 0.03f) : 0.0f;
++            const float open = st::clamp01(0.5f + 0.5f * weight_.x);
++            wrist.x = st::lerp(wrist.x, staff_at_.x + s.facing * st::lerp(-0.095f, 0.112f, open), st::smoothstep(0.0f, 1.0f, staff_calm_));
++        }
++        {
++            // it never stands across her face: where it passes her head's height it is a hand's breadth ahead of
++            // her nose at least (her hand goes out to it; within her arm's reach)
++            // (eased: it comes on as her hand comes up the staff and is never put there at a stroke)
++            const float rise = wrist.y - foot_target.y;
++            const float head_rise = head.y - foot_target.y;
++            float want = 0.0f;
++            if (rise > 0.3f && head_rise > rise) {
++                const float need = foot_target.x + (head.x + s.facing * 0.20f - foot_target.x) * rise / head_rise;
++                want = st::clamp_of((need - wrist.x) * s.facing, 0.0f, 0.24f) * st::smoothstep(0.30f, 0.60f, rise);
++            }
++            staff_push_ = (ready_ && pole_mode_ == pole_staff) ? approach(staff_push_, want, 0.012f) : 0.0f;
++            if (staff_push_ > 0.0f) {
++                wrist.x += s.facing * staff_push_;
++                const st::Vec3 arm_to = wrist - sk.shoulder[1];
++                const float far_by = st::length(arm_to);
++                if (far_by > 0.50f) wrist = sk.shoulder[1] + arm_to * st::lerp(1.0f, 0.50f / far_by, st::clamp01(staff_push_ / 0.03f));
++            }
++        }
++        const st::Vec3 d = wrist - foot_target;
 +        plane_yaw = 0.0f;
 +        ang = std::atan2(d.y, d.x);
 +        grip_b = st::clamp_of(st::length(d), 0.3f, 1.6f);
@@ -3688,10 +3736,10 @@ index 0000000..316c7c8
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
 new file mode 100644
-index 0000000..33f4259
+index 0000000..e4e6459
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.h
-@@ -0,0 +1,433 @@
+@@ -0,0 +1,450 @@
 +// st_lab_figure.h - the feel lab's LIVING BODY (pass L): a procedural skeleton drawn from the body's own
 +// state, every lab step, deterministically. It replaces the DRAWING of the blocked-pose mannequin (which stays
 +// reachable as LabFigureStyle::Mannequin, for the before / after motion sheets). Presentation only: nothing here
@@ -3700,20 +3748,32 @@ index 0000000..33f4259
 +//
 +// What it is:
 +// - A skeleton in three dimensions seen from the side: pelvis, a spine of two segments that bends (arch, crunch,
-+//   side lean, twist), chest, neck, head, two-bone arms and legs solved by IK, hands, feet. Her facing is a real
-+//   yaw (the head leads, the chest follows, the pelvis last), so a turn is a rotation, never a mirror: her left
-+//   and right stay her own, and the pole stays in her right hand.
++//   side lean, twist), chest, neck, head (with a nose: it shows where she looks), two-bone arms and legs solved
++//   by IK, hands, feet. Her facing is a real yaw, never wrapped (the head leads, the chest follows, the pelvis
++//   last), so a turn is a rotation, never a mirror: her left and right stay her own, and the pole stays in her
++//   right hand.
 +// - A gait from DISTANCE travelled: one cycle for walk, run and sprint whose stride, bounce, flight phase, arm
 +//   swing, hip sway, hip and shoulder counter-rotation, lean and head stabilisation grow with speed; locked to
 +//   the body's own footstep events (the sound and the foot meet). Feet PLANT: a foot on the ground keeps its
 +//   contact point (heel, then ball) until it lifts; FigureFoot::slide measures it.
-+// - Starts (the first two strides low and driving), turns at speed (a plant and pivot), landings folded by the
-+//   impact speed (a hard one puts a hand down; a light one comes up onto the balls of her feet and settles), the
-+//   mantle, the roll.
-+// - A stop is a brace (round 2): one foot out ahead with its heel in, the other under her on its ball, the hips
-+//   down, the trunk back against her speed, the pole's butt dug into the ground ahead of her; the body itself
-+//   stops within a hand's width, so the feet slide on into the brace for a moment and what is left of her speed
-+//   takes her trunk on over her front foot (and back) before she rises; the staff is taken to her side.
++// - A start drives from its first step (low, leaning, pushing: no step is spent standing while the body goes);
++//   landings are folded by the impact speed (a hard one puts a hand down; a light one comes up onto the balls of
++//   her feet and settles); the mantle, the roll.
++// - A turn at speed is a plant and pivot (round 3): the body itself reverses in a sixth of a second, so the foot
++//   that is ahead (or soonest will be) is put out as a brake, and it is her OUTSIDE foot: she opens toward her
++//   free leg, through the front or the back as her feet fall. She leans into the new way from the first step
++//   (back against her speed, into the turn, forward into the drive), dips low over the planted leg, her hips come
++//   round on an S over about twenty steps with the free knee leading, and the carried pole keeps its line in the
++//   world and swings over the top into its new carry on a spring with an overshoot: one arc, never seen end on.
++// - A stop is a brace that is never held (rounds 2 and 3): one foot out ahead with its heel in (dust rises there),
++//   the other under her on its ball; her hips go on down into it after the body has stopped (it stops within a
++//   hand's width), her trunk back against her speed a little after them, the pole's butt dug into the ground
++//   ahead of her and held off with a straight arm; then what is left of her speed takes her trunk on over her
++//   front foot, the rear foot steps up (the catch step), the front foot comes back under her (the recovery), and
++//   she rises a little past standing. Out of breath she leans on the staff with both hands until she has it back.
++// - At rest she stands turned toward the camera (her hips two thirds of a radian, her chest less, her head
++//   hardly: she looks along the lane), the far foot leading: both arms show and a shift of her weight is seen.
++//   The staff stands beside her, never across her face. Moving, striking, braced or folded she is in profile.
 +// - The air is an arc of poses keyed along it, never a held pose (round 2): a jump off the ground begins with a
 +//   push-off (the body has left on the press step, no input is spent: the drawn feet still hold the ground for a
 +//   few steps while the hips dip toward it, then the legs are long and the feet leave); a standing jump
@@ -3723,13 +3783,15 @@ index 0000000..33f4259
 +// - The pole is held in her hands: one-hand carries (a staff at rest, low and trailing at a run), two-hand grips
 +//   for the sweep (a thrust straight to what it will meet; its aim stays exact: ACTION 9.2), the plant's vault
 +//   and the gather; after a flame passed, one wheel of the pole led by its own weight, and a settle.
-+// - An idle that breathes, shifts its weight and steps, looks up to the nearest lamp with her whole trunk and back
-+//   over her shoulder, settles the scarf at her throat, taps the pole, leans on it.
++// - An idle that breathes, shifts its weight and steps, looks up to the nearest lamp and back over her shoulder,
++//   settles the scarf's knot at her throat, taps the pole, leans on it; its first seconds are one phrase of
++//   those acts, after it they come further apart.
 +// - Secondary chains on springs with drag and follow-through: a long braid, the coat's skirt as three panels (the
 +//   back tail and one front flap over each thigh), a scarf end.
 +//
 +// The part list is fixed: 40 parts, every id keeps one shape for good (the shell recreates a component whose
-+// shape changes). Portable C++17/20 (TECH_SPEC 4.1). Tests: native/demo/test_feel_lab.cpp (figure_*).
++// shape changes). Id 3 is her nose since round 3 (it drew her neck, which is under the scarf's wrap: the same
++// shape, a cylinder). Portable C++17/20 (TECH_SPEC 4.1). Tests: native/demo/test_feel_lab.cpp (figure_*).
 +#pragma once
 +
 +#include <array>
@@ -4083,6 +4145,9 @@ index 0000000..33f4259
 +    FigureSpring pole_lag_;                  // the carried pole swings behind her hand
 +    FigureSpring pole_turn_;                 // a change of facing under a carried pole: it keeps its line and swings over the top (radians left)
 +    st::Vec2 staff_at_;                      // where the staff's butt stands at rest (world)
++    float staff_z_ = 0.0f;                   // its depth: a hand's width off the play plane on her right, eased
++    float staff_calm_ = 0.0f;                // 0 .. 1: settled, her hand has its stance's place on the staff (eased)
++    float staff_push_ = 0.0f;                // metres her hand is put out so that the staff stands clear of her face (eased)
 +    bool staff_set_ = false;
 +    bool brake_staff_ = false;               // a stop dug the pole in ahead of her: it stands there until she takes it home
 +    std::int32_t staff_hop_ = 0;             // steps of the staff's hop to her side still to come
@@ -5034,7 +5099,7 @@ index 90656a6..2e9b5b5 100644
  
  if __name__ == "__main__":
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index e8fe1e5..20510ce 100644
+index e8fe1e5..6bcbba2 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -38,8 +38,15 @@
@@ -5072,7 +5137,7 @@ index e8fe1e5..20510ce 100644
      if (dusk) {
          s += look_json();
          // far to near (the reader sorts again); one line per card
-@@ -1000,17 +1009,92 @@ void part_ends(const stdemo::LabPart& part, st::Vec2 root, st::Vec2& a, st::Vec2
+@@ -1000,17 +1009,95 @@ void part_ends(const stdemo::LabPart& part, st::Vec2 root, st::Vec2& a, st::Vec2
      b = st::Vec2{a.x - std::sin(r) * part.size.y, a.y + std::cos(r) * part.size.y};
  }
  
@@ -5134,6 +5199,9 @@ index e8fe1e5..20510ce 100644
 +                const std::size_t k = static_cast<std::size_t>(i);
 +                const float m = moved[1][k];
 +                if (m > over && m > 2.5f * st::max_of(moved[0][k], moved[2][k])) {
++                    if (std::getenv("FEEL_FIGURE_DEBUG") != nullptr) {
++                        std::fprintf(stderr, "  pop %.3f m step %u part %d\n", static_cast<double>(m), at[1], i);
++                    }
 +                    if (i < 18) {
 +                        ++body;
 +                    } else {
@@ -5166,7 +5234,7 @@ index e8fe1e5..20510ce 100644
      float best = 0.0f;
      std::string best_where;
      std::int32_t over_10cm = 0;
-@@ -1032,6 +1116,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+@@ -1032,6 +1119,7 @@ int cmd_pose_jumps(int argc, char** argv) {
              return 2;
          }
          stdemo::FeelLab lab;
@@ -5174,7 +5242,7 @@ index e8fe1e5..20510ce 100644
          lab.init(stdemo::default_strip(), st::feel_defaults(), "");
          stdemo::FeelReplay rp;
          std::string why;
-@@ -1067,7 +1152,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+@@ -1067,7 +1155,7 @@ int cmd_pose_jumps(int argc, char** argv) {
                      part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
                      part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
                      const float j = st::max_of(st::length(a1 - a0), st::length(b1 - b0));
@@ -5183,7 +5251,7 @@ index e8fe1e5..20510ce 100644
                          contact_max = st::max_of(contact_max, j);
                          continue;
                      }
-@@ -1079,7 +1164,7 @@ int cmd_pose_jumps(int argc, char** argv) {
+@@ -1079,7 +1167,7 @@ int cmd_pose_jumps(int argc, char** argv) {
                      }
                      if (j > best) {
                          best = j;
@@ -5192,7 +5260,7 @@ index e8fe1e5..20510ce 100644
                                       std::string(stdemo::pose_kind_name(prev.kind)) + " -> " + std::string(stdemo::pose_kind_name(now.kind));
                      }
                  }
-@@ -1092,21 +1177,45 @@ int cmd_pose_jumps(int argc, char** argv) {
+@@ -1092,21 +1180,45 @@ int cmd_pose_jumps(int argc, char** argv) {
                      st::Vec2 b1;
                      part_ends(prev.parts[static_cast<std::size_t>(i)], prev.root, a0, b0);
                      part_ends(now.parts[static_cast<std::size_t>(i)], now.root, a1, b1);
@@ -5241,7 +5309,7 @@ index e8fe1e5..20510ce 100644
                      st::Vec2 a0;
                      st::Vec2 b0;
                      st::Vec2 a1;
-@@ -1127,12 +1236,13 @@ int cmd_pose_jumps(int argc, char** argv) {
+@@ -1127,12 +1239,13 @@ int cmd_pose_jumps(int argc, char** argv) {
      out("pose jumps over " + st::fmt_int(steps_total) + " steps: the largest " + feel_script::fixed(static_cast<double>(best), 3) + " m (" +
          best_where + "); steps with a part moving more than 5 cm: " + st::fmt_int(over_5cm) + ", more than 10 cm: " + st::fmt_int(over_10cm) +
          "\n  on a step where the pose kind changes: " + feel_script::fixed(static_cast<double>(change_max), 3) +
@@ -5257,7 +5325,7 @@ index e8fe1e5..20510ce 100644
                  per_where[static_cast<std::size_t>(i)] + ")\n");
          }
      }
-@@ -1212,6 +1322,429 @@ int cmd_dump_motion(const std::string& data) {
+@@ -1212,6 +1325,429 @@ int cmd_dump_motion(const std::string& data) {
      return 0;
  }
  
@@ -5687,7 +5755,7 @@ index e8fe1e5..20510ce 100644
  }  // namespace
  
  int main(int argc, char** argv) {
-@@ -1259,6 +1792,8 @@ int main(int argc, char** argv) {
+@@ -1259,6 +1795,8 @@ int main(int argc, char** argv) {
      if (cmd == "dump-motion") return cmd_dump_motion(data);
      if (cmd == "dump-goal") return cmd_dump_goal(data);
      if (cmd == "pose-jumps") return cmd_pose_jumps(argc, argv);
@@ -5697,7 +5765,7 @@ index e8fe1e5..20510ce 100644
      return 2;
  }
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index a36526a..561e741 100644
+index a36526a..494fbe5 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
 @@ -9,6 +9,7 @@
@@ -7104,7 +7172,7 @@ index a36526a..561e741 100644
 +    const stdemo::LabPart head0 = lab.pose().parts[static_cast<std::size_t>(stdemo::figure_part_head)];
 +    for (std::int32_t i = 0; i < 84; ++i) lab.step(LabInput());
 +    const stdemo::FigureSkeleton east = lab.figure().skeleton();
-+    s.expect(east.pelvis_yaw < -0.3f && east.pelvis_yaw > -0.8f, "facing east at rest her hips are turned toward the camera (yaw " + f3(static_cast<double>(east.pelvis_yaw)) + " rad)");
++    s.expect(east.pelvis_yaw < -0.4f && east.pelvis_yaw > -0.95f, "facing east at rest her hips are turned toward the camera (yaw " + f3(static_cast<double>(east.pelvis_yaw)) + " rad)");
 +    s.expect(lab.figure().foot(0).plant_x > lab.figure().foot(1).plant_x + 0.1f, "her far foot (the left) leads");
 +    s.expect(east.shoulder[0].x > east.shoulder[1].x + 0.08f && east.hand[0].x > east.chest.x, "her far arm shows ahead of her chest");
 +    s.expect(nose0.base.x > head0.base.x + 0.06f && nose0.size.y < 0.09f && nose0.shape == stdemo::LabShape::Cylinder,
