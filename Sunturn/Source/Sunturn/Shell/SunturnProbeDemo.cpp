@@ -214,7 +214,9 @@ namespace
 
 	// ---- the feel lab (ACTION 2.2): the pending input as the lab reads it, and the shell's keys ----
 	// ShapedStickX: the stick after stdemo::StickShaper (ACTION 2.2), 0 when the stick is not read.
-	stdemo::LabInput FeelToLabInput(const FSunturnInput& Input, float ShapedStickX)
+	// bBackHoldDone: stdemo::HoldToFire says R has just been held 0.33 s (keys_defaults): the lab's hands press,
+	// the same input pad B gives (false when the key is not read).
+	stdemo::LabInput FeelToLabInput(const FSunturnInput& Input, float ShapedStickX, bool bBackHoldDone)
 	{
 		stdemo::LabInput In;
 		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
@@ -226,9 +228,9 @@ namespace
 		In.strike_pressed = Input.bStrikePressed;
 		In.cap_held = Input.bCapHeld;
 		In.cap_pressed = Input.bCapPressed;
-		In.hands_held = Input.bHandsHeld;
-		In.hands_pressed = Input.bHandsPressed;
-		In.pad = Input.bActionGamepad;
+		In.hands_held = Input.bHandsHeld || bBackHoldDone;
+		In.hands_pressed = Input.bHandsPressed || bBackHoldDone;
+		In.pad = Input.bActionGamepad && !bBackHoldDone;   // an R hold is a keyboard press
 		In.stick_x = Input.LabStickX;   // R5: the raw pad stick (0 in keys mode); a format-3 record keeps it at each strike press
 		In.stick_y = Input.LabStickY;
 		return In;
@@ -817,7 +819,7 @@ void FSunturnProbe::StepDemoReplay(const FSunturnInput& Input, bool bUseInput, F
 		if (bUseInput)
 		{
 			// -SunturnDemoReplayKeys: the levels came through the player controller; say where they differ.
-			const stdemo::LabInput In = FeelToLabInput(Input, 0.0f);   // keys mode: no stick
+			const stdemo::LabInput In = FeelToLabInput(Input, 0.0f, false);   // keys mode: no stick, no R hold
 			if (!FeelSameInput(In, Recorded))
 			{
 				++ReplayKeyDiffs;
@@ -1501,7 +1503,8 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 		bFeelOverlay = !bFeelOverlay;
 	}
 	const float StickX = FeelStick.shape(Input.LabStickX, Input.LabStickY, Dt);
-	FeelLab.update(Dt, FeelToLabInput(Input, StickX), FeelToLabKeys(Input));
+	const bool bBackHoldDone = FeelBackHold.update(Input.bBackKeyHeld, Dt);
+	FeelLab.update(Dt, FeelToLabInput(Input, StickX, bBackHoldDone), FeelToLabKeys(Input));
 	TimeSeconds += Dt;
 	if (Input.PresetPressed != 0)
 	{

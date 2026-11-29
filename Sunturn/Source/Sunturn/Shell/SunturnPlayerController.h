@@ -13,6 +13,8 @@
 // Feel lab (docs/handoff/briefs/feel_lab.md, phases 0 and A):
 //   - input: the lab's fields of FSunturnInput (jump, strike, down, cap, hands, presets 1-3, the rumble
 //     page key and the page's navigation edges; ACTION 2.2) are polled here too;
+//     the default keys (docs/handoff/briefs/keys_defaults.md): W also jumps, Left Ctrl / the middle mouse button
+//     is the one-key vault (down + strike), R held is back to the start (bBackKeyHeld; E no longer in the lab);
 //   - rumble: SetMotorLevels(Low, High) once per frame and StopMotors(). The force-feedback call is chosen
 //     at compile time by a C++20 requires-check (TECH_SPEC 9.6) between two UNVERIFIED candidates:
 //     (a) APlayerController::PlayDynamicForceFeedback (native overload, two handles), (b) the platform
@@ -48,7 +50,7 @@ struct FSunturnReplayKeys
 	bool bStrike = false;       // J / pad X held
 	bool bDown = false;         // S / stick down held
 	bool bCap = false;          // K / pad LB held
-	bool bHands = false;        // E / pad B held (the lab's hands; the garden's E stays bInteract)
+	bool bHands = false;        // pad B held (the lab's hands: back to the start; the keyboard's R hold is not replayed as a key)
 };
 
 UCLASS()

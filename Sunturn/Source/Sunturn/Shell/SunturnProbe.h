@@ -329,6 +329,7 @@ private:
 	stdemo::LabLook FeelLook;                        // pass K2: probe_feel.json "look" over the hour's sky (only with a backdrop)
 	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
+	stdemo::HoldToFire FeelBackHold;     // keys_defaults: R held 0.33 s = back to the start (the lab's hands press)
 	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s
 	bool bFeelRecording = false;
 	FString FeelSessionPath;

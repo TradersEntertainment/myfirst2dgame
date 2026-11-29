@@ -37,15 +37,17 @@ struct FSunturnInput
 	// ---- feel lab, phases 0 and A (docs/design/ACTION.md 2.2; brief docs/handoff/briefs/feel_lab.md) ----
 	// Added for the lab; nothing in the garden reads them (pad X and E still drive bInteract above).
 	// Held = level this frame; Pressed = went down since the last ConsumeInput (kept until consumed).
-	bool bJumpHeld = false;         // pad A / Space
+	bool bJumpHeld = false;         // pad A / Space / W (W: the lab's jump only; the garden's W stays MoveY)
 	bool bJumpPressed = false;
-	bool bStrikeHeld = false;       // pad X / J / left mouse button
+	bool bStrikeHeld = false;       // pad X / J / left mouse button / the vault key (Left Ctrl, middle mouse button)
 	bool bStrikePressed = false;
-	bool bDown = false;             // stick within 35 deg of straight down (y <= -0.5 and |x| <= 0.7*|y|) / S
+	bool bDown = false;             // stick within 35 deg of straight down (y <= -0.5 and |x| <= 0.7*|y|) / S / the vault key
 	bool bCapHeld = false;          // pad LB while the astrolabe is NOT raised / K / right mouse button / F
 	bool bCapPressed = false;
-	bool bHandsHeld = false;        // pad B / E
+	bool bHandsHeld = false;        // pad B (E no longer: keys_defaults; the lab's R is bBackKeyHeld below)
 	bool bHandsPressed = false;
+	bool bBackKeyHeld = false;      // R held (level; false under -SunturnDemoReplayKeys): the director's
+	                                // stdemo::HoldToFire makes it the lab's hands press after 0.33 s
 	bool bActionGamepad = false;    // the last jump / strike / cap / hands press came from the pad
 	int32 PresetPressed = 0;        // 1-5 when that number key went down (edge), else 0: the lab's blind choices
 	bool bToggleRumblePage = false; // T / pad View (edge): the rumble test page (phase 0)

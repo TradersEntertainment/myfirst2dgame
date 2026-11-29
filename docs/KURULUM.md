@@ -622,7 +622,7 @@ Düzeneğin tuşları (denemeyi yöneten yardımcı içindir; hiçbiri ekranda n
 |---|---|
 | **1 / 2** | birinci kör seçim (iki ayar) |
 | **3 / 4 / 5** | ikinci kör seçim (üç ayar); ekranda yalnız "ayar seçildi" yazar |
-| **E** (kolda **B**) | şeridin başına döner (yalnız yerdeyken) |
+| **R**'ye uzun bas (yaklaşık üçte bir saniye; kolda **B**) | şeridin başına döner (yalnız yerdeyken); **E** bunu artık yapmaz |
 | **Yukarı ok** (kolda yön tuşu yukarı) | kamera 21 m ↔ 15 m |
 | **T** (kolda **View**) | titreşim sayfası (aşama 0) |
 | **F1** | canlı sayılar (kuklanın kutusu, sayaçlar, seçili ayarlar) |
@@ -644,14 +644,18 @@ Elle başlatmak istersen:
 ### 13b. Aşama B (28 Kasım 2026'dan beri)
 
 Laboratuvar artık **şeridin ikinci bölümünün başında** açılır; birinci bölüm hâlâ solda, oraya da
-gidilebilir. **E** (kolda **B**) seni açıldığın yere geri götürür. Üç tuş eklendi. Ne yaptıklarını
+gidilebilir. **R**'ye uzun basmak (kolda **B**) seni açıldığın yere geri götürür. Üç tuş eklendi. Ne yaptıklarını
 burada yazmıyoruz: sahibin onları kendi bulup bulmadığını ölçüyoruz.
 
 | Tuş | Kolda |
 |---|---|
-| **J** veya **sol fare tuşu** | **X** |
-| **K** veya **sağ fare tuşu** (ya da **F**) | **LB** |
+| **sol fare tuşu** (J de olur) | **X** |
+| **sağ fare tuşu** (F ve K de olur) | **LB** |
 | **S** | sol çubuk aşağı |
+| **Sol Ctrl** ya da **orta fare tuşu**: S + sol tık, tek tuşta | sol çubuk aşağı + **X** |
+
+**29 Kasım 2026'dan beri tek tuş düzeni** (sahibin isteği): sol el **W A S D** ve çevresinde, sağ el farede.
+**W** de Boşluk gibi zıplar. Ekranın sağ altındaki satır artık her tuşun ne yaptığını Türkçe yazar.
 
 Kol takılıysa titreşir; klavyede aynı anlarda kısa bir ışık parlaması ve geçici bir tık sesi olur (asıl
 sesler henüz yok). Kayıt aynı yere yazılır
@@ -662,8 +666,11 @@ oynatılır. Yardımcının brifi: `docs/handoff/briefs/feel_lab_pc_roundB.md`.
 "Hedef" satırının sonuna ` A` ekleyerek) laboratuvarı eskisi gibi şeridin **başında** ve aşama B'nin
 eklemeleri **kapalı** açar. Düz `Hisset.bat` aşama B'dir.
 
-*(English: since phase B the lab opens at the start of the strip's second zone; E returns there. Three
-keys were added: J / left mouse (pad X), K / right mouse / F (pad LB), S (stick down). On purpose this
+*(English: since phase B the lab opens at the start of the strip's second zone; holding R (about a third of
+a second; pad B) returns there, E no longer does. Three keys were added: left mouse / J (pad X), right mouse /
+F / K (pad LB), S (stick down); Left Ctrl or the middle mouse button is S + left click on one key. Since
+2026-11-29 there is one layout, the left hand on W A S D and round it, the right hand on the mouse (W jumps
+like Space), and the line at the bottom right of the screen names what every key does. On purpose this
 section does not say what they do: the phase B gate asks whether the owner finds it unprompted. The pad
 rumbles; on the keyboard a short flash of light and a stand-in click mark the same moments (the real sounds
 do not exist yet). Session records are format 2 and replay natively with `feel_tool replay`.
@@ -672,7 +679,7 @@ For rounds 0 and A, `Hisset.bat A` opens the lab as before: at the strip's start
 *(English: `Hisset.bat` starts the feel lab, a test rig for movement, not the look of the game:
 `-game -fullscreen -SunturnProbeFile=probe_feel`; build with `Derle.bat` first; **Esc quits**. Keys: A/D
 move (Shift walks), Space jump, Esc quit. Rig keys for the helper: 1 / 2 the first blind choice, 3 / 4 / 5
-the second (never named on screen; F1 names them), E back to the start, Up arrow camera 21/15 m, T the
+the second (never named on screen; F1 names them), R held back to the start, Up arrow camera 21/15 m, T the
 rumble page, F1 live numbers, F5 reload `feel.json`. By the director's decision this section says nothing
 about what the body can do: the phase A gate measures whether the jump is found without instructions.
 The session is recorded to `Saved\SunturnFeel_<date>.txt` every 10 s and at quit; send those files. PC

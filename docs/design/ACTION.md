@@ -98,21 +98,25 @@ The player's grammar in two sentences (the whole tutorial; no screen shows them)
 |---|---|---|---|
 | Move | left stick (deflection below 0.6 walks) | A / D (run); hold **Left Shift** to walk | circular deadzone 0.30, clamped to length 1, blowback filter 3 steps [S→P] |
 | Down (plant, vault, socket) | stick **within 35° of straight down**: y ≤ −0.5 and \|x\| ≤ 0.7·\|y\| | **S** | read only together with the strike; holding down on the ground never brakes (A1.6) |
-| **Jump** | **A** | **Space** | variable height (A1.4) |
-| **Strike** | **X** | **J** or **left mouse button** | fires **on press**; aim is automatic (A2) |
-| Strike held | hold X | hold J / LMB | at a socket: keep the pole planted (A12); after `lamps_ok`, at grandfather's lantern: cup and breathe in (M16) |
-| **Cap** | **LB** tap | **K** or **right mouse button** tap (**F** also works) | LB turns the sky only while the astrolabe is raised |
-| **Put out** | LB **held 0.6 s**, standing within 1.2 m of a lamp or Lokum | K / RMB / F held 0.6 s | with a taper in hand and nothing in focus: a tap pinches the taper out |
+| **Jump** | **A** | **Space**; **W** also jumps where W is not the astrolabe's (the feel lab) | variable height (A1.4) |
+| **Strike** | **X** | **left mouse button** (J still works, unshown) | fires **on press**; aim is automatic (A2) |
+| Strike held | hold X | hold LMB | at a socket: keep the pole planted (A12); after `lamps_ok`, at grandfather's lantern: cup and breathe in (M16) |
+| **Cap** | **LB** tap | **right mouse button** tap (**F** also works; K still works, unshown) | LB turns the sky only while the astrolabe is raised |
+| Vault / plant with one key | (down + X) | **Left Ctrl** or the **middle mouse button**: exactly S held with a left click | the shell holds "down" and "strike" while the key is held and presses "strike" once; the rule is not touched (`docs/handoff/briefs/keys_defaults.md`) |
+| **Put out** | LB **held 0.6 s**, standing within 1.2 m of a lamp or Lokum | RMB / F held 0.6 s | with a taper in hand and nothing in focus: a tap pinches the taper out |
 | **Hands** (pick up, open, push, lift, put back a taper) | **B** | **E** | E also does every standing fire act of R10 (kindle, meet) |
-| Fire acts at Lokum (kindle, meet) | X at Lokum | E, J or LMB at Lokum | a standing strike-press at Lokum is the kneel or the dip, never a sweep |
+| Fire acts at Lokum (kindle, meet) | X at Lokum | E or LMB at Lokum | a standing strike-press at Lokum is the kneel or the dip, never a sweep |
 | Astrolabe raise / turn / choose | LT / stick, LB, RB / stick ↑↓, D-pad | Tab / A, D, wheel / W, S | only grounded and slower than 0.5 m/s (A13) |
 | Lokum come / go | Y | Q | unchanged |
-| Book, pause | View, Menu | **N**, Esc | |
+| Book, pause | View, Menu | **Tab** in the feel lab (the book of `ITEMS.md`), Esc; the chapters' N and the astrolabe's Tab are re-homed under the left hand when the chapters take the one-hand layout | |
+| Back to the start (the feel lab only) | B | **R held** about a third of a second | a brush of the key does nothing |
 
 Keys are bound by **physical position**, not by letter, if the engine's input allows it (verify into
 `docs/ue_api_facts.json`; until then a Turkish F-layout keyboard moves the letters) [?]. **Full rebinding**
-is in the options (§6.6). The keyboard cap sits under the right hand (K beside J, or the right mouse
-button), so the left hand never lifts off A/D/S/Space to cap in the air. No input needs analog precision:
+is in the options (§6.6). **One layout (the owner, 2026-11-29): one hand on W A S D and the keys round
+it, the other on the mouse.** Every verb of play is under one of the two; nothing on the keyboard's right
+half is shown or needed. The cap is the right mouse button, so the left hand never lifts off A/D/S/Space
+to cap in the air. No input needs analog precision:
 pad and keyboard aim at the same skill ceiling (perfect-grade rates within 15 %, measured in the lab).
 
 **What is deliberately not here:** no dash, double jump, wall jump, wall run, air dash, charge attack,

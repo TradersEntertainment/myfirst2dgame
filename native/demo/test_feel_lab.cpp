@@ -335,6 +335,36 @@ void test_stick_shaper(Suite& s) {
              "lab_move: keys plus the shaped stick, clamped to -1..1");
 }
 
+// keys_defaults: R is back to the start only after a hold of 0.33 s; it fires once per hold, a brush does nothing.
+void test_back_key_hold(Suite& s) {
+    stdemo::HoldToFire a;
+    std::int32_t fired = 0;
+    std::int32_t fired_at = -1;
+    for (std::int32_t f = 0; f < 60; ++f) {   // one second at 60 fps
+        if (a.update(true, 1.0f / 60.0f)) {
+            ++fired;
+            if (fired_at < 0) fired_at = f;
+        }
+    }
+    // 20 frames of 1/60 s = 333,340 us (each frame rounds to 16,667 us): the 20th frame (index 19) fires
+    s.expect(fired == 1 && fired_at == 19, "held at 60 fps: fires once, on the frame the hold reaches 0.33 s (frame " +
+                                               st::fmt_int(fired_at) + ", " + st::fmt_int(fired) + " times)");
+    stdemo::HoldToFire b;
+    bool any = false;
+    for (std::int32_t f = 0; f < 19; ++f) any = b.update(true, 1.0f / 60.0f) || any;
+    any = b.update(false, 1.0f / 60.0f) || any;
+    for (std::int32_t f = 0; f < 19; ++f) any = b.update(true, 1.0f / 60.0f) || any;
+    s.expect(!any, "two holds of 0.32 s with a release between: nothing (a let-go starts the count again)");
+    s.expect(b.update(true, 1.0f / 60.0f), "the 20th frame of the second hold fires");
+    a.update(false, 1.0f / 60.0f);
+    s.expect(!a.update(true, 0.2f) && a.update(true, 0.2f), "after a release the next hold fires again (0.2 s + 0.2 s)");
+    stdemo::HoldToFire c;
+    s.expect(!c.update(true, std::nanf("")) && !c.update(true, -1.0f) && c.update(true, 5.0f),
+             "a NaN or negative dt adds nothing; a long frame (clamped to 1 s) fires at once");
+    c.reset();
+    s.expect(!c.update(true, 0.1f), "reset starts the count again");
+}
+
 void test_takeoff_and_poses(Suite& s) {
     // The lab's body equals a bare st::step_body fed the same inputs, every step: no pose, coat or
     // camera ever touches the body.
@@ -965,10 +995,32 @@ void test_no_teaching_text(Suite& s) {
                                   // the vault, sockets, the dark figures and the lift; phase B's own verbs are above
                                   "kopya", "yapıştır", "yapistir", "nefes", "kombo", "combo", "copy", "paste", "breath", "vault",
                                   "sırık", "sirik", "soket", "socket", "karaltı", "karalti", "lift", "kaldır", "kaldir", "fener", "lamp"};
-    auto check = [&s, &banned](const std::string& where, const std::string& text) {
+    // The default keys (docs/handoff/briefs/keys_defaults.md, 2026-11-29): the key line names every verb in the
+    // game's own words, so these names (and only these) may stand in a key line: the HUD's "help" / "help_en"
+    // values and Hisset.bat's "Tuslar:" / "Keys:" lines. Everything else of the list stays banned there too, and
+    // everywhere else nothing changes.
+    const char* const key_line_verbs[] = {"sırık", "sirik", "strik", "vault"};
+    auto allowed_in_key_line = [&key_line_verbs](const char* w) {
+        for (const char* v : key_line_verbs) {
+            if (std::string(w) == v) return true;
+        }
+        return false;
+    };
+    auto check = [&s, &banned, &allowed_in_key_line](const std::string& where, const std::string& text, bool key_line) {
         for (const char* w : banned) {
+            if (key_line && allowed_in_key_line(w)) continue;
             s.expect(text.find(w) == std::string::npos, where + " teaches nothing (found '" + std::string(w) + "')");
         }
+    };
+    // Cuts the line that holds "key": ... out of text and returns it.
+    auto cut_key_line = [](std::string& text, const std::string& key) {
+        const std::size_t a = text.find("\"" + key + "\":");
+        if (a == std::string::npos) return std::string();
+        const std::size_t e = text.find('\n', a);
+        const std::size_t b = e == std::string::npos ? text.size() : e;
+        std::string line = text.substr(a, b - a);
+        text.erase(a, b - a);
+        return line;
     };
     std::string probe;
     s.expect(read_file(g_data_dir + "/probe_feel.json", probe), "probe_feel.json exists");
@@ -977,23 +1029,46 @@ void test_no_teaching_text(Suite& s) {
     s.expect(t0 != std::string::npos && t1 != std::string::npos && t0 < t1, "probe_feel.json has texts");
     if (t0 != std::string::npos && t1 != std::string::npos && t0 < t1) {
         const std::string texts = probe.substr(t0, t1 - t0);
-        check("probe_feel.json texts", texts);
+        std::string rest = texts;
+        const std::string help = cut_key_line(rest, "help");
+        const std::string help_en = cut_key_line(rest, "help_en");
+        check("probe_feel.json texts", rest, false);
+        check("probe_feel.json help", help, true);
+        check("probe_feel.json help_en", help_en, true);
         s.expect(texts.find("Boşluk zıpla") != std::string::npos && texts.find("Esc çıkış") != std::string::npos &&
                      texts.find("oyunun görüntüsü değildir") != std::string::npos,
                  "the HUD names the keys, how to quit, and that it is not the game's picture");
+        // keys_defaults: one layout (W A S D and round it, the mouse), every verb named, Turkish and English
+        const char* const help_names[] = {"A / D koş", "Boşluk zıpla", "sol tık vur", "sağ tık kapa", "koşarken S + sol tık",
+                                          "Ctrl", "sırıkla atla", "Shift yürü", "R'ye uzun bas: başa dön", "Esc çıkış"};
+        for (const char* n : help_names) {
+            s.expect(help.find(n) != std::string::npos, "the key line names '" + std::string(n) + "'");
+        }
+        const char* const help_en_names[] = {"A/D run", "Space jump", "left click strike", "right click cap", "S + left click",
+                                             "Ctrl", "vault", "Shift walk", "hold R restart", "Esc quit"};
+        for (const char* n : help_en_names) {
+            s.expect(help_en.find(n) != std::string::npos, "the English key line names '" + std::string(n) + "'");
+        }
+        // the old layout is gone from the screen: E is the garden's, J and K work unshown
+        s.expect(help.find("E başa") == std::string::npos && help.find(" J ") == std::string::npos &&
+                     help.find(" K ") == std::string::npos && help_en.find("E back") == std::string::npos,
+                 "the key line no longer shows E, J or K");
     }
     std::string bat;
     s.expect(read_file(g_data_dir + "/../../../Hisset.bat", bat), "Hisset.bat exists");
     std::string echoes;
+    std::string bat_keys;   // the "Tuslar:" / "Keys:" lines (key lines, see above)
     std::size_t at = 0;
     while ((at = bat.find("\necho ", at)) != std::string::npos) {
         const std::size_t eol = bat.find('\n', at + 1);
-        echoes += bat.substr(at + 1, eol == std::string::npos ? std::string::npos : eol - at - 1);
-        echoes += "\n";
+        const std::string line = bat.substr(at + 1, eol == std::string::npos ? std::string::npos : eol - at - 1);
+        const bool key_line = line.find("Tuslar:") != std::string::npos || line.find("Keys:") != std::string::npos;
+        (key_line ? bat_keys : echoes) += line + "\n";
         at = eol == std::string::npos ? bat.size() : eol;
     }
-    check("Hisset.bat's lines", echoes);
-    s.expect(echoes.find("oyunun goruntusu degildir") != std::string::npos && echoes.find("Esc cikis") != std::string::npos,
+    check("Hisset.bat's lines", echoes, false);
+    check("Hisset.bat's key lines", bat_keys, true);
+    s.expect(echoes.find("oyunun goruntusu degildir") != std::string::npos && (echoes + bat_keys).find("Esc cikis") != std::string::npos,
              "Hisset.bat says it is a test rig and how to quit");
     std::string kurulum;
     s.expect(read_file(g_data_dir + "/../../../../docs/KURULUM.md", kurulum), "docs/KURULUM.md exists");
@@ -1001,7 +1076,7 @@ void test_no_teaching_text(Suite& s) {
     const std::size_t k1 = kurulum.find("## English summary", k0 == std::string::npos ? 0 : k0);
     s.expect(k0 != std::string::npos && k1 != std::string::npos, "KURULUM has the lab's section");
     if (k0 != std::string::npos && k1 != std::string::npos) {
-        check("KURULUM section 13", kurulum.substr(k0, k1 - k0));
+        check("KURULUM section 13", kurulum.substr(k0, k1 - k0), false);
     }
 }
 
@@ -3318,6 +3393,7 @@ int main(int argc, char** argv) {
         {"probe_feel_json", test_probe_feel_json},
         {"update_loop", test_update_loop},
         {"stick_shaper", test_stick_shaper},
+        {"back_key_hold", test_back_key_hold},
         {"takeoff_and_poses", test_takeoff_and_poses},
         {"pose_kinds", test_pose_kinds},
         {"coat_tail", test_coat_tail},

@@ -4210,6 +4210,33 @@
      "python": "",
      "confidence": "KNOWN",
      "note": "Feel lab: cap (ACTION 2.2: right mouse button). Name stable since UE4 (letters A..Z, number row Zero..Nine). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [feel lab phase 0, 2026-11-27]"
+    },
+    {
+     "cpp": "static const FKey R",
+     "name": "R",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: back to the start, held 0.33 s (stdemo::HoldToFire in the director); E no longer does it in the lab. Name stable since UE4 (InputCoreTypes.h declares the letters A..Z, LeftControl / RightControl and the five mouse buttons as EKeys members). Not yet used by a build the PC compiled: unverified until the keys_defaults PC round builds it; Epic's online EKeys page could not be read from this machine (script-rendered). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [keys_defaults, 2026-11-29]"
+    },
+    {
+     "cpp": "static const FKey LeftControl",
+     "name": "LeftControl",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: the one-key vault (holds down and strike while held; its press is a strike press). Name stable since UE4 (InputCoreTypes.h declares the letters A..Z, LeftControl / RightControl and the five mouse buttons as EKeys members). Not yet used by a build the PC compiled: unverified until the keys_defaults PC round builds it; Epic's online EKeys page could not be read from this machine (script-rendered). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [keys_defaults, 2026-11-29]"
+    },
+    {
+     "cpp": "static const FKey MiddleMouseButton",
+     "name": "MiddleMouseButton",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Feel lab: the one-key vault, like Left Ctrl. Name stable since UE4 (InputCoreTypes.h declares the letters A..Z, LeftControl / RightControl and the five mouse buttons as EKeys members). Not yet used by a build the PC compiled: unverified until the keys_defaults PC round builds it; Epic's online EKeys page could not be read from this machine (script-rendered). Bound by letter, not by physical position (ACTION 2.2 [?]): a Turkish F keyboard moves the letters. [keys_defaults, 2026-11-29]"
     }
    ],
    "class_confidence": "KNOWN",

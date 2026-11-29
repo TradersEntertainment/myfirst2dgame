@@ -26,13 +26,14 @@ set "EDITOR_REL=Engine\Binaries\Win64\UnrealEditor.exe"
 
 echo.
 echo  his laboratuvari: hareket denemesi; oyunun goruntusu degildir
-echo  Tuslar: A/D kos, Shift yuru, Bosluk zipla, J (sol fare), K (sag fare, F), S, Esc cikis
-echo  Kol: A, X, LB, sol cubuk
-echo  Duzenek: 1 2 ve 3 4 5 ayar, E basa don, Yukari ok kamera, T titresim, F1 sayilar, F5 feel.json
+echo  Tuslar: A/D kos, Bosluk zipla, sol tik vur, sag tik kapa, kosarken S + sol tik (ya da Ctrl) sirikla atla, Shift yuru, Esc cikis
+echo  Kol: A, X, LB, sol cubuk, B basa don
+echo  Duzenek: R'ye uzun bas basa don, 1 2 ve 3 4 5 ayar, Yukari ok kamera, T titresim, F1 sayilar, F5 feel.json
 echo.
 echo  Feel lab: a movement test rig, not the look of the game.
-echo  Keys: A/D run, Shift walk, Space jump, J (left mouse), K (right mouse, F), S, Esc quit. Pad: A, X, LB, the stick.
-echo  Rig: 1 2 and 3 4 5 settings, E back to the start,
+echo  Keys: A/D run, Space jump, left click strike, right click cap, running S + left click (or Ctrl) vault, Shift walk, Esc quit.
+echo  Pad: A, X, LB, the stick, B back to the start.
+echo  Rig: hold R back to the start, 1 2 and 3 4 5 settings,
 echo  Up camera, T rumble page, F1 live numbers, F5 reload feel.json.
 echo.
 

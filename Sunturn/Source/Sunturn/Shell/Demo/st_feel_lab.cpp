@@ -1822,6 +1822,28 @@ float lab_move(float keys_x, float stick_x) {
     return st::clamp_of(k + m, -1.0f, 1.0f);
 }
 
+bool HoldToFire::update(bool held, float dt) {
+    if (!held) {
+        reset();
+        return false;
+    }
+    if (fired_) {
+        return false;
+    }
+    const float frame_dt = std::isfinite(dt) ? st::clamp_of(dt, 0.0f, 1.0f) : 0.0f;
+    held_us_ += static_cast<std::int64_t>(std::round(frame_dt * 1000000.0f));   // <= 1e6: exact in float
+    if (held_us_ >= lab_back_hold_us) {
+        fired_ = true;
+        return true;
+    }
+    return false;
+}
+
+void HoldToFire::reset() {
+    fired_ = false;
+    held_us_ = 0;
+}
+
 // =================================================================================================
 // The lab
 // =================================================================================================
