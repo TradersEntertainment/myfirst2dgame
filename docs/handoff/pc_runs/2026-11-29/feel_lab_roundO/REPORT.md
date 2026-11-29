@@ -88,9 +88,22 @@ judged against the drafts' descriptions in the brief.
      at the lamp, as in draft cell 7.
 8. **The caption in the `s4_*` stills:** "**Bölge 3 / Zone 3**", with nothing about "not built".
 
-## Sections 5 and 6
+## Section 5: the zip of pass O (built before the director's "hold"; kept as the fallback)
 
-They follow in later pushes of this file:
-- **the zip:** stage 2a of the street's east end is not on the branch yet. I will fetch again before cooking, as the
-  director asked.
-- **the screen items:** under their rules.
+- **Why it was built:** when I reached this section, `feel_lab_pc_roundS2a.md` was not on the branch (fetched once
+  more) and no "stage 2a is merged" message had come, so I made the zip of pass O as first instructed. The
+  director's "hold the zip" message arrived after the cook.
+- **The zip:** `Gundondu_0.1.0_84379a9.zip`, 251.7 MB (263,927,979 bytes), BASARILI, 0 errors, 0 warnings. Build
+  50.35 s, cook 55.05 s, stage 52.65 s, BuildCookRun 160.75 s.
+- **The moves:** `Gen/Meshes` (349) and the 11 music files went out and back; the counts match. `Gen/Backdrops`
+  (66 files) stayed in.
+- **Proof table:** `mus_`, `Characters/`, `Mannequin`, `T_UE_Logo`, `Gen/Exp`, `Gen/Meshes`, `Plugins/NNE` and the
+  onnxruntime / DirectML files are all 0; `bkd_gurup_` 16, `bkd_serit_` 72, `M_Sunturn_Card` 1, `MI_Default_*` 6.
+  All four records are in the staged data.
+- **Renamed:** `GONDERME_Gundondu_0.1.0_6eb2a76.zip`.
+- **What happens next:** this zip is **the fallback of pass O's state**. When stage 2a is merged, the final zip will
+  replace it, and this one will be renamed `GONDERME_…`.
+
+## Section 6: the screen items
+
+They wait, under their rules (ten idle minutes, or the owner's own word).
