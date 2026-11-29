@@ -78,9 +78,56 @@ I compared against round M only. **I did not hold the stills against the Linux d
    - **`s4_upper_landing`:** **a deep crouch on the block's edge**, the pole upright behind her.
 7. **The caption in the `s4_*` stills:** "**Bölge 3 / Zone 3**", with nothing about "not built".
 
-## Sections 5, 6 and 7
+## A. The intensity of the lab's glows, K (replaces section 5, as the director asked)
 
-They follow in a later push of this file:
-- the gain trials (0.6 and 1.6);
-- the owner's zip;
-- the screen items, under their rules.
+- **The trial:** in my working copy only, `Glow.Intensity = G.intensity;` (`SunturnProbeDemo.cpp:1612`) became
+  `G.intensity * K` for K = 0.5, 0.25, 0.12 and 0.06. Each value had a rebuild and one silent replay of the showpiece.
+- **Every replay** ended `events 128/128 matched, digest 8425b391d40eb753 ... RESULT OK`.
+- **Afterwards:** the file was restored with `git checkout`, and the module was rebuilt from the committed sources.
+- **Stills:** `K_<value>_<mark>.jpg`, and one comparison picture per mark, `K_compare_<mark>.jpg`: K = 1 (this
+  round's still) at the left, then 0.5, 0.25, 0.12 and 0.06.
+
+Measured as the mean colour of the brightest 5 % of a tight crop:
+
+| K | lit lamp's glass (`s1_struck`, post 1) | ribbon's core (`s3_answer_12`) |
+|---|---|---|
+| 1 | (255, 253, 245) white | (255, 255, 250) white |
+| 0.5 | (255, 253, 245) white | (255, 252, 241) white |
+| 0.25 | (255, 253, 245) white | (254, 245, 226) near white, slightly warm |
+| 0.12 | (255, 253, 245) white | (248, 231, 199) **warm cream** |
+| 0.06 | (255, 253, 245) white | (235, 209, 162) **amber**, clearly dimmer |
+
+One line per K:
+
+| K | lamp's glass | pole's tip | ribbon's core | ribbon at a glance | lamps read as lit |
+|---|---|---|---|---|---|
+| 0.5 | white | white | white | yes | yes |
+| 0.25 | white | near white | near white | yes | yes |
+| 0.12 | white | warm (by eye) | warm cream | **yes, clearly** | yes |
+| 0.06 | white | amber (by eye) | amber | yes, but weaker against the dark street; the exhale's row of glows nearly fades out | yes |
+
+- **The lamp does not change with K at all:** it is pixel-for-pixel the same in all five. Its whiteness does not
+  come from the lab's glows that this line scales. It probably comes from its own material or light and the bloom
+  around it, which this trial cannot reach.
+- **My choice: K ≈ 0.12, or slightly below (0.08-0.10).** That is where the flame's colour shows in the ribbon while
+  it still reads at a glance. 0.06 is already too dim for the exhale's glows. The lamps need their own change.
+- **The earlier `show_glow_gain` trials** (0.6 and 1.6, run before the director's change; both replays RESULT OK,
+  the file restored) are superseded by this table and not reported further.
+
+## B. The frame rate at the idle start, repeated
+
+| start | `fps:` (viewport 1920x1080) |
+|---|---|
+| N_start | 111.7 |
+| rep 1 | 125.2 |
+| rep 2 | 122.9 |
+| rep 3 | 122.5 |
+| **round M** (one start) | **134.5** |
+
+- **The first reading was the low one;** the other three cluster around 123. That is still about 9 % below round M's
+  single 134.5. Round M had only one start, so its own spread is unknown.
+- I fixed nothing.
+
+## Sections 6 and 7
+
+They follow in a later push of this file: the owner's zip, and the screen items under their rules.
