@@ -1,0 +1,54 @@
+diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
+index 6f1b9d2..580f459 100644
+--- a/docs/handoff/reports/body__stage1_PROGRESS.md
++++ b/docs/handoff/reports/body__stage1_PROGRESS.md
+@@ -432,3 +432,35 @@ A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiec
+   of the walk's posture moves the goal record's pops (ceiling 0) and was not tried.
+ - The jump from standing (S5 1-4) has no deeper wind-up: the rule's dip is 7 cm before take-off.
+ - The staff can still line up with her striking arm in S7's first cells.
++
++---
++# Items 6 to 8 on r3_e, round 3 (the animator; the director's six rulings; 2026-11-29)
++Round 2's jury: 6 / 6 (capsules 4.7 / 3.9). The director's rulings for this round: (1) the strike re-authored as a
++two-handed swing of a long staff, (2) the halo goes, she reads by light, (3) the coat is cloth (lag, bend, overshoot),
++(4) the vault reads, (5) the landing is an impact (held 8-10 steps, a quick rise, strips 4 and 8 end when she is up),
++(6) nothing of the capsule figure drawn with a body on; the staff never a faint line. Scratch work in `/tmp/bm3/`.
++
++## Step C0 - the jury's "old" tool
++`/tmp/feel_tool_passO` exists (built before any change in step 0, 14:01): kept untouched.
++
++## Step C1 - strips 5 and 2 as she comes out now (before any change)
++`nice -n 10 python native/demo/draw_breath.py /tmp/bm3/raw --body pipeline/body/rest_r3_e.json --body-samples 24 --strips 5,2
++--styles on --names S` (all sprites cached: 5 min 20 s of drawing). Opened whole and at 2x (cells 5, 6, 9, 13 of S5).
++What I see (and the dump, `dump-bones 116..162`, confirms):
++- S5 5 (the snap): the staff is cocked back over her shoulder in ONE hand, the free arm hanging; nothing of a coil.
++- S5 6-11 (the contact, 126 and the freeze): the staff's cage is on the lamp, but she holds it 0.37 m under its tip
++  (grip 1.43 m from the butt) and the remaining 1.4 m runs down from her hand THROUGH her hips to under her feet
++  (butt at 53.25, 0.10: 0.8 m under her pelvis). Her trunk is upright-to-back (head behind her hand, coat flying
++  behind as a stiff wedge), the free arm flung back with an open hand. It reads exactly as the director says:
++  leaning away from the lamp, a spear held near its head.
++- S5 12-14 (the recoil): the coat's tails stand straight out behind her hips as one flat board.
++- S5 13-20: the whip of the staff over the top (praised: keep).
++- S5 21-24: the carry; the staff across her shoulders, fine.
++- The halo: a pale blue fringe round her whole outline in every cell; round her legs in the air (S5 5-11, S2 7-9 and
++  13-16) it is the "second pair of ghost legs".
++- S2 (game's size): she reads by the teal coat and the pale face; the legs and boots are dark; the vault (S2 6-9) is
++  a blur of coat and legs; the staff in the plant is a thin faint line (S2 7-8; S6 6-12 in round 2's P6).
++- Why the contact is what it is: at the contact the rule's body is 0.8 m (x) and 0.8 m (y) from the point; a 1.8 m
++  staff held by its lower third cannot be put on a point 1.1 m from her shoulders without its butt running through
++  her. So the drawn body must stand off from the point along the strike's line (the rule's tip stays exact; the
++  rule's body is not drawn), wound up in the snap and given back over the recoil.
+diff --git a/native/demo/feel_tool_body.cpp b/native/demo/feel_tool_body.cpp
+index 1562e49..89ef36c 100644
+--- a/native/demo/feel_tool_body.cpp
++++ b/native/demo/feel_tool_body.cpp
+@@ -160,7 +160,8 @@ int cmd_dump_bones(int argc, char** argv) {
+         const stdemo::LabCameraView& c = lab.camera();
+         lab.world_view(wv);
+         s += std::string(first ? "\n" : ",\n") + "{\"step\": " + st::fmt_int(step) + ", \"frozen\": " + st::fmt_int(lab.feedback_out().frozen ? 1 : 0) +
+-             ", \"air\": " + st::fmt_int(air ? 1 : 0) + ", \"speed\": " + n5(speed) + ", \"cam\": [" + n5f(c.pos.x) + ", " + n5f(c.pos.y) + ", " +
++             ", \"air\": " + st::fmt_int(air ? 1 : 0) + ", \"move\": " + st::fmt_int(fig.move_phase()) + ", \"strike\": " +
++             st::fmt_int(static_cast<std::int32_t>(lab.strike().phase)) + ", \"strike_k\": " + st::fmt_int(lab.strike().phase_steps) + ", \"speed\": " + n5(speed) + ", \"cam\": [" + n5f(c.pos.x) + ", " + n5f(c.pos.y) + ", " +
+              n5f(c.pos.z) + ", " + n5f(c.target.x) + ", " + n5f(c.target.y) + ", " + n5f(c.target.z) + ", " + n5f(c.fov_v) + "]";
+         first = false;
+         s += ", \"drop\": " + n5(pose.drop) + ", \"short\": [" + n5(pose.short_leg[0]) + ", " + n5(pose.short_leg[1]) + ", " + n5(pose.short_arm[0]) +
