@@ -71,7 +71,7 @@ index 87f9998..fdc29c0 100644
      {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
 diff --git a/docs/handoff/briefs/feel_lab_pc_roundS2a.md b/docs/handoff/briefs/feel_lab_pc_roundS2a.md
 new file mode 100644
-index 0000000..a73d612
+index 0000000..6b4f74c
 --- /dev/null
 +++ b/docs/handoff/briefs/feel_lab_pc_roundS2a.md
 @@ -0,0 +1,94 @@
@@ -129,7 +129,7 @@ index 0000000..a73d612
 +   `s4_vault_gap`, `s4_ordinary_plant`, `s4_perfect_plant`, `s4_upper_landing` (and `s3_exhale`, x ~82, the approach).
 +   Their camera stands at about x 86-88 (`s4_vault_gap`), 97 (the three others: the camera rests at x 97 over the
 +   gap; `camera_x_hi` = 97). The composites drawn from the lab's data are in `previews/feel_lab/east/`:
-+   `frame_<x>.png` for x 82, 84, 86, 87, 88, 90, 92, 94, 97 (the lab's pale stand-in at the camera's x, no words). Put each still beside the composite
++   `frame_<x>.jpg` for x 82, 84, 86, 87, 88, 90, 92, 94, 97 (the lab's pale stand-in at the camera's x, no words). Put each still beside the composite
 +   nearest to its camera x in one picture (`east_S2a_<mark>.jpg`, engine left) and answer per still, one line each:
 +   (a) does the row end as a place (the last house, its chimney, the cypress) or as a cut? Is any seam findable at
 +       x 92 (where `bkd_gurup_front_2` meets `bkd_gurup_front_3`)?
@@ -249,6 +249,107 @@ index 0000000..7b97d5f
 +  && make -C ../native/demo probe_feel` (twice is harmless), draw the jury frames, tests, gate, PC brief, report.
 +- NOTE: the workflow harness commits my working copy as "wip: pass S2a (snapshot N)"; test_* pictures got committed
 +  that way: delete previews/street/east/test_* and previews/street/strip/test_* before the end.
+diff --git a/docs/handoff/reports/feel_lab__S2a_final.md b/docs/handoff/reports/feel_lab__S2a_final.md
+new file mode 100644
+index 0000000..5b133b1
+--- /dev/null
++++ b/docs/handoff/reports/feel_lab__S2a_final.md
+@@ -0,0 +1,95 @@
++# Feel lab pass S, stage 2a (the east end opens to the valley) — final report
++
++Brief: `docs/handoff/briefs/feel_lab_passS2_east_end.md`. PC brief: `docs/handoff/briefs/feel_lab_pc_roundS2a.md`.
++Progress log: `docs/handoff/reports/feel_lab__S2a_PROGRESS.md`. Date 2026-11-29. Round 1 for the jury
++(`/tmp/east_r1/F0..F5.png`; kept as `previews/feel_lab/east/jury_r1_F*.jpg`).
++
++**Sahip için:** Sokağın doğu ucu artık çıplak kutular değil. Ev sırası son evle (yan dönmüş cumbalı bir ev, bacası,
++yanında bir servi) bitiyor; ardından alçak bir korkuluk ve akşam vadisi: pusa karışan tepeler, sağda dağ, uzakta küçük
++ve alçak bir mahalle, saat kulesi ve birkaç sıcak pencere. Taş duvar sona kadar uzadı, duvarın ucu taş bir kapı ayağı
++oldu. Atlarken o boşluğun arkasında yalnızca gökyüzü ve pus var. PC'de henüz denenmedi.
++
++## What the east end holds, left to right (game x; the camera rests at x 97 over the gap)
++- **x 86-92 (unchanged, `layer_front_3.png`):** the garden with its rubble wall, bougainvillea and the plane tree.
++- **x 92-96, the row's last house** (new tile `layer_front_4.png`, z 2.5): the street's cumba house turned side-on,
++  lime upper floor over a rubble ground floor, a tiled hipped roof, a chimney stack to y 9.7, dark rooms behind its
++  panes; a cypress against its east side. The terrace wall behind the gardens ends inside it (a boolean, so its
++  texture did not move). The seam at x 92 is not findable: the house, rooms, chimney and cypress cast no shadow or
++  bounce on what stands west of them (they had darkened the terrace wall by a third at the seam: measured), and the
++  assembly matches the last half metre row by row (measured gain now 0.98-1.04).
++- **x 95.4-112, the parapet** (same tile): the terrace wall's lime over its rubble plinth with a dressed coping of the
++  kerb's stone, top y 0.55 (1.0 m over the lane); in front of it the street's cobbles, kerb line and pavement go on.
++- **Beyond the parapet, the view** (new card `layer_view_1.jpg`, x 94.5-110, y -1.5..11.5 at z 3.5): the dusk sky
++  (the round-3 sky remapped to this camera's directions), a hazy valley that falls away and dissolves into the
++  horizon (its own "deep air" by depth), a low rolling far ridge, the mountain range flattened behind the gap and
++  standing up at the right with its alpenglow, the far quarter of the town small and low at the right (14 blocks,
++  the clock tower, 51 warm windows: the only warm points), cypresses and olive crowns on the slopes. **Nothing
++  bright behind where she flies** (x 96-102, y 0.5-4): there the sky and the pale haze only; the dark stand-in in F5
++  reads as a silhouette.
++- **The stone under the lane** (7 new strip cards, the strip's 1.8 nits): the street block x 93-103, the terrace
++  93.5-97.5, the lower landing 100.5-101.1, the upper landing 101.1-103 (each with its kerb; no kerb under the
++  terrace where it stands on the street block), the wall across the gap with the gap's own drain, a lime patch, a
++  root; the **gate pier** (the end wall, x 103-103.6) in dressed blocks to y 4.3 with its **cap stone** (a card of
++  its own, x 102.84-103.76, 1 cm further forward); **the wall past the gate** (x 103.6-106.6, a face with no block:
++  the lane goes on through the gate to the frame's edge).
++
++## The two things the director added
++1. **The pale face at x 103.** Measured by projection on the round-M stills: the end wall's west face spans screen
++   1627-1693 px in `breath_19` and is dark there; the pale band is the engine's sky beyond the **old far card's raw
++   east edge** (x 162.8 at z 200, which projects to ~1692 px at camera 97 and ~1708 px at 95.5; in `breath_18` it
++   sits between the far card's edge and the wall). Solved both ways: the view card now covers the whole right of the
++   frame (no raw edge can show at camera x 85-97, frame top included with a 2 m camera rise); and the end wall is a
++   gate pier: `feel_tool` draws its static only to y 4.3 (its collision keeps 6 m; nobody beside it reaches above
++   3.14 m) and tints it `#2E2A25`, so its west face, which no camera-facing card can cover, reads as the pier's
++   shaded stone flank; the cap card overhangs it at the top. `draw_street.py --sides` now draws such flanks (x0.55).
++2. **Every new picture carries its own light**, graded as the stretch beside it: the tile with `backdrop.grade_card`
++   (the house row's), the view with `post.grade` (the far card's recipe, frame-relative parts moved to this camera),
++   the stone with strip.py's own gain, white balance, grade, damp and grain. Nits: house tile 1.1, view 1.1 (the far
++   card's kind), stone 1.8.
++
++## Why the view is a near card (the one design decision to know)
++The finished stretch's frames (x 54, 62, 70) see the old far card through the gaps above the roofs at far-y 11..43
++over most of its width, and at camera 97 that card shows its mountain over the whole upper frame: changing the far
++card would change the finished stretch, keeping it gives no sky behind her. So the view is its own opaque card at
++z 3.5: it is out of every frame with camera x < 85, and its west edge (apparent x 94.1-94.6 on the house plane for
++camera 85-97) stays behind the last house, its chimney and the cypress. **The price:** on the 11 m approach to the
++camera's rest the view slides like a near layer.
++
++## Cards and tiles
++- House row: **4 tiles** (3 old + `layer_front_4.png`, 2000 x 1550 px, x 92-112) -> `bkd_gurup_front_0..3`.
++- Far layer: **2** (old `layer_far_1.jpg` + the view `layer_view_1.jpg`, 1550 x 1300 px) -> `bkd_gurup_far_0..1`.
++- Strip: **24 cards** `bkd_serit_0..23` (0-16 byte for byte as before, GLBs too; 17 changed; 18-23 new).
++- `probe_feel.json` backdrop: **30 cards** (was 22). Layers drawn: far (z 200), view (z 3.5), house row (z 2.5),
++  strip (z -0.81 / cap -0.82).
++
++**The one command that rebuilds them** (from `pipeline/`, the venv's python, `SUNTURN_RENDER_THREADS=2`; ~17 min):
++`python -m previz.street.east --part front,band,view --assemble && python -m previz.street.strip --part wall_e,kerb_e --assemble-east && python -m cozykit.cards --append-from ../previews/street/east/east.json && python -m cozykit.strip && make -C ../native/demo probe_feel`
++
++## Checks
++- Old stretch: frames 54, 62, 70 drawn from the new data are **pixel-identical** to the frames drawn before this
++  pass (with and without `--sides`); `serit_0..16.jpg` and the 21 old GLBs unchanged byte for byte (only their
++  sidecars' `source_hash` moved, because cards.py's own bytes changed).
++- Jury frames F0-F5 opened and compared with the brief's picture (see the progress file's notes).
++- Tests and gate: see the end of the progress file (`make -C native/demo test JOBS=2`, `bash tools/ci/gate.sh` with
++  `GATE_JOBS=2`).
++
++## Changed code
++`pipeline/previz/street/east.py` (new), `pipeline/previz/street/strip.py` (east parts, `--assemble-east`; old parts
++unchanged), `pipeline/cozykit/strip.py` (two pictures, pier, caps, beyond, no kerb under a stacked face),
++`pipeline/cozykit/cards.py` (`--append-from`), `native/demo/feel_tool.cpp` (east wall drawn top and tint),
++`native/demo/draw_street.py` (`--clean --out --fig --sides`). `render.py`, `post.py`, `backdrop.py` untouched.
++
++## Unverified until the PC round
++The import of 8 cards (`bkd_serit_17` re-imported); their brightness (view 1.1, tile 1.1, stone 1.8) against the old
++far card and the house row; whether the view's west edge stays hidden at every camera position and rise; the pier's
++flank in the engine's light with the new tint; the old stretch's start against `S2_start.jpg`; the frame rate with
++30 cards; the zip.
++
++## Still weak
++- The view slides like a near layer during the approach x 85-97 (the cost of keeping the finished stretch exact).
++- The valley's middle distance is a soft gradient with small specks; at 1:1 it is quiet but thin (no fields, no
++  roads, no terraces you can read). The far quarter is very small (blocks ~40 px).
++- The cypress beside the last house is a near-black mass; the house casts no shadow (a cheat that keeps the seam).
++- The flanks of the steps and of the pier are flat tints (the engine lights them; no card can cover them).
++- Across the gap the stone is the same as beside it (the brief's "darker, as the first gap has" fits a pit; this gap
++  is lane-level, so nothing was darkened).
 diff --git a/native/demo/draw_street.py b/native/demo/draw_street.py
 index 7085983..2f03bd2 100644
 --- a/native/demo/draw_street.py

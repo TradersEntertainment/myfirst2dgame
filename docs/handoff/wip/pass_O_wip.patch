@@ -1797,10 +1797,10 @@ index b9684be..794f113 100644
 +   light. It becomes iron and glass at stage 2b: leave it.
 diff --git a/docs/handoff/reports/feel_lab__O_PROGRESS.md b/docs/handoff/reports/feel_lab__O_PROGRESS.md
 new file mode 100644
-index 0000000..a079c91
+index 0000000..2cfa5c8
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__O_PROGRESS.md
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,112 @@
 +# Feel lab pass O — progress (the strike is a move)
 +
 +Read first by whoever continues. Brief: docs/handoff/briefs/feel_lab_passO_strike_as_a_move.md.
@@ -1881,6 +1881,38 @@ index 0000000..a079c91
 +- [x] Digests (figure-measures, both styles): A 687493cdf1204f21, B e8476e68a6db4556, goal 34c1bfed92fb8254, showpiece
 +      8425b391d40eb753; planted-foot slide 0.00000 m. Pops style on / off: A 14+0 / 14+0, B 15+2 / 25+3, goal 0 / 0,
 +      showpiece 27+1 / 49+14 (ceilings unchanged; the off counts are pass N's).
++- [x] The landing's timing (after S8 was looked at): catch 10 steps, rise 44 (the showpiece's script walks off 37 steps
++      after the touchdown, which ends the rise early: she is still half down when she moves; see Weak). The ribbon's
++      tail motes are capped at 0.20 m and dimmer (they made a fat white band toward the tail at the landing).
++- [x] Done-when, round 1: make -C native/demo test JOBS=2 green in all five configurations (gcc17, gcc20, clang17,
++      clang20, asan; pops ceilings included); bash native/mock_compile.sh green (Shell/SunturnProbeDemo.cpp: the
++      director's one line, Glow.SizeY from LabGlow::height); digests unchanged under both styles.
++- [x] Jury: /tmp/mv_o1 (Q1..Q8 = now, from a copy of this tree's gcc20 feel_tool; P1..P8 = pass N, /tmp/feel_tool_passN;
++      the same script, steps, crops and scale, style on in both). All sixteen opened.
++
++## Weak (what I still see, round 1)
++- The recoil is gentler than authored: the pop limiter (every joint's step at most 1.7 x the last, or 4.5 cm) slows
++  the throw back off the point; it reads as a lean back, not yet a blow taken. The snap and the contact are not
++  limited and read (cock, whip over the top, the bow).
++- The contact's bow is strongest against a high point (the lamps); against a point below her (post 3's port from
++  above, step 1206) the trunk is clamped and the line is less one bow.
++- The coil is short in the chain (8 to 10 steps between the recoil and the next press) and its pole-back is partly
++  hidden by the ribbon; the chain reads wind-up / strike mostly from the pole and the trail.
++- The rise is cut by the script's walk-off at 1798 (she is about half risen); the head lift and the shoulders' drop
++  are small. The catch itself (one knee, the pole upright) reads.
++- Ground strikes: her striking arm and the pole are the solve's own thrust (a lunge of the trunk only), so as not to pop
++  the goal record's legs; the ground lunge is weak.
++- Item 5 (the vault's plant with the pole bowed in parts, the pivot) is NOT built this round; S6 is pass N's vault
++  with the new glows. No mark at the plant's deepest bow for that reason.
++- The tongue of the taken flame is small at strip 5's scale (it reads at twice that); the first strike's ember on the
++  tip reads amber now, not white.
++- The rule's numbers that hold a picture back (for the director and the owner, not changed): the hang after a link
++  keeps her feet within 6 cm for a quarter second (steps 122-152), and the chain's next press comes 30-34 steps after
++  a contact (1206 -> 1235, 1238 -> 1269): with a 6-8 step freeze, 3 aim steps and the recoil, the coil has 8-10 steps.
++- Also weak (seen in the final Q strips): at link 16 the ribbon's root is still about an arm thick (the step's width
++  and the pulse add to it: S8 cells 1-5); the lab's own 6.5 flash (kind Flash, level 10, kept by test_feel_b) is still a
++  white ball on a plant's latch (S6 cells 23-24): the breath layer's ring and flash are gone, that one is not mine to
++  drop without the director.
 diff --git a/native/demo/draw_breath.py b/native/demo/draw_breath.py
 index 40cbdb2..70fa856 100644
 --- a/native/demo/draw_breath.py
