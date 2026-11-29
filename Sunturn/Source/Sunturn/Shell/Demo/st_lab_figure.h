@@ -89,7 +89,7 @@
 
 namespace stdemo {
 
-constexpr std::int32_t lab_max_parts = 40;                   // figure parts per frame (pass L: 24 -> 40, the living body's fixed list)
+constexpr std::int32_t lab_max_parts = 43;                   // figure parts per frame (pass L: 24 -> 40, the living body's fixed list; pass O: 43, the pole drawn as a bow of four parts)
 constexpr std::int32_t lab_coat_links = 4;                   // the coat's back tail (a spring chain)
 
 enum class PoseKind : std::uint8_t {
@@ -137,7 +137,7 @@ enum class LabFigureStyle : std::uint8_t { Living, Mannequin };
 
 constexpr std::int32_t figure_channels = 40;          // the pose's channels (angles in radians, lengths in metres)
 constexpr std::int32_t figure_chain_points = 6;       // the longest spring chain (the braid: 5 links)
-constexpr std::int32_t figure_part_count = 40;        // every frame has exactly these, in this order
+constexpr std::int32_t figure_part_count = 43;        // every frame has exactly these, in this order
 
 // The fixed part list (LabPart::id).
 constexpr std::int32_t figure_part_pelvis = 0;
@@ -152,7 +152,8 @@ constexpr std::int32_t figure_part_braid = 18;        // 5 links, then the tie (
 constexpr std::int32_t figure_part_scarf = 24;        // the wrap, then 3 links of the free end
 constexpr std::int32_t figure_part_tail = 28;         // the coat's back tail, 4 links
 constexpr std::int32_t figure_part_flap = 32;         // the coat's front flaps: 2 links over thigh 0, 2 over thigh 1
-constexpr std::int32_t figure_part_pole = 36;         // the pole, its hood, its two brass sleeves
+constexpr std::int32_t figure_part_pole = 36;         // the pole (its first quarter), its hood, its two brass sleeves
+constexpr std::int32_t figure_part_pole_bow = 40;     // pass O: the pole's three other quarters (a bowed pole is a chain of four along its bow)
 
 // The idle's acts (pass L2): each a posture of the whole body that reads as a silhouette, held one to three
 // seconds, joined to the next by an eased move of a third to half a second. 0: her plain stance.
@@ -191,7 +192,46 @@ struct FigureFrame {
     std::int32_t exhale_age = 100000;                  // steps since that exhale
     std::int32_t exhale_links = 0;                     // pass N: its links (1 or 2: the first strike's small sigh)
     bool hit_answer = false;                           // pass N round 2: her body takes each hit (the recoil after the freeze)
+    std::int32_t breath_links = 0;                     // pass O: the links of the breath alive now (0: none): the landing's size
 };
+
+// Pass O (the strike as a move): a pose of her whole body as the side view draws it. Every segment of the skeleton
+// is an angle in the picture's plane (radians, world: atan2 of its y over its x), its length in that plane and its
+// depth; her pelvis is kept relative to her feet (the rule's body), so a pose held or blended goes along with her.
+// Two poses blend angle by angle (no limb ever shortens in a blend); the move layer authors its keys as these.
+constexpr std::int32_t figure_kin_segs = 13;
+constexpr std::int32_t figure_watch = 17;              // joints the move layer keeps from popping (pelvis .. hands)           // 0..4 the spine to the head, 5..8 the legs, 9..12 the arms
+struct FigureKin {
+    st::Vec3 pelvis;                                   // relative to her feet
+    std::array<float, figure_kin_segs> ang = {};
+    std::array<float, figure_kin_segs> len = {};
+    std::array<float, figure_kin_segs> dz = {};
+    std::array<float, 2> hip_ang = {};                 // the hip joints from the pelvis (relative to segment 0's angle)
+    std::array<float, 2> hip_len = {};
+    std::array<float, 2> hip_dz = {};
+    std::array<float, 2> sh_ang = {};                  // the shoulders from the neck's base (relative to segment 2's angle)
+    std::array<float, 2> sh_len = {};
+    std::array<float, 2> sh_dz = {};
+    std::array<st::Vec3, 2> toe_off = {};              // the toe from the ankle
+    std::array<float, 2> pitch = {};                   // the boots' pitch (FigureFoot::pitch's sense)
+    std::array<bool, 2> on_pole = {};
+    float pole_ang = 1.6f;                             // the pole's angle in the plane (butt to tip)
+    float pole_tilt = 0.0f;                            // its direction's depth part
+    float pole_grip = 0.8f;                            // her right hand's place along it (m from the butt)
+    st::Vec3 pole_off;                                 // her right hand off the pole's line (0 when she holds it)
+};
+
+// The move layer's phases (pass O; LabFigure::move_phase()).
+constexpr std::int32_t figure_move_none = 0;
+constexpr std::int32_t figure_move_snap = 1;           // the press to the contact: the pole whips along an arc, her body after it
+constexpr std::int32_t figure_move_contact = 2;        // the contact and the freeze (and the aim's last steps): THE picture
+constexpr std::int32_t figure_move_recoil = 3;         // thrown back off the point
+constexpr std::int32_t figure_move_coil = 4;           // the recoil's end coiled away from the next point (the next wind-up)
+constexpr std::int32_t figure_move_out = 5;            // back into the solve's own pose
+constexpr std::int32_t figure_move_latch = 6;          // a plant's latch: the butt driven down on the iron, stacked over it
+constexpr std::int32_t figure_move_catch = 7;          // the landing that ends a breath: one knee down, the pole struck down
+constexpr std::int32_t figure_move_rise = 8;           // she stands up along the pole
+constexpr std::int32_t figure_move_vault = 9;          // pass O round 2: the vault's plant (a lunge, both hands high, the pole bowed) and pivot (she rides it up)
 
 struct FigureSpring {
     float x = 0.0f;
@@ -290,6 +330,15 @@ public:
     // A step on which she is not advanced (a hit-stop): the next advances come out of the freeze at an easing pace
     // (pass N: a hand that leaves a held pose at full speed is a pop).
     void hold() { held_ = 1; }
+    // Pass O: a held step with the breath's style on: the freeze is held but not dead (she and the pole shake, dying
+    // out by its last step; her cloth and hair go on moving). freeze_left: the frozen steps still to come after this
+    // one. With the style off it is hold().
+    void hold_step(const FigureFrame& f, std::int32_t freeze_left);
+    std::int32_t move_phase() const { return mv_phase_; }
+    float strike_bow() const { return bow_; }               // pass O round 2: m of the strike's bow at the pole's middle (tests)   // figure_move_* (pass O; tests and the strips)
+    // The snap's steps, from the press to the contact step: her hands may move fast there (the pops measure leaves
+    // them out on these steps, as the brief allows; nothing else)
+    bool snap_step() const { return mv_phase_ == figure_move_snap || (mv_phase_ == figure_move_contact && mv_age_ == 0); }
     // The frame's parts: out.count and out.parts (kind, root and pelvis_drop are the caller's).
     void write_parts(LabPose& out) const;
 
@@ -343,6 +392,11 @@ private:
     void settle_pops();
     void apply_recoil(const FigureFrame& f, const Situation& s);
     void apply_vault_flight(const FigureFrame& f, const Situation& s);
+    void apply_move(const FigureFrame& f, const Situation& s);
+    void begin_move(std::int32_t phase, std::int32_t len);
+    FigureKin kin_now(st::Vec2 feet) const;
+    void watch_joints(std::array<st::Vec3, figure_watch>& out) const;
+    void put_kin(const FigureKin& q, st::Vec2 feet);
 
     bool ready_ = false;
     std::uint32_t age_ = 0;                  // steps since the reset (the flutter's clock)
@@ -557,7 +611,51 @@ private:
     float recoil_turn_to_ = 0.0f;
     st::Vec2 recoil_push_;
     std::int32_t recoil_left_ = 0;           // advanced steps the snap is still held out before it rebounds
-        FigureSkeleton raw_sk_;                  // the skeleton as the solve left it (the next solve starts from it)
+    FigureSkeleton raw_sk_;                  // the skeleton as the solve left it (the next solve starts from it)
+    // ---- pass O: the strike as a move (apply_move). Her body is authored key by key over the solve: the snap, the
+    // contact, the recoil, the coil that is the next wind-up, a plant's latch, the landing's catch and rise. Drawn
+    // only: raw_sk_ never sees it. ----
+    std::int32_t mv_phase_ = 0;              // figure_move_*
+    std::int32_t mv_age_ = 0;                // steps since the phase began
+    std::int32_t mv_len_ = 1;                // the steps its blend in (or out) takes
+    bool mv_have_ = false;                   // mv_last_ holds a drawn pose
+    FigureKin mv_from_;                      // the pose drawn when the phase began (relative to her feet)
+    FigureKin mv_last_;                      // the pose drawn last step
+    st::Vec2 mv_at_;                         // the point struck or aimed at
+    std::int32_t mv_point_ = -1;
+    std::int32_t mv_kind_ = 0;               // 0 a lamp's port, 1 a bell, 2 a sign, 3 iron, 4 nothing (a whiff)
+    float mv_fx_ = 1.0f;                     // the strike's facing
+    float mv_pole_from_ = 0.0f;              // the pole's local angle when the snap began
+    std::int32_t mv_snap_ = 4;               // the sweep's step on which the contact is expected
+    st::Vec2 mv_next_;                       // the coil: the point she is coiled away from
+    std::int32_t land_size_ = 0;             // the catch: 1 a small one (1 or 2 links), 2 the whole
+    std::int32_t land_front_ = 0;            // its front foot (planted, exact)
+    float land_ground_ = 0.0f;
+    st::Vec3 land_knee_;                     // the rear knee on the stone, the rear foot behind it (world, held)
+    st::Vec3 land_rear_;
+    st::Vec3 land_butt_;                     // the pole's butt struck down beside her (world, held)
+    std::array<st::Vec3, figure_watch> watch_ = {};      // the joints as drawn last step, and how far each moved then
+    std::array<float, figure_watch> watch_d_ = {};
+    bool watch_have_ = false;
+    std::array<float, 2> pin_ = {1.0f, 1.0f};   // how far each foot is held to the solve's place on the ground (0 .. 1: three steps after a landing)
+    bool mv_retarget_ = false;               // the contact met another point than the snap swung at (its pose comes over the next steps)
+    bool mv_done_ = false;                   // what was drawn last step is the solve's own pose (an out may end)
+    FigureSkeleton held_base_;               // the freeze: the pose it shakes about
+    std::int32_t held_steps_ = 0;
+    std::int32_t held_total_ = 1;
+    // pass O round 2: the hit's weight in the pole and in her body (the jury: "a freeze looks like a stall"): through the
+    // freeze she presses on into the blow (her hips driven on, her arm folding, her knee up) and the pole bows under the
+    // push; out of it the pole springs back straight and past it (the snap) and throws her off the point
+    FigureKin press_kin_;                    // the contact's pose pressed all the way in (authored on the contact step)
+    FigureKin held_kin_;                     // the contact's pose as the freeze began (it presses from there)
+    bool press_have_ = false;
+    float press_ = 0.0f;                     // 0 .. 1 how far she has pressed in
+    float bow_ = 0.0f;                       // m of the strike's bow at the pole's middle (+ under the push; - past straight)
+    float bow_v_ = 0.0f;
+    st::Vec3 last_root_;                     // the last advance's root, facing and ground (a held step draws with them)
+    float last_facing_ = 1.0f;
+    bool last_grounded_ = true;
+    bool last_roll_ = false;
     // ---- the result ----
     FigureSkeleton sk_;
     std::array<st::Vec3, 3> pelvis_b_ = {};  // forward, up, side of the pelvis, the waist, the chest, the head

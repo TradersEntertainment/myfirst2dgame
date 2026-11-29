@@ -123,6 +123,10 @@ void PlaythroughB::frame(const stdemo::LabInput& in) {
     const std::int32_t frozen_before = lab_.measures().frozen_steps;
     lab_.update(frame_dt, in, keys);
     report();
+    while (due_next_ < due_steps_.size() && lab_.steps() >= due_steps_[due_next_]) {
+        still(due_names_[due_next_]);
+        ++due_next_;
+    }
     const std::int32_t frozen_now = lab_.measures().frozen_steps - frozen_before;
     if (frozen_now > 0) {
         if (frozen_seen_ == 0) {
@@ -825,6 +829,11 @@ void PlaythroughB::flow(std::vector<Beat>& beats, float x_stop, std::int32_t max
 
 std::int32_t PlaythroughB::play_breath() {
     breath_verbose_ = true;
+    // pass O: the stills of the close strips' key pictures (steps of this play, which is deterministic; feel lab pass O)
+    // (round 2: s2_vault_bow, the vault's pivot at the pole's deepest bow, vault step 20)
+    due_steps_ = {128u, 134u, 142u, 313u, 1349u, 1763u, 1771u, 1791u};
+    due_names_ = {"s1_contact_2", "s1_contact_8", "s1_contact_16", "s2_vault_bow", "s3_bollard_hit_2", "s3_landing_2", "s3_landing_10", "s3_landing_30"};
+    due_next_ = 0;
     auto pt = [&](std::string_view id) { return point_index(id); };
     line("Sunturn - the feel lab strip, pass M stage M-1: the showpiece of the breath (tek nefes), played as a fluent");
     line("player could (60 frames per second, 2 steps a frame; times are lab time). Every link is a line; the place's");

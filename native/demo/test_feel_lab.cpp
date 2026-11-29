@@ -1171,6 +1171,8 @@ void test_figure_parts(Suite& s) {
     bool finite = true;
     bool ids = true;
     float longest = 0.0f;
+    float pole_most = 0.0f;
+    float pole_least = 10.0f;
     for (std::int32_t i = 0; i < 4200; ++i) {
         lab.step(figure_stream(i));
         const stdemo::LabPose& p = lab.pose();
@@ -1181,15 +1183,22 @@ void test_figure_parts(Suite& s) {
             same_shape = same_shape && q.shape == shape[static_cast<std::size_t>(k)];
             finite = finite && std::isfinite(q.base.x) && std::isfinite(q.base.y) && std::isfinite(q.base.z) && std::isfinite(q.roll_deg) &&
                      q.size.x > 0.0f && q.size.y > 0.0f && q.size.z > 0.0f;
-            longest = st::max_of(longest, q.size.y);
+            if (k != stdemo::figure_part_pole && k < stdemo::figure_part_pole_bow) longest = st::max_of(longest, q.size.y);
         }
+        // (pass O: the pole is drawn as four parts along its bow: their lengths together are the pole's)
+        float pole = p.parts[static_cast<std::size_t>(stdemo::figure_part_pole)].size.y;
+        for (std::int32_t k = stdemo::figure_part_pole_bow; k < stdemo::figure_part_pole_bow + 3; ++k) pole += p.parts[static_cast<std::size_t>(k)].size.y;
+        pole_most = st::max_of(pole_most, pole);
+        pole_least = st::min_of(pole_least, pole);
     }
-    s.expect(stdemo::figure_part_count <= stdemo::lab_max_parts && stdemo::lab_max_parts == 40, "the cap on parts is 40 and the figure fits it");
-    s.expect(count, "exactly 40 parts on every step");
+    s.expect(stdemo::figure_part_count <= stdemo::lab_max_parts && stdemo::lab_max_parts == 43, "the cap on parts is 43 (pass O: the pole as a bow of four) and the figure fits it");
+    s.expect(count, "exactly 43 parts on every step");
     s.expect(ids, "every part's id is its place in the list");
     s.expect(same_shape, "every id keeps one shape for good");
     s.expect(finite, "every part is finite with a positive size");
-    s.expect(longest > 1.79f && longest < 1.81f, "the longest part is the pole, 1.8 m (" + f3(static_cast<double>(longest)) + ")");
+    s.expect(pole_least > 1.75f && pole_most > 1.79f && pole_most < 1.86f && longest < 0.9f,
+             "the pole's four parts are the pole, 1.8 m (" + f3(static_cast<double>(pole_least)) + " .. " + f3(static_cast<double>(pole_most)) +
+                 "), every other part shorter than 0.9 m (" + f3(static_cast<double>(longest)) + ")");
 }
 
 void test_figure_bones(Suite& s) {
@@ -1799,9 +1808,11 @@ void test_figure_continuity(Suite& s) {
 void test_figure_holds_and_aims(Suite& s) {
     // A8.2: in a hit-stop everything holds but the fire: every part of the figure too. ACTION 9.2: on the
     // contact step and through the freeze the pole's hooded end is on the struck point, exactly; on a plant's
-    // latch its butt is on the iron.
+    // latch its butt is on the iron. (Pass O: with the breath's style ON the freeze is held but not dead, she and
+    // the pole shake: test_figure_strike_move. This test is the figure without the style, as pass L built it.)
     const stdemo::Strip strip = stdemo::default_strip();
     FeelLab lab = make_lab(strip.start_b);
+    lab.set_breath_style(stdemo::LabBreathStyle::Off);
     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
     LabInput hit;
     hit.strike_pressed = true;
@@ -2118,8 +2129,11 @@ void test_figure_strike_wheel(Suite& s) {
     // the aim held three steps past the freeze, then one wheel of the pole led by its own weight (forward and
     // down first, under her hand, up behind her and over), never fast, never under the floor; her knees give
     // under it; the staff stands again.
+    // (pass O: this is the strike of the figure without the breath's style, as passes L and N built it; with the style
+    // on her body is authored as a move: test_figure_strike_move)
     const stdemo::Strip strip = stdemo::default_strip();
     FeelLab lab = make_lab(strip.start_b);
+    lab.set_breath_style(stdemo::LabBreathStyle::Off);
     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
     const float floor_y = lab.body().pos.y;
     const float stand = lab.figure().skeleton().hip_height;
@@ -2179,6 +2193,177 @@ void test_figure_strike_wheel(Suite& s) {
     const stdemo::FigureSkeleton& rest = lab.figure().skeleton();
     s.expect(lab.figure().pole_mode() == 0 && rest.pole_tip.y > rest.pole_foot.y + 1.6f && std::fabs(rest.hip_height - stand) < 0.03f,
              "and the staff stands again, its flame up, she upright");
+}
+
+void test_figure_strike_move(Suite& s) {
+    // Pass O (the strike as a move; brief feel_lab_passO_strike_as_a_move.md), the breath's style on. The beginner's
+    // strike of the showpiece: a tap jump in place under post 1's lamp, the sweep pressed as she rises.
+    // - the snap: from the press to the contact the pole's end draws an arc of at least ninety degrees about her
+    //   (it is thrown back over her shoulder and comes over the top), and no step of it is held;
+    // - the contact is THE picture: her rear foot further from the point than her hips, and her hips nearer to it
+    //   than the rule's hips (driven at it); the striking hand further out than her chest; her free hand off the pole;
+    // - held but not dead: between frozen steps her body moves (it shakes), never more than 6 cm, and the pole's end
+    //   stays on the point, exactly, on every aimed step;
+    // - the thing struck answers on the contact step: the lantern is out on its swing within four steps;
+    // - the move hands her back to the solve (its phase none again) before she lands;
+    // - her bones keep their lengths all through it.
+    const stdemo::Strip strip = stdemo::default_strip();
+    FeelLab lab = make_lab(st::Vec2{53.115f, figure_floor});
+    lab.set_breath_style(stdemo::LabBreathStyle::On);
+    for (std::int32_t i = 0; i < 60; ++i) lab.step(LabInput());
+    LabInput jump;
+    jump.jump_pressed = true;
+    jump.jump_held = true;
+    lab.step(jump);
+    for (std::int32_t i = 0; i < 60 && lab.body().vel.y > 2.5f; ++i) lab.step(LabInput());
+    LabInput hit;
+    hit.strike_pressed = true;
+    hit.strike_held = true;
+    std::int32_t port = -1;
+    for (std::size_t i = 0; i < lab.world().points.size(); ++i) {
+        if (lab.world().points[i].id == "post_1.port") port = static_cast<std::int32_t>(i);
+    }
+    s.expect(port >= 0, "(post 1's port is in the strip)");
+    if (port < 0) return;
+    const st::Vec2 at = lab.world().points[static_cast<std::size_t>(port)].at;
+    auto tip_angle = [&]() {
+        const st::Vec2 t = lab.figure().pole_tip();
+        const st::Vec3 c = lab.figure().skeleton().chest;
+        return std::atan2(t.y - c.y, t.x - c.x) * 57.29578f;
+    };
+    float arc = 0.0f;
+    float ang_was = tip_angle();
+    float least_step = 10.0f;
+    bool contact = false;
+    bool snapping = true;
+    std::int32_t contact_at = -1;
+    float worst_aim = 0.0f;
+    float shake_most = 0.0f;
+    float shake_least = 10.0f;
+    std::int32_t frozen_pairs = 0;
+    float swing_at4 = 0.0f;
+    bool bow = false;
+    bool free_hand_off = false;
+    bool handed_back = false;
+    float worst_bone = 0.0f;
+    float bow_most = 0.0f;
+    float bow_past = 0.0f;
+    stdemo::LabPose prev = lab.pose();
+    bool was_frozen = false;
+    st::Vec2 tip_was = lab.figure().pole_tip();
+    // pass O round 3: the contact's burst (a cream-white core at the lab's brightest level, full through the freeze,
+    // gone within six steps of its end) and its sparks (fast, bright, each out within twelve steps)
+    float burst_frozen_least = 1.0e9f;
+    float burst_after = 0.0f;
+    float burst_size = 0.0f;
+    std::int32_t sparks_at_contact = 0;
+    std::int32_t sparks_late = 0;
+    std::int32_t last_frozen = -1;
+    auto burst_now = [&lab](float& size) {
+        float best = 0.0f;
+        for (std::int32_t h = 0; h < stdemo::show_max_hits; ++h) {
+            const stdemo::ShowMote m = lab.breath_show().hit_glow(h, 16);
+            if (m.intensity > best) {
+                best = m.intensity;
+                size = m.size;
+            }
+        }
+        return best;
+    };
+    auto hot_sparks = [&lab]() {
+        std::int32_t n = 0;
+        for (std::int32_t q = 0; q < lab.breath_show().spark_count(); ++q) n += lab.breath_show().spark(q).intensity > 5.0f ? 1 : 0;
+        return n;
+    };
+    for (std::int32_t i = 0; i < 70; ++i) {
+        lab.step(i == 0 ? hit : (i < 3 ? LabInput() : LabInput()));
+        {
+            float size = 0.0f;
+            const float b = burst_now(size);
+            if (lab.frozen()) {
+                burst_frozen_least = st::min_of(burst_frozen_least, b);
+                burst_size = st::max_of(burst_size, size);
+                last_frozen = i;
+            } else if (last_frozen >= 0 && i > last_frozen + 6) {
+                burst_after = st::max_of(burst_after, b);
+            }
+        }
+        const stdemo::FigureSkeleton& k = lab.figure().skeleton();
+        for (std::size_t j = 0; j < 2; ++j) {
+            worst_bone = st::max_of(worst_bone, std::fabs(st::length(k.knee[j] - k.hip[j]) - 0.46f));
+            worst_bone = st::max_of(worst_bone, std::fabs(st::length(k.ankle[j] - k.knee[j]) - 0.45f));
+            worst_bone = st::max_of(worst_bone, std::fabs(st::length(k.elbow[j] - k.shoulder[j]) - 0.28f));
+            worst_bone = st::max_of(worst_bone, std::fabs(st::length(k.hand[j] - k.elbow[j]) - 0.25f));
+        }
+        for (std::int32_t e = 0; e < lab.strike_event_count(); ++e) {
+            if (lab.strike_event_at(e).e.kind == st::StrikeEventKind::Contact) {
+                contact = true;
+                contact_at = i;
+                snapping = false;
+                // the bow: the rear foot further from the point than her hips, the striking hand out past her chest
+                const float hip_d = st::length(st::Vec2{k.pelvis.x, k.pelvis.y} - at);
+                const float foot_d = st::max_of(st::length(st::Vec2{k.ankle[0].x, k.ankle[0].y} - at), st::length(st::Vec2{k.ankle[1].x, k.ankle[1].y} - at));
+                const float hand_d = st::length(st::Vec2{k.hand[1].x, k.hand[1].y} - at);
+                const float chest_d = st::length(st::Vec2{k.chest.x, k.chest.y} - at);
+                bow = foot_d > hip_d + 0.6f && hand_d < chest_d - 0.25f;
+                free_hand_off = !k.on_pole[0];
+                sparks_at_contact = hot_sparks();
+            }
+        }
+        if (snapping) {
+            float d = tip_angle() - ang_was;
+            while (d > 180.0f) d -= 360.0f;
+            while (d < -180.0f) d += 360.0f;
+            arc += std::fabs(d);
+            if (i > 0) least_step = st::min_of(least_step, st::length(lab.figure().pole_tip() - tip_was));
+        }
+        ang_was = tip_angle();
+        tip_was = lab.figure().pole_tip();
+        if (lab.figure().pole_aimed() && lab.strike().last_choice.point == port) worst_aim = st::max_of(worst_aim, st::length(lab.figure().pole_tip() - at));
+        if (lab.frozen()) bow_most = st::max_of(bow_most, lab.figure().strike_bow());
+        if (contact_at >= 0 && i > contact_at + 8 && bow_most > 0.0f) bow_past = st::min_of(bow_past, lab.figure().strike_bow());
+        if (lab.frozen() && was_frozen) {
+            float most = 0.0f;
+            for (std::int32_t q = 0; q < 18; ++q) {
+                const stdemo::LabPart& a = lab.pose().parts[static_cast<std::size_t>(q)];
+                const stdemo::LabPart& b = prev.parts[static_cast<std::size_t>(q)];
+                most = st::max_of(most, std::fabs(a.base.x - b.base.x) + std::fabs(a.base.y - b.base.y));
+            }
+            shake_most = st::max_of(shake_most, most);
+            shake_least = st::min_of(shake_least, most);
+            ++frozen_pairs;
+        }
+        if (contact_at >= 0 && i == contact_at + 13) sparks_late = hot_sparks();
+        if (contact_at >= 0 && i == contact_at + 4) swing_at4 = std::fabs(lab.breath_show().point_swing(lab.world(), port));
+        if (contact_at >= 0 && i > contact_at + 12 && lab.figure().move_phase() == stdemo::figure_move_none && lab.body().phase == st::BodyPhase::Airborne) {
+            handed_back = true;
+        }
+        was_frozen = lab.frozen();
+        prev = lab.pose();
+    }
+    s.expect(contact, "the sweep met post 1's port");
+    s.expect(arc >= 90.0f, "the snap: the pole's end draws an arc of " + f3(static_cast<double>(arc)) + " deg about her chest from the press to the contact");
+    s.expect(least_step > 0.05f, "no step of the snap is held (its least move " + f3(static_cast<double>(least_step)) + " m)");
+    s.expect(bow, "the contact is one bow: the rear foot far from the point, the hips driven at it, the striking hand out past her chest");
+    s.expect(free_hand_off, "her free hand is off the pole at the contact (thrown back)");
+    // (round 2: through the freeze she presses on into the blow, the most on its first steps: up to 9 cm a step)
+    s.expect(frozen_pairs >= 4 && shake_least > 0.0005f && shake_most < 0.09f,
+             "the freeze is held but not dead: she presses on into the blow and shakes, her body moves " + f3(static_cast<double>(shake_least)) + " .. " +
+                 f3(static_cast<double>(shake_most)) + " m a frozen step");
+    s.expect(worst_aim < 1.0e-4f, "the pole's end stays on the point on every aimed step (worst " + st::fmt_fixed(static_cast<double>(worst_aim), 5) + " m)");
+    s.expect(swing_at4 > 0.30f, "the lantern is out on its swing within four steps of the contact (" + f3(static_cast<double>(swing_at4)) + " rad)");
+    s.expect(burst_frozen_least >= 11.0f && burst_frozen_least < 12.5f && burst_size >= 0.40f && burst_size <= 0.48f,
+             "the contact's burst: a core of " + f3(static_cast<double>(burst_size)) + " m at level " + f3(static_cast<double>(burst_frozen_least)) +
+                 " or more on every frozen step (the lab's brightest under its gain, never over 1.5 after it)");
+    s.expect(burst_after == 0.0f, "the burst is gone within six steps after the freeze lets go (" + f3(static_cast<double>(burst_after)) + " left)");
+    s.expect(sparks_at_contact >= 14 && sparks_at_contact <= 16 && sparks_late == 0,
+             "the burst throws " + st::fmt_int(sparks_at_contact) + " bright sparks, all out within twelve steps (" + st::fmt_int(sparks_late) + " left at +13)");
+    s.expect(bow_most > 0.09f && bow_past < -0.01f,
+             "the pole bows under the push through the freeze (" + f3(static_cast<double>(bow_most)) + " m) and snaps back past straight (" +
+                 f3(static_cast<double>(bow_past)) + " m)");
+    s.expect(handed_back, "the move hands her back to the solve before she lands");
+    s.expect(worst_bone < 0.002f, "her bones keep their lengths through the move (worst " + st::fmt_fixed(static_cast<double>(worst_bone), 4) + " m)");
+    (void)strip;
 }
 
 void test_figure_idle_acts(Suite& s) {
@@ -3166,6 +3351,7 @@ int main(int argc, char** argv) {
         {"figure_air_never_held", test_figure_air_never_held},
         {"figure_stop_brace", test_figure_stop_brace},
         {"figure_strike_wheel", test_figure_strike_wheel},
+        {"figure_strike_move", test_figure_strike_move},
         {"figure_idle_acts", test_figure_idle_acts},
         {"figure_spring", test_figure_spring},
         {"figure_pivot", test_figure_pivot},

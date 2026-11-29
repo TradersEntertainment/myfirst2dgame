@@ -1607,7 +1607,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Glow.Id = 600 + G.id;
 		Glow.Pos = ToS(G.pos);
 		Glow.SizeX = G.size;
-		Glow.SizeY = G.size;
+		Glow.SizeY = G.height > 0.0f ? G.height : G.size;   // pass O: a line of light on the lane (the director's one line)
 		Glow.Color = FLinearColor(G.r, G.g, G.b);
 		Glow.Intensity = G.intensity;
 		DemoGlows.Add(Glow);

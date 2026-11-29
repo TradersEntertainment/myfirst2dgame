@@ -15,7 +15,10 @@ to the player as a number (A7.10).
              flash post_1.port 2 frames after 8 steps
   1.042 s  breath link 1 post_1.port
              hit-stop granted (1): the world holds, the flame moves on
+  [still s1_contact_2 at 1.067 s, x 53.12 y -0.05]
+  [still s1_contact_8 at 1.117 s, x 53.12 y -0.01]
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.22 high 0.25
+  [still s1_contact_16 at 1.183 s, x 53.12 y 0.07]
   1.342 s  landed light 7.26 m/s at x 53.12 y -0.46
              pattern landing low 0.15 high 0.00
   1.550 s  breath exhale 1 link (landed)
@@ -27,6 +30,7 @@ to the player as a number (A7.10).
              hit-stop granted (1): the world holds, the flame moves on
   [still s2_vault_plant at 2.467 s, x 54.35 y -0.46]
              frozen 4 steps; the motors' highest frame from the contact to the end of the freeze: low 0.25 high 0.00
+  [still s2_vault_bow at 2.617 s, x 54.95 y -0.46]
   2.642 s  vault_tick at x 55.11 y -0.46
              pattern vault_tick low 0.00 high 0.15
   2.742 s  took_off launch vy 10.24 at x 55.59 y -0.46
@@ -114,6 +118,7 @@ to the player as a number (A7.10).
   10.883 s  took_off jump vy 8.51 at x 63.87 y -0.46
   10.883 s  breath kept over a landing (5 links)
   11.217 s  plant_latch iron (bollard_3.top) in the air at x 66.05 y 0.14
+  [still s3_bollard_hit_2 at 11.250 s, x 65.87 y 0.47]
   11.283 s  took_off launch vy 9.02 at x 66.10 y 0.25
   11.283 s  plant_resolve iron plant_perfect perfect (bollard_3.top) in the air at x 66.05 y 0.14
              pattern plant_perfect low 0.45 high 0.50
@@ -207,9 +212,12 @@ to the player as a number (A7.10).
   [still s3_answer_16 at 14.350 s, x 80.46 y 1.57]
   14.667 s  landed hard 14.51 m/s at x 82.30 y -0.46
              pattern landing low 0.70 high 0.20
+  [still s3_landing_2 at 14.700 s, x 82.38 y -0.46]
+  [still s3_landing_10 at 14.767 s, x 82.42 y -0.46]
              pattern exhale low 0.25 high 0.00
   14.875 s  breath exhale 16 links (landed)
   [still s3_exhale at 14.883 s, x 82.42 y -0.46]
+  [still s3_landing_30 at 14.933 s, x 82.42 y -0.46]
 
 == 4. the vault gap east of the signs: an ordinary vault over the 3.0 m gap, then a perfect one to the upper landing 3.6 m out   [mark s4_vault_gap]
   21.700 s  took_off jump vy 8.51 at x 92.62 y -0.46

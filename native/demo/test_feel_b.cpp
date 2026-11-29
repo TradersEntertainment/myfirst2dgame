@@ -484,7 +484,10 @@ void test_camera_kick_and_substitutes(Suite& s) {
 // A8.2: in a hit-stop everything holds but the fire. Running east at a sweep's contact, the follow camera
 // must not keep scrolling under the frozen world (finding 19), and the coat tail must not swing (finding 31).
 void test_freeze_holds_camera_and_coat(Suite& s) {
+    // (pass O: with the breath's style ON the freeze is held but not dead, the director's brief: she shakes and her
+    // coat and scarf go on moving: test_figure_strike_move in test_feel_lab.cpp. This is the lab without the style.)
     FeelLab lab = make_lab(st::Vec2{54.4f, -0.46f});
+    lab.set_breath_style(stdemo::LabBreathStyle::Off);
     LabInput run;
     run.move = 1.0f;
     for (std::int32_t i = 0; i < 60; ++i) lab.step(run);   // at full run

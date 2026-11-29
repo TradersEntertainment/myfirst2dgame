@@ -14,6 +14,12 @@ Pass N adds two close strips, her figure at twice the size, over a window that s
 steps, 6 m). --tool draws from another build of feel_tool (the jury's "before": the same script, the same crops);
 --styles on draws only the style that is on, under the first name.
 
+Pass O (the strike as a move) adds S7 (the chain: three links of the long line, every 2nd step) and S8 (the landing
+that ends the long line, every 4th step), both at twice the scale, and makes the strips true to time: a cell in which
+nothing of her and nothing in view moved since the cell before is not drawn again; the cell before carries a small
+"\u00d7n" for the cells it stands for. A point light is not drawn (on the engine's emissive cards it does nothing).
+--look a:b:every:cx:cy:w:h:cell_w draws any window (named <Q>99.png) for looking at keys while authoring.
+
 Drawn from the lab's own data only: the cards and statics of probe_feel.json and their pictures (draw_street.py), her
 parts and zone 2's moving parts as engine shapes (draw_motion.py's outlines, in their tint darkened for the dusk), every
 glow as an additive light (a sketch of the engine's emissive quads, not a lighting prediction). The camera is the lab's
@@ -36,6 +42,7 @@ from draw_motion import part_polygon, TINTS, EDGE   # noqa: E402
 REPO = ds.REPO
 RECORD = os.path.join(ds.DATA, 'feel_playthrough_breath_replay.txt')
 TOOL = os.path.join(HERE, 'build', 'gcc20', 'feel_tool')
+RECORD_NOW = [RECORD]   # --record draws another record (for looking only; the jury's strips are the showpiece's)
 EVERY = 8
 # (from step, to step, crop width m, crop height m, how far above the camera's ground the crop's middle is,
 #  every n-th step, the cell's width in pixels, a fixed window's middle in the world (x, y) or None: the camera's)
@@ -47,18 +54,34 @@ STRIPS = {
     # pass N: the close strips (twice the scale of 1 to 4: 130 px a metre against 65)
     5: (116, 162, 5.0, 3.3, 0.0, 2, 650, (53.6, 1.0)),   # one hit: the beginner's strike on post 1's lamp (contact 126)
     6: (286, 380, 6.0, 4.0, 0.0, 4, 780, (56.0, 1.0)),   # the vault over bollard 1 (plant 294, release 329) onto post 2
+    # pass O: two more close strips at twice the scale. 7 the chain: three links of the long line (port 1206, bell 1238,
+    # port 1272), where the recoil of one hit is the wind-up of the next, every 2nd step; 8 the landing that ends the
+    # long line (touchdown 1761), every 4th step from four cells before it to the end of the rise
+    7: (1198, 1290, 5.0, 3.3, 0.0, 2, 650, (61.85, 1.55)),
+    8: (1745, 1849, 5.0, 3.3, 0.0, 4, 650, (82.3, 0.95)),
 }
 CELL_W = 390
 GAP = 6
 PAD = 12
 PER_ROW = 8
 DUSK_TINT = 0.80
+GLOW_GAIN = 0.12
+# the engine's answer to a glow's level after that gain (held against PC round N's K_0.12 stills: the ribbon's core,
+# level about 0.5 of its amber, is a warm cream there, about (248, 231, 199))
+GLOW_EXPOSURE = 1.1 / GLOW_GAIN
 
 
 def dump(style, a, b, every, tool=None):
-    out = subprocess.check_output([tool or TOOL, 'dump-breath', RECORD, '--style', style, '--from', str(a), '--to', str(b),
+    out = subprocess.check_output([tool or TOOL, 'dump-breath', RECORD_NOW[0], '--style', style, '--from', str(a), '--to', str(b),
                                    '--every', str(every)])
     d = json.loads(out)
+    # pass O round 2: every glow drawn under the lab's one gain (lab_glow_gain 0.12, the director's verdict on PC round
+    # N); an older build's dump has no gain in it: it is put on here, so that old and new are drawn alike
+    k = GLOW_GAIN / d.get('glow_gain', 1.0)
+    if abs(k - 1.0) > 1e-6:
+        for f in d['frames']:
+            for g in f['glows']:
+                g[8] *= k
     if not d['replay_ok']:
         raise SystemExit('the replay under style %s did not end on its digest' % style)
     return d
@@ -123,35 +146,36 @@ def draw_shapes(img, cam, parts):
 
 
 def add_glows(img, cam, glows):
-    """Every glow as light added over the picture: a hot core and a soft halo, in its own colour."""
+    """Every glow as the engine draws it (pass O, held against PC round N's stills): a nearly solid disc about two
+    thirds of its quad across with a thin soft rim, white as soon as its level is much above 1, and a faint bloom;
+    a glow with a height of its own (a line of light on the lane) is that disc stretched to its width and height."""
     a = np.asarray(img.convert('RGB'), dtype=np.float32) / 255.0
-    light = np.zeros_like(a)
     h, w = a.shape[:2]
+    keep = np.ones_like(a)
     for g in glows:
-        kind, x, y, z, size, r, gg, b, inten = g
+        kind, x, y, z, size, r, gg, b, inten = g[:9]
+        height = g[9] if len(g) > 9 else size
         if kind == 6:           # dust: a pale puff (drawn over, not added)
             continue
         (sx, sy), zc = cam.project((x, y, z))
         if zc <= 0.1:
             continue
-        rad = max(1.2, size * 0.5 * cam.fpx / zc)
-        # pass N round 2 (held beside the engine's stills): the breath's own glows (kind 7: the ribbon, sparks, rings)
-        # are beads with a hot core and a short bloom in the engine, not a soft wide band: their halo is short
-        halo = rad * (3.2 if kind in (0, 1) else (1.9 if kind == 7 else 2.6))
-        x0, x1 = int(max(0, sx - halo * 2)), int(min(w, sx + halo * 2 + 1))
-        y0, y1 = int(max(0, sy - halo * 2)), int(min(h, sy + halo * 2 + 1))
+        rx = max(0.8, size / 3.0 * cam.fpx / zc)
+        ry = max(0.8, height / 3.0 * cam.fpx / zc)
+        bloom = 1.9
+        x0, x1 = int(max(0, sx - rx * bloom - 2)), int(min(w, sx + rx * bloom + 3))
+        y0, y1 = int(max(0, sy - ry * bloom - 2)), int(min(h, sy + ry * bloom + 3))
         if x1 <= x0 or y1 <= y0:
             continue
         yy, xx = np.mgrid[y0:y1, x0:x1]
-        d2 = (xx - sx) ** 2 + (yy - sy) ** 2
-        col = np.array([r, gg, b], dtype=np.float32)
-        k = min(1.0, inten / 6.0)
-        core = np.exp(-d2 / (2.0 * (rad * 0.75) ** 2)) * (0.9 * k + 0.1)
-        soft = np.exp(-d2 / (2.0 * (halo * 0.6) ** 2)) * (0.18 if kind == 7 else 0.30) * min(1.5, inten / 6.0)
-        # (a hot core goes toward white as the engine's does: the hue lives in its rim and its bloom)
-        wht = 0.30 + 0.45 * min(1.0, max(0.0, (inten - 2.0) / 8.0))
-        light[y0:y1, x0:x1] += core[..., None] * ((1.0 - wht) * col + wht) + soft[..., None] * col
-    out = 1.0 - (1.0 - a) * np.exp(-light * 1.6)     # a soft screen: bright, never clipped flat
+        d = np.sqrt(((xx - sx) / rx) ** 2 + ((yy - sy) / ry) ** 2)
+        disc = np.clip((1.0 - d) / 0.18 + 0.5, 0.0, 1.0)          # solid, a thin soft rim
+        halo = np.exp(-np.maximum(d - 1.0, 0.0) ** 2 / 0.35) * (d > 1.0) * 0.10
+        col = np.array([r, gg, b], dtype=np.float32) * inten
+        val = 1.0 - np.exp(-col * GLOW_EXPOSURE)                    # level 0.12: its colour; 0.7: nearly white
+        cover = np.clip(disc + halo * min(1.0, inten / (3.0 * GLOW_GAIN)), 0.0, 1.0)
+        keep[y0:y1, x0:x1] *= 1.0 - cover[..., None] * val[None, None, :]
+    out = 1.0 - (1.0 - a) * keep          # screen: light added, never clipped flat
     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
 
 
@@ -161,8 +185,8 @@ def draw_dust(img, cam, glows):
     h, w = a.shape[:2]
     cover = np.zeros((h, w), dtype=np.float32)
     for g in glows:
-        kind, x, y, z, size, r, gg, b, inten = g
-        if kind != 6 or inten < 0.02:
+        kind, x, y, z, size, r, gg, b, inten = g[:9]
+        if kind != 6 or inten < 0.02 * GLOW_GAIN:
             continue
         (sx, sy), zc = cam.project((x, y, z))
         rad = max(2.0, size * 0.3 * cam.fpx / zc)
@@ -172,7 +196,7 @@ def draw_dust(img, cam, glows):
             continue
         yy, xx = np.mgrid[y0:y1, x0:x1]
         d2 = ((xx - sx) / rad) ** 2 + ((yy - sy) / (rad * 0.6)) ** 2
-        cover[y0:y1, x0:x1] += np.exp(-d2 * 0.9) * 0.40 * min(1.0, inten)
+        cover[y0:y1, x0:x1] += np.exp(-d2 * 0.9) * 0.40 * min(1.0, inten / GLOW_GAIN)
     cover = np.clip(cover, 0.0, 0.6)[..., None]
     out = a * (1.0 - cover) + np.array([150.0, 144.0, 136.0]) * cover
     img.paste(Image.fromarray(out.astype(np.uint8)))
@@ -199,7 +223,18 @@ def crop(img, cam, f, wm, hm, mid, cell_w=CELL_W, fixed=None):
     return img.crop(box).resize((cell_w, cell_h), Image.LANCZOS)
 
 
-def sheet(cells, font):
+def same_bodies(a, b, crop_box):
+    """Pass O (the strips true to time): nothing of her and nothing of the things in view moved between two dumps."""
+    if a['parts'] != b['parts']:
+        return False
+    x0, x1, y0, y1 = crop_box
+
+    def seen(w):
+        return [q for q in w if x0 - 1.0 <= q[2] <= x1 + 1.0 and y0 - 1.0 <= q[3] <= y1 + 1.0]
+    return seen(a['world']) == seen(b['world'])
+
+
+def sheet(cells, font, held=None):
     n = len(cells)
     cw, ch = cells[0].size
     per_row = max(1, min(PER_ROW, (3200 - 2 * PAD + GAP) // (cw + GAP)))   # never wider than 3200 px
@@ -212,6 +247,9 @@ def sheet(cells, font):
         out.paste(c, (x, y))
         d = ImageDraw.Draw(out)
         d.text((x + 5, y + 3), str(i + 1), font=font, fill=(210, 204, 192))
+        if held and held[i] > 1:
+            # the cell stands for held[i] cells of the even step (a freeze in which nothing of her moved)
+            d.text((x + cw - 34, y + 3), '\u00d7%d' % held[i], font=font, fill=(236, 214, 150))
     return out
 
 
@@ -236,6 +274,15 @@ def main(argv):
         elif argv[i] == '--tool':
             tool = argv[i + 1]
             i += 2
+        elif argv[i] == '--look':
+            # pass O, for looking while authoring: --look a:b:every:cx:cy:w:h:cell_w draws that window as strip 99
+            v = [float(t) for t in argv[i + 1].split(':')]
+            STRIPS[99] = (int(v[0]), int(v[1]), v[5], v[6], 0.0, int(v[2]), int(v[7]), (v[3], v[4]))
+            strips = [99]
+            i += 2
+        elif argv[i] == '--record':
+            RECORD_NOW[0] = argv[i + 1]
+            i += 2
         elif argv[i] == '--styles':
             styles = tuple(argv[i + 1].split(','))
             i += 2
@@ -252,11 +299,25 @@ def main(argv):
         for style, name in zip(styles, names):
             d = dump(style, a, b, every, tool)
             cells = []
+            held = []
+            prev = None
+            box = None
+            if fixed is not None:
+                box = (fixed[0] - wm / 2, fixed[0] + wm / 2, fixed[1] - hm / 2, fixed[1] + hm / 2)
             for f in d['frames']:
+                fb = box
+                if fb is None:
+                    ground = f['cam'][1] - 2.6
+                    fb = (f['cam'][3] - wm / 2, f['cam'][3] + wm / 2, ground + mid - hm / 2, ground + mid + hm / 2)
+                if prev is not None and same_bodies(prev, f, fb):
+                    held[-1] += 1      # pass O: a cell in which nothing of her moved is not drawn again
+                    continue
                 img, cam = frame_image(bd, f)
                 cells.append(crop(img, cam, f, wm, hm, mid, cell_w, fixed))
+                held.append(1)
+                prev = f
             path = os.path.join(out_dir, '%s%d.png' % (name, n))
-            sheet(cells, font).save(path)
+            sheet(cells, font, held).save(path)
             print('wrote %s (%d cells, digest %s)' % (path, len(cells), d['digest']))
             if clips:
                 os.makedirs(clips, exist_ok=True)

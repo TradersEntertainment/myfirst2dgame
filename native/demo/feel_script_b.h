@@ -126,6 +126,12 @@ private:
     float contact_high_ = 0.0f;
     std::int32_t frozen_seen_ = 0;
     bool breath_verbose_ = false;
+    // pass O: stills at the steps of the close strips' key pictures (the first strike's contact + 2, + 8, + 16; a
+    // bollard hit's contact + 2; the long line's landing + 2, + 10, + 30): marked when the play reaches them (a frame is
+    // two steps: an odd step is marked on the step after it). The play is not changed by them.
+    std::vector<std::uint32_t> due_steps_;
+    std::vector<std::string> due_names_;
+    std::size_t due_next_ = 0;
     std::int32_t flow_jump_frames_ = 0;    // flow: frames the jump is still held
     std::int32_t flow_ground_frames_ = 0;  // flow: frames on the ground since the last landing   // the showpiece prints every link and every kept landing
     std::vector<BreathRow> breath_rows_;
