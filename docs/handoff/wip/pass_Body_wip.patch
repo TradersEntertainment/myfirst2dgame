@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
-index 076c179..8cadb8e 100644
+index 076c179..f0f95f0 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 @@ -310,8 +310,8 @@ bool parse_body_rest(std::string_view text, BodyRest& out, std::vector<std::stri
@@ -37,17 +37,28 @@ index 076c179..8cadb8e 100644
      const std::size_t nj = static_cast<std::size_t>(body_skirt_bones);
      const std::size_t pel = static_cast<std::size_t>(rest.pelvis);
      const BodyM3 dp = body_delta(rest, pose, rest.pelvis);
-@@ -603,6 +611,9 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+@@ -603,6 +611,20 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
      const double bell = t.bell_rest_deg + t.bell_run_deg * (run < 1.0 ? (run > 0.0 ? run : 0.0) : 1.0) + (air ? t.bell_air_deg : 0.0);
      state.bell_deg += (bell - state.bell_deg) * (state.ready ? 1.0 - std::exp(-dt / 0.10) : 1.0);
      const double tilt = state.bell_deg * pi / 180.0;
-+    // the drag: toward her back, growing with her eased speed
-+    const double trail = t.trail_run_deg * (run < 1.0 ? (run > 0.0 ? run : 0.0) : 1.0) * pi / 180.0;
-+    const BodyV3 back_axis = norm(cross(BodyV3{0.0, -1.0, 0.0}, mul(fwh, -1.0)));
++    // the drag: against her motion (round 2: her pelvis' eased velocity, its up-down part at drag_lift), growing with
++    // her eased speed; with no motion to speak of, toward her back as before
++    if (state.ready) {
++        const BodyV3 v_now = mul(sub(pose.pos[pel], state.last_pelvis), 1.0 / dt);
++        state.vel = add(state.vel, mul(sub(v_now, state.vel), 1.0 - std::exp(-dt / 0.10)));
++    }
++    state.last_pelvis = pose.pos[pel];
++    const BodyV3 mv{state.vel.x, state.vel.y * t.drag_lift, state.vel.z};
++    const double mv_len = length(mv);
++    const double run_mv = mv_len / t.run_speed;
++    const double drag_k = t.drag_lift > 0.0 ? run_mv : run;
++    const double trail = t.trail_run_deg * (drag_k < 1.0 ? (drag_k > 0.0 ? drag_k : 0.0) : 1.0) * pi / 180.0;
++    const BodyV3 against = (t.drag_lift > 0.0 && mv_len > 0.05) ? mul(mv, -1.0 / mv_len) : mul(fwh, -1.0);
++    const BodyV3 back_axis = norm_or(cross(BodyV3{0.0, -1.0, 0.0}, against), norm(cross(BodyV3{0.0, -1.0, 0.0}, mul(fwh, -1.0))));
      // each bone's target direction in the world now
      std::array<std::array<BodyV3, body_skirt_bones>, body_skirt_chains> dir = {};
      std::array<std::array<double, body_skirt_bones>, body_skirt_chains> len = {};
-@@ -616,6 +627,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+@@ -616,6 +638,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
              len[c][j] = length(seg);
              const BodyV3 r = turn(norm(seg), axis, tilt);
              dir[c][j] = norm(lerp(body_apply(dp, r), body_apply(yaw_only, r), t.hang));
@@ -55,15 +66,30 @@ index 076c179..8cadb8e 100644
          }
      }
      // the roots ride the pelvis
-@@ -674,6 +686,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
-     for (std::int32_t it = 0; it < (t.ring ? 2 : 0); ++it) {
+@@ -647,7 +670,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+         for (std::size_t j = 1; j <= nj; ++j) {
+             const BodyV3 v = mul(sub(state.x[c][j], state.prev[c][j]), 1.0 / dt);
+             const BodyV3 target = add(nx[j - 1], mul(dir[c][j - 1], len[c][j - 1]));
+-            const BodyV3 acc = sub(mul(sub(target, state.x[c][j]), w * w), mul(sub(v, v_root), 2.0 * t.zeta * w));
++            const BodyV3 acc = sub(mul(sub(target, state.x[c][j]), w * w), mul(sub(v, mul(v_root, 1.0 - t.world_drag)), 2.0 * t.zeta * w));
+             const BodyV3 v1 = add(v, mul(acc, dt));
+             nx[j] = add(state.x[c][j], mul(v1, dt));
+             BodyV3 dj = norm(sub(nx[j], nx[j - 1]));
+@@ -670,10 +693,11 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+         }
+     };
+     // 2. the hem stays one bell: neighbouring chains' joints within the slack of their spacing in the bell's shape now
+-    //    (two passes)
+-    for (std::int32_t it = 0; it < (t.ring ? 2 : 0); ++it) {
++    //    (three passes: round 2, with the drag against the world a sudden start parts them further)
++    for (std::int32_t it = 0; it < (t.ring ? 3 : 0); ++it) {
          for (std::size_t j = 1; j <= nj; ++j) {
              for (std::size_t c = 0; c < nc; ++c) {
 +                if (!tied(c)) continue;
                  const std::size_t e = (c + 1) % nc;
                  const double d0 = length(sub(shape[e][j], shape[c][j]));
                  const BodyV3 d = sub(state.x[e][j], state.x[c][j]);
-@@ -706,14 +719,16 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+@@ -706,14 +730,16 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
      }
      state.ring_worst = 0.0;
      for (std::size_t c = 0; c < nc; ++c) {
@@ -82,7 +108,7 @@ index 076c179..8cadb8e 100644
          for (std::size_t j = 0; j < nj; ++j) {
              const std::size_t bi = static_cast<std::size_t>(sr.bone[c][j]);
              const BodyV3 aim_now = sub(state.x[c][j + 1], state.x[c][j]);
-@@ -726,6 +741,118 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+@@ -726,6 +752,118 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
      }
  }
  
@@ -202,7 +228,7 @@ index 076c179..8cadb8e 100644
  
  void body_hair_apply(const BodyRest& rest, const std::array<BodyV3, figure_chain_points>& chain, std::int32_t count,
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
-index d66d97c..ef7c869 100644
+index d66d97c..a04221f 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 @@ -71,9 +71,12 @@ constexpr std::int32_t body_skirt_bones = 3;      // per chain, belt to hem
@@ -219,16 +245,23 @@ index d66d97c..ef7c869 100644
      std::array<std::array<std::int32_t, body_skirt_bones>, body_skirt_chains> bone = {};
      // rest points per chain: [0] the root (the belt), [1..3] the ends of its three bones (the hem last)
      std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> point = {};
-@@ -147,12 +150,14 @@ struct BodySkirtTuning {
+@@ -147,12 +150,20 @@ struct BodySkirtTuning {
      double freq_back = 1.4;
      double zeta = 0.5;            // one damping ratio per chain (not per bone)
      double bell_rest_deg = 6.0;   // the tilt outward at rest ...
 -    double bell_run_deg = 18.0;   // ... plus this at her run speed ...
+-    double bell_air_deg = 10.0;   // ... plus this in the air
 +    double bell_run_deg = 14.0;   // ... plus this at her run speed ...
-     double bell_air_deg = 10.0;   // ... plus this in the air
++    double bell_air_deg = 4.0;    // ... plus this in the air (round 2: 10 -> 4: with the drag below, 10 stood the hem
++                                  // out as a flat disc round her hips in the air: "a skirt on a doll")
 +    double trail_run_deg = 28.0;  // every chain tilted toward her back by this at her run speed (the tails fly behind
 +                                  // her; the drag of the air on the cloth)
      double run_speed = 4.8;       // m/s
++    double drag_lift = 0.35;      // round 2: the trail is against her MOTION (her pelvis' eased velocity), its up-down
++                                  // part taken at this share: rising, the tails hang lower; falling, they lift a little
++    double world_drag = 0.15;     // round 2: this share of the damping is against the world, not her pelvis: the cloth
++                                  // lags her starts and runs on past her stops (it swings forward and settles at a
++                                  // landing), where a damping against the pelvis alone moved it as one stiff piece
      double hang = 0.5;            // 0 rigid with the pelvis .. 1 hangs as at rest in the world whatever her pelvis does
      double ring_slack = 0.25;     // the hem's neighbours stay within this part of their rest spacing
 -    double swing_max_deg = 50.0;  // a bone never swings further than this from its target direction (the weight of the
@@ -236,7 +269,16 @@ index d66d97c..ef7c869 100644
                                    // cloth: without gravity in the springs a turn would throw a panel up over the belt)
      double thigh_margin = 0.02;   // m beyond the thighs' radius
      bool ring = true;             // the ring pass on (off: for looking at the springs alone)
-@@ -178,6 +183,27 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+@@ -164,6 +175,8 @@ struct BodySkirt {
+     std::array<std::array<BodyV3, body_skirt_bones + 1>, body_skirt_chains> prev = {};
+     double speed = 0.0;           // her eased ground speed (m/s)
+     double bell_deg = 0.0;        // the bell's tilt now
++    BodyV3 vel;                   // her pelvis' eased velocity (m/s, world)
++    BodyV3 last_pelvis;
+     double ring_worst = 0.0;      // after the step: the hem's worst neighbour spacing off its spacing in the bell's shape (0.1 = 10 %)
+ };
+ // One lab step (dt s): the pose's skirt bones (placed rigidly with the pelvis by body_solve) are set from the springs.
+@@ -178,6 +191,27 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
  void body_hair_apply(const BodyRest& rest, const std::array<BodyV3, figure_chain_points>& chain, std::int32_t count,
                       BodyPose& pose);
  
@@ -265,7 +307,7 @@ index d66d97c..ef7c869 100644
  BodyM3 body_mul(const BodyM3& a, const BodyM3& b);
  BodyM3 body_transpose(const BodyM3& a);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 1d03043..64a486b 100644
+index 1d03043..6b7a140 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -818,6 +818,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
@@ -355,7 +397,25 @@ index 1d03043..64a486b 100644
                  pitch -= 2.5f * deg;
              }
              solve_two_bone(hip, goal, ms_.thigh_len, ms_.shin_len, bend, knee, end);
-@@ -4345,6 +4362,9 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4015,8 +4032,15 @@ void LabFigure::apply_vault_flight(const FigureFrame& f, const Situation& s) {
+         // the near leg a little higher and further forward than the far one: two legs, not one
+         const float lift = i == 0 ? 0.75f : 0.45f;
+         const st::Vec3 hip = sk_.hip[i];
+-        const st::Vec3 thigh{fx * std::cos(lift), std::sin(lift), 0.0f};
+-        const st::Vec3 shin = st::normalized(st::Vec3{fx * (i == 0 ? -0.25f : -0.55f), -1.0f, 0.0f});
++        st::Vec3 thigh{fx * std::cos(lift), std::sin(lift), 0.0f};
++        st::Vec3 shin = st::normalized(st::Vec3{fx * (i == 0 ? -0.25f : -0.55f), -1.0f, 0.0f});
++        if (ms_.leg() != FigureMeasures{}.leg()) {
++            // (body stage 1, round 2, her measures: a long coat hides a tuck: the jury saw "a bundle with a head on
++            // top". Her flight is a stride: the near knee forward and bent, its foot under it; the far leg long behind
++            // and below her, its knee soft: two legs, each with a knee and a foot, clear of the hem)
++            thigh = i == 0 ? st::Vec3{fx * std::cos(0.25f), std::sin(0.25f), 0.0f} : st::Vec3{-fx * std::cos(1.05f), -std::sin(1.05f), 0.0f};
++            shin = i == 0 ? st::normalized(st::Vec3{fx * 0.10f, -1.0f, 0.0f}) : st::normalized(st::Vec3{-fx * 0.85f, -0.55f, 0.0f});
++        }
+         const st::Vec3 knee_to{hip.x + thigh.x * ms_.thigh_len, hip.y + thigh.y * ms_.thigh_len, sk_.knee[i].z};
+         const st::Vec3 knee = sk_.knee[i] + (knee_to - sk_.knee[i]) * k;
+         const st::Vec3 shin_now = sk_.ankle[i] - sk_.knee[i];
+@@ -4345,6 +4369,9 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
              braid_.z = st::lerp(braid_.z, a3.z - (braid_.loose > 0 ? 0.16f : 0.03f), 0.25f);
          }
      }
@@ -365,7 +425,7 @@ index 1d03043..64a486b 100644
      // ---- the scarf's free end: light, from the back of her neck; it flutters in her wake ----
      {
          ChainLook look;
-@@ -4355,7 +4375,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4355,7 +4382,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
          look.hang = 0.012f;
          look.flutter = 30.0f;
          look.weight = 2.0f;
@@ -374,7 +434,7 @@ index 1d03043..64a486b 100644
          look.follow = 0.05f;
          look.passes = 3;
          const st::Vec3 a3 = sk.neck - cf * 0.10f + cu * 0.02f;
-@@ -4380,7 +4400,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4380,7 +4407,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
      // ---- the coat's back tail: wool, soft in its links (the hem lags a take-off, slaps on a landing) ----
      {
          ChainLook look;
@@ -383,7 +443,7 @@ index 1d03043..64a486b 100644
          look.drag = 0.948f;
          look.stiff = 0.4f;
          look.straight = 0.035f;   // (wool: it swings in a curve, it never kinks like a limb)
-@@ -4394,11 +4414,11 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4394,11 +4421,11 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
          legs.dir = bounds ? -fdir : 0.0f;
          legs.most = 0.018f;
          for (std::size_t k = 0; k < 2; ++k) {
@@ -399,7 +459,7 @@ index 1d03043..64a486b 100644
          const st::Vec2 anchor = v2(a3);
          const st::Vec2 rest = st::normalized(st::Vec2{-0.28f * pf.x, -1.0f});
          if (!tail_.ready || !chain_finite(tail_.p.data(), lab_coat_links + 1)) {
-@@ -4427,7 +4447,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4427,7 +4454,7 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
      for (std::int32_t i = 0; i < 2; ++i) {
          const std::size_t k = static_cast<std::size_t>(i);
          ChainLook look;
@@ -408,7 +468,7 @@ index 1d03043..64a486b 100644
          look.drag = 0.94f;
          look.stiff = 0.5f;
          look.straight = 0.0f;
-@@ -4440,10 +4460,10 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
+@@ -4440,10 +4467,10 @@ void LabFigure::step_chains(const FigureFrame& f, const Situation& s) {
          Bound thigh;
          thigh.dir = bounds ? fdir : 0.0f;
          thigh.most = 0.014f;   // (a thigh that is suddenly somewhere else, a settling foot landing, combs the flap over: it never flicks it)
@@ -422,7 +482,7 @@ index 1d03043..64a486b 100644
          const st::Vec2 anchor = v2(a3);
          const st::Vec2 rest = st::normalized(st::Vec2{0.10f * pf.x, -1.0f});
          FigureChain& c = flap_[k];
-@@ -5032,6 +5052,8 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5032,6 +5059,8 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          return true;
      };
      const float ground_s = s.air ? seconds_to_ground(f.collision, b.pos, b.vel, f.tuning->p.fall_gravity, 1.0f) : 0.0f;
@@ -431,7 +491,7 @@ index 1d03043..64a486b 100644
  
      // ---- the phase ----
      if (vault) {
-@@ -5095,13 +5117,26 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5095,13 +5124,26 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              land_knee_ = st::Vec3{px - mv_fx_ * 0.04f, land_ground_ + 0.07f, 0.0f};
              land_rear_ = st::Vec3{land_knee_.x - mv_fx_ * 0.40f, land_ground_ + 0.10f, 0.0f};
              land_butt_ = st::Vec3{(land_size_ == 2 ? fa.x + mv_fx_ * 0.18f : b.pos.x + mv_fx_ * 0.32f), land_ground_, 0.0f};
@@ -460,7 +520,7 @@ index 1d03043..64a486b 100644
      }
      if (mv_phase_ == figure_move_out && mv_age_ >= mv_len_ && (mv_done_ || mv_age_ > mv_len_ + 60)) mv_phase_ = figure_move_none;
      if (mv_phase_ == figure_move_none) {
-@@ -5265,10 +5300,22 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5265,10 +5307,22 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
          const float e = st::smoothstep(0.0f, 1.0f, rise);
          if (land_size_ == 2) {
              const st::Vec3 fa = sk_.ankle[fr];
@@ -485,7 +545,35 @@ index 1d03043..64a486b 100644
              A.step_to(fr, st::Vec2{fa.x, fa.y}, st::Vec2{1.0f, 0.3f});
              // the rear foot: from its place behind the knee it steps up to where the solve stands it (lifted, an arc)
              const float u = st::smoothstep(0.15f, 0.6f, rise);
-@@ -5419,7 +5466,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+@@ -5309,12 +5363,24 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
+         // her hips rise over her hands as she rides it (at most 0.25 m over the solve's own)
+         const float lift = st::clamp_of(solve_sk.hand[1].y + 0.10f - solve_sk.pelvis.y, 0.0f, 0.25f) * e;
+         A.q.pelvis = st::Vec3{solve.pelvis.x + fx * 0.04f * e, solve.pelvis.y + lift, solve.pelvis.z};
+-        A.spine(st::lerp(68.0f, 62.0f, e), st::lerp(72.0f, 66.0f, e), st::lerp(78.0f, 72.0f, e), st::lerp(82.0f, 80.0f, e), st::lerp(86.0f, 88.0f, e));
++        if (her) {
++            // (her measures, round 2's jury: "her legs fold up under the coat as if she were sitting on a chair, her
++            // torso straight up": her trunk opens back as her legs swing up long, knees nearly straight, a body
++            // swinging over the pole)
++            A.spine(st::lerp(68.0f, 84.0f, e), st::lerp(72.0f, 92.0f, e), st::lerp(78.0f, 98.0f, e), st::lerp(82.0f, 96.0f, e), st::lerp(86.0f, 90.0f, e));
++        } else {
++            A.spine(st::lerp(68.0f, 62.0f, e), st::lerp(72.0f, 66.0f, e), st::lerp(78.0f, 72.0f, e), st::lerp(82.0f, 80.0f, e), st::lerp(86.0f, 88.0f, e));
++        }
+         if (u > 0.05f) {
+             // the legs: from the run's lunge (the solve's, planted) up into a pike, leading over the pole
+             KinAuthor L = A;
+-            L.leg(0, 40.0f, 5.0f, -10.0f);
+-            L.leg(1, 28.0f, -8.0f, -10.0f);
++            if (her) {
++                L.leg(0, 34.0f, 18.0f, 10.0f);
++                L.leg(1, 14.0f, -14.0f, -5.0f);
++            } else {
++                L.leg(0, 40.0f, 5.0f, -10.0f);
++                L.leg(1, 28.0f, -8.0f, -10.0f);
++            }
+             for (std::size_t i = 5; i <= 8; ++i) A.q.ang[i] = A.q.ang[i] + wrap_pi(L.q.ang[i] - A.q.ang[i]) * e;
+             for (std::size_t j = 0; j < 2; ++j) A.q.pitch[j] = A.q.pitch[j] + wrap_pi(L.q.pitch[j] - A.q.pitch[j]) * e;
+         }
+@@ -5419,7 +5485,7 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
              break;
          }
          case figure_move_rise:
@@ -495,10 +583,10 @@ index 1d03043..64a486b 100644
              break;
          default:   // out: back into the solve's own pose
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index ac0f6a4..f1c601f 100644
+index ac0f6a4..be92ae2 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -223,3 +223,142 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+@@ -223,3 +223,182 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
  - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
  - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
  - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
@@ -641,6 +729,46 @@ index ac0f6a4..f1c601f 100644
 +walking stick (its butt set down every stride: the rule's speed, not mine to change). Her hips in the catch: 0.55 m
 +over the stone (the catch's key is in pass O's metres: kneel 0.56 m over the stone, which her 0.36 m thigh cannot
 +bring down to a knee on the stone: the long lunge the jury saw; the knee reaches the stone only at #1793).
++
++## Step B1 - the landing that ends the long line, on her (st_lab_figure.cpp apply_move; her measures only)
++Every change below is gated on `her` (ms_.leg() != the default's): the default figure's figure-measures stay
++byte-identical (cmp against `/tmp/bm1/ref_def_{on,off}.txt`, checked after the change).
++- The catch's places in her metres: the rear knee ON the stone (0.055 m over it) half a leg (0.50 x leg_scale) behind
++  the front ankle; the rear shin laid back along the stone from it to the toes curled under (ankle at 0.8 of her ankle
++  height); her hips a thigh's length over the knee (0.95), the thigh a little forward; the staff's butt struck down
++  0.22 x leg_scale ahead of the front foot. (Pass O's 0.56 m kneel was over her 0.36 m thigh: the knee hovered.)
++- The weight of the fall: at the touchdown her trunk folds on over her front knee (spine 20-38 degrees forward, head
++  down 22), and comes up over the held beat (to 45 % by its end), upright through the rise.
++- The beat: the catch is held 22 steps (15 before), the rise is 16 steps (44): she is kneeling from #1765 to #1783,
++  rises #1783-1799 and is up as the record walks off at #1800 (before, the rise was only half done when she walked).
++- Looked at (`--look 1761:1805:4:82.4:0.35:2.4:2.0:500`, /tmp/bm2/look/L99.png): #1765-1789 folded low over the front
++  knee, rear knee down, the staff planted upright in both hands; #1793-1805 she straightens on her knee and rises.
++
++## Step B2 - her flight off the vault (apply_vault_flight, vault_key; her measures only)
++- The flight after the release: pass O's tuck (both thighs up, shins hanging back) read on her long coat as "a
++  bundle with a head on top". For her: a stride: the near thigh forward and a little up, its shin hanging under the
++  knee; the far leg long behind and below her (thigh 60 degrees under the horizontal, its shin on back, knee soft).
++- The pivot on the pole (u -> 1): her legs swing up long and nearly straight (thighs 34 / 14, shins 18 / -14 degrees)
++  and her trunk opens back (spine to 84-98 degrees) instead of a seated pike under an upright trunk.
++- Looked at (`--look 318:344:4:55.8:1.0:2.6:2.0:420` and `348:380:4:57.0:1.7`, /tmp/bm2/look/A99.png, B99.png): the
++  two legs read each with a knee and a boot, the far one long behind her.
++
++## Step B3 - her coat's cloth (st_lab_body: body_skirt_step; presentation only, no digest, no pops)
++- The trail is against her MOTION (her pelvis' eased velocity, its up-down part at `drag_lift` 0.35), not her heading:
++  rising the tails hang lower, at a stop they run on past her.
++- `world_drag` 0.15: that share of the damping is against the world, not her pelvis (the coat moved as one stiff piece
++  with her: the jury's "a board"). 0.30 was tried: the hem's ring parted 31 % at a sudden start (test bound 30 %).
++- The bell in the air 10 -> 4 degrees (the "disc" round her hips in the vault's flight); the ring three passes.
++- test_body green with these (h1).
++
++## Step B4 - her light at the game's size (wear.py setup_dusk, draw_body.py paste)
++- The fill 0.35 -> 0.70 and the rim suns 4 -> 6 (cool, from behind her); a faint cool halo of the dusk's sky round her
++  outline, under her sprite (4.5 cm wide at her depth, 42 %): the rim spilling past her edge. Her colours untouched.
++  Cache key LIGHT 'rim3'.
++
++## Pops after B1-B3 (her measures; pops_ceiling.awk green)
++A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiece 29 / 0 on, 49 / 14 off (49 / 14). Slide
++0.00000 m. Four digests unchanged. The default figure byte-identical.
 diff --git a/docs/handoff/reports/body__stage1_final.md b/docs/handoff/reports/body__stage1_final.md
 new file mode 100644
 index 0000000..0b74ecb
@@ -722,14 +850,26 @@ index 0000000..0b74ecb
 +- A few small white patches in the weights picture (her thigh straps and holster) stay on the thighs by design.
 +- The generated mesh's fingers are fused: the curl makes a mitten-fist, not fingers.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
-index 6742e0c..c8ca63c 100644
+index 6742e0c..1d9940a 100644
 --- a/native/demo/draw_body.py
 +++ b/native/demo/draw_body.py
-@@ -34,10 +34,14 @@ import figure  # noqa: E402
+@@ -25,7 +25,7 @@ import subprocess
+ import sys
+ 
+ import numpy as np
+-from PIL import Image
++from PIL import Image, ImageFilter
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ REPO = os.path.dirname(os.path.dirname(HERE))
+@@ -34,10 +34,17 @@ import figure  # noqa: E402
  
  STATE = {'on': False, 'rest': None, 'tag': None, 'samples': 24, 'tool': None, 'frames': {}, 'sprites': {}, 'style': 'on'}
  MARGIN = 0.45          # metres round her bones and pole that the sprite's border keeps
-+LIGHT = 'rim2'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
++LIGHT = 'rim3'         # the sprite's light (pipeline/body/wear.py setup_dusk): part of the cache key
++HALO_RGB = (150, 178, 226)   # the halo round her outline (paste): the dusk's sky colour, how strong, how wide (m)
++HALO_LEVEL = 0.42
++HALO_M = 0.045
 +STAFF = True           # the clock-headed staff in place of the plain pole (pipeline/body/wear.py Staff; --body-pole: the pole)
  
  
@@ -741,7 +881,7 @@ index 6742e0c..c8ca63c 100644
      out = []
      i = 0
      while i < len(argv):
-@@ -50,6 +54,8 @@ def take_args(argv):
+@@ -50,6 +57,8 @@ def take_args(argv):
          elif a == '--body-samples':
              STATE['samples'] = int(argv[i + 1])
              i += 1
@@ -750,7 +890,7 @@ index 6742e0c..c8ca63c 100644
          elif a == '--body-tool':
              STATE['tool'] = os.path.abspath(argv[i + 1])
              i += 1
-@@ -160,7 +166,7 @@ def _render(frames, style):
+@@ -160,7 +169,7 @@ def _render(frames, style):
          cell = {'bones': {names[i]: bf['b'][i][:7] for i in range(len(names))}, 'pole': bf['pole'], 'tip': bf['lab']['pole_tip'],
                  'lights': bf['lights'], 'cam': [[float(v) for v in cam.p], _target(cam), BD_PROBE.probe['lab']['camera']['fov_v']],
                  'border': border}
@@ -759,7 +899,7 @@ index 6742e0c..c8ca63c 100644
          out = os.path.join(cache, '%s_%05d_%s.png' % (style, f['step'], key))
          STATE['sprites'][(style, f['step'])] = (out, border)
          if not os.path.exists(out):
-@@ -168,7 +174,7 @@ def _render(frames, style):
+@@ -168,7 +177,7 @@ def _render(frames, style):
              cells.append(cell)
      if not cells:
          return
@@ -768,6 +908,40 @@ index 6742e0c..c8ca63c 100644
      jp = os.path.join(cache, 'job_%s.json' % style)
      with open(jp, 'w') as fh:
          json.dump(job, fh)
+@@ -177,6 +186,16 @@ def _render(frames, style):
+                    stdout=subprocess.DEVNULL)
+ 
+ 
++def px_per_m(cam, bf):
++    """The frame's pixels a metre at her pelvis (her sprite's scale)."""
++    if bf is None:
++        return 60.0
++    p = bf['lab']['pelvis']
++    (ax, _), z = cam.project((p[0], p[1], p[2]))
++    (bx, _), _ = cam.project((p[0] + 1.0, p[1], p[2]))
++    return abs(bx - ax) if z > 0.1 else 60.0
++
++
+ def _target(cam):
+     """A point the camera looks at (along its forward), in scene metres."""
+     return [float(v) for v in (np.asarray(cam.p) + 21.0 * np.asarray(cam.f))]
+@@ -194,5 +213,16 @@ def paste(img, cam, f):
+     if sp.size != (x1 - x0, y1 - y0):
+         sp = sp.resize((x1 - x0, y1 - y0))
+     layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
++    # (round 2, the jury: "at the game's size she melts into the dark stone": the dusk's sky behind her is a faint
++    # cool glow round her outline, under her sprite: the rim's light spilling past her edge; her colours untouched)
++    a = sp.split()[3].point(lambda v: 255 if v > 40 else 0)
++    px = max(2, int(round(HALO_M * px_per_m(cam, STATE['frames'].get((STATE['style'], f['step']))))))
++    halo_a = a.filter(ImageFilter.MaxFilter(2 * (px // 2) + 1)).filter(ImageFilter.GaussianBlur(px))
++    halo_a = halo_a.point(lambda v: int(v * HALO_LEVEL))
++    halo = Image.new('RGBA', sp.size, HALO_RGB + (0,))
++    halo.putalpha(halo_a)
++    layer.paste(halo, (x0, y0))
++    img.alpha_composite(layer)
++    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+     layer.paste(sp, (x0, y0))
+     img.alpha_composite(layer)
 diff --git a/native/demo/feel_tool_body.cpp b/native/demo/feel_tool_body.cpp
 index 85f5931..1562e49 100644
 --- a/native/demo/feel_tool_body.cpp
@@ -6200,19 +6374,29 @@ index 6d04605..61297a0 100644
      """Front, side and back of the rest figure: each skirt vertex in its chain's hue, darker down the chain; free hair
      in yellow; the trousers kept on the generator's leg weights in grey-blue; the rest of her pale grey."""
 diff --git a/pipeline/body/wear.py b/pipeline/body/wear.py
-index a7c466f..4dcdfa3 100644
+index a7c466f..b414aed 100644
 --- a/pipeline/body/wear.py
 +++ b/pipeline/body/wear.py
-@@ -287,6 +287,19 @@ def setup_dusk(js):
+@@ -279,7 +279,7 @@ def setup_dusk(js):
+     bg.inputs[0].default_value = tuple(js.get('sky', (0.20, 0.25, 0.38))) + (1.0,)
+     bg.inputs[1].default_value = js.get('sky_strength', 0.9)
+     for name, energy, colr, rot in (('sky_key', js.get('key', 1.1), (0.62, 0.72, 1.0), (math.radians(35), 0, math.radians(200))),
+-                                    ('fill', js.get('fill', 0.35), (0.70, 0.78, 1.0), (math.radians(75), 0, math.radians(0)))):
++                                    ('fill', js.get('fill', 0.70), (0.70, 0.78, 1.0), (math.radians(75), 0, math.radians(0)))):
+         l = bpy.data.lights.new(name, 'SUN')
+         l.energy = energy
+         l.color = colr
+@@ -287,6 +287,20 @@ def setup_dusk(js):
          o = bpy.data.objects.new(name, l)
          sc.collection.objects.link(o)
          o.rotation_euler = rot
 +    # body stage 1, items 6-8: the cool rim (the dusk's sky behind her, from both sides and above): her dark trousers,
 +    # boots and corset are cut out of the dusk by a thin cool edge, so she reads at the game's size; her colours are not
 +    # touched (the rim lights her edges only: it comes from behind her, against the camera)
++    # (round 2, the jury: "her teal coat and dark hair sink into the dark stone": the fill 0.35 -> 0.70, the rim 4 -> 6)
 +    for name, dx in (('rim_l', -0.75), ('rim_r', 0.75)):
 +        l = bpy.data.lights.new(name, 'SUN')
-+        l.energy = js.get('rim', 4.0)
++        l.energy = js.get('rim', 6.0)
 +        l.color = (0.58, 0.74, 1.0)
 +        l.angle = math.radians(6)
 +        o = bpy.data.objects.new(name, l)
@@ -6223,7 +6407,7 @@ index a7c466f..4dcdfa3 100644
      cam = bpy.data.cameras.new('cam')
      co = bpy.data.objects.new('cam', cam)
      sc.collection.objects.link(co)
-@@ -342,6 +355,72 @@ def pose_named(arm, bones):
+@@ -342,6 +356,72 @@ def pose_named(arm, bones):
              pb.matrix_basis = rel.inverted() @ pw.inverted() @ world[b.name]
  
  
@@ -6296,7 +6480,7 @@ index a7c466f..4dcdfa3 100644
  def cmd_sprites(argv):
      """sprites <job.json>: one Blender run renders every cell of the job (one at a time) from the lab's camera to
      a transparent PNG cropped to the cell's border (pixels of the 1920 x 1080 frame, top-left origin)."""
-@@ -350,11 +429,14 @@ def cmd_sprites(argv):
+@@ -350,11 +430,14 @@ def cmd_sprites(argv):
      bpy.ops.wm.open_mainfile(filepath=js['blend'])
      arm = bpy.data.objects['rig']
      sc, co, pole, hood, lamps = setup_dusk(js)
@@ -6312,7 +6496,7 @@ index a7c466f..4dcdfa3 100644
                  o.hide_render = True
                  continue
              o.hide_render = False
-@@ -366,6 +448,7 @@ def cmd_sprites(argv):
+@@ -366,6 +449,7 @@ def cmd_sprites(argv):
              o.rotation_quaternion = d.to_track_quat('Z', 'Y')
              o.scale = (1, 1, max(d.length, 1e-4) + 0.01)
          hood.location = Vector(S(cell['tip']))
