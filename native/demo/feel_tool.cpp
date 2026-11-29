@@ -142,7 +142,10 @@ const char* look_tint(stdemo::StripLook l) {
 // previews/street/strip/kerb.jpg, ~(44, 40, 44) on screen; its top a little darker, wet: ~(40, 38, 39)). Through the
 // engine's response measured in K2 for #313D44 ((27, 27.4, 27.7) / (49, 61, 68) per channel) that wants #49555F.
 // Unverified until the PC round (the brief: the tops' tint is the knob).
-const char* dusk_lane_top = "#49555F";
+// PC round S (2026-11-29): #49555F read neutral only in a lamp's light and bluish away from it ((20, 27, 35):
+// the dusk sky and key are blue). #57554E is warmer: computed to (23, 27, 29) in the shade and (47, 41, 37) under a
+// lamp from that round's measures; unverified until the next PC start.
+const char* dusk_lane_top = "#57554E";
 // Pass K2: the chalk paler (#C2BBAE -> #CFC9BD, albedo ~0.50 -> ~0.58): in the engine (round K) the posts, bars,
 // bollards and sign plates were dark on the dark house row; the key light (look) does most of the work, the paler
 // tint gives the margin where a post stands before a lit wall (post 1 before the lantern). Brass stays brass.

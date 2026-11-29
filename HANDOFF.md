@@ -858,4 +858,14 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   three blind viewers; decides whether the body's new base is built) in `/home/user/wt/feel-j` on base
   `/home/user/wt/.feel_c_base`. Then pass M (`tools/workflows/sunturn-breath.js`: add `model: 'opus'` first).
   The street's local cache is linked into the working copy (`pipeline/previz/street/_cache`, excluded from git).
+- **29 Nov: STEP 0 MEASURED AND WITHDRAWN; PC ROUND S DONE** (`DIRECTOR_NOTES.md` §48, §49). Captured human
+  clips drawn our way scored 4.3 against the lab body's 7.0: no captured-motion base. PC round S: import, build,
+  replays clean; the stone cards need **1.8 nits** (in the pipeline and the data now), the lane top is
+  `#57554E` (unverified); the round's zip `Gundondu_0.1.0_3969c95.zip` has the dark wall, **round S2 is sent**
+  for a corrected zip (signal: `docs/handoff/pc_runs/<date>/feel_lab_roundS/S2.md`). **Pass M's workflow is
+  running** (Opus; `tools/workflows/sunturn-breath.js`, run `wf_637ee81b-59b`, working copy base
+  `/home/user/wt/.feel_m_base`; a backup loop writes `docs/handoff/wip/feel_M_wip.patch`). When it returns:
+  merge the main head into the working copy first (nits, tint), regenerate, tests, mock compile, gate, then the
+  PC brief for round M (the director writes it; no verifier agent in this run). After M: pass S stage 2 (the
+  iron posts), then one polish pass on the body's named moments.
 

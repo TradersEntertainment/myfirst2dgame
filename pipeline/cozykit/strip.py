@@ -32,7 +32,8 @@ STREET = 'serit'
 PICTURE_Y0 = -4.0          # the wall picture's lowest row (the camera never looks below it)
 HAIR = 0.01                # a card stands this far in front of its face
 GAP_DARK = 0.55            # the stone inside the cut in the lane
-NITS = 1.1                 # the house row's (st_feel_lab.h lab_card_nits_front): one picture, one exposure
+NITS = 1.8                 # measured in the engine (PC round S, 2026-11-29): at the house row's 1.1 the wall came out at
+                           # half the composite's brightness (7.2 against 13.7); 1.8 gives 13.5. The street cards stay 1.1.
 JOINT_DARK = 0.55          # the kerb's end against a lower step: a joint, 1 cm
 DEFAULT_SRC = os.path.join(paths.REPO, 'previews', 'street', 'strip', 'strip.json')
 DEFAULT_TOOL = os.path.join(paths.REPO, 'native', 'demo', 'build', 'gcc20', 'feel_tool')

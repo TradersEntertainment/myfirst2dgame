@@ -1516,3 +1516,26 @@ renderer with our figure's parts, tints and scale, shown to three blind viewers 
   allow keeping them, the repository simply carries no third-party data it does not ship.
 - **Next agent (Opus): pass M, the breath** (`tools/workflows/sunturn-breath.js`: model set, two jury rounds at
   most, the director closes it himself to spare a verifier).
+
+## 49. PC round S: the stone is in the engine, and the frame is one street (2026-11-29) — `docs/handoff/pc_runs/2026-11-29/feel_lab_roundS/REPORT.md`
+
+Silent except for the import's editor window (allowed: the PC had been idle for half an hour).
+- **Import, build, replays clean:** 18 cards imported with 0 errors; MSVC took pass L2's body as written (0
+  errors, 0 warnings); the three records replay to their digests; 137.9 fps off-screen (the 18 opaque cards cost
+  nothing measurable).
+- **The cards at the house row's 1.1 nits came out half as bright as our composite** (7.2 against 13.7): the
+  wall was near black. The helper's series settled on **1.8** (13.5). Now in `pipeline/cozykit/strip.py`,
+  `lab_cards.json` and `probe_feel.json` (hand-edited in three places to the same value; the next pass's tests
+  run on the merged tree).
+- **The lane's top `#49555F` is neutral only in a lamp's light and bluish away from it** ((20, 27, 35): the dusk
+  sky and the key are blue). Changed to `#57554E`, computed from the round's own measures to about (23, 27, 29)
+  in the shade and (47, 41, 37) under a lamp: cool where the sky lights it, warm where a lamp does. Unverified.
+- **What I saw in `start_strip_nits1.8.jpg`:** the first engine frame in which the picture does not stop where
+  the game begins. Houses, cobbles, kerb and wall are one street; zone 1's steps are stone. What is left in
+  front: the tops are flat bands (cards that lie flat are in GAP_PLAN), the cut's side faces are flat dark,
+  **and the posts are now the only white boxes in the frame: stage 2 (the iron) is the next thing for the
+  background.**
+- **The zip of this round has the dark wall** (`Gundondu_0.1.0_3969c95.zip`). A short round S2 is sent for a
+  corrected one: pull, one silent start to confirm the two values, cook, zip.
+- The helper's idle stills show her in two different postures at 10 s and 25 s with no input: the idle's acts
+  run in the engine.
