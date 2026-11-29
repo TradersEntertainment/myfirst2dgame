@@ -1,0 +1,157 @@
+[2026.11.29-14.25.19:626][  0]LogSunturn: rumble: force-feedback path 'PlayDynamicForceFeedback' compiled in (UNVERIFIED until the feel lab phase-0 PC round)
+[2026.11.29-14.25.19:626][  0]LogSunturn: Sunturn shell starting, engine 5.8.4-58902052+++UE5+Release-5.8
+[2026.11.29-14.25.19:626][  0]LogSunturn: -SunturnProbeFile=probe_feel
+[2026.11.29-14.25.19:626][  0]LogSunturn: data folder: C:/Sunturn/Sunturn/Content/Sunturn/Data/
+[2026.11.29-14.25.19:627][  0]LogSunturn: manifest v1, engine 5.8.4, 107 meshes, 239 sounds, 3 enhancements, 0 import errors
+[2026.11.29-14.25.19:629][  0]LogSunturn: feel lab: feel.json 8ad66e329df63af0, the session record is written every 10 s to C:/Sunturn/Sunturn/Saved/SunturnFeel_2026.11.29-17.25.19.txt
+[2026.11.29-14.25.19:629][  0]LogSunturn: probe_feel.json: 116 static placements, 0 calibration ids; feel lab strip (phases A and B)
+[2026.11.29-14.25.19:629][  0]LogSunturn: feel lab: 44 backdrop cards behind the strip, 0 skipped (goal end hour 20.60)
+[2026.11.29-14.25.19:637][  0]LogSunturn: replay: feel_playthrough_goal_replay.txt loaded (feel lab record, session script): 2974 steps, 8 marks, 36 events, 0 retunes
+[2026.11.29-14.25.19:637][  0]LogSunturn: -SunturnDemoReplay=feel_playthrough_goal_replay.txt: starts 10.0 s after the level begins
+[2026.11.29-14.25.19:666][  0]LogSunturn: sky rig: sun ok, moon ok, atmosphere ok, sky light ok, fog ok, clouds ok, post ok
+[2026.11.29-14.25.19:666][  0]LogSunturn: player controller bound
+[2026.11.29-14.25.19:666][  0]LogSunturn: StartPlay: director spawned
+[2026.11.29-14.25.19:675][  0]LogSunturn: font title: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/title.ttf
+[2026.11.29-14.25.19:675][  0]LogSunturn: font ui: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/ui.ttf
+[2026.11.29-14.25.19:676][  0]LogSunturn: font hand: C:/Sunturn/Sunturn/Content/Sunturn/Data/fonts/hand.ttf
+[2026.11.29-14.25.19:676][  0]LogSunturn: font title: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-14.25.19:676][  0]LogSunturn: font ui: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-14.25.19:676][  0]LogSunturn: font hand: TTF (runtime UFont); last text 0 px em drawn 0 px tall
+[2026.11.29-14.25.20:301][  1]LogSunturn: engine debug keys: removed [], left [F3] (F3 = back to the lit view)
+[2026.11.29-14.25.20:301][  1]LogSunturn: rumble: held at 0 (paused 0, focus 0)
+[2026.11.29-14.25.20:673][  1]LogSunturn: slot emission: bkd_gurup_far_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_far_0/bkd_gurup_far_0/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:673][  1]LogSunturn: slot emission: bkd_gurup_far_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_far_1/bkd_gurup_far_1/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:673][  1]LogSunturn: slot emission: bkd_gurup_front_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_0/bkd_gurup_front_0/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_gurup_front_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_1/bkd_gurup_front_1/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_gurup_front_2 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_2/bkd_gurup_front_2/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_gurup_front_3 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.10 (material /Game/Sunturn/Gen/Backdrops/bkd_gurup_front_3/bkd_gurup_front_3/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_37 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_37/bkd_serit_37/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_15 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_15/bkd_serit_15/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_0 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_0/bkd_serit_0/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_1 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_1/bkd_serit_1/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_2 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_2/bkd_serit_2/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_3 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_3/bkd_serit_3/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_4 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_4/bkd_serit_4/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_5 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_5/bkd_serit_5/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_6 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_6/bkd_serit_6/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:674][  1]LogSunturn: slot emission: bkd_serit_7 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_7/bkd_serit_7/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_9 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_9/bkd_serit_9/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_8 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_8/bkd_serit_8/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_10 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_10/bkd_serit_10/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_11 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_11/bkd_serit_11/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_12 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_12/bkd_serit_12/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_13 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_13/bkd_serit_13/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_14 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_14/bkd_serit_14/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_16 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_16/bkd_serit_16/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_26 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_26/bkd_serit_26/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_27 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_27/bkd_serit_27/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:675][  1]LogSunturn: slot emission: bkd_serit_33 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_33/bkd_serit_33/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_18 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_18/bkd_serit_18/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_29 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_29/bkd_serit_29/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_17 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_17/bkd_serit_17/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_28 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_28/bkd_serit_28/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_34 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_34/bkd_serit_34/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_19 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_19/bkd_serit_19/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_30 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_30/bkd_serit_30/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_35 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_35/bkd_serit_35/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_20 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_20/bkd_serit_20/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_31 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_31/bkd_serit_31/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:676][  1]LogSunturn: slot emission: bkd_serit_36 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_36/bkd_serit_36/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: slot emission: bkd_serit_24 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_24/bkd_serit_24/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: slot emission: bkd_serit_25 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_25/bkd_serit_25/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: slot emission: bkd_serit_32 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_32/bkd_serit_32/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: slot emission: bkd_serit_21 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_21/bkd_serit_21/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: slot emission: bkd_serit_22 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_22/bkd_serit_22/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: slot emission: bkd_serit_23 slot 0 'emit_card' EmissiveFactor (1.000, 1.000, 1.000) EmissiveStrength 1.80 (material /Game/Sunturn/Gen/Backdrops/bkd_serit_23/bkd_serit_23/Materials/emit_card.emit_card)
+[2026.11.29-14.25.20:677][  1]LogSunturn: statics built: 160 placements in 55 instanced groups (revision 1)
+[2026.11.29-14.25.30:280][ 45]LogSunturn: replay started: 2974 updates (feel lab steps of 1/120 s), 8 marks (one recorded step per rendered frame)
+[2026.11.29-14.25.30:281][ 45]LogSunturn: replay mark g0_start digest 18954420f9e03c3d expected 18954420f9e03c3d OK (after 0 updates)
+[2026.11.29-14.25.32:984][227]LogSunturn: replay mark g1_copy digest f379f3fb2ab24a2d expected f379f3fb2ab24a2d OK (after 60 updates)
+[2026.11.29-14.25.33:348][269]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_00_g0_start.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01244.png)
+[2026.11.29-14.25.34:569][359]LogSunturn: lab 0.53s: contact port pole_takes_copy (post_1.port) hour 18:30 at x 54.00 y 1.74
+[2026.11.29-14.25.34:569][359]LogSunturn: lab 0.53s: kindle pole hour 18:30 at x 54.00 y 1.74
+[2026.11.29-14.25.34:569][359]LogSunturn: lab feedback: pattern pole_takes_copy low 0.22 high 0.25
+[2026.11.29-14.25.34:569][359]LogSunturn: lab feedback: sub-bass 71 Hz 67 ms strength 0.22
+[2026.11.29-14.25.34:569][359]LogSunturn: lab feedback: flash post_1.port 2 frames after 8 steps
+[2026.11.29-14.25.34:968][399]LogSunturn: replay mark g2_post2 digest d41decc8dcd1ed22 expected d41decc8dcd1ed22 OK (after 104 updates)
+[2026.11.29-14.25.35:444][449]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_01_g1_copy.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01245.png)
+[2026.11.29-14.25.37:435][616]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_02_g2_post2.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01246.png)
+[2026.11.29-14.25.38:775][769]LogSunturn: lab 2.94s: contact port flame_gives (post_2.port) hour 18:30 at x 57.30 y 1.74
+[2026.11.29-14.25.38:775][769]LogSunturn: lab 2.94s: kindle port (post_2.port) hour 18:30 at x 57.30 y 1.74
+[2026.11.29-14.25.38:775][769]LogSunturn: lab feedback: pattern flame_gives low 0.18 high 0.30
+[2026.11.29-14.25.38:775][769]LogSunturn: lab feedback: sub-bass 73 Hz 150 ms strength 0.18
+[2026.11.29-14.25.38:775][769]LogSunturn: lab feedback: flash post_2.port 2 frames
+[2026.11.29-14.25.38:775][769]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-14.25.39:188][809]LogSunturn: replay mark g3_post3 digest 794f2c65677b1be6 expected 794f2c65677b1be6 OK (after 394 updates)
+[2026.11.29-14.25.41:631][ 39]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_03_g3_post3.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01247.png)
+[2026.11.29-14.25.43:349][228]LogSunturn: lab 5.66s: contact port flame_gives (post_3.port) hour 18:30 at x 60.60 y 1.74
+[2026.11.29-14.25.43:350][228]LogSunturn: lab 5.66s: kindle port (post_3.port) hour 18:30 at x 60.60 y 1.74
+[2026.11.29-14.25.43:350][228]LogSunturn: lab feedback: pattern flame_gives low 0.18 high 0.30
+[2026.11.29-14.25.43:350][228]LogSunturn: lab feedback: sub-bass 73 Hz 150 ms strength 0.18
+[2026.11.29-14.25.43:350][228]LogSunturn: lab feedback: flash post_3.port 2 frames
+[2026.11.29-14.25.43:350][228]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-14.25.43:693][268]LogSunturn: replay mark g4_post6 digest bebb785982a43d27 expected bebb785982a43d27 OK (after 720 updates)
+[2026.11.29-14.25.46:148][504]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_04_g4_post6.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01248.png)
+[2026.11.29-14.25.52:514][218]LogSunturn: lab 12.78s: contact port flame_gives (post_6.port) hour 18:30 at x 70.50 y 1.74
+[2026.11.29-14.25.52:514][218]LogSunturn: lab 12.78s: kindle port (post_6.port) hour 18:30 at x 70.50 y 1.74
+[2026.11.29-14.25.52:514][218]LogSunturn: lab feedback: pattern flame_gives low 0.18 high 0.30
+[2026.11.29-14.25.52:514][218]LogSunturn: lab feedback: sub-bass 73 Hz 150 ms strength 0.18
+[2026.11.29-14.25.52:514][218]LogSunturn: lab feedback: flash post_6.port 2 frames
+[2026.11.29-14.25.52:514][218]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-14.25.52:856][258]LogSunturn: replay mark g5_cap_copy digest c40d107309326301 expected c40d107309326301 OK (after 1574 updates)
+[2026.11.29-14.25.55:280][505]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_05_g5_cap_copy.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01249.png)
+[2026.11.29-14.25.56:421][639]LogSunturn: lab 15.12s: cap pole at x 66.58 y 0.92
+[2026.11.29-14.25.56:421][639]LogSunturn: lab feedback: pattern cap low 0.00 high 0.15
+[2026.11.29-14.25.59:650][ 10]LogSunturn: lab 18.21s: contact port pole_takes_copy (post_4.port) hour 7:10 at x 63.90 y 1.74
+[2026.11.29-14.25.59:650][ 10]LogSunturn: lab 18.21s: kindle pole hour 7:10 at x 63.90 y 1.74
+[2026.11.29-14.25.59:650][ 10]LogSunturn: lab feedback: pattern pole_takes_copy low 0.22 high 0.25
+[2026.11.29-14.25.59:650][ 10]LogSunturn: lab feedback: sub-bass 71 Hz 67 ms strength 0.22
+[2026.11.29-14.25.59:650][ 10]LogSunturn: lab feedback: flash post_4.port 2 frames after 8 steps
+[2026.11.29-14.26.00:033][ 50]LogSunturn: replay mark g6_all_lit digest a3c336a3b7785a40 expected a3c336a3b7785a40 OK (after 2226 updates)
+[2026.11.29-14.26.02:464][293]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_06_g6_all_lit.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01250.png)
+[2026.11.29-14.26.03:956][450]LogSunturn: lab 20.73s: contact port flame_gives (post_5.port) hour 7:10 at x 67.20 y 1.74
+[2026.11.29-14.26.03:956][450]LogSunturn: lab 20.73s: kindle port (post_5.port) hour 7:10 at x 67.20 y 1.74
+[2026.11.29-14.26.03:956][450]LogSunturn: lab feedback: pattern flame_gives low 0.18 high 0.30
+[2026.11.29-14.26.03:956][450]LogSunturn: lab feedback: sub-bass 73 Hz 150 ms strength 0.18
+[2026.11.29-14.26.03:956][450]LogSunturn: lab feedback: flash post_5.port 2 frames
+[2026.11.29-14.26.03:956][450]LogSunturn: lab feedback: swell attack 24 hold 0 release 36
+[2026.11.29-14.26.07:923][874]LogSunturn: replay mark g7_again digest 5c612f36feb4da5c expected 5c612f36feb4da5c OK (after 2912 updates)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay marks: 8 OK, 0 MISMATCH; event mismatches: 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay finished: 2974 updates, 8 marks, events 50/50 matched, digest 34c1bfed92fb8254 expected 34c1bfed92fb8254 RESULT OK
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay measures (phases A and B; steps of 1/120 s):
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   played: 24.78 s (2974 steps), standing still 7.34 s
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   time to first input: 0.50 s (step 60)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   time to first move: 0.87 s (step 104)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   time to first jump: never
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   time to first landing: never
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   first input to first jump: never
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   jumps 0, coyote jumps 0, walk-offs 0, take-off latency at most - (no grounded jump)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   landings light / hard / roll: 0 / 0 / 0, fastest 0.00 m/s
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   mantles 0 (jump-cancelled 0), rolls 0 (jump-cancelled 0), turn skids 0, head bumps 0, corner corrections 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   falls into the first gap (1.9 m): 0 (gate: at most 2; after a jump 0, walked or dropped in 0), crossings 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   falls into the reach (2.3 m): 0 (after a jump 0, walked or dropped in 0), crossings 0, void cuts 0, back to the start (E) 1
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   presses keyboard / pad: 8 / 0, retunes (keys 1-5, F5) 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   time per blind choice: run-up 1 (0.09 s) 24.78 s, 2 (0.12 s) 0.00 s; length 3 (2.1 m) 0.00 s, 4 (2.4 m) 24.78 s, 5 (2.7 m) 0.00 s
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   phase B (strike and plant):
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     time to first strike press: 0.50 s from the start, 0.00 s from the first input
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     time to first lamp struck: 0.53 s from the start, 0.03 s from the first input (gate: within 30 s)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     time to first bounce: never (gate: within 60 s)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     strike presses 6, sweeps 6, whiffs 0, hitches 0, check-swings (the pigeon) 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     contacts: flame_gives 4 pole_takes_copy 2 pole_takes_from_younger 0 dry_tock 0 refused 0 iron 0 bell 0 sign 0 karalti_lift 0 karalti_wrong_hour 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     plants pressed 0, latched 0, found no iron 0, bounces 0 (perfect 0)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     perfect plants: pad 0 / 0, keyboard 0 / 0 (gate: the two rates within 15 %)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     strike / plant confusions 0 (a plant that found no iron with a target in the arc 0, an air sweep over iron that met nothing 0): 0.00 per 10 minutes (gate: at most 1)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     air sweeps pressed over plantable iron (a possible sweep-for-plant, whatever they met) 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     the stick at the strike presses: 6 presses, 0 with the stick deflected; near the plant cone's edge (within 10 deg of 35.0 deg from straight down): 0 (inside the cone, a plant 0; outside it, a sweep 0)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     landings after a spring: light by the spring rule 0, by the ordinary rule (a longer fall) 0; the light ones' thump up to low 0.00 high 0.00, at or over their spring's own pulse 0 (R2: never)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     caps 1, put-outs 0, kindles 6, lamp overwrites 0, pole overwrites 0
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     hit-stops 6, frozen 36 steps, at most 6 in any 120 (A8.4: 16)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay   motor levels of the events (6.1, peaks after the link bonus):
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     cap x1: low 0.00 high 0.15
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     flame_gives x4: low 0.18 high 0.30
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     pole_takes_copy x2: low 0.22 high 0.25
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay     the highest levels sent in a frame: low 0.22 high 0.30
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay: 2974 updates in 38.8 s of real time (77 per second, the still pictures included)
+[2026.11.29-14.26.09:988][ 74]LogSunturn: replay: RESULT OK
+[2026.11.29-14.26.10:350][118]LogSunturn: replay capture: C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/replay_07_g7_again.png (from C:/Sunturn/Sunturn/Saved/Screenshots/WindowsEditor/ScreenShot01251.png)
+[2026.11.29-14.26.12:354][361]LogSunturn: replay finished (OK): ending the game
