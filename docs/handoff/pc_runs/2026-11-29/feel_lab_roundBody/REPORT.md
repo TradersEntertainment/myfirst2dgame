@@ -3,7 +3,7 @@
 **Sahip için (Türkçe):**
 1. Kadın kahraman artık oyunda kendi bedeniyle duruyor: dik, sağa bakıyor, ayakları taşın üstünde; ilk vuruşta direği lambaya uzatan uzun eğilişi Blender'daki referansla aynı.
 2. İçeri alma ekransız ve temiz; derlemede tek bir isim çakışması çıktı, bir kelimelik düzeltmeyle geçti.
-3. Kayıt (gösteri) birebir tuttu. Geri kalan ölçümler ve zip bu dosyanın sonraki güncellemesinde.
+3. **Zip hazır:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_ad245f0.zip` (365 MB). Başka bir klasöre aç, `Sunturn.exe`'ye çift tıkla. Yalnızca senin bakman için; eski zip'lerin hepsi artık `GONDERME_…` adını taşıyor.
 
 **This push: items 1 and 2 of the director's list (the import and the axes).** The rest follows in later pushes.
 HEAD before this push was `51fd4cd`. Every start used the silent path (hidden, off-screen, `-nosound`); the
@@ -78,7 +78,65 @@ body: mesh 104 bones, the lab names 103, 103 found; lab bones not in the mesh: n
 
 **No `-SunturnBodyYaw` start was needed.**
 
+## The owner's zip (made first, at the director's request)
+
+**`C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_ad245f0.zip`, 365.0 MB (382,784,329 bytes), build `0.1.0+ad245f0`.
+For the owner's eyes only.** The staged folder is 488 MB.
+
+- **Before the cook:**
+  - `git status` showed no tracked change.
+  - `Gen/Meshes` (349 files) and the 11 `mus_*.uasset` went out to `.render-scratch/Body_out/` and came back; the
+    counts match (349, 11).
+  - `Gen/Backdrops`, `Gen/Kit` and the new `Gen/Body` (6 files) stayed in.
+- **The pack:** `Paketle.bat arkadas`: **BASARILI**, BuildCookRun 141.34 s.
+- **One warning from the pack, which I judge a false alarm:**
+  - **The warning:** `UYARI: bazi dosyalar pisirilmemis olabilir` (some files may not be cooked).
+  - **What the check says:** `SunturnCookCheck.txt` reads `408 string-loaded paths ..., 408 missing from
+    Saved\Cooked\Windows`. That is every path, including ones the container plainly holds.
+  - **Why it is wrong:** `Saved\Cooked\Windows\Sunturn\Content` holds only shader archives (no loose `.uasset`
+    files), so the check found nothing to compare against.
+  - **The container listing below** shows that the paths it named are inside: the ambience, the sound effects,
+    `BasicShapes` and the body. Only `mus_` and `Gen/Meshes` are absent, and that is by design.
+  - I did not change the checker; the director may want to look at it.
+- **Proof table** (`UnrealPak -List` over `Sunturn-Windows.utoc`, `.pak` and `global.utoc`):
+
+  | string | count |
+  |---|---:|
+  | `mus_` | 0 |
+  | `Characters/` | 0 |
+  | `Mannequin` | 0 |
+  | `T_UE_Logo` | 0 |
+  | `Gen/Exp` | 0 |
+  | `Gen/Meshes` | 0 |
+  | `Plugins/NNE` | 0 |
+  | onnxruntime / DirectML files | 0 |
+  | `Gen/Backdrops/bkd_gurup_` | 24 |
+  | `Gen/Backdrops/bkd_serit_` | 152 |
+  | `Gen/Kit/pk_` | 536 |
+  | **`Gen/Body/`** | **8** (her mesh, skeleton, physics asset, material, and colour and normal textures, with their two `.ubulk` files) |
+  | `M_Sunturn_Card` | 1 |
+  | the Interchange glTF parents `MI_Default_*` | 6 |
+  | `Gen/Audio/amb_` / `Gen/Audio/sfx_` | 46 / 178 |
+  | `BasicShapes` | 11 |
+
+- **Renamed:** `Gundondu_0.1.0_38dff7e.zip` → `GONDERME_Gundondu_0.1.0_38dff7e.zip`. The only zip without
+  `GONDERME_` is the new one.
+- **Not done:** the packaged exe's smoke test needs the screen.
+
+## Measured since part 1
+
+**The four replays: all RESULT OK.**
+
+| replay | events | digest | marks | first `bones written` line (us per frame) |
+|---|---|---|---|---|
+| A | 137/137 | `687493cdf1204f21` | 17 | 31.8 |
+| B | 95/95 | `e8476e68a6db4556` | 19 | 32.0 |
+| goal | 50/50 | `34c1bfed92fb8254` | 8 | 27.6 |
+| showpiece (both starts) | 128/128 | `8425b391d40eb753` | 29 | 30.4 |
+
+Each `bones written` figure covers 104 bones, averaged over 600 frames. Later lines in the runs read 13 to 35 us.
+
 ## Still to come (next pushes)
 
-The fallback test, her brightness, the coat and ponytail, the hands, the materials, the normal map, the other three
-replays, the frame rate, the stills at the marks, and the zip (she is whole and upright, so it will be made).
+The fallback test, her brightness, the coat and ponytail, the hands, the materials, the normal map, the frame rate
+(three starts taken, numbers next), and the stills at the marks.
