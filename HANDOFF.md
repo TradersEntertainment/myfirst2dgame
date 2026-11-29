@@ -826,4 +826,12 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   copy `/home/user/wt/feel-j` on base `/home/user/wt/.feel_l2_base`. Pass M's workflow
   (`tools/workflows/sunturn-breath.js`) starts after L2 is merged. The container restarted once in this stretch:
   files survived, background waiters did not (re-create them).
+- **29 Nov: PC ROUND L IS DONE, SILENTLY** (`DIRECTOR_NOTES.md` §45; report and stills in
+  `docs/handoff/pc_runs/2026-11-29/feel_lab_roundL/`): MSVC clean, three replays OK, the engine draws the whole
+  body, K2 values hold, the plate works, 129 fps off-screen. **The owner's zip:**
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_3fa6143.zip` (251 MB; its first start NOT tried; pale coat).
+  **The coat is now `#7F8791`** in the generator and `probe_feel.json` (main checkout, after the zip; not built
+  here: when pass L2 closes, merge the main head INTO the working copy first, then run tests and the gate
+  there). Owed on the PC when he is away: the on-screen / off-screen pair, F1, the zip's first start, hand
+  stills, a recording.
 

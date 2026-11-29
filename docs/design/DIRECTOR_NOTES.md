@@ -1406,3 +1406,33 @@ The owner's gate is 8, so **pass L is not signed**, and he is told so in those w
   skeleton. If they say "nothing exciting happens": that is pass M's job, and it is next either way.
 - **The coat:** pale in the engine (`#C9C1B3`), dark in the sheets. On the dark street a dark coat would lose her
   trunk; PC round L tries one mid blue-grey and reports. Decided after its stills.
+
+## 45. PC round L: the engine draws the living body; the coat is decided (2026-11-29) — `docs/handoff/pc_runs/2026-11-29/feel_lab_roundL/REPORT.md`
+
+Run on the silent path from start to end (the watchdog never fired; the owner was at the PC, so everything that
+needs the screen waits).
+- **MSVC took the 3465 new lines as written:** 0 errors, 0 warnings, no fix. The three records replay to their
+  digests. No `bad tint colour` line: the two new tint keys are found.
+- **The engine draws the same body as our reference** in all eight stills (standing, run, apex, landing, the
+  wheel after a strike, the plant on the bollard, the spring, the fold): no part missing, detached or left at
+  the origin. 72 props instead of 50 cost about 2 frames a second (129.3 against 131.2, off-screen).
+- **Round K2's values hold as committed** (lane 0.02, wall 0.04, house row 30.6). **The plate works:** "Hepsi
+  yandı" is readable at the goal's end; 904 pixels is the right width.
+- **The coat: `#7F8791`, decided from the helper's pair of stills.** With the pale coat her arms and the coat's
+  panels merged with her trunk into one pale shape; with the mid blue-grey they separate and her whole body
+  still stands out from the street (2.5 against her background; the bound is 1.6). In the generator and
+  `probe_feel.json` now (three one-line changes in the main checkout; no build ran on them here: the next
+  pass's tests and gate run on the merged tree). **The zip of this round still has the pale coat.**
+- **The owner's zip:** `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_3fa6143.zip`, 250.7 MB, build `3fa6143`,
+  proof table clean (no music, no Epic sample content, no generated meshes, 16 backdrop files). **Its first
+  start was not tried** (that needs the screen). For his eyes, not to send on.
+- **What I saw in the stills, plainly:** the leap past the lantern-lit house is the first picture of this build
+  in which a living figure and the street belong to one image. And three things spoil it: (1) the strip in
+  front is still a flat dark slab over the lower third, with bare boxes for zone 1's steps; (2) the posts are
+  white rods; (3) she is a pale doll of smooth capsules with a blank face. (1) and (2) are the strip's dressing
+  (step three of §34), (3) is the real heroine's mesh on this skeleton. Also new: a large pale, cloudy wall
+  stands in the middle of the picture behind post 4 (the backdrop's own gap-filler): street round 4.
+- **Still owed on the PC when he is away:** the on-screen / off-screen pair (B-029 stays under "to verify"),
+  F1's frame rate, the zip's first start, four stills by hand, a ten-second recording.
+- A permission rule on the PC refused a delete inside `C:\Sunturn`; the helper moved the file instead and did
+  not retry. Correct.

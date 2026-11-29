@@ -234,7 +234,7 @@ const char* tint_hex(stdemo::LabTint t) {
     switch (t) {
         case stdemo::LabTint::Body: return "#F4F0E9";
         case stdemo::LabTint::BodyFar: return "#DCD6CC";
-        case stdemo::LabTint::Coat: return "#C9C1B3";
+        case stdemo::LabTint::Coat: return "#7F8791";   // PC round L (2026-11-29): the pale #C9C1B3 merged her arms and the coat's panels with her trunk in the engine
         case stdemo::LabTint::Pole: return "#8B6F4E";
         case stdemo::LabTint::Brass: return "#C8A050";
         case stdemo::LabTint::Chalk: return "#ECE7DD";
@@ -352,7 +352,7 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     s += "    \"recording\": \"oturum kaydediliyor\",\n";
     s += "    \"recording_en\": \"the session is being recorded\"\n";
     s += "  },\n";
-    s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#C9C1B3\", \"pole\": \"#8B6F4E\", "
+    s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#7F8791\", \"pole\": \"#8B6F4E\", "
          "\"brass\": \"#C8A050\", \"chalk\": \"" + std::string(dusk ? dusk_chalk : "#ECE7DD") +
          "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
          "\"pigeon\": \"#8E8C8F\", \"dark\": \"#4A423A\", \"scarf\": \"#922B2F\"},\n";
