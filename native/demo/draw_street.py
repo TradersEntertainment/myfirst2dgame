@@ -111,7 +111,7 @@ def card_corners(card):
     return [(x0, y + h, z), (x1, y + h, z), (x1, y, z), (x0, y, z)]
 
 
-def draw_card(canvas, cam, card, path):
+def draw_card(canvas, cam, card, path, depth=None):
     pic = Image.open(path).convert('RGBA')
     pw, ph = pic.size
     corners = card_corners(card)   # image TL, TR, BR, BL
@@ -125,6 +125,75 @@ def draw_card(canvas, cam, card, path):
     a = np.array(layer)
     a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)   # the cut-out (alphaMode MASK, 0.5)
     canvas.alpha_composite(Image.fromarray(a))
+    if depth is not None:
+        depth.add_card(card, a[..., 3] > 0)
+
+
+class Depth:
+    """What the draft has drawn so far, as the engine's depth buffer sees it: per pixel, the distance along the camera's
+    forward axis to the nearest drawn surface (inf: nothing). The ground's tiles are drawn with a depth test against it
+    (ground fix, 2026-11-29: the painter's order hid that the strip's block cut through the wall tiles; the engine's
+    depth test did not). The boxes are whole boxes (all six faces, as the engine's cube), the cards their cut-out planes."""
+
+    def __init__(self, cam):
+        self.cam = cam
+        self.z = np.full((H, W), np.inf, np.float32)
+        self._rays = None
+
+    def rays(self):
+        """(H, W, 3) ray directions through the pixels' centres, scaled so their forward component is 1."""
+        if self._rays is None:
+            c = self.cam
+            xs = (np.arange(W) + 0.5 - W / 2.0) / c.fpx
+            ys = (np.arange(H) + 0.5 - H / 2.0) / c.fpx
+            self._rays = (c.f[None, None, :] + xs[None, :, None] * c.r[None, None, :] -
+                          ys[:, None, None] * c.u[None, None, :])
+        return self._rays
+
+    def _window(self, corners):
+        """The pixel rectangle the given scene points project into (clipped to the frame), or None."""
+        xs, ys = [], []
+        for q in corners:
+            (sx, sy), zc = self.cam.project(q)
+            if zc <= 0.1:
+                return (0, W, 0, H)
+            xs.append(sx)
+            ys.append(sy)
+        x0, x1 = max(0, int(math.floor(min(xs))) - 1), min(W, int(math.ceil(max(xs))) + 2)
+        y0, y1 = max(0, int(math.floor(min(ys))) - 1), min(H, int(math.ceil(max(ys))) + 2)
+        if x1 <= x0 or y1 <= y0:
+            return None
+        return (x0, x1, y0, y1)
+
+    def add_box(self, pos, scale):
+        cx, y0, cz = pos
+        w, h, d = scale
+        lo = np.array([cx - w / 2.0, y0, cz - d / 2.0])
+        hi = np.array([cx + w / 2.0, y0 + h, cz + d / 2.0])
+        win = self._window([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        if win is None:
+            return
+        x0, x1, y0p, y1p = win
+        d3 = self.rays()[y0p:y1p, x0:x1]
+        p = self.cam.p
+        with np.errstate(divide='ignore', invalid='ignore'):
+            t1 = (lo - p) / d3
+            t2 = (hi - p) / d3
+        tn = np.nanmax(np.minimum(t1, t2), axis=2)
+        tf = np.nanmin(np.maximum(t1, t2), axis=2)
+        hit = (tn <= tf) & (tf > 0.1)
+        t = np.where(tn > 0.1, tn, tf)
+        sub = self.z[y0p:y1p, x0:x1]
+        np.minimum(sub, np.where(hit, t, np.inf).astype(np.float32), out=sub)
+
+    def add_card(self, card, mask):
+        f = card.get('facing', 'front')
+        axis, at = {'front': (2, card['z']), 'up': (1, card['y'])}.get(f, (0, card['x']))
+        d3 = self.rays()
+        with np.errstate(divide='ignore', invalid='ignore'):
+            t = (at - self.cam.p[axis]) / d3[..., axis]
+        t = np.where(mask & (t > 0.1), t, np.inf).astype(np.float32)
+        np.minimum(self.z, t, out=self.z)
 
 
 def back_top(card, files, x):
@@ -198,6 +267,9 @@ class Kit:
         k = probe.get('kit') or {}
         self.pieces = k.get('pieces', [])
         self.covers = k.get('covers', [])
+        # ground fix: the strip's blocks the ground stands in (drawn only while it is not complete) and its dark bed
+        self.ground_stand_in = k.get('ground_stand_in', [])
+        self.ground_bed = k.get('ground_bed', [])
         self.cache = {}
         self.meshes = {}
         ground = [p for p in self.pieces if p['role'] in GROUND_ROLES]
@@ -216,13 +288,25 @@ class Kit:
             self.meshes[asset] = _read_kit_glb(path) if os.path.exists(path) else None
         return self.meshes[asset]
 
-    def draw_ground(self, canvas, cam, response=None):
-        """Every wall and top tile, as one painter's list of triangles (far first). Nothing unless the ground is complete.
-        response: per channel, what the dusk engine makes of a surface's colour (default K2_RESPONSE, measured in round
-        K2 on the lane's flat top); the fixed light only models its relief about that."""
+    def ground_statics(self):
+        """The lab's shapes that go with the ground (probe_feel.json kit "ground_stand_in" / "ground_bed", as
+        kit_frame_statics gives them): the strip's blocks under the ground when it is not complete, its dark bed when it
+        is."""
+        g = self.ground_stand_in if not self.ground_complete else self.ground_bed
+        return [dict(s) for s in g]
+
+    def draw_ground(self, canvas, cam, response=None, depth=None):
+        """Every wall and top tile, with a depth test against what is drawn already (depth: a Depth; None: an empty
+        one), as the engine draws them: each triangle is sampled densely in the scene (about 1.6 samples per pixel along
+        its longest edge), every sample projected; per pixel the nearest sample wins, and is drawn only where it is nearer
+        than depth's surface. Nothing unless the ground is complete. response: per channel, what the dusk engine makes of
+        a surface's colour (default K2_RESPONSE, measured in round K2 on the lane's flat top); the fixed light only models
+        its relief about that."""
         resp = np.asarray(K2_RESPONSE if response is None else response, dtype=float)
         if not self.ground_complete:
             return
+        if depth is None:
+            depth = Depth(cam)
         tris, cols = [], []
         half_w = (W / 2.0) / cam.fpx
         for p in self.pieces:
@@ -255,12 +339,42 @@ class Kit:
         sx = W / 2.0 + (d @ cam.r) / zc * cam.fpx
         sy = H / 2.0 - (d @ cam.u) / zc * cam.fpx
         vis = (sx.max(1) >= 0) & (sx.min(1) <= W) & (sy.max(1) >= 0) & (sy.min(1) <= H)
-        order = np.argsort(-zc.mean(1)[vis], kind='stable')
-        sx, sy, col = sx[vis][order], sy[vis][order], col[vis][order]
-        dr = ImageDraw.Draw(canvas)
-        for i in range(len(sx)):
-            c = (int(col[i, 0]), int(col[i, 1]), int(col[i, 2]), 255)
-            dr.polygon([(sx[i, 0], sy[i, 0]), (sx[i, 1], sy[i, 1]), (sx[i, 2], sy[i, 2])], fill=c, outline=c)
+        q, col, sx, sy = q[vis], col[vis], sx[vis], sy[vis]
+        # samples per edge: by the triangle's longest edge on the screen, in a few buckets
+        edge = np.max(np.stack([np.hypot(sx[:, a] - sx[:, b], sy[:, a] - sy[:, b]) for a, b in ((0, 1), (1, 2), (2, 0))], 1), 1)
+        need = np.ceil(edge * 1.6).astype(int) + 1
+        buckets = np.array([2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256])
+        nb = buckets[np.minimum(np.searchsorted(buckets, need), len(buckets) - 1)]
+        lins, zs, ids = [], [], []
+        for n in np.unique(nb):
+            sel = np.nonzero(nb == n)[0]
+            bary = np.array([(i / n, j / n, 1.0 - (i + j) / n) for i in range(n + 1) for j in range(n + 1 - i)])
+            for s0 in range(0, len(sel), max(1, 2000000 // len(bary))):
+                part = sel[s0:s0 + max(1, 2000000 // len(bary))]
+                pts = np.einsum('kb,tbc->tkc', bary, q[part]) - cam.p
+                z = pts @ cam.f
+                px = np.floor(W / 2.0 + (pts @ cam.r) / z * cam.fpx).astype(np.int64)
+                py = np.floor(H / 2.0 - (pts @ cam.u) / z * cam.fpx).astype(np.int64)
+                ok = (z > 0.1) & (px >= 0) & (px < W) & (py >= 0) & (py < H)
+                lins.append((py * W + px)[ok])
+                zs.append(z[ok].astype(np.float32))
+                ids.append(np.broadcast_to(part[:, None], z.shape)[ok])
+        if not lins:
+            return
+        lin, z, tid = np.concatenate(lins), np.concatenate(zs), np.concatenate(ids)
+        order = np.lexsort((z, lin))
+        lin, z, tid = lin[order], z[order], tid[order]
+        first = np.r_[True, lin[1:] != lin[:-1]]
+        lin, z, tid = lin[first], z[first], tid[first]
+        win = z < depth.z.ravel()[lin] - 1e-4          # the depth test
+        lin, z, tid = lin[win], z[win], tid[win]
+        a = np.array(canvas)
+        flat = a.reshape(-1, 4)
+        flat[lin, :3] = col[tid]
+        flat[lin, 3] = 255
+        canvas.paste(Image.fromarray(a))
+        dz = depth.z.ravel()
+        dz[lin] = z
 
     def _load(self, asset):
         if asset not in self.cache:
@@ -409,9 +523,44 @@ def draw_kit_statics(canvas, cam, kit, roles=ALL_ROLES, backs=None, behind=None)
         if behind is not None and behind_back_card(p, backs or []) != behind:
             continue
         if kit.draw(canvas, cam, p['asset'], p['pos']):
+            draw_marks(canvas, cam, p)          # ground fix: its strike marks on its own surface, at rest
             continue
         for t in p.get('stand_in', []):
             draw_box(dr, cam, t['pos'], t['scale'], t.get('tint', '#808080'))
+
+
+def strip_statics(probe, kit=None):
+    """The lab's box and cylinder shapes the engine draws, far to near: probe_feel.json "statics" and, with the kit, the
+    shapes that go with its ground (Kit.ground_statics: the blocks while the ground is incomplete, its bed when it is)."""
+    out = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
+    if kit is not None:
+        out += [s for s in kit.ground_statics() if s['asset'] in ('shape_cube', 'shape_cylinder')]
+    out.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
+    return out
+
+
+MARK_M = 0.05          # st_feel_lab.h lab_kit_mark_m
+MARK_TINT = '#9A7840'  # st_feel_lab.h lab_polish_tint
+
+
+def draw_mark(canvas, cam, centre, k=DUSK):
+    """One strike mark (a flat disc of worn brass, MARK_M across, facing the camera; no outline), drawn flat in its
+    colour (the engine lights it: it glints only in a flame's light)."""
+    (sx, sy), zc = cam.project(centre)
+    if zc <= 0.1:
+        return
+    (ex, _), _ = cam.project((centre[0] + MARK_M / 2.0, centre[1], centre[2]))
+    r = max(0.5, abs(ex - sx))
+    ImageDraw.Draw(canvas).ellipse([sx - r, sy - r, sx + r, sy + r], fill=hexrgb(MARK_TINT, k))
+
+
+def draw_marks(canvas, cam, piece, origin=None, roll_deg=0.0, k=DUSK):
+    """A piece's strike marks (probe_feel.json kit "marks": the middle in its origin's frame), turned with it."""
+    o = piece['pos'] if origin is None else origin
+    c, s_ = math.cos(math.radians(roll_deg)), math.sin(math.radians(roll_deg))
+    for m in piece.get('marks', []):
+        x, y, z = m['at']
+        draw_mark(canvas, cam, (o[0] + x * c - y * s_, o[1] + x * s_ + y * c, o[2] + z), k)
 
 
 def feet_y(blocks, x):
@@ -439,12 +588,14 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
         if c['asset'] in files and os.path.exists(files[c['asset']]):
             draw_card(canvas, cam, c, files[c['asset']])
     dr = ImageDraw.Draw(canvas)
-    statics = [s for s in probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
-    statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
+    statics = strip_statics(probe, kit)
+    depth = Depth(cam) if kit is not None else None
     for s in statics:
         skin = dressed and abs(s['scale'][1] - 0.01) < 1e-6
         draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'), response=K2_RESPONSE if skin else None,
                  sides=sides and s['scale'][0] >= 0.5 and not skin)
+        if depth is not None:
+            depth.add_box(s['pos'], s['scale'])
     # pass S: the strip's faces stand a hair in front of the blocks: drawn over their flat fronts. Pass S2a round 2,
     # painter's order for what a sketch has no depth test for: the lane's back (upright, behind the lane), the tops
     # (lowest first), the flanks, then the faces
@@ -463,7 +614,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
         draw_kit_statics(canvas, cam, kit, backs=backs, behind=True)
     for c in sorted(near, key=rank):
         if c['asset'] in files and os.path.exists(files[c['asset']]):
-            draw_card(canvas, cam, c, files[c['asset']])
+            draw_card(canvas, cam, c, files[c['asset']], depth)
     dr = ImageDraw.Draw(canvas)
     # the posts, bollards and their brass stand on the lane behind the faces' plane, never under a face card:
     # drawn again so a card's flat quad (a sketch has no depth test) never covers them; round 2: a post standing
@@ -472,7 +623,7 @@ def render(x, probe, strip, files, cards, fonts, dressed=False, clean=False, fig
     if kit is not None:
         # stage 2: the ground's tiles from their GLBs (when complete), then the pieces (stage 1's renders) where the lab's
         # shapes were; a missing render: the stand-in shapes
-        kit.draw_ground(canvas, cam)
+        kit.draw_ground(canvas, cam, depth=depth)
         draw_kit_statics(canvas, cam, kit, backs=backs, behind=False)
         dr = ImageDraw.Draw(canvas)
     for s in statics:

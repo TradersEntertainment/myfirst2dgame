@@ -1,0 +1,82 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_wall_garden_mx_w122",
+  "set": "kit",
+  "category": "kit",
+  "tags": [
+    "kit",
+    "playkit",
+    "static"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_wall_garden_mx_w122.glb",
+  "fileBytes": 1536308,
+  "glb_sha1": "dd1260ea5e10f9dc0436b42997415f5d3bb4ffde",
+  "bounds": {
+    "min": [
+      1.22,
+      -1.1977,
+      0.0178
+    ],
+    "max": [
+      4.8075,
+      1.2545,
+      0.4914
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    3.5875,
+    2.4523,
+    0.4736
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 4346,
+  "budget": 15000,
+  "materials": [
+    "opaque_stone"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 1116519
+    },
+    {
+      "name": "Color_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 178615
+    },
+    {
+      "name": "ORM_01a2211d-81ec-7bdb-9850-9f92811b3bf9",
+      "mime": "image/jpeg",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 86780
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/kit/pk_wall_garden_mx_w122.jpg",
+  "generator": "pipeline/cozykit/kit.py",
+  "source_hash": "744c0d0325d92d69874f8b8edfcd6cfe4df98899",
+  "kit_version": "1.0",
+  "notes": "playkit pk_wall_garden (wall_tile): mirrored across x (baked), cut at x +1.220 m of its origin (x 89.60: where the wall tile before it ends, behind that one's pier); origin its centre on its front plane; the garden wall's clean back face (6.9 x 1.66 m in the piece) at 1.410; origin at its centre on its front plane"
+}

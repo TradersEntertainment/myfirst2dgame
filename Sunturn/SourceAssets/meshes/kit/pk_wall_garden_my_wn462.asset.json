@@ -1,7 +1,7 @@
 {
   "format": "cozykit-sidecar/1",
   "profile": "kit",
-  "assetId": "pk_wall_garden_mx_en301",
+  "assetId": "pk_wall_garden_my_wn462",
   "set": "kit",
   "category": "kit",
   "tags": [
@@ -11,27 +11,27 @@
   ],
   "default_layer": "play",
   "sway": "none",
-  "file": "pk_wall_garden_mx_en301.glb",
-  "fileBytes": 1466140,
-  "glb_sha1": "b42358fc93b6cb521eab44f06eaa0ca46dab086c",
+  "file": "pk_wall_garden_my_wn462.glb",
+  "fileBytes": 1783164,
+  "glb_sha1": "46c70fd41fcf15a5cebbb7ff4c0c3fe6d5820d6f",
   "bounds": {
     "min": [
-      -4.8894,
-      -1.2023,
-      -0.1395
+      -4.62,
+      -1.2545,
+      -0.3282
     ],
     "max": [
-      -3.009,
-      1.2118,
+      4.8894,
+      1.2039,
       0.5079
     ],
     "space": "S",
     "units": "m"
   },
   "size": [
-    1.8804,
-    2.4141,
-    0.6474
+    9.5094,
+    2.4585,
+    0.8361
   ],
   "origin": "custom",
   "front": [
@@ -39,7 +39,7 @@
     0,
     -1
   ],
-  "triangles": 2411,
+  "triangles": 11968,
   "budget": 15000,
   "materials": [
     "opaque_stone"
@@ -74,9 +74,9 @@
     }
   ],
   "sockets": {},
-  "preview": "previews/assets/kit/pk_wall_garden_mx_en301.jpg",
+  "preview": "previews/assets/kit/pk_wall_garden_my_wn462.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "8cc77e5b72a37e91936e6363b34bb5cad9293767",
+  "source_hash": "2849ac9f50267e16a0886d4bd8746a1a957fb02a",
   "kit_version": "1.0",
-  "notes": "playkit pk_wall_garden (wall_tile): mirrored across x (baked), cut at x -3.009 m of its origin (the ground's east limit, x 93.0); origin its centre on its front plane; the garden wall's clean back face (6.9 x 1.66 m in the piece) at 1.410; origin at its centre on its front plane"
+  "notes": "playkit pk_wall_garden (wall_tile): flipped (mirrored across y) (baked), cut at x -4.620 m of its origin (the ground's west limit, x 52.4); origin its centre on its front plane; the garden wall's clean back face (6.9 x 1.66 m in the piece) at 1.410; origin at its centre on its front plane"
 }

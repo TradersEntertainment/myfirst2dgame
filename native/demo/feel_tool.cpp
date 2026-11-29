@@ -166,6 +166,10 @@ constexpr double end_wall_drawn_top = 4.0;
 // which no card can cover (the round-M stills): a shaded flank of the pier, not a pale slab.
 constexpr double east_wall_drawn_top = 4.3;
 const char* east_wall_tint = "#2E2A25";
+// Ground fix (2026-11-29): the kit's ground's bed, seen only through the few gaps between the wall's stones and between
+// the slabs' rows (3.5 % and 4.9 % of their cells) and at the west lip's flank: the dark of a deep joint, the void's own
+// dark back (#1C1B1A) a step lighter so a gap reads as depth in the stone, not as a hole in the picture.
+const char* ground_bed_tint = "#24211E";
 
 // Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values were
 // chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
@@ -272,7 +276,8 @@ const char* tint_hex(stdemo::LabTint t) {
 }
 
 const char* tint_hex_dusk(stdemo::LabTint t) {
-    return t == stdemo::LabTint::Chalk ? dusk_chalk : tint_hex(t);
+    // ground fix (PC round Kit): at dusk the polished patches are worn brass at a low level, not pale cream squares
+    return t == stdemo::LabTint::Chalk ? dusk_chalk : (t == stdemo::LabTint::Polish ? stdemo::lab_polish_tint : tint_hex(t));
 }
 
 std::string minutes_json(std::int32_t m) {
@@ -344,9 +349,20 @@ std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
          "as a generated piece (assets of the set kit, cozykit/kit.py, from " + source + "). role post / lantern / bollard / bell / board: "
          "a moving part the lab draws at its strike point (point; its origin is the pivot, pos is its rest); gallows / sign_post / "
          "door_lamp / wall / top: a static at pos, scale 1, no rotation. stand_in: the lab's pale shapes drawn when the piece's mesh is "
-         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. Presentation only.\",\n";
+         "not imported (never nothing). covers: the strip's cards hidden when every wall and top piece is imported. marks: a piece's strike marks (point, "
+         "the mark's middle in its origin's frame), drawn as small worn-brass discs on its own surface while its mesh is there "
+         "(its stand-in carries the old polished patch). ground_stand_in: "
+         "the strip's blocks under the ground (taken out of statics), drawn while the ground is not complete; ground_bed: drawn "
+         "in their place when it is (set back behind the wall tiles' rubble and under the top tiles: the dark between the stones). "
+         "Presentation only.\",\n";
     s += "    \"covers\": [";
     for (std::size_t i = 0; i < kit.covers.size(); ++i) s += std::string(i > 0 ? ", " : "") + "\"" + kit.covers[i] + "\"";
+    s += "],\n";
+    // ground fix: the strip's blocks the ground covers (drawn while it is not complete) and its bed (drawn when it is)
+    s += "    \"ground_stand_in\": [";
+    for (std::size_t i = 0; i < kit.ground_stand_in.size(); ++i) s += std::string(i > 0 ? ", " : "") + static_json(kit.ground_stand_in[i]);
+    s += "],\n    \"ground_bed\": [";
+    for (std::size_t i = 0; i < kit.ground_bed.size(); ++i) s += std::string(i > 0 ? ", " : "") + static_json(kit.ground_bed[i]);
     s += "],\n    \"pieces\": [\n";
     const stdemo::Strip strip = stdemo::default_strip();
     for (std::size_t i = 0; i < kit.pieces.size(); ++i) {
@@ -354,6 +370,15 @@ std::string kit_json(const stdemo::LabKit& kit, const std::string& source) {
         s += "      {\"asset\": \"" + p.asset + "\", \"thing\": \"" + p.thing + "\", \"role\": \"" + stdemo::kit_role_name(p.role) +
              "\", \"pos\": [" + num(static_cast<double>(p.pos.x)) + ", " + num(static_cast<double>(p.pos.y)) + ", " + num(static_cast<double>(p.pos.z)) + "]";
         if (p.point >= 0) s += ", \"point\": \"" + strip.world.points[static_cast<std::size_t>(p.point)].id + "\"";
+        if (!p.marks.empty()) {
+            s += ", \"marks\": [";
+            for (std::size_t k = 0; k < p.marks.size(); ++k) {
+                const stdemo::LabKitMark& m = p.marks[k];
+                s += std::string(k > 0 ? ", " : "") + "{\"point\": \"" + strip.world.points[static_cast<std::size_t>(m.point)].id + "\", \"at\": [" +
+                     num(static_cast<double>(m.at.x)) + ", " + num(static_cast<double>(m.at.y)) + ", " + num(static_cast<double>(m.at.z)) + "]}";
+            }
+            s += "]";
+        }
         if (!p.stand_in.empty()) {
             s += ", \"stand_in\": [";
             for (std::size_t k = 0; k < p.stand_in.size(); ++k) s += std::string(k > 0 ? ", " : "") + static_json(p.stand_in[k]);
@@ -434,7 +459,7 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     s += "  },\n";
     s += "  \"looks\": {\"body\": \"#F4F0E9\", \"body_far\": \"#DCD6CC\", \"coat\": \"#7F8791\", \"pole\": \"#8B6F4E\", "
          "\"brass\": \"#C8A050\", \"chalk\": \"" + std::string(dusk ? dusk_chalk : "#ECE7DD") +
-         "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"#F6E7BE\", "
+         "\", \"iron\": \"#5E5A55\", \"glass\": \"#E9EEF0\", \"polish\": \"" + std::string(dusk ? stdemo::lab_polish_tint : "#F6E7BE") + "\", "
          "\"pigeon\": \"#8E8C8F\", \"dark\": \"#4A423A\", \"scarf\": \"#922B2F\"},\n";
     if (dusk) {
         s += look_json();
@@ -468,6 +493,32 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
         const double top = west_end ? end_wall_drawn_top : (east_end ? east_wall_drawn_top : static_cast<double>(b.y1));   // drawn top (presentation)
         const double h = top - static_cast<double>(b.y0);
         const double d = static_cast<double>(b.z1) - static_cast<double>(b.z0);
+        if (dusk && !kit.empty() && kit.has_ground_x && kit.has_bed && b.solid && !b.round && b.look != stdemo::StripLook::Void &&
+            b.x0 >= kit.ground_x0 - 0.01f && b.x1 <= kit.ground_x1 + 0.01f) {
+            // ground fix: a block the kit's ground covers (with its lane skin) is the ground's stand-in, drawn only while the
+            // ground is not complete; its bed is the same block set back behind the wall tiles and under the top tiles
+            const std::string tint = east_end ? east_wall_tint : look_tint_dusk(b.look);
+            stdemo::LabStatic blk;
+            blk.asset = "shape_cube";
+            blk.pos = st::Vec3{static_cast<float>(cx), b.y0, static_cast<float>(cz)};
+            blk.scale = st::Vec3{static_cast<float>(w), static_cast<float>(h), static_cast<float>(d)};
+            blk.tint = tint;
+            blk.shadows = true;
+            kit.ground_stand_in.push_back(blk);
+            stdemo::LabStatic skin = blk;
+            skin.pos.y = static_cast<float>(top - 0.006);
+            skin.scale.y = 0.01f;
+            skin.tint = dusk_lane_top;
+            kit.ground_stand_in.push_back(skin);
+            stdemo::LabStatic bed;
+            bed.asset = "shape_cube";
+            bed.pos = st::Vec3{static_cast<float>(cx), b.y0, 0.5f * (kit.bed_front_z + b.z1)};
+            bed.scale = st::Vec3{static_cast<float>(w), kit.bed_top_y - b.y0, b.z1 - kit.bed_front_z};
+            bed.tint = ground_bed_tint;
+            bed.shadows = true;
+            kit.ground_bed.push_back(bed);
+            continue;
+        }
         if (b.round && !kit.empty()) {
             // stage 2: a door-lamp post the kit replaces (its piece stands at the same x): its stand-in
             stdemo::LabKitPiece* door = nullptr;
@@ -506,9 +557,12 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     stdemo::zone2_statics_owned(strip, iron, owner);
     for (std::size_t k = 0; k < iron.size(); ++k) {
         const stdemo::LabPart& p = iron[k];
-        // stage 2: a shape of a thing the kit draws goes to that piece's stand-in (a polished patch has no owner: it stays)
-        if (stdemo::LabKitPiece* piece = owner[k].empty() ? nullptr :
-                kit_piece(owner[k], {stdemo::LabKitRole::Post, stdemo::LabKitRole::Bollard, stdemo::LabKitRole::Gallows})) {
+        // stage 2: a shape of a thing the kit draws goes to that piece's stand-in; ground fix: a polished patch too, when the
+        // piece carries its own strike marks (they replace it while its mesh is there)
+        stdemo::LabKitPiece* piece = owner[k].empty() ? nullptr :
+                kit_piece(owner[k], {stdemo::LabKitRole::Post, stdemo::LabKitRole::Bollard, stdemo::LabKitRole::Gallows});
+        if (piece != nullptr && p.tint == stdemo::LabTint::Polish && piece->marks.empty()) piece = nullptr;
+        if (piece != nullptr) {
             piece->stand_in.push_back(stand_in_of(p, dusk));
             continue;
         }

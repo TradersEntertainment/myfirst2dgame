@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_board_sign_2.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "ba4c7dc84d6339204c4da6c2d01ebc4690a037d7",
+  "source_hash": "53341aa5a73cccf2bc3f8025ce679f04117a0eed",
   "kit_version": "1.0",
   "notes": "playkit pk_board_sign_2 (sign_board); origin the pivot; board at 0.75; its two chains lengthened to 0.51 m by 8 copies of the piece's own chain"
 }

@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_top_tread2_mx_e070.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "d4ec2ff4f1ee4da895938aa1e2c770d12ddb1899",
+  "source_hash": "d7e474c17a96ac1bebf058ab324b1bad134925f7",
   "kit_version": "1.0",
   "notes": "playkit pk_top_tread2 (top_tile): mirrored across x (baked), cut at x +0.700 m of its origin (the ground's east limit, x 93.0); origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
 }

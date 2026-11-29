@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_bell.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "e7317f315c7e5b10fe75fc981a682fc659742193",
+  "source_hash": "4e5c4aa034ac62c453ca78b4d17bffb0648727a0",
   "kit_version": "1.0",
   "notes": "playkit pk_bell (bell); origin the pivot; bell, clapper, pull chain and ring and the hanger link, at 1.47; darkened by code from verdigris (mean sRGB 0.33 0.34 0.28) to an old dark bronze (0.29 0.21 0.12)"
 }

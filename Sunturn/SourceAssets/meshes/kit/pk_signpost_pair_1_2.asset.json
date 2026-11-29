@@ -104,7 +104,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_signpost_pair_1_2.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "45dd7147c22ffd88aed74f211b7ddd892f29de0e",
+  "source_hash": "ea0888d4a852243d4b6d20f129a31a30f3f8598a",
   "kit_version": "1.0",
   "notes": "playkit pk_signpost_pair_1_2 (sign_post); origin the foot; post at x 72.95 carrying sign_1 and sign_2; the shop sign's arm at 0.75, its straight bar lengthened by [0.35, 0.35] m"
 }

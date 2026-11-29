@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_top_tread3_w000.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "197a3c9fb28472fae54e7434cf993f6550a078df",
+  "source_hash": "cc390894e2e4dd9394472f13a3cfd93310b96c3d",
   "kit_version": "1.0",
   "notes": "playkit pk_top_tread3 (top_tile): cut at x +0.000 m of its origin (the ground's west limit, x 52.4); origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
 }

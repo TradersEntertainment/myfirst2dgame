@@ -28,6 +28,21 @@ What it does to stage 1's files (pure Python: no Blender; byte-stable for the sa
     as stage 2a left them (the strip's own cards);
   - the cards the kit's ground covers (pipeline/backdrop/serit/lab_cards.json: a front face or a top lying wholly
     inside the limits) are named in lab_kit.json "covers": the lab hides them only when every ground tile is there.
+Ground fix (2026-11-29, after PC round Kit: the strip's block, drawn in front of the wall, hid 82 % of its rubble):
+  - the TOP tiles stand so that their walking surface (the highest point in each 2 cm cell seen from above) is at the
+    rule's lane top on average: each tile's y is the lane top less its own mean surface (the cells within 5 cm of its
+    median: the stair's nose turning down is not walked on). Before: +0.3 .. +3.1 cm by tile, +1.8 cm on average;
+    and the crowns of single stones that stood more than CROWN_M above the tile's mean surface are BAKED down to it
+    (her feet stand on the rule's surface; the stone keeps its own relief of a centimetre or two);
+  - the WALL tiles stand WALL_LIFT higher than stage 1 put them, so that their top reaches up behind the slabs' nose
+    (stage 1 left the wall's top under the nose in only two columns of three: a thin dark gap), and are laid along x by
+    their solid width (lay_walls: stage 1's 9.687 m pitch left their ragged ends 0.2 to 0.4 m apart); the first one is
+    cut straight at the ground's west limit, the void's lip, through the garden wall's own pier, which is its west end;
+    the last one stands with its pier's solid face on the east limit, keeping that pier's own end stones (up to 0.17 m
+    past it), and is cut on its west side behind the pier of the one before;
+  - lab_kit.json "bed": where the lab's dark bed stands when the ground is complete, in place of the strip's block
+    it covers (that block's front face at z -0.80 cut through the wall's rubble): its front behind the wall tiles'
+    deepest point, its top under the top tiles' lowest walked point (feel_tool probe-json builds it from the block).
 """
 import hashlib
 import io
@@ -50,6 +65,21 @@ GROUND_X = (52.4, 93.0)          # stage 1's coverage (playkit/ground.py layout(
 # kinds the lab moves although the manifest's 'moving' is false (they ring / jolt when struck; the sidecar's tag)
 LAB_MOVING_KINDS = ('lamp_post', 'lamp_post_plain', 'bollard')
 CUT_SLACK = 0.10                 # a tile may overhang a limit by this much uncut
+LANE_Y = -0.46                   # the rule's lane top (the strip's block top; stage 1's table "lane_y")
+CROWN_M = 0.025                  # ground fix: a top tile's stone crowns are baked down to this above its mean surface
+WALL_LIFT = 0.04                 # ground fix: the wall tiles stand this much higher than stage 1's layout
+WALL_OVERLAP = 0.06              # ground fix: neighbouring wall tiles' solid ends overlap this much (lay_walls)
+WALL_END_SLACK = 0.25           # ground fix: the last wall tile's pier keeps its own end stones this far past the east limit
+WALL_SOLID = 0.85                # ground fix: a column of a wall tile is solid when this much of its height is stone
+BED_GAP = 0.02                   # ground fix: the bed's front this far behind the wall tiles' deepest point
+SURFACE_CELL = 0.02              # the cell of the walking surface (m)
+# ground fix, item 5: the strike marks (metal worn bright where a pole has struck it for years) on the pieces' own surface
+TABLE = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'play_line_table.json')   # stage 1's rule points per thing
+MARK_POINTS = {'post': ('bar', 'crown', 'bracket'), 'lantern': ('port',), 'bollard': ('cap',), 'bell': ('bell',),
+               'board': ('board',)}
+LAB_POINT = {'cap': 'top', 'board': 'sign'}     # the table's name -> the lab's strike point name
+MARK_RADII = (0.04, 0.07, 0.10)  # how far from the rule's point (in x / y) the piece's surface is looked for, nearest first
+MARK_PROUD = 0.003               # the mark's middle this far in front of the surface (it is 4 mm thick)
 DEFAULT_MANIFEST = os.path.join(paths.PIPELINE_DIR, 'playkit', 'out', 'manifest.json')
 LAB_CARDS = os.path.join(paths.PIPELINE_DIR, 'backdrop', 'serit', 'lab_cards.json')
 PIECE_RENDERS = os.path.join(paths.REPO, 'previews', 'feel_lab', 'kit', 'pieces')
@@ -201,6 +231,112 @@ def x_extent(prims):
     return (min(float(p[0][:, 0].min()) for p in prims), max(float(p[0][:, 0].max()) for p in prims))
 
 
+def _samples(prims, spacing=0.01):
+    """Points on every triangle (glTF space), no farther apart than about `spacing` along any edge."""
+    out = []
+    for pos, nrm, uv, idx, m in prims:
+        tri = pos[idx]
+        edge = np.max(np.linalg.norm(tri[:, [1, 2, 0]] - tri, axis=2), 1)
+        need = np.maximum(1, np.ceil(edge / spacing)).astype(int)
+        for n in np.unique(need):
+            sel = tri[need == n]
+            bary = np.array([(i / n, j / n, 1.0 - (i + j) / n) for i in range(n + 1) for j in range(n + 1 - i)])
+            out.append(np.einsum('kb,tbc->tkc', bary, sel).reshape(-1, 3))
+    return np.concatenate(out)
+
+
+def walking_surface(prims, offset=(0.0, 0.0, 0.0), cell=SURFACE_CELL):
+    """The surface seen from above: per cell of `cell` m in scene x / z, the highest point. Returns (n, 3) scene points
+    (x, y, z = -glTF z) moved by `offset`."""
+    p = _samples(prims)
+    p = np.stack([p[:, 0] + offset[0], p[:, 1] + offset[1], -p[:, 2] + offset[2]], 1)
+    key = np.floor(p[:, 0] / cell).astype(np.int64) * 1000003 + np.floor(p[:, 2] / cell).astype(np.int64)
+    order = np.lexsort((-p[:, 1], key))
+    k = key[order]
+    first = np.r_[True, k[1:] != k[:-1]]
+    return p[order][first]
+
+
+def front_surface(prims):
+    """Points on every triangle that faces the camera (scene normal toward -z), in scene space (x, y, -glTF z)."""
+    out = []
+    for pos, nrm, uv, idx, m in prims:
+        tri = pos[idx]
+        n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        keep = n[:, 2] > 0.3              # glTF +z is the scene's -z: toward the camera
+        if keep.any():
+            out.append(_samples([[pos, nrm, uv, idx[keep], m]], spacing=0.005))
+    if not out:
+        return np.zeros((0, 3))
+    p = np.concatenate(out)
+    return np.stack([p[:, 0], p[:, 1], -p[:, 2]], 1)
+
+
+def mark_on(front, target):
+    """The mark for a rule point at `target` (x, y in the piece's frame): the piece's surface nearest the camera within
+    MARK_RADII of it (the feature where the pole strikes), MARK_PROUD in front of it. None: no surface there."""
+    for r in MARK_RADII:
+        sel = np.hypot(front[:, 0] - target[0], front[:, 1] - target[1]) <= r
+        if sel.any():
+            q = front[sel][int(np.argmin(front[sel, 2]))]
+            return [round(float(q[0]), 4), round(float(q[1]), 4), round(float(q[2]) - MARK_PROUD, 4)]
+    return None
+
+
+def place_marks(pieces, prims_of, table, log=print):
+    """Every piece that carries a strike point gets "marks": [{"point": "<thing>.<point>", "at": [x, y, z]}], its origin's
+    frame (a hung part's origin is its pivot; the mark swings with it)."""
+    things = {t['id']: t for t in table.get('things', [])}
+    lane = float(table.get('lane_y', LANE_Y))
+    n = 0
+    for p in pieces:
+        names = MARK_POINTS.get(p['role'])
+        t = things.get(p['thing'])
+        if names is None or t is None:
+            continue
+        foot = t.get('foot') or [t.get('at_x', 0.0), lane]
+        front = front_surface(prims_of[p['asset']])
+        marks = []
+        for name in names:
+            if name not in t.get('rule', {}):
+                continue
+            dx, dy = t['rule'][name]
+            target = (foot[0] + dx - p['pos'][0], foot[1] + dy - p['pos'][1])
+            at = mark_on(front, target)
+            if at is None:
+                raise KitError('%s at %s: no surface of the piece within %.2f m of %s.%s' % (p['asset'], p['pos'], MARK_RADII[-1], p['thing'], name))
+            marks.append(dict(point='%s.%s' % (p['thing'], LAB_POINT.get(name, name)), at=at))
+            n += 1
+        if marks:
+            p['marks'] = marks
+    log('marks: %d strike marks on the pieces\' own surface' % n)
+
+
+def walked_mean(surface):
+    """A top tile's mean walking height (its own frame): the cells within 5 cm of its median (the stair's nose turning
+    down at its front edge is not walked on)."""
+    y = surface[:, 1]
+    keep = y >= np.median(y) - 0.05
+    return float(y[keep].mean())
+
+
+def crown(prims, limit):
+    """Bake every vertex standing above `limit` (glTF y) down to it, its normal turned up (a worn flat crown). Returns
+    (prims, number of vertices moved)."""
+    out, moved = [], 0
+    for pos, nrm, uv, idx, m in prims:
+        hi = pos[:, 1] > limit
+        if hi.any():
+            pos = pos.copy()
+            nrm = nrm.copy()
+            pos[hi, 1] = limit
+            nrm[hi] = (0.0, 1.0, 0.0)
+            moved += int(hi.sum())
+        out.append([pos, nrm, uv, idx, m])
+    return out, moved
+
+
 def pack(aid, src, prims, pieces):
     """The asset's GLB: the source's materials and pictures (bytes unchanged), our geometry and names."""
     js = src.json
@@ -254,6 +390,53 @@ def pack(aid, src, prims, pieces):
 # plan: what the lab places, and the assets that needs
 # ------------------------------------------------------------------------------------------------
 
+def solid_extent(prims, sx, cell=SURFACE_CELL, full=WALL_SOLID):
+    """A wall tile's solid width: the outermost columns (cell wide, in x after the mirror sx) in which at least `full` of
+    its height is stone. Its ends are ragged (the rubble's edge stones are round), 15 to 20 cm deep."""
+    p = _samples(prims)
+    ix = np.floor(p[:, 0] * sx / cell).astype(np.int64)
+    iy = np.floor(p[:, 1] / cell).astype(np.int64)
+    rows = int(iy.max() - iy.min() + 1)
+    cols, counts = np.unique(np.unique(ix * 1000003 + (iy - iy.min()))//1000003, return_counts=True)
+    solid = cols[counts >= full * rows]
+    if not len(solid):
+        raise KitError('a wall tile with no solid column')
+    return float(solid.min() * cell), float((solid.max() + 1) * cell)
+
+
+def lay_walls(man):
+    """Ground fix: the wall tiles' x, west to east (stage 1's variants and order kept): the first one's solid west edge on
+    the ground's west limit (the garden wall's own pier is that tile's west end: it stands at the void's lip), each next
+    one's solid west edge WALL_OVERLAP before the solid east edge of the one before (stage 1 laid them 9.687 m apart by
+    their full width of 9.70 m, so their ragged ends left dark gaps 0.2 to 0.4 m wide). The LAST one stands by its solid
+    east edge on the ground's east limit (its pier there: the kit's wall ends on a pier against the strip's coursed wall,
+    with its own end stones, not a cut through the rubble) and is cut on its west side where the one before ends (behind
+    that one's pier). Returns {index in manifest ground: (x, west cut x or None)}."""
+    walls = sorted((k for k, g in enumerate(man.get('ground', [])) if g.get('part') == 'wall'),
+                   key=lambda k: man['ground'][k]['at'][0])
+    out, ext = {}, {}
+    west = GROUND_X[0]
+    for n, k in enumerate(walls):
+        g = man['ground'][k]
+        sx = int(round(g['scale'][0]))
+        key = (g['asset'], sx)
+        if key not in ext:
+            ext[key] = solid_extent(read_prims(glbmod.read_glb(source_path(man, g['asset']))), sx)
+        lo, hi = ext[key]
+        if n == len(walls) - 1 and n > 0:
+            x = round(GROUND_X[1] - hi, 3)
+            if x + lo > west:
+                raise KitError('the wall tiles leave x %.2f .. %.2f open' % (west, x + lo))
+            out[k] = (x, round(west, 3))
+            west = GROUND_X[1]
+        else:
+            out[k] = (round(west - lo, 3), None)
+            west = out[k][0] + hi - WALL_OVERLAP
+    if walls and west + WALL_OVERLAP < GROUND_X[1]:
+        raise KitError('the wall tiles end at x %.2f, short of the ground\'s east limit %.1f' % (west + WALL_OVERLAP, GROUND_X[1]))
+    return out
+
+
 def plan(man, lab_cards=None):
     """(assets {id: recipe}, pieces [lab entries], covers [card ids]). A recipe: source asset, mirror (sx, sy),
     cut (x_lo, x_hi in the asset's own frame, or None)."""
@@ -268,6 +451,7 @@ def plan(man, lab_cards=None):
         pieces.append(e)
     src_ext = {}
     ground = []
+    wall_x = lay_walls(man)
     for k, g in enumerate(man.get('ground', [])):
         base = kit_id_of(g['asset'])
         s = list(g['scale'])
@@ -279,12 +463,18 @@ def plan(man, lab_cards=None):
             src_ext[base] = x_extent(read_prims(glbmod.read_glb(source_path(man, base))))
         lo, hi = src_ext[base]
         lo, hi = (lo, hi) if sx > 0 else (-hi, -lo)
-        x = float(g['at'][0])
+        inner_at = None
+        x, inner_cut = wall_x.get(k, (float(g['at'][0]), None))   # ground fix: a wall tile laid by its solid width (lay_walls)
         cut_lo, cut_hi, name = None, None, vid
-        if x + lo < GROUND_X[0] - CUT_SLACK:
+        if inner_cut is not None:
+            # the last wall tile: cut where the one before it ends; its east end keeps its own stones past the limit
+            cut_lo = inner_cut - x
+            name = '%s_w%s%03d' % (vid, 'n' if cut_lo < 0 else '', int(round(abs(cut_lo) * 100)))
+            inner_at = inner_cut
+        elif x + lo < GROUND_X[0] - CUT_SLACK:
             cut_lo = GROUND_X[0] - x
             name = '%s_w%s%03d' % (vid, 'n' if cut_lo < 0 else '', int(round(abs(cut_lo) * 100)))
-        if x + hi > GROUND_X[1] + CUT_SLACK:
+        if x + hi > GROUND_X[1] + (WALL_END_SLACK if inner_cut is not None else CUT_SLACK):
             cut_hi = GROUND_X[1] - x
             name = '%s_e%s%03d' % (vid, 'n' if cut_hi < 0 else '', int(round(abs(cut_hi) * 100)))
         if cut_lo is not None and cut_hi is not None:
@@ -292,14 +482,48 @@ def plan(man, lab_cards=None):
         recipe = dict(source=base, mirror=(sx, sy),
                       cut=None if cut_lo is None and cut_hi is None else (cut_lo if cut_lo is not None else -1e9,
                                                                           cut_hi if cut_hi is not None else 1e9))
+        if inner_at is not None:
+            recipe['inner'] = round(inner_at, 3)   # the cut is where the wall tile before it ends, not a ground limit
+        if g.get('part') != 'wall':
+            recipe['crown'] = CROWN_M        # ground fix: the stones' crowns baked down (build)
         if name in assets and assets[name] != recipe:
             raise KitError('%s: two different recipes' % name)
         assets[name] = recipe
         ground.append(dict(asset=name, thing='ground', role='wall' if g.get('part') == 'wall' else 'top',
-                           pos=[round(float(v), 4) for v in g['at']]))
+                           pos=[round(x, 4)] + [round(float(v), 4) for v in g['at'][1:]]))
     pieces.extend(ground)
     covers = covered_cards(lab_cards) if lab_cards else []
     return assets, pieces, covers
+
+
+def stand_ground(pieces, walk, back, log=print):
+    """Ground fix: stand the ground's tiles (pieces changed in place) and return the bed ({"front_z", "top_y"}).
+    A top tile's y: the lane top less its own mean walking height (from the manifest's -0.46 at its nose's top edge); a wall
+    tile's: WALL_LIFT above the manifest's. The bed: its front BED_GAP behind the deepest point of any wall tile, its top
+    1 cm under the lowest walked point of the top tiles over its depth."""
+    walls = [p for p in pieces if p['role'] == 'wall']
+    tops = [p for p in pieces if p['role'] == 'top']
+    if not walls or not tops:
+        return None
+    for p in tops:
+        p['pos'][1] = round(LANE_Y - walk[p['asset']][0], 4)
+    for p in walls:
+        p['pos'][1] = round(p['pos'][1] + WALL_LIFT, 4)
+    front = max(p['pos'][2] + back[p['asset']] for p in walls) + BED_GAP
+    low = None
+    for p in tops:
+        s = walk[p['asset']][1]
+        z = s[:, 2] + p['pos'][2]
+        x = s[:, 0] + p['pos'][0]
+        sel = (z >= front) & (x >= GROUND_X[0]) & (x <= GROUND_X[1])
+        if sel.any():
+            y = float(s[sel, 1].min()) + p['pos'][1]
+            low = y if low is None else min(low, y)
+    top = (low if low is not None else LANE_Y) - 0.01
+    means = sorted(set(round(100 * walk[p['asset']][0], 1) for p in tops))
+    log('ground: top tiles lowered by %.1f .. %.1f cm onto the lane top; wall tiles raised %.0f cm; bed front z %.3f, top y %.3f' %
+        (means[0], means[-1], 100 * WALL_LIFT, front, top))
+    return dict(front_z=round(front, 3), top_y=round(top, 3))
 
 
 def covered_cards(lab_cards):
@@ -416,6 +640,9 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
     mesh_dir = paths.mesh_dir(SET, out_root)
     os.makedirs(mesh_dir, exist_ok=True)
     ids, errors = [], []
+    walk = {}      # top tile -> (its mean walking height, its walking surface), its own frame
+    prims_of = {}  # asset -> its geometry as written (the strike marks are found on it)
+    back = {}      # wall tile -> the scene z of its deepest point, its own frame
     for aid in sorted(assets):
         r = assets[aid]
         spath = source_path(man, r['source'])
@@ -428,6 +655,16 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
             prims = mirror(prims, sx, sy)
         if r['cut'] is not None:
             prims = cut(prims, r['cut'][0], r['cut'][1])
+        crowned = 0
+        if r.get('crown') is not None:
+            # ground fix: a top tile's crowns down to CROWN_M above its mean walking surface, then that mean measured again
+            # (the lab's data stands the tile on the lane by it)
+            prims, crowned = crown(prims, walked_mean(walking_surface(prims)) + r['crown'])
+            surf = walking_surface(prims)
+            walk[aid] = (walked_mean(surf), surf)
+        else:
+            back[aid] = max(float((-p[0][:, 2]).max()) for p in prims)    # scene z of its deepest point
+        prims_of[aid] = prims
         raw = pack(aid, src, prims, mat_pieces)
         a = manifest_asset(man, r['source'])
         moving = bool(a.get('moving'))
@@ -439,8 +676,13 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
                         (-1, -1): 'turned 180 degrees about the face normal'}[(sx, sy)] + ' (baked)')
         if r['cut'] is not None:
             lo, hi = r['cut']
-            how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
-                       (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
+            if r.get('inner') is not None:
+                how.append('cut at x %+.3f m of its origin (x %.2f: where the wall tile before it ends, behind that one\'s pier)' % (lo, r['inner']))
+            else:
+                how.append('cut at x %+.3f m of its origin (the ground\'s %s limit, x %.1f)' %
+                           (lo if lo > -1e8 else hi, 'west' if lo > -1e8 else 'east', GROUND_X[0] if lo > -1e8 else GROUND_X[1]))
+        if crowned:
+            how.append('%d vertices of its stones\' crowns baked down to %.1f cm above its mean walking surface' % (crowned, 100 * r['crown']))
         notes = 'playkit %s (%s)%s; origin %s; %s' % (r['source'], a.get('kind'), (': ' + ', '.join(how)) if how else '',
                                                       'the pivot' if moving else ('its centre on its front plane' if a.get('kind') == 'wall_tile'
                                                                                   else ('the nose\'s top edge' if ground else 'the foot')),
@@ -475,14 +717,23 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
     for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
         if f.endswith('.jpg') and f[:-4] not in ids:
             os.remove(os.path.join(pdir, f))
+    bed = stand_ground(pieces, walk, back, log)
+    if os.path.exists(TABLE):
+        with open(TABLE, encoding='utf-8') as f:
+            place_marks(pieces, prims_of, json.load(f), log)
     lab = dict(about='The play line\'s kit for the lab (cozykit/kit.py from %s): every iron thing of the strip and the ground '
                      'between x %.1f and %.1f names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, '
                      'scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike '
                      'point ("point"; a moving part\'s origin is its pivot, the position given is the rest pose); gallows / '
-                     'sign_post / door_lamp / wall / top: statics at "pos", unit scale, no rotation. covers: the strip\'s cards the '
-                     'ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit '
-                     'reads this file.' % (paths.rel_to_repo(manifest_path), GROUND_X[0], GROUND_X[1]),
-               variants_seed=man.get('variants_seed', ''), ground_x=list(GROUND_X), covers=covers, pieces=pieces)
+                     'sign_post / door_lamp / wall / top: statics at "pos", unit scale, no rotation (a top tile stands with its mean '
+                     'walking surface on the lane top, a wall tile %.2f m above stage 1\'s place, its top behind the slabs\' nose). '
+                     'covers: the strip\'s cards the ground stands in front of (hidden only when every ground tile is imported). '
+                     'marks: where a piece carries a strike point, the strike mark on its own surface toward the camera (its '
+                     'origin\'s frame; the lab draws a small worn-brass mark there). '
+                     'bed: front_z / top_y of the dark bed the lab draws in place of the strip\'s block under the ground '
+                     'when it is complete (behind the wall tiles\' deepest point, under the top tiles\' lowest walked point). '
+                     'feel_tool probe-json --kit reads this file.' % (paths.rel_to_repo(manifest_path), GROUND_X[0], GROUND_X[1], WALL_LIFT),
+               variants_seed=man.get('variants_seed', ''), ground_x=list(GROUND_X), covers=covers, bed=bed, pieces=pieces)
     lab_path = os.path.join(os.path.dirname(os.path.abspath(manifest_path)) if out_root is None else
                             os.path.join(paths.out_root(out_root)), 'lab_kit.json')
     write_if_changed(lab_path, (json.dumps(lab, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))

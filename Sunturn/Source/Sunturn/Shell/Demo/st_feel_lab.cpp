@@ -1358,6 +1358,25 @@ bool read_vec3(st::json::Fields& f, std::string_view key, st::Vec3& out, bool re
     return true;
 }
 
+// A list of statics ({"asset", "pos", "scale"?, "tint"?, "shadows"?}): a piece's stand_in, the ground's stand-in or bed.
+void read_statics(const st::json::Value& list, st::json::Diag& diag, std::string_view what, std::vector<LabStatic>& out) {
+    if (!list.is_array()) {
+        diag.warn(list, std::string(what) + ": not a list (none)");
+        return;
+    }
+    for (std::size_t j = 0; j < list.size(); ++j) {
+        st::json::Fields g(list.at(j), diag, std::string(what) + "[]");
+        LabStatic st_in;
+        st_in.asset = g.str("asset", "");
+        read_vec3(g, "pos", st_in.pos, true);
+        read_vec3(g, "scale", st_in.scale, false);
+        st_in.tint = g.str("tint", "");
+        st_in.shadows = g.flag("shadows", true);
+        g.finish();
+        if (!st_in.asset.empty()) out.push_back(st_in);
+    }
+}
+
 }  // namespace lab_kit_detail
 
 bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages) {
@@ -1382,6 +1401,33 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
                 diag.warn(*covers, "kit.covers: not a list (ignored)");
             }
         }
+        // ground fix: the blocks the ground covers and its bed (probe_feel.json); its limits and the bed's planes (lab_kit.json)
+        if (const st::json::Value* gs = k->find("ground_stand_in")) {
+            lab_kit_detail::read_statics(*gs, diag, "kit.ground_stand_in", kit.ground_stand_in);
+        }
+        if (const st::json::Value* gb = k->find("ground_bed")) {
+            lab_kit_detail::read_statics(*gb, diag, "kit.ground_bed", kit.ground_bed);
+        }
+        if (const st::json::Value* gx = k->find("ground_x")) {
+            if (gx->is_array() && gx->size() == 2 && gx->at(0).is_number() && gx->at(1).is_number()) {
+                kit.has_ground_x = true;
+                kit.ground_x0 = gx->at(0).as_float(0.0f);
+                kit.ground_x1 = gx->at(1).as_float(0.0f);
+            } else {
+                diag.warn(*gx, "kit.ground_x: not two numbers (ignored)");
+            }
+        }
+        if (const st::json::Value* bed = k->find("bed")) {
+            const st::json::Value* fz = bed->find("front_z");
+            const st::json::Value* ty = bed->find("top_y");
+            if (fz != nullptr && ty != nullptr && fz->is_number() && ty->is_number()) {
+                kit.has_bed = true;
+                kit.bed_front_z = fz->as_float(0.0f);
+                kit.bed_top_y = ty->as_float(0.0f);
+            } else {
+                diag.warn(*bed, "kit.bed: needs front_z and top_y (ignored)");
+            }
+        }
         const st::json::Value* list = k->find("pieces");
         if (list == nullptr || !list->is_array()) {
             diag.warn(*k, "kit: no \"pieces\" list (no kit)");
@@ -1396,19 +1442,26 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
                 const std::string point = f.str("point", "");
                 lab_kit_detail::read_vec3(f, "pos", pc.pos, true);
                 if (const st::json::Value* si = f.opt("stand_in")) {
-                    if (!si->is_array()) {
-                        one.warn(*si, "kit.pieces[].stand_in: not a list (none)");
+                    lab_kit_detail::read_statics(*si, one, "kit.pieces[].stand_in", pc.stand_in);
+                }
+                if (const st::json::Value* ms = f.opt("marks")) {
+                    if (!ms->is_array()) {
+                        one.warn(*ms, "kit.pieces[].marks: not a list (none)");
                     } else {
-                        for (std::size_t j = 0; j < si->size(); ++j) {
-                            st::json::Fields g(si->at(j), one, "kit.pieces[].stand_in[]");
-                            LabStatic st_in;
-                            st_in.asset = g.str("asset", "");
-                            lab_kit_detail::read_vec3(g, "pos", st_in.pos, true);
-                            lab_kit_detail::read_vec3(g, "scale", st_in.scale, false);
-                            st_in.tint = g.str("tint", "");
-                            st_in.shadows = g.flag("shadows", true);
+                        for (std::size_t j = 0; j < ms->size(); ++j) {
+                            st::json::Fields g(ms->at(j), one, "kit.pieces[].marks[]");
+                            LabKitMark mk;
+                            const std::string mp = g.str("point", "");
+                            lab_kit_detail::read_vec3(g, "at", mk.at, true);
                             g.finish();
-                            if (!st_in.asset.empty()) pc.stand_in.push_back(st_in);
+                            for (std::size_t q = 0; q < world.points.size(); ++q) {
+                                if (world.points[q].id == mp) mk.point = static_cast<std::int32_t>(q);
+                            }
+                            if (mk.point < 0) {
+                                one.warn(ms->at(j), "kit.pieces[].marks[]: no strike point '" + mp + "' in this world (mark left out)");
+                            } else {
+                                pc.marks.push_back(mk);
+                            }
                         }
                     }
                 }
@@ -1435,6 +1488,16 @@ bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& wor
     }
     for (const std::string& w : diag.warnings()) messages.push_back(w);
     return true;
+}
+
+LabStatic kit_mark_static(const LabKitPiece& pc, const LabKitMark& m) {
+    LabStatic s;
+    s.asset = "shape_sphere";
+    s.pos = st::Vec3{pc.pos.x + m.at.x, pc.pos.y + m.at.y - 0.5f * lab_kit_mark_m, pc.pos.z + m.at.z};   // the disc's foot
+    s.scale = st::Vec3{lab_kit_mark_m, lab_kit_mark_m, lab_kit_mark_depth_m};
+    s.tint = lab_polish_tint;
+    s.shadows = false;
+    return s;
 }
 
 void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
@@ -1470,6 +1533,11 @@ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std:
                 item.shadows = true;
                 out.push_back(item);
             }
+            if (pc.role == LabKitRole::Post || pc.role == LabKitRole::Bollard) {
+                // ground fix, item 5: a standing piece's strike marks (its bar, crown, bracket, its cap's edge) on its own
+                // surface; a hung piece's swing with it (world_view)
+                for (const LabKitMark& m : pc.marks) out.push_back(kit_mark_static(pc, m));
+            }
             continue;
         }
         if (have) continue;   // a ground tile that is there, left out with the rest of an incomplete ground
@@ -1481,8 +1549,10 @@ void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std:
         }
         for (const LabStatic& s : pc.stand_in) out.push_back(s);
     }
+    // ground fix: the blocks the ground covers while it is not complete, its bed when it is (all or nothing, as the cards)
+    for (const LabStatic& s : ground_complete ? kit.ground_bed : kit.ground_stand_in) out.push_back(s);
     std::string line = "kit: " + st::fmt_int(there) + " of " + st::fmt_int(static_cast<std::int64_t>(kit.pieces.size())) +
-                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards hidden)" :
+                       " pieces drawn as meshes; the ground " + (ground_complete ? "complete (its cards and blocks hidden, its bed drawn)" :
                        (ground_there > 0 ? "incomplete (" + st::fmt_int(ground_there) + " of " + st::fmt_int(ground) +
                                                " there; none of its tiles drawn, the cards stay)"
                                          : "absent (the cards stay)"));
@@ -3338,7 +3408,7 @@ void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<
     std::string thing;   // the thing the next shapes belong to (the strike point's id before its '.')
     auto push = [&](const LabPart& q) {
         out.push_back(q);
-        owner.push_back(q.tint == LabTint::Polish ? std::string() : thing);   // a polished patch stays in every case
+        owner.push_back(thing);   // a polished patch too: with the kit, the piece's own strike marks replace it (ground fix)
     };
     auto fitting = [&](st::Vec2 at, float w) {
         // a brass fitting on the strike point and its polished patch facing the camera (z toward the camera)
@@ -3592,6 +3662,8 @@ void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
     kit_post_point_.clear();
     kit_post_pos_.clear();
     kit_post_is_bollard_.clear();
+    kit_mark_.assign(n, st::Vec3{});
+    kit_mark_has_.assign(n, 0u);
     for (std::size_t i = 0; i < kit.pieces.size() && i < static_cast<std::size_t>(lab_max_kit_pieces); ++i) {
         const LabKitPiece& pc = kit.pieces[i];
         if (!kit_role_moving(pc.role) || pc.point < 0 || static_cast<std::size_t>(pc.point) >= n) continue;
@@ -3612,6 +3684,12 @@ void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
             }
         } else {
             kit_at_point_[static_cast<std::size_t>(pc.point)] = k;
+            for (const LabKitMark& m : pc.marks) {
+                if (m.point == pc.point) {
+                    kit_mark_[static_cast<std::size_t>(pc.point)] = m.at;
+                    kit_mark_has_[static_cast<std::size_t>(pc.point)] = 1u;
+                }
+            }
         }
     }
 }
@@ -3651,6 +3729,25 @@ void FeelLab::world_view(LabWorldView& v) const {
             q.id = v.part_count;
             ++v.part_count;
         }
+    };
+    // the polished patch of a hung thing at point i: with its kit piece, the strike mark on the piece's own surface
+    // (ground fix, item 5), turned with the swing about the pivot; else the old patch, `drop` below the pivot at depth pz
+    auto add_polish = [&](std::size_t i, st::Vec2 pivot, float angle, float drop, float pz) {
+        if (kit_mesh(i) >= 0 && i < kit_mark_has_.size() && kit_mark_has_[i] != 0u) {
+            const st::Vec3 m = kit_mark_[i];
+            const float lx = m.x;
+            const float ly = m.y - 0.5f * lab_kit_mark_m;   // the disc's foot, in the pivot's frame
+            const float ca = std::cos(angle);
+            const float sa = std::sin(angle);
+            LabPart mark = shape_part(LabShape::Sphere, LabTint::Polish, pivot.x + lx * ca - ly * sa, pivot.y + lx * sa + ly * ca,
+                                      z + m.z, lab_kit_mark_m, lab_kit_mark_m, lab_kit_mark_depth_m);
+            mark.roll_deg = angle / lab_detail::deg;
+            add_part(mark);
+            return;
+        }
+        LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, pz, 0.12f, 0.12f, 0.01f);
+        hang(polish, pivot, drop, angle, pz);
+        add_part(polish);
     };
     auto add_glow = [&v](LabGlowKind kind, st::Vec3 pos, float size, float r, float g, float b, float intensity, float height = 0.0f) {
         if (v.glow_count < lab_max_glows) {
@@ -3701,9 +3798,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                 hang(ring, pivot, 0.24f, a, z - 0.125f);
                 add_part(ring);
             }
-            LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.14f, 0.12f, 0.12f, 0.01f);
-            hang(polish, pivot, 0.26f, a, z - 0.14f);
-            add_part(polish);
+            add_polish(i, pivot, a, 0.26f, z - 0.14f);
             const std::int32_t li = p.lamp;
             if (li >= 0 && static_cast<std::size_t>(li) < world_.lamps.size() && world_.lamps[static_cast<std::size_t>(li)].takes_from_min >= 0) {
                 // A6's refusal made readable without a word: a lamp that takes only some hours wears a small
@@ -3763,9 +3858,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                 hang(bell, pivot, 0.46f, swing_of(i), z);
                 add_part(bell);
             }
-            LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.155f, 0.12f, 0.12f, 0.01f);
-            hang(polish, pivot, 0.30f, swing_of(i), z - 0.155f);
-            add_part(polish);
+            add_polish(i, pivot, swing_of(i), 0.30f, z - 0.155f);
             // pass N: struck, its mouth shows: a warm light inside the rim as it swings out
             const float ring = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) : 0.0f;
             if (ring > 0.01f) {
@@ -3791,9 +3884,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                 hang(edge, pivot, drop - 0.30f, swing_of(i), z - 0.025f);
                 add_part(edge);
             }
-            LabPart polish = shape_part(LabShape::Box, LabTint::Polish, 0.0f, 0.0f, z - 0.03f, 0.12f, 0.12f, 0.01f);
-            hang(polish, pivot, drop - 0.11f, swing_of(i), z - 0.03f);
-            add_part(polish);
+            add_polish(i, pivot, swing_of(i), drop - 0.11f, z - 0.03f);
         }
         // A9.3 the glint on entering reach; the soft glint of a plant point ahead; 6.5 the flash
         const st::Vec3 at{p.at.x + sh.x, p.at.y + sh.y, z - 0.16f};

@@ -12,8 +12,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_top_tread2_mx.glb",
-  "fileBytes": 1275012,
-  "glb_sha1": "ec18b598c1bd4388d3127fbe489725db73e29394",
+  "fileBytes": 1275008,
+  "glb_sha1": "47ac130b70a4745735b580e139e098326caaad96",
   "bounds": {
     "min": [
       -1.4317,
@@ -22,7 +22,7 @@
     ],
     "max": [
       1.4135,
-      0.0499,
+      0.0347,
       0.3989
     ],
     "space": "S",
@@ -30,7 +30,7 @@
   },
   "size": [
     2.8451,
-    0.1132,
+    0.098,
     0.4613
   ],
   "origin": "custom",
@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_top_tread2_mx.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "1b001f9da1f434c45c8e7ace1404cf6532125437",
+  "source_hash": "3ba3559bf7f4423a061a4b5443768ac3242b2089",
   "kit_version": "1.0",
-  "notes": "playkit pk_top_tread2 (top_tile): mirrored across x (baked); origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+  "notes": "playkit pk_top_tread2 (top_tile): mirrored across x (baked), 10 vertices of its stones' crowns baked down to 2.5 cm above its mean walking surface; origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
 }

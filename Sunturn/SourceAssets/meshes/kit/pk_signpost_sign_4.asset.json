@@ -104,7 +104,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_signpost_sign_4.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "e6043b4fe27e329e6d6b613b557e5d0dcdba4f42",
+  "source_hash": "5e3741fc0bdc15540281476769d39a17192e4de6",
   "kit_version": "1.0",
   "notes": "playkit pk_signpost_sign_4 (sign_post); origin the foot; post at x 81.20 carrying sign_4; the shop sign's arm at 0.75, its straight bar lengthened by [0.0] m"
 }

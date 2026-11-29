@@ -104,7 +104,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_door_lamp_a.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "42abeea15f123a70fbfa8542acb7db94625a5af5",
+  "source_hash": "f29435b9c8b8d21136e52cb20c7eb64dc9b02677",
   "kit_version": "1.0",
   "notes": "playkit pk_door_lamp_a (door_lamp_post); origin the foot; zone 3 dressing (no strike point): column with the wall lantern arm at 0.75; its white panes (2326 faces) cut"
 }

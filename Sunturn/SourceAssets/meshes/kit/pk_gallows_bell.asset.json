@@ -104,7 +104,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_gallows_bell.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "61014db42fd81d420334c9910e266e26343a7c46",
+  "source_hash": "2dee2f8f4b587cd1e11c590a339cc1ad2d68bf92",
   "kit_version": "1.0",
   "notes": "playkit pk_gallows_bell (bell_gallows); origin the foot; post 0.60 m east of the bell; the bracket's straight bar lengthened by 0.08 m"
 }

@@ -13,7 +13,7 @@
   "sway": "none",
   "file": "pk_top_step3_mx.glb",
   "fileBytes": 1295104,
-  "glb_sha1": "1434ad995a2f05ca3243e98a9a86dccdd4086ef0",
+  "glb_sha1": "d1272bb510f839c7f16c1f540635efe289750158",
   "bounds": {
     "min": [
       -1.3991,
@@ -22,7 +22,7 @@
     ],
     "max": [
       1.3905,
-      0.0838,
+      0.0433,
       0.3903
     ],
     "space": "S",
@@ -30,7 +30,7 @@
   },
   "size": [
     2.7896,
-    0.2862,
+    0.2457,
     0.4393
   ],
   "origin": "custom",
@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_top_step3_mx.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "08daa01a9883001ceb8c4748c1aa3ee96ac483e3",
+  "source_hash": "b08f706dbf457c09a247589d367c97076916149a",
   "kit_version": "1.0",
-  "notes": "playkit pk_top_step3 (coping_tile): mirrored across x (baked); origin the nose's top edge; one step of the stone stair (riser and tread), origin at the nose's top edge"
+  "notes": "playkit pk_top_step3 (coping_tile): mirrored across x (baked), 6 vertices of its stones' crowns baked down to 2.5 cm above its mean walking surface; origin the nose's top edge; one step of the stone stair (riser and tread), origin at the nose's top edge"
 }

@@ -104,7 +104,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_post_full_c.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "89231f2abf7da301e913e0ef6f62845e3fa398fd",
+  "source_hash": "4f302e1d0c2d201ae72545836593c5a7922164b1",
   "kit_version": "1.0",
   "notes": "playkit pk_post_full_c (lamp_post); origin the foot; column turned 180 deg, shaft cut at phase 1.0, arm from env_wall_lantern_arm scaled 0.52"
 }

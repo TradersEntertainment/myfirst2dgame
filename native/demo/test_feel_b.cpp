@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -1492,12 +1493,16 @@ void test_kit_fallback(Suite& s) {
     std::vector<std::string> lines;
     bool ground = true;
     stdemo::kit_frame_statics(kit, nullptr, none, ground, lines);
-    std::size_t stand_ins = 0;
+    std::size_t stand_ins = kit.ground_stand_in.size();
     for (const stdemo::LabKitPiece& p : kit.pieces) stand_ins += p.stand_in.size();
     bool any_mesh = false;
     for (const stdemo::LabStatic& t : none) any_mesh = any_mesh || t.asset.rfind("pk_", 0) == 0;
     s.expect(none.size() == stand_ins && !any_mesh && !ground, "nothing imported: the " + st::fmt_int(static_cast<std::int64_t>(stand_ins)) +
-                                                                   " pale shapes, no piece, the ground's cards stay");
+                                                                   " pale shapes and the strip's blocks, no piece, the ground's cards stay");
+    // ground fix: the blocks under the ground are named in the kit (its stand-in), none left among the strip's statics
+    s.expect(kit.ground_stand_in.size() == 2 && kit.ground_bed.size() == 1,
+             "the ground names the strip's block it covers and its lane skin (" + st::fmt_int(static_cast<std::int64_t>(kit.ground_stand_in.size())) +
+                 ") and one bed (" + st::fmt_int(static_cast<std::int64_t>(kit.ground_bed.size())) + ")");
     // every still thing has a stand-in: 6 posts, 6 bollards, 3 gallows, 3 sign posts, 2 door lamps
     std::int32_t with = 0;
     std::int32_t things = 0;
@@ -1522,11 +1527,25 @@ void test_kit_fallback(Suite& s) {
     lines.clear();
     stdemo::kit_frame_statics(kit, &all, full, ground, lines);
     std::size_t statics = 0;
-    for (const stdemo::LabKitPiece& p : kit.pieces) statics += stdemo::kit_role_moving(p.role) ? 0u : 1u;
+    std::size_t marks = 0;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        statics += stdemo::kit_role_moving(p.role) ? 0u : 1u;
+        marks += (p.role == stdemo::LabKitRole::Post || p.role == stdemo::LabKitRole::Bollard) ? p.marks.size() : 0u;
+    }
     bool only_meshes = true;
-    for (const stdemo::LabStatic& t : full) only_meshes = only_meshes && t.asset.rfind("pk_", 0) == 0 && t.scale.x == 1.0f && t.tint.empty();
-    s.expect(full.size() == statics && only_meshes && ground, "all imported: " + st::fmt_int(static_cast<std::int64_t>(statics)) +
-                                                                 " static pieces at scale 1 with no tint, the ground complete");
+    std::size_t mark_n = 0;
+    std::size_t bed_n = 0;
+    for (const stdemo::LabStatic& t : full) {
+        const bool mark = t.asset == "shape_sphere" && t.tint == stdemo::lab_polish_tint && t.scale.x <= 0.06f && t.scale.y <= 0.06f;
+        bool bed = false;
+        for (const stdemo::LabStatic& b : kit.ground_bed) bed = bed || (t.asset == b.asset && t.pos.x == b.pos.x && t.pos.z == b.pos.z);
+        mark_n += mark ? 1u : 0u;
+        bed_n += bed ? 1u : 0u;
+        only_meshes = only_meshes && (mark || bed || (t.asset.rfind("pk_", 0) == 0 && t.scale.x == 1.0f && t.tint.empty()));
+    }
+    s.expect(full.size() == statics + marks + kit.ground_bed.size() && only_meshes && ground && mark_n == marks && bed_n == kit.ground_bed.size(),
+             "all imported: " + st::fmt_int(static_cast<std::int64_t>(statics)) + " static pieces at scale 1 with no tint, " +
+                 st::fmt_int(static_cast<std::int64_t>(marks)) + " strike marks of the posts and bollards, the ground complete and its bed, no strip block");
     std::vector<stdemo::LabCard> cards;
     for (const std::string& c : kit.covers) {
         stdemo::LabCard card;
@@ -1552,6 +1571,13 @@ void test_kit_fallback(Suite& s) {
     bool ground_mesh = false;
     for (const stdemo::LabStatic& t : full) ground_mesh = ground_mesh || t.asset.rfind("pk_wall_", 0) == 0 || t.asset.rfind("pk_top_", 0) == 0;
     s.expect(!ground && !ground_mesh, "a wall tile missing: the ground is not complete, none of its tiles drawn (the cards alone, no double image)");
+    std::size_t blocks_back = 0;
+    bool bed_drawn = false;
+    for (const stdemo::LabStatic& t : full) {
+        for (const stdemo::LabStatic& b : kit.ground_stand_in) blocks_back += (t.asset == b.asset && t.pos.y == b.pos.y && t.scale.y == b.scale.y) ? 1u : 0u;
+        for (const stdemo::LabStatic& b : kit.ground_bed) bed_drawn = bed_drawn || (t.pos.z == b.pos.z && t.scale.z == b.scale.z);
+    }
+    s.expect(blocks_back == kit.ground_stand_in.size() && !bed_drawn, "a wall tile missing: the strip's blocks come back with the cards, no bed");
     // the missing list names each asset once, by its whole name (pk_top_step3 is not hidden by pk_top_step3_mx)
     std::vector<bool> two_off = all;
     std::vector<std::string> want;
@@ -1597,7 +1623,7 @@ void test_kit_fallback(Suite& s) {
         polish += q.tint == stdemo::LabTint::Polish ? 1 : 0;
     }
     s.expect(meshes == 25 && lab.kit_parts_drawn() == 25, "every mesh present: 25 pieces drawn as meshes (" + st::fmt_int(meshes) + ")");
-    s.expect(glass == 0 && polish == 13, "no lantern glass box; the polished patches stay on every port, bell and sign (" + st::fmt_int(polish) + ")");
+    s.expect(glass == 0 && polish == 13, "no lantern glass box; every port, bell and sign carries its strike mark (" + st::fmt_int(polish) + ")");
     s.expect(unit && rest, "a piece is drawn at unit scale, at rest at the origin its manifest names (its pivot)");
     s.expect(v.part_count <= stdemo::lab_max_world_parts && v.part_count <= before.part_count + 12,
              "within lab_max_world_parts (" + st::fmt_int(v.part_count) + " parts, " + st::fmt_int(before.part_count) + " before)");
@@ -1611,6 +1637,328 @@ void test_kit_fallback(Suite& s) {
         same = a.kit < 0 && a.tint == b.tint && a.base.x == b.base.x && a.base.y == b.base.y && a.size.x == b.size.x;
     }
     s.expect(same, "every mesh missing: world_view draws the shapes of before, part for part");
+}
+
+// Ground fix (after PC round Kit): a kit GLB's triangles in scene space (x, y, -glTF z), 9 floats each. A small reader
+// for cozykit's own files (one mesh; float POSITION; u8 / u16 / u32 indices; tightly packed views).
+bool read_kit_triangles(const std::string& path, std::vector<float>& tris) {
+    tris.clear();
+    std::string bytes;
+    if (!read_file(path, bytes) || bytes.size() < 20 || bytes.compare(0, 4, "glTF") != 0) return false;
+    auto u32 = [&bytes](std::size_t at) {
+        std::uint32_t v = 0;
+        for (int k = 3; k >= 0; --k) v = (v << 8) | static_cast<unsigned char>(bytes[at + static_cast<std::size_t>(k)]);
+        return v;
+    };
+    const std::size_t json_len = u32(12);
+    if (20 + json_len + 8 > bytes.size()) return false;
+    st::json::Value g;
+    st::json::ParseError pe;
+    if (!st::json::parse(bytes.substr(20, json_len), g, pe)) return false;
+    const std::size_t bin = 20 + json_len + 8;
+    const st::json::Value* meshes = g.find("meshes");
+    const st::json::Value* accessors = g.find("accessors");
+    const st::json::Value* views = g.find("bufferViews");
+    if (meshes == nullptr || accessors == nullptr || views == nullptr || meshes->size() == 0) return false;
+    auto view_of = [&](std::size_t acc, std::size_t& at, std::size_t& count, std::int32_t& comp) {
+        const st::json::Value& a = accessors->at(acc);
+        const st::json::Value& v = views->at(static_cast<std::size_t>(a.find("bufferView")->as_double(0.0)));
+        at = bin + static_cast<std::size_t>((v.find("byteOffset") != nullptr ? v.find("byteOffset")->as_double(0.0) : 0.0) +
+                                            (a.find("byteOffset") != nullptr ? a.find("byteOffset")->as_double(0.0) : 0.0));
+        count = static_cast<std::size_t>(a.find("count")->as_double(0.0));
+        comp = static_cast<std::int32_t>(a.find("componentType")->as_double(0.0));
+    };
+    const st::json::Value* prims = meshes->at(0).find("primitives");
+    for (std::size_t p = 0; prims != nullptr && p < prims->size(); ++p) {
+        const st::json::Value& pr = prims->at(p);
+        std::size_t pat = 0, pn = 0, iat = 0, in = 0;
+        std::int32_t pc = 0, ic = 0;
+        view_of(static_cast<std::size_t>(pr.find("attributes")->find("POSITION")->as_double(0.0)), pat, pn, pc);
+        view_of(static_cast<std::size_t>(pr.find("indices")->as_double(0.0)), iat, in, ic);
+        if (pc != 5126 || pat + pn * 12 > bytes.size()) return false;
+        const std::size_t isz = ic == 5125 ? 4u : (ic == 5123 ? 2u : 1u);
+        if (iat + in * isz > bytes.size()) return false;
+        for (std::size_t t = 0; t + 2 < in; t += 3) {
+            for (std::size_t c = 0; c < 3; ++c) {
+                std::size_t at = iat + (t + c) * isz;
+                std::uint32_t idx = isz == 4 ? u32(at) : (isz == 2 ? (static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at])) |
+                                                                     (static_cast<std::uint32_t>(static_cast<unsigned char>(bytes[at + 1])) << 8))
+                                                               : static_cast<unsigned char>(bytes[at]));
+                if (idx >= pn) return false;
+                for (std::size_t k = 0; k < 3; ++k) {
+                    const std::uint32_t bits = u32(pat + idx * 12 + k * 4);
+                    float f = 0.0f;
+                    std::memcpy(&f, &bits, sizeof f);
+                    tris.push_back(k == 2 ? -f : f);
+                }
+            }
+        }
+    }
+    return !tris.empty();
+}
+
+// Points on a triangle about every 1 cm (its corners, its edges and its inside), handed to `fn(x, y, z)`.
+template <typename Fn>
+void sample_triangle(const float* t, float ox, float oy, float oz, Fn fn) {
+    float edge = 0.0f;
+    for (int a = 0; a < 3; ++a) {
+        const int b = (a + 1) % 3;
+        const float dx = t[a * 3] - t[b * 3];
+        const float dy = t[a * 3 + 1] - t[b * 3 + 1];
+        const float dz = t[a * 3 + 2] - t[b * 3 + 2];
+        edge = st::max_of(edge, std::sqrt(dx * dx + dy * dy + dz * dz));
+    }
+    const int n = st::min_of(64, st::max_of(1, static_cast<int>(std::ceil(edge / 0.01f))));
+    for (int i = 0; i <= n; ++i) {
+        for (int j = 0; j <= n - i; ++j) {
+            const float u = static_cast<float>(i) / static_cast<float>(n);
+            const float v = static_cast<float>(j) / static_cast<float>(n);
+            const float w = 1.0f - u - v;
+            fn(ox + u * t[0] + v * t[3] + w * t[6], oy + u * t[1] + v * t[4] + w * t[7], oz + u * t[2] + v * t[5] + w * t[8]);
+        }
+    }
+}
+
+// What the engine shows of the kit's ground (PC round Kit: the strip's block, drawn in front of the wall tiles, hid 82 %
+// of their rubble; the top tiles stood 1.8 cm above the rule's lane on average). With every piece imported:
+//  - no wall tile's seen surface (its nearest point to the camera in each 2 cm cell) lies behind a drawn static's face;
+//  - the top tiles' walking surface (the highest point in each 2 cm cell) is the rule's lane top within 1 cm on average,
+//    over the whole lane and on her own band (|z| < 0.3), and no more than 1 % of it stands 3 cm above it;
+//  - the wall is whole: at most 3 % of its face open to the bed behind it, and its top reaches behind the slabs' nose in
+//    at least 94 % of the columns (no ledge, no gap).
+void test_kit_ground_seen(Suite& s) {
+    stdemo::LabKit kit;
+    if (!read_committed_kit(s, kit)) return;
+    std::string text;
+    st::json::Value root;
+    st::json::ParseError pe;
+    if (!read_file(g_data_dir + "/probe_feel.json", text) || !st::json::parse(text, root, pe)) return;
+    // what is drawn when the ground is complete: the strip's statics and the kit's own (its bed, the marks); boxes
+    std::vector<stdemo::LabStatic> drawn;
+    if (const st::json::Value* list = root.find("statics")) {
+        for (std::size_t i = 0; i < list->size(); ++i) {
+            const st::json::Value& e = list->at(i);
+            const std::string asset(e.find("asset")->as_string());
+            if (asset != "shape_cube" && asset != "shape_cylinder") continue;
+            stdemo::LabStatic t;
+            t.asset = asset;
+            t.pos = st::Vec3{e.find("pos")->at(0).as_float(0.0f), e.find("pos")->at(1).as_float(0.0f), e.find("pos")->at(2).as_float(0.0f)};
+            t.scale = st::Vec3{e.find("scale")->at(0).as_float(1.0f), e.find("scale")->at(1).as_float(1.0f), e.find("scale")->at(2).as_float(1.0f)};
+            drawn.push_back(t);
+        }
+    }
+    std::vector<bool> all(kit.pieces.size(), true);
+    std::vector<stdemo::LabStatic> kit_statics;
+    std::vector<std::string> lines;
+    bool complete = false;
+    stdemo::kit_frame_statics(kit, &all, kit_statics, complete, lines);
+    for (const stdemo::LabStatic& t : kit_statics) {
+        if (t.asset.rfind("shape_", 0) == 0) drawn.push_back(t);
+    }
+    // the ground's limits and the rule's lane top: the strip's block it covers
+    float gx0 = 0.0f;
+    float gx1 = 0.0f;
+    float lane = 0.0f;
+    bool have_block = false;
+    for (const stdemo::LabStatic& b : kit.ground_stand_in) {
+        if (b.scale.y > 0.05f) {
+            gx0 = b.pos.x - 0.5f * b.scale.x;
+            gx1 = b.pos.x + 0.5f * b.scale.x;
+            lane = b.pos.y + b.scale.y;
+            have_block = true;
+        }
+    }
+    s.expect(complete && have_block, "the ground complete with every piece, and it names the strip's block it covers");
+    if (!have_block) return;
+    for (const stdemo::StripBlock& b : stdemo::default_strip().blocks) {
+        if (b.solid && b.x0 <= gx0 + 0.01f && b.x1 >= gx1 - 0.01f) lane = b.y1;   // the rule's own top
+    }
+    const float cell = 0.02f;
+    const std::int32_t nx = static_cast<std::int32_t>((gx1 - gx0) / cell) + 1;
+    auto col = [&](float x) { return static_cast<std::int32_t>(std::floor((x - gx0) / cell)); };
+    // the wall: nearest z per (x, y) cell, y from -4 to 0
+    const std::int32_t ny = 200;
+    std::vector<float> seen(static_cast<std::size_t>(nx * ny), 1.0e9f);
+    // the top: highest y per (x, z) cell, z from -1 to 1.4
+    const std::int32_t nz = 120;
+    std::vector<float> walk(static_cast<std::size_t>(nx * nz), -1.0e9f);
+    // the front row's nose: lowest y per x column seen from the camera
+    std::vector<float> nose(static_cast<std::size_t>(nx), 1.0e9f);
+    float front_row = 1.0e9f;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        if (p.role == stdemo::LabKitRole::Top) front_row = st::min_of(front_row, p.pos.z);
+    }
+    std::vector<std::string> names;
+    std::vector<std::vector<float>> meshes;
+    std::int32_t unread = 0;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        if (p.role != stdemo::LabKitRole::Wall && p.role != stdemo::LabKitRole::Top) continue;
+        std::size_t m = names.size();
+        for (std::size_t k = 0; k < names.size(); ++k) {
+            if (names[k] == p.asset) m = k;
+        }
+        if (m == names.size()) {
+            names.push_back(p.asset);
+            meshes.emplace_back();
+            if (!read_kit_triangles(repo_dir() + "/Sunturn/SourceAssets/meshes/kit/" + p.asset + ".glb", meshes.back())) ++unread;
+        }
+        const std::vector<float>& tri = meshes[m];
+        const bool wall = p.role == stdemo::LabKitRole::Wall;
+        const bool front = !wall && p.pos.z < front_row + 0.01f;
+        for (std::size_t t = 0; t + 8 < tri.size(); t += 9) {
+            sample_triangle(&tri[t], p.pos.x, p.pos.y, p.pos.z, [&](float x, float y, float z) {
+                if (x < gx0 || x >= gx1) return;
+                const std::int32_t ix = col(x);
+                if (ix < 0 || ix >= nx) return;
+                if (wall) {
+                    const std::int32_t iy = static_cast<std::int32_t>(std::floor((y + 4.0f) / cell));
+                    if (iy >= 0 && iy < ny) {
+                        float& c = seen[static_cast<std::size_t>(iy * nx + ix)];
+                        c = st::min_of(c, z);
+                    }
+                } else {
+                    const std::int32_t iz = static_cast<std::int32_t>(std::floor((z + 1.0f) / cell));
+                    if (iz >= 0 && iz < nz) {
+                        float& c = walk[static_cast<std::size_t>(iz * nx + ix)];
+                        c = st::max_of(c, y);
+                    }
+                    if (front) nose[static_cast<std::size_t>(ix)] = st::min_of(nose[static_cast<std::size_t>(ix)], y);
+                }
+            });
+        }
+    }
+    s.expect(unread == 0, "every ground GLB reads (" + st::fmt_int(unread) + " unread)");
+    // 1. the wall's seen surface against every drawn static's front face
+    std::int32_t cells = 0;
+    std::int32_t hidden = 0;
+    std::vector<float> wall_top(static_cast<std::size_t>(nx), -1.0e9f);
+    for (std::int32_t iy = 0; iy < ny; ++iy) {
+        for (std::int32_t ix = 0; ix < nx; ++ix) {
+            const float z = seen[static_cast<std::size_t>(iy * nx + ix)];
+            if (z > 1.0e8f) continue;
+            ++cells;
+            const float x = gx0 + (static_cast<float>(ix) + 0.5f) * cell;
+            const float y = -4.0f + (static_cast<float>(iy) + 0.5f) * cell;
+            wall_top[static_cast<std::size_t>(ix)] = st::max_of(wall_top[static_cast<std::size_t>(ix)], y + 0.5f * cell);
+            for (const stdemo::LabStatic& b : drawn) {
+                const bool over = x >= b.pos.x - 0.5f * b.scale.x && x <= b.pos.x + 0.5f * b.scale.x && y >= b.pos.y && y <= b.pos.y + b.scale.y;
+                if (over && b.pos.z - 0.5f * b.scale.z < z - 0.001f) {
+                    ++hidden;
+                    break;
+                }
+            }
+        }
+    }
+    const double hidden_share = cells > 0 ? static_cast<double>(hidden) / static_cast<double>(cells) : 1.0;
+    s.expect(cells > 1000 && hidden_share <= 0.005,
+             "no wall tile's seen surface behind a drawn static's face: " + f3(100.0 * hidden_share) + " % of " + st::fmt_int(cells) +
+                 " cells hidden (PC round Kit: 82 %, the strip's block at z -0.80)");
+    // 2. the walking surface against the rule's lane top
+    double sum = 0.0;
+    double band = 0.0;
+    std::int32_t n = 0;
+    std::int32_t nb = 0;
+    std::int32_t high = 0;
+    float top = -1.0e9f;
+    for (std::int32_t iz = 0; iz < nz; ++iz) {
+        const float z = -1.0f + (static_cast<float>(iz) + 0.5f) * cell;
+        if (z < -0.8f || z > 1.2f) continue;   // the rule's lane: the block's depth
+        for (std::int32_t ix = 0; ix < nx; ++ix) {
+            const float y = walk[static_cast<std::size_t>(iz * nx + ix)];
+            if (y < -1.0e8f) continue;
+            const float d = y - lane;
+            sum += static_cast<double>(d);
+            ++n;
+            high += d > 0.03f ? 1 : 0;
+            top = st::max_of(top, d);
+            if (std::fabs(z) < 0.3f) {
+                band += static_cast<double>(d);
+                ++nb;
+            }
+        }
+    }
+    const double mean = n > 0 ? sum / n : 1.0;
+    const double mean_band = nb > 0 ? band / nb : 1.0;
+    s.expect(n > 1000 && std::fabs(mean) <= 0.01 && std::fabs(mean_band) <= 0.01,
+             "the top tiles' walking surface on the rule's lane top: " + f3(100.0 * mean) + " cm on average, " + f3(100.0 * mean_band) +
+                 " cm on her band (allowance 1 cm; PC round Kit: +1.8 cm)");
+    s.expect(n > 0 && high <= n / 100, "a stone's own relief: " + f3(100.0 * high / st::max_of(n, 1)) + " % of the lane more than 3 cm above it (at most 1 %), the highest " +
+                                           f3(100.0 * static_cast<double>(top)) + " cm");
+    // 3. the wall whole and meeting the slabs
+    std::int32_t open = 0;
+    std::int32_t face = 0;
+    std::int32_t cols = 0;
+    std::int32_t gaps = 0;
+    for (std::int32_t ix = 0; ix < nx; ++ix) {
+        if (nose[static_cast<std::size_t>(ix)] < 1.0e8f && wall_top[static_cast<std::size_t>(ix)] > -1.0e8f) {
+            ++cols;
+            gaps += nose[static_cast<std::size_t>(ix)] > wall_top[static_cast<std::size_t>(ix)] ? 1 : 0;
+        }
+        for (std::int32_t iy = static_cast<std::int32_t>((4.0f - 2.9f) / cell); iy < static_cast<std::int32_t>((4.0f - 0.7f) / cell); ++iy) {
+            ++face;
+            open += seen[static_cast<std::size_t>(iy * nx + ix)] > 1.0e8f ? 1 : 0;
+        }
+    }
+    s.expect(face > 0 && open * 100 <= face * 3, "the wall whole: " + f3(100.0 * open / st::max_of(face, 1)) + " % of its face open to the bed (at most 3 %)");
+    s.expect(cols > 0 && gaps * 100 <= cols * 6, "the wall's top behind the slabs' nose in " + f3(100.0 - 100.0 * gaps / st::max_of(cols, 1)) +
+                                                    " % of the columns (at least 94 %)");
+}
+
+// Ground fix, item 5: every strike point of a kit piece carries a strike mark, small (at most 6 cm), worn brass, on the
+// piece's own surface near the rule's point (within 8 cm of it, its feature), drawn with the piece and not without it.
+void test_kit_strike_marks(Suite& s) {
+    stdemo::LabKit kit;
+    if (!read_committed_kit(s, kit)) return;
+    const stdemo::Strip strip = stdemo::default_strip();
+    std::vector<std::int32_t> marked(strip.world.points.size(), 0);
+    float worst = 0.0f;
+    for (const stdemo::LabKitPiece& p : kit.pieces) {
+        for (const stdemo::LabKitMark& m : p.marks) {
+            if (m.point < 0 || static_cast<std::size_t>(m.point) >= marked.size()) continue;
+            ++marked[static_cast<std::size_t>(m.point)];
+            const st::Vec2 at = strip.world.points[static_cast<std::size_t>(m.point)].at;
+            worst = st::max_of(worst, std::hypot(p.pos.x + m.at.x - at.x, p.pos.y + m.at.y - at.y));
+        }
+    }
+    std::int32_t once = 0;
+    for (const std::int32_t c : marked) once += c == 1 ? 1 : 0;
+    s.expect(once == static_cast<std::int32_t>(marked.size()), "every strike point carries one strike mark (" + st::fmt_int(once) + " of " +
+                                                                   st::fmt_int(static_cast<std::int64_t>(marked.size())) + ")");
+    s.expect(worst <= 0.08f, "each mark within 8 cm of its rule point (the farthest " + f3(static_cast<double>(worst)) + " m)");
+    s.expect(stdemo::lab_kit_mark_m <= 0.06f && std::string(stdemo::lab_polish_tint) != "#F6E7BE",
+             "a mark is at most 6 cm across and worn brass, not the pale patch of before");
+    // with the meshes: the posts' and bollards' marks are statics, no pale patch among them; without: the patches come back
+    std::vector<bool> all(kit.pieces.size(), true);
+    std::vector<stdemo::LabStatic> full;
+    std::vector<std::string> lines;
+    bool ground = false;
+    stdemo::kit_frame_statics(kit, &all, full, ground, lines);
+    std::int32_t discs = 0;
+    std::int32_t pale = 0;
+    for (const stdemo::LabStatic& t : full) {
+        discs += (t.asset == "shape_sphere" && t.scale.x <= 0.06f && t.scale.z <= 0.01f) ? 1 : 0;
+        pale += (t.asset == "shape_cube" && t.scale.x >= 0.11f && t.scale.x <= 0.13f && (t.scale.y <= 0.011f || t.scale.z <= 0.011f)) ? 1 : 0;
+    }
+    std::vector<stdemo::LabStatic> none;
+    stdemo::kit_frame_statics(kit, nullptr, none, ground, lines);
+    std::int32_t patches = 0;
+    for (const stdemo::LabStatic& t : none) {
+        patches += (t.asset == "shape_cube" && t.scale.x >= 0.11f && t.scale.x <= 0.13f && (t.scale.y <= 0.011f || t.scale.z <= 0.011f)) ? 1 : 0;
+    }
+    s.expect(discs == 20 && pale == 0, "every mesh: the 20 marks of the posts and bollards as small discs, no pale patch (" + st::fmt_int(discs) + ", " +
+                                           st::fmt_int(pale) + ")");
+    s.expect(patches == 20, "no mesh: the 20 polished patches come back with the pale shapes (" + st::fmt_int(patches) + ")");
+    // a hung piece's mark swings with it: struck, the lantern's mark keeps its place on the lantern
+    FeelLab lab = make_lab(strip.start_b);
+    lab.set_kit(kit, all);
+    stdemo::LabWorldView v;
+    lab.world_view(v);
+    std::int32_t hung = 0;
+    for (std::int32_t i = 0; i < v.part_count; ++i) {
+        const stdemo::LabPart& q = v.parts[static_cast<std::size_t>(i)];
+        hung += (q.tint == stdemo::LabTint::Polish && q.shape == stdemo::LabShape::Sphere && q.size.x <= 0.06f) ? 1 : 0;
+    }
+    s.expect(hung == 13, "the 13 hung pieces (6 lanterns, 3 bells, 4 boards) carry their marks (" + st::fmt_int(hung) + ")");
 }
 
 // A glow with an angle: one long thin quad (a spark's streak); the square default stays.
@@ -1714,6 +2062,8 @@ int main(int argc, char** argv) {
         {"kit_assets", test_kit_assets},
         {"kit_rule_points", test_kit_rule_points},
         {"kit_fallback", test_kit_fallback},
+        {"kit_ground_seen", test_kit_ground_seen},
+        {"kit_strike_marks", test_kit_strike_marks},
         {"glow_angle", test_glow_angle},
     };
     Suite s;

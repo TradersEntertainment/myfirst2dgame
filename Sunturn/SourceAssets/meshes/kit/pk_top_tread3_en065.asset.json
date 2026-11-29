@@ -12,8 +12,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_top_tread3_en065.glb",
-  "fileBytes": 1261968,
-  "glb_sha1": "7439a522f2d74c1e0daf9ba81633511f2ff3a747",
+  "fileBytes": 1261972,
+  "glb_sha1": "2d66d6247bf891b4d68ac031026fb92ddfc996a1",
   "bounds": {
     "min": [
       -1.3905,
@@ -22,7 +22,7 @@
     ],
     "max": [
       -0.65,
-      0.0656,
+      0.0442,
       0.3823
     ],
     "space": "S",
@@ -30,7 +30,7 @@
   },
   "size": [
     0.7405,
-    0.1332,
+    0.1118,
     0.4197
   ],
   "origin": "custom",
@@ -76,7 +76,7 @@
   "sockets": {},
   "preview": "previews/assets/kit/pk_top_tread3_en065.jpg",
   "generator": "pipeline/cozykit/kit.py",
-  "source_hash": "ac655296aa734e6335977a242344643055cb0358",
+  "source_hash": "b5d582fc4b02a5cffead89551bad0e52b2ab6186",
   "kit_version": "1.0",
-  "notes": "playkit pk_top_tread3 (top_tile): cut at x -0.650 m of its origin (the ground's east limit, x 93.0); origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
+  "notes": "playkit pk_top_tread3 (top_tile): cut at x -0.650 m of its origin (the ground's east limit, x 93.0), 3 vertices of its stones' crowns baked down to 2.5 cm above its mean walking surface; origin the nose's top edge; one step of the stone stair (riser without its riser: only the tread), origin at the nose's top edge"
 }

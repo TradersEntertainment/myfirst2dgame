@@ -1,5 +1,5 @@
 {
- "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation. covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). feel_tool probe-json --kit reads this file.",
+ "about": "The play line's kit for the lab (cozykit/kit.py from pipeline/playkit/out/manifest.json): every iron thing of the strip and the ground between x 52.4 and 93.0 names its asset (Sunturn/SourceAssets/meshes/kit/) and the origin it is drawn at, scene metres. role post / lantern / bollard / bell / board: drawn by the lab as moving parts at their strike point (\"point\"; a moving part's origin is its pivot, the position given is the rest pose); gallows / sign_post / door_lamp / wall / top: statics at \"pos\", unit scale, no rotation (a top tile stands with its mean walking surface on the lane top, a wall tile 0.04 m above stage 1's place, its top behind the slabs' nose). covers: the strip's cards the ground stands in front of (hidden only when every ground tile is imported). marks: where a piece carries a strike point, the strike mark on its own surface toward the camera (its origin's frame; the lab draws a small worn-brass mark there). bed: front_z / top_y of the dark bed the lab draws in place of the strip's block under the ground when it is complete (behind the wall tiles' deepest point, under the top tiles' lowest walked point). feel_tool probe-json --kit reads this file.",
  "variants_seed": "sunturn-playkit-1",
  "ground_x": [
   52.4,
@@ -9,6 +9,10 @@
   "bkd_serit_16",
   "bkd_serit_26"
  ],
+ "bed": {
+  "front_z": -0.272,
+  "top_y": -0.576
+ },
  "pieces": [
   {
    "asset": "pk_post_full_c",
@@ -19,7 +23,33 @@
     -0.46,
     0.35
    ],
-   "point": "post_1.bar"
+   "point": "post_1.bar",
+   "marks": [
+    {
+     "point": "post_1.bar",
+     "at": [
+      0.0277,
+      1.3986,
+      -0.1591
+     ]
+    },
+    {
+     "point": "post_1.crown",
+     "at": [
+      0.0068,
+      2.5608,
+      -0.0251
+     ]
+    },
+    {
+     "point": "post_1.bracket",
+     "at": [
+      0.3939,
+      2.095,
+      -0.0178
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_lantern_b",
@@ -30,7 +60,17 @@
     1.94,
     0.35
    ],
-   "point": "post_1.port"
+   "point": "post_1.port",
+   "marks": [
+    {
+     "point": "post_1.port",
+     "at": [
+      0.0699,
+      -0.1965,
+      -0.1575
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_bollard_a",
@@ -41,7 +81,17 @@
     -0.46,
     0.35
    ],
-   "point": "bollard_1.top"
+   "point": "bollard_1.top",
+   "marks": [
+    {
+     "point": "bollard_1.top",
+     "at": [
+      -0.0073,
+      0.561,
+      -0.0699
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_post_full_b",
@@ -52,7 +102,33 @@
     -0.46,
     0.35
    ],
-   "point": "post_2.bar"
+   "point": "post_2.bar",
+   "marks": [
+    {
+     "point": "post_2.bar",
+     "at": [
+      0.0386,
+      1.4027,
+      -0.1451
+     ]
+    },
+    {
+     "point": "post_2.crown",
+     "at": [
+      -0.0044,
+      2.5624,
+      -0.0272
+     ]
+    },
+    {
+     "point": "post_2.bracket",
+     "at": [
+      0.4294,
+      2.1036,
+      -0.0145
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_lantern_a",
@@ -63,7 +139,17 @@
     1.94,
     0.35
    ],
-   "point": "post_2.port"
+   "point": "post_2.port",
+   "marks": [
+    {
+     "point": "post_2.port",
+     "at": [
+      -0.0043,
+      -0.1631,
+      -0.1751
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_bollard_b",
@@ -74,7 +160,17 @@
     -0.46,
     0.35
    ],
-   "point": "bollard_2.top"
+   "point": "bollard_2.top",
+   "marks": [
+    {
+     "point": "bollard_2.top",
+     "at": [
+      0.0019,
+      0.561,
+      -0.0791
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_post_full_a",
@@ -85,7 +181,33 @@
     -0.46,
     0.35
    ],
-   "point": "post_3.bar"
+   "point": "post_3.bar",
+   "marks": [
+    {
+     "point": "post_3.bar",
+     "at": [
+      -0.0225,
+      1.4145,
+      -0.3818
+     ]
+    },
+    {
+     "point": "post_3.crown",
+     "at": [
+      -0.0075,
+      2.5619,
+      -0.0238
+     ]
+    },
+    {
+     "point": "post_3.bracket",
+     "at": [
+      0.4259,
+      2.1304,
+      -0.0228
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_lantern_b",
@@ -96,7 +218,17 @@
     1.94,
     0.35
    ],
-   "point": "post_3.port"
+   "point": "post_3.port",
+   "marks": [
+    {
+     "point": "post_3.port",
+     "at": [
+      0.0699,
+      -0.1965,
+      -0.1575
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_gallows_bell",
@@ -117,7 +249,17 @@
     2.32,
     0.35
    ],
-   "point": "bell.bell"
+   "point": "bell.bell",
+   "marks": [
+    {
+     "point": "bell.bell",
+     "at": [
+      -0.0025,
+      -0.3196,
+      -0.1202
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_post_full_b",
@@ -128,7 +270,33 @@
     -0.46,
     0.35
    ],
-   "point": "post_4.bar"
+   "point": "post_4.bar",
+   "marks": [
+    {
+     "point": "post_4.bar",
+     "at": [
+      0.0386,
+      1.4027,
+      -0.1451
+     ]
+    },
+    {
+     "point": "post_4.crown",
+     "at": [
+      -0.0044,
+      2.5624,
+      -0.0272
+     ]
+    },
+    {
+     "point": "post_4.bracket",
+     "at": [
+      0.4294,
+      2.1036,
+      -0.0145
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_lantern_a",
@@ -139,7 +307,17 @@
     1.94,
     0.35
    ],
-   "point": "post_4.port"
+   "point": "post_4.port",
+   "marks": [
+    {
+     "point": "post_4.port",
+     "at": [
+      -0.0043,
+      -0.1631,
+      -0.1751
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_bollard_c",
@@ -150,7 +328,17 @@
     -0.46,
     0.35
    ],
-   "point": "bollard_3.top"
+   "point": "bollard_3.top",
+   "marks": [
+    {
+     "point": "bollard_3.top",
+     "at": [
+      0.0066,
+      0.5613,
+      -0.0582
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_post_plain_b",
@@ -161,7 +349,17 @@
     -0.46,
     0.35
    ],
-   "point": "post_5.bar"
+   "point": "post_5.bar",
+   "marks": [
+    {
+     "point": "post_5.bar",
+     "at": [
+      0.0386,
+      1.4027,
+      -0.1451
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_lantern_b",
@@ -172,7 +370,17 @@
     1.94,
     0.35
    ],
-   "point": "post_5.port"
+   "point": "post_5.port",
+   "marks": [
+    {
+     "point": "post_5.port",
+     "at": [
+      0.0699,
+      -0.1965,
+      -0.1575
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_bollard_b",
@@ -183,7 +391,17 @@
     -0.46,
     0.35
    ],
-   "point": "bollard_4.top"
+   "point": "bollard_4.top",
+   "marks": [
+    {
+     "point": "bollard_4.top",
+     "at": [
+      0.0019,
+      0.561,
+      -0.0791
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_post_plain_a",
@@ -194,7 +412,17 @@
     -0.46,
     0.35
    ],
-   "point": "post_6.bar"
+   "point": "post_6.bar",
+   "marks": [
+    {
+     "point": "post_6.bar",
+     "at": [
+      -0.038,
+      1.4016,
+      -0.1329
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_lantern_a",
@@ -205,7 +433,17 @@
     1.94,
     0.35
    ],
-   "point": "post_6.port"
+   "point": "post_6.port",
+   "marks": [
+    {
+     "point": "post_6.port",
+     "at": [
+      -0.0043,
+      -0.1631,
+      -0.1751
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_gallows_high_bell",
@@ -226,7 +464,17 @@
     5.07,
     0.35
    ],
-   "point": "high_bell.bell"
+   "point": "high_bell.bell",
+   "marks": [
+    {
+     "point": "high_bell.bell",
+     "at": [
+      -0.0025,
+      -0.3196,
+      -0.1202
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_signpost_pair_1_2",
@@ -247,7 +495,17 @@
     2.14,
     0.35
    ],
-   "point": "sign_1.sign"
+   "point": "sign_1.sign",
+   "marks": [
+    {
+     "point": "sign_1.sign",
+     "at": [
+      -0.0019,
+      -0.4634,
+      0.0047
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_board_sign_2",
@@ -258,7 +516,17 @@
     2.14,
     0.35
    ],
-   "point": "sign_2.sign"
+   "point": "sign_2.sign",
+   "marks": [
+    {
+     "point": "sign_2.sign",
+     "at": [
+      -0.0019,
+      -0.6634,
+      0.0047
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_bollard_c",
@@ -269,7 +537,17 @@
     -0.46,
     0.35
    ],
-   "point": "bollard_5.top"
+   "point": "bollard_5.top",
+   "marks": [
+    {
+     "point": "bollard_5.top",
+     "at": [
+      0.0066,
+      0.5613,
+      -0.0582
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_signpost_sign_3",
@@ -290,7 +568,17 @@
     2.14,
     0.35
    ],
-   "point": "sign_3.sign"
+   "point": "sign_3.sign",
+   "marks": [
+    {
+     "point": "sign_3.sign",
+     "at": [
+      -0.0019,
+      -0.7634,
+      0.0047
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_bollard_a",
@@ -301,7 +589,17 @@
     -0.46,
     0.35
    ],
-   "point": "bollard_6.top"
+   "point": "bollard_6.top",
+   "marks": [
+    {
+     "point": "bollard_6.top",
+     "at": [
+      -0.0073,
+      0.561,
+      -0.0699
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_gallows_lane_bell",
@@ -322,7 +620,17 @@
     2.27,
     0.35
    ],
-   "point": "lane_bell.bell"
+   "point": "lane_bell.bell",
+   "marks": [
+    {
+     "point": "lane_bell.bell",
+     "at": [
+      -0.0025,
+      -0.3196,
+      -0.1202
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_signpost_sign_4",
@@ -343,7 +651,17 @@
     2.14,
     0.35
    ],
-   "point": "sign_4.sign"
+   "point": "sign_4.sign",
+   "marks": [
+    {
+     "point": "sign_4.sign",
+     "at": [
+      -0.0019,
+      -0.5634,
+      0.0047
+     ]
+    }
+   ]
   },
   {
    "asset": "pk_door_lamp_a",
@@ -366,12 +684,12 @@
    ]
   },
   {
-   "asset": "pk_wall_garden_my",
+   "asset": "pk_wall_garden_my_wn462",
    "thing": "ground",
    "role": "wall",
    "pos": [
-    57.263,
-    -1.83,
+    57.02,
+    -1.79,
     -0.8
    ]
   },
@@ -380,8 +698,8 @@
    "thing": "ground",
    "role": "wall",
    "pos": [
-    66.95,
-    -1.83,
+    66.44,
+    -1.79,
     -0.8
    ]
   },
@@ -390,8 +708,8 @@
    "thing": "ground",
    "role": "wall",
    "pos": [
-    76.636,
-    -1.83,
+    75.62,
+    -1.79,
     -0.8
    ]
   },
@@ -400,18 +718,18 @@
    "thing": "ground",
    "role": "wall",
    "pos": [
-    86.323,
-    -1.83,
+    85.04,
+    -1.79,
     -0.8
    ]
   },
   {
-   "asset": "pk_wall_garden_mx_en301",
+   "asset": "pk_wall_garden_mx_w122",
    "thing": "ground",
    "role": "wall",
    "pos": [
-    96.009,
-    -1.83,
+    88.38,
+    -1.79,
     -0.8
    ]
   },
@@ -421,7 +739,7 @@
    "role": "top",
    "pos": [
     53.75,
-    -0.46,
+    -0.4689,
     -0.8
    ]
   },
@@ -431,7 +749,7 @@
    "role": "top",
    "pos": [
     56.41,
-    -0.46,
+    -0.4689,
     -0.8
    ]
   },
@@ -441,7 +759,7 @@
    "role": "top",
    "pos": [
     59.07,
-    -0.46,
+    -0.4915,
     -0.8
    ]
   },
@@ -451,7 +769,7 @@
    "role": "top",
    "pos": [
     61.73,
-    -0.46,
+    -0.4781,
     -0.8
    ]
   },
@@ -461,7 +779,7 @@
    "role": "top",
    "pos": [
     64.39,
-    -0.46,
+    -0.4674,
     -0.8
    ]
   },
@@ -471,7 +789,7 @@
    "role": "top",
    "pos": [
     67.05,
-    -0.46,
+    -0.4781,
     -0.8
    ]
   },
@@ -481,7 +799,7 @@
    "role": "top",
    "pos": [
     69.71,
-    -0.46,
+    -0.4781,
     -0.8
    ]
   },
@@ -491,7 +809,7 @@
    "role": "top",
    "pos": [
     72.37,
-    -0.46,
+    -0.4689,
     -0.8
    ]
   },
@@ -501,7 +819,7 @@
    "role": "top",
    "pos": [
     75.03,
-    -0.46,
+    -0.4689,
     -0.8
    ]
   },
@@ -511,7 +829,7 @@
    "role": "top",
    "pos": [
     77.69,
-    -0.46,
+    -0.4674,
     -0.8
    ]
   },
@@ -521,7 +839,7 @@
    "role": "top",
    "pos": [
     80.35,
-    -0.46,
+    -0.4915,
     -0.8
    ]
   },
@@ -531,7 +849,7 @@
    "role": "top",
    "pos": [
     83.01,
-    -0.46,
+    -0.4689,
     -0.8
    ]
   },
@@ -541,7 +859,7 @@
    "role": "top",
    "pos": [
     85.67,
-    -0.46,
+    -0.4781,
     -0.8
    ]
   },
@@ -551,7 +869,7 @@
    "role": "top",
    "pos": [
     88.33,
-    -0.46,
+    -0.4781,
     -0.8
    ]
   },
@@ -561,7 +879,7 @@
    "role": "top",
    "pos": [
     90.99,
-    -0.46,
+    -0.4915,
     -0.8
    ]
   },
@@ -571,7 +889,7 @@
    "role": "top",
    "pos": [
     93.65,
-    -0.46,
+    -0.4783,
     -0.8
    ]
   },
@@ -581,7 +899,7 @@
    "role": "top",
    "pos": [
     52.4,
-    -0.46,
+    -0.4664,
     -0.46
    ]
   },
@@ -591,7 +909,7 @@
    "role": "top",
    "pos": [
     55.06,
-    -0.46,
+    -0.4921,
     -0.46
    ]
   },
@@ -601,7 +919,7 @@
    "role": "top",
    "pos": [
     57.72,
-    -0.46,
+    -0.4681,
     -0.46
    ]
   },
@@ -611,7 +929,7 @@
    "role": "top",
    "pos": [
     60.38,
-    -0.46,
+    -0.4696,
     -0.46
    ]
   },
@@ -621,7 +939,7 @@
    "role": "top",
    "pos": [
     63.04,
-    -0.46,
+    -0.4681,
     -0.46
    ]
   },
@@ -631,7 +949,7 @@
    "role": "top",
    "pos": [
     65.7,
-    -0.46,
+    -0.4786,
     -0.46
    ]
   },
@@ -641,7 +959,7 @@
    "role": "top",
    "pos": [
     68.36,
-    -0.46,
+    -0.4696,
     -0.46
    ]
   },
@@ -651,7 +969,7 @@
    "role": "top",
    "pos": [
     71.02,
-    -0.46,
+    -0.4696,
     -0.46
    ]
   },
@@ -661,7 +979,7 @@
    "role": "top",
    "pos": [
     73.68,
-    -0.46,
+    -0.4786,
     -0.46
    ]
   },
@@ -671,7 +989,7 @@
    "role": "top",
    "pos": [
     76.34,
-    -0.46,
+    -0.4696,
     -0.46
    ]
   },
@@ -681,7 +999,7 @@
    "role": "top",
    "pos": [
     79.0,
-    -0.46,
+    -0.4921,
     -0.46
    ]
   },
@@ -691,7 +1009,7 @@
    "role": "top",
    "pos": [
     81.66,
-    -0.46,
+    -0.4681,
     -0.46
    ]
   },
@@ -701,7 +1019,7 @@
    "role": "top",
    "pos": [
     84.32,
-    -0.46,
+    -0.4921,
     -0.46
    ]
   },
@@ -711,7 +1029,7 @@
    "role": "top",
    "pos": [
     86.98,
-    -0.46,
+    -0.4681,
     -0.46
    ]
   },
@@ -721,7 +1039,7 @@
    "role": "top",
    "pos": [
     89.64,
-    -0.46,
+    -0.4681,
     -0.46
    ]
   },
@@ -731,7 +1049,7 @@
    "role": "top",
    "pos": [
     92.3,
-    -0.46,
+    -0.4773,
     -0.46
    ]
   },
@@ -741,7 +1059,7 @@
    "role": "top",
    "pos": [
     53.75,
-    -0.46,
+    -0.4696,
     -0.12
    ]
   },
@@ -751,7 +1069,7 @@
    "role": "top",
    "pos": [
     56.41,
-    -0.46,
+    -0.4786,
     -0.12
    ]
   },
@@ -761,7 +1079,7 @@
    "role": "top",
    "pos": [
     59.07,
-    -0.46,
+    -0.4921,
     -0.12
    ]
   },
@@ -771,7 +1089,7 @@
    "role": "top",
    "pos": [
     61.73,
-    -0.46,
+    -0.4921,
     -0.12
    ]
   },
@@ -781,7 +1099,7 @@
    "role": "top",
    "pos": [
     64.39,
-    -0.46,
+    -0.4786,
     -0.12
    ]
   },
@@ -791,7 +1109,7 @@
    "role": "top",
    "pos": [
     67.05,
-    -0.46,
+    -0.4681,
     -0.12
    ]
   },
@@ -801,7 +1119,7 @@
    "role": "top",
    "pos": [
     69.71,
-    -0.46,
+    -0.4786,
     -0.12
    ]
   },
@@ -811,7 +1129,7 @@
    "role": "top",
    "pos": [
     72.37,
-    -0.46,
+    -0.4921,
     -0.12
    ]
   },
@@ -821,7 +1139,7 @@
    "role": "top",
    "pos": [
     75.03,
-    -0.46,
+    -0.4921,
     -0.12
    ]
   },
@@ -831,7 +1149,7 @@
    "role": "top",
    "pos": [
     77.69,
-    -0.46,
+    -0.4921,
     -0.12
    ]
   },
@@ -841,7 +1159,7 @@
    "role": "top",
    "pos": [
     80.35,
-    -0.46,
+    -0.4786,
     -0.12
    ]
   },
@@ -851,7 +1169,7 @@
    "role": "top",
    "pos": [
     83.01,
-    -0.46,
+    -0.4696,
     -0.12
    ]
   },
@@ -861,7 +1179,7 @@
    "role": "top",
    "pos": [
     85.67,
-    -0.46,
+    -0.4681,
     -0.12
    ]
   },
@@ -871,7 +1189,7 @@
    "role": "top",
    "pos": [
     88.33,
-    -0.46,
+    -0.4921,
     -0.12
    ]
   },
@@ -881,7 +1199,7 @@
    "role": "top",
    "pos": [
     90.99,
-    -0.46,
+    -0.4786,
     -0.12
    ]
   },
@@ -891,7 +1209,7 @@
    "role": "top",
    "pos": [
     93.65,
-    -0.46,
+    -0.4638,
     -0.12
    ]
   },
@@ -901,7 +1219,7 @@
    "role": "top",
    "pos": [
     52.4,
-    -0.46,
+    -0.4805,
     0.22
    ]
   },
@@ -911,7 +1229,7 @@
    "role": "top",
    "pos": [
     55.06,
-    -0.46,
+    -0.4696,
     0.22
    ]
   },
@@ -921,7 +1239,7 @@
    "role": "top",
    "pos": [
     57.72,
-    -0.46,
+    -0.4681,
     0.22
    ]
   },
@@ -931,7 +1249,7 @@
    "role": "top",
    "pos": [
     60.38,
-    -0.46,
+    -0.4681,
     0.22
    ]
   },
@@ -941,7 +1259,7 @@
    "role": "top",
    "pos": [
     63.04,
-    -0.46,
+    -0.4921,
     0.22
    ]
   },
@@ -951,7 +1269,7 @@
    "role": "top",
    "pos": [
     65.7,
-    -0.46,
+    -0.4696,
     0.22
    ]
   },
@@ -961,7 +1279,7 @@
    "role": "top",
    "pos": [
     68.36,
-    -0.46,
+    -0.4921,
     0.22
    ]
   },
@@ -971,7 +1289,7 @@
    "role": "top",
    "pos": [
     71.02,
-    -0.46,
+    -0.4681,
     0.22
    ]
   },
@@ -981,7 +1299,7 @@
    "role": "top",
    "pos": [
     73.68,
-    -0.46,
+    -0.4921,
     0.22
    ]
   },
@@ -991,7 +1309,7 @@
    "role": "top",
    "pos": [
     76.34,
-    -0.46,
+    -0.4696,
     0.22
    ]
   },
@@ -1001,7 +1319,7 @@
    "role": "top",
    "pos": [
     79.0,
-    -0.46,
+    -0.4681,
     0.22
    ]
   },
@@ -1011,7 +1329,7 @@
    "role": "top",
    "pos": [
     81.66,
-    -0.46,
+    -0.4696,
     0.22
    ]
   },
@@ -1021,7 +1339,7 @@
    "role": "top",
    "pos": [
     84.32,
-    -0.46,
+    -0.4696,
     0.22
    ]
   },
@@ -1031,7 +1349,7 @@
    "role": "top",
    "pos": [
     86.98,
-    -0.46,
+    -0.4921,
     0.22
    ]
   },
@@ -1041,7 +1359,7 @@
    "role": "top",
    "pos": [
     89.64,
-    -0.46,
+    -0.4696,
     0.22
    ]
   },
@@ -1051,7 +1369,7 @@
    "role": "top",
    "pos": [
     92.3,
-    -0.46,
+    -0.4701,
     0.22
    ]
   },
@@ -1061,7 +1379,7 @@
    "role": "top",
    "pos": [
     53.75,
-    -0.46,
+    -0.4696,
     0.56
    ]
   },
@@ -1071,7 +1389,7 @@
    "role": "top",
    "pos": [
     56.41,
-    -0.46,
+    -0.4696,
     0.56
    ]
   },
@@ -1081,7 +1399,7 @@
    "role": "top",
    "pos": [
     59.07,
-    -0.46,
+    -0.4921,
     0.56
    ]
   },
@@ -1091,7 +1409,7 @@
    "role": "top",
    "pos": [
     61.73,
-    -0.46,
+    -0.4696,
     0.56
    ]
   },
@@ -1101,7 +1419,7 @@
    "role": "top",
    "pos": [
     64.39,
-    -0.46,
+    -0.4921,
     0.56
    ]
   },
@@ -1111,7 +1429,7 @@
    "role": "top",
    "pos": [
     67.05,
-    -0.46,
+    -0.4786,
     0.56
    ]
   },
@@ -1121,7 +1439,7 @@
    "role": "top",
    "pos": [
     69.71,
-    -0.46,
+    -0.4696,
     0.56
    ]
   },
@@ -1131,7 +1449,7 @@
    "role": "top",
    "pos": [
     72.37,
-    -0.46,
+    -0.4681,
     0.56
    ]
   },
@@ -1141,7 +1459,7 @@
    "role": "top",
    "pos": [
     75.03,
-    -0.46,
+    -0.4786,
     0.56
    ]
   },
@@ -1151,7 +1469,7 @@
    "role": "top",
    "pos": [
     77.69,
-    -0.46,
+    -0.4921,
     0.56
    ]
   },
@@ -1161,7 +1479,7 @@
    "role": "top",
    "pos": [
     80.35,
-    -0.46,
+    -0.4696,
     0.56
    ]
   },
@@ -1171,7 +1489,7 @@
    "role": "top",
    "pos": [
     83.01,
-    -0.46,
+    -0.4786,
     0.56
    ]
   },
@@ -1181,7 +1499,7 @@
    "role": "top",
    "pos": [
     85.67,
-    -0.46,
+    -0.4681,
     0.56
    ]
   },
@@ -1191,7 +1509,7 @@
    "role": "top",
    "pos": [
     88.33,
-    -0.46,
+    -0.4921,
     0.56
    ]
   },
@@ -1201,7 +1519,7 @@
    "role": "top",
    "pos": [
     90.99,
-    -0.46,
+    -0.4921,
     0.56
    ]
   },
@@ -1211,7 +1529,7 @@
    "role": "top",
    "pos": [
     93.65,
-    -0.46,
+    -0.479,
     0.56
    ]
   },
@@ -1221,7 +1539,7 @@
    "role": "top",
    "pos": [
     52.4,
-    -0.46,
+    -0.4725,
     0.9
    ]
   },
@@ -1231,7 +1549,7 @@
    "role": "top",
    "pos": [
     55.06,
-    -0.46,
+    -0.4786,
     0.9
    ]
   },
@@ -1241,7 +1559,7 @@
    "role": "top",
    "pos": [
     57.72,
-    -0.46,
+    -0.4696,
     0.9
    ]
   },
@@ -1251,7 +1569,7 @@
    "role": "top",
    "pos": [
     60.38,
-    -0.46,
+    -0.4786,
     0.9
    ]
   },
@@ -1261,7 +1579,7 @@
    "role": "top",
    "pos": [
     63.04,
-    -0.46,
+    -0.4921,
     0.9
    ]
   },
@@ -1271,7 +1589,7 @@
    "role": "top",
    "pos": [
     65.7,
-    -0.46,
+    -0.4696,
     0.9
    ]
   },
@@ -1281,7 +1599,7 @@
    "role": "top",
    "pos": [
     68.36,
-    -0.46,
+    -0.4786,
     0.9
    ]
   },
@@ -1291,7 +1609,7 @@
    "role": "top",
    "pos": [
     71.02,
-    -0.46,
+    -0.4786,
     0.9
    ]
   },
@@ -1301,7 +1619,7 @@
    "role": "top",
    "pos": [
     73.68,
-    -0.46,
+    -0.4696,
     0.9
    ]
   },
@@ -1311,7 +1629,7 @@
    "role": "top",
    "pos": [
     76.34,
-    -0.46,
+    -0.4681,
     0.9
    ]
   },
@@ -1321,7 +1639,7 @@
    "role": "top",
    "pos": [
     79.0,
-    -0.46,
+    -0.4921,
     0.9
    ]
   },
@@ -1331,7 +1649,7 @@
    "role": "top",
    "pos": [
     81.66,
-    -0.46,
+    -0.4786,
     0.9
    ]
   },
@@ -1341,7 +1659,7 @@
    "role": "top",
    "pos": [
     84.32,
-    -0.46,
+    -0.4921,
     0.9
    ]
   },
@@ -1351,7 +1669,7 @@
    "role": "top",
    "pos": [
     86.98,
-    -0.46,
+    -0.4696,
     0.9
    ]
   },
@@ -1361,7 +1679,7 @@
    "role": "top",
    "pos": [
     89.64,
-    -0.46,
+    -0.4681,
     0.9
    ]
   },
@@ -1371,7 +1689,7 @@
    "role": "top",
    "pos": [
     92.3,
-    -0.46,
+    -0.4783,
     0.9
    ]
   }

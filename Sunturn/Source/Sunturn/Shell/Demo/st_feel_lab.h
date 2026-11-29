@@ -253,10 +253,22 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
 //                           Their stand-ins (shaft, bar, crown, arm, cylinder and brass) are statics.
 //   lantern, bell, board    moving parts hung at their pivot (the lab's own); their stand-ins are world_view's shapes.
 //   gallows, sign_post,     statics at pos, scale 1, no rotation; their stand-ins are statics (a gallows' post and
-//   door_lamp, wall, top    arm, a sign post's shaft and arm to its boards, a door lamp's pale post; the ground has
-//                           none: the strip's blocks stay, and its cards stay unless every ground piece is there).
+//   door_lamp, wall, top    arm, a sign post's shaft and arm to its boards, a door lamp's pale post; the ground's are
+//                           the strip's blocks it covers, LabKit::ground_stand_in, and its cards: both stay unless every
+//                           ground piece is there; then its bed, LabKit::ground_bed, is drawn).
 // The polished patches at the strike points (A9.2) stay in every case, until the meshes carry worn metal themselves.
 enum class LabKitRole : std::uint8_t { Post, Lantern, Bollard, Bell, Board, Gallows, SignPost, DoorLamp, Wall, Top };
+
+// Ground fix, item 5 (PC round Kit: the polished patches were pale 12 cm squares floating beside the new pieces): a
+// strike mark, metal worn bright where a pole has struck it for years (feel_lab_passS2b_iron.md, "What she can strike
+// must be findable in the dark"). cozykit/kit.py finds it on the piece's own surface: the point nearest the camera
+// within a few centimetres of the rule's point. It is drawn only with the piece's mesh: a small flat disc of worn brass,
+// lab_kit_mark_m across, at a low level so that it only glints (no arrow, no icon, no outline); a missing mesh draws
+// the old patch with its pale shapes.
+struct LabKitMark {
+    std::int32_t point = -1;      // the strike point (index into the strip's world.points)
+    st::Vec3 at;                  // the mark's middle, in the piece's origin's frame (a hung part's: its pivot's, at rest)
+};
 
 struct LabKitPiece {
     std::string asset;            // "pk_post_full_c"
@@ -265,11 +277,33 @@ struct LabKitPiece {
     st::Vec3 pos;                 // its origin (scene metres); a moving part's: its pivot at rest
     std::int32_t point = -1;      // a moving part's strike point (index into the strip's world.points); -1: a static
     std::vector<LabStatic> stand_in;   // statics drawn when its mesh is missing (may be empty)
+    std::vector<LabKitMark> marks;     // its strike marks (posts: bar, crown, bracket; the others: their one point)
 };
 
+constexpr float lab_kit_mark_m = 0.05f;          // a strike mark's width and height (the brief: at most about 6 cm)
+constexpr float lab_kit_mark_depth_m = 0.004f;   // its thickness: a disc on the surface
+// The polished patches' and the marks' colour: worn brass at a low level (it glints only in a flame's light). The old
+// patches were #F6E7BE, pale cream, and read in the engine as pale squares (PC round Kit).
+constexpr const char* lab_polish_tint = "#9A7840";
+
+// Ground fix (2026-11-29, after PC round Kit): the strip's block under the ground stood with its front face at z -0.80,
+// through the middle of the wall tiles' rubble (z -1.13 .. -0.29), and the engine's depth test hid 82 % of the wall behind
+// it. Like the cards, the blocks the ground covers are named in the kit's data: ground_stand_in holds them (with their lane
+// skins) and they are drawn only while the ground is not complete; when it is, ground_bed is drawn instead: the same block
+// set back behind the wall tiles' deepest point and under the top tiles' lowest walked point (the dark the few gaps between
+// the stones look into). All or nothing, as the cards.
 struct LabKit {
     std::vector<LabKitPiece> pieces;
     std::vector<std::string> covers;   // the strip's cards the ground replaces (hidden only when every ground piece is there)
+    std::vector<LabStatic> ground_stand_in;   // the strip's blocks the ground covers: drawn while it is not complete
+    std::vector<LabStatic> ground_bed;        // the ground's dark bed: drawn when it is complete
+    // lab_kit.json only (feel_tool builds the two lists above from them): the ground's limits and its bed's planes
+    bool has_ground_x = false;
+    float ground_x0 = 0.0f;
+    float ground_x1 = 0.0f;
+    bool has_bed = false;
+    float bed_front_z = 0.0f;
+    float bed_top_y = 0.0f;
     bool empty() const { return pieces.empty(); }
 };
 
@@ -279,22 +313,27 @@ constexpr float lab_kit_jolt_m = 0.02f;            // a struck bollard jolts thi
 const char* kit_role_name(LabKitRole r);
 bool kit_role_from_name(std::string_view name, LabKitRole& out);
 bool kit_role_moving(LabKitRole r);   // post, lantern, bollard, bell, board
-// probe_feel.json "kit" ({"covers": [...], "pieces": [{"asset", "thing", "role", "pos", "point"?, "stand_in"?: [{"asset",
-// "pos", "scale", "tint"}]}]}). A moving part names its strike point by id; it is resolved against world (a point that is
-// not there: the piece is reported and left out). No "kit": empty, true. A broken entry is reported and left out (the lab
-// never fails on its dressing).
+// probe_feel.json "kit" ({"covers": [...], "ground_stand_in"?: [static...], "ground_bed"?: [static...], "pieces": [{"asset",
+// "thing", "role", "pos", "point"?, "stand_in"?: [static...]}]}, a static being {"asset", "pos", "scale", "tint",
+// "shadows"?}); lab_kit.json's "ground_x": [x0, x1] and "bed": {"front_z", "top_y"} are read too. A moving part names its
+// strike point by id; it is resolved against world (a point that is not there: the piece is reported and left out). No
+// "kit": empty, true. A broken entry is reported and left out (the lab never fails on its dressing).
 bool read_probe_feel_kit(const st::json::Value& root, const st::StrikeWorld& world, LabKit& kit, std::vector<std::string>& messages);
 // The frame's statics for the kit. present (may be null = none imported): one flag per piece. A static piece that is
 // there: its mesh at pos (scale 1, no tint); missing: its stand-in. A moving piece: nothing when it is there (world_view
 // draws it), its stand-in when it is missing. ground_complete: every wall and top piece is there (then the cards it
 // covers are hidden). The ground is all or nothing: when it is not complete none of its tiles is drawn (the cards
-// alone show the stone). lines: one summary line, and one naming the missing pieces (if any; each asset once).
+// alone show the stone) and the blocks it covers are drawn (ground_stand_in); when it is, its bed (ground_bed) is drawn
+// and those blocks are not. lines: one summary line, and one naming the missing pieces (if any; each asset once).
 void kit_frame_statics(const LabKit& kit, const std::vector<bool>* present, std::vector<LabStatic>& out, bool& ground_complete,
                        std::vector<std::string>& lines);
+// A standing piece's strike mark as a static (a flat worn-brass disc, lab_kit_mark_m across, on its surface).
+LabStatic kit_mark_static(const LabKitPiece& pc, const LabKitMark& m);
 // The cards still shown: every card, less those the kit's ground covers when the ground is complete.
 std::vector<LabCard> cards_not_covered(const std::vector<LabCard>& cards, const LabKit& kit, bool ground_complete);
-// Zone 2's still shapes with the thing each belongs to ("post_1" for post_1.bar's shaft, bar, brass, crown, arm; "bell"
-// for the bell's gallows; "" for a polished patch: those stay in every case). Same parts and order as zone2_statics.
+// Zone 2's still shapes with the thing each belongs to ("post_1" for post_1.bar's shaft, bar, brass, crown, arm and their
+// polished patches; "bell" for the bell's gallows). Same parts and order as zone2_statics. (Ground fix: a polished patch
+// used to have no owner and stayed in every case; now the kit piece that carries strike marks takes it into its stand-in.)
 void zone2_statics_owned(const Strip& s, std::vector<LabPart>& out, std::vector<std::string>& owner);
 // A sign post's stand-in when its mesh is missing: a pale shaft from the lane to G+2.66 and an arm at G+2.6 over its
 // boards (board_x: the boards it carries), as the lab's gallows were drawn (0.10 m shaft, 0.05 m arm).
@@ -973,6 +1012,10 @@ private:
     std::vector<std::int32_t> kit_post_point_;    // its strike point (bar / top)
     std::vector<st::Vec3> kit_post_pos_;          // its foot
     std::vector<std::uint8_t> kit_post_is_bollard_;
+    // ground fix, item 5: per strike point, the strike mark of the hung piece drawn there (its pivot's frame; has = 0:
+    // the old polished patch)
+    std::vector<st::Vec3> kit_mark_;
+    std::vector<std::uint8_t> kit_mark_has_;
     LabFigure figure_;
     LabMotion motion_;
     LabGoal goal_;

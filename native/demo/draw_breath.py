@@ -66,6 +66,7 @@ GAP = 6
 PAD = 12
 PER_ROW = 8
 DUSK_TINT = 0.80
+POLISH = 8             # LabTint::Polish (draw_motion TINTS)
 GLOW_GAIN = 0.12
 # the engine's answer to a glow's level after that gain (held against PC round N's K_0.12 stills: the ribbon's core,
 # level about 0.5 of its amber, is a warm cream there, about (248, 231, 199))
@@ -116,23 +117,24 @@ class Backdrops:
             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
                 ds.draw_card(canvas, cam, q, self.files[q['asset']])
         dr = ImageDraw.Draw(canvas)
-        statics = [s for s in self.probe['statics'] if s['asset'] in ('shape_cube', 'shape_cylinder')]
-        statics.sort(key=lambda s: -(s['pos'][2] + s['scale'][2] / 2))
+        statics = ds.strip_statics(self.probe, self.kit)     # with the ground's blocks or its bed (ground fix)
+        depth = ds.Depth(cam)                                # the ground is drawn with a depth test, as in the engine
         for s in statics:
             ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
+            depth.add_box(s['pos'], s['scale'])
         still = ('gallows', 'sign_post', 'door_lamp')
         backs = [q for q in near if q.get('facing', 'front') == 'front' and q['z'] > 0.5]
         ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=True)   # behind the lane's back card
         for q in near:
             if q['asset'] in self.files and os.path.exists(self.files[q['asset']]):
-                ds.draw_card(canvas, cam, q, self.files[q['asset']])
+                ds.draw_card(canvas, cam, q, self.files[q['asset']], depth)
         dr = ImageDraw.Draw(canvas)
         for s in statics:
             if s['scale'][0] < 0.5 and s['pos'][1] > -1.0 and abs(s['scale'][1] - 0.01) > 1e-6:
                 ds.draw_box(dr, cam, s['pos'], s['scale'], s.get('tint', '#808080'))
         # stage 2: the ground's tiles (when complete), the still pieces (gallows, sign posts, door lamps); the moving ones
         # come with each frame
-        self.kit.draw_ground(canvas, cam)
+        self.kit.draw_ground(canvas, cam, depth=depth)
         ds.draw_kit_statics(canvas, cam, self.kit, roles=still, backs=backs, behind=False)
         if len(self.cache) > 64:
             self.cache.clear()
@@ -161,6 +163,11 @@ def draw_shapes(img, cam, parts, kit=None):
             return cam.project((x, y, z))[0]
         pts = part_polygon(q, to_px)
         tint = q[1]
+        if tint == POLISH:
+            # ground fix: a hung piece's strike mark (a worn-brass disc on its surface; probe_feel.json kit "marks"), or
+            # without its piece the old patch, in the lab's worn-brass colour at dusk (looks "polish"), no outline
+            dr.polygon(pts, fill=ds.hexrgb(ds.MARK_TINT, ds.DUSK))
+            continue
         edge = EDGE.get(tint)
         dr.polygon(pts, fill=dusk(TINTS.get(tint, (200, 200, 200))), outline=dusk(edge, 0.7) if edge else None)
 
