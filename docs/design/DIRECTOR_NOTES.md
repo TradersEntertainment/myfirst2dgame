@@ -1461,3 +1461,30 @@ posts). Ruled:
   part and answers his words "boxes, squares") → pass M (the breath) → pass S stage 2. Changed only if the owner
   says how the usage limit is to be treated (asked 2026-11-29: the account's weekly allowance is in its warning
   state and the plan reports that overage is included; spending past the allowance is his money and his call).
+
+## 47. The living body stands at 7 after four rounds: the method changes, not the gate (2026-11-29)
+
+Pass L2's first round (merged as `48c9159`, gate green on the commit): **7.0 / 7.0 again.** The viewers scored each
+of thirteen moves by itself (mean 6.8; best: the landing 7.7; worst: the about-face at rest 5.3, the idle 6.3) and
+all three said what holds it back is **"specific moments that look wrong"**; none said the drawing is too simple,
+none that nothing exciting happens. So the instrument is not saturated: it is the motion.
+- **The score has not moved in four animator rounds** (7.0, 6.7, 7.0, 7.0), although each round fixed what the
+  round before was told. Why I think so: every one of those animators built motion by hand in code and judged it
+  from still cells, and so did the jury; nobody in the loop has ever watched it move. That method gives a body
+  that is right in its good poses and awkward between them. It has reached its ceiling.
+- **Ruled: no fifth round of the same.** The gate stays 8 and the pass stays unsigned.
+- **The body's next base is captured human motion** under the procedural layer that already works (planted
+  feet, the pole in her hands, cloth and hair on springs, the exact aim): walking, running, turning, stopping,
+  jumping and standing come from a person; the lab keeps what must be exact. This is how the games he measures
+  us against do it, and ACTION §9 already plans keyed clips for her.
+  - **Step 0, before anything is built on it (small, one agent):** take a few captured clips whose licence
+    allows use in a product (the licence text goes into the licence ledger before a single file is kept), draw
+    them through our own strip renderer with the same plain shapes, and show the same blind jury. If captured
+    motion drawn our way gets 8.5 or more, the plan stands and the retargeting is built (pipeline, clips as
+    data, phase-matched to the body's own distance and jump timing). If it also gets 7, the ceiling is the
+    medium, and the judges become the engine's picture and the owner's own eyes.
+- **The model's weekly limit ended L2's second round after it had begun editing.** Its unfinished edits broke
+  three tests in three configurations; they are kept as `docs/handoff/wip/feel_L2_round2_partial.patch` and are
+  not merged. Sub-agents run on Opus from here (HANDOFF).
+- **Order now, one Opus agent at a time:** pass S stage 1 (the strip's stone) → step 0 above → pass M (the
+  breath). The owner wrote "devam" when asked whether to go on past the allowance.
