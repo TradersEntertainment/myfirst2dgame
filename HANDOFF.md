@@ -909,6 +909,20 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 11:30 UTC: PC ROUND N, FIRST PUSH** (`docs/handoff/pc_runs/2026-11-29/feel_lab_roundN/`;
+  open `compare_M_vs_N_1.jpg` and `_2.jpg`: the game itself, pass M left, pass N right). Build clean, no fix;
+  four records OK. In the engine the ribbon is a smooth band now, a hit shows (a burst at the contact, sparks
+  with tails, bells and signs hang turned, pigeons have wings), the exhale's dome is gone. Still wrong, and
+  already appended to pass O's brief in the main checkout AND in its working copy (eight points): the ring is a
+  circle of sixteen dots; the contact's flash is a white ball the size of her head; the bollard's dust is three
+  white balls; the exhale's light on the lane is a row of five blobs; cores, lamps and the pole's tip are white
+  (the lab's own lamps are at levels 6 and 12). Pass O may give a glow a height (one field of `LabGlow`, one
+  line of the shell: the engine's glow already has a width and a height). **Asked of the helper, not back yet:**
+  one gain K on every glow of the lab (0.5, 0.25, 0.12, 0.06; a working-copy edit of the shell's copy loop;
+  stills `K_<value>_<mark>.jpg`) to find the level at which a flame keeps its hour's colour; the idle start's
+  frame rate three more times (it read 111.7 against round M's 134.5, once, off-screen: unverified, no cause
+  sought yet); then the zip and the screen items. When K is known: put it into the lab's levels (a constant in
+  `st_feel_lab.cpp`'s `add_glow`, tested), not into the shell.
 - **29 Nov, late: PC ROUND M DONE** (`DIRECTOR_NOTES.md` §51; `docs/handoff/pc_runs/2026-11-29/feel_lab_roundM/`).
   MSVC took the new code; one build failure in UHT's generated code (a property's offset past 64 KB), fixed by
   the helper (`60f899a`) and now guarded by a lint rule (`uht-offset` in `native/ue_stubs/uht_lint.py`, B-030).
