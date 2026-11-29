@@ -5,6 +5,8 @@ rem ===========================================================================
 rem  Paketle.bat - makes the double-click zip: a Win64 Shipping build of the
 rem  project, cooked, staged, packed, archived and zipped to
 rem    Saved\Builds\Gundondu_<version>_<hash>.zip   (next to this file)
+rem  "Paketle.bat oyna" makes NO zip: the same build is put into the folder
+rem  "Oyun" beside the Sunturn folder, the one fixed place GUNDONDU.bat starts.
 rem  Double-click it. Close the Unreal Editor first. Build with Derle.bat once
 rem  before the first run (the cook uses the editor module).
 rem  Full output: Saved\Logs\SunturnPackage.log (next to this file).
@@ -33,6 +35,15 @@ set "MAQUETTE=1"
 rem  "Paketle.bat arkadas" (or "friends") is the same as MAQUETTE=2, without editing this file.
 if /i "%~1"=="arkadas" set "MAQUETTE=2"
 if /i "%~1"=="friends" set "MAQUETTE=2"
+rem  "Paketle.bat oyna" (or "play"): the owner's own copy (written 2026-11-29, NOT RUN YET). The same
+rem  build as "arkadas" (it starts the feel lab), but no zip: the archived game folder is moved to
+rem  <repo>\Oyun, replacing the copy that was there. If the game is running from there (a file in it is
+rem  open), nothing is touched and the new build waits in its stage folder.
+set "INSTALL=0"
+if /i "%~1"=="oyna" set "MAQUETTE=2"
+if /i "%~1"=="oyna" set "INSTALL=1"
+if /i "%~1"=="play" set "MAQUETTE=2"
+if /i "%~1"=="play" set "INSTALL=1"
 rem ---------------------------------------------------------------------------
 
 set "PROJECT_DIR=%~dp0"
@@ -42,6 +53,8 @@ set "LOG_DIR=%~dp0Saved\Logs"
 set "LOG_FILE=%~dp0Saved\Logs\SunturnPackage.log"
 set "PREV_LOG=%~dp0Saved\Logs\SunturnPackage-prev.log"
 set "BUILDS=%~dp0Saved\Builds"
+set "PLAY=%REPO%\Oyun"
+set "PLAY_OLD=%REPO%\Oyun_eski"
 set "BUILD_REL=Engine\Build\BatchFiles\Build.bat"
 set "UAT_REL=Engine\Build\BatchFiles\RunUAT.bat"
 set "DATA_DIR=%~dp0Content\Sunturn\Data"
@@ -99,6 +112,7 @@ if exist "%LOG_FILE%" copy /y "%LOG_FILE%" "%PREV_LOG%" >nul
 >> "%LOG_FILE%" echo Project: "%UPROJECT%"
 >> "%LOG_FILE%" echo Python: "%PY%"
 >> "%LOG_FILE%" echo Maquette: %MAQUETTE%
+>> "%LOG_FILE%" echo Install: %INSTALL%
 
 rem ---- 1. version.json (semver + short hash + date) before the cook ----
 set "VER="
@@ -196,7 +210,35 @@ if exist "%~dp0Binaries\Win64\Sunturn-Win64-Shipping.pdb" (
   copy /y "%~dp0Binaries\Win64\Sunturn-Win64-Shipping.pdb" "%BUILDS%\symbols\%ZIPVER%\" >nul
 )
 
+rem ---- 7a. "oyna": no zip; the archived game folder becomes <repo>\Oyun ----
+rem  A folder with an open file inside cannot be renamed: that is how a running game is noticed, and
+rem  nothing has been touched when it is. "move" of a folder on one drive is a rename.
+if not "%INSTALL%"=="1" goto do_zip
+if exist "%PLAY_OLD%\" rmdir /s /q "%PLAY_OLD%"
+if exist "%PLAY_OLD%\" goto play_busy
+if exist "%PLAY%\" ren "%PLAY%" "Oyun_eski"
+if exist "%PLAY%\" goto play_busy
+move "%GAME%" "%PLAY%" >> "%LOG_FILE%" 2>&1
+if not exist "%PLAY%\Sunturn.exe" goto play_failed
+if exist "%PLAY_OLD%\" rmdir /s /q "%PLAY_OLD%"
+if exist "%STAGE%\" rmdir /s /q "%STAGE%"
+>> "%LOG_FILE%" echo Installed: "%PLAY%" (no zip)
+>> "%LOG_FILE%" echo Sunturn package finished %DATE% %TIME%
+
+echo.
+echo  ==========================================================================
+echo   BASARILI  (success)   surum / version %VER%
+echo   Oyun / game: "%PLAY%"   (zip yok / no zip)
+if "%COOKWARN%"=="1" echo   UYARI: bazi dosyalar pisirilmemis olabilir - "%LOG_DIR%\SunturnCookCheck.txt"
+echo   Oynamak icin: "%REPO%\GUNDONDU.bat" dosyasina cift tikla.
+echo   To play: double-click GUNDONDU.bat beside the Sunturn folder.
+echo  ==========================================================================
+echo.
+pause
+exit /b 0
+
 rem ---- 7. zip (tar from Windows 10/11, else PowerShell) ----
+:do_zip
 if exist "%ZIP%" del /q "%ZIP%"
 pushd "%GAME%"
 tar -a -c -f "%ZIP%" * >> "%LOG_FILE%" 2>&1
@@ -251,6 +293,31 @@ exit /b 1
 echo  ==========================================================================
 echo   HATA: zip yapilamadi. Oyun klasoru hazir / the game folder is ready:
 echo   "%GAME%"
+echo   Bu dosyayi Claude'a gonder / send this file to Claude: "%LOG_FILE%"
+echo  ==========================================================================
+echo.
+pause
+exit /b 1
+
+:play_busy
+>> "%LOG_FILE%" echo Install skipped: "%PLAY%" is in use; the new build stays in "%GAME%"
+echo  ==========================================================================
+echo   OYUN ACIK: "%PLAY%" kullanimda, dokunulmadi.
+echo   Yeni surum hazir / the new build is ready: "%GAME%"
+echo   Oyunu kapat, sonra bu klasoru "%PLAY%" olarak tasi.
+echo   The game is running from the play folder: nothing was touched. Close it,
+echo   then move the new build's folder to the play folder.
+echo  ==========================================================================
+echo.
+pause
+exit /b 2
+
+:play_failed
+>> "%LOG_FILE%" echo Install failed: no Sunturn.exe in "%PLAY%" after the move
+if not exist "%PLAY%\" if exist "%PLAY_OLD%\" ren "%PLAY_OLD%" "Oyun"
+echo  ==========================================================================
+echo   HATA: yeni surum "%PLAY%" klasorune tasinamadi. Eski kopya yerinde.
+echo   Yeni surum / the new build: "%GAME%"
 echo   Bu dosyayi Claude'a gonder / send this file to Claude: "%LOG_FILE%"
 echo  ==========================================================================
 echo.

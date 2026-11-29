@@ -680,6 +680,15 @@ briefs: `docs/handoff/briefs/feel_lab_pc_round0.md`, `feel_lab_pc_roundA.md`, `f
 
 ---
 
+## 14. Oyunu oynamak: zip yok, tek tık (29 Kasım 2026'dan beri)
+
+- Oyunun en yeni sürümü bilgisayarında hep aynı yerde durur: `C:\Sunturn\Oyun`.
+- **Oynamak için `C:\Sunturn\GUNDONDU.bat` dosyasına çift tıkla** (masaüstüne simge koyduysak ona da tıklayabilirsin).
+- Her yeni sürümde bu klasörün içi yenisiyle değişir. Senin bir şey indirmen, zip açman, eskiyi silmen gerekmez.
+- Oyun açıkken yeni sürüm kurulmaz; oyunu kapatınca kurulur.
+- Kapatmak için: Esc (ya da Alt+F4).
+- Zip yalnızca oyunu bir arkadaşına göndermek istediğinde hazırlanır; sen istemedikçe yapılmaz.
+
 ## English summary
 
 - Purpose: build and run the Sunturn **shell probe** (a calibration test scene, not the game) on
