@@ -849,4 +849,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   stage 1 (`docs/handoff/briefs/feel_lab_passS_strip_stone.md`), pass M (`tools/workflows/sunturn-breath.js`, add
   `model: 'opus'` to every `agent()`), and for the body a new base: captured human motion under the procedural
   layer (to be written up in `DIRECTOR_NOTES.md`).
+- **29 Nov: PASS L2 ROUND 1 AND PASS S STAGE 1 ARE MERGED** (`48c9159`, `d7dda8a`; gate green on each commit;
+  `DIRECTOR_NOTES.md` §47). **PC round S is sent** to the second helper (`docs/handoff/briefs/feel_lab_pc_roundS.md`:
+  import of 18 stone cards, build, replays, five stills against `previews/feel_lab/strip_dressed_<x>_full.jpg`,
+  two idle stills, the owner's zip; then an idle waiter for the screen items). Signal: its push of
+  `docs/handoff/pc_runs/<date>/feel_lab_roundS/REPORT.md`. **Running in the cloud (Opus):** workflow
+  `tools/workflows/sunturn-captured-motion-step0.js` (captured human clips drawn through our strip renderer,
+  three blind viewers; decides whether the body's new base is built) in `/home/user/wt/feel-j` on base
+  `/home/user/wt/.feel_c_base`. Then pass M (`tools/workflows/sunturn-breath.js`: add `model: 'opus'` first).
+  The street's local cache is linked into the working copy (`pipeline/previz/street/_cache`, excluded from git).
 
