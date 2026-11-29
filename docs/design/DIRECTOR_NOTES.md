@@ -1443,3 +1443,21 @@ needs the screen waits).
   folder under the running game and so produced a crash report that is not the zip's), then the owner came back
   and the helper stopped without having sent a key. Still owed: the zip's first start, F1, four hand stills.
   There is no screen recorder on the PC; none is installed without his word.
+
+## 46. Pass S is written: the strip wears the street (2026-11-29)
+
+Brief: `docs/handoff/briefs/feel_lab_passS_strip_stone.md`. From the engine's own stills of round L: the picture
+stops where the game begins (a flat dark slab over the lower third, bare boxes for zone 1's steps, white rods for
+posts). Ruled:
+- **Stage 1, the stone, with no new engine path:** the front faces of everything she can stand on become picture
+  cards cut from one long straight-on picture of the street's retaining wall (the same masonry family, the same
+  dusk and grade as the backdrop tiles), a kerb laid along every top edge, the cards placed a hair in front of
+  the blocks by a tool that reads the strip's blocks from the generator. The tops keep a tint (cards stand
+  upright today).
+- **Stage 2, the iron,** after stage 1 has been seen in the engine: posts, bollards, bells and signs built by
+  code through cozykit with ACTION §2.6's heights, dark cast iron with brass strike points and polished patches
+  (A9.2 keeps them readable, not white paint), the lantern's glass on the emissive slot.
+- **Order under one agent at a time:** pass L2 (running) → pass S stage 1 (short; it fixes the frame's weakest
+  part and answers his words "boxes, squares") → pass M (the breath) → pass S stage 2. Changed only if the owner
+  says how the usage limit is to be treated (asked 2026-11-29: the account's weekly allowance is in its warning
+  state and the plan reports that overage is included; spending past the allowance is his money and his call).
