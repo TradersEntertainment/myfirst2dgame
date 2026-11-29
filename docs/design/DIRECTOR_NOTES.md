@@ -2088,3 +2088,24 @@ olmasın item dizme işleri". **The design is `docs/design/ITEMS.md` (binding); 
    text on Tab), I2 seen on her (staff parts, wardrobe, drawn pages), I3 kept (saving, streets, seals). The owner
    is asked once, when I1 can be played: the names, which outfits first, and the generator calls for the staff's
    parts.
+
+## 66. The owner's evening: old copies deleted, no more zips, the keys merged, and a break (2026-11-29)
+
+Four things from the owner within an hour, in his words and what was done.
+1. **"C dosyasında gereksiz yer kaplayan oyun eski kopyalarını sil."** The second helper listed everything with
+   its size and deleted on his own word in its window: thirteen old zips with their stage folders, old symbols,
+   screenshots, the scratch of closed rounds (`docs/handoff/pc_runs/2026-11-29/disk_cleanup/REPORT.md`). C: went
+   from 25.1 to 45.3 GB free. A message of mine was not taken as his word, as it must not be.
+2. **"Beni bu ziplerden kurtar, çok saçma bir oyun yükleme şekli."** He is right, and I should have seen it
+   before he said it: the zip was built for sending the game to friends, and I had been handing it to the man who
+   owns the PC that builds it. **Ruling: the owner never unpacks anything.** The newest build stands in one fixed
+   folder (`C:\Sunturn\Oyun`), started by a Desktop shortcut or `GUNDONDU.bat`; `Paketle.bat oyna` replaces it at
+   each build; a zip is made only for a friends' copy (`docs/handoff/briefs/pc_play_without_zip.md`). The lesson
+   for `docs/QUALITY_BAR.md`'s spirit: how the game reaches the player's hands is part of the game.
+3. **The keys** (one hand on W A S D, the other on the mouse) are merged (`796197e`); the one-key vault is the
+   shell holding "down" and "strike", proved possible by the core's own vault test (down and the strike press on
+   one step); R held a third of a second goes back to the start. `ACTION.md` §2.2 is rewritten for the layout.
+4. **"Temizlik ve WASD tuş işi bitince tamamen DUR … kod ve Unreal tarafını durduruyoruz. Mola vereceğiz."** I
+   stopped the heroine's third motion round in flight (its files and a text patch are kept), started neither the
+   item system nor her light, and wrote the pause into `HANDOFF.md` and `CLAUDE.md`: a new session starts nothing
+   on its own. The item system stays a design (`ITEMS.md`) and a brief until he asks for it.
