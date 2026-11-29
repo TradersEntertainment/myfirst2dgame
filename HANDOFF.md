@@ -909,6 +909,15 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, about 15:25 UTC: PC ROUND O IS CLOSED WITH STAGE 2a INSIDE; THE OWNER'S ZIP IS
+  `C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_978e0bf.zip`** (254 MB; pass O + the east end; his eyes only;
+  every older zip carries `GONDERME_`). `docs/handoff/pc_runs/2026-11-29/feel_lab_roundO/REPORT.md` section 7:
+  the editor was opened for the import after ten idle minutes (25 cards, 0 errors); the cards that lie flat and
+  stand side-on came in as built; 44 cards at every start; four records OK; the old stretch unchanged to 0.1; the
+  east end's stills agree with the drafts (`east_S2a_<mark>.jpg`; I looked at the upper landing: stone tops, the
+  lit tower house, the valley, a stone pier); no flicker in stills (motion not checked); behind her flight the view
+  is pale and so is the capsule figure: weak contrast there until she has a body. Not done: the screen items
+  (the approach by hand, F1 at x 97, shimmer), mips. The headless import is still missing (the kit pass builds it).
 - **29 Nov, about 15:10 UTC: THE OWNER REJECTED THE ROUND 2 HEROINE; ROUND 3 WAITS FOR HIS TYPED WORD**
   (`DIRECTOR_NOTES.md` §58). He wants a more attractive figure, not revealing, "know the limit". Prepared and
   pushed: `docs/design/character/lale_r3_gen.json` (one adult woman, four outfits, `the_limit` binding, two rigs,
