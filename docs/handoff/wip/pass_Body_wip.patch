@@ -423,10 +423,10 @@ index 1d03043..2186e39 100644
          const st::Vec2 rest = st::normalized(st::Vec2{0.10f * pf.x, -1.0f});
          FigureChain& c = flap_[k];
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index ac0f6a4..ee2634c 100644
+index ac0f6a4..3fc9557 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -223,3 +223,108 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
+@@ -223,3 +223,126 @@ Not seen as faults: no limb locked straight standing; no torn joint; the bun rid
  - The springs are at the brief's starting numbers plus the cone; the coat in the air is a tray (item 8 tunes it).
  - The jury, items 6-8 and body__stage1_final.md: not mine, not started.
  - The capsule figure of pass O for the jury: /tmp/feel_tool_passO (left untouched).
@@ -535,6 +535,104 @@ index ac0f6a4..ee2634c 100644
 +  /tmp/bm1/look/STF99.png). The dial's hand is the generated one, untouched.
 +- Looked at: strike close 118-150 (/tmp/bm1/look/STR99.png): contact with the head on the lamp, held hands closed round
 +  the staff, the free arm still behind her at the contact but bent; the staff's clock reads at close scale.
++
++## Step A5 - the jury's sixteen and the checks (round 1 ends)
++- Her eight: `nice -n 10 python native/demo/draw_breath.py /tmp/bm1/Q --body pipeline/body/rest_r3_e.json --body-samples 24
++  --strips 1,2,3,4,5,6,7,8 --styles on --names Q` (about 20 min, every sprite new: light rim2, staff2). The capsule eight:
++  `python native/demo/draw_breath.py /tmp/bm1/P --tool /tmp/feel_tool_passO --strips 1,2,3,4,5,6,7,8 --styles on --names P`.
++  Every replay ended on 8425b391d40eb753. All sixteen opened. `/tmp/body_m1/` holds Q1-Q8 and P1-P8 (PNG, nothing
++  else); her eight also as JPG in `previews/character/body/r3_e/`.
++- What I see in Q1-Q8: at the game's size (Q1-Q4) she reads by the teal coat and the pale face and blouse; the rim
++  outlines her trousers and boots thinly (better than the raw S2, still darker than the pale capsules). The run: the
++  tails fly behind her. In the air (Q2 13-26, Q6 13-24) the tails open behind and below her, no tray. The contact (Q5
++  6-11): the head on the lamp, the staff's cage on the lamp, the free arm still back (now bent, a hand not a paddle).
++  The catch (Q8 6-12): still a long low lunge, the rear knee reaches the stone late (Q8 13-16); the tails settle round
++  her at the kneel. The vault's flight (Q6 15-21): legs tucked to the side under a bunched coat: the weakest cells.
++  Feet on the lane in every grounded cell I zoomed (heels flat, no sinking).
++- Checks: `make -C native/demo test JOBS=2` green in gcc17, gcc20, clang17, clang20, asan (body: 8 tests, 135 checks);
++  `bash native/mock_compile.sh` all passed; the four digests unchanged with the default measures and with hers, breath
++  style on and off; the default figure's figure-measures byte-identical to the tree's own before my changes; her
++  pops at or under every ceiling (see Step A3); planted slide 0.00000 m.
+diff --git a/docs/handoff/reports/body__stage1_final.md b/docs/handoff/reports/body__stage1_final.md
+new file mode 100644
+index 0000000..0b74ecb
+--- /dev/null
++++ b/docs/handoff/reports/body__stage1_final.md
+@@ -0,0 +1,74 @@
++# Kahramanın bedeni, 1. aşama: son rapor / The heroine's body, stage 1: final report
++
++**Sahibine (üç satır):**
++1. Yeni Lale (r3_e) oyunun hareketini giyiyor: önü açık uzun paltosunun iki eteği koşarken arkasında uçuşuyor, havada
++   açılıyor, diz çökünce etrafına iniyor; at kuyruğu kafasıyla sallanıyor; saatli asa düz sopanın yerinde, alevi fenerin içinde.
++2. Akşamda kaybolmasın diye bedenin ışığına soğuk bir kenar ışığı verildi (renklerine dokunulmadı); vuruşta başı lambaya bakıyor.
++3. Zayıf yanlar açıkça yazıldı: vuruş anında boştaki kol hâlâ geride, diz çökme geç, sırıkla atlamanın havası en zayıf kare;
++   jüri ilk turda bakacak (`/tmp/body_m1/`).
++
++*(English: the round-3 figure wears the game's motion; her coat, ponytail and the clock staff move with her; a cool rim
++light makes her read at dusk; the weak cells are named below. Round 1 of 2 for the jury.)*
++
++Brief: `docs/handoff/briefs/body_stage1_measures_and_bones.md`. Log: `docs/handoff/reports/body__stage1_PROGRESS.md`
++(every command, every number). Figure: `r3_e` (`pipeline/body/rest_r3_e.json`).
++
++## What was built
++Foundations (items 1-5) by the engineers before, unchanged in their contracts: see the PROGRESS file's first half.
++
++Items 6-8 on her body (round 1):
++- **Her coat found by rule** (`pipeline/body/rig_extras.py`, rule 3b, "tails"): a coat open in front with a vent behind
++  never passes between the legs, so the closed-skirt rule saw none. The tails rule (tried only when that fails) takes
++  the band below the belt with leg AND finger weights (the generator weighted her tails up to 40 % to her fingers),
++  and calls it a coat when its outer cluster stands round her below the crotch over >= 180 degrees, 4 cm beyond the
++  trousers, > 1000 vertices. Chains only where there is cloth (7 of 8: none in front); whole mesh patches of coat; no
++  finger weight left on the coat. h1's rest file comes out byte-identical; her own figure with the coat cut off finds
++  no coat. Weights: `previews/character/body/stage1_weights_r3_e.png`.
++- **Her ponytail**: a second hair rule (head-weighted, 13 cm behind the head joint, hanging 10 cm below it): two bones
++  `braid_01-02` aimed along the lab's braid (h1's bun untouched).
++- **The coat's springs** (`st_lab_body`): a skirt of 2-8 chains, an opening's edges not tied by the ring; a trail term
++  (tails fly behind at a run, 28 degrees at run speed); bell at a run 14, cone 40 (no tray in the air).
++- **The motion with her measures** (`st_lab_figure.cpp`, every change gated on "her measures are not the lab's own"):
++  stance in proportion to her leg; a planted foot rolls slower in proportion to her (heeled) ankle's height; the
++  pelvis rises out of a sink eased; standing knees keep a little bend (reach 0.985 / 0.987); the capsule coat's tail and
++  flaps in proportion; the scarf carried a little more by her neck. Pops with her measures came down to the ceilings.
++- **Hands, free arm, gaze** (`st_lab_body.h: body_present_apply`, called by dump-bones after the springs): fingers
++  curl round the pole (62 degrees a joint) or relax (22); a free arm never at full length (0.86) and kept 0.22 m off her
++  face; from the snap to the contact her head turns onto the pole's lit end (at most 40 degrees).
++- **The staff** (`pipeline/body/wear.py: Staff`, figure.STAFF): the generated clock staff fitted by code to the lab's pole
++  at every cell (shaft length only scaled, the lantern cage's centre on the pole's tip where the flame burns, the clock
++  under it, its face to the camera), bent along the lab's bowed pole. The dial's hand is the generator's.
++- **The sprite's light**: two cool rim suns from behind her (her colours untouched).
++
++## Numbers
++| record | ceiling body / cloth | her measures before | her measures now (on / off) |
++|---|---|---|---|
++| A | 14 / 0 | 14 / 0 | 7 / 0, 7 / 0 |
++| B | 26 / 3 | 30 / 2, 32 / 4 | 13 / 1, 19 / 2 |
++| goal | 0 / 0 | 7 / 0, 8 / 0 | 0 / 0, 0 / 0 |
++| showpiece | 49 / 14 | 29 / 0, 48 / 16 | 31 / 0, 49 / 14 |
++Planted slide 0.00000 m. Digests 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753 unchanged
++(default measures and hers, breath style on and off). The default figure's measures are byte-identical. Suite green in
++five configurations; mock compile green.
++
++## The jury
++Round 1 hand-over: `/tmp/body_m1/` (Q1-Q8 her body, P1-P8 the capsule figure of `/tmp/feel_tool_passO`, same steps,
++crops and scale, breath style on). Her eight also in `previews/character/body/r3_e/`. **The jury has not judged yet**
++(this file is written before it; the director runs it).
++
++## Unverified until the engine has posed her
++- Nothing ran in Unreal. The shell must call, per frame after the lab's step: `body_solve`, `body_skirt_step` (with the
++  default `BodySkirtTuning`), `body_present_apply` (with the look weight as dump-bones eases it), `body_hair_apply`; and
++  `lab.set_figure_measures(figure_measures_of(rest))` once. The staff's fit is Blender-side only (the engine needs the
++  same fit: the shaft stretched, the head rigid, bent along the pole's parts).
++- `pipeline/body/out/r3_e/r3_e_body.glb` (3.2 MB, 7 skirt chains + 2 ponytail bones) was not re-imported anywhere.
++- The stretched shaft's texture is stretched with it (wood grain 2.2 x longer); not visible at the game's size.
++
++## What is weak (honest)
++- The free arm at the contact is still flung back (bent now, a closed hand, but behind her): the lab's own gesture;
++  re-authoring the move's arm keys for her is round 2.
++- The catch (Q8 6-12): a long low lunge; the rear knee reaches the stone late (Q8 13-16).
++- The vault's flight (Q6 15-21): her legs tucked sideways under a bunched coat: the least readable cells.
++- At the game's size her dark trousers and boots stay dark; the rim gives them only a thin edge.
++- A few small white patches in the weights picture (her thigh straps and holster) stay on the thighs by design.
++- The generated mesh's fingers are fused: the curl makes a mitten-fist, not fingers.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
 index 6742e0c..c8ca63c 100644
 --- a/native/demo/draw_body.py
