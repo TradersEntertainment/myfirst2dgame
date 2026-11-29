@@ -21,6 +21,9 @@ from the repo root). Cache `pipeline/playkit/_cache/` (git-ignored by `pipeline/
   strip_S_70 x ~60; hit_13 ~72, hit_15 ~79 weak).
 - [x] ground `playkit.ground build`: garden wall's clean back face as one 2.34 m course (two courses read as two walls),
   step street's riser+tread as cope and lane top. Test frame 62 looked at: holds as one rubble wall.
-- [ ] final chain running (background): check, signpost pieces, 7 iron frames (48 spp), 7 ground frames (32 spp), composites.
-- [ ] 4 export (`playkit.export`) + manifest
-- [ ] 5 report `docs/handoff/reports/playkit__fit_study.md`
+- [x] final chain: check, signpost pieces, 7 iron frames (48 spp), 7 ground frames (32 spp), composites; all looked at.
+- [x] 4 export (`playkit.export`): 32 GLBs in `out/meshes/` (1.2-2.9 MB, budgets met) + `out/manifest.json`.
+- [x] 5 report `docs/handoff/reports/playkit__fit_study.md`.
+
+STATE: stage 1 DONE. build.sh was written from the steps as they were run one by one; it has not been run end to
+end as a whole (syntax checked). Decimated meshes not rendered; nothing run in Unreal.
