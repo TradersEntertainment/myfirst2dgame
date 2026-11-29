@@ -924,7 +924,14 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   the pass is open). When it returns: read the findings and what was declined, look at its drafts, then the merge
   recipe (merge main into the working copy first, one clean commit, lab tests + mock + `gate.sh --head`, merge,
   push), then PC round Kit (`feel_lab_pc_roundKit.md`). `/home/user/wt/feel-j` is reset to `dd0b24a` and free
-  (pass P). The body study still runs in the main checkout.
+  (pass P). The body study still runs in the main checkout. **14:05 UTC: the helper built `dd0b24a` cleanly but
+  could NOT import stage 2a's cards silently:** `sunturn_setup.run()` works on the editor's tick and the
+  command-line commandlet never ticks (round O's REPORT.md, section 7). It waits for ten idle minutes of the
+  owner's PC, then imports with the editor, does stage 2a's stills and the one final zip. Until then the zip of
+  record is `Gundondu_0.1.0_84379a9.zip` (pass O alone). The kit pass's brief gained a paragraph in item 1 (both
+  copies): a synchronous entry point of `sunturn_setup` for the commandlet, so that the kit's import can run with
+  no window; the running engineer may have read the brief before that: the Unreal reviewer and the repair round
+  read it after.
 - **29 Nov, about 14:00 UTC: PC ROUND O'S FIRST PUSH IS IN; STAGE 2a RETURNED AT 5 AND IS BEING MERGED**
   (`DIRECTOR_NOTES.md` §55 addendum and §56). Round O: build clean, four records OK, 118.1 fps median; the strike's
   poses read in the engine; sparks are dots (the shell's glow needs an angle); at a lamp the burst drowns in the

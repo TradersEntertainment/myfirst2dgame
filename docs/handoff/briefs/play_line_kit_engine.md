@@ -23,7 +23,14 @@ is presentation: what is drawn where the rule already has its things.
    `Sunturn/Content/Python/sunturn_setup/` imports them; `tools/` and the pack step carry them into the owner's
    zip): a set of their own (`Sunturn/SourceAssets/meshes/kit/`), a sidecar profile of their own, and **lit
    materials** (base colour, normal, roughness and metal from the piece's own textures; the cards stay emissive).
-   Each file under 8 MB. The mirrored and turned ground tiles are **baked as assets of their own** in the pipeline:
+   Each file under 8 MB. **The import must run with no editor window** (added by the director after PC round O,
+   `docs/handoff/pc_runs/2026-11-29/feel_lab_roundO/REPORT.md` section 7): the helper could not import stage 2a's
+   new cards while the owner was at his PC, because `sunturn_setup.run()` schedules its work on the editor's tick
+   and the command-line commandlet (`UnrealEditor-Cmd.exe <project> -run=pythonscript -script="..."`) never
+   ticks: only the header line was written and nothing was imported. Give `sunturn_setup` a second entry point
+   that does the same import synchronously, start to end, in one call, for that commandlet; keep the ticked one
+   as it is; the PC brief's import step uses the synchronous one on the silent path and says what its log must
+   end with. The mirrored and turned ground tiles are **baked as assets of their own** in the pipeline:
    no negative scale reaches the engine. While you are in `pipeline/playkit/`: run `build.sh` end to end once (it
    never ran as one) and repair it; darken the bell from verdigris to an old dark bronze by code; cut the burner's
    leftover fragment out of `pk_lantern_a`.
