@@ -114,17 +114,18 @@ class Runner(object):
         self.errors = []
         self.state = None
         self.prev = None
-        self.fresh = {"mesh": {}, "audio": {}}      # imported in this run
-        self.carried = {"mesh": {}, "audio": {}}    # up to date, entry from manifest or state
-        self.failed = {"mesh": set(), "audio": set()}
+        self.fresh = {"mesh": {}, "audio": {}, "body": {}}      # imported in this run (body: body stage 2)
+        self.carried = {"mesh": {}, "audio": {}, "body": {}}    # up to date, entry from manifest or state
+        self.failed = {"mesh": set(), "audio": set(), "body": set()}
         self.kept = set()                           # failed ids whose previous asset was kept
         self.first_sounds = []                      # sound ids probe.json plays (imported early)
         self.rest_audio_done = 0
         self.last_progress = 0.0                    # wall clock of the last import log line
         self.started_at = _now()                    # wall clock of start() (for the summary line)
-        self.details = {"meshes": {}, "audio": {}}
+        self.details = {"meshes": {}, "audio": {}, "skeletal": {}}
         self.meshes = {}
         self.audio = {}
+        self.bodies = {}                            # body stage 2: gen_manifest.json "skeletal"
         self.enh = {}
         self.enh_todo = []
         self.engine_version = "unknown"
@@ -284,8 +285,14 @@ class Runner(object):
         self.first_sounds = scan.priority_sound_ids(p, LOG)
         todo = scan.order_jobs(todo, self.first_sounds)
         n_mesh = sum(1 for f in files if f.kind == "mesh")
+        n_body = sum(1 for f in files if f.kind == "body")
         LOG.info("found %d meshes and %d sounds in %s; %d to import" % (
-            n_mesh, len(files) - n_mesh, p.source_dir, len(todo)))
+            n_mesh, len(files) - n_mesh - n_body, p.source_dir, len(todo)))
+        for f in files:
+            if f.kind == "body":
+                LOG.info("body %s: routes %s (tried in this order)%s" % (
+                    f.id, ", ".join("%s (%s)" % (r, path.replace("\\", "/").rsplit("/", 1)[-1]) for r, path in f.routes),
+                    "" if f in todo else "; up to date"))
         if self.first_sounds and todo:
             LOG.info("import order: meshes, then the probe sounds (%s), then the other sounds"
                      % ", ".join(self.first_sounds))
@@ -303,15 +310,32 @@ class Runner(object):
         self.last_progress = _now()
         self.phase = "import"
 
+    @staticmethod
+    def _section(kind):
+        """The manifest section of a source kind."""
+        return {"mesh": "meshes", "audio": "audio", "body": "skeletal"}[kind]
+
+    def _describe_body(self, f, path, route):
+        from . import bodies
+        if not path:
+            return None
+        entry, _details, err = bodies.describe_skeletal(path, route)
+        if err:
+            LOG.warn("body %s: %s; importing it again" % (f.id, err))
+            return None
+        return entry
+
     def _entry_from_record(self, f):
         """Manifest entry for an up-to-date file, or None if it cannot be described."""
         rec = self.state["files"].get(f.rel) or {}
         path = rec.get("path") or ""
-        old = ((self.prev or {}).get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
+        old = ((self.prev or {}).get(self._section(f.kind)) or {}).get(f.id)
         if isinstance(old, dict) and old.get("path") == path and path:
             return old
         if f.kind == "audio":
             return {"path": path} if path else None
+        if f.kind == "body":
+            return self._describe_body(f, path, rec.get("route") or "")
         entry, _details, err = discover.describe_mesh(path)
         if err:
             LOG.warn("mesh %s: %s; importing it again" % (f.id, err))
@@ -381,7 +405,9 @@ class Runner(object):
             self.fresh[src.kind][src.id] = job.entry
             self.state["files"][src.rel] = {"sha1": src.sha1, "kind": src.kind, "id": src.id,
                                            "path": job.entry["path"]}
-            bucket = "meshes" if src.kind == "mesh" else "audio"
+            if src.kind == "body":
+                self.state["files"][src.rel]["route"] = job.entry.get("route", "")
+            bucket = self._section(src.kind)
             d = dict(job.details or {})
             d["source"] = src.rel
             self.details[bucket][src.id] = d
@@ -399,8 +425,8 @@ class Runner(object):
         self._maybe_write_partial_manifest(job)
 
     def _group(self, job):
-        """0 = mesh, 1 = a sound probe.json plays, 2 = any other sound."""
-        if job.kind == "mesh":
+        """0 = mesh (or body), 1 = a sound probe.json plays, 2 = any other sound."""
+        if job.kind in ("mesh", "body"):
             return 0
         return 1 if job.src.id in self.first_sounds else 2
 
@@ -415,9 +441,9 @@ class Runner(object):
             group == 2 and self.rest_audio_done % config.MANIFEST_EVERY_AUDIO == 0)
         if not due:
             return
-        meshes, audio = self._assemble(final=False)
+        meshes, audio, bodies = self._assemble(final=False)
         m = manifest.build(meshes, audio, dict((self.prev or {}).get("enhancements") or {}),
-                           self.errors, self.engine_version)
+                           self.errors, self.engine_version, bodies)
         # One log line (the real log had two per intermediate manifest).
         manifest.write(self.paths.manifest_path, m, LOG,
                        note="intermediate, %d/%d imports done; in Play press F5 to load what is ready"
@@ -426,7 +452,7 @@ class Runner(object):
     def _kept_entry(self, f):
         """For a failed import: the previous entry, if its asset still exists."""
         prev = self.prev or {}
-        old = (prev.get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
+        old = (prev.get(self._section(f.kind)) or {}).get(f.id)
         if isinstance(old, dict) and old.get("path") and asset_exists(old["path"]):
             return old
         rec = (self.state or {}).get("files", {}).get(f.rel) or {}
@@ -435,15 +461,17 @@ class Runner(object):
             return None
         if f.kind == "audio":
             return {"path": path}
+        if f.kind == "body":
+            return self._describe_body(f, path, rec.get("route") or "")
         entry, _details, err = discover.describe_mesh(path)
         return None if err else entry
 
     def _assemble(self, final):
         """Manifest entries for every source file that has a usable asset."""
         prev = self.prev or {}
-        meshes, audio = {}, {}
+        meshes, audio, bodies = {}, {}, {}
         for f in self.files:
-            target = meshes if f.kind == "mesh" else audio
+            target = {"mesh": meshes, "audio": audio, "body": bodies}[f.kind]
             if f.id in self.fresh[f.kind]:
                 target[f.id] = self.fresh[f.kind][f.id]
             elif f.id in self.carried[f.kind]:
@@ -461,24 +489,24 @@ class Runner(object):
                         LOG.warn("%s %s: import failed, kept the previous asset %s" % (f.kind, f.id, entry["path"]))
             elif not final:
                 # Still queued: the previous manifest entry (if any) is still the best answer.
-                old = (prev.get("meshes" if f.kind == "mesh" else "audio") or {}).get(f.id)
+                old = (prev.get(self._section(f.kind)) or {}).get(f.id)
                 if isinstance(old, dict) and old.get("path"):
                     target[f.id] = old
-        return meshes, audio
+        return meshes, audio, bodies
 
     def _phase_discover(self, dt):
-        prev = self.prev or {"meshes": {}, "audio": {}, "enhancements": {}}
-        present = {"mesh": set(), "audio": set()}
+        prev = self.prev or {"meshes": {}, "audio": {}, "enhancements": {}, "skeletal": {}}
+        present = {"mesh": set(), "audio": set(), "body": set()}
         for f in self.files:
             present[f.kind].add(f.id)
-        meshes, audio = self._assemble(final=True)
+        meshes, audio, bodies = self._assemble(final=True)
         self._allow_instancing(meshes)
-        for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"])):
+        for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"]), ("body", prev.get("skeletal") or {})):
             gone = sorted(set(old) - present[kind])
             if gone:
                 LOG.info("%d %s entries dropped (source file removed): %s" % (
                     len(gone), kind, ", ".join(gone[:10]) + (" ..." if len(gone) > 10 else "")))
-        self.meshes, self.audio = meshes, audio
+        self.meshes, self.audio, self.bodies = meshes, audio, bodies
         self.phase = "manifest"
 
     def _allow_instancing(self, meshes):
@@ -518,7 +546,7 @@ class Runner(object):
                  % (checked, skipped, changed, incomplete))
 
     def _write_manifest(self, enhancements):
-        m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version)
+        m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version, self.bodies)
         manifest.write(self.paths.manifest_path, m, LOG)
 
     def _phase_manifest(self, dt):
@@ -562,7 +590,7 @@ class Runner(object):
             scan.save_state(self.paths.state_path, self.state, LOG)
         err = write_json_atomic(self.paths.details_path, {
             "version": 1, "engine_version": self.engine_version,
-            "meshes": self.details["meshes"], "audio": self.details["audio"]})
+            "meshes": self.details["meshes"], "audio": self.details["audio"], "skeletal": self.details["skeletal"]})
         if err:
             LOG.warn("details file not written: %s" % err)
         self.phase = "finish"
@@ -573,8 +601,10 @@ class Runner(object):
                      u" / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.")
         # Keep the start of this line unchanged: docs/KURULUM.md and the shell's
         # "assets missing" hint tell the owner to look for "Sunturn setup finished".
-        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors (%.0f s)" % (
-            len(self.meshes), len(self.audio), len(self.errors), max(0.0, _now() - self.started_at))
+        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors%s (%.0f s)" % (
+            len(self.meshes), len(self.audio), len(self.errors),
+            (", %d skeletal (%s)" % (len(self.bodies), ", ".join(sorted(self.bodies)))) if self.bodies else "",
+            max(0.0, _now() - self.started_at))
         if self.errors:
             LOG.warn(self.summary + " (see %s)" % (self.paths.log_path if self.paths else "the log"))
         else:

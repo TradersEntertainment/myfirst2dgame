@@ -105,6 +105,9 @@ class _Sim(object):
         self.engine_content_writes = []   # set_editor_property on a material outside /Game/ (must stay empty)
         # added by stage 2 of the play line (the blocking run for -run=pythonscript) ------------------
         self.wait_for_completion_calls = 0
+        # added by body stage 2 (a skinned figure: SourceAssets/bodies/<id>.fbx | .glb) --------------------
+        self.no_skeletal_ext = set()      # file extensions ("fbx", "glb") whose import leaves no SkeletalMesh
+        self.body_bones = 81              # bones of the simulated SkeletalMesh (80 + the FBX armature node)
 
     # -- helpers used by tests -------------------------------------------
     def tick(self, n=1, dt=1.0 / 60.0):
@@ -500,6 +503,25 @@ class _Texture2D(_Asset):
               "flip_green_channel": False}
 
 
+class Skeleton(_Asset):            # facts: unreal.Skeleton (python) VERIFIED (round 7: the import's <name>_Skeleton)
+    _UNAME = "Skeleton"
+    _CLASS = "Skeleton"
+    _PROPS = {}
+
+
+class SkeletalMesh(_Asset):        # facts: unreal.SkeletalMesh (python) VERIFIED; skeleton read-only (round 7)
+    _UNAME = "SkeletalMesh"
+    _CLASS = "SkeletalMesh"
+    _PROPS = {"skeleton": None}
+    _READONLY = ("skeleton",)
+
+
+class _PhysicsAsset(_Asset):       # listed by the registry only (round 7: <name>_PhysicsAsset); not a Python name used
+    _UNAME = "PhysicsAsset"
+    _CLASS = "PhysicsAsset"
+    _PROPS = {}
+
+
 class StaticMesh(_Asset):          # facts: unreal.StaticMesh (python) VERIFIED
     _UNAME = "StaticMesh"
     _CLASS = "StaticMesh"
@@ -732,6 +754,17 @@ def _read_glb(path):
             "image_names": [im.get("name") or "" for im in images]}
 
 
+def _is_skinned(path):
+    """A GLB with a skin (body stage 2)."""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+        clen, _ctype = struct.unpack_from("<II", data, 12)
+        return bool(json.loads(data[20:20 + clen].decode("utf-8")).get("skins"))
+    except Exception:
+        return False
+
+
 def _stem(path):
     return os.path.splitext(os.path.basename(str(path)))[0]
 
@@ -798,6 +831,30 @@ def _create_mesh_assets(filename, dest, strategy, override):
     return created
 
 
+def _create_skeletal_assets(filename, dest):
+    """A skinned figure as rounds 7 and 11 saw Interchange import one (FBX: all in the destination folder: <stem>
+    SkeletalMesh, <stem>_Skeleton, <stem>_PhysicsAsset, one material instance per material, the textures). A skinned
+    GLB is assumed to land the same way (not seen on a real engine)."""
+    stem = _stem(filename)
+    ext = os.path.splitext(filename)[1].lower().lstrip(".")
+    created = []
+    parent = _MaterialInstanceConstant()
+    parent._path = "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+    mi = _MaterialInstanceConstant(parent=parent)._place("%s/tripo_material.tripo_material" % dest)
+    created.append(mi._path)
+    for name in ("Color_body", "NormalGL_body") + (("ORM_body",) if ext == "glb" else ()):
+        created.append(_Texture2D()._place("%s/%s.%s" % (dest, name, name))._path)
+    if ext in _sim.no_skeletal_ext:
+        return created
+    skel = Skeleton()._place("%s/%s_Skeleton.%s_Skeleton" % (dest, stem, stem))
+    created.append(skel._path)
+    mesh = SkeletalMesh(skeleton=skel)._place("%s/%s.%s" % (dest, stem, stem))
+    mesh._bones = _sim.body_bones
+    created.append(mesh._path)
+    created.append(_PhysicsAsset()._place("%s/%s_PhysicsAsset.%s_PhysicsAsset" % (dest, stem, stem))._path)
+    return created
+
+
 def _create_sound(filename, dest):
     stem = _stem(filename)
     name = _sim.rename.get(stem, stem)
@@ -844,7 +901,9 @@ class AssetTools(_Object):         # facts: unreal.AssetTools VERIFIED
                 continue
             if _hit(_sim.never_complete, strategy, stem):
                 continue
-            if ext == "glb":
+            if ext == "fbx" or (ext == "glb" and _is_skinned(filename)):
+                fn = (lambda f=filename, d=dest: _create_skeletal_assets(f, d))
+            elif ext == "glb":
                 fn = (lambda f=filename, d=dest, o=override, s=strategy: _create_mesh_assets(f, d, s, o))
             elif ext in ("wav", "ogg"):
                 fac = v["factory"]

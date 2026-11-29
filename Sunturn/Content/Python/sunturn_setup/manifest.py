@@ -11,8 +11,12 @@ Format (version 1, do not change without changing the shell):
                              "bounds_cm": [minx, miny, minz, maxx, maxy, maxz] } },
   "audio":  { "<id>": { "path": "/Game/Sunturn/Gen/Audio/<Name>.<Name>" } },
   "enhancements": { "<name>": { "ok": true, "path": "/Game/Sunturn/Gen/Materials/..." } },
+  "skeletal": { "<assetId>": { "path": "/Game/Sunturn/Gen/Body/<assetId>/.../<Name>.<Name>",
+                               "route": "fbx", "bones": 81, "skeleton": "..." } },
   "errors": [ "..." ]
 }
+"skeletal" (body stage 2: the heroine's skinned body, SourceAssets/bodies/) is written only when a body was imported
+(a manifest without one keeps the exact keys of before); "bones" is -1 when the editor's Python could not count them.
 Enhancement entries that are not built carry "ok": false, "path": "" and an
 extra human-readable "note" (extra keys are ignored by the shell).
 The file is written atomically (temp file + rename) and as strict JSON: never
@@ -49,7 +53,7 @@ def load_previous(path, log):
         data = None
     if not isinstance(data, dict):
         data = {}
-    for key in ("meshes", "audio", "enhancements"):
+    for key in ("meshes", "audio", "enhancements", "skeletal"):
         if not isinstance(data.get(key), dict):
             data[key] = {}
     # Python's json reader accepts NaN / Infinity, the shell's does not. An entry
@@ -75,10 +79,10 @@ def _all_finite(values):
     return True
 
 
-def build(meshes, audio, enhancements, errors, engine_version):
+def build(meshes, audio, enhancements, errors, engine_version, skeletal=None):
     def _sorted(d):
         return dict((k, d[k]) for k in sorted(d))
-    return {
+    out = {
         "version": config.MANIFEST_VERSION,
         "engine_version": engine_version,
         "generated_at": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
@@ -87,6 +91,9 @@ def build(meshes, audio, enhancements, errors, engine_version):
         "enhancements": _sorted(enhancements),
         "errors": list(errors),
     }
+    if skeletal:
+        out["skeletal"] = _sorted(skeletal)     # body stage 2 (only with a body)
+    return out
 
 
 def validate(manifest):
@@ -127,6 +134,16 @@ def validate(manifest):
             problems.append("enhancements.%s bad" % name)
         elif e["ok"] and not e["path"].startswith(config.MATERIALS_ROOT + "/"):
             problems.append("enhancements.%s ok but path %r" % (name, e["path"]))
+    skeletal = manifest.get("skeletal", {})
+    if not isinstance(skeletal, dict):
+        problems.append("skeletal not an object")
+        skeletal = {}
+    for bid, e in skeletal.items():
+        p = e.get("path") if isinstance(e, dict) else None
+        if not isinstance(p, str) or not p.startswith(config.BODY_ROOT + "/" + bid + "/") or "." not in p:
+            problems.append("skeletal.%s.path bad: %r" % (bid, p))
+        elif not isinstance(e.get("route"), str) or isinstance(e.get("bones"), bool) or not isinstance(e.get("bones"), int):
+            problems.append("skeletal.%s route / bones bad" % bid)
     if not all(isinstance(x, str) for x in manifest["errors"]):
         problems.append("errors must be strings")
     return problems
@@ -148,7 +165,8 @@ def write(path, manifest, log, note=""):
         return False
     enh = manifest["enhancements"]
     built = sum(1 for e in enh.values() if isinstance(e, dict) and e.get("ok") is True)
-    log.info("manifest written%s: %s (%d meshes, %d sounds, %d of %d enhancements built, %d errors)" % (
+    log.info("manifest written%s: %s (%d meshes, %d sounds, %d of %d enhancements built, %d errors%s)" % (
         (" (%s)" % note) if note else "", path, len(manifest["meshes"]), len(manifest["audio"]),
-        built, len(enh), len(manifest["errors"])))
+        built, len(enh), len(manifest["errors"]),
+        (", skeletal %s" % ", ".join(sorted(manifest["skeletal"]))) if manifest.get("skeletal") else ""))
     return True

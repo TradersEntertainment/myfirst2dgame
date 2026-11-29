@@ -15,6 +15,7 @@
 #include "Shell/Demo/st_demo.h"   // the light maquette's portable logic (no Unreal headers)
 #include "Shell/Demo/st_demo_replay.h"   // its replay records (no Unreal headers)
 #include "Shell/Demo/st_feel_lab.h"      // the feel lab strip, phase A (no Unreal headers)
+#include "Shell/Demo/st_lab_wear.h"      // body stage 2: which figure the lab wears (no Unreal headers)
 
 class FSunturnDiagnostics;
 class USunturnAssetLibrary;
@@ -115,7 +116,10 @@ public:
 	// Stage 2 (the kit): also places the kit's static pieces (probe_feel.json "kit") whose meshes the manifest lists,
 	// the pale stand-in of every piece it does not list, and tells the lab which moving pieces to draw as meshes; the
 	// cards the kit's ground covers are left out when every ground piece is there.
-	void PlaceFeelBackdrop(const USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
+	// Body stage 2: also decides whether the lab wears her body (Data/body.json, read by Load): only when the
+	// manifest's "skeletal" mesh loads (the library caches it for the director's SunturnBody); otherwise the lab keeps
+	// its capsule figure with pass O's measures.
+	void PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);
 
 	// -SunturnHour=<h> on the command line.
 	void SetHour(float NewHour);
@@ -173,6 +177,10 @@ public:
 	// Writes the owner's session record now (the director calls it in EndPlay, so a quit keeps the
 	// last seconds and a session shorter than 10 s still leaves its file). Does nothing in a replay.
 	void FlushFeelSession() { SaveFeelSession(); }
+	// Body stage 2: the director could not pose her mesh (SunturnBody::Spawn gave nothing, or the mesh has no pelvis or
+	// none of the lab's bones): the lab takes her body off (pass O's measures) and the next frame draws the capsule
+	// figure again, as with her asset missing. Does nothing while the lab wears no body.
+	void RefuseBody(FSunturnDiagnostics& Diag);
 
 	// q = yaw * pitch * roll in scene space (degrees; TECH_SPEC 3).
 	static FSunturnQuatS MakeRotation(float YawDeg, float PitchDeg, float RollDeg);
@@ -332,4 +340,10 @@ private:
 	TMap<FString, FString> FeelTexts;    // probe_feel.json "texts" (Turkish first, *_en English)
 	TArray<FString> FeelHelp;
 	TMap<FString, FString> FeelLooks;    // probe_feel.json "looks": mannequin tints
+	// ---- body stage 2: the figure the lab wears (Data/body.json; decided in PlaceFeelBackdrop) ----
+	stdemo::LabWear FeelWear;            // the data file's figure
+	bool bFeelWearOk = false;            // body.json read and parsed
+	std::string FeelRestText;            // her rest file's text (empty: not read)
+	FString FeelBodyAsset;               // her skeletal mesh's id while the lab wears her (empty: the capsules)
+	uint32 FeelBodyRevision = 0;         // bumped at every decision (the frame's bone names are written then)
 };

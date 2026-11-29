@@ -154,20 +154,34 @@ def set_kit_normal_flip(flip):
         import sunturn_setup.cards as c; c.set_kit_normal_flip(True)    # or False, to undo
 
     Sets flip_green_channel on every NormalGL_ texture under KIT_ROOT, saves it. Returns the number changed."""
+    return _set_normal_flip(config.KIT_ROOT, "kit", flip)
+
+
+def set_body_normal_flip(flip):
+    """The same fallback for the heroine's body (body stage 2): her NormalGL_ picture is OpenGL-green as the kit's,
+    and the FBX route (tried first) does not flip it on import. If her coat and leather look lit from below:
+
+        import sunturn_setup.cards as c; c.set_body_normal_flip(True)   # or False, to undo
+
+    Sets flip_green_channel on every NormalGL_ texture under BODY_ROOT, saves it. Returns the number changed."""
+    return _set_normal_flip(config.BODY_ROOT, "body", flip)
+
+
+def _set_normal_flip(root, label, flip):
     done = 0
-    for a in assets_in(config.KIT_ROOT, recursive=True, rescan=True):
+    for a in assets_in(root, recursive=True, rescan=True):
         if a["class"] != TEXTURE_CLASS or not a["asset_name"].startswith(config.KIT_DATA_TEXTURES[0][0]):
             continue
         t = load(a["object_path"])
         if t is None or not setp(t, "flip_green_channel", bool(flip)):
-            LOG.error("kit texture %s: flip_green_channel not set" % a["object_path"])
+            LOG.error("%s texture %s: flip_green_channel not set" % (label, a["object_path"]))
             continue
         try:
             unreal.EditorAssetLibrary.save_loaded_asset(t, False)
         except Exception as exc:
             LOG.warn("save_loaded_asset(%s) failed: %s" % (a["object_path"], exc))
         done += 1
-    LOG.info("kit normal maps: %d set to flip_green_channel %s" % (done, bool(flip)))
+    LOG.info("%s normal maps: %d set to flip_green_channel %s" % (label, done, bool(flip)))
     return done
 
 

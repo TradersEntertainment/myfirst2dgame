@@ -1,0 +1,508 @@
+{
+  "format": "cozykit-body/1",
+  "assetId": "body_r3_e",
+  "set": "bodies",
+  "tag": "r3_e",
+  "routes": [
+    {
+      "route": "fbx",
+      "file": "body_r3_e.fbx",
+      "bytes": 4278108,
+      "sha1": "3741b4d906975ee401f36390fcbcd3458747f622"
+    },
+    {
+      "route": "glb",
+      "file": "body_r3_e.glb",
+      "bytes": 3206484,
+      "sha1": "867b0f7ae9ff7d29674140110223ebea3c41c2ff"
+    }
+  ],
+  "route_order": [
+    "fbx",
+    "glb"
+  ],
+  "armature_bone": "rig",
+  "bone_count": 103,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null
+    },
+    {
+      "name": "pelvis",
+      "parent": "root"
+    },
+    {
+      "name": "spine_01",
+      "parent": "pelvis"
+    },
+    {
+      "name": "spine_02",
+      "parent": "spine_01"
+    },
+    {
+      "name": "spine_03",
+      "parent": "spine_02"
+    },
+    {
+      "name": "spine_04",
+      "parent": "spine_03"
+    },
+    {
+      "name": "spine_05",
+      "parent": "spine_04"
+    },
+    {
+      "name": "neck_01",
+      "parent": "spine_05"
+    },
+    {
+      "name": "neck_02",
+      "parent": "neck_01"
+    },
+    {
+      "name": "head",
+      "parent": "neck_02"
+    },
+    {
+      "name": "clavicle_l",
+      "parent": "spine_05"
+    },
+    {
+      "name": "upperarm_l",
+      "parent": "clavicle_l"
+    },
+    {
+      "name": "lowerarm_l",
+      "parent": "upperarm_l"
+    },
+    {
+      "name": "lowerarm_twist_02_l",
+      "parent": "lowerarm_l"
+    },
+    {
+      "name": "lowerarm_twist_01_l",
+      "parent": "lowerarm_l"
+    },
+    {
+      "name": "hand_l",
+      "parent": "lowerarm_l"
+    },
+    {
+      "name": "index_metacarpal_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "index_01_l",
+      "parent": "index_metacarpal_l"
+    },
+    {
+      "name": "index_02_l",
+      "parent": "index_01_l"
+    },
+    {
+      "name": "index_03_l",
+      "parent": "index_02_l"
+    },
+    {
+      "name": "middle_metacarpal_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "middle_01_l",
+      "parent": "middle_metacarpal_l"
+    },
+    {
+      "name": "middle_02_l",
+      "parent": "middle_01_l"
+    },
+    {
+      "name": "middle_03_l",
+      "parent": "middle_02_l"
+    },
+    {
+      "name": "thumb_01_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "thumb_02_l",
+      "parent": "thumb_01_l"
+    },
+    {
+      "name": "thumb_03_l",
+      "parent": "thumb_02_l"
+    },
+    {
+      "name": "pinky_metacarpal_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "pinky_01_l",
+      "parent": "pinky_metacarpal_l"
+    },
+    {
+      "name": "pinky_02_l",
+      "parent": "pinky_01_l"
+    },
+    {
+      "name": "pinky_03_l",
+      "parent": "pinky_02_l"
+    },
+    {
+      "name": "ring_metacarpal_l",
+      "parent": "hand_l"
+    },
+    {
+      "name": "ring_01_l",
+      "parent": "ring_metacarpal_l"
+    },
+    {
+      "name": "ring_02_l",
+      "parent": "ring_01_l"
+    },
+    {
+      "name": "ring_03_l",
+      "parent": "ring_02_l"
+    },
+    {
+      "name": "upperarm_twist_01_l",
+      "parent": "upperarm_l"
+    },
+    {
+      "name": "upperarm_twist_02_l",
+      "parent": "upperarm_l"
+    },
+    {
+      "name": "clavicle_r",
+      "parent": "spine_05"
+    },
+    {
+      "name": "upperarm_r",
+      "parent": "clavicle_r"
+    },
+    {
+      "name": "lowerarm_r",
+      "parent": "upperarm_r"
+    },
+    {
+      "name": "lowerarm_twist_02_r",
+      "parent": "lowerarm_r"
+    },
+    {
+      "name": "lowerarm_twist_01_r",
+      "parent": "lowerarm_r"
+    },
+    {
+      "name": "hand_r",
+      "parent": "lowerarm_r"
+    },
+    {
+      "name": "pinky_metacarpal_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "pinky_01_r",
+      "parent": "pinky_metacarpal_r"
+    },
+    {
+      "name": "pinky_02_r",
+      "parent": "pinky_01_r"
+    },
+    {
+      "name": "pinky_03_r",
+      "parent": "pinky_02_r"
+    },
+    {
+      "name": "ring_metacarpal_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "ring_01_r",
+      "parent": "ring_metacarpal_r"
+    },
+    {
+      "name": "ring_02_r",
+      "parent": "ring_01_r"
+    },
+    {
+      "name": "ring_03_r",
+      "parent": "ring_02_r"
+    },
+    {
+      "name": "middle_metacarpal_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "middle_01_r",
+      "parent": "middle_metacarpal_r"
+    },
+    {
+      "name": "middle_02_r",
+      "parent": "middle_01_r"
+    },
+    {
+      "name": "middle_03_r",
+      "parent": "middle_02_r"
+    },
+    {
+      "name": "index_metacarpal_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "index_01_r",
+      "parent": "index_metacarpal_r"
+    },
+    {
+      "name": "index_02_r",
+      "parent": "index_01_r"
+    },
+    {
+      "name": "index_03_r",
+      "parent": "index_02_r"
+    },
+    {
+      "name": "thumb_01_r",
+      "parent": "hand_r"
+    },
+    {
+      "name": "thumb_02_r",
+      "parent": "thumb_01_r"
+    },
+    {
+      "name": "thumb_03_r",
+      "parent": "thumb_02_r"
+    },
+    {
+      "name": "upperarm_twist_01_r",
+      "parent": "upperarm_r"
+    },
+    {
+      "name": "upperarm_twist_02_r",
+      "parent": "upperarm_r"
+    },
+    {
+      "name": "thigh_r",
+      "parent": "pelvis"
+    },
+    {
+      "name": "calf_r",
+      "parent": "thigh_r"
+    },
+    {
+      "name": "foot_r",
+      "parent": "calf_r"
+    },
+    {
+      "name": "ball_r",
+      "parent": "foot_r"
+    },
+    {
+      "name": "calf_twist_02_r",
+      "parent": "calf_r"
+    },
+    {
+      "name": "calf_twist_01_r",
+      "parent": "calf_r"
+    },
+    {
+      "name": "thigh_twist_01_r",
+      "parent": "thigh_r"
+    },
+    {
+      "name": "thigh_twist_02_r",
+      "parent": "thigh_r"
+    },
+    {
+      "name": "thigh_l",
+      "parent": "pelvis"
+    },
+    {
+      "name": "calf_l",
+      "parent": "thigh_l"
+    },
+    {
+      "name": "foot_l",
+      "parent": "calf_l"
+    },
+    {
+      "name": "ball_l",
+      "parent": "foot_l"
+    },
+    {
+      "name": "calf_twist_02_l",
+      "parent": "calf_l"
+    },
+    {
+      "name": "calf_twist_01_l",
+      "parent": "calf_l"
+    },
+    {
+      "name": "thigh_twist_01_l",
+      "parent": "thigh_l"
+    },
+    {
+      "name": "thigh_twist_02_l",
+      "parent": "thigh_l"
+    },
+    {
+      "name": "skirt_1_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_1_2",
+      "parent": "skirt_1_1"
+    },
+    {
+      "name": "skirt_1_3",
+      "parent": "skirt_1_2"
+    },
+    {
+      "name": "skirt_2_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_2_2",
+      "parent": "skirt_2_1"
+    },
+    {
+      "name": "skirt_2_3",
+      "parent": "skirt_2_2"
+    },
+    {
+      "name": "skirt_3_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_3_2",
+      "parent": "skirt_3_1"
+    },
+    {
+      "name": "skirt_3_3",
+      "parent": "skirt_3_2"
+    },
+    {
+      "name": "skirt_4_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_4_2",
+      "parent": "skirt_4_1"
+    },
+    {
+      "name": "skirt_4_3",
+      "parent": "skirt_4_2"
+    },
+    {
+      "name": "skirt_5_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_5_2",
+      "parent": "skirt_5_1"
+    },
+    {
+      "name": "skirt_5_3",
+      "parent": "skirt_5_2"
+    },
+    {
+      "name": "skirt_6_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_6_2",
+      "parent": "skirt_6_1"
+    },
+    {
+      "name": "skirt_6_3",
+      "parent": "skirt_6_2"
+    },
+    {
+      "name": "skirt_7_1",
+      "parent": "pelvis"
+    },
+    {
+      "name": "skirt_7_2",
+      "parent": "skirt_7_1"
+    },
+    {
+      "name": "skirt_7_3",
+      "parent": "skirt_7_2"
+    },
+    {
+      "name": "braid_01",
+      "parent": "head"
+    },
+    {
+      "name": "braid_02",
+      "parent": "braid_01"
+    }
+  ],
+  "chains": {
+    "skirt": [
+      [
+        "skirt_1_1",
+        "skirt_1_2",
+        "skirt_1_3"
+      ],
+      [
+        "skirt_2_1",
+        "skirt_2_2",
+        "skirt_2_3"
+      ],
+      [
+        "skirt_3_1",
+        "skirt_3_2",
+        "skirt_3_3"
+      ],
+      [
+        "skirt_4_1",
+        "skirt_4_2",
+        "skirt_4_3"
+      ],
+      [
+        "skirt_5_1",
+        "skirt_5_2",
+        "skirt_5_3"
+      ],
+      [
+        "skirt_6_1",
+        "skirt_6_2",
+        "skirt_6_3"
+      ],
+      [
+        "skirt_7_1",
+        "skirt_7_2",
+        "skirt_7_3"
+      ]
+    ],
+    "hair": [
+      "braid_01",
+      "braid_02"
+    ]
+  },
+  "height_m": 1.66,
+  "triangles": 57026,
+  "materials": [
+    "tripo_material_01a22802-5c9c-7981-b2be-b3e75176d6b1"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_01a22802-5c9c-7981-b2be-b3e75176d6b1",
+      "mime": ""
+    },
+    {
+      "name": "Color_01a22802-5c9c-7981-b2be-b3e75176d6b1",
+      "mime": ""
+    },
+    {
+      "name": "ORM_01a22802-5c9c-7981-b2be-b3e75176d6b1",
+      "mime": ""
+    }
+  ],
+  "rest": "pipeline/body/rest_r3_e.json",
+  "rest_sha1": "257903c73fb2f9136f5d4261ab7f107eb7b751d0",
+  "glb_source": "pipeline/body/out/r3_e/r3_e_body.glb",
+  "generator": "pipeline/cozykit/body.py",
+  "source_hash": "9e5485f910ccf2c85d3f2951f837653e2525a737",
+  "notes": "body_r3_e: the generated figure lale_round3/r3_e/rigged_2k.glb, rigged (80 UE-mannequin bones + 23 of the coat and hair), 57026 triangles; routes tried by the setup in this order: fbx, glb"
+}

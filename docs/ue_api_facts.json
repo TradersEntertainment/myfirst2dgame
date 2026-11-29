@@ -2928,6 +2928,15 @@
      "note": ""
     },
     {
+     "cpp": "void AddTickPrerequisiteActor(AActor* PrerequisiteActor)",
+     "name": "AddTickPrerequisiteActor",
+     "kind": "method",
+     "type": "void",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "Body stage 2 (SunturnBody.cpp Spawn): the posed mesh's tick after the director's, so the pose the director writes each frame is rebuilt in that frame. The same call form as AActor::AddTickPrerequisiteActor (VERIFIED, SunturnDirector.cpp BindPlayerController); on UActorComponent NOT yet compiled in a real build: PC round Body (feel_lab_pc_roundBody.md) confirms it."
+    },
+    {
      "cpp": "void SetAutoActivate(bool bNewAutoActivate)",
      "name": "SetAutoActivate",
      "kind": "method",
@@ -12505,6 +12514,37 @@
     }
    ],
    "class_confidence": "VERIFIED",
+   "side": "editor_python"
+  },
+  {
+   "name": "unreal.AnimPoseExtensions",
+   "kind": "class",
+   "module": "AnimationBlueprintLibrary",
+   "include": "",
+   "base": "BlueprintFunctionLibrary",
+   "python": "AnimPoseExtensions",
+   "note": "Body stage 2 (2026-11-29): NOT verified - written from memory of the UE 5 Python API (the AnimPose blueprint library: a skeleton's reference pose and its bone names). Used in ONE place only, Content/Python/sunturn_setup/bodies.py bone_count(), to put the body's bone count into the setup's log line, inside a try whose fallback is the line 'bones unknown' (the game logs the verified count at start from FReferenceSkeleton::GetNum). The PC round that imports the body says whether it answered (the log names the call that gave the count). The strict test fake does not implement it, so the tests run the fallback.",
+   "members": [
+    {
+     "cpp": "unreal.AnimPoseExtensions.get_reference_pose(skeleton) -> AnimPose",
+     "name": "get_reference_pose",
+     "kind": "method",
+     "type": "AnimPose",
+     "python": "get_reference_pose",
+     "confidence": "UNSURE",
+     "note": "From memory; an out parameter in C++ (returned in Python). Fallback: bone count unknown."
+    },
+    {
+     "cpp": "unreal.AnimPoseExtensions.get_bone_names(pose) -> Array[Name]",
+     "name": "get_bone_names",
+     "kind": "method",
+     "type": "Array[Name]",
+     "python": "get_bone_names",
+     "confidence": "UNSURE",
+     "note": "From memory; an out parameter in C++ (returned in Python). Fallback: bone count unknown."
+    }
+   ],
+   "class_confidence": "UNSURE",
    "side": "editor_python"
   },
   {

@@ -130,7 +130,8 @@ HEADERS = {
     "InputCoreTypes.h": dict(classes=["FKey", "EKeys"]),
     # ---- Engine: actors / framework ----
     "Engine/EngineBaseTypes.h": dict(classes=["FActorTickFunction", "FActorComponentTickFunction"]),
-    "Components/ActorComponent.h": dict(classes=["UActorComponent"], includes=["UObject/Object.h", "Engine/EngineBaseTypes.h"]),
+    "Components/ActorComponent.h": dict(classes=["UActorComponent"], includes=["UObject/Object.h", "Engine/EngineBaseTypes.h"],
+                                        fwd=["class AActor"]),
     "Components/SceneComponent.h": dict(classes=["USceneComponent"],
                                         includes=["Components/ActorComponent.h", "Engine/EngineTypes.h"],
                                         fwd=["struct FHitResult"], pre="enum class ETeleportType : uint8;\n"),

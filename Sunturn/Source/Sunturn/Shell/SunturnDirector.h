@@ -28,6 +28,7 @@ class ASunturnPlayerController;
 class UCameraComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
+class UPoseableMeshComponent;
 class USceneComponent;
 class USkinnedMeshComponent;
 class UStaticMeshComponent;
@@ -77,6 +78,8 @@ private:
 	// The light maquette's glow quads and motes (SunturnDirectorDemo.cpp).
 	void ApplyDemoVisuals();
 	void ClearDemoVisuals();
+	// Body stage 2: the heroine's skeletal mesh, posed by the feel lab (Shell/SunturnBody.h).
+	void ApplyBody();
 	// The replay of the scripted play-through (-SunturnDemoReplay=<file>, -SunturnDemoReplayKeys;
 	// SunturnDirectorDemo.cpp): one recorded update per rendered frame, a still picture and a capture
 	// at every mark, the quit at the end.
@@ -114,6 +117,11 @@ private:
 	// EXPERIMENT (-SunturnSkelTest=pose|anim, Shell/SunturnSkelTest.cpp); null unless the switch is given.
 	UPROPERTY()
 	TObjectPtr<USkinnedMeshComponent> SkelTest;
+
+	// Body stage 2 (Shell/SunturnBody.h): her posed mesh; made the first time a frame has her body, null before.
+	// (Kept with the other UPROPERTYs before the plain state: docs/BUGS.md B-030.)
+	UPROPERTY()
+	TObjectPtr<UPoseableMeshComponent> Body;
 
 	// ---- the light maquette's visuals (UPROPERTYs kept before the large plain state: see below) ----
 	UPROPERTY()
@@ -168,6 +176,8 @@ private:
 	TArray<TPair<FString, float>> Kf1Tuning;   // -SunturnKf1Ev= / Sky= / SkyLum= / Halo=
 	bool bKf1Rayleigh = false;           // -SunturnKf1Rayleigh=r,g,b
 	bool bSkelQuitPlanned = false;       // EXPERIMENT: the skeleton test's burst asked to quit
+	bool bBodyTried = false;             // body stage 2: SunturnBody::Spawn was called (once a game)
+	FString BodyAssetId;                 // ... for this skeletal mesh id
 	FLinearColor Kf1Rayleigh = FLinearColor(1.0f, 1.0f, 1.0f);
 
 	// (the light maquette's UPROPERTY containers DemoGlowComps / DemoGlowMids / DemoMoteComps / DemoMoteMids are

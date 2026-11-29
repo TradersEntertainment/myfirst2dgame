@@ -19,6 +19,10 @@ Mesh strategies, tried in order (config.MESH_STRATEGIES):
   interchange_async    InterchangeManager.scripted_import_asset_async with the
                        same pipeline; completion detected by polling
 
+Body strategies (body stage 2, BodyJob): one per file of the figure, named after its route, in the order of
+config.BODY_ROUTES (fbx, glb); each an AssetImportTask with the project's default Interchange stack; done when a
+SkeletalMesh is in the folder (bodies.py describes it and logs the route and the bone count).
+
 Sound strategies (config.AUDIO_STRATEGIES):
   soundfactory         AssetImportTask + SoundFactory (classic WAV importer);
                        skipped for .ogg if the factory does not list "ogg"
@@ -399,6 +403,7 @@ class _Job(object):
 class MeshJob(_Job):
     kind = "mesh"
     strategies = config.MESH_STRATEGIES
+    want_class = MESH_CLASS          # what the import must leave in the folder (body stage 2: BodyJob wants a SkeletalMesh)
 
     def __init__(self, src):
         _Job.__init__(self, src)
@@ -479,7 +484,7 @@ class MeshJob(_Job):
         else:
             considered = [a for a in assets if a["object_path"] not in self.before]
         self._track(considered)
-        has_mesh = any(a["class"] == MESH_CLASS for a in considered)
+        has_mesh = any(a["class"] == self.want_class for a in considered)
         if has_mesh and self.stable >= config.STABLE_POLLS:
             self._finish(considered)
             return
@@ -488,7 +493,7 @@ class MeshJob(_Job):
             # long enough, stop waiting early.
             limit = 10 if self.sync else 120
             if self.stable >= limit:
-                self._strategy_failed("import finished without a StaticMesh (got %s)" % classes_summary(considered))
+                self._strategy_failed("import finished without a %s (got %s)" % (self.want_class, classes_summary(considered)))
                 return
         if self._timed_out() or (not considered and self._nothing_timed_out()):
             what = classes_summary(considered) if considered else "nothing appeared"
@@ -524,6 +529,63 @@ class MeshJob(_Job):
         self._keep = []
         LOG.info("%s: imported as %s, slots %s, bounds_cm %s" %
                  (self.label, entry["path"], entry["slots"], entry["bounds_cm"]))
+
+
+class BodyJob(MeshJob):
+    """Body stage 2: one skinned figure, SourceAssets/bodies/<id>.fbx and .glb (pipeline/cozykit/body.py). Each file
+    is a strategy of its own, named after its route, in the order of config.BODY_ROUTES: an AssetImportTask with the
+    project's default Interchange stack (no options: a pipeline of ours would force static meshes), the import that
+    made a SkeletalMesh from a skinned FBX in PC rounds 7 and 11. Done when a SkeletalMesh is in the folder and it
+    stood still; a route that leaves none (or times out) gives way to the next, its leftovers cleared first."""
+    kind = "body"
+    want_class = "SkeletalMesh"
+
+    def __init__(self, src):
+        MeshJob.__init__(self, src)
+        self.dest = "%s/%s" % (config.BODY_ROOT, src.id)
+        self.route_paths = dict(src.routes)
+        self.strategies = tuple(r for r, _p in src.routes)    # per figure: the routes it has, in the fixed order
+
+    def _start_route(self, route):
+        self.sync = True
+        task = make_task(self.route_paths[route], self.dest)
+        self._keep = [task]
+        self.hints = run_task(task)
+
+    def start_fbx(self):
+        self._start_route("fbx")
+
+    def start_glb(self):
+        self._start_route("glb")
+
+    def _finish(self, considered):
+        from . import bodies
+        path, note = bodies.pick_skeletal(considered, self.src.id)
+        if not path:
+            self._strategy_failed(note)
+            return
+        if note:
+            self.notes.append(note)
+            LOG.info("%s: %s" % (self.label, note))
+        entry, details, err = bodies.describe_skeletal(path, self.strategy)
+        if err:
+            self._strategy_failed(err)
+            return
+        bodies.after_body_import(self.src.id, self.dest, self.strategy, entry, details)
+        self.entry = entry
+        self.details = details or {}
+        self.details["strategy"] = self.strategy
+        self.details["created"] = [a["object_path"] for a in considered]
+        tried = ["%s: %s" % a for a in self.attempts]
+        if tried:
+            self.details["routes_before"] = tried
+        if self.notes:
+            self.details["notes"] = list(self.notes)
+        self.attempts.append((self.strategy, "ok"))
+        self.phase = "done"
+        self._keep = []
+        LOG.info("%s: imported as %s by route %s%s" % (self.label, entry["path"], self.strategy,
+                                                        (" (after %s)" % "; ".join(tried)) if tried else ""))
 
 
 def _object_path(path):
@@ -678,6 +740,8 @@ class AudioJob(_Job):
 
 
 def make_job(src, previous_path=""):
+    if src.kind == "body":
+        return BodyJob(src)
     if src.kind == "mesh":
         return MeshJob(src)
     return AudioJob(src, previous_path)

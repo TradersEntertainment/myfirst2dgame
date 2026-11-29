@@ -1935,6 +1935,9 @@ void FeelLab::reset_presentation() {
         build_pose();
         motion_ = motion_next_;
     }
+    body_skirt_ = BodySkirt();   // body stage 2: a fresh start, the coat's springs from her pose
+    body_restart_ = false;
+    step_body(false);
     step_camera(true);
 }
 
@@ -2323,6 +2326,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
             build_pose();
             motion_ = motion_next_;
         }
+        body_restart_ = true;   // body stage 2: placed afresh, the coat's springs start again where she stands
         step_camera(true);
     } else {
         // A8.2: in a hit-stop everything holds but the fire: the coat tail and the camera's follow too
@@ -2335,6 +2339,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 coat_ = CoatTail();
                 motion_ = LabMotion();
                 figure_.reset();
+                body_restart_ = true;   // body stage 2: as the coat
             }
         }
         if (!hold) {
@@ -2354,6 +2359,9 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         }
         step_camera(false, hold);
     }
+    // body stage 2: her pose from the figure just drawn, the coat's springs and the braid: every step, a hit-stop
+    // included (the springs settle through it as the lab's cloth does); presentation only
+    step_body(true);
     if (strike_on_) {
         // pass M-2: the breath made visible (presentation only: stepped every step whatever the style, so that a
         // style switched on shows the truth at once; nothing reads it back but the drawing)
@@ -2836,6 +2844,69 @@ void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool adv
     figure_.write_parts(pose_);
     pose_.pelvis_drop = figure_.pelvis_drop();
     pole_tip_ = figure_.pole_tip();
+}
+
+// Body stage 2: the figure the game wears (st_feel_lab.h set_body). The same calls, in the same order, as feel_tool
+// dump-bones (native/demo/feel_tool_body.cpp): the solve on the lab's exact frames with the lab figure's own leg and
+// ankle (hers once set_body gave the lab her measures: the drop is 0), the skirt's springs at her ground speed and
+// airborne state, the braid along the lab's braid lowered by the drop.
+void FeelLab::step_body(bool springs) {
+    if (!body_on_ || figure_style_ != LabFigureStyle::Living) {
+        return;
+    }
+    const FigureSkeleton& sk = figure_.skeleton();
+    const FigureMeasures& ms = figure_.measures();
+    body_solve(body_rest_, sk, body_frames_exact(sk, figure_.frames()), static_cast<double>(ms.leg()), static_cast<double>(ms.ankle_h),
+               body_pose_);
+    if (springs) {
+        if (body_restart_) {
+            body_skirt_ = BodySkirt();
+            body_restart_ = false;
+        }
+        const bool air = body_.phase == st::BodyPhase::Airborne;
+        body_skirt_step(body_rest_, body_skirt_tuning_, std::fabs(static_cast<double>(body_.vel.x)), air,
+                        static_cast<double>(st::body_step_dt), body_skirt_, body_pose_);
+    }
+    const FigureChain& br = figure_.braid();
+    std::array<BodyV3, figure_chain_points> chain = {};
+    for (std::size_t k = 0; k < chain.size(); ++k) {
+        chain[k] = BodyV3{static_cast<double>(br.p[k].x), static_cast<double>(br.p[k].y) + body_pose_.drop, static_cast<double>(br.z)};
+    }
+    body_hair_apply(body_rest_, chain, br.ready ? figure_chain_points : 0, body_pose_);
+}
+
+bool FeelLab::set_body(const BodyRest* rest, std::string& why) {
+    why.clear();
+    if (rest == nullptr) {
+        body_on_ = false;
+        body_restart_ = false;
+        body_rest_ = BodyRest();
+        body_names_.clear();
+        body_pose_ = BodyPose();
+        body_skirt_ = BodySkirt();
+        set_figure_measures(FigureMeasures());   // pass O's figure again
+        return true;
+    }
+    if (rest->bones.empty() || rest->pelvis < 0) {
+        why = "the rest file has no pelvis";
+        return false;
+    }
+    if (rest->bones.size() > static_cast<std::size_t>(lab_body_max_bones)) {
+        why = "the rest file has " + st::fmt_int(static_cast<std::int64_t>(rest->bones.size())) + " bones, more than the lab hands the shell (" +
+              st::fmt_int(lab_body_max_bones) + ")";
+        return false;
+    }
+    body_rest_ = *rest;
+    body_names_.clear();
+    for (const BodyBone& b : body_rest_.bones) {
+        body_names_.push_back(b.name);
+    }
+    body_on_ = true;
+    body_restart_ = false;
+    body_skirt_ = BodySkirt();
+    set_figure_measures(figure_measures_of(body_rest_));
+    step_body(false);
+    return true;
 }
 
 void FeelLab::build_pose() {
@@ -3708,6 +3779,19 @@ void FeelLab::world_view(LabWorldView& v) const {
     v.part_count = 0;
     v.glow_count = 0;
     v.light_count = 0;
+    // body stage 2: her pose for the shell (every bone of her rest file, its order), phase A and B alike
+    v.body.count = 0;
+    if (body_on_ && figure_style_ == LabFigureStyle::Living && body_pose_.rot.size() == body_rest_.bones.size() &&
+        body_rest_.bones.size() <= static_cast<std::size_t>(lab_body_max_bones)) {
+        const std::size_t n = body_rest_.bones.size();
+        for (std::size_t i = 0; i < n; ++i) {
+            const BodyQuat q = body_quat(body_delta(body_rest_, body_pose_, static_cast<std::int32_t>(i)));
+            v.body.delta[i] = {static_cast<float>(q.w), static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
+        }
+        const BodyV3 p = body_pose_.pos[static_cast<std::size_t>(body_rest_.pelvis)];
+        v.body.pelvis = st::Vec3{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+        v.body.count = static_cast<std::int32_t>(n);
+    }
     if (!strike_on_) {
         add_dust_glows(v);   // J4: phase A draws only the dust
         return;
