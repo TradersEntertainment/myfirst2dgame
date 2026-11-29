@@ -648,6 +648,144 @@ index 6f1b9d2..2319531 100644
 +  the front knee with the staff struck down (1763-1772); the first rise went DOWN, not up (the solve still holds a
 +  deep crouch after the fall: its hips 0.29 m over the stone at 1782): the rise now goes to her own ready stance
 +  (step C5's "hips 0.9 of her leg").
+diff --git a/docs/handoff/reports/body__stage1_final.md b/docs/handoff/reports/body__stage1_final.md
+index 9cfbf07..38232d3 100644
+--- a/docs/handoff/reports/body__stage1_final.md
++++ b/docs/handoff/reports/body__stage1_final.md
+@@ -1,75 +1,80 @@
+ # Kahramanın bedeni, 1. aşama: son rapor / The heroine's body, stage 1: final report
+ 
+ **Sahibine (üç satır):**
+-1. Jürinin üçü de aynı şeyi söyledi: uzun zincirin sonundaki iniş ağırlıksızdı. Şimdi Lale arka dizini taşa koyup öne
+-   eğilerek ağır iniyor, asası yanına dikili, bir an tutuyor, sonra kalkıp yürüyor.
+-2. Sırıkla atlamada ve havadaki vuruşlarda bacakları artık paltonun altında "oturur gibi" toplanmıyor: biri önde dizli,
+-   öbürü arkada uzun; palto havada disk gibi açılmıyor, hareketin tersine sürükleniyor.
+-3. Karanlık sokakta kaybolmasın diye bedenin ışığı güçlendi ve çevresine hafif soğuk bir hale verildi (renklerine
+-   dokunulmadı). 2. tur jürisi için resimler: `/tmp/body_m2/` (P = Lale, Q = kapsül).
++1. Vuruş baştan yazıldı: Lale artık asayı iki eliyle alt ucundan tutup savuruyor; vuruş anında asa ellerinden fenere tek
++   düz çizgi, gövdesi, kalçası ve başı fenere doğru, arka bacağı uzun; önce geri kurulup sonra dönerek vuruyor.
++2. Ayaklarının altındaki soluk hale kaldırıldı; artık ışıkla okunuyor: gökten soğuk bir kenar ışığı, en yakın yanan
++   fenerden sıcak bir kenar ışığı, yüzü ve elleri aydınlık, asanın kafesinde alev. Palto artık geç kalıp sallanan kumaş.
++3. İniş artık bir çarpma: diz taşa, gövde katlanıyor, kısa bir an (9 adım) duruyor, hızla asayı iki eliyle tutarak
++   hazır duruşa kalkıyor. 3. tur jürisi için resimler: `/tmp/body_m1/` (Q = Lale, P = kapsül).
+ 
+-*(English: the catch that ends the long line now has weight, a knee on the stone and a held beat; her legs read in the
+-vault's flight and the air strikes; her coat trails against her motion; a stronger fill and rim and a faint cool halo
+-make her read at dusk. Round 2 of 2 for the jury.)*
++*(English: the strike re-authored as a two-handed swing of a long staff, her body into the blow and turned through it;
++the halo gone, she reads by a cool sky rim, a warm rim from the nearest lit lamp, a lit face and hands and the flame in
++the staff's cage; the coat lags, bends and settles; the landing is an impact with a short beat and a quick rise to a
++ready stance. Round 3's jury pictures: `/tmp/body_m1/`, Q her body, P the capsules.)*
+ 
+ Brief: `docs/handoff/briefs/body_stage1_measures_and_bones.md`. Log: `docs/handoff/reports/body__stage1_PROGRESS.md`
+-(every command and number; round 2 is its last part, steps B0-B6). Figure: `r3_e` (`pipeline/body/rest_r3_e.json`).
++(every command and number; round 3 is its last part, steps C0-C7). Figure: `r3_e` (`pipeline/body/rest_r3_e.json`).
+ 
+ ## What was built
+-Foundations (items 1-5): the engineers before; contracts unchanged.
++Foundations (items 1-5): the engineers before; contracts unchanged. Rounds 1 and 2 of items 6-8: see the log.
+ 
+-Items 6-8, round 1 (kept): her coat and ponytail found by rule (`pipeline/body/rig_extras.py`), the coat's springs
+-(`st_lab_body`), the motion in proportion to her measures (pops down to the ceilings), hands / free arm / gaze
+-(`body_present_apply`), the clock staff fitted to the pole (`pipeline/body/wear.py: Staff`), a cool rim.
+-
+-Round 2, on what the jury named (every lab change gated on "her measures are not the lab's own"):
+-- **The catch that ends the long line** (`st_lab_figure.cpp`, `apply_move` / `land_key`): its places in her metres
+-  (the rear knee on the stone half a leg behind the front ankle, the shin laid back along the stone, the hips a thigh's
+-  length over the knee, the staff struck down ahead of the front foot); at the touchdown her trunk folds on over her
+-  front knee and comes up over the held beat; the catch is held 22 steps and the rise takes 16, so she is up as the
+-  record walks off (before, the rise was half done when she walked).
+-- **Her flight off the vault** (`apply_vault_flight`, `vault_key`): a stride (near knee forward, far leg long behind)
+-  in place of the tuck; on the pole her legs swing up long and her trunk opens back instead of a seated pike.
+-- **The coil between the chain's hits** (`coil_key`): the near knee drawn up, the far leg long below and behind.
+-- **Her coat's cloth** (`body_skirt_step`): the trail against her motion (pelvis velocity, its vertical part at 0.35);
+-  15 % of the damping against the world (it runs on past her stops and settles); the bell in the air 10 -> 4 degrees
+-  (the "disc"); three ring passes. Presentation only.
+-- **Her light** (`wear.py` setup_dusk, `draw_body.py` paste): fill 0.35 -> 0.70, rim 4 -> 6, and a faint cool halo of the
+-  dusk's sky round her outline under the sprite (3.8 cm, 34 %). Her colours untouched.
++Round 3, on the director's six rulings (every lab change gated on "her measures are not the lab's own"; the default
++figure's figure-measures byte-identical to the reference before the round):
++- **The strike** (`st_lab_figure.cpp`, `apply_move`: `her_contact`, `her_wind`, `her_follow`, the snap): a two-handed
++  swing. Both hands on the staff's lower third (0.14 and 0.48 m from the butt); at the contact the staff is one straight
++  line from her hands to the point. Because the rule's body is within a metre of the point, her drawn body stands off
++  along the strike's line (at most 0.65 m; for a point closer than that the grip slides up the staff); the rule's tip
++  stays exactly on the point. Her trunk leans at the point, the rear leg long behind, the head on the point, hips and
++  chest turned through (`KinAuthor::twist`: wound up -22 / -42 degrees before the snap, +18 / +6 at the contact, +30 /
++  +42 in the follow-through). The wind-up: further back along the line, gathered, the staff cocked over her shoulder in
++  both hands; for the first strike it begins on the way up (the rule gives no step before the take-off; the strips
++  start in the air). The follow-through carries the staff past the point and over the top (the praised whip kept).
++- **The halo goes; her light** (`native/demo/draw_body.py`, `pipeline/body/wear.py`): no halo; one cool rim from the
++  sky side, a warm rim per cell from the nearest lit lamp, a warm fill on her face and on her hands, the flame in the
++  cage (a lit bead and a point light on the clock) when the pole carries one, a warm bounce from the street for the
++  boots. Her clothes' colours untouched. Nothing of the capsule figure is drawn with her body.
++- **The coat as cloth** (`st_lab_body.{h,cpp}`, `body_skirt_step`): down each three-bone chain the bones hang more in
++  the world, swing slower, are damped less and more against the world (they follow late, overshoot, fall back, and the
++  chain bends); no target above 14 degrees under the horizontal, no bone more than 6 degrees above it; the ring and the
++  thighs' collision alternated so the hem stays one bell.
++- **The vault**: in the pivot both legs swing up together over the staff, both hands on it.
++- **The landing**: the catch arrives in 4 steps, the trunk folds deeper, held 9 steps (22 before), an 11-step rise to a
++  ready stance with the staff in both hands, held until she moves on. Strips 4 and 8 end at steps 1788 and 1789 (both
++  versions cut there; she is up from 1782).
+ 
+ ## Numbers
+-| record | ceiling body / cloth | her measures, round 1 (on / off) | her measures now (on / off) |
++| record | ceiling body / cloth | her measures, round 2 (on / off) | her measures now (on / off) |
+ |---|---|---|---|
+ | A | 14 / 0 | 7 / 0, 7 / 0 | 7 / 0, 7 / 0 |
+-| B | 26 / 3 | 13 / 1, 19 / 2 | 13 / 1, 19 / 2 |
++| B | 26 / 3 | 13 / 1, 19 / 2 | 24 / 3, 19 / 2 |
+ | goal | 0 / 0 | 0 / 0, 0 / 0 | 0 / 0, 0 / 0 |
+-| showpiece | 49 / 14 | 31 / 0, 49 / 14 | 30 / 0, 49 / 14 |
++| showpiece | 49 / 14 | 30 / 0, 49 / 14 | 37 / 11, 49 / 14 |
+ Planted slide 0.00000 m. Digests 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753 unchanged
+ (default measures and hers, breath style on and off). The default figure's figure-measures byte-identical. Suite green
+-in five configurations; mock compile green.
++in five configurations (gcc17, gcc20, clang17, clang20, asan); mock compile green.
+ 
+ ## The jury
+-- Round 1 (`/tmp/body_m1/`): exciting 6 / 6 / 6, watch 6 / 6 / 6, figure 7 / 6 / 6.5, landing 4 / 4 / 4. All three took
+-  her body over the capsules ("looks like a game I could buy") and named the same faults: no weight in the final
+-  landing, legs folded into a seat under the coat in the vault and the air strikes, the coat as one stiff piece or a
+-  disc, lost in the dark street, the staff stood up like a prop.
+-- Round 2 hand-over: `/tmp/body_m2/` (P1-P8 her body now, Q1-Q8 the capsule figure of `/tmp/feel_tool_passO`; same
+-  steps, crops and scale; breath style on). Her eight also in `previews/character/body/r3_e/` (round 1's in
+-  `round1/`). **Not judged yet when this was written.**
++- Rounds 1 and 2: 6 / 6 both times (the capsules 4.7 and 3.9): "a person, but stiff in places".
++- Round 3 hand-over: `/tmp/body_m1/` (Q1-Q8 her body now, P1-P8 the capsule figure of `/tmp/feel_tool_passO`; same
++  steps, crops and scale; breath style on). Her eight also in `previews/character/body/r3_e/Q1.jpg .. Q8.jpg`.
++  **Not judged yet when this was written.**
+ 
+ ## Unverified until the engine has posed her
+-- Nothing ran in Unreal. The shell must call per frame after the lab's step: `body_solve`, `body_skirt_step` (default
+-  `BodySkirtTuning`; it now reads her pelvis' motion from the poses it is given, so it must be stepped every lab step,
+-  a freeze included), `body_present_apply`, `body_hair_apply`; and `lab.set_figure_measures(figure_measures_of(rest))`
+-  once. The halo is a 2D sketch of what a rim and a sky fill would do in the engine; the engine needs its own light.
+-- `pipeline/body/out/r3_e/r3_e_body.glb` was not re-imported anywhere.
++- Nothing ran in Unreal. The shell must call per frame after the lab's step: `body_solve`, `body_skirt_step`,
++  `body_present_apply`, `body_hair_apply`; and `lab.set_figure_measures(figure_measures_of(rest))` once. The light of
++  the drafts (rims, fills, the flame's light) is Blender's; the engine needs its own.
++- Her stand-off at a strike means her drawn body is up to 0.65 m from the rule's body in the air; the camera follows
++  the rule's. In the strips that reads as a reach; in the game it has not been seen.
+ 
+ ## What is weak (honest)
+-- The walk-out after the catch is still the record's slow walk (1.5 m/s) with the staff as a walking stick: upright,
+-  calm. The jury asked to rise "into a run"; the speed is the rule's, and a more driven walk posture moves the goal
+-  record's pops (ceiling 0): not tried.
+-- The jump from standing still has no deeper wind-up (S5 1-4): the rule's own 7 cm dip.
+-- The staff can line up with her striking arm in the chain's first cells (S7 1-3).
+-- The halo can read a little like a glow at the close strips' size.
+-- The generated mesh's fingers are fused (a mitten-fist on the staff); the coat is one fused shell with the trousers
+-  above the hem, so the coat's front edges can only be re-weighted, never separated.
++- The pops rose with the new strike (showpiece 30 -> 37 body, 0 -> 11 cloth with the style on; B 13 -> 24 / 1 -> 3):
++  all at or under the ceilings, but B's cloth is AT its ceiling. The largest left are the contact step's head (the
++  head turns onto the point in one step) and the arms at a snap that starts from a carry.
++- At a point close before her chest (the chain's first contact, step 1206) her stand-off reaches its cap and she sits
++  at the left edge of strip 7's fixed window.
++- No step on the ground before the first strike's take-off (the rule's take-off; the strips begin in the air).
++- The rear hand at the contact is close to her chest: it reads as a thrust as much as a swing.
++- The generated mesh: fused fingers (a mitten-fist on the staff); the coat one fused shell with the trousers above the
++  hem, so its front edges can only be re-weighted, never separated; dark trousers and boots on dark stone need the
++  rim to be seen at all.
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
 index 444d889..3cbbb78 100644
 --- a/native/demo/draw_body.py

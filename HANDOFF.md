@@ -909,6 +909,33 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, 19:15 UTC: THE OWNER CALLED A BREAK. CODE AND UNREAL WORK ARE STOPPED UNTIL HE SAYS OTHERWISE.** His
+  words: *"Temizlik ve WASD tuş işi bitince tamamen DUR. Yeni hiçbir kod, eşya sistemi, Lale jüri turu, ışık
+  yaması veya workflow başlatma; bundan sonra kod ve Unreal tarafını durduruyoruz. Mola vereceğiz."* **A new
+  session starts NOTHING on its own: no agent, no workflow, no PC round, no generation. It reads this entry and
+  asks the owner what he wants.** The standing autonomy of 27 Nov ("do not ask me for permission") is suspended by
+  this order until he lifts it. Where everything stands:
+  - **Done before the stop, at his request:** (a) *the cleanup* on the PC
+    (`docs/handoff/pc_runs/2026-11-29/disk_cleanup/REPORT.md`): 13 old zips, their stage folders, old symbols,
+    screenshots and closed rounds' scratch deleted on his own word in the helper's window; C: went from 25.1 to
+    45.3 GB free. (b) *No more zips* ("beni bu ziplerden kurtar"): the game stands unpacked in **`C:\Sunturn\Oyun`**
+    (build `0.1.0+ad245f0`), started by the Desktop shortcut **Gündöndü** (made on his "Evet") or
+    `C:\Sunturn\GUNDONDU.bat`; `Sunturn\Paketle.bat oyna` (new mode, written on Linux, NEVER RUN) replaces that
+    folder at each build for him; `Paketle.bat arkadas` (a zip) only for a friends' copy
+    (`docs/handoff/briefs/pc_play_without_zip.md`, `docs/KURULUM.md` §14). (c) *The keys* (one hand on W A S D, the
+    other on the mouse): see the next entry for whether the merge and PC round Keys closed.
+  - **Stopped in flight, work kept:** the heroine's third motion round (workflow run `wf_3a03541d-603`, stopped by
+    me at his order, before its jury): the animator's files are in `/home/user/wt/feel-j` (last commit "wip: pass
+    Body round 3", base `ef48f73`) and as text in `docs/handoff/wip/pass_Body_wip.patch` (st_lab_figure, st_lab_body,
+    draw scripts, `pipeline/body/wear.py`, the progress report `docs/handoff/reports/body__stage1_PROGRESS.md`
+    inside the patch). Not built, not tested, not juried. To resume: the workflow script
+    `tools/workflows/sunturn-body-motion.js` with the same args, the animator told to read the progress report first.
+  - **Designed, not started (no code exists):** the item system, phase I1 (`docs/design/ITEMS.md`,
+    `docs/design/ESYALAR_TR.md`, brief `docs/handoff/briefs/items_I1_lab.md`, script
+    `tools/workflows/sunturn-items-I1.js`; the refusal that teaches at once is its item A0); her own light and
+    her brass (`DIRECTOR_NOTES.md` §64 rulings 1 and 2); the staff with a clock as a mesh; pass P.
+  - **Waiting on the owner as before:** street kit round 2, play line kit round 3 (credits), the names and the
+    outfits of the item design.
 - **29 Nov, 18:55 UTC BY THE MACHINE'S CLOCK (the hours written in the entries below ran about four and a half
   hours fast): ROUND BODY IS CLOSED, THE OWNER HAS THE ZIP WITH HER INSIDE; THE ITEM SYSTEM IS DESIGNED**
   (`DIRECTOR_NOTES.md` §64, §65). (1) **`C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_ad245f0.zip`** (365 MB;
