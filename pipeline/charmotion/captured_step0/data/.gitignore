@@ -1,0 +1,4 @@
+# The captured clips are not kept in the repository (see LICENCE_AND_SOURCE.md for where each file comes from
+# and how to fetch it again). The licence allows use; the repository simply does not carry third-party data.
+*.amc
+*.asf
