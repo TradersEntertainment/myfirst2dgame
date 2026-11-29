@@ -2024,3 +2024,67 @@ are judged in the round's next push with her brightness, her coat, her hands and
 and the heroine are generated pieces, and the motion wears her. Not closed: the jury's 8 (five juries at 6; the
 strike is being re-authored as a two-handed swing), her staff with a clock in the game, the east end's and zone 1's
 ground, the valley's painting, pass P (hang or bounce).
+
+## 64. PC round Body is closed: the owner's zip holds her; what the engine showed and what I rule (2026-11-29)
+
+`docs/handoff/pc_runs/2026-11-29/feel_lab_roundBody/REPORT.md` (whole); I looked at `Body_start_1.jpg`,
+`body_engine_s1_contact_2.jpg`, `body_s3_landing_10.jpg` and `body_s2_vault_bow.jpg` and sent the first two to the
+owner as the game's own frames with the zip's path:
+**`C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_ad245f0.zip`** (365.0 MB, build `0.1.0+ad245f0`, for his eyes
+only; `Gen/Body/` 8 entries, `Gen/Kit/pk_` 536, `mus_` 0, `Gen/Meshes` 0 in the container listing; the older zip is
+renamed `GONDERME_…38dff7e.zip`). The four replays end at their digests with her worn; 104 bones cost 13 to 35
+microseconds a frame; the frame rate's median is 101.9 (104.7 before her); the fallback to the capsule figure works
+when her asset is not listed. The packaged exe's first start is still untested: the screen was the owner's.
+
+**What the engine showed, and my rulings.**
+1. **She is too dark on the street.** At the start her coat's patch reads 21.7 beside a lit lane at 69.6; she is a
+   dark green shape with a lit face. **Ruling: she gets her own light, on her lighting channel only:** a cool rim
+   from behind and above in the dusk's colour, a soft warm fill from the side of the nearest lit lamp, and her
+   staff's flame as a real light on her when it burns. Measure: her coat reads at least six tenths of the lit lane
+   beside her at the start still, and never flat (the rim stays brighter than the fill). No halo, no outline (§62).
+2. **Her brass does not read as metal.** The FBX road gave her the legacy Phong parent with colour and normal and
+   no roughness/metal picture. **Ruling:** her material is built by the setup from our own lit parent with her
+   three pictures (the kit's road), not left to the importer's default.
+3. **A slit in the coat's skirt** at the vault and the contact, in Blender's reference too: it is in the weights of
+   the skirt's chains, so it belongs to the body's recipe (`pipeline/body/rig_extras.py`), and to the animator's
+   list.
+4. **The landing's still differs from its draft** (the engine: a deep kneel with the pole upright; the draft: a long
+   standing lunge). The mark holds one step and the landing changes fast, so this may be a few steps of
+   difference and not a different pose; the third motion round re-authors the landing as an impact, and its PC
+   brief asks for the landing as a burst of five steps, not one held still.
+5. **The pack's own check cried wolf:** `SunturnCookCheck.txt` named all 408 string-loaded paths as missing,
+   because the cooked folder holds no loose asset files in this kind of build; the container listing shows them
+   inside. A check that is always red is no check: it is to read the container listing instead
+   (`docs/quality/GAP_PLAN.md`).
+6. The FBX import writes its embedded pictures to `Sunturn/SourceAssets/bodies/body_r3_e.fbm/` on the PC: ignored
+   by git from now on.
+
+## 65. The item system: the staff grows, her clothes change, the book fills (2026-11-29)
+
+**The owner's order:** an inventory; the staff upgrades, the outfits change; powers such as lighting the lamps she
+passes and lighting whatever the hour; "sen daha iyi biliyorsun; bağımlı edecek kadar ilerlemeli olsun ama karışık
+olmasın item dizme işleri". **The design is `docs/design/ITEMS.md` (binding); the owner's Turkish summary is
+`docs/design/ESYALAR_TR.md`.**
+
+**What I decided and why.**
+1. **Three slots and one screen.** One staff that is never replaced and grows in nine steps seen on it (head,
+   shaft, ferrule); one outfit worn, each changing one thing about how she moves; one charm (a second slot once).
+   No grid, no weight, no random drops, no numbers on the page. This is the answer to "not fiddly": the player
+   never arranges anything, she only chooses what to grow next and what to wear.
+2. **The two powers he named are in, each with a guard, because the game's one rule is that a flame keeps its
+   hour.** *Geçerken Yakan* lights unlit lamps she runs past, never overwrites a burning one and earns no link of
+   the breath, so striking by hand stays the better play. *Her Saatin Kibriti* makes one flame welcome at any
+   lamp, once until a street is whole; *Kurma Kolu* moves the hour she carries by one, three times. An item bends
+   the rule and never erases it; a staff that lights anything, always, would leave no game.
+3. **Two currencies, earned by what the game already asks for:** embers for lamps and long breaths, cogs at places
+   that take skill to reach. The loop is the pull: a breath pays now, the staff's next step comes within the hour
+   and opens the place where the next cog is, a street's page shows what is still dark, its seal gives an outfit.
+   No timers, no chance, no daily chores: this is a game for adults about time, and it does not farm its player.
+4. **It belongs to the fiction:** every item is a page of the book she already carries, in her grandfather's hand.
+   The wardrobe is the round 3 figures (`r3_a` to `r3_d` with `r3_e`): the same woman in four more outfits.
+5. **The rule that does not move:** with nothing owned every modifier is neutral and the four records replay to
+   their digests; a record names the items it was played with.
+6. **Order:** I1 in the feel lab with what we own (four working things, embers and one cog, the book as a page of
+   text on Tab), I2 seen on her (staff parts, wardrobe, drawn pages), I3 kept (saving, streets, seals). The owner
+   is asked once, when I1 can be played: the names, which outfits first, and the generator calls for the staff's
+   parts.

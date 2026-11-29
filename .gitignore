@@ -34,3 +34,5 @@ Builds/
 pipeline/_explore/**/_big/
 # written by tools/version.py before every cook (Paketle.bat); generated, never committed
 Sunturn/Content/Sunturn/Data/version.json
+# pictures the FBX import unpacks beside a body's file on the PC (round Body); the source of truth is the .fbx/.glb
+Sunturn/SourceAssets/**/*.fbm/

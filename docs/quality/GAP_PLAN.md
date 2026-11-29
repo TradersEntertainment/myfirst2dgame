@@ -355,3 +355,24 @@ technology-production §5, with the household count from Q12).
 | A refusal that teaches at once: the lamp that takes only a morning flame says why the moment it turns a flame away | the owner: "whatever I did, one lamp did not light"; the hint comes only after 60 s beside the lamp (`lab_goal_hint_steps`), and the dead end (the morning flame overwritten) only says "E: again" after the same wait | a small pass: on a refused strike the hint shows at once for a few seconds; the moment the last flame of a needed hour is overwritten the game says so; the lamp that holds the needed hour is marked for her eye (its hour's colour on its shaft, as the refusing lamp wears its own) |
 | One layout a newcomer finds unaided: one hand on W A S D, the other on the mouse | being built (`docs/handoff/briefs/keys_defaults.md`) | the next zip |
 | An engine-common name at file scope in the shell is caught before the PC builds | `SunturnBody.cpp`'s `Map` broke the unity build (C4459) | a lint rule and a selftest mutation |
+
+## What PC round Body showed (2026-11-29; `DIRECTOR_NOTES.md` §64)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| A heroine who reads at the game's size in every light: a rim, a fill, her own flame | her coat reads 21.7 beside a lit lane at 69.6: a dark green shape with a lit face | her own light on her lighting channel (a cool rim, a warm fill, the staff's flame); measure: the coat at six tenths of the lane or more, the rim brighter than the fill |
+| Brass that is brass | the FBX road gives the legacy Phong parent, no roughness/metal picture: the shoulder plate is dull grey-green | her material built by the setup from our lit parent with her three pictures |
+| A coat without holes | a dark slit in the skirt at the vault and the contact, in Blender too | the skirt chains' weights (`pipeline/body/rig_extras.py`) |
+| A landing judged in motion | one held still, which differs from its draft (a deep kneel against a long lunge) | the PC brief asks for a burst of five steps at the landing |
+| A pack check that can be believed | `SunturnCookCheck.txt` names all 408 paths missing in a build with no loose cooked files | the check reads the container listing (`UnrealPak -List`) |
+| The packaged exe started once before the owner starts it | not done: the screen was the owner's | the next round, when the screen is free |
+
+## The item system (2026-11-29; `docs/design/ITEMS.md`, `DIRECTOR_NOTES.md` §65)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| A reason to light the next lamp beyond the lamp itself: something that grows | nothing: no embers, no cogs, no staff steps | phase I1 in the feel lab |
+| Powers that change how a street is played without making it play itself | designed with guards (passing flame, the all-hours match, the winding stem) | I1 builds four; a reviewer plays the lab with each and reports what it breaks |
+| Growth seen on her: the staff's nine parts, the wardrobe | designed; the staff and four more figures exist as generated pieces | I2, after I1 is in the owner's hand |
+| A book that is the only screen, in her grandfather's hand | designed; in I1 a plain page of text | I2 |
+| What she owns is kept between sittings | no saving in the lab | I3 |

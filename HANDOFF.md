@@ -909,6 +909,22 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **29 Nov, 18:55 UTC BY THE MACHINE'S CLOCK (the hours written in the entries below ran about four and a half
+  hours fast): ROUND BODY IS CLOSED, THE OWNER HAS THE ZIP WITH HER INSIDE; THE ITEM SYSTEM IS DESIGNED**
+  (`DIRECTOR_NOTES.md` §64, §65). (1) **`C:\Sunturn\Sunturn\Saved\Builds\Gundondu_0.1.0_ad245f0.zip`** (365 MB;
+  the heroine `r3_e` inside, old keys, plain pole; the packaged exe's first start untested); the owner was told
+  and sent two engine frames. Rulings from the round: she gets her own light (coat 21.7 beside a lane at 69.6; a
+  cool rim, a warm fill, her flame, on her lighting channel only); her material is to be built from our lit parent
+  with a roughness/metal picture; the coat's slit is in the weights (`pipeline/body/rig_extras.py`); the landing is
+  to be captured as a burst of five steps; `SunturnCookCheck.txt` reports every path missing in this kind of build
+  and must read the container listing instead; `*.fbm/` is ignored. (2) **The owner asked for an item system**
+  ("asa gelişsin, kıyafet değişsin, geçerken yakma, saat fark etmeksizin yakma; bağımlı edecek kadar ilerlemeli,
+  eşya dizmesi karışık olmasın"): the design is `docs/design/ITEMS.md` (binding) and `docs/design/ESYALAR_TR.md`
+  (his summary): three slots (the staff grows in nine steps, one outfit, one charm), two currencies (köz, çark),
+  the book as the only screen, guards on the two powers he named. **Next: phase I1 in the feel lab** (brief
+  `docs/handoff/briefs/items_I1_lab.md`), started when a working copy is free (after the keys pass and the
+  refusal-hint pass in `/home/user/wt/east`). Still running: the keys pass (`/home/user/wt/east`), the third
+  motion round (`/home/user/wt/feel-j`, run `wf_3a03541d-603`).
 - **29 Nov, about 23:20 UTC: THE OWNER PLAYS; THREE THINGS FROM HIM** (1) "The default keys are not clever", then
   corrected: **one layout, one hand on W A S D and round it, the other on the mouse**: brief
   `docs/handoff/briefs/keys_defaults.md` (rewritten for that), one engineer running in `/home/user/wt/east`
