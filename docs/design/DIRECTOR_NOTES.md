@@ -1488,3 +1488,31 @@ none that nothing exciting happens. So the instrument is not saturated: it is th
   not merged. Sub-agents run on Opus from here (HANDOFF).
 - **Order now, one Opus agent at a time:** pass S stage 1 (the strip's stone) → step 0 above → pass M (the
   breath). The owner wrote "devam" when asked whether to go on past the allowance.
+
+## 48. Step 0 measured: captured human motion drawn our way scores 4.3; the plan of §47 is withdrawn (2026-11-29)
+
+Workflow `sunturn-captured-motion-step0` (Opus; `previews/feel_lab/captured_step0/`, code in
+`pipeline/charmotion/captured_step0/`). Eight clips of ordinary people (walk, jog, a stop, a turn, a start, two
+jumps, a minute of waiting) from the CMU Graphics Lab Motion Capture Database, drawn through our own strip
+renderer with our figure's parts, tints and scale, shown to three blind viewers beside the lab's body of pass L2.
+- **Captured: alive 4.3, want to go on watching 3.7. Ours: 7.0 / 7.0** (the fifth jury in a row to give it 7).
+  All three said ours moves more like a real person. The captured figure was held back by "a torso that stays
+  stiff and upright", "a rigid figure moving only its legs", "jumps with hardly any air and no real crouch".
+- **What it means:** at this camera distance, drawn this plainly, real movement is too small to read. What the
+  viewers call alive is what animators call exaggeration: lean, stretch, follow-through, a body that answers
+  every change of speed. Our procedural body has that; unedited capture of ordinary people does not. A captured
+  base would have cost weeks of retargeting to end below where we already stand. **I was wrong in §47, and the
+  cheap measurement did its job. The captured-motion base is dropped.**
+- **Unfair parts of the measurement, named:** the pole on the captured figure was a quick stand-in (upright, glued
+  to the hand); the clips do not match our moves one for one; the feet slide a little. None of this turns 4.3
+  into 8.
+- **Where the body stands, honestly:** above the mannequin (3) and above plain reality (4.3), at 7, with the same
+  named faults: awkward passing poses in the turn, the about-face and the stop; holds inside the idle's acts
+  that are stills; a plain walk. The gate is 8 and the pass is not signed.
+- **Ruled for the body:** no more rounds on stills now. The next judge is the owner's own eyes on the engine
+  build (it is on his PC); what he names goes first. One polish pass on the named moments stays on the list for
+  after pass M, with its animator required to render and step through short clips frame by frame, not only cells.
+- **The clips are not in the repository** (a `.gitignore` beside `LICENCE_AND_SOURCE.md`); the licence would
+  allow keeping them, the repository simply carries no third-party data it does not ship.
+- **Next agent (Opus): pass M, the breath** (`tools/workflows/sunturn-breath.js`: model set, two jury rounds at
+  most, the director closes it himself to spare a verifier).

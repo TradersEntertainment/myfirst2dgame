@@ -1,11 +1,10 @@
 export const meta = {
   name: 'sunturn-breath',
-  description: 'Feel lab pass M: the breath and the vault as rules, then the spectacle (ember ribbon, her body, camera, the place answering) shown to three blind viewers until a mean of 8 or three rounds, then a verifier with the gate and a silent-path PC brief',
+  description: 'Feel lab pass M: the breath and the vault as rules, then the spectacle (ember ribbon, her body, camera, the place answering) shown to three blind viewers until a mean of 8 or two rounds; the director closes it himself (tests, gate, PC brief)',
   phases: [
     { title: 'Rules', detail: 'one engineer: st_breath, the vault, tests, records, the showpiece record' },
     { title: 'Spectacle', detail: 'one animator-engineer per round, visual only' },
     { title: 'Jury', detail: 'three blind viewers per round on unlabelled screen strips, layer off against layer on' },
-    { title: 'Close', detail: 'verifier: tests, gate, report, PC brief for the silent path' },
   ],
 }
 
@@ -113,7 +112,7 @@ DO STAGE M-3 of the brief, in this order: (1) make -C native test, make -C nativ
 }
 
 phase('Rules')
-const rules = await agent(rulesPrompt(), { label: 'engineer: the rules', phase: 'Rules', schema: RULES_SCHEMA })
+const rules = await agent(rulesPrompt(), { label: 'engineer: the rules', phase: 'Rules', schema: RULES_SCHEMA, model: 'opus' })
 if (!rules || !rules.tests_green) {
   log('stage M-1 did not end green: stopping before the spectacle')
   return { stopped_at: 'rules', rules }
@@ -124,15 +123,15 @@ const history = []
 let notes = ''
 let round = 0
 let passedRound = 0
-while (round < 3) {
+while (round < 2) {
   round++
   const newSet = (round % 2 === 1) ? 'Q' : 'P'
   phase('Spectacle')
-  const built = await agent(spectaclePrompt(round, newSet, notes), { label: `animator r${round}`, phase: 'Spectacle', schema: SPECTACLE_SCHEMA })
+  const built = await agent(spectaclePrompt(round, newSet, notes), { label: `animator r${round}`, phase: 'Spectacle', schema: SPECTACLE_SCHEMA, model: 'opus' })
   if (!built) { log(`round ${round}: the animator returned nothing; stopping the loop`); break }
   phase('Jury')
   const votes = (await parallel([1, 2, 3].map(n => () =>
-    agent(juryPrompt(built.jury_dir), { label: `viewer r${round}.${n}`, phase: 'Jury', agentType: 'Explore', schema: SCORE })
+    agent(juryPrompt(built.jury_dir), { label: `viewer r${round}.${n}`, phase: 'Jury', agentType: 'Explore', schema: SCORE, model: 'opus' })
   ))).filter(Boolean)
   const pick = (v, what) => (newSet === 'P' ? v['p_' + what] : v['q_' + what])
   const pickOld = (v, what) => (newSet === 'P' ? v['q_' + what] : v['p_' + what])
@@ -155,16 +154,13 @@ while (round < 3) {
   log(`round ${round}: layer on: exciting ${res.new_exciting.toFixed(1)}, watch ${res.new_watch.toFixed(1)} (off ${res.old_exciting.toFixed(1)} / ${res.old_watch.toFixed(1)}), lowest single score ${res.min_new}, trail understood by ${understood} of ${votes.length}`)
   const passed = votes.length >= 2 && res.new_exciting >= 8 && res.new_watch >= 8 && res.min_new >= 7 && res.new_exciting >= res.old_exciting + 1.5 && understood >= 2
   if (passed) { passedRound = round; log(`round ${round}: the jury's gate of 8 is reached`); break }
-  if (round === 3) { log('three rounds used: the gate of 8 was NOT reached; the report says so plainly') }
+  if (round === 2) { log('two rounds used: the gate of 8 was NOT reached') }
   notes = JSON.stringify(res.notes).slice(0, 9000)
 }
-phase('Close')
-const close = await agent(closePrompt(rules, history), { label: 'verifier', phase: 'Close', schema: CLOSE_SCHEMA })
 return {
   reached_8: passedRound > 0,
   rounds: history.length,
   scores: history.map(h => ({ round: h.round, new_exciting: h.new_exciting, new_watch: h.new_watch, old_exciting: h.old_exciting, old_watch: h.old_watch, min_new: h.min_new, trail_understood: h.trail_understood, viewers: h.viewers })),
   rules,
   history,
-  close,
 }
