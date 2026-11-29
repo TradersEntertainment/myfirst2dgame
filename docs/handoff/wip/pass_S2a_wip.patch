@@ -69,6 +69,39 @@ index 87f9998..fdc29c0 100644
      {"asset": "shape_cylinder", "pos": [81.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
      {"asset": "shape_cylinder", "pos": [89.6, -0.46, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD"},
      {"asset": "shape_cube", "pos": [98, -6, 0.2], "scale": [10, 5.54, 2], "tint": "#4B4741"},
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index fa8f341..9409488 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -1251,7 +1251,11 @@ bool read_probe_feel_backdrop(const st::json::Value& root, std::vector<LabCard>&
+                 c.width = f.req_num("width");
+                 c.height = f.req_num("height");
+                 c.nits = f.num("nits", c.nits);
++                c.facing = f.str("facing", "front");
+                 f.finish();
++                if (c.facing != "front" && c.facing != "up" && c.facing != "west" && c.facing != "east") {
++                    one.error(list->at(i), "backdrop[]: facing must be front, up, west or east");
++                }
+                 if (c.asset.empty()) {
+                     one.error(list->at(i), "backdrop[]: no asset id");
+                 }
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index 65f0188..9a2bc72 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -190,6 +190,12 @@ struct LabCard {
+     float width = 0.0f;
+     float height = 0.0f;
+     float nits = 0.5f;
++    // Pass S2a round 2: how the card's quad lies (its GLB is built so; the shell places it by position only).
++    // "front": upright, facing the camera (x, y = middle of the lower edge, width x height).
++    // "up": flat, facing the sky (a top: x = middle, y = its height, z = its near edge; width along x,
++    //       height = its depth along +z). "west" / "east": upright side-on, facing -x / +x (a flank: x = its
++    //       plane, y = its foot, z = its near edge; width = its depth along +z, height along y).
++    std::string facing = "front";
+ };
+ 
+ // One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).
 diff --git a/docs/handoff/briefs/feel_lab_pc_roundS2a.md b/docs/handoff/briefs/feel_lab_pc_roundS2a.md
 new file mode 100644
 index 0000000..6b4f74c
@@ -171,10 +204,10 @@ index 0000000..6b4f74c
 +from this brief.
 diff --git a/docs/handoff/reports/feel_lab__S2a_PROGRESS.md b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
 new file mode 100644
-index 0000000..d491fc9
+index 0000000..5e40caf
 --- /dev/null
 +++ b/docs/handoff/reports/feel_lab__S2a_PROGRESS.md
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,113 @@
 +# Feel lab pass S, stage 2a (the east end) — progress (read first if you continue)
 +Brief: docs/handoff/briefs/feel_lab_passS2_east_end.md (binding). Working copy /home/user/wt/east. Started 2026-11-29.
 +Director's additions (round 1): (1) the end wall at x 103 showed a pale west side face in the engine (perspective camera
@@ -258,6 +291,36 @@ index 0000000..d491fc9
 +- [x] make -C native/demo test JOBS=2: all five configurations green, digests 687493cdf1204f21, e8476e68a6db4556,
 +  34c1bfed92fb8254, 8425b391d40eb753 unchanged
 +- [x] gate (worktree, GATE_JOBS=2, GATE_TMP=/tmp/s2a_gate): all 12 steps green, 671 s (docs/handoff/reports/feel_lab__S2a_gate.txt). DONE (round 1).
++
++## ROUND 2 (2026-11-29, after the jury of round 1 gave 4/4/4; their words are in the director's task)
++Hand-over folder this time: /tmp/east_r2/ F0..F5.png (same frames as round 1). Work on what they named, no restart.
++What they named, all three: the lane top a flat brown band; the black strip between the houses' feet and the lane; the
++parapet a black notched bar; the raised slabs / steps / end-wall flank grey boxes ("the vault point is the most
++box-like"); the retaining wall's vertical seams (ashlar stretch x 80.4-84.6 and pier 88.8 read as tile patches); no warm
++light anywhere after F0; the valley a flat gradient with stamped tree sprites, the mountain a flat cut-out wedge; F1's
++blue polygon in the sky gap (the old far card's mountain through the gap x 85.8-88) and the flat terrace wall below
++y 3.1 with its ruler top.
++### Plan (decided)
++- Cards that LIE (pass S2a r2): a card's GLB may lie flat ("facing": "up", the lane's / terrace's / step's / landing's
++  tops) or stand side-on ("facing": "west": the flanks the camera sees: terrace 93.5, step 100.5, landing 101.1, the
++  gate pier 103.0 above the landing). The shell places a card by position only (geometry is in the GLB), so no shell
++  change; C++ LabCard gains `facing` (read, written, validated) so probe-json passes it on; draw_street draws it.
++- The back of the lane (z 1.22, front-facing card): from x 78.7 the raised pavement's kerb face (lane -0.46 to 0.14,
++  under the houses' feet) and from x 95.4 the parapet (to 0.5, a newel at its start), lit stone. The tile's own parapet
++  goes (it showed as the black notched bar above the card).
++- West limit of everything new: what the finished stretch's frames see. Frame 70 sees z -0.81 to x 77.86, the tops'
++  back edge (z 1.2) to 78.64, z 1.22-1.25 to 78.66, the house tiles (z 2.5) to 79.15, z 3.5 to 79.53. So: tops and back
++  card from 78.7; the wall picture replaced from 77.9 (blend to 78.15, seen by no jury frame); layer_front_3.png
++  replaced from 79.2 (blend to 79.4).
++- One new front render x 78.5..112 (east.py): the townhouse bd_F's right-hand windows lit (room, lamp, curtain), a
++  house on the upper terrace at game ~87 (covers the far card's mountain in the gap, two lit windows), a coping on the
++  terrace wall, the last house's upper room lit, no parapet in the tile; front_3 amended from 79.2, front_4 from 92.
++- The wall: strip.py part wall_m x 77.6..110.6 (rubble without the ashlar and pier 88.8, the drains/ring/plaster/roots
++  kept, the gate pier with a plinth and a heavier cap, a 2 m dressed-block face for the pier's flank card at 108.6+).
++- strip.py parts tops_e (top-down) and back_e (front) in the strip world (wall objects hidden), with the same window
++  lights, so the warm pools fall on the lane and the kerb face physically.
++- The view: richer land (fields, groves, a river line), less haze, fewer and grouped trees, a ragged mountain ridge
++  with texture; nothing bright behind her flight.
 diff --git a/docs/handoff/reports/feel_lab__S2a_final.md b/docs/handoff/reports/feel_lab__S2a_final.md
 new file mode 100644
 index 0000000..aeb5e8c
@@ -515,7 +578,7 @@ index 7085983..2f03bd2 100644
          dr.text((W - 360, H - 30), 'reference x = %g m (feet y %.2f) - draw_street.py' % (x, fy), font=font_u, fill=(200, 200, 200))
          if not dressed:
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
-index 576bdc0..cff5113 100644
+index 576bdc0..60f98b3 100644
 --- a/native/demo/feel_tool.cpp
 +++ b/native/demo/feel_tool.cpp
 @@ -155,6 +155,13 @@ const char* dusk_chalk = "#CFC9BD";
@@ -532,7 +595,17 @@ index 576bdc0..cff5113 100644
  
  // Pass K2: probe_feel.json "look" (st_feel_lab.h LabLook), written only with a backdrop. The first values were
  // chosen from the engine still of round K (street_54.jpg) against the reference (street_behind_54.jpg) and from
-@@ -393,12 +400,13 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+@@ -374,7 +381,8 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
+             const stdemo::LabCard& c = cards[i];
+             s += "    {\"asset\": \"" + c.asset + "\", \"x\": " + num(static_cast<double>(c.x)) + ", \"y\": " + num(static_cast<double>(c.y)) +
+                  ", \"z\": " + num(static_cast<double>(c.z)) + ", \"width\": " + num(static_cast<double>(c.width)) + ", \"height\": " +
+-                 num(static_cast<double>(c.height)) + ", \"nits\": " + num(static_cast<double>(c.nits)) + "}" + (i + 1 < cards.size() ? "," : "") + "\n";
++                 num(static_cast<double>(c.height)) + ", \"nits\": " + num(static_cast<double>(c.nits)) +
++                 (c.facing == "front" ? std::string() : ", \"facing\": \"" + c.facing + "\"") + "}" + (i + 1 < cards.size() ? "," : "") + "\n";
+         }
+         s += "  ],\n";
+     }
+@@ -393,12 +401,13 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
          const double cz = 0.5 * (static_cast<double>(b.z0) + static_cast<double>(b.z1));
          const double w = static_cast<double>(b.x1) - static_cast<double>(b.x0);
          const bool west_end = b.solid && b.x1 <= strip.zone1_x0 && static_cast<double>(b.y1) > end_wall_drawn_top;
@@ -548,6 +621,31 @@ index 576bdc0..cff5113 100644
          if (dusk && b.solid && b.look != stdemo::StripLook::Void) {
              // the lane's top: a 1 cm wet-stone skin over the block's top (presentation; the collision is the block's)
              items.push_back(std::string("    {\"asset\": \"shape_cube\", \"pos\": [") + num(cx) + ", " + num(top - 0.006) +
+diff --git a/native/demo/test_feel_b.cpp b/native/demo/test_feel_b.cpp
+index 0e350b1..07800c7 100644
+--- a/native/demo/test_feel_b.cpp
++++ b/native/demo/test_feel_b.cpp
+@@ -1180,6 +1180,20 @@ void test_backdrop_cards(Suite& s) {
+         s.expect(stdemo::read_probe_feel_backdrop(root, cards2, end_hour, msgs) && cards2.size() == 1 && cards2[0].asset == "bkd_a" &&
+                      msgs.size() == 1 && end_hour == stdemo::lab_goal_dusk_hour && cards2[0].nits == 0.5f,
+                  "a broken card is left out with one message; no goal_end_hour: the old dusk hour");
++        // pass S2a round 2: a card may lie flat (a top) or stand side-on (a flank); anything else is left out
++        s.expect(st::json::parse("{\"backdrop\": [{\"asset\": \"bkd_t\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 2, \"facing\": \"up\"},"
++                                 " {\"asset\": \"bkd_w\", \"x\": 3, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 1, \"facing\": \"west\"},"
++                                 " {\"asset\": \"bkd_f\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 1},"
++                                 " {\"asset\": \"bkd_x\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 1, \"facing\": \"down\"}]}", root, pe),
++                 "a backdrop list with lying cards parses");
++        msgs.clear();
++        s.expect(stdemo::read_probe_feel_backdrop(root, cards2, end_hour, msgs) && cards2.size() == 3 && msgs.size() == 1,
++                 "up and west are read, an unknown facing is left out with one message");
++        bool facings = cards2.size() == 3;
++        for (const stdemo::LabCard& c : cards2) {
++            facings = facings && c.facing == (c.asset == "bkd_t" ? "up" : (c.asset == "bkd_w" ? "west" : "front"));
++        }
++        s.expect(facings, "each card keeps its facing; absent means front");
+     }
+     // the end hour is presentation: two labs, the same steps, the same digest
+     {
 diff --git a/pipeline/backdrop/gurup/backdrop.json b/pipeline/backdrop/gurup/backdrop.json
 index ed85116..d0ffe74 100644
 --- a/pipeline/backdrop/gurup/backdrop.json
@@ -738,7 +836,7 @@ index 262e5ca..1628095 100644
   ]
  }
 diff --git a/pipeline/cozykit/cards.py b/pipeline/cozykit/cards.py
-index eb3ad9a..0bba271 100644
+index eb3ad9a..80470ab 100644
 --- a/pipeline/cozykit/cards.py
 +++ b/pipeline/cozykit/cards.py
 @@ -5,6 +5,8 @@ usage (from pipeline/, with the venv's python: needs pillow):
@@ -750,7 +848,67 @@ index eb3ad9a..0bba271 100644
      --out R        write meshes / previews under R instead of the repository (tests)
      --no-catalog   do not merge the bkd_* entries into Content/Sunturn/Data/assets.json
  
-@@ -273,6 +275,34 @@ def copy_from(src_json, dst_json, log=print):
+@@ -115,11 +117,33 @@ def picture(path, max_px):
+     return raw, mime, w, h, wp, hp, has_alpha, '; '.join(notes)
+ 
+ 
+-def card_glb(aid, width, height, img, mime, u1, v1, masked):
+-    """The card's GLB bytes. Positions in glTF space (S = (G.x, G.y, -G.z)); front = +Z in G."""
++FACINGS = ('front', 'up', 'west', 'east')
++
++
++def card_glb(aid, width, height, img, mime, u1, v1, masked, facing='front'):
++    """The card's GLB bytes. Positions in glTF space (S = (G.x, G.y, -G.z)); front = +Z in G.
++    Pass S2a round 2, facing (the tile's "facing", default front; the picture's corners BL, BR, TR, TL):
++      front: upright toward the camera, origin the middle of the lower edge (x -w/2..w/2, y 0..h);
++      up:    flat toward the sky, origin the middle of the NEAR edge, x -w/2..w/2, S z 0..h (the picture's top row
++             is the far edge);
++      west:  upright side-on toward -x, origin its near foot, S z 0..w (the picture's left column is the far edge
++             as the camera, standing west of it, sees it), y 0..h;
++      east:  the same toward +x (its left column is the near edge)."""
+     hw = width / 2.0
+-    pos = [-hw, 0.0, 0.0, hw, 0.0, 0.0, hw, height, 0.0, -hw, height, 0.0]
+-    nrm = [0.0, 0.0, 1.0] * 4
++    if facing == 'up':
++        pos = [-hw, 0.0, 0.0, hw, 0.0, 0.0, hw, 0.0, -height, -hw, 0.0, -height]
++        nrm = [0.0, 1.0, 0.0] * 4
++    elif facing == 'west':
++        pos = [0.0, 0.0, -width, 0.0, 0.0, 0.0, 0.0, height, 0.0, 0.0, height, -width]
++        nrm = [-1.0, 0.0, 0.0] * 4
++    elif facing == 'east':
++        pos = [0.0, 0.0, 0.0, 0.0, 0.0, -width, 0.0, height, -width, 0.0, height, 0.0]
++        nrm = [1.0, 0.0, 0.0] * 4
++    elif facing == 'front':
++        pos = [-hw, 0.0, 0.0, hw, 0.0, 0.0, hw, height, 0.0, -hw, height, 0.0]
++        nrm = [0.0, 0.0, 1.0] * 4
++    else:
++        raise CardError('%s: facing %r is not one of %s' % (aid, facing, FACINGS))
+     uv = [0.0, v1, u1, v1, u1, 0.0, 0.0, 0.0]          # glTF UV: v = 0 at the top of the image
+     mat = {'name': SLOT,
+            'pbrMetallicRoughness': {'baseColorFactor': [0.0, 0.0, 0.0, 1.0], 'metallicFactor': 0.0,
+@@ -198,10 +222,17 @@ def build(json_path, street='gurup', out_root=None, catalog=True, log=print):
+         img, mime, w, h, wp, hp, alpha, note = picture(src, P.tex_max_px)
+         x0, x1, y0, y1 = [float(v) for v in t['rect']]
+         width, height = x1 - x0, y1 - y0
+-        raw = card_glb(aid, width, height, img, mime, w / float(wp), h / float(hp), alpha)
+-        notes = ('%s tile %s: rect x %.2f..%.2f y %.2f..%.2f m at z %.2f behind the lane, %s px/m, %dx%d px%s%s'
+-                 % (t['layer'], t['file'], x0, x1, y0, y1, float(t.get('z', 0.0)), t.get('ppm'), w, h,
+-                    ', cut-out alpha' if alpha else ', opaque', ('; ' + note) if note else ''))
++        facing = t.get('facing', 'front')
++        raw = card_glb(aid, width, height, img, mime, w / float(wp), h / float(hp), alpha, facing)
++        if facing == 'front':
++            notes = ('%s tile %s: rect x %.2f..%.2f y %.2f..%.2f m at z %.2f behind the lane, %s px/m, %dx%d px%s%s'
++                     % (t['layer'], t['file'], x0, x1, y0, y1, float(t.get('z', 0.0)), t.get('ppm'), w, h,
++                        ', cut-out alpha' if alpha else ', opaque', ('; ' + note) if note else ''))
++        else:
++            notes = ('%s tile %s, lying %s: rect %.2f..%.2f x %.2f..%.2f m (%s), %s px/m, %dx%d px%s%s'
++                     % (t['layer'], t['file'], facing, x0, x1, y0, y1,
++                        'x by z, at y %.3f' % float(t.get('y', 0.0)) if facing == 'up' else 'z by y, at x %.3f' % float(t.get('x', 0.0)),
++                        t.get('ppm'), w, h, ', cut-out alpha' if alpha else ', opaque', ('; ' + note) if note else ''))
+         size_reason = None
+         if len(raw) > P.size_guide_bytes:
+             size_reason = 'one picture tile at the artist\'s pixels per metre (no rescaling)'
+@@ -273,6 +304,34 @@ def copy_from(src_json, dst_json, log=print):
      log('copied %s and %d tiles into %s' % (src_json, len(keep), paths.rel_to_repo(ddir)))
  
  
@@ -785,7 +943,7 @@ index eb3ad9a..0bba271 100644
  def main(argv=None):
      argv = list(sys.argv[1:] if argv is None else argv)
  
-@@ -287,10 +317,13 @@ def main(argv=None):
+@@ -287,10 +346,13 @@ def main(argv=None):
      street = opt('--street', 'gurup')
      out_root = opt('--out')
      src = opt('--copy-from')
