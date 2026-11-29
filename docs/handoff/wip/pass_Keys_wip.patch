@@ -1,3 +1,18 @@
+diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
+index be76455..e508a34 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_feel.json
++++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
+@@ -9,8 +9,8 @@
+     "title_en": "Feel lab — movement test",
+     "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
+     "not_game_en": "A test rig, not the look of the game.",
+-    "help": ["A / D koş · Shift yürü · Boşluk zıpla · J · K · S · koşarken S+J · Esc çıkış", "1 2 · 3 4 5 ayar · E başa dön · Yukarı ok kamera · T titreşim sayfası · F1 sayılar · F5 feel.json"],
+-    "help_en": "A/D run · Shift walk · Space jump · J · K · S · S+J while running · Esc quit · 1 2 · 3 4 5 setting · E back to the start · Up arrow camera · T rumble page · F1 numbers · F5 reload feel.json",
++    "help": ["A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla", "Shift yürü · R'ye uzun bas: başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 feel.json"],
++    "help_en": "A/D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · Shift walk · hold R restart · Esc quit · 1–5 setting · T rumble · F1 numbers",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 index ff702ee..6e57e7b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
@@ -230,6 +245,64 @@ index d86620b..2ca38f9 100644
  	TimeSeconds += Dt;
  	if (Input.PresetPressed != 0)
  	{
+diff --git a/docs/KURULUM.md b/docs/KURULUM.md
+index a5d001e..dfcc35d 100644
+--- a/docs/KURULUM.md
++++ b/docs/KURULUM.md
+@@ -622,7 +622,7 @@ Düzeneğin tuşları (denemeyi yöneten yardımcı içindir; hiçbiri ekranda n
+ |---|---|
+ | **1 / 2** | birinci kör seçim (iki ayar) |
+ | **3 / 4 / 5** | ikinci kör seçim (üç ayar); ekranda yalnız "ayar seçildi" yazar |
+-| **E** (kolda **B**) | şeridin başına döner (yalnız yerdeyken) |
++| **R**'ye uzun bas (yaklaşık üçte bir saniye; kolda **B**) | şeridin başına döner (yalnız yerdeyken); **E** bunu artık yapmaz |
+ | **Yukarı ok** (kolda yön tuşu yukarı) | kamera 21 m ↔ 15 m |
+ | **T** (kolda **View**) | titreşim sayfası (aşama 0) |
+ | **F1** | canlı sayılar (kuklanın kutusu, sayaçlar, seçili ayarlar) |
+@@ -644,14 +644,18 @@ Elle başlatmak istersen:
+ ### 13b. Aşama B (28 Kasım 2026'dan beri)
+ 
+ Laboratuvar artık **şeridin ikinci bölümünün başında** açılır; birinci bölüm hâlâ solda, oraya da
+-gidilebilir. **E** (kolda **B**) seni açıldığın yere geri götürür. Üç tuş eklendi. Ne yaptıklarını
++gidilebilir. **R**'ye uzun basmak (kolda **B**) seni açıldığın yere geri götürür. Üç tuş eklendi. Ne yaptıklarını
+ burada yazmıyoruz: sahibin onları kendi bulup bulmadığını ölçüyoruz.
+ 
+ | Tuş | Kolda |
+ |---|---|
+-| **J** veya **sol fare tuşu** | **X** |
+-| **K** veya **sağ fare tuşu** (ya da **F**) | **LB** |
++| **sol fare tuşu** (J de olur) | **X** |
++| **sağ fare tuşu** (F ve K de olur) | **LB** |
+ | **S** | sol çubuk aşağı |
++| **Sol Ctrl** ya da **orta fare tuşu**: S + sol tık, tek tuşta | sol çubuk aşağı + **X** |
++
++**29 Kasım 2026'dan beri tek tuş düzeni** (sahibin isteği): sol el **W A S D** ve çevresinde, sağ el farede.
++**W** de Boşluk gibi zıplar. Ekranın sağ altındaki satır artık her tuşun ne yaptığını Türkçe yazar.
+ 
+ Kol takılıysa titreşir; klavyede aynı anlarda kısa bir ışık parlaması ve geçici bir tık sesi olur (asıl
+ sesler henüz yok). Kayıt aynı yere yazılır
+@@ -662,8 +666,11 @@ oynatılır. Yardımcının brifi: `docs/handoff/briefs/feel_lab_pc_roundB.md`.
+ "Hedef" satırının sonuna ` A` ekleyerek) laboratuvarı eskisi gibi şeridin **başında** ve aşama B'nin
+ eklemeleri **kapalı** açar. Düz `Hisset.bat` aşama B'dir.
+ 
+-*(English: since phase B the lab opens at the start of the strip's second zone; E returns there. Three
+-keys were added: J / left mouse (pad X), K / right mouse / F (pad LB), S (stick down). On purpose this
++*(English: since phase B the lab opens at the start of the strip's second zone; holding R (about a third of
++a second; pad B) returns there, E no longer does. Three keys were added: left mouse / J (pad X), right mouse /
++F / K (pad LB), S (stick down); Left Ctrl or the middle mouse button is S + left click on one key. Since
++2026-11-29 there is one layout, the left hand on W A S D and round it, the right hand on the mouse (W jumps
++like Space), and the line at the bottom right of the screen names what every key does. On purpose this
+ section does not say what they do: the phase B gate asks whether the owner finds it unprompted. The pad
+ rumbles; on the keyboard a short flash of light and a stand-in click mark the same moments (the real sounds
+ do not exist yet). Session records are format 2 and replay natively with `feel_tool replay`.
+@@ -672,7 +679,7 @@ For rounds 0 and A, `Hisset.bat A` opens the lab as before: at the strip's start
+ *(English: `Hisset.bat` starts the feel lab, a test rig for movement, not the look of the game:
+ `-game -fullscreen -SunturnProbeFile=probe_feel`; build with `Derle.bat` first; **Esc quits**. Keys: A/D
+ move (Shift walks), Space jump, Esc quit. Rig keys for the helper: 1 / 2 the first blind choice, 3 / 4 / 5
+-the second (never named on screen; F1 names them), E back to the start, Up arrow camera 21/15 m, T the
++the second (never named on screen; F1 names them), R held back to the start, Up arrow camera 21/15 m, T the
+ rumble page, F1 live numbers, F5 reload `feel.json`. By the director's decision this section says nothing
+ about what the body can do: the phase A gate measures whether the jump is found without instructions.
+ The session is recorded to `Saved\SunturnFeel_<date>.txt` every 10 s and at quit; send those files. PC
 diff --git a/docs/UE_API_FACTS.md b/docs/UE_API_FACTS.md
 index 5aad197..957882e 100644
 --- a/docs/UE_API_FACTS.md
@@ -252,6 +325,86 @@ index 5aad197..957882e 100644
  
  ### `FKeyBind`
  
+diff --git a/docs/handoff/briefs/feel_lab_pc_roundKeys.md b/docs/handoff/briefs/feel_lab_pc_roundKeys.md
+new file mode 100644
+index 0000000..f5a2562
+--- /dev/null
++++ b/docs/handoff/briefs/feel_lab_pc_roundKeys.md
+@@ -0,0 +1,74 @@
++# PC round brief, the default keys: one hand on W A S D, the other on the mouse
++
++For the helper session on the owner's PC (Windows 11, UE 5.8.4, MSVC 14.44). Written 2026-11-29 for the director by the
++engineer of `docs/handoff/briefs/keys_defaults.md` (report `docs/handoff/reports/keys__defaults.md`). Small: one build,
++four silent replays, one still, then keys by hand. How the game is started: `docs/handoff/briefs/pc_silent_path.md`
++(**binding**: its rules, its launch line, its watchdog, never `-log`, `-nosound` on every start). Can ride along with
++any other round that builds the same commit. Write your report to `docs/handoff/pc_runs/<date>/feel_lab_roundKeys/REPORT.md`.
++
++**Sahip için (Türkçe):**
++1. Laboratuvarın tuşları tek düzene geçti: sol el W A S D ve çevresinde, sağ el farede. A / D koş, Boşluk (ya da W)
++   zıpla, sol tık vur, sağ tık (ya da F) kapa, S aşağı; koşarken S + sol tık sırıkla atlar, aynısını tek tuşla Sol Ctrl
++   ya da orta fare tuşu yapar; Shift yürü; R'ye üçte bir saniye basılı kalınca başa dönersiniz (E artık bunu yapmaz).
++2. Ekranın sağ altındaki satır artık her tuşun ne yaptığını yazar. Oyun kolu değişmedi.
++3. Ekran boşken (siz bilgisayarda değilken) yardımcı her tuşu elle dener; Türkçe klavyenizde bir tuş yanlış yere
++   düşerse bunu yazar.
++
++**Three Turkish lines for the owner first** in your report (build clean or not; the four replays to their digests or
++not; every key by hand answered or which did not).
++
++**Nothing below has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and its
++self-test, and the gate (working-tree mode) are green; the four records replay byte for byte to the digests below.
++
++## 1. What changed (shell only; no rule, no record, no `feel.json` number)
++| where | what |
++|---|---|
++| `Shell/SunturnPlayerController.cpp` | the lab's fields only: W also jumps; **Left Ctrl** and the **middle mouse button** hold down and strike while held and press strike on their press (the one-key vault); **R** is polled into the new `bBackKeyHeld`; **E no longer gives the lab's hands** (E stays the garden's interact). Gamepad, garden fields, replay switches untouched |
++| `Shell/SunturnProbeDemo.cpp`, `SunturnProbe.h`, `SunturnFrame.h` | the director runs `stdemo::HoldToFire` on R: held 0.33 s, it is the lab's hands press once (back to the start, as pad B) |
++| `Shell/Demo/st_feel_lab.*` | `stdemo::HoldToFire` (portable, tested natively: `back_key_hold`) |
++| `Content/Sunturn/Data/probe_feel.json` | the new key lines (Turkish two lines, English one) |
++| `Hisset.bat` | its key lines |
++New engine names, **unverified until this build**: `EKeys::R`, `EKeys::LeftControl`, `EKeys::MiddleMouseButton`.
++
++## 2. Pull, build
++Close the editor. Pull. `Sunturn\Derle.bat`: expected **0 errors, 0 warnings**; report every one. If one of the three
++key names does not compile, report the error line; fix nothing beyond the smallest change, reported as a diff.
++
++## 3. The four replays against their digests (silent)
++`-SunturnDemoReplay=<record>`, one start each: A `687493cdf1204f21` (17 marks, events 137/137), B `e8476e68a6db4556`
++(19 marks, 95/95), goal `34c1bfed92fb8254` (8 marks, 50/50), the showpiece `feel_playthrough_breath_replay.txt`
++`8425b391d40eb753` (29 marks, 128/128). Then **one** start of B with `-SunturnDemoReplayKeys` added (the record's levels
++pass through the controller; its back-to-start goes through pad B's path, never R): the digest must be the same and
++`replay keys: ... got [...]` warnings must be **0**. A mismatch is a real fault: report the first bad mark; fix nothing.
++
++## 4. One start still with the new key line
++One silent start at the zone-2 start: `-SunturnShot=3 -SunturnShotName=Keys_start -SunturnShotQuit`. Keep it as
++`Keys_start.jpg`. Report: are the three lines in the bottom-right panel whole (no glyph boxes: `ı ş ğ ç ö ü`, the
++en dash in `1–5`, the apostrophe in `R'ye`), and does any line run past the panel's right edge or the screen's? The
++lines must read exactly:
++- `A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla`
++- `Shift yürü · R'ye uzun bas: başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 feel.json`
++- `A/D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · Shift walk · hold R restart · Esc quit · 1–5 setting · T rumble · F1 numbers`
++Measured on Linux with `ui.ttf`: 711, 852 and 967 pixels against 968 inside the panel; the English line is tight.
++
++## 5. Keys by hand (only when the screen is free: the owner is not at the PC)
++Start plain `Hisset.bat` (phase B, zone 2). For each key, one line: answered as expected / not / something else. On
++the owner's **Turkish keyboard** (letters are bound by letter, not by place: say where R is on it).
++| key | expected in the lab |
++|---|---|
++| A / D | run left / right (the arrows too, unshown) |
++| Space, **W** | jump (W exactly like Space; W must not do anything else here) |
++| left mouse button | strike (J too, unshown) |
++| right mouse button, F | the cap; held 0.6 s at a lamp, put it out (K too, unshown) |
++| S + left click while running | the vault |
++| **Left Ctrl** while running | the same vault on one key |
++| **middle mouse button** while running | the same vault |
++| Left Ctrl in the air over iron | the plant (it is S + strike) |
++| Left Shift held | walk |
++| **R** tapped quickly | **nothing** |
++| **R** held about 1/3 s, standing | back to where the session began; once per hold |
++| **E** | **nothing in the lab** (it is the garden's interact) |
++| 1 to 5, T, F1, F5, the up arrow, Esc | as before |
++Also say whether Left Ctrl does anything of the engine's own (a console, a capture) and whether the middle mouse button
++answers on the owner's mouse. Then one start of the garden (as earlier rounds started it), and confirm **E, Q, Tab, Shift,
++the wheel, W / S and the arrows** do what they did; R, Left Ctrl and the middle mouse button do nothing there.
 diff --git a/docs/handoff/briefs/keys_defaults.md b/docs/handoff/briefs/keys_defaults.md
 index c8504a5..ac9c80c 100644
 --- a/docs/handoff/briefs/keys_defaults.md
@@ -326,10 +479,10 @@ index c8504a5..ac9c80c 100644
  The rule, the records and their four digests (a record stores the lab's inputs, not keys). The replay switches
 diff --git a/docs/handoff/reports/keys__defaults.md b/docs/handoff/reports/keys__defaults.md
 new file mode 100644
-index 0000000..207efd0
+index 0000000..b293bf8
 --- /dev/null
 +++ b/docs/handoff/reports/keys__defaults.md
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,95 @@
 +# The default keys — progress log and report
 +
 +Brief: `docs/handoff/briefs/keys_defaults.md` (the corrected version: ONE layout, the left hand on W A S D and the
@@ -340,6 +493,91 @@ index 0000000..207efd0
 +  (back to the start) in `st_feel_lab.cpp`, the help text in `feel_tool.cpp`, the test `no_teaching_text`.
 +- The owner's correction arrived before any line was written: nothing of the first version (J K L, Z X C V, the
 +  arrows) was built.
++- Controller, director, portable hold, help lines, Hisset.bat, KURULUM 13 / 13b, the friends' README lines
++  (`tools/version.py`), the facts (json + md), the PC brief `docs/handoff/briefs/feel_lab_pc_roundKeys.md`: written.
++- Checks: see "Verification" (filled in as they finish).
++
++## Before: what each key did (lab = the feel lab, `probe_feel`; garden = the first chapter / garden demo)
++| key | lab before | garden (unchanged) |
++|---|---|---|
++| A / D, ← / → | run (arrows also the rumble page's prev / next edges) | walk left / right (MoveX); Tab + A / D turns the hour |
++| W / S, ↑ / ↓ | S = down; W nothing; ↑ = camera 21 / 15 m (page closed) or "play all"; ↓ = page "floor" | MoveY (W / ↑ up, S / ↓ down) |
++| Space | jump | nothing |
++| Shift (either) | walk | hurry |
++| J, left mouse button | strike | nothing |
++| K, right mouse button, F | the cap (held: put out) | nothing |
++| S + J (or S + left click) while running | the vault (in the air: the plant) | — |
++| E | **back to the start** (the lab's hands, grounded only) | **interact** (latched) |
++| Q, Tab, wheel | nothing | Lokum, astrolabe, hour notches |
++| 1–5, T, Enter, F1, F2, F5, F9, Esc | blind choices, rumble page, page play, overlay, quality, reload, report, quit | F1 / F2 / F5 / F9 / Esc the same shell keys |
++| R, Left Ctrl, middle mouse button | nothing | nothing |
++
++## After
++| key | lab now | garden |
++|---|---|---|
++| A / D | run (← / → still run, unshown) | unchanged |
++| Space, **W** | jump (W: the lab's jump field only) | Space nothing; W still MoveY up |
++| left mouse button | strike (J still, unshown) | nothing |
++| right mouse button, F | the cap (K still, unshown) | nothing |
++| S | down | MoveY down |
++| S + left click while running | the vault (in the air: the plant) | — |
++| **Left Ctrl**, **middle mouse button** | the one-key vault: down and strike held while the key is, a strike press on its press (in the air: the plant) | nothing |
++| Left Shift (held) | walk (Right Shift still, unshown) | hurry |
++| **R held 0.33 s** | back to the start, once per hold (a tap does nothing) | nothing |
++| **E** | **nothing** | interact (unchanged) |
++| 1–5, T, ↑ camera, F1, F5, Esc | as before | as before |
++Gamepad: unchanged (A jump, X strike, LB cap, stick down, B back to the start, View the rumble page, d-pad nav).
++No key does two things in one place: W's jump is a lab field the garden never reads, and MoveY is a garden field the
++lab never reads (checked: nothing in `Shell/` reads `MoveY` or `bInteract` for the lab; nothing outside the lab reads
++the lab's fields).
++
++## How the one-key vault is made without touching the rule
++In `PollInput`, `bVaultKeyNow = LeftControl || MiddleMouseButton` is ORed into `bDownNow` and `bStrikeNow`, and their
++presses into `bStrikeEdge`. The lab receives exactly what S held with a left click held gives it (`down`, `strike_held`,
++`strike_pressed` on the press frame). `st_strike` decides vault / plant / nothing as it always has. Under
++`-SunturnDemoReplayKeys` the recorded levels replace all of it, as before.
++
++## Back to the start on R held
++The controller only polls R into a new level `FSunturnInput::bBackKeyHeld` (false under `-SunturnDemoReplayKeys`).
++The director runs a new portable `stdemo::HoldToFire` (`Shell/Demo/st_feel_lab.*`, 0.33 s in whole microseconds, once
++per hold, NaN / negative dt add nothing) and on the frame it fires sets the lab's `hands_pressed` / `hands_held` (with
++`pad` false): the same input pad B gives, so the lab and its records see nothing new. Native test `back_key_hold`.
++
++## Unreal key names new to the shell
++| name | used for | already in the shell? | facts |
++|---|---|---|---|
++| `EKeys::R` | back to the start (held) | no | added to `docs/ue_api_facts.json` (KNOWN; note: unverified until the keys PC round) and `docs/UE_API_FACTS.md` |
++| `EKeys::LeftControl` | the one-key vault | no | same |
++| `EKeys::MiddleMouseButton` | the one-key vault | no | same |
++| `EKeys::W` | the lab's second jump key | yes: `PollInput`, KeyboardY (garden MoveY) | — |
++| `EKeys::LeftMouseButton`, `RightMouseButton`, `F`, `S`, `SpaceBar`, `LeftShift` | as before | yes: `PollInput` (lab fields) | — |
++Epic's online EKeys pages are script-rendered and could not be read from this machine; the names are the long-stable
++InputCoreTypes.h members (letters A..Z, LeftControl, MiddleMouseButton).
++
++## The help lines (probe_feel.json, regenerated)
++- `A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla`
++- `Shift yürü · R'ye uzun bas: başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 feel.json`
++- English: `A/D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · Shift walk · hold R restart · Esc quit · 1–5 setting · T rumble · F1 numbers`
++Measured with `ui.ttf` (pillow): 711 and 852 px at 17 px, 967 px at 13 px; the panel's inside is 968 px. (The old
++English line measured 1057 px: it already ran past the panel.) "S eğil" of the brief's draft was not used: down alone
++does not crouch her (it only keeps her speed, A1.6), so S is named where it acts, with the click. "basılı tut" is
++written "uzun bas": the test keeps "basılı tut" banned (it was the phase-A hint "hold jump longer").
++
++`no_teaching_text`: the director's brief lifts decision 3 for the key line only. The test now lets "sırık / sirik /
++strik / vault" stand in the HUD's `help` / `help_en` and Hisset.bat's `Tuslar:` / `Keys:` lines, keeps every other
++banned word there, keeps the whole list everywhere else, and adds checks that the key lines name every verb and no
++longer show E, J or K.
++
++## Verification
++(pending)
++
++## Only the PC can verify
++Every key by hand on the owner's Turkish keyboard (R's place; Left Ctrl free of engine shortcuts; the middle mouse
++button answering), that the three new key names compile, that R's 0.33 s feels right, the help panel's glyphs and
++width in the engine's font rendering. Brief: `docs/handoff/briefs/feel_lab_pc_roundKeys.md`.
++
++## Not done
++- `docs/design/ACTION.md` §2.2's keyboard column still lists J / K / E: a design document, left to the director.
 diff --git a/docs/ue_api_facts.json b/docs/ue_api_facts.json
 index 369c59f..4b0e2f5 100644
 --- a/docs/ue_api_facts.json
@@ -549,3 +787,40 @@ index d5c24c8..f4bfe10 100644
          {"takeoff_and_poses", test_takeoff_and_poses},
          {"pose_kinds", test_pose_kinds},
          {"coat_tail", test_coat_tail},
+diff --git a/tools/version.py b/tools/version.py
+index 6681e06..a7e68e9 100755
+--- a/tools/version.py
++++ b/tools/version.py
+@@ -184,6 +184,8 @@ THIRD_PARTY_POINTER = '<set when packaged>'
+ # (WinPlatform.Automation.cs:209 has that line commented out); J, K, E, Space and Esc answered in the packaged
+ # build (A / D, S and Shift were not driven by the test); session records land in
+ # %LOCALAPPDATA%\Sunturn\Saved\SunturnFeel_<date>.txt.
++# The default keys (docs/handoff/briefs/keys_defaults.md, 2026-11-29): the keyboard lines show the one layout
++# (W A S D and round it, the mouse); R held, Left Ctrl, W and the middle mouse button are [unv] until the keys PC round.
+ README_FRIENDS_LINES = [
+     'Gündöndü — arkadaş denemesi {ver}',
+     '(Hareket denemesi: koşma, zıplama, sırıkla vurma. Çok erken bir sürümdür; oyunun görüntüsü değildir.)',
+@@ -195,9 +197,9 @@ README_FRIENDS_LINES = [
+     'Hiç açılmazsa: Engine\\Extras\\Redist\\en-us klasöründeki vc_redist.x64.exe dosyasını bir kez çalıştırın.',
+     'Gereken: Windows 10 ya da 11 (64 bit) ve DirectX 12 destekli bir ekran kartı.',
+     '',
+-    'Klavye: A / D koş · Shift yürü · Boşluk zıpla · J ya da sol fare vur · K ya da sağ fare başlık · S aşağı · E başa dön',
++    'Klavye: A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla · Shift yürü · R\'ye uzun bas: başa dön',
+     'Oyun kolu (oyunu açmadan önce takın): sol çubuk koş · A zıpla · X vur · LB başlık · çubuk aşağı · B başa dön',
+-    'Havadayken S + J: sırığı demire çakıp sıçrarsınız.',
++    'Havadayken S + sol tık (ya da Ctrl): sırığı demire çakıp sıçrarsınız.',
+     '',
+     'Oynadıktan sonra bir cümle yazarsanız çok seviniriz: en çok ne hoşunuza gitti, nerede takıldınız?',
+     'Lütfen bu dosyayı başkasına göndermeyin.',
+@@ -211,9 +213,9 @@ README_FRIENDS_LINES = [
+     'If it does not start at all: run vc_redist.x64.exe once (folder Engine\\Extras\\Redist\\en-us).',
+     'Needs: Windows 10 or 11 (64-bit) and a graphics card that supports DirectX 12.',
+     '',
+-    'Keyboard: A / D run · Shift walk · Space jump · J or left mouse strike · K or right mouse cap · S down · E restart',
++    'Keyboard: A / D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · Shift walk · hold R restart',
+     'Gamepad (connect it before you start): left stick run · A jump · X strike · LB cap · stick down · B restart',
+-    'In the air, S + J: plant the pole on iron and spring off it.',
++    'In the air, S + left click (or Ctrl): plant the pole on iron and spring off it.',
+     '',
+     'One sentence after you play would mean a lot: what did you like most, where did you get stuck?',
+     'Please do not pass this file on.',
