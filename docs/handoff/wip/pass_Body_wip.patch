@@ -1,5 +1,5 @@
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
-index f0f95f0..b2e1e58 100644
+index f0f95f0..b94ff8b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.cpp
 @@ -637,8 +637,15 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
@@ -52,17 +52,85 @@ index f0f95f0..b2e1e58 100644
              nx[j] = add(nx[j - 1], mul(dj, len[c][j - 1]));
          }
          state.prev[c] = state.x[c];
-@@ -694,7 +710,7 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
+@@ -694,39 +710,50 @@ void body_skirt_step(const BodyRest& rest, const BodySkirtTuning& t, double spee
      };
      // 2. the hem stays one bell: neighbouring chains' joints within the slack of their spacing in the bell's shape now
      //    (three passes: round 2, with the drag against the world a sudden start parts them further)
 -    for (std::int32_t it = 0; it < (t.ring ? 3 : 0); ++it) {
-+    for (std::int32_t it = 0; it < (t.ring ? 6 : 0); ++it) {
-         for (std::size_t j = 1; j <= nj; ++j) {
-             for (std::size_t c = 0; c < nc; ++c) {
-                 if (!tied(c)) continue;
+-        for (std::size_t j = 1; j <= nj; ++j) {
+-            for (std::size_t c = 0; c < nc; ++c) {
+-                if (!tied(c)) continue;
+-                const std::size_t e = (c + 1) % nc;
+-                const double d0 = length(sub(shape[e][j], shape[c][j]));
+-                const BodyV3 d = sub(state.x[e][j], state.x[c][j]);
+-                const double dl = length(d);
+-                const double lo = d0 * (1.0 - t.ring_slack);
+-                const double hi = d0 * (1.0 + t.ring_slack);
+-                if (dl < 1.0e-9 || (dl >= lo && dl <= hi)) continue;
+-                const double want = dl < lo ? lo : hi;
+-                const BodyV3 corr = mul(d, 0.5 * (dl - want) / dl);
+-                state.x[c][j] = add(state.x[c][j], corr);
+-                state.x[e][j] = sub(state.x[e][j], corr);
++    auto ring_pass = [&](std::int32_t passes) {
++        for (std::int32_t it = 0; it < passes; ++it) {
++            for (std::size_t j = 1; j <= nj; ++j) {
++                for (std::size_t c = 0; c < nc; ++c) {
++                    if (!tied(c)) continue;
++                    const std::size_t e = (c + 1) % nc;
++                    const double d0 = length(sub(shape[e][j], shape[c][j]));
++                    const BodyV3 d = sub(state.x[e][j], state.x[c][j]);
++                    const double dl = length(d);
++                    const double lo = d0 * (1.0 - t.ring_slack);
++                    const double hi = d0 * (1.0 + t.ring_slack);
++                    if (dl < 1.0e-9 || (dl >= lo && dl <= hi)) continue;
++                    const double want = dl < lo ? lo : hi;
++                    const BodyV3 corr = mul(d, 0.5 * (dl - want) / dl);
++                    state.x[c][j] = add(state.x[c][j], corr);
++                    state.x[e][j] = sub(state.x[e][j], corr);
++                }
+             }
++            keep_lengths();
+         }
+-        keep_lengths();
+-    }
++    };
++    if (t.ring) ring_pass(3);
+     // 3. the legs part it: every joint out of the thighs' capsules (hip to knee), then the lengths again (three passes)
+     const double r = sr.thigh_radius + t.thigh_margin;
+-    for (std::int32_t it = 0; it < (t.thighs ? 3 : 0); ++it) {
+-        for (std::size_t c = 0; c < nc; ++c) {
+-            const BodyV3 out_dir = sub(state.x[c][1], root[c]);
+-            for (std::size_t j = 1; j <= nj; ++j) {
+-                for (std::size_t k = 0; k < 2; ++k) {
+-                    const std::size_t a = static_cast<std::size_t>(rest.leg[k].a);
+-                    const std::size_t b = static_cast<std::size_t>(rest.leg[k].b);
+-                    push_out(state.x[c][j], pose.pos[a], pose.pos[b], r, out_dir);
++    auto thigh_pass = [&](std::int32_t passes) {
++        for (std::int32_t it = 0; it < passes; ++it) {
++            for (std::size_t c = 0; c < nc; ++c) {
++                const BodyV3 out_dir = sub(state.x[c][1], root[c]);
++                for (std::size_t j = 1; j <= nj; ++j) {
++                    for (std::size_t k = 0; k < 2; ++k) {
++                        const std::size_t a = static_cast<std::size_t>(rest.leg[k].a);
++                        const std::size_t b = static_cast<std::size_t>(rest.leg[k].b);
++                        push_out(state.x[c][j], pose.pos[a], pose.pos[b], r, out_dir);
++                    }
+                 }
+             }
++            keep_lengths();
+         }
+-        keep_lengths();
++    };
++    if (t.thighs) thigh_pass(3);
++    // (round 3: with the lower bones lagging, the thighs' pushes part the hem again: the ring once more, the thighs once more)
++    for (std::int32_t round = 0; round < 3; ++round) {
++        if (t.ring) ring_pass(2);
++        if (t.thighs) thigh_pass(2);
+     }
+     state.ring_worst = 0.0;
+     for (std::size_t c = 0; c < nc; ++c) {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
-index a04221f..6fc573e 100644
+index a04221f..3dc574b 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_body.h
 @@ -162,6 +162,16 @@ struct BodySkirtTuning {
@@ -74,11 +142,11 @@ index a04221f..6fc573e 100644
 +    // against the world, so the lower bones follow the upper ones late and swing past; no bone stands above the
 +    // horizontal by more than rise_max_deg, and no target is above target_down_deg under it
 +    double hang_tip = 0.88;       // the last bone's hang (the first bone's is `hang`; between them in proportion)
-+    double freq_tip = 1.0;       // the last bone's frequency as a part of its chain's
-+    double zeta_tip = 0.5;       // the last bone's damping ratio (the first bone's is `zeta`)
-+    double drag_tip = 0.15;       // the last bone's share of damping against the world (the first bone's is world_drag)
-+    double rise_max_deg = 90.0;
-+    double target_down_deg = -90.0;
++    double freq_tip = 0.7;       // the last bone's frequency as a part of its chain's
++    double zeta_tip = 0.34;       // the last bone's damping ratio (the first bone's is `zeta`)
++    double drag_tip = 0.22;       // the last bone's share of damping against the world (the first bone's is world_drag)
++    double rise_max_deg = 6.0;
++    double target_down_deg = 14.0;
      double ring_slack = 0.25;     // the hem's neighbours stay within this part of their rest spacing
      double swing_max_deg = 40.0;  // a bone never swings further than this from its target direction (the weight of the
                                    // cloth: without gravity in the springs a turn would throw a panel up over the belt)
@@ -465,10 +533,10 @@ index f175cd7..bb99e5f 100644
      std::int32_t land_front_ = 0;            // its front foot (planted, exact)
      float land_ground_ = 0.0f;
 diff --git a/docs/handoff/reports/body__stage1_PROGRESS.md b/docs/handoff/reports/body__stage1_PROGRESS.md
-index 6f1b9d2..82f5e6c 100644
+index 6f1b9d2..2319531 100644
 --- a/docs/handoff/reports/body__stage1_PROGRESS.md
 +++ b/docs/handoff/reports/body__stage1_PROGRESS.md
-@@ -432,3 +432,90 @@ A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiec
+@@ -432,3 +432,105 @@ A 7 / 0 (14 / 0), B 13 / 1 on, 19 / 2 off (26 / 3), goal 0 / 0 (0 / 0), showpiec
    of the walk's posture moves the goal record's pops (ceiling 0) and was not tried.
  - The jump from standing (S5 1-4) has no deeper wind-up: the rule's dip is 7 cm before take-off.
  - The staff can still line up with her striking arm in S7's first cells.
@@ -559,6 +627,21 @@ index 6f1b9d2..82f5e6c 100644
 +snap start), the staff's swing without the first-step throw for her, the wind-up's stand-off gone near the ground
 +(1579: the whole body popped coming down out of a held stand-off). Then: A 7 / 0, B 18 / 2 on, 19 / 2 off, goal 0 / 0,
 +showpiece 32 / 9 on, 49 / 14 off (ceilings 14/0, 26/3, 0/0, 49/14). Slide 0. Digests unchanged.
++
++## Step C6 - the vault and the coat's ring (round 3)
++- The vault's pivot for her (vault_key): both legs swing up as one, knees a little soft, the near one a hair ahead
++  (thighs 30 / 25, shins 14 / 7 degrees): one clear shape over the staff with both hands on it, instead of two legs
++  apart under the coat. The flight after the release stays the stride of round 2 (a clean split).
++- Looked at (`--look 286:350:4:56.0:1.0:4.4:3.0:480`, /tmp/bm3/look/V99.png, before the legs-together change): the
++  plant with both hands high on the staff; in the pivot her dark legs were a blur against the dark wall (the light
++  below is the repair: the sky rim 7 -> 9, the street's bounce 0.9 -> 1.5, LIGHT 'rim5').
++- The coat's lag parted the hem's ring past its bound in the springs' test (worst 0.35 of the spacing against 0.30):
++  the ring and the thighs' collision are now alternated (ring 3, thighs 3, then three rounds of ring 2 / thighs 2).
++  test_body green again (8 tests, 135 checks).
++- The landing looked at (`--look 1757:1793:3:82.3:0.5:3.4:2.6:480`, /tmp/bm3/look/L99.png): the arrival folded over
++  the front knee with the staff struck down (1763-1772); the first rise went DOWN, not up (the solve still holds a
++  deep crouch after the fall: its hips 0.29 m over the stone at 1782): the rise now goes to her own ready stance
++  (step C5's "hips 0.9 of her leg").
 diff --git a/native/demo/draw_body.py b/native/demo/draw_body.py
 index 444d889..3cbbb78 100644
 --- a/native/demo/draw_body.py
