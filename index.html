@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gündöndü · Sunturn — 2.5D Yaşayan Diorama Macera Oyunu</title>
+  <meta name="description" content="Dedem kasabanın saatini kurardı. Beş ülkede Zaman Dikişlerini arala, donmuş anı odalarına adım at ve her saatin ateşini yeniden uyandır. Unreal Engine 5.8 + Lumen.">
+  <meta property="og:title" content="Gündöndü · Sunturn">
+  <meta property="og:description" content="Arka plandaki 3D evleri Zaman Dikişi boyunca yar, donmuş anı odalarına adım at ve beş ülkenin saatini uyandır.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/og_cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0d0f18">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="motes-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Brass & Twilight Navigation -->
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Gündöndü Sunturn">
+        <svg class="brand-crest" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7"/>
+          <circle cx="20" cy="20" r="3.4" fill="currentColor"/>
+          <line x1="20" y1="2" x2="20" y2="8" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="20" y1="32" x2="20" y2="38" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="2" y1="20" x2="8" y2="20" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="32" y1="20" x2="38" y2="20" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+        <span class="brand-name">GÜNDÖNDÜ <span class="brand-sep">·</span> <span class="brand-en">SUNTURN</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#seam-lab" data-i18n="nav.seam">Zaman Dikişi</a>
+        <a href="#mechanics" data-i18n="nav.mechanics">Oynanış</a>
+        <a href="#countries" data-i18n="nav.countries">5 Ülke</a>
+        <a href="#journal" data-i18n="nav.journal">Saat Defteri</a>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="tr" aria-pressed="true">TR</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Showcase -->
+  <header id="top" class="hero">
+    <div class="hero-media">
+      <img src="assets/ch1_parted.jpg" alt="Gündöndü Sunturn — Saatli kasabasında Zaman Dikişi ile aralanan Dedenin Atölyesi" class="hero-img">
+      <div class="hero-vignette"></div>
+    </div>
+
+    <div class="hero-content container">
+      <div class="astrolabe-emblem" aria-hidden="true">
+        <span class="emblem-line"></span>
+        <svg viewBox="0 0 64 64" width="44" height="44">
+          <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="32" cy="32" r="14" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.72"/>
+          <circle cx="32" cy="32" r="4.8" fill="currentColor"/>
+          <circle cx="32" cy="8" r="2.6" fill="#ffa848"/>
+          <circle cx="54.8" cy="24.6" r="2.6" fill="#ba80ff"/>
+          <circle cx="46.1" cy="51.4" r="2.6" fill="#3eeca2"/>
+          <circle cx="17.9" cy="51.4" r="2.6" fill="#5cd6ff"/>
+          <circle cx="9.2" cy="24.6" r="2.6" fill="#4af6e0"/>
+        </svg>
+        <span class="emblem-line"></span>
+      </div>
+
+      <p class="hero-kicker" data-i18n="hero.kicker">UNREAL ENGINE 5.8 · LUMEN GI · 2.5D YAŞAYAN DİORAMA</p>
+      <h1 class="hero-title">GÜNDÖNDÜ <span class="title-dot">·</span> SUNTURN</h1>
+      <p class="hero-quote" data-i18n="hero.quote">“Dedem kasabanın saatini kurardı.”</p>
+      <p class="hero-lead" data-i18n="hero.lead">
+        Saatli’nin saati 05:17’de durdu. Beş ülkede el boyaması kasabaların kalbindeki <strong>Zaman Dikişlerini</strong> arala, donmuş anı odalarına adım at ve her alevin hatırladığı saati yeniden uyandır.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#seam-lab" data-i18n="hero.ctaSeam">Zaman Dikişini Dene</a>
+        <a class="btn btn-ghost" href="#countries" data-i18n="hero.ctaCountries">5 Ülkeyi Keşfet</a>
+      </div>
+
+      <div class="hero-pills">
+        <span class="pill" data-i18n="hero.pill1">5 Oynanabilir Ülke</span>
+        <span class="pill" data-i18n="hero.pill2">10 Zaman Hatırası Odası</span>
+        <span class="pill" data-i18n="hero.pill3">Çok Düzlemli Sinema Derinliği</span>
+        <span class="pill" data-i18n="hero.pill4">Windows PC · Oyun İçi Gerçek Kareler</span>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#seam-lab" aria-label="Scroll down">
+      <span data-i18n="hero.scroll">Keşfet</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </header>
+
+  <main>
+    <!-- Interactive Signature Mechanic: Zaman Dikişi Before / After Comparison -->
+    <section id="seam-lab" class="section section-seam">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="seam.eyebrow">İMZA MEKANİK · İNTERAKTİF ÖNİZLEME</p>
+          <h2 class="section-title" data-i18n="seam.title">Zaman Dikişi: Arka Planı İkiye Ayır</h2>
+          <p class="section-sub" data-i18n="seam.sub">
+            2D bir sokak düzleminde yürürken arka plandaki 3D binaları altın <strong>Zaman Dikişi</strong> boyunca ikiye yarabilirsin. Altın tutamacı sürükle — ya da aşağıdaki ülkelerden birini seçip evi kendin aç.
+          </p>
+        </div>
+
+        <!-- 5 Country Selector Tabs -->
+        <div class="seam-tabs" role="tablist" aria-label="Ülke seçimi">
+          <button type="button" class="seam-tab is-active" role="tab" aria-selected="true" data-country="0" style="--jewel:#ffa848">
+            <span class="jewel-dot"></span>
+            <span class="tab-label" data-i18n="tabs.c0">I · Saatli</span>
+          </button>
+          <button type="button" class="seam-tab" role="tab" aria-selected="false" data-country="1" style="--jewel:#ba80ff">
+            <span class="jewel-dot"></span>
+            <span class="tab-label" data-i18n="tabs.c1">II · Kapadokya</span>
+          </button>
+          <button type="button" class="seam-tab" role="tab" aria-selected="false" data-country="2" style="--jewel:#3eeca2">
+            <span class="jewel-dot"></span>
+            <span class="tab-label" data-i18n="tabs.c2">III · Kyoto</span>
+          </button>
+          <button type="button" class="seam-tab" role="tab" aria-selected="false" data-country="3" style="--jewel:#5cd6ff">
+            <span class="jewel-dot"></span>
+            <span class="tab-label" data-i18n="tabs.c3">IV · Prag</span>
+          </button>
+          <button type="button" class="seam-tab" role="tab" aria-selected="false" data-country="4" style="--jewel:#4af6e0">
+            <span class="jewel-dot"></span>
+            <span class="tab-label" data-i18n="tabs.c4">V · Kuzey</span>
+          </button>
+        </div>
+
+        <!-- Interactive Before/After Comparison Stage -->
+        <div class="compare-shell">
+          <div class="compare-stage" id="compare-stage" tabindex="0" role="slider" aria-label="Zaman Dikişi karşılaştırma kaydırıcısı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="54">
+            <img id="img-after" class="compare-img compare-after" src="assets/ch1_parted.jpg" alt="Zaman Dikişi açılmış görünüm">
+            <div id="compare-clip" class="compare-clip">
+              <img id="img-before" class="compare-img compare-before" src="assets/ch1_closed.jpg" alt="Zaman Dikişi kapalı görünüm">
+            </div>
+
+            <span class="stage-tag tag-left" data-i18n="seam.tagClosed">Kapalı · Şimdiki Zaman</span>
+            <span class="stage-tag tag-right" data-i18n="seam.tagParted">Yarılmış · Anı Odası + Zaman Köprüsü</span>
+
+            <div id="compare-divider" class="compare-divider" aria-hidden="true">
+              <div class="divider-line"></div>
+              <div class="divider-handle">
+                <svg viewBox="0 0 28 28" width="22" height="22">
+                  <path d="M10 8l-6 6 6 6M18 8l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-meta">
+            <div class="compare-info">
+              <div class="compare-badges">
+                <span id="seam-hour-badge" class="hour-badge">18:47 · Akşam Ruhu</span>
+                <span id="seam-relic-badge" class="relic-badge">Zaman Hatırası: İki Bardak Çay</span>
+              </div>
+              <h3 id="seam-room-title" class="compare-title">Dedenin Atölyesi — İki Ruh</h3>
+              <p id="seam-room-desc" class="compare-desc">
+                Dış cephe kasabanın donduğu 05:17 sabah kabuğudur. Altın dikiş aralandığında Sabri Efendi’nin son akşamı açılır, dönen pirinç çarkların ışığı batıdaki uçurumun üstünde yürünür bir Zaman Köprüsü kurar.
+              </p>
+            </div>
+            <div class="compare-controls">
+              <button type="button" id="btn-animate-seam" class="btn btn-primary btn-sm" data-i18n="seam.animateBtn">Dikişi Arala</button>
+              <button type="button" id="btn-lightbox-seam" class="btn btn-ghost btn-sm" data-i18n="seam.zoomBtn">Tam Ekran İncele</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inside Z-Depth + 3 Core Mechanics -->
+    <section id="mechanics" class="section section-depth">
+      <div class="container">
+        <div class="depth-grid">
+          <div class="depth-visual">
+            <button type="button" class="media-card lightbox-trigger" data-img="assets/ch1_inside.jpg" data-caption-tr="Lale, yarılan Dedenin Atölyesi’nin derinlik odasına (Z = +4.45 m) adım atıp pirinç çarkların önünde hatıra çanını çalarken." data-caption-en="Lale stepping into the parted Z-depth interior of Grandfather's Workshop (Z = +4.45 m), standing before the live spinning brass clockwork and hanging Memory Bell.">
+              <img src="assets/ch1_inside.jpg" alt="Lale, yarılan Dedenin Atölyesi içinde dönen pirinç saat çarklarının önünde" loading="lazy">
+              <span class="media-pill" data-i18n="depth.pill">Gerçek Z-Derinliği · İç Oda</span>
+            </button>
+          </div>
+
+          <div class="depth-copy">
+            <p class="eyebrow" data-i18n="depth.eyebrow">2D SOKAKTAN 3D ANI ODASINA</p>
+            <h2 class="section-title" data-i18n="depth.title">Sadece Yarma — İçeri Adım At</h2>
+            <p class="depth-lead" data-i18n="depth.lead">
+              Bir evin <strong>Zaman Dikişi</strong> aralandığında Lale ön sokaktan doğrudan arka plan derinliğine yürüyebilir. Kamera nazikçe odaya yaklaşır; içeride dönen usturlap çarkları, sallanan bronz hatıra çanı ve dededen kalan bir <strong>Zaman Hatırası</strong> bekler.
+            </p>
+
+            <div class="pillar-list">
+              <article class="pillar">
+                <div class="pillar-icon" aria-hidden="true">✦</div>
+                <div>
+                  <h3 data-i18n="depth.p1Title">Zaman Dikişi &amp; Zaman Köprüsü</h3>
+                  <p data-i18n="depth.p1Text">2K el boyaması 3D yapılar tiyatro sahnesi gibi ikiye açılır; içeriden taşan altın ışık kırık köprüleri fiziksel olarak onarır.</p>
+                </div>
+              </article>
+
+              <article class="pillar">
+                <div class="pillar-icon" aria-hidden="true">🜂</div>
+                <div>
+                  <h3 data-i18n="depth.p2Title">Ateş Yakıldığı Saati Unutmaz</h3>
+                  <p data-i18n="depth.p2Text">Sabah mavisi, öğle altını, akşam kehribarı, şafak moru ve gece yeşili… Asandaki fenerle doğru saatin ateşini taşıyıp sönmüş fenerleri uyandır.</p>
+                </div>
+              </article>
+
+              <article class="pillar">
+                <div class="pillar-icon" aria-hidden="true">◈</div>
+                <div>
+                  <h3 data-i18n="depth.p3Title">Yol Arkadaşı Lokum &amp; 10 Hatıra</h3>
+                  <p data-i18n="depth.p3Text">Kabuğunda minik bir pirinç fener taşıyan kaplumbağa Lokum, zil çaldığında seni sıradaki hedefe ışık iziyle yönlendirir.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Countries World Atlas Gallery -->
+    <section id="countries" class="section section-countries">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="countries.eyebrow">BEŞ ÜLKE · BEŞ SAAT MERCEĞİ</p>
+          <h2 class="section-title" data-i18n="countries.title">Dedenin Yarım Kalan Beş Sözü</h2>
+          <p class="section-sub" data-i18n="countries.sub">
+            Ege kıyısındaki Saatli’den Kuzey Işıkları altındaki Norveç fiyorduna — her ülkenin kendi el boyaması atmosferi, mimarisi, yerel ses manzarası ve iki adet açılabilir Zaman Dikişi yapısı var.
+          </p>
+        </div>
+
+        <div class="country-grid">
+          <!-- Country 1 -->
+          <article class="country-card" style="--jewel:#ffa848">
+            <button type="button" class="country-media lightbox-trigger" data-img="assets/ch1_closed.jpg" data-caption-tr="I · Saatli — Duran Saat (Ege Kıyısı). 05:17 sabah kabuğu ve 18:47 akşam ruhu." data-caption-en="I · Saatli — The Stopped Clock (Aegean Coast). The 05:17 morning shell hiding Grandfather's 18:47 evening soul.">
+              <img src="assets/ch1_closed.jpg" alt="Bölüm I Saatli — Ege Kıyısı" loading="lazy">
+              <span class="country-num">I</span>
+              <span class="country-hour">05:17 / 18:47</span>
+            </button>
+            <div class="country-body">
+              <div class="country-tag" data-i18n="c1.region">EGE KIYISI · İZMİR</div>
+              <h3 data-i18n="c1.title">Saatli — Duran Saat</h3>
+              <p data-i18n="c1.desc">Elli yıl her gün batımında kapısındaki feneri yakan Sabri Efendi’nin kasabası. Tezgahta hâlâ iki bardak çay bekliyor.</p>
+              <div class="country-footer">
+                <span class="chip" data-i18n="c1.chip">İki Ruh · 6 Fener · 2 Hatıra</span>
+                <button type="button" class="link-try" data-jump-country="0" data-i18n="countries.trySeam">Dikişi Aç →</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Country 2 -->
+          <article class="country-card" style="--jewel:#ba80ff">
+            <button type="button" class="country-media lightbox-trigger" data-img="assets/ch2_closed.jpg" data-caption-tr="II · Kapadokya — Balonların Vadisi (Anadolu). Hıdır’ın 1946 şafağında donmuş balon odası." data-caption-en="II · Cappadocia — Valley of Balloons (Anatolia). Hıdır's balloon workshop frozen in the 1946 dawn.">
+              <img src="assets/ch2_closed.jpg" alt="Bölüm II Kapadokya — Balonların Vadisi" loading="lazy">
+              <span class="country-num">II</span>
+              <span class="country-hour">06:05</span>
+            </button>
+            <div class="country-body">
+              <div class="country-tag" data-i18n="c2.region">ANADOLU ŞAFAĞI</div>
+              <h3 data-i18n="c2.title">Kapadokya — Balonların Vadisi</h3>
+              <p data-i18n="c2.desc">Üç sabah rüzgârın dinmesini beklediler; Hıdır ona kendi diktiği ikinci çift eldiveni verdi. “Bir sabah dönerim,” demişti dedem.</p>
+              <div class="country-footer">
+                <span class="chip" data-i18n="c2.chip">Anı Odası · 8 Fener · 2 Hatıra</span>
+                <button type="button" class="link-try" data-jump-country="1" data-i18n="countries.trySeam">Dikişi Aç →</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Country 3 -->
+          <article class="country-card" style="--jewel:#3eeca2">
+            <button type="button" class="country-media lightbox-trigger" data-img="assets/ch3_closed.jpg" data-caption-tr="III · Kyoto — Bin Kapı (Japonya). Bambu ormanı ve Shōkei’nin dolunay tütsü tapınağı." data-caption-en="III · Kyoto — Thousand Gates (Japan). Sunlit bamboo groves and Shōkei's full-moon incense temple gatehouse.">
+              <img src="assets/ch3_closed.jpg" alt="Bölüm III Kyoto — Bin Kapı" loading="lazy">
+              <span class="country-num">III</span>
+              <span class="country-hour">22:00</span>
+            </button>
+            <div class="country-body">
+              <div class="country-tag" data-i18n="c3.region">JAPONYA · ARASHIYAMA</div>
+              <h3 data-i18n="c3.title">Kyoto — Bin Kapı</h3>
+              <p data-i18n="c3.desc">Dağ tapınağındaki tütsü saati ay doğmadan beş dakika önce çalar. Shōkei kırk yıldır gülümseyerek bekliyor.</p>
+              <div class="country-footer">
+                <span class="chip" data-i18n="c3.chip">Anı Odası · 8 Fener · 2 Hatıra</span>
+                <button type="button" class="link-try" data-jump-country="2" data-i18n="countries.trySeam">Dikişi Aç →</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Country 4 -->
+          <article class="country-card" style="--jewel:#5cd6ff">
+            <button type="button" class="country-media lightbox-trigger" data-img="assets/ch4_closed.jpg" data-caption-tr="IV · Prag — Su ve Saat Şehri (Avrupa). Vltava kanalında gül-altın günbatımı ve Dört Komşunun Odası." data-caption-en="IV · Prague — City of Water &amp; Clocks (Europe). Rose-gold sunset over the Vltava canal and the Four Neighbors' Palazzo.">
+              <img src="assets/ch4_closed.jpg" alt="Bölüm IV Prag — Su ve Saat Şehri" loading="lazy">
+              <span class="country-num">IV</span>
+              <span class="country-hour">20:00</span>
+            </button>
+            <div class="country-body">
+              <div class="country-tag" data-i18n="c4.region">AVRUPA · VLTAVA KANALI</div>
+              <h3 data-i18n="c4.title">Prag — Su ve Saat Şehri</h3>
+              <p data-i18n="c4.desc">Vltava kıyısında dört komşuyla tek masada geçen koca bir kış… Astronomik Saat Kulesi altında dört saatin ateşini birleştir.</p>
+              <div class="country-footer">
+                <span class="chip" data-i18n="c4.chip">Anı Odası · 8 Fener · 2 Hatıra</span>
+                <button type="button" class="link-try" data-jump-country="3" data-i18n="countries.trySeam">Dikişi Aç →</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Country 5 (wide finale card) -->
+          <article class="country-card country-card-wide" style="--jewel:#4af6e0">
+            <button type="button" class="country-media lightbox-trigger" data-img="assets/ch5_closed.jpg" data-caption-tr="V · Kuzey — Kuzey Işıkları Feneri (Norveç Fiyordu). Aurora altında Fiyort Kayıkhanesi ve Signe’nin feneri." data-caption-en="V · North — Northern Lights Lighthouse (Norwegian Fjord). The snow-rimmed boathouse and Signe's 40-year brass lens beneath the Aurora.">
+              <img src="assets/ch5_closed.jpg" alt="Bölüm V Kuzey — Kuzey Işıkları Feneri" loading="lazy">
+              <span class="country-num">V</span>
+              <span class="country-hour">23:40</span>
+            </button>
+            <div class="country-body">
+              <div class="country-tag" data-i18n="c5.region">KUZEY DENİZİ · FİYORT</div>
+              <h3 data-i18n="c5.title">Kuzey — Kuzey Işıkları Feneri</h3>
+              <p data-i18n="c5.desc">Güneşin bir ay doğmadığı buzlu fiyortta Signe, dedemin bıraktığı pirinç fener merceğini kırk yıldır saklıyor. Aurora yeşiliyle altını birleştir ki beş ülkenin saati birlikte çalsın.</p>
+              <div class="country-footer">
+                <span class="chip" data-i18n="c5.chip">Final Bölümü · 8 Fener · 2 Hatıra</span>
+                <button type="button" class="link-try" data-jump-country="4" data-i18n="countries.trySeam">Dikişi Aç →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sabri Efendi's Book of Hours & Controls Ledger -->
+    <section id="journal" class="section section-journal">
+      <div class="container">
+        <div class="journal-grid">
+          <div class="journal-card">
+            <p class="eyebrow eyebrow-ink" data-i18n="journal.eyebrow">OYUN İÇİ DEFTER &amp; ATLAS</p>
+            <h2 class="journal-title" data-i18n="journal.title">Sabri Efendi’nin Saat Defteri</h2>
+            <p class="journal-quote" data-i18n="journal.quote">“Ateş, yakıldığı saati unutmaz.”</p>
+            <p class="journal-text" data-i18n="journal.text">
+              Oyun içinde <kbd>B</kbd> tuşuyla açılan el yazması <strong>Saat Defteri</strong>; her ülkenin hatırasını, beşli pirinç usturlap merceklerini, toplanan <strong>10 Zaman Hatırasını</strong> ve ülkeler arası anında yolculuk atlasını bir arada tutar.
+            </p>
+
+            <div class="controls-box">
+              <h3 data-i18n="journal.controlsTitle">Kontroller</h3>
+              <dl class="controls-list">
+                <div><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd data-i18n="ctrl.move">Koş / Yürü (+Shift)</dd></div>
+                <div><dt data-i18n="ctrl.jumpKey"><kbd>Boşluk</kbd> / <kbd>W</kbd></dt><dd data-i18n="ctrl.jump">Zıpla &amp; Çift Zıpla</dd></div>
+                <div><dt><kbd>E</kbd></dt><dd data-i18n="ctrl.seam">Zaman Dikişini Arala / Anı Odasına Gir</dd></div>
+                <div><dt data-i18n="ctrl.lmbKey">Sol Tık</dt><dd data-i18n="ctrl.lmb">Asayla Vur · Ateş Al / Fener Yak / Çan Çal</dd></div>
+                <div><dt data-i18n="ctrl.rmbKey">Sağ Tık</dt><dd data-i18n="ctrl.rmb">Asa Başlığını Kapat (Eski Ateşi Ört)</dd></div>
+                <div><dt data-i18n="ctrl.vaultKey"><kbd>Ctrl</kbd> + <kbd>Zıpla</kbd></dt><dd data-i18n="ctrl.vault">Demir Babalardan Sırıkla Atla</dd></div>
+                <div><dt><kbd>Q</kbd> · <kbd>B</kbd> · <kbd>N</kbd></dt><dd data-i18n="ctrl.qbn">Lokum’u Çağır · Saat Defteri · Sonraki Ülke</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="journal-shots">
+            <button type="button" class="media-card lightbox-trigger" data-img="assets/book.jpg" data-caption-tr="Oyun içi Sabri Efendi’nin Saat Defteri (B): hikaye notları, Zaman Dikişi kuralları ve 5 Ülke / 10 Zaman Hatırası usturlap atlası." data-caption-en="In-game Book of Hours (B): Grandfather's ledger notes, Time-Seam rules, and the 5-Country / 10-Memory Astrolabe Atlas.">
+              <img src="assets/book.jpg" alt="Sabri Efendi'nin Saat Defteri — oyun içi ekran görüntüsü" loading="lazy">
+              <span class="media-pill" data-i18n="journal.shot1">Saat Defteri · Oyun İçi</span>
+            </button>
+
+            <button type="button" class="media-card lightbox-trigger" data-img="assets/ship_hud.jpg" data-caption-tr="Paketlenmiş Win64 Shipping sürümünden canlı oyun içi HUD: 5 renkli fener halkası, asa ateşi ve Zaman Dikişi etkileşim etiketi." data-caption-en="Live in-game HUD from the packaged Win64 Shipping build: jewel hour-band pips, live staff flame indicator, and Time-Seam prompt.">
+              <img src="assets/ship_hud.jpg" alt="Gündöndü Sunturn — Paketli Shipping oyun içi ekran görüntüsü" loading="lazy">
+              <span class="media-pill" data-i18n="journal.shot2">Win64 Shipping · Canlı Oynanış</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech & Craft Strip -->
+    <section class="section section-tech">
+      <div class="container">
+        <div class="tech-bar">
+          <div class="tech-item">
+            <span class="tech-label" data-i18n="tech.engineLabel">MOTOR &amp; IŞIK</span>
+            <strong>Unreal Engine 5.8 · Lumen GI</strong>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label" data-i18n="tech.archLabel">MİMARİ</span>
+            <strong data-i18n="tech.archVal">Taşınabilir C++20 Çekirdek · 120 Hz Fizik</strong>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label" data-i18n="tech.artLabel">GÖRSEL DİL</span>
+            <strong data-i18n="tech.artVal">2K El Boyaması PBR + Çok Düzlemli Lens DOF</strong>
+          </div>
+          <div class="tech-item">
+            <span class="tech-label" data-i18n="tech.platformLabel">PLATFORM</span>
+            <strong>Windows 10/11 (DX12)</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="footer-brand">GÜNDÖNDÜ · SUNTURN</strong>
+        <p class="footer-note" data-i18n="footer.note">Geliştirme aşamasında bağımsız 2.5D macera oyunu. Tüm ekran görüntüleri doğrudan Unreal Engine 5.8 Lumen oyun içi görüntüleridir.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/TradersEntertainment/myfirst2dgame" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#top" data-i18n="footer.top">Yukarı ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Lightbox -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Görsel inceleme">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Kapat">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-cap"></figcaption>
+    </figure>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
