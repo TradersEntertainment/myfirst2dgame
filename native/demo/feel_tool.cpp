@@ -32,8 +32,9 @@
 //                                                     byte: a failure for the script record, information only
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
-//   feel_tool probe-owned <generated> <chapter>       the rework: what chapter I's hand-edited probe_feel.json still takes
-//                                                     from the generator (version, demo, looks, strike) equals it
+//   feel_tool probe-owned <generated> <chapter>       the rework: what chapter I's probe_feel.json still takes from the
+//                                                     generator (version, demo, looks) equals it; its strike world is the
+//                                                     chapter's own since the content pass (tools/levels builds it)
 //   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] [--kit <lab_kit.json>] writes Content/Sunturn/Data/probe_lab.json
 //                                                     (the lab's own strip; probe_feel.json until the v1.0 sprint) to stdout; pass K:
 //                                                     with the street's backdrop.json (the Makefile passes
@@ -696,7 +697,9 @@ int cmd_probe_owned(int argc, char** argv) {
         std::fprintf(stderr, "feel_tool probe-owned: cannot read both files\n");
         return 2;
     }
-    const char* const owned[4] = {"version", "demo", "looks", "strike"};
+    // the content pass (2026-12-01): chapter I's "strike" is the chapter's own (tools/levels/build.py writes it with the
+    // chapter's lamps and iron); the lab's zone 2 lives in probe_lab.json
+    const char* const owned[3] = {"version", "demo", "looks"};
     std::int32_t bad = 0;
     for (const char* k : owned) {
         const st::json::Value* a = ga.find(k);
@@ -710,7 +713,7 @@ int cmd_probe_owned(int argc, char** argv) {
             ++bad;
         }
     }
-    out(bad == 0 ? "the chapter carries the lab's own version, demo, looks and strike\n"
+    out(bad == 0 ? "the chapter carries the lab's own version, demo and looks\n"
                  : "the chapter's " + st::fmt_int(bad) + " owned value(s) differ from the generator's\n");
     return bad == 0 ? 0 : 1;
 }

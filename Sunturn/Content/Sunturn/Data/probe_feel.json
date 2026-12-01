@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Chapter I (Saatli), the feel lab's first chapter: the chapter's own data, hand-edited since the v1.0 sprint (collision, statics, kit, backdrop, look, texts, strip and camera are the chapter's). Of it the generator (native/demo/feel_tool probe-json, which writes the lab's own strip as probe_lab.json) owns only version, demo, looks and strike: make -C native/demo test fails when those differ (feel_tool probe-owned). backdrop: x / y = the middle of a card's lower edge, z = depth behind the lane, nits = its emit_card EmissiveStrength; scale [x, y] and offset [x, y] (the rework's ruling 4) draw the card larger about that point and move it, so no edge shows at the widest camera.",
+  "about": "Chapter I (Saatli): the chapter's own data, written by tools/levels/build.py from tools/levels/chapters/1.json (the rework's content pass: REWORK_2026_12.md 10, 11; never edit the owned members by hand: change the description and build again; tools/levels/reach.py proves it playable). The builder owns about, backdrop, statics, kit, collision, strike, regions, seams, townsperson, combat, lab.strip and lab.combat; every other member is kept byte for byte (texts, looks, look, lab.camera, the titles). backdrop: x / y = the middle of a card's lower edge, z = depth behind the lane, nits = its emit_card EmissiveStrength; scale [x, y] and offset [x, y] (ruling 4) draw the card larger about that point and move it (no edge at 19, 21 or 22 m, 16:9 and 21:9, a 10 % margin, the frame from the void floor to a double jump off the summit). statics: the chapter's own scenery ids placed by module; shape_cube statics are code-built stand-ins (DIRECTOR_NOTES 54) where no generated piece exists yet (the report's table of bare places).",
   "demo": "feel_lab",
   "start_hour": 17.85,
   "goal_end_hour": 19.35,
@@ -85,3071 +85,394 @@
     "key_azimuth_deg": -22
   },
   "backdrop": [
-    {
-      "asset": "bkd_ch1_far",
-      "x": 65.0,
-      "y": -30.0,
-      "z": 78.0,
-      "width": 160.0,
-      "height": 90.0,
-      "nits": 0.94,
-      "scale": [
-        1.12,
-        1.12
-      ],
-      "offset": [
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "asset": "bkd_ch1_west",
-      "x": 33.0,
-      "y": -6.9,
-      "z": 17.8,
-      "width": 32.0,
-      "height": 18.0,
-      "nits": 0.94,
-      "scale": [
-        1.35,
-        1.35
-      ],
-      "offset": [
-        -11.2,
-        -3.09
-      ]
-    },
-    {
-      "asset": "bkd_ch1_mid",
-      "x": 65.0,
-      "y": -6.9,
-      "z": 17.8,
-      "width": 32.0,
-      "height": 18.0,
-      "nits": 0.94,
-      "scale": [
-        1.35,
-        1.35
-      ],
-      "offset": [
-        0.0,
-        -3.09
-      ]
-    },
-    {
-      "asset": "bkd_ch1_east",
-      "x": 97.0,
-      "y": -6.9,
-      "z": 17.8,
-      "width": 32.0,
-      "height": 18.0,
-      "nits": 0.94,
-      "scale": [
-        1.35,
-        1.35
-      ],
-      "offset": [
-        11.2,
-        -3.09
-      ]
-    }
+    {"asset": "bkd_ch1_far", "x": 65, "y": -30, "z": 78, "width": 160, "height": 90, "nits": 0.94, "scale": [1.74, 1.74], "offset": [24.25, -42.0418]},
+    {"asset": "bkd_ch1_west", "x": 33, "y": -6.9, "z": 17.8, "width": 32, "height": 18, "nits": 0.94, "scale": [2.18, 2.18], "offset": [-13.51, -5.1484]},
+    {"asset": "bkd_ch1_mid", "x": 65, "y": -6.9, "z": 17.8, "width": 32, "height": 18, "nits": 0.94, "scale": [2.18, 2.18], "offset": [24.25, -5.1484]},
+    {"asset": "bkd_ch1_east", "x": 97, "y": -6.9, "z": 17.8, "width": 32, "height": 18, "nits": 0.94, "scale": [2.18, 2.18], "offset": [62.01, -5.1484]}
   ],
   "statics": [
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        28.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        32.5,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        29.0,
-        -0.46,
-        1.12
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        27.2,
-        -0.46,
-        1.05
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        33.4,
-        -0.46,
-        1.08
-      ]
-    },
-    {
-      "asset": "pk_ege_stairs_low",
-      "pos": [
-        35.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_bridge_arch",
-      "pos": [
-        39.2,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        43.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        46.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_cliff_end",
-      "pos": [
-        48.7,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        44.2,
-        -0.46,
-        1.14
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        42.3,
-        -0.46,
-        1.06
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        47.8,
-        -0.46,
-        1.08
-      ]
-    },
-    {
-      "asset": "pk_ege_cliff_end",
-      "pos": [
-        53.5,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        56.5,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_bridge_arch",
-      "pos": [
-        60.8,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        65.1,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        69.0,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_bridge_arch",
-      "pos": [
-        73.3,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        77.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        81.5,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_bridge_arch",
-      "pos": [
-        85.8,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        90.1,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        92.0,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        56.0,
-        -0.46,
-        1.18
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        65.5,
-        -0.46,
-        1.18
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        69.5,
-        -0.46,
-        1.18
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        78.0,
-        -0.46,
-        1.18
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        82.0,
-        -0.46,
-        1.18
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        90.6,
-        -0.46,
-        1.18
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        52.9,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        58.2,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        63.4,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        68.4,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        76.2,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        83.4,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        88.8,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        92.4,
-        -0.46,
-        1.1
-      ]
-    },
-    {
-      "asset": "pk_ege_stairs_low",
-      "pos": [
-        94.2,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_cliff_end",
-      "pos": [
-        96.5,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        95.8,
-        0.14,
-        1.08
-      ]
-    },
-    {
-      "asset": "pk_ege_cliff_end",
-      "pos": [
-        101.3,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_terrace_4m",
-      "pos": [
-        103.2,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_ege_parapet",
-      "pos": [
-        102.2,
-        0.14,
-        1.14
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        100.7,
-        0.14,
-        1.06
-      ]
-    },
-    {
-      "asset": "pk_ege_planter",
-      "pos": [
-        103.5,
-        0.14,
-        1.06
-      ]
-    }
+    {"asset": "pk_ege_terrace_4m", "pos": [1.8333, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [5.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [9.1667, 0, 0]},
+    {"asset": "pk_ege_planter", "pos": [2.2526, 0, 1.1]},
+    {"asset": "pk_ege_planter", "pos": [6.6367, 0, 1.08]},
+    {"asset": "shape_cube", "pos": [8.9, 2.78, 0.65], "scale": [3.8, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [8.9, 0, 1.875], "scale": [5.4, 6.1, 0.85], "tint": "#B39C7E"},
+    {"asset": "shape_cube", "pos": [8.9, 6.1, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#8E5B43"},
+    {"asset": "pk_ege_bridge_arch", "pos": [13.25, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [17.75, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [22.25, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [26.75, 0, 0]},
+    {"asset": "pk_ege_planter", "pos": [13.3787, 0, 1.08]},
+    {"asset": "pk_ege_parapet", "pos": [17.4029, 0, 1.16]},
+    {"asset": "pk_ege_parapet", "pos": [21.7657, 0, 1.16]},
+    {"asset": "pk_ege_planter", "pos": [26.3782, 0, 1.1]},
+    {"asset": "shape_cube", "pos": [25.3, 2.98, 0.65], "scale": [3, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [25.3, 0, 1.875], "scale": [4.6, 6.3, 0.85], "tint": "#B39C7E"},
+    {"asset": "shape_cube", "pos": [25.3, 6.3, 1.875], "scale": [4.9, 0.3, 1.05], "tint": "#8E5B43"},
+    {"asset": "pk_ege_bridge_arch", "pos": [31.25, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [35.75, 0, 0]},
+    {"asset": "shape_cube", "pos": [33.5, 2.2, 1.5], "scale": [6.6, 3.8, 3], "tint": "#857868"},
+    {"asset": "pk_ege_terrace_4m", "pos": [40.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [45.5, 0, 0]},
+    {"asset": "pk_ege_planter", "pos": [39.913, 0, 1.08]},
+    {"asset": "pk_ege_parapet", "pos": [44.5178, 0, 1.16]},
+    {"asset": "shape_cube", "pos": [46.5, 3, 2.1], "scale": [3.2, 4.5, 3], "tint": "#9C8A76"},
+    {"asset": "shape_cube", "pos": [41, 3.08, 0.65], "scale": [3.2, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [41, 0, 1.875], "scale": [4.8, 6.4, 0.85], "tint": "#B39C7E"},
+    {"asset": "shape_cube", "pos": [41, 6.4, 1.875], "scale": [5.1, 0.3, 1.05], "tint": "#8E5B43"},
+    {"asset": "pk_ege_bridge_arch", "pos": [48.75, 0, 0]},
+    {"asset": "shape_cube", "pos": [49.8125, 0, 0.6], "scale": [0.625, 0.375, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [50.4375, 0, 0.6], "scale": [0.625, 0.75, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [51.0625, 0, 0.6], "scale": [0.625, 1.125, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [51.6875, 0, 0.6], "scale": [0.625, 1.5, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [52.3125, 0, 0.6], "scale": [0.625, 1.875, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [52.9375, 0, 0.6], "scale": [0.625, 2.25, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [53.5625, 0, 0.6], "scale": [0.625, 2.625, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [54.1875, 0, 0.6], "scale": [0.625, 3, 1.6], "tint": "#A49480"},
+    {"asset": "shape_cube", "pos": [56.75, 0, 0.7], "scale": [4.5, 3, 1.8], "tint": "#9C8A76"},
+    {"asset": "pk_ege_bridge_arch", "pos": [61.65, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [66.95, 0, 0]},
+    {"asset": "pk_ege_cliff_end", "pos": [68.5, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [72.3, 0, 0]},
+    {"asset": "pk_ege_cliff_end", "pos": [72.7, 0, 0]},
+    {"asset": "pk_ege_planter", "pos": [61.3434, 0, 1.08]},
+    {"asset": "pk_ege_parapet", "pos": [65.361, 0, 1.16]},
+    {"asset": "pk_ege_parapet", "pos": [69.969, 0, 1.16]},
+    {"asset": "shape_cube", "pos": [65.6, 2.08, 0.65], "scale": [2, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [59.8, 4.18, 0.65], "scale": [3.6, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [64.8, 4.18, 0.65], "scale": [3.2, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [69.7, 4.38, 0.65], "scale": [3.4, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [61.4, 0, 1.875], "scale": [4.4, 7.5, 0.85], "tint": "#B39C7E"},
+    {"asset": "shape_cube", "pos": [61.4, 7.5, 1.875], "scale": [4.7, 0.3, 1.05], "tint": "#8E5B43"},
+    {"asset": "shape_cube", "pos": [86.5, -1.8, 2.5], "scale": [27, 0.6, 7], "tint": "#5F6A70"},
+    {"asset": "shape_cube", "pos": [75.6, -5.2, 1.6], "scale": [4, 10.15, 2.8], "tint": "#9C8A76"},
+    {"asset": "shape_cube", "pos": [75.6, 4.95, 1.55], "scale": [4.2, 0.25, 3.1], "tint": "#8E5B43"},
+    {"asset": "shape_cube", "pos": [81.8, -5.2, 1.6], "scale": [3.6, 10.55, 2.8], "tint": "#9C8A76"},
+    {"asset": "shape_cube", "pos": [81.8, 5.35, 1.55], "scale": [3.8, 0.25, 3.1], "tint": "#8E5B43"},
+    {"asset": "shape_cube", "pos": [89, -5.2, 1.6], "scale": [3.6, 10.15, 2.8], "tint": "#9C8A76"},
+    {"asset": "shape_cube", "pos": [89, 4.95, 1.55], "scale": [3.8, 0.25, 3.1], "tint": "#8E5B43"},
+    {"asset": "shape_cube", "pos": [98, -5.2, 1.6], "scale": [4, 10.15, 2.8], "tint": "#9C8A76"},
+    {"asset": "shape_cube", "pos": [98, 4.95, 1.55], "scale": [4.2, 0.25, 3.1], "tint": "#8E5B43"},
+    {"asset": "shape_cube", "pos": [83.5, 8.58, 0.65], "scale": [5, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [101.7, 2.38, 0.65], "scale": [2.2, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "pk_ege_terrace_4m", "pos": [102.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [107.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [112.5, 0, 0]},
+    {"asset": "pk_ege_parapet", "pos": [102.5319, 0, 1.16]},
+    {"asset": "pk_ege_planter", "pos": [106.872, 0, 1.1]},
+    {"asset": "pk_ege_planter", "pos": [110.7436, 0, 1.1]},
+    {"asset": "shape_cube", "pos": [111.5, 3.18, 0.65], "scale": [3.8, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [111.5, 0, 1.875], "scale": [5.4, 6.5, 0.85], "tint": "#B39C7E"},
+    {"asset": "shape_cube", "pos": [111.5, 6.5, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#8E5B43"},
+    {"asset": "pk_ege_terrace_4m", "pos": [117.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [122.5, 0, 0]},
+    {"asset": "pk_ege_cliff_end", "pos": [123.9, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [134, 0, 0]},
+    {"asset": "pk_ege_cliff_end", "pos": [134.6, 0, 0]},
+    {"asset": "pk_ege_parapet", "pos": [116.9067, 0, 1.16]},
+    {"asset": "pk_ege_planter", "pos": [121.7216, 0, 1.1]},
+    {"asset": "pk_ege_bridge_arch", "pos": [137, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [142, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [147, 0, 0]},
+    {"asset": "shape_cube", "pos": [141.5, 1.62, 1.5], "scale": [8, 4.38, 3], "tint": "#857868"},
+    {"asset": "shape_cube", "pos": [139.5, 0, 0.2], "scale": [1.2, 0.3, 1.2], "tint": "#6B4A33"},
+    {"asset": "shape_cube", "pos": [142.1, 0, 0.2], "scale": [1.2, 0.3, 1.2], "tint": "#6B4A33"},
+    {"asset": "shape_cube", "pos": [144.7, 0, 0.2], "scale": [1.2, 0.3, 1.2], "tint": "#6B4A33"},
+    {"asset": "pk_ege_terrace_4m", "pos": [151.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [155.5, 0, 0]},
+    {"asset": "pk_ege_bridge_arch", "pos": [159.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [163.5, 0, 0]},
+    {"asset": "pk_ege_terrace_4m", "pos": [167.5, 0, 0]},
+    {"asset": "shape_cube", "pos": [159.65, 9, 2], "scale": [17.5, 1.2, 4], "tint": "#8F8577"},
+    {"asset": "shape_cube", "pos": [151.55, 4.5, 2], "scale": [1.3, 4.5, 4], "tint": "#8F8577"},
+    {"asset": "shape_cube", "pos": [167.75, 4.5, 2], "scale": [1.3, 4.5, 4], "tint": "#8F8577"},
+    {"asset": "shape_cube", "pos": [159.65, 0, 3.7], "scale": [15.5, 9, 0.6], "tint": "#7C7064"},
+    {"asset": "shape_cube", "pos": [179, 0, 1.75], "scale": [1.4, 16, 4.5], "tint": "#8F8577"},
+    {"asset": "shape_cube", "pos": [174, 0, 3.5], "scale": [9, 15, 1], "tint": "#7A6E62"},
+    {"asset": "shape_cube", "pos": [171.3, 1.98, 0.65], "scale": [2.4, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [175.4, 3.98, 0.65], "scale": [2.6, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [171.5, 5.98, 0.65], "scale": [2.4, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [175.4, 7.98, 0.65], "scale": [2.6, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [171.5, 9.98, 0.65], "scale": [2.4, 0.22, 1.3], "tint": "#6C5542"},
+    {"asset": "shape_cube", "pos": [176.1, 11.4, 1.05], "scale": [4.8, 0.6, 2.7], "tint": "#7A6E62"},
+    {"asset": "shape_cube", "pos": [324.5, -2, 1.5], "scale": [41, 11.55, 4.2], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [312.5, -4, 5], "scale": [77, 26.5, 2], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [312.5, 14.5, 1.5], "scale": [67, 1.2, 5], "tint": "#3E3222"},
+    {"asset": "shape_sphere", "pos": [286, 1.6, 3.7], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [293, 5, 3.7], "scale": [5.2, 5.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [301, 1.4, 3.7], "scale": [2.4, 2.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [307.5, 10.2, 3.7], "scale": [3.6, 3.6, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [314, 10.2, 3.7], "scale": [4.4, 4.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [321, 10.4, 3.7], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [327.5, 11.2, 3.7], "scale": [2.8, 2.8, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [333, 10.2, 3.7], "scale": [4, 4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [339.5, 10.8, 3.7], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [344, 11.8, 3.7], "scale": [2.4, 2.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [282.5, 9.5, 3.7], "scale": [4, 4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [298.5, 11.1, 3.7], "scale": [3, 3, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_cube", "pos": [279.5, -2, 2.5], "scale": [1, 17.5, 7], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [345.5, -2, 2.5], "scale": [1, 17.5, 7], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [292, -0.4, 1.2], "scale": [24, 0.4, 3.6], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [290, 3, 0.8], "scale": [0.7, 1.55, 2.4], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [298.2, 1.6, 0.8], "scale": [1.6, 0.3, 2.4], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [298.8, 4.55, 0.8], "scale": [1.6, 0.45, 2.4], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [284, 4.55, 0.8], "scale": [8, 0.45, 2.4], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [281.25, 6.7, 0.8], "scale": [1.9, 0.3, 2.4], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [314.575, 9.55, 0.8], "scale": [60.85, 0.45, 2.4], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [282.075, 9.7, 0.8], "scale": [4.15, 0.3, 2.4], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [334, 10, 1.8], "scale": [1.4, 2.4, 0.4], "tint": "#2E241A"}
   ],
   "kit": {
-    "about": "Chapter 1 Saatli interactive metal posts, hanging lanterns, bollards, bronze bells, swinging signs, and doorway lamps.",
+    "about": "Chapter 1 Saatli: the play line's generated iron (posts with their lanterns, bollards, bells on their gallows, sign boards, door lamps) bound to the chapter's strike points, placed by tools/levels/build.py; the Memory Bell of the dungeon wears the memory rooms' bell (pk_dio_bell).",
     "covers": [],
     "ground_stand_in": [],
     "ground_bed": [],
     "pieces": [
-      {
-        "asset": "pk_post_full_c",
-        "thing": "post_1",
-        "role": "post",
-        "pos": [
-          54,
-          -0.46,
-          0.35
-        ],
-        "point": "post_1.bar",
-        "marks": [
-          {
-            "point": "post_1.bar",
-            "at": [
-              0.0277,
-              1.3986,
-              -0.1591
-            ]
-          },
-          {
-            "point": "post_1.crown",
-            "at": [
-              0.0068,
-              2.5608,
-              -0.0251
-            ]
-          },
-          {
-            "point": "post_1.bracket",
-            "at": [
-              0.3939,
-              2.095,
-              -0.0178
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              54,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.56,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54,
-              0.88,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_sphere",
-            "pos": [
-              54,
-              1.98,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.16,
-              0.16
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54,
-              2.01,
-              0.265
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54.23,
-              1.6,
-              0.35
-            ],
-            "scale": [
-              0.5,
-              0.04,
-              0.04
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54.45,
-              1.59,
-              0.35
-            ],
-            "scale": [
-              0.14,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              54.45,
-              1.58,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "post_1",
-        "role": "lantern",
-        "pos": [
-          54,
-          1.94,
-          0.35
-        ],
-        "point": "post_1.port",
-        "marks": [
-          {
-            "point": "post_1.port",
-            "at": [
-              0.0699,
-              -0.1965,
-              -0.1575
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_a",
-        "thing": "bollard_1",
-        "role": "bollard",
-        "pos": [
-          56.15,
-          -0.46,
-          0.35
-        ],
-        "point": "bollard_1.top",
-        "marks": [
-          {
-            "point": "bollard_1.top",
-            "at": [
-              -0.0073,
-              0.561,
-              -0.0699
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              56.15,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.54,
-              0.24
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              56.15,
-              0.08,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.06,
-              0.24
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              56.15,
-              0.135,
-              0.35
-            ],
-            "scale": [
-              0.12,
-              0.01,
-              0.12
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_b",
-        "thing": "post_2",
-        "role": "post",
-        "pos": [
-          57.3,
-          -0.46,
-          0.35
-        ],
-        "point": "post_2.bar",
-        "marks": [
-          {
-            "point": "post_2.bar",
-            "at": [
-              0.0386,
-              1.4027,
-              -0.1451
-            ]
-          },
-          {
-            "point": "post_2.crown",
-            "at": [
-              -0.0044,
-              2.5624,
-              -0.0272
-            ]
-          },
-          {
-            "point": "post_2.bracket",
-            "at": [
-              0.4294,
-              2.1036,
-              -0.0145
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              57.3,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.3,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.56,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.3,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.3,
-              0.88,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_sphere",
-            "pos": [
-              57.3,
-              1.98,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.16,
-              0.16
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.3,
-              2.01,
-              0.265
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.53,
-              1.6,
-              0.35
-            ],
-            "scale": [
-              0.5,
-              0.04,
-              0.04
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.75,
-              1.59,
-              0.35
-            ],
-            "scale": [
-              0.14,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              57.75,
-              1.58,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "post_2",
-        "role": "lantern",
-        "pos": [
-          57.3,
-          1.94,
-          0.35
-        ],
-        "point": "post_2.port",
-        "marks": [
-          {
-            "point": "post_2.port",
-            "at": [
-              -0.0043,
-              -0.1631,
-              -0.1751
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_b",
-        "thing": "bollard_2",
-        "role": "bollard",
-        "pos": [
-          59.45,
-          -0.46,
-          0.35
-        ],
-        "point": "bollard_2.top",
-        "marks": [
-          {
-            "point": "bollard_2.top",
-            "at": [
-              0.0019,
-              0.561,
-              -0.0791
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              59.45,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.54,
-              0.24
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              59.45,
-              0.08,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.06,
-              0.24
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              59.45,
-              0.135,
-              0.35
-            ],
-            "scale": [
-              0.12,
-              0.01,
-              0.12
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_a",
-        "thing": "post_3",
-        "role": "post",
-        "pos": [
-          60.6,
-          -0.46,
-          0.35
-        ],
-        "point": "post_3.bar",
-        "marks": [
-          {
-            "point": "post_3.bar",
-            "at": [
-              -0.0225,
-              1.4145,
-              -0.3818
-            ]
-          },
-          {
-            "point": "post_3.crown",
-            "at": [
-              -0.0075,
-              2.5619,
-              -0.0238
-            ]
-          },
-          {
-            "point": "post_3.bracket",
-            "at": [
-              0.4259,
-              2.1304,
-              -0.0228
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              60.6,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              60.6,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.56,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              60.6,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              60.6,
-              0.88,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_sphere",
-            "pos": [
-              60.6,
-              1.98,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.16,
-              0.16
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              60.6,
-              2.01,
-              0.265
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              60.83,
-              1.6,
-              0.35
-            ],
-            "scale": [
-              0.5,
-              0.04,
-              0.04
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              61.05,
-              1.59,
-              0.35
-            ],
-            "scale": [
-              0.14,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              61.05,
-              1.58,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "post_3",
-        "role": "lantern",
-        "pos": [
-          60.6,
-          1.94,
-          0.35
-        ],
-        "point": "post_3.port",
-        "marks": [
-          {
-            "point": "post_3.port",
-            "at": [
-              0.0699,
-              -0.1965,
-              -0.1575
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_gallows_bell",
-        "thing": "bell",
-        "role": "gallows",
-        "pos": [
-          62.9,
-          -0.46,
-          0.35
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              62.9,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              3.01,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              62.57,
-              2.49,
-              0.35
-            ],
-            "scale": [
-              0.76,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          }
-        ]
-      },
-      {
-        "asset": "pk_bell",
-        "thing": "bell",
-        "role": "bell",
-        "pos": [
-          62.3,
-          2.32,
-          0.35
-        ],
-        "point": "bell.bell",
-        "marks": [
-          {
-            "point": "bell.bell",
-            "at": [
-              -0.0025,
-              -0.3196,
-              -0.1202
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_b",
-        "thing": "post_4",
-        "role": "post",
-        "pos": [
-          63.9,
-          -0.46,
-          0.35
-        ],
-        "point": "post_4.bar",
-        "marks": [
-          {
-            "point": "post_4.bar",
-            "at": [
-              0.0386,
-              1.4027,
-              -0.1451
-            ]
-          },
-          {
-            "point": "post_4.crown",
-            "at": [
-              -0.0044,
-              2.5624,
-              -0.0272
-            ]
-          },
-          {
-            "point": "post_4.bracket",
-            "at": [
-              0.4294,
-              2.1036,
-              -0.0145
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              63.9,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              63.9,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.56,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              63.9,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              63.9,
-              0.88,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_sphere",
-            "pos": [
-              63.9,
-              1.98,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.16,
-              0.16
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              63.9,
-              2.01,
-              0.265
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              64.13,
-              1.6,
-              0.35
-            ],
-            "scale": [
-              0.5,
-              0.04,
-              0.04
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              64.35,
-              1.59,
-              0.35
-            ],
-            "scale": [
-              0.14,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              64.35,
-              1.58,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "post_4",
-        "role": "lantern",
-        "pos": [
-          63.9,
-          1.94,
-          0.35
-        ],
-        "point": "post_4.port",
-        "marks": [
-          {
-            "point": "post_4.port",
-            "at": [
-              -0.0043,
-              -0.1631,
-              -0.1751
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_c",
-        "thing": "bollard_3",
-        "role": "bollard",
-        "pos": [
-          66.05,
-          -0.46,
-          0.35
-        ],
-        "point": "bollard_3.top",
-        "marks": [
-          {
-            "point": "bollard_3.top",
-            "at": [
-              0.0066,
-              0.5613,
-              -0.0582
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              66.05,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.54,
-              0.24
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              66.05,
-              0.08,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.06,
-              0.24
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              66.05,
-              0.135,
-              0.35
-            ],
-            "scale": [
-              0.12,
-              0.01,
-              0.12
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_plain_b",
-        "thing": "post_5",
-        "role": "post",
-        "pos": [
-          67.2,
-          -0.46,
-          0.35
-        ],
-        "point": "post_5.bar",
-        "marks": [
-          {
-            "point": "post_5.bar",
-            "at": [
-              0.0386,
-              1.4027,
-              -0.1451
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              67.2,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              67.2,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.56,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              67.2,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              67.2,
-              0.88,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "post_5",
-        "role": "lantern",
-        "pos": [
-          67.2,
-          1.94,
-          0.35
-        ],
-        "point": "post_5.port",
-        "marks": [
-          {
-            "point": "post_5.port",
-            "at": [
-              0.0699,
-              -0.1965,
-              -0.1575
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_b",
-        "thing": "bollard_4",
-        "role": "bollard",
-        "pos": [
-          69.35,
-          -0.46,
-          0.35
-        ],
-        "point": "bollard_4.top",
-        "marks": [
-          {
-            "point": "bollard_4.top",
-            "at": [
-              0.0019,
-              0.561,
-              -0.0791
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              69.35,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.54,
-              0.24
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              69.35,
-              0.08,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.06,
-              0.24
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              69.35,
-              0.135,
-              0.35
-            ],
-            "scale": [
-              0.12,
-              0.01,
-              0.12
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_plain_a",
-        "thing": "post_6",
-        "role": "post",
-        "pos": [
-          70.5,
-          -0.46,
-          0.35
-        ],
-        "point": "post_6.bar",
-        "marks": [
-          {
-            "point": "post_6.bar",
-            "at": [
-              -0.038,
-              1.4016,
-              -0.1329
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              70.5,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              70.5,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.56,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              70.5,
-              0.89,
-              0.35
-            ],
-            "scale": [
-              0.16,
-              0.1,
-              0.12
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              70.5,
-              0.88,
-              0.285
-            ],
-            "scale": [
-              0.12,
-              0.12,
-              0.01
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "post_6",
-        "role": "lantern",
-        "pos": [
-          70.5,
-          1.94,
-          0.35
-        ],
-        "point": "post_6.port",
-        "marks": [
-          {
-            "point": "post_6.port",
-            "at": [
-              -0.0043,
-              -0.1631,
-              -0.1751
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_gallows_high_bell",
-        "thing": "high_bell",
-        "role": "gallows",
-        "pos": [
-          71.2,
-          -0.74,
-          0.35
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              71.2,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              5.48,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              70.54,
-              4.96,
-              0.35
-            ],
-            "scale": [
-              1.36,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          }
-        ]
-      },
-      {
-        "asset": "pk_bell",
-        "thing": "high_bell",
-        "role": "bell",
-        "pos": [
-          70,
-          4.79,
-          0.35
-        ],
-        "point": "high_bell.bell",
-        "marks": [
-          {
-            "point": "high_bell.bell",
-            "at": [
-              -0.0025,
-              -0.3196,
-              -0.1202
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_signpost_pair_1_2",
-        "thing": "sign_1",
-        "role": "sign_post",
-        "pos": [
-          72.95,
-          -0.46,
-          0.35
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              72.95,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.66,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              72.95,
-              2.14,
-              0.35
-            ],
-            "scale": [
-              1.8,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          }
-        ]
-      },
-      {
-        "asset": "pk_board_sign_1",
-        "thing": "sign_1",
-        "role": "board",
-        "pos": [
-          72.2,
-          2.14,
-          0.35
-        ],
-        "point": "sign_1.sign",
-        "marks": [
-          {
-            "point": "sign_1.sign",
-            "at": [
-              -0.0019,
-              -0.4634,
-              0.0047
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_board_sign_2",
-        "thing": "sign_2",
-        "role": "board",
-        "pos": [
-          73.7,
-          2.14,
-          0.35
-        ],
-        "point": "sign_2.sign",
-        "marks": [
-          {
-            "point": "sign_2.sign",
-            "at": [
-              -0.0019,
-              -0.6634,
-              0.0047
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_c",
-        "thing": "bollard_5",
-        "role": "bollard",
-        "pos": [
-          76.8,
-          -0.46,
-          0.35
-        ],
-        "point": "bollard_5.top",
-        "marks": [
-          {
-            "point": "bollard_5.top",
-            "at": [
-              0.0066,
-              0.5613,
-              -0.0582
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              76.8,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.54,
-              0.24
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              76.8,
-              0.08,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.06,
-              0.24
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              76.8,
-              0.135,
-              0.35
-            ],
-            "scale": [
-              0.12,
-              0.01,
-              0.12
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_signpost_sign_3",
-        "thing": "sign_3",
-        "role": "sign_post",
-        "pos": [
-          77.5,
-          -0.46,
-          0.35
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              77.5,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.66,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              77.7,
-              2.14,
-              0.35
-            ],
-            "scale": [
-              0.7,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          }
-        ]
-      },
-      {
-        "asset": "pk_board_sign_3",
-        "thing": "sign_3",
-        "role": "board",
-        "pos": [
-          77.9,
-          2.14,
-          0.35
-        ],
-        "point": "sign_3.sign",
-        "marks": [
-          {
-            "point": "sign_3.sign",
-            "at": [
-              -0.0019,
-              -0.7634,
-              0.0047
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_a",
-        "thing": "bollard_6",
-        "role": "bollard",
-        "pos": [
-          78.9,
-          -0.46,
-          0.35
-        ],
-        "point": "bollard_6.top",
-        "marks": [
-          {
-            "point": "bollard_6.top",
-            "at": [
-              -0.0073,
-              0.561,
-              -0.0699
-            ]
-          }
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              78.9,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.54,
-              0.24
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              78.9,
-              0.08,
-              0.35
-            ],
-            "scale": [
-              0.24,
-              0.06,
-              0.24
-            ],
-            "tint": "#C8A050"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              78.9,
-              0.135,
-              0.35
-            ],
-            "scale": [
-              0.12,
-              0.01,
-              0.12
-            ],
-            "tint": "#9A7840"
-          }
-        ]
-      },
-      {
-        "asset": "pk_gallows_lane_bell",
-        "thing": "lane_bell",
-        "role": "gallows",
-        "pos": [
-          79.4,
-          -0.46,
-          0.35
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              79.4,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.96,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              79.73,
-              2.44,
-              0.35
-            ],
-            "scale": [
-              0.76,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          }
-        ]
-      },
-      {
-        "asset": "pk_bell",
-        "thing": "lane_bell",
-        "role": "bell",
-        "pos": [
-          80,
-          2.27,
-          0.35
-        ],
-        "point": "lane_bell.bell",
-        "marks": [
-          {
-            "point": "lane_bell.bell",
-            "at": [
-              -0.0025,
-              -0.3196,
-              -0.1202
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_signpost_sign_4",
-        "thing": "sign_4",
-        "role": "sign_post",
-        "pos": [
-          81.2,
-          -0.46,
-          0.35
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              81.2,
-              -0.46,
-              0.35
-            ],
-            "scale": [
-              0.1,
-              2.66,
-              0.1
-            ],
-            "tint": "#CFC9BD"
-          },
-          {
-            "asset": "shape_cube",
-            "pos": [
-              81,
-              2.14,
-              0.35
-            ],
-            "scale": [
-              0.7,
-              0.05,
-              0.05
-            ],
-            "tint": "#CFC9BD"
-          }
-        ]
-      },
-      {
-        "asset": "pk_board_sign_4",
-        "thing": "sign_4",
-        "role": "board",
-        "pos": [
-          80.8,
-          2.14,
-          0.35
-        ],
-        "point": "sign_4.sign",
-        "marks": [
-          {
-            "point": "sign_4.sign",
-            "at": [
-              -0.0019,
-              -0.5634,
-              0.0047
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_door_lamp_a",
-        "thing": "door_lamp_0",
-        "role": "door_lamp",
-        "pos": [
-          81.6,
-          -0.46,
-          1.66
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              81.6,
-              -0.46,
-              1.66
-            ],
-            "scale": [
-              0.12,
-              2.4,
-              0.12
-            ],
-            "tint": "#CFC9BD",
-            "shadows": false
-          }
-        ]
-      },
-      {
-        "asset": "pk_door_lamp_b",
-        "thing": "door_lamp_1",
-        "role": "door_lamp",
-        "pos": [
-          89.6,
-          -0.46,
-          1.66
-        ],
-        "stand_in": [
-          {
-            "asset": "shape_cylinder",
-            "pos": [
-              89.6,
-              -0.46,
-              1.66
-            ],
-            "scale": [
-              0.12,
-              2.4,
-              0.12
-            ],
-            "tint": "#CFC9BD",
-            "shadows": false
-          }
-        ]
-      }
+      {"asset": "pk_post_full_c", "thing": "post_start", "role": "post", "pos": [6, 0, 0.35], "point": "post_start.bar", "marks": [{"point": "post_start.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_start.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_start.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [6, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [6, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [6, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [6, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [6, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [6, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [6.23, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [6.45, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [6.45, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_start", "role": "lantern", "pos": [6, 2.4, 0.35], "point": "post_start.port", "marks": [{"point": "post_start.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_bollard_a", "thing": "start_bollard_1", "role": "bollard", "pos": [8.4, 0, 0.35], "point": "start_bollard_1.top", "marks": [{"point": "start_bollard_1.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [8.4, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [8.4, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [8.4, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_post_full_b", "thing": "post_square", "role": "post", "pos": [15.5, 0, 0.35], "point": "post_square.bar", "marks": [{"point": "post_square.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_square.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_square.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [15.5, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [15.5, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [15.5, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [15.5, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [15.5, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [15.5, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [15.73, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [15.95, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [15.95, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_square", "role": "lantern", "pos": [15.5, 2.4, 0.35], "point": "post_square.port", "marks": [{"point": "post_square.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_post_full_a", "thing": "post_1", "role": "post", "pos": [27.6, 0, 0.35], "point": "post_1.bar", "marks": [{"point": "post_1.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_1.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_1.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [27.6, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [27.6, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [27.6, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [27.6, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [27.6, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [27.6, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [27.83, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [28.05, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [28.05, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_1", "role": "lantern", "pos": [27.6, 2.4, 0.35], "point": "post_1.port", "marks": [{"point": "post_1.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_post_plain_a", "thing": "post_morning", "role": "post", "pos": [21.6, 0, 0.35], "point": "post_morning.bar", "marks": [{"point": "post_morning.bar", "at": [-0.038, 1.4016, -0.1329]}], "stand_in": [{"asset": "shape_cylinder", "pos": [21.6, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [21.6, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [21.6, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [21.6, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_morning", "role": "lantern", "pos": [21.6, 2.4, 0.35], "point": "post_morning.port", "marks": [{"point": "post_morning.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_gallows_bell", "thing": "square_bell", "role": "gallows", "pos": [13.2, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [13.2, 0, 0.35], "scale": [0.1, 3.01, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [12.87, 2.95, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_bell", "thing": "square_bell", "role": "bell", "pos": [12.6, 2.78, 0.35], "point": "square_bell.bell", "marks": [{"point": "square_bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+      {"asset": "pk_signpost_pair_1_2", "thing": "square_sign", "role": "sign_post", "pos": [18.2, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [18.2, 0, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [18.2, 2.6, 0.35], "scale": [1.8, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_board_sign_1", "thing": "square_sign_1", "role": "board", "pos": [17.45, 2.6, 0.35], "point": "square_sign_1.sign", "marks": [{"point": "square_sign_1.sign", "at": [-0.0019, -0.4634, 0.0047]}]},
+      {"asset": "pk_board_sign_2", "thing": "square_sign_2", "role": "board", "pos": [18.95, 2.6, 0.35], "point": "square_sign_2.sign", "marks": [{"point": "square_sign_2.sign", "at": [-0.0019, -0.6634, 0.0047]}]},
+      {"asset": "pk_bollard_b", "thing": "square_bollard_1", "role": "bollard", "pos": [14.4, 0, 0.35], "point": "square_bollard_1.top", "marks": [{"point": "square_bollard_1.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [14.4, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [14.4, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [14.4, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_bollard_c", "thing": "square_bollard_2", "role": "bollard", "pos": [24.8, 0, 0.35], "point": "square_bollard_2.top", "marks": [{"point": "square_bollard_2.top", "at": [0.0066, 0.5613, -0.0582]}], "stand_in": [{"asset": "shape_cylinder", "pos": [24.8, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [24.8, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [24.8, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_bollard_a", "thing": "door_bollard_1", "role": "bollard", "pos": [38.9, 0, 0.35], "point": "door_bollard_1.top", "marks": [{"point": "door_bollard_1.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [38.9, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [38.9, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [38.9, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_bollard_b", "thing": "door_bollard_2", "role": "bollard", "pos": [45.2, 0, 0.35], "point": "door_bollard_2.top", "marks": [{"point": "door_bollard_2.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [45.2, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [45.2, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [45.2, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_gallows_lane_bell", "thing": "door_bell", "role": "gallows", "pos": [41, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [41, 0, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [41.33, 2.9, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_bell", "thing": "door_bell", "role": "bell", "pos": [41.6, 2.73, 0.35], "point": "door_bell.bell", "marks": [{"point": "door_bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+      {"asset": "pk_post_full_b", "thing": "post_2", "role": "post", "pos": [56.5, 3, 0.35], "point": "post_2.bar", "marks": [{"point": "post_2.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_2.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_2.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [56.5, 3, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.5, 4.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.5, 4.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [56.5, 4.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [56.5, 5.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [56.5, 5.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [56.73, 5.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.95, 5.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [56.95, 5.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_2", "role": "lantern", "pos": [56.5, 5.4, 0.35], "point": "post_2.port", "marks": [{"point": "post_2.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_post_full_a", "thing": "post_roofs", "role": "post", "pos": [82, 5.6, 0.35], "point": "post_roofs.bar", "marks": [{"point": "post_roofs.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_roofs.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_roofs.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [82, 5.6, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [82, 6.95, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [82, 6.95, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [82, 6.94, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [82, 8.04, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [82, 8.07, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [82.23, 7.66, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [82.45, 7.65, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [82.45, 7.64, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_roofs", "role": "lantern", "pos": [82, 8, 0.35], "point": "post_roofs.port", "marks": [{"point": "post_roofs.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_post_full_c", "thing": "post_3", "role": "post", "pos": [104, 0, 0.35], "point": "post_3.bar", "marks": [{"point": "post_3.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_3.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_3.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [104, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [104, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [104, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [104, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [104, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [104, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [104.23, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [104.45, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [104.45, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_3", "role": "lantern", "pos": [104, 2.4, 0.35], "point": "post_3.port", "marks": [{"point": "post_3.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_door_lamp_a", "thing": "forge_door_lamp_1", "role": "door_lamp", "pos": [106.6, 0, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [106.6, 0, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
+      {"asset": "pk_door_lamp_b", "thing": "forge_door_lamp_2", "role": "door_lamp", "pos": [112.2, 0, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [112.2, 0, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
+      {"asset": "pk_bollard_c", "thing": "forge_bollard_1", "role": "bollard", "pos": [101.6, 0, 0.35], "point": "forge_bollard_1.top", "marks": [{"point": "forge_bollard_1.top", "at": [0.0066, 0.5613, -0.0582]}], "stand_in": [{"asset": "shape_cylinder", "pos": [101.6, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [101.6, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [101.6, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_bollard_a", "thing": "forge_bollard_2", "role": "bollard", "pos": [111, 0, 0.35], "point": "forge_bollard_2.top", "marks": [{"point": "forge_bollard_2.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [111, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [111, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [111, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_signpost_sign_3", "thing": "forge_sign", "role": "sign_post", "pos": [102.2, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [102.2, 0, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [102.4, 2.6, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_board_sign_3", "thing": "forge_sign", "role": "board", "pos": [102.6, 2.6, 0.35], "point": "forge_sign.sign", "marks": [{"point": "forge_sign.sign", "at": [-0.0019, -0.7634, 0.0047]}]},
+      {"asset": "pk_bollard_b", "thing": "seam_bollard_1", "role": "bollard", "pos": [121.6, 0, 0.35], "point": "seam_bollard_1.top", "marks": [{"point": "seam_bollard_1.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [121.6, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [121.6, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [121.6, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_signpost_sign_4", "thing": "seam_sign", "role": "sign_post", "pos": [124.4, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [124.4, 0, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [124.2, 2.6, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_board_sign_4", "thing": "seam_sign", "role": "board", "pos": [124, 2.6, 0.35], "point": "seam_sign.sign", "marks": [{"point": "seam_sign.sign", "at": [-0.0019, -0.5634, 0.0047]}]},
+      {"asset": "pk_gallows_high_bell", "thing": "seam_bell", "role": "gallows", "pos": [135.2, -0.28, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [135.2, 0, 0.35], "scale": [0.1, 5.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [134.54, 5.42, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_bell", "thing": "seam_bell", "role": "bell", "pos": [134, 5.25, 0.35], "point": "seam_bell.bell", "marks": [{"point": "seam_bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+      {"asset": "pk_post_full_b", "thing": "post_4", "role": "post", "pos": [136, 0, 0.35], "point": "post_4.bar", "marks": [{"point": "post_4.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_4.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_4.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [136, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [136, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [136, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [136, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [136, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [136, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [136.23, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [136.45, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [136.45, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_4", "role": "lantern", "pos": [136, 2.4, 0.35], "point": "post_4.port", "marks": [{"point": "post_4.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_post_full_a", "thing": "post_5", "role": "post", "pos": [150.5, 0, 0.35], "point": "post_5.bar", "marks": [{"point": "post_5.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_5.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_5.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [150.5, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [150.5, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [150.5, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [150.5, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [150.5, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [150.5, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [150.73, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [150.95, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [150.95, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_5", "role": "lantern", "pos": [150.5, 2.4, 0.35], "point": "post_5.port", "marks": [{"point": "post_5.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_post_full_c", "thing": "post_tower", "role": "post", "pos": [176.9, 12, 0.35], "point": "post_tower.bar", "marks": [{"point": "post_tower.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_tower.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_tower.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [176.9, 12, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [176.9, 13.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [176.9, 13.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [176.9, 13.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [176.9, 14.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [176.9, 14.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [177.13, 14.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [177.35, 14.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [177.35, 14.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_tower", "role": "lantern", "pos": [176.9, 14.4, 0.35], "point": "post_tower.port", "marks": [{"point": "post_tower.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_dio_bell", "thing": "memory_bell", "role": "bell", "pos": [328, 11.88, 0.35], "point": "memory_bell", "marks": []}
     ]
   },
   "collision": {
     "plane_z": 0,
     "segments": [
-      {
-        "a": [
-          26.6,
-          -6.0
-        ],
-        "b": [
-          26.6,
-          6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          26.6,
-          -0.46
-        ],
-        "b": [
-          34.4,
-          -0.46
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          34.4,
-          -0.46
-        ],
-        "b": [
-          36.8,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          36.8,
-          0.14
-        ],
-        "b": [
-          41.6,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          41.6,
-          -0.46
-        ],
-        "b": [
-          41.6,
-          0.14
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          41.6,
-          -0.46
-        ],
-        "b": [
-          49.8,
-          -0.46
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          49.8,
-          -6.0
-        ],
-        "b": [
-          49.8,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          49.8,
-          -6.0
-        ],
-        "b": [
-          52.4,
-          -6.0
-        ],
-        "kind": "ground",
-        "safe": false
-      },
-      {
-        "a": [
-          49.8,
-          -8.0
-        ],
-        "b": [
-          49.8,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          52.4,
-          -8.0
-        ],
-        "b": [
-          52.4,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          52.4,
-          -6.0
-        ],
-        "b": [
-          52.4,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          52.4,
-          -0.46
-        ],
-        "b": [
-          93.0,
-          -0.46
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          93.0,
-          -0.46
-        ],
-        "b": [
-          95.4,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          95.4,
-          0.14
-        ],
-        "b": [
-          97.6,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          97.6,
-          -6.0
-        ],
-        "b": [
-          97.6,
-          0.14
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          97.6,
-          -6.0
-        ],
-        "b": [
-          100.2,
-          -6.0
-        ],
-        "kind": "ground",
-        "safe": false
-      },
-      {
-        "a": [
-          97.6,
-          -8.0
-        ],
-        "b": [
-          97.6,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          100.2,
-          -8.0
-        ],
-        "b": [
-          100.2,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          100.2,
-          -6.0
-        ],
-        "b": [
-          100.2,
-          0.14
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          100.2,
-          0.14
-        ],
-        "b": [
-          104.0,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          104.0,
-          0.14
-        ],
-        "b": [
-          104.0,
-          6.0
-        ],
-        "kind": "wall"
-      }
+      {"a": [0, 0], "b": [11, 0], "kind": "ground", "safe": true},
+      {"a": [0, -6], "b": [0, 16], "kind": "wall"},
+      {"a": [11, 0], "b": [29, 0], "kind": "ground", "safe": true},
+      {"a": [29, 0], "b": [38, 0], "kind": "ground", "safe": true},
+      {"a": [30.2, 2.2], "b": [36.8, 2.2], "kind": "ceiling"},
+      {"a": [30.2, 2.2], "b": [30.2, 6], "kind": "wall"},
+      {"a": [36.8, 2.2], "b": [36.8, 6], "kind": "wall"},
+      {"a": [30.2, 6], "b": [36.8, 6], "kind": "ground", "safe": false},
+      {"a": [38, 0], "b": [48, 0], "kind": "ground", "safe": true},
+      {"a": [46.1, 3], "b": [46.9, 3], "kind": "ceiling"},
+      {"a": [46.1, 3], "b": [46.1, 7.5], "kind": "wall"},
+      {"a": [46.9, 3], "b": [46.9, 7.5], "kind": "wall"},
+      {"a": [46.1, 7.5], "b": [46.9, 7.5], "kind": "ground", "safe": false},
+      {"a": [48, 0], "b": [49.5, 0], "kind": "ground", "safe": true},
+      {"a": [49.5, 0], "b": [54.5, 3], "kind": "ground", "safe": true},
+      {"a": [54.5, 3], "b": [59, 3], "kind": "ground", "safe": true},
+      {"a": [59, 0], "b": [59, 3], "kind": "wall"},
+      {"a": [59, 0], "b": [69.6, 0], "kind": "ground", "safe": true},
+      {"a": [69.6, -3], "b": [69.6, 0], "kind": "wall"},
+      {"a": [71.6, -3], "b": [71.6, 0], "kind": "wall"},
+      {"a": [69.6, -3], "b": [71.6, -3], "kind": "ground", "safe": false},
+      {"a": [71.6, 0], "b": [73, 0], "kind": "ground", "safe": true},
+      {"a": [73, -5.2], "b": [73, 0], "kind": "wall"},
+      {"a": [73, -5.2], "b": [100, -5.2], "kind": "ground", "safe": false},
+      {"a": [73.6, 5.2], "b": [77.6, 5.2], "kind": "ground", "safe": true},
+      {"a": [73.6, -5.2], "b": [73.6, 5.2], "kind": "wall"},
+      {"a": [77.6, -5.2], "b": [77.6, 5.2], "kind": "wall"},
+      {"a": [80, 5.6], "b": [83.6, 5.6], "kind": "ground", "safe": true},
+      {"a": [80, -5.2], "b": [80, 5.6], "kind": "wall"},
+      {"a": [83.6, -5.2], "b": [83.6, 5.6], "kind": "wall"},
+      {"a": [87.2, 5.2], "b": [90.8, 5.2], "kind": "ground", "safe": true},
+      {"a": [87.2, -5.2], "b": [87.2, 5.2], "kind": "wall"},
+      {"a": [90.8, -5.2], "b": [90.8, 5.2], "kind": "wall"},
+      {"a": [96, 5.2], "b": [100, 5.2], "kind": "ground", "safe": true},
+      {"a": [96, -5.2], "b": [96, 5.2], "kind": "wall"},
+      {"a": [100, -5.2], "b": [100, 5.2], "kind": "wall"},
+      {"a": [100, -5.2], "b": [100, 0], "kind": "wall"},
+      {"a": [100, 0], "b": [115, 0], "kind": "ground", "safe": true},
+      {"a": [115, 0], "b": [125, 0], "kind": "ground", "safe": true},
+      {"a": [125, -8], "b": [125, 0], "kind": "wall"},
+      {"a": [133.5, -8], "b": [133.5, 0], "kind": "wall"},
+      {"a": [125, -8], "b": [133.5, -8], "kind": "ground", "safe": false},
+      {"a": [133.5, 0], "b": [134.5, 0], "kind": "ground", "safe": true},
+      {"a": [134.5, 0], "b": [149.5, 0], "kind": "ground", "safe": true},
+      {"a": [137.5, 1.62], "b": [145.5, 1.62], "kind": "ceiling"},
+      {"a": [137.5, 1.62], "b": [137.5, 6], "kind": "wall"},
+      {"a": [145.5, 1.62], "b": [145.5, 6], "kind": "wall"},
+      {"a": [137.5, 6], "b": [145.5, 6], "kind": "ground", "safe": false},
+      {"a": [149.5, 0], "b": [169.5, 0], "kind": "ground", "safe": true},
+      {"a": [151.6, 4.5], "b": [152.2, 4.5], "kind": "ceiling"},
+      {"a": [151.6, 4.5], "b": [151.6, 9], "kind": "wall"},
+      {"a": [152.2, 4.5], "b": [152.2, 9], "kind": "wall"},
+      {"a": [167.1, 4.5], "b": [167.7, 4.5], "kind": "ceiling"},
+      {"a": [167.1, 4.5], "b": [167.1, 9], "kind": "wall"},
+      {"a": [167.7, 4.5], "b": [167.7, 9], "kind": "wall"},
+      {"a": [152.2, 9], "b": [167.1, 9], "kind": "ceiling"},
+      {"a": [169.5, 0], "b": [178.5, 0], "kind": "ground", "safe": true},
+      {"a": [178.5, -1], "b": [178.5, 16], "kind": "wall"},
+      {"a": [173.7, 12], "b": [178.5, 12], "kind": "ground", "safe": true},
+      {"a": [173.7, 11.4], "b": [173.7, 12], "kind": "wall"},
+      {"a": [173.7, 11.4], "b": [178.5, 11.4], "kind": "ceiling"},
+      {"a": [280, 0], "b": [304, 0], "kind": "ground", "safe": true},
+      {"a": [280, -2], "b": [280, 15.5], "kind": "wall"},
+      {"a": [345, -2], "b": [345, 15.5], "kind": "wall"},
+      {"a": [280, 14.5], "b": [345, 14.5], "kind": "ceiling"},
+      {"a": [304, 0], "b": [304, 9.55], "kind": "wall"},
+      {"a": [289.65, 3], "b": [290.35, 3], "kind": "ceiling"},
+      {"a": [289.65, 3], "b": [289.65, 4.55], "kind": "wall"},
+      {"a": [290.35, 3], "b": [290.35, 4.55], "kind": "wall"},
+      {"a": [298, 5], "b": [299.6, 5], "kind": "ground", "safe": true},
+      {"a": [298, 4.55], "b": [299.6, 4.55], "kind": "ceiling"},
+      {"a": [298, 4.55], "b": [298, 5], "kind": "wall"},
+      {"a": [299.6, 4.55], "b": [299.6, 5], "kind": "wall"},
+      {"a": [280, 5], "b": [288, 5], "kind": "ground", "safe": true},
+      {"a": [280, 4.55], "b": [288, 4.55], "kind": "ceiling"},
+      {"a": [280, 4.55], "b": [280, 5], "kind": "wall"},
+      {"a": [288, 4.55], "b": [288, 5], "kind": "wall"},
+      {"a": [284.15, 10], "b": [345, 10], "kind": "ground", "safe": true},
+      {"a": [284.15, 9.55], "b": [345, 9.55], "kind": "ceiling"},
+      {"a": [284.15, 9.55], "b": [284.15, 10], "kind": "wall"},
+      {"a": [345, 9.55], "b": [345, 10], "kind": "wall"}
+    ],
+    "one_way": [
+      {"a": [7, 3], "b": [10.8, 3], "safe": true},
+      {"a": [23.8, 3.2], "b": [26.8, 3.2], "safe": true},
+      {"a": [39.4, 3.3], "b": [42.6, 3.3], "safe": true},
+      {"a": [64.6, 2.3], "b": [66.6, 2.3], "safe": true},
+      {"a": [58, 4.4], "b": [61.6, 4.4], "safe": true},
+      {"a": [63.2, 4.4], "b": [66.4, 4.4], "safe": true},
+      {"a": [68, 4.6], "b": [71.4, 4.6], "safe": true},
+      {"a": [81, 8.8], "b": [86, 8.8], "safe": true},
+      {"a": [100.6, 2.6], "b": [102.8, 2.6], "safe": true},
+      {"a": [109.6, 3.4], "b": [113.4, 3.4], "safe": true},
+      {"a": [170.1, 2.2], "b": [172.5, 2.2], "safe": true},
+      {"a": [174.1, 4.2], "b": [176.7, 4.2], "safe": true},
+      {"a": [170.3, 6.2], "b": [172.7, 6.2], "safe": true},
+      {"a": [174.1, 8.2], "b": [176.7, 8.2], "safe": true},
+      {"a": [170.3, 10.2], "b": [172.7, 10.2], "safe": true},
+      {"a": [297.4, 1.9], "b": [299, 1.9], "safe": true},
+      {"a": [280.3, 7], "b": [282.2, 7], "safe": true},
+      {"a": [280, 10], "b": [284.15, 10], "safe": true}
+    ],
+    "barriers": [
+      {"id": "door_door", "a": [46.5, 0], "b": [46.5, 3]},
+      {"id": "hall_a_door", "a": [290, 0], "b": [290, 3]}
     ],
     "voids": [
-      {
-        "min": [
-          49.8,
-          -6.0
-        ],
-        "max": [
-          52.4,
-          -1.85
-        ]
-      },
-      {
-        "min": [
-          97.6,
-          -6.0
-        ],
-        "max": [
-          100.2,
-          -1.75
-        ]
-      }
+      {"min": [69.6, -3], "max": [71.6, -1.2]},
+      {"min": [73, -5.2], "max": [100, -1.2]},
+      {"min": [125, -8], "max": [133.5, -2]}
     ]
   },
   "strike": {
-    "about": "Zone 2 (phase B): A9.1 strike points (st::parse_strike_point), the lamps they serve (lit, hour in minutes, kindled order, takes [from, to) minutes: A6's refusal), the living (A10.3), the pigeon's walk. Strike points never collide (A9.4). A record replays only on this world.",
-    "start": [
-      53.3,
-      -0.46
-    ],
+    "about": "The chapter's strike points (A9.1: st::parse_strike_point), the lamps they serve (lit, hour in minutes, kindled order, takes [from, to) minutes: A6's refusal), the living (A10.3) and the pigeon. Written by tools/levels/build.py.",
+    "start": [3, 0],
     "points": [
-      {
-        "id": "post_1.bar",
-        "kind": "iron",
-        "at": [
-          54,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_1.port",
-        "kind": "port",
-        "at": [
-          54,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 0
-      },
-      {
-        "id": "post_1.crown",
-        "kind": "iron",
-        "at": [
-          54,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_1.bracket",
-        "kind": "iron",
-        "at": [
-          54.45,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "bollard_1.top",
-        "kind": "iron",
-        "at": [
-          56.15,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "post_2.bar",
-        "kind": "iron",
-        "at": [
-          57.3,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_2.port",
-        "kind": "port",
-        "at": [
-          57.3,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 1
-      },
-      {
-        "id": "post_2.crown",
-        "kind": "iron",
-        "at": [
-          57.3,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_2.bracket",
-        "kind": "iron",
-        "at": [
-          57.75,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "bollard_2.top",
-        "kind": "iron",
-        "at": [
-          59.45,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "post_3.bar",
-        "kind": "iron",
-        "at": [
-          60.6,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_3.port",
-        "kind": "port",
-        "at": [
-          60.6,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 2
-      },
-      {
-        "id": "post_3.crown",
-        "kind": "iron",
-        "at": [
-          60.6,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_3.bracket",
-        "kind": "iron",
-        "at": [
-          61.05,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "bell.bell",
-        "kind": "bell",
-        "at": [
-          62.3,
-          2.04
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "bronze"
-      },
-      {
-        "id": "post_4.bar",
-        "kind": "iron",
-        "at": [
-          63.9,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_4.port",
-        "kind": "port",
-        "at": [
-          63.9,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 3
-      },
-      {
-        "id": "post_4.crown",
-        "kind": "iron",
-        "at": [
-          63.9,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_4.bracket",
-        "kind": "iron",
-        "at": [
-          64.35,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "bollard_3.top",
-        "kind": "iron",
-        "at": [
-          66.05,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "post_5.bar",
-        "kind": "iron",
-        "at": [
-          67.2,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_5.port",
-        "kind": "port",
-        "at": [
-          67.2,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 4
-      },
-      {
-        "id": "bollard_4.top",
-        "kind": "iron",
-        "at": [
-          69.35,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "post_6.bar",
-        "kind": "iron",
-        "at": [
-          70.5,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "post_6.port",
-        "kind": "port",
-        "at": [
-          70.5,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 5
-      },
-      {
-        "id": "high_bell.bell",
-        "kind": "bell",
-        "at": [
-          70,
-          4.51
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "bronze"
-      },
-      {
-        "id": "sign_1.sign",
-        "kind": "sign",
-        "at": [
-          72.2,
-          1.69
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "sign_2.sign",
-        "kind": "sign",
-        "at": [
-          73.7,
-          1.49
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "bollard_5.top",
-        "kind": "iron",
-        "at": [
-          76.8,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "sign_3.sign",
-        "kind": "sign",
-        "at": [
-          77.9,
-          1.39
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "bollard_6.top",
-        "kind": "iron",
-        "at": [
-          78.9,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "lane_bell.bell",
-        "kind": "bell",
-        "at": [
-          80,
-          1.99
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "bronze"
-      },
-      {
-        "id": "sign_4.sign",
-        "kind": "sign",
-        "at": [
-          80.8,
-          1.59
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      }
+      {"id": "post_start.bar", "kind": "iron", "at": [6, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_start.port", "kind": "port", "at": [6, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 0},
+      {"id": "post_start.crown", "kind": "iron", "at": [6, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_start.bracket", "kind": "iron", "at": [6.45, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "start_bollard_1.top", "kind": "iron", "at": [8.4, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "post_square.bar", "kind": "iron", "at": [15.5, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_square.port", "kind": "port", "at": [15.5, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 1},
+      {"id": "post_square.crown", "kind": "iron", "at": [15.5, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_square.bracket", "kind": "iron", "at": [15.95, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_1.bar", "kind": "iron", "at": [27.6, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_1.port", "kind": "port", "at": [27.6, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 2},
+      {"id": "post_1.crown", "kind": "iron", "at": [27.6, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_1.bracket", "kind": "iron", "at": [28.05, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_morning.bar", "kind": "iron", "at": [21.6, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_morning.port", "kind": "port", "at": [21.6, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 3},
+      {"id": "square_bell.bell", "kind": "bell", "at": [12.6, 2.5], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "square_sign_1.sign", "kind": "sign", "at": [17.45, 2.15], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "square_sign_2.sign", "kind": "sign", "at": [18.95, 1.95], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "square_bollard_1.top", "kind": "iron", "at": [14.4, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "square_bollard_2.top", "kind": "iron", "at": [24.8, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "door_bollard_1.top", "kind": "iron", "at": [38.9, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "door_bollard_2.top", "kind": "iron", "at": [45.2, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "door_bell.bell", "kind": "bell", "at": [41.6, 2.45], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "post_2.bar", "kind": "iron", "at": [56.5, 4.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_2.port", "kind": "port", "at": [56.5, 5.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 4},
+      {"id": "post_2.crown", "kind": "iron", "at": [56.5, 5.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_2.bracket", "kind": "iron", "at": [56.95, 5.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_roofs.bar", "kind": "iron", "at": [82, 7], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_roofs.port", "kind": "port", "at": [82, 7.8], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 5},
+      {"id": "post_roofs.crown", "kind": "iron", "at": [82, 8.2], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_roofs.bracket", "kind": "iron", "at": [82.45, 7.7], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_3.bar", "kind": "iron", "at": [104, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_3.port", "kind": "port", "at": [104, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 6},
+      {"id": "post_3.crown", "kind": "iron", "at": [104, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_3.bracket", "kind": "iron", "at": [104.45, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "forge_bollard_1.top", "kind": "iron", "at": [101.6, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "forge_bollard_2.top", "kind": "iron", "at": [111, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "forge_sign.sign", "kind": "sign", "at": [102.6, 1.85], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "seam_bollard_1.top", "kind": "iron", "at": [121.6, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "seam_sign.sign", "kind": "sign", "at": [124, 2.05], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "seam_bell.bell", "kind": "bell", "at": [134, 4.97], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "post_4.bar", "kind": "iron", "at": [136, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_4.port", "kind": "port", "at": [136, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 7},
+      {"id": "post_4.crown", "kind": "iron", "at": [136, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_4.bracket", "kind": "iron", "at": [136.45, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_5.bar", "kind": "iron", "at": [150.5, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_5.port", "kind": "port", "at": [150.5, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 8},
+      {"id": "post_5.crown", "kind": "iron", "at": [150.5, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_5.bracket", "kind": "iron", "at": [150.95, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_tower.bar", "kind": "iron", "at": [176.9, 13.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_tower.port", "kind": "port", "at": [176.9, 14.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 9},
+      {"id": "post_tower.crown", "kind": "iron", "at": [176.9, 14.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_tower.bracket", "kind": "iron", "at": [177.35, 14.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "memory_bell", "kind": "bell", "at": [328, 11.6], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"}
     ],
     "lamps": [
-      {
-        "id": "post_1",
-        "flame": [
-          54,
-          1.74
-        ],
-        "lit": true,
-        "hour": 1110,
-        "kindled": 1,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "post_2",
-        "flame": [
-          57.3,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "post_3",
-        "flame": [
-          60.6,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "post_4",
-        "flame": [
-          63.9,
-          1.74
-        ],
-        "lit": true,
-        "hour": 430,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "post_5",
-        "flame": [
-          67.2,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          300,
-          540
-        ]
-      },
-      {
-        "id": "post_6",
-        "flame": [
-          70.5,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      }
+      {"id": "lamp_start", "flame": [6, 2.2], "lit": true, "hour": 1127, "kindled": 1, "takes": [-1, -1]},
+      {"id": "lamp_square", "flame": [15.5, 2.2], "lit": true, "hour": 1127, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_1", "flame": [27.6, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_morning", "flame": [21.6, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [300, 360]},
+      {"id": "lamp_2", "flame": [56.5, 5.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_roofs", "flame": [82, 7.8], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_3", "flame": [104, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_4", "flame": [136, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_5", "flame": [150.5, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_tower", "flame": [176.9, 14.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]}
     ],
-    "living": [
-      {
-        "id": "pigeon",
-        "at": [
-          60.95,
-          -0.34
-        ],
-        "radius": 0.12
-      }
-    ],
-    "pigeon": {
-      "path": [
-        60.95,
-        61.4
-      ],
-      "speed": 0.3,
-      "pause_steps": 90
-    }
+    "living": [{"id": "pigeon", "at": [106, 0.12], "radius": 0.12}],
+    "pigeon": {"path": [106, 106.6], "speed": 0.3, "pause_steps": 90}
   },
   "lab": {
     "about": "Chapter 1 Saatli storybook camera framing (lower ground line, richer village & sky vista).",
     "strip": {
-      "start": [
-        29.0,
-        -0.46
-      ],
-      "zone1": [
-        26.6,
-        52.4
-      ],
-      "zone2_x1": 78.0,
-      "zone3_x1": 104.0,
-      "gap": [
-        49.8,
-        52.4
-      ],
-      "reach": [
-        97.6,
-        100.2
-      ],
-      "gap_top_y": 0.14,
-      "gap_low_y": -0.46,
-      "camera_x": [
-        33.0,
-        97.5
-      ]
+      "start": [3, 0],
+      "zone1": [0, 178.5],
+      "zone2_x1": 178.5,
+      "zone3_x1": 178.5,
+      "camera_x": [7.3, 171.2],
+      "gate": [177.9, 12]
     },
     "camera": {
       "distance": 19.0,
@@ -3164,7 +487,8 @@
       "smooth_s": 0.28,
       "fstop": 0.85,
       "sensor_mm": 138
-    }
+    },
+    "combat": true
   },
   "chapter": 1,
   "chapter_title": "I · SAATLİ — DURAN SAAT",
@@ -3175,64 +499,33 @@
   "seams": [
     {
       "id": "seam_1",
-      "at": [
-        55.4,
-        -0.46
-      ],
+      "at": [119.6, 0],
       "z": 4.6,
       "depth_offset": 1.02,
-      "bridge": [
-        49.8,
-        52.4,
-        -0.46
-      ],
+      "bridge": [125, 133.5, 0],
       "asset": "pk_dio_ege",
-      "title": [
-        "Dedenin Atölyesi",
-        "Grandfather’s Workshop"
-      ],
-      "hour_tag": [
-        "18:47 · Akşam Ruhu",
-        "18:47 · Evening Soul"
-      ],
-      "memory_title": [
-        "İki Bardak Çay",
-        "Two Glasses of Tea"
-      ],
+      "title": ["Dedenin Atölyesi", "Grandfather's Workshop"],
+      "hour_tag": ["18:47 · Akşam Ruhu", "18:47 · Evening Soul"],
+      "memory_title": ["İki Bardak Çay", "Two Glasses of Tea"],
       "secret": [
-        "“05:17 kabuğu aralandı — 18:47 akşamı hâlâ sıcak. Tezgahta iki bardak çay, batıda Zaman Köprüsü!”",
-        "“The 05:17 shell parts — 18:47 is still warm. Two glasses of tea; a Time Bridge to the west.”"
+        "“05:17 kabuğu aralandı — 18:47 akşamı hâlâ sıcak. Tezgahta iki bardak çay, doğuda Zaman Köprüsü!”",
+        "“The 05:17 shell parts — 18:47 is still warm. Two glasses of tea; a Time Bridge to the east.”"
       ],
+      "dungeon": "dungeon_1",
       "reach": 4.1
     },
     {
       "id": "seam_2",
-      "at": [
-        94,
-        0.14
-      ],
+      "at": [67, 0],
       "z": 4.6,
       "depth_offset": 1.02,
-      "bridge": [
-        97.6,
-        100.2,
-        0.14
-      ],
+      "bridge": [69.6, 71.6, 0],
       "asset": "pk_dio_ege",
-      "title": [
-        "Liman Fırını",
-        "Harbour Bakery"
-      ],
-      "hour_tag": [
-        "05:17 · İlk Ekmek",
-        "05:17 · First Bread"
-      ],
-      "memory_title": [
-        "Sıcak Çörek Buharı",
-        "Steam of Warm Rolls"
-      ],
+      "title": ["Liman Fırını", "Harbour Bakery"],
+      "hour_tag": ["05:17 · İlk Ekmek", "05:17 · First Bread"],
+      "memory_title": ["Sıcak Çörek Buharı", "Steam of Warm Rolls"],
       "secret": [
-        "“05:17’de donan fırının akşam ruhu uyandı — Liman Kulesi’ne Zaman Köprüsü kuruldu!”",
+        "“05:17'de donan fırının akşam ruhu uyandı — Liman Kulesi'ne Zaman Köprüsü kuruldu!”",
         "“The evening soul of the 05:17 bakery wakes — a Time Bridge to the Harbour Tower.”"
       ],
       "reach": 4.1
@@ -3240,36 +533,118 @@
   ],
   "townsperson": {
     "asset": "pk_npc_ege",
-    "x": 61.6,
+    "x": 108.5,
     "z": 0.85,
-    "name": [
-      "Rahmi Usta · Fırıncı",
-      "Rahmi Usta · the baker"
-    ],
+    "name": ["Rahmi Usta · Fırıncı", "Rahmi Usta · the baker"],
     "before": [
-      [
-        "Hamur acele sevmez, kızım. Saat de öyleydi.",
-        "Dough doesn’t like to be hurried, my girl. Neither did the clock."
-      ],
-      [
-        "Kule beşi on yedi geçe durdu. İlk ekmek o sırada fırından yeni çıkmıştı.",
-        "The tower stopped at seventeen past five. The first loaves had just come out."
-      ],
-      [
-        "Deden her sabah o saatte uğrardı. Fenerini hâlâ ben doldururum.",
-        "Your grandfather came by at that hour every morning. I still fill his lantern."
-      ]
+      ["Hamur acele sevmez, kızım. Saat de öyleydi.", "Dough doesn't like to be hurried, my girl. Neither did the clock."],
+      ["Kule beşi on yedi geçe durdu. İlk ekmek o sırada fırından yeni çıkmıştı.", "The tower stopped at seventeen past five. The first loaves had just come out."],
+      ["Deden her sabah o saatte uğrardı. Fenerini hâlâ ben doldururum.", "Your grandfather came by at that hour every morning. I still fill his lantern."]
     ],
     "after": [
-      [
-        "Kulenin gölgesi yine kayıyor. Hamur da kabardı, bak.",
-        "The tower’s shadow is moving again. And look, the dough has risen."
-      ],
-      [
-        "Sabri Efendi görseydi bir şey demezdi. Çayını koyardı, o kadar.",
-        "Sabri Efendi wouldn’t have said a word. He’d have poured your tea, that’s all."
-      ]
+      ["Kulenin gölgesi yine kayıyor. Hamur da kabardı, bak.", "The tower's shadow is moving again. And look, the dough has risen."],
+      ["Sabri Efendi görseydi bir şey demezdi. Çayını koyardı, o kadar.", "Sabri Efendi wouldn't have said a word. He'd have poured your tea, that's all."]
     ],
     "talk_range": 2.2
+  },
+  "regions": [
+    {"id": "street", "x": [0, 178.5], "camera_x": [7.3, 171.2], "look": "street", "entry": [3, 0]},
+    {"id": "dungeon_1", "x": [280, 345], "camera_x": [287.3, 337.7], "look": "memory", "entry": [283, 0], "door": [334, 10], "seam": "seam_1", "bell": {"point": "memory_bell", "ability": "ember_dash", "cores": 1, "bridge": "time_bridge", "reach": 1.5, "reach_up": 3}}
+  ],
+  "combat": {
+    "seed": 11,
+    "view_half": 7.5,
+    "lokum": {"at": [1.4, 0], "lokum_hour": "18:30"},
+    "foes": [
+      {"id": "square_moth_1", "kind": "moth", "at": [19, 2.6], "hour": "05:17", "pair": 1},
+      {"id": "square_moth_2", "kind": "moth", "at": [23.4, 2.3], "hour": "05:17", "pair": 1},
+      {"id": "alley_beetle", "kind": "beetle", "at": [33.5, 0], "patrol": [30.8, 36.2], "hour": "05:17"},
+      {"id": "alley_moth", "kind": "moth", "at": [37.4, 2.6], "hour": "05:17"},
+      {"id": "balconies_moth_1", "kind": "moth", "at": [65, 6.4], "hour": "05:17", "pair": 2},
+      {"id": "balconies_moth_2", "kind": "moth", "at": [68.6, 6.8], "hour": "05:17", "pair": 2},
+      {"id": "roofs_crow", "kind": "crow", "at": [85.4, 10.6], "hour": "05:17"},
+      {"id": "roofs_moth", "kind": "moth", "at": [98, 7.4], "hour": "05:17"},
+      {"id": "arcade_beetle", "kind": "beetle", "at": [147.5, 0], "patrol": [146.3, 149.1], "hour": "05:17"},
+      {"id": "arcade_moth_1", "kind": "moth", "at": [146.9, 2.8], "hour": "05:17", "pair": 3},
+      {"id": "arcade_moth_2", "kind": "moth", "at": [148.7, 2.4], "hour": "05:17", "pair": 3},
+      {"id": "hall_a_beetle", "kind": "beetle", "at": [294.5, 0], "patrol": [292, 297], "hour": "05:17"},
+      {"id": "hall_a_moth_1", "kind": "moth", "at": [293, 2.6], "hour": "05:17", "pair": 4},
+      {"id": "hall_a_moth_2", "kind": "moth", "at": [296.5, 2.4], "hour": "05:17", "pair": 4},
+      {"id": "crown_c_elder_moth", "kind": "moth", "at": [290, 12.6], "elder": true, "hour": "05:17", "fragment": true},
+      {"id": "crown_c_moth", "kind": "moth", "at": [295, 12.2], "hour": "05:17"}
+    ],
+    "breakables": [
+      {"id": "start_crate_1", "kind": "crate", "at": [9.6, 0], "loot": 3},
+      {"id": "start_crate_2", "kind": "crate", "at": [10.5, 0], "loot": 4},
+      {"id": "start_balcony_crate", "kind": "crate", "at": [9.2, 3], "loot": 5},
+      {"id": "square_crate_1", "kind": "crate", "at": [28.4, 0], "loot": 4},
+      {"id": "square_balcony_crate", "kind": "crate", "at": [25.3, 3.2], "loot": 4},
+      {"id": "alley_crate_1", "kind": "crate", "at": [29.6, 0], "loot": 3},
+      {"id": "door_balcony_crate", "kind": "crate", "at": [41, 3.3], "loot": 4},
+      {"id": "stair_crate_1", "kind": "crate", "at": [58.2, 3], "loot": 4},
+      {"id": "balconies_lane_crate_1", "kind": "crate", "at": [60.5, 0], "loot": 3},
+      {"id": "balconies_lane_crate_2", "kind": "crate", "at": [64, 0], "loot": 4},
+      {"id": "balconies_crate_1", "kind": "crate", "at": [70.4, 4.6], "loot": 5},
+      {"id": "balconies_niche", "kind": "niche", "at": [65.6, 4.4], "loot": 20},
+      {"id": "roofs_niche", "kind": "niche", "at": [85.4, 8.8], "loot": 25},
+      {"id": "roofs_crate_1", "kind": "crate", "at": [75.6, 5.2], "loot": 4},
+      {"id": "roofs_crate_2", "kind": "crate", "at": [98.8, 5.2], "loot": 5},
+      {"id": "forge_crate_1", "kind": "crate", "at": [104.6, 0], "loot": 3},
+      {"id": "forge_crate_2", "kind": "crate", "at": [113.4, 0], "loot": 4},
+      {"id": "forge_crate_3", "kind": "crate", "at": [114.3, 0], "loot": 3},
+      {"id": "forge_balcony_crate", "kind": "crate", "at": [111.5, 3.4], "loot": 5},
+      {"id": "seam_niche", "kind": "niche", "at": [116.2, 0], "loot": 22},
+      {"id": "seam_crate_1", "kind": "crate", "at": [118, 0], "loot": 4},
+      {"id": "seam_crate_2", "kind": "crate", "at": [123.6, 0], "loot": 3},
+      {"id": "arcade_crate_1", "kind": "crate", "at": [146.1, 0], "loot": 4},
+      {"id": "arcade_crate_2", "kind": "crate", "at": [135.5, 0], "loot": 3},
+      {"id": "arcade_crate_3", "kind": "crate", "at": [136.9, 0], "loot": 4},
+      {"id": "tower_crate_1", "kind": "crate", "at": [171.5, 6.2], "loot": 4},
+      {"id": "tower_crate_2", "kind": "crate", "at": [175.3, 4.2], "loot": 3},
+      {"id": "hall_a_crate_1", "kind": "crate", "at": [291.6, 0], "loot": 3},
+      {"id": "hall_a_crate_2", "kind": "crate", "at": [301.6, 0], "loot": 4},
+      {"id": "hall_a_crate_3", "kind": "crate", "at": [297.2, 0], "loot": 4},
+      {"id": "gallery_b_crate_1", "kind": "crate", "at": [286.6, 5], "loot": 3},
+      {"id": "crown_c_niche", "kind": "niche", "at": [341, 10], "loot": 20},
+      {"id": "crown_c_crate_1", "kind": "crate", "at": [330.5, 10], "loot": 4},
+      {"id": "crown_c_crate_2", "kind": "crate", "at": [337.5, 10], "loot": 5},
+      {"id": "crown_c_crate_3", "kind": "crate", "at": [299, 10], "loot": 3}
+    ],
+    "hazards": [
+      {"id": "arcade_teeth_1", "min": [138.9, 0], "max": [140.1, 0.3], "pogo": false},
+      {"id": "arcade_teeth_2", "min": [141.5, 0], "max": [142.7, 0.3], "pogo": false},
+      {"id": "arcade_teeth_3", "min": [144.1, 0], "max": [145.3, 0.3], "pogo": false}
+    ],
+    "bulbs": [
+      {"id": "square_bulb_1", "at": [20.4, 3.3]},
+      {"id": "square_bulb_2", "at": [22.8, 3.3]},
+      {"id": "forge_bulb_1", "at": [105, 3.6]},
+      {"id": "forge_bulb_2", "at": [107.4, 3.6]},
+      {"id": "tower_bulb_1", "at": [173.4, 7.4]},
+      {"id": "tower_bulb_2", "at": [173.4, 11.4]},
+      {"id": "gallery_b_bulb_1", "at": [290, 6.4]},
+      {"id": "gallery_b_bulb_2", "at": [292, 6.4]},
+      {"id": "gallery_b_bulb_3", "at": [294, 6.4]},
+      {"id": "gallery_b_bulb_4", "at": [296, 6.4]}
+    ],
+    "arena": {"keeper": "golge_bekcisi", "x0": 151.9, "x1": 167.4, "floor_y": 0, "enter_x": 154.1, "home": [162.5, 0]},
+    "guardian": {"keeper": "muhafiz_saatli", "x0": 306, "x1": 324, "floor_y": 10, "enter_x": 308.5, "home": [318, 10]},
+    "ground_lamps": [
+      {"id": "dg_lamp_1", "x": 285, "y": 0},
+      {"id": "dg_lamp_2", "x": 301.5, "y": 10}
+    ],
+    "plates": [
+      {"id": "door_plate", "min": [43, 0], "max": [44, 0.1]},
+      {"id": "hall_a_plate", "min": [287, 0], "max": [288, 0.1]}
+    ],
+    "geometry": [
+      {"id": "door_door", "kind": "door", "plate": "door_plate"},
+      {"id": "hall_a_door", "kind": "door", "plate": "hall_a_plate"},
+      {"id": "time_bridge", "kind": "bridge", "a": [124.85, 0], "b": [133.65, 0]}
+    ],
+    "platforms": [
+      {"id": "hall_a_gear", "a": [300, 1.9], "b": [301.6, 1.9], "travel": [0, 3.1], "period_steps": 300, "phase_steps": 0}
+    ],
+    "tower_lamp": "lamp_tower"
   }
 }

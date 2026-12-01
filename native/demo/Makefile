@@ -30,6 +30,10 @@
 #   make -C native/demo playthrough   regenerate native/demo/playthrough.txt (gcc20)
 #   make -C native/demo replay        regenerate Sunturn/Content/Sunturn/Data/probe_demo_replay.txt (gcc20)
 #   make -C native/demo previews      regenerate previews/demo1/*.png (draw_state.py, needs the venv)
+#   make -C native/demo levels        the content pass: tools/levels' checks once (build.py 1 --check: chapter I's file is what its
+#                                     description builds; the Python tests: the modules, the builder, reach.py's model and
+#                                     chapter I's reachability), needs the venv
+#   make -C native/demo chapter_record regenerate chapter I's bot record (chapter_bot.cpp, gcc20) and the variant it is made on
 #   make -C native/demo clean
 #
 # Configurations: gcc17 gcc20 clang17 clang20 (TECH_SPEC 4.1 warning flags) and asan
@@ -92,6 +96,15 @@ DIGEST_LAB_FORGE := ec66d89d7fe848a7
 DIGEST_LAB_DEATH := 53ecae4ea9175513
 DIGEST_LAB_DUNGEON := 28f46c662a41fde6
 
+# The content pass (2026-12-01): chapter I's bot record (chapter_bot.cpp: make chapter_record), pinned here and in test_chapters.cpp.
+# Since integration B's merge (the director, 2026-12-01 23:10): made on chapter I itself (Data/probe_feel.json); the bot plays
+# from the start lamp through the street, the memory dungeon and its bell (Kor Atilmasi), the ember-dash run and the keeper
+# to the summit lamp (15366 steps). probe_chapter1_stage1.json (the chapter without the bell's data) is kept for its read test.
+DIGEST_CHAPTER1 := 6b356f0139d8d0dc
+CH1_RECORD := chapter1_record.txt
+CH1_DATA := $(DATA)
+CH1_STEM := probe_feel
+
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
             $(CORE_DIR)/st_feel.cpp $(CORE_DIR)/st_body.cpp $(CORE_DIR)/st_strike.cpp $(CORE_DIR)/st_feedback.cpp \
@@ -122,7 +135,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -191,13 +204,21 @@ $(BUILD)/$(1)/combat_lab_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_combat_lab
 	@echo "  LD  [$(1)] combat_lab_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
+$(BUILD)/$(1)/chapter_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_chapters.o
+	@echo "  LD  [$(1)] chapter_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+$(BUILD)/$(1)/chapter_bot: $$($(1)_OBJ) $(BUILD)/$(1)/tools/chapter_bot.o
+	@echo "  LD  [$(1)] chapter_bot"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
 $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
           $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests \
-          $(BUILD)/$(1)/wear_tests $(BUILD)/$(1)/play_tests $(BUILD)/$(1)/combat_lab_tests
+          $(BUILD)/$(1)/wear_tests $(BUILD)/$(1)/play_tests $(BUILD)/$(1)/combat_lab_tests $(BUILD)/$(1)/chapter_tests
 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
@@ -364,25 +385,33 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@echo "        [$(1)] combat lab records ($(COMBAT_LAB_RECORDS)): identical to Content/Sunturn/Data/combat_lab_*_replay.txt; feel_tool loads their probe and replays each byte for byte"
 	@cd $(REPO) && $(PY) native/demo/make_probe_combat_lab.py --check > /dev/null || \
 	  (echo "*** Content/Sunturn/Data/probe_combat_lab.json differs from what native/demo/make_probe_combat_lab.py writes (make -C native/demo probe_combat_lab)"; exit 1)
+	@$(BUILD)/$(1)/chapter_tests --data $(DATA) --demo . > $(BUILD)/$(1)/chapter_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/chapter_test.log; echo "*** the chapters' tests (the content pass) FAILED in configuration $(1)"; exit 1)
+	@grep "chapter I record" $(BUILD)/$(1)/chapter_test.log | sed 's/^  /        [$(1)] /'
+	@$(BUILD)/$(1)/feel_tool replay $(CH1_RECORD) --data $(CH1_DATA) > $(BUILD)/$(1)/chapter1_replay.log 2>&1 && \
+	 grep -q "end digest $(DIGEST_CHAPTER1) expected $(DIGEST_CHAPTER1) OK" $(BUILD)/$(1)/chapter1_replay.log || \
+	  (tail -n 5 $(BUILD)/$(1)/chapter1_replay.log; echo "*** chapter I's record does not replay to $(DIGEST_CHAPTER1) in configuration $(1) (make -C native/demo chapter_record)"; exit 1)
+	@echo "        [$(1)] chapter I's record (the content pass): feel_tool loads its probe and replays it byte for byte to $(DIGEST_CHAPTER1)"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
          $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
-         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d $(BUILD)/$(1)/tools/test_combat_lab.d
+         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d $(BUILD)/$(1)/tools/test_combat_lab.d \
+         $(BUILD)/$(1)/tools/test_chapters.d $(BUILD)/$(1)/tools/chapter_bot.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
 all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
      $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests \
-     $(BUILD)/$(c)/play_tests $(BUILD)/$(c)/combat_lab_tests)
+     $(BUILD)/$(c)/play_tests $(BUILD)/$(c)/combat_lab_tests $(BUILD)/$(c)/chapter_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
 
-test: lint
+test: lint levels
 	@$(MAKE) --no-print-directory -j$(JOBS) $(foreach c,$(CONFIGS),run-$(c))
 	@for c in $(CONFIGS); do cmp -s $(BUILD)/gcc20/feel_b_trace_1.txt $(BUILD)/$$c/feel_b_trace_1.txt || \
 	  { echo "*** --trace feel (phase B): configuration $$c traced differently from gcc20"; exit 1; }; done
@@ -409,6 +438,18 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
 	@$(BUILD)/gcc20/feel_tool play-breath --data $(DATA) --record $(FEEL_REPLAY_BREATH) > feel_playthrough_breath.txt
 	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
+
+levels:
+	@$(PY) $(REPO)/tools/levels/build.py 1 --check
+	@$(PY) -m unittest discover -s $(REPO)/tools/levels/tests > $(BUILD)/levels_test.log 2>&1 || \
+	  (cat $(BUILD)/levels_test.log; echo "*** tools/levels' tests FAILED (python -m unittest discover -s tools/levels/tests -v)"; exit 1)
+	@tail -n 3 $(BUILD)/levels_test.log | sed 's/^/        [levels] /'
+
+chapter_record: $(BUILD)/gcc20/chapter_bot
+	@$(PY) $(REPO)/tools/levels/build.py 1 --route chapter1_route.txt
+	@$(PY) $(REPO)/tools/levels/build.py 1 --no-bell --out probe_chapter1_stage1.json
+	@$(BUILD)/gcc20/chapter_bot --data $(CH1_DATA) --probe $(CH1_STEM) --route chapter1_route.txt --record $(CH1_RECORD)
+	@echo "wrote native/demo/$(CH1_RECORD) on $(CH1_DATA)/$(CH1_STEM).json (pin its digest: DIGEST_CHAPTER1 here, chapter1_digest in test_chapters.cpp)"
 
 play_record: $(BUILD)/gcc20/play_tests
 	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record
