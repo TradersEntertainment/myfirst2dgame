@@ -53,7 +53,10 @@ def sites_of(note):
 def token_of_member(member):
     name = member.get("name", "")
     if name.startswith("operator") and len(name) > len("operator"):
-        return name[len("operator"):]
+        symbol = name[len("operator"):]
+        # A subscript is called as X[i], never written "[]": its line must hold the opening bracket (FString's
+        # operator[], v1.0 sprint). Every other operator is written as its symbol.
+        return "[" if symbol == "[]" else symbol
     return name.split("::")[-1]
 
 

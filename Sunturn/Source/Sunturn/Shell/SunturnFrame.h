@@ -21,6 +21,8 @@ struct FSunturnInput
 	float MoveX = 0.0f;        // -1..1 (A/D, arrows, left stick X)
 	float MoveY = 0.0f;        // -1..1 (W/S, arrows, left stick Y), +1 = up
 	bool bHurry = false;       // Shift / right trigger
+	bool bPadWalk = false;     // right trigger only: the feel lab's walk (rework 15.6: the keyboard's Shift is the dash there)
+	bool bDashPressed = false; // edge: Left Shift went down (rework 15.6: the feel lab's dash; kept until consumed)
 	bool bAstrolabe = false;   // Tab held / left trigger held
 	float TurnAxis = 0.0f;     // -1..1 continuous hour turning (LB/RB, or A/D while Tab is held)
 	float TurnNotches = 0.0f;  // mouse wheel notches since the last frame (+ = forward in time)

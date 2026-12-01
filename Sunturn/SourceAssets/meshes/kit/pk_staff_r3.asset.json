@@ -1,0 +1,144 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_staff_r3",
+  "set": "kit",
+  "category": "hero_prop",
+  "tags": [
+    "kit",
+    "staff",
+    "held"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_staff_r3.glb",
+  "fileBytes": 2103692,
+  "glb_sha1": "d49ff6557a277b33fd0c4b76a65a0c55f9c75fd2",
+  "bounds": {
+    "min": [
+      -0.1586,
+      -0.8,
+      -0.138
+    ],
+    "max": [
+      0.165,
+      1,
+      0.1408
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.3236,
+    1.8,
+    0.2787
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 19844,
+  "budget": 20000,
+  "materials": [
+    "opaque_staff"
+  ],
+  "textures": [
+    {
+      "name": "Color_01a22806-bc99-7b88-8807-67ec331636cc",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 487961
+    },
+    {
+      "name": "ORM_01a22806-bc99-7b88-8807-67ec331636cc",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 407980
+    },
+    {
+      "name": "NormalGL_01a22806-bc99-7b88-8807-67ec331636cc",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 552284
+    }
+  ],
+  "sockets": {
+    "light_lantern": {
+      "pos": [
+        0.0,
+        0.802,
+        0.0
+      ],
+      "color": "#FFB76B",
+      "cd": 6.0,
+      "radius": 2.5
+    }
+  },
+  "preview": "previews/assets/kit/pk_staff_r3.jpg",
+  "generator": "pipeline/cozykit/staff.py",
+  "source_hash": "9a8eee828f73e0a62f1676230cbc3c34a7ae5774",
+  "kit_version": "1.0",
+  "notes": "her staff (figure round 3b, fig4-s-2, the owner's choice: pipeline/_explore/lale_round3/r3_staff/model_retry.glb), decoded, one uniform scale to 1.80 m (x 1.8000 of the generator's unit), the shaft's axis turned onto +Y (0.40 degrees), the origin the grip 0.80 m above the butt; in Unreal local +Z runs from the grip to the lantern and local +X looks out of the clock's face; drawn at her picture scale 0.78 (Data/body.json)",
+  "grip": {
+    "about": "Her grip on the staff, scene metres at her full size (S: +X right, +Y up, +Z away from the camera). origin: the point of the shaft's axis where her right fist closes. axis: from the grip toward the lantern (Unreal local +Z). face: out of the clock's face (Unreal local +X; the shell turns it toward the camera). tip: the lantern's middle, where the game puts the flame (= sockets.light_lantern). The game draws the staff at picture_scale with her body (Data/body.json \"picture\" \"scale\"); SunturnBody.cpp reads this block from the copy in Data/body/.",
+    "origin": "grip",
+    "axis": [
+      0,
+      1,
+      0
+    ],
+    "face": [
+      1.0,
+      -0.007,
+      0.0
+    ],
+    "length_m": 1.8,
+    "grip_from_butt_m": 0.8,
+    "butt": [
+      0.0,
+      -0.8,
+      0.0
+    ],
+    "top": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "tip": [
+      0.0,
+      0.802,
+      0.0
+    ],
+    "clock_centre": [
+      0.0,
+      0.604,
+      0.0
+    ],
+    "clock_diameter_m": 0.2787,
+    "shaft_radius_m": 0.0194,
+    "shaft_top": [
+      0.0,
+      0.28,
+      0.0
+    ],
+    "picture_scale": 0.78,
+    "source": "pipeline/_explore/lale_round3/r3_staff/model_retry.glb",
+    "source_key": "fig4-s-2",
+    "source_sha1": "8ec2dd7d11e2e398b2d2106b468d24f7289538a1",
+    "source_extensions": [
+      "KHR_mesh_quantization",
+      "EXT_meshopt_compression"
+    ]
+  }
+}

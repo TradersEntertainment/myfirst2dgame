@@ -98,6 +98,9 @@ public:
 	bool EndsWith(const FString& InSuffix) const;                                   // round 9, SunturnProbeKf1.cpp:116
 	static FString Join(const TArray<FString>& Range, const TCHAR* Separator);      // round 9, SunturnScenery.cpp:155
 	void Reset();                                                                   // round 11, SunturnSkelTest.cpp:468
+	// v1.0 sprint (2026-12-01), the same rule: the const subscript (no non-const overload) and Left(Count).
+	const TCHAR& operator[](int32 Index) const;                                     // v1.0, SunturnProbeNpcs.cpp:178
+	FString Left(int32 Count) const;                                                // v1.0, SunturnProbeNpcs.cpp:182
 	FString& operator+=(const FString& Str);
 	FString& operator+=(const TCHAR* Str);
 

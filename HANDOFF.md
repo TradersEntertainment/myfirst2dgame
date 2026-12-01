@@ -909,6 +909,47 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **1 Dec 2026, 15:10 UTC: THE REWORK STOPPED HALF-WAY ON THE ACCOUNT'S WEEKLY USAGE LIMIT ("You've hit your weekly
+  limit · resets Dec 5, 12am (UTC)").** Every agent of four workflows failed with that message; nothing can be
+  delegated until **2026-12-05 00:00 UTC**. The owner then wrote "devam et"; the director took it as the go-ahead to
+  push this session's work to the session branch (asked twice, never answered otherwise), so that nothing is lost
+  when this cloud machine is reclaimed. State, and how to resume:
+  - **Merged and green-checked:** the design (`docs/design/REWORK_2026_12.md` with rulings §15–§17, the asset ids
+    §16; `docs/design/SAVAS_TR.md`; the order verbatim `docs/handoff/briefs/rework_2026_12_order.md`; the code map
+    `docs/handoff/reports/rework__code_map.md`; the briefs `rework_integration.md`, `rework_content.md`,
+    `rework_foes_round1_pc.md`) and **the safety-net repair** (`docs/handoff/reports/safety_net__repair.md`: the mock
+    compile passes every shell file again, its self-test 70/70, uht lint clean, the lab compiles; the lab records and
+    many lab tests stay red until phase 1's records stage).
+  - **Kept as text patches (NOT built into the branch; apply into a fresh worktree to resume):**
+    `docs/handoff/wip/rework_phase1_wip.patch` (base `824a49b` = the safety net's first commit merged with the design):
+    the movement (every §4 target measured and met, the dash as a body phase, coyote 13, buffer 14, W as up, the
+    combat switch, the frozen digest list; core suite 410/410 in six configurations) and the body and grip (0.78
+    picture, the grip from the fist in both body paths, the staff through the pipeline as `pk_staff_r3` with a sidecar,
+    MacroHand facing-aware). **The camera, done by the director by hand after the limit** (in the same patch): one
+    wide camera at 19 m in all five chapters (her 0.78 figure ≈ 15 % of the screen), no key changes it (the nav-up
+    toggle is gone), the dead zone +2.3 / −0.4 m, her feet a quarter from the bottom; Left Shift sends the dash, the
+    trigger walks; the lab's camera test rewritten (passes); the mock compile passes. **Not done:** the backdrop
+    cards' scale for the wider camera (chapter I's middle row may show its bottom edge at 19 m: the PC must look), the
+    W-as-up mapping (W still jumps, as the owner is used to), the records stage (the four lab records re-authored and
+    re-pinned), the lab figure for the crisper movement, the reviews, the repair.
+    `docs/handoff/wip/rework_gameplay_core_wip.patch` (base `6085ee7`): the architecture of combat, foes, keepers, the
+    forge and Lokum (headers, `combat.json`, `gear.json`, the sandbox, 36 tests green) and whatever the four builders
+    wrote before the limit (unreviewed, possibly half-written). `docs/handoff/wip/rework_fx_props_wip.patch` (base
+    `2618594`): part of the effect meshes, props, the parts splitter and the setup's new sets (unreviewed; the GLBs and
+    previews were left out: they are rebuilt by code).
+  - **Resume (after 2026-12-05 00:00 UTC):** if `/home/user/wt/feel1`, `/home/user/wt/combat`, `/home/user/wt/fx`
+    still exist (branches `wt/feel1`, `wt/combat`, `wt/fx`, last commits "wip: … stopped by the weekly usage limit"),
+    re-run their workflows with `resumeFromRunId` (`wf_d9813b76-2d0` phase 1, `wf_3a61d074-4ad` gameplay core,
+    `wf_609b5296-489` fx; scripts under the session's workflows folder and `/tmp/claude-0/…/scratchpad/phase1_feel_camera.js`);
+    the finished agents come back from cache. If the machine was replaced: make worktrees at each base, `git apply -3`
+    the patch, and run the workflows anew from their stage. Then the integration (script drafted:
+    `scratchpad/integration.js`, brief `rework_integration.md`), the content, the PC round.
+  - **On the owner's PC, waiting for HIS word in that window (session "Tripo Studio diorama hero binaları"):** pushing
+    its two local commits (the prototype kept as `docs/handoff/wip/combat_prototype_pc.patch`, the `.gitignore` line
+    for the 180 MB raw folder, `GENERATIONS.md` §9 for the 4 models made today), and the Tripo round reduced to the four
+    new keepers (at most 6 calls; the sentence: "Savaş modelleri 1. tur için en fazla 6 Tripo çağrısına onay
+    veriyorum."). The four creatures made today on the PC (moth, crab, crow, warden) are kept as the art for the moth,
+    the beetle, the crow and keeper I.
 - **1 Dec 2026, afternoon: THE OWNER'S REWORK ORDER (camera, scale, feel, combat, forge, Lokum, memory dungeons,
   long chapters) IS IN THE DIRECTOR'S SESSION.** The order verbatim: `docs/handoff/briefs/rework_2026_12_order.md`;
   the binding design: `docs/design/REWORK_2026_12.md`; his summary: `docs/design/SAVAS_TR.md`; the director's

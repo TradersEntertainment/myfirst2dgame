@@ -16,7 +16,8 @@ Out, under the repository (or --out R):
   Sunturn/SourceAssets/bodies/body_<tag>.asset.json   the sidecar (cozykit-body/1): both routes with bytes and SHA-1,
                                                 every bone (rest order) with its parent, the textures, the rest file's SHA-1
   Sunturn/Content/Sunturn/Data/body/rest_<tag>.json   a byte copy of her rest file (the lab reads it in the game)
-  Sunturn/Content/Sunturn/Data/body.json        which figure the game wears (st_lab_wear.h): tag, asset, rest
+  Sunturn/Content/Sunturn/Data/body.json        which figure the game wears (st_lab_wear.h): tag, asset, rest; its
+                                                "picture" (how the shell draws her: SunturnBody.cpp) is kept as it is
 The editor setup (Content/Python/sunturn_setup) imports the routes in the order of config.BODY_ROUTES into
 /Game/Sunturn/Gen/Body/<asset>/ (cooked: under Gen) and lists the skeletal mesh in gen_manifest.json "skeletal".
 
@@ -212,6 +213,16 @@ def ship(tag, out_root=None, fbx=True, log=print):
     _write_if_changed(os.path.join(dd, 'body', 'rest_%s.json' % tag), rest_raw)
     wear = {'format': DATA_FORMAT, 'tag': tag, 'asset': aid, 'rest': 'body/rest_%s.json' % tag,
             'rest_source': 'pipeline/body/rest_%s.json' % tag}
+    # her picture (the shell's scale, clip speeds, squash and the staff's carry: "picture") is the game's own tuning, not
+    # the figure's: a new ship keeps it as it is
+    old = os.path.join(dd, 'body.json')
+    if os.path.exists(old):
+        try:
+            kept = json.loads(_read(old).decode('utf-8')).get('picture')
+        except (ValueError, AttributeError):
+            kept = None
+        if kept is not None:
+            wear['picture'] = kept
     _write_if_changed(os.path.join(dd, 'body.json'), json.dumps(wear, indent=1) + '\n')
     log('[body] %s: %s; %d bones, %d triangles, textures %s; data body.json + body/rest_%s.json' % (
         aid, ', '.join('%s %d bytes' % (r['route'], r['bytes']) for r in routes), len(names), tris,

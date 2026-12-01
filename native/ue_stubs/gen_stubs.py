@@ -62,6 +62,11 @@ CORE_WRAPPERS = {
     "Templates/SharedPointer.h": ("_stub/sharedptr.h", ["TSharedPtr", "TSharedRef", "MakeShared"]),
     "Misc/Char.h": ("_stub/char.h", ["FChar"]),
     "Misc/CoreMiscDefines.h": ("_stub/base.h", ["CoreMiscDefines"]),   # INDEX_NONE (Round 7)
+    # v1.0 sprint (2026-12-01): UE_BUILD_SHIPPING; FIntPoint (settings screen), FMatrix / FRotationMatrix (the staff)
+    "Misc/Build.h": ("_stub/base.h", ["BuildMacros"]),
+    "Math/IntPoint.h": ("_stub/math.h", ["FIntPoint"]),
+    "Math/Matrix.h": ("_stub/math.h", ["FMatrix"]),
+    "Math/RotationMatrix.h": ("_stub/math.h", ["FRotationMatrix"]),
 }
 
 # CoreMinimal.h pulls in the core containers, strings, math and shared pointers (as the engine's
@@ -72,6 +77,7 @@ COREMINIMAL_INCLUDES = [
     "Math/Vector.h", "Math/Vector2D.h", "Math/Rotator.h", "Math/Quat.h",
     "Math/TransformNonVectorized.h", "Math/Color.h", "Math/Vector4.h", "Math/BoxSphereBounds.h",
     "Math/UnrealMathUtility.h", "Templates/SharedPointer.h", "Misc/Char.h", "Misc/CoreMiscDefines.h",
+    "Misc/Build.h", "Math/IntPoint.h", "Math/Matrix.h", "Math/RotationMatrix.h",
 ]
 
 # Handwritten headers at real engine paths (copied verbatim) and the facts entries they implement.
@@ -162,7 +168,10 @@ HEADERS = {
                                         includes=["UObject/Object.h", "InputCoreTypes.h"]),
     "GameFramework/HUD.h": dict(classes=["AHUD"], includes=["GameFramework/Actor.h", "UObject/ObjectPtr.h"],
                                 fwd=["class UCanvas", "class UFont", "class UTexture", "class APlayerController"]),
-    "GameFramework/GameUserSettings.h": dict(classes=["UGameUserSettings"], includes=["UObject/Object.h"]),
+    # EWindowMode (v1.0 sprint): the Python reference names GameUserSettings.h (the reflected mirror); the C++ enum is in
+    # ApplicationCore's GenericPlatform/GenericWindow.h (5.1 API reference), which the real header includes (by-value
+    # return / parameter type): declared here, without a fixed underlying type (ENUMS).
+    "GameFramework/GameUserSettings.h": dict(classes=["EWindowMode", "UGameUserSettings"], includes=["UObject/Object.h"]),
     "Engine/Engine.h": dict(classes=["GEngine"], includes=["UObject/Object.h"],
                             fwd=["class UFont", "class UGameUserSettings"]),
     "Kismet/GameplayStatics.h": dict(classes=["UGameplayStatics"], includes=["UObject/Object.h"],
@@ -240,10 +249,19 @@ HEADERS = {
     # Round 7 build failed with C2027 "use of undefined type 'USkeleton'" without Animation/Skeleton.h.
     "ReferenceSkeleton.h": dict(classes=["FReferenceSkeleton"]),
     "Engine/SkinnedAsset.h": dict(classes=["USkinnedAsset"], includes=["UObject/Object.h"],
-                                  fwd=["struct FReferenceSkeleton"], pre="STREAMABLE_RENDER_ASSET"),
+                                  fwd=["struct FReferenceSkeleton", "class USkeleton"], pre="STREAMABLE_RENDER_ASSET"),
     "Engine/SkeletalMesh.h": dict(classes=["USkeletalMesh"], includes=["Engine/SkinnedAsset.h"]),
-    "Animation/Skeleton.h": dict(classes=["USkeleton"], includes=["UObject/Object.h"]),
-    "Animation/AnimationAsset.h": dict(classes=["UAnimationAsset"], includes=["UObject/Object.h"], fwd=["class USkeleton"]),
+    "Animation/Skeleton.h": dict(classes=["USkeleton"], includes=["UObject/Object.h"], fwd=["struct FReferenceSkeleton"]),
+    # v1.0 sprint (2026-12-01): sampling Lale's imported clips. FAnimExtractContext's header is Epic's API reference's
+    # (Animation/AnimationAsset.h, reached through AnimSequence.h as in the real build); its constructor takes exactly a
+    # double time here (EXACT_MEMBERS). FSkeletonPoseBoneIndex is only forward-declared by AnimSequence.h (a by-value
+    # parameter): BoneIndices.h provides it, as SunturnBody.cpp includes.
+    "Animation/AnimationAsset.h": dict(classes=["FAnimExtractContext", "UAnimationAsset"], includes=["UObject/Object.h"],
+                                       fwd=["class USkeleton"]),
+    "Animation/AnimSequenceBase.h": dict(classes=["UAnimSequenceBase"], includes=["Animation/AnimationAsset.h"]),
+    "Animation/AnimSequence.h": dict(classes=["UAnimSequence"], includes=["Animation/AnimSequenceBase.h"],
+                                     fwd=["struct FSkeletonPoseBoneIndex"]),
+    "BoneIndices.h": dict(classes=["FSkeletonPoseBoneIndex"]),
     "Components/SkinnedMeshComponent.h": dict(classes=["EBoneSpaces", "USkinnedMeshComponent"],
                                               includes=["Components/MeshComponent.h"], fwd=["class USkinnedAsset"]),
     "Components/PoseableMeshComponent.h": dict(classes=["UPoseableMeshComponent"],
@@ -325,6 +343,10 @@ ENUMS = {
     "EFontCacheType": ("class", "uint8"),   # Engine/Font.h:17-25 (5.8.4); uint8 KNOWN
     "EBoneSpaces": ("namespace", "int32"),  # SkinnedMeshComponent.h:135-147 (5.8.4): enum Type : int, no LocalSpace
     "EDynamicForceFeedbackAction": ("namespace", "int32"),  # PlayerController.h:69 (round-6 prose): enum Type : int
+    # v1.0 sprint: EWindowMode::Type compiled. No fixed underlying type (None): the 5.1 API reference shows a plain
+    # "enum Type" in GenericPlatform/GenericWindow.h and 5.8.4's header is unquoted, so the stricter shape is modelled
+    # (an enum without a fixed type cannot be list-initialised from an int: self-test window-mode-brace-from-int).
+    "EWindowMode": ("namespace", None),
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
     "FFileHelper::EEncodingOptions": ("class", "uint8"),
@@ -372,6 +394,19 @@ TEMPLATE_MEMBERS = {
     ("UWorld", "SpawnActor"):
         "template <class T>\n\tT* SpawnActor(UClass* Class, FVector const& Location, FRotator const& Rotation, "
         "const FActorSpawnParameters& SpawnParameters = stub_def<FActorSpawnParameters>());",
+}
+
+# Generated members that a real build compiled in ONE argument type only ("VERIFIED call form"), where an argument of
+# another type would convert silently: like FMath's call forms in handwritten/_stub/math.h, the stub takes exactly that
+# type (stub_detail::exactly). (class, member name) -> (the facts "cpp" string it replaces, the declaration). gen_stubs
+# stops if the facts entry no longer reads as recorded here, so a changed fact cannot leave a stale declaration behind.
+EXACT_MEMBERS = {
+    # v1.0 sprint: FAnimExtractContext Ctx(SampleT, false) with a double time (commit a7e4c95, SunturnBody.cpp:523). A
+    # float-time constructor is KNOWN beside the double one (Epic's API reference; facts note) and no build has used it,
+    # so a float time must fail here instead of promoting to double (self-test anim-extract-float-time-not-in-facts).
+    ("FAnimExtractContext", "FAnimExtractContext"): (
+        "FAnimExtractContext(double InCurrentTime, bool InbExtractRootMotion)",
+        "template <stub_detail::exactly<double> T>\n\tFAnimExtractContext(T InCurrentTime, bool InbExtractRootMotion);"),
 }
 
 # Facts entries that are documentation only (not C++ declarations).
@@ -453,16 +488,19 @@ def load_facts(repo):
 def enum_block(name, enumerators, indent=""):
     shape, under = ENUMS[name]
     short = name.split("::")[-1]
+    # under None: no fixed underlying type ("enum Type", as UE4's headers wrote it): stricter than ": int", because only
+    # an enum with a fixed type can be list-initialised from an integer (C++17). An enum class always has one (int).
+    base = (" : %s" % under) if under else ""
     lines = []
     vals = ",\n".join("%s\t%s = %d" % (indent + ("\t" if shape == "namespace" else ""), e, i)
                       for i, e in enumerate(enumerators))
     if shape == "namespace":
-        lines.append("%snamespace %s\n%s{\n%s\tenum Type : %s\n%s\t{\n%s,\n%s\t};\n%s}\n" % (
-            indent, short, indent, indent, under, indent, vals, indent, indent))
+        lines.append("%snamespace %s\n%s{\n%s\tenum Type%s\n%s\t{\n%s,\n%s\t};\n%s}\n" % (
+            indent, short, indent, indent, base, indent, vals, indent, indent))
     elif shape == "class":
-        lines.append("%senum class %s : %s\n%s{\n%s,\n%s};\n" % (indent, short, under, indent, vals, indent))
+        lines.append("%senum class %s%s\n%s{\n%s,\n%s};\n" % (indent, short, base, indent, vals, indent))
     else:
-        lines.append("%senum %s : %s\n%s{\n%s,\n%s};\n" % (indent, short, under, indent, vals, indent))
+        lines.append("%senum %s%s\n%s{\n%s,\n%s};\n" % (indent, short, base, indent, vals, indent))
     return "".join(lines)
 
 
@@ -553,8 +591,14 @@ class Gen:
                 nested_enums.setdefault(qual, []).append(cpp.split("::")[-1])
                 continue
             tm = TEMPLATE_MEMBERS.get((name, m["name"]))
+            ex = EXACT_MEMBERS.get((name, m["name"]))
             if tm:
                 decl = tm
+            elif ex:
+                if cpp != ex[0]:
+                    raise SystemExit("gen_stubs: EXACT_MEMBERS entry %s::%s expects the facts to read %r, they read %r"
+                                     % (name, m["name"], ex[0], cpp))
+                decl = ex[1]
             else:
                 decl = cpp
                 if "/" in decl and "operator" not in decl:

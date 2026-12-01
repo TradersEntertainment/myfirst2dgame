@@ -22,6 +22,7 @@
 #include "Misc/Paths.h"
 
 #include "Shell/SunturnAssetLibrary.h"
+#include "Shell/SunturnBody.h"
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
 #include "Shell/SunturnLoc.h"
@@ -221,7 +222,8 @@ namespace
 	{
 		stdemo::LabInput In;
 		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
-		In.walk = Input.bHurry;   // Left Shift (the garden's hurry key) walks; the pad walks below 0.6 deflection
+		In.walk = Input.bPadWalk;   // rework 15.6: the right trigger walks (and the pad below 0.6 deflection); Shift dashes
+		In.dash_pressed = Input.bDashPressed;
 		In.down = Input.bDown;
 		In.jump_held = Input.bJumpHeld;
 		In.jump_pressed = Input.bJumpPressed;
@@ -320,11 +322,11 @@ namespace
 		const int32 H = (HourMin < 0) ? 0 : ((HourMin / 60) % 24);
 		if (H >= 21 || H < 4)
 		{
-			return FLinearColor(0.12f, 1.00f, 0.62f);   // Gece Yeşili (21:00-03:59)
+			return FLinearColor(0.12f, 1.00f, 0.62f);   // Gece Yesili (21:00-03:59)
 		}
 		if (H < 5)
 		{
-			return FLinearColor(0.62f, 0.30f, 1.00f);   // Şafak Öncesi Moru (04:00-04:59)
+			return FLinearColor(0.62f, 0.30f, 1.00f);   // Safak Oncesi Moru (04:00-04:59)
 		}
 		if (H < 10)
 		{
@@ -332,9 +334,9 @@ namespace
 		}
 		if (H < 16)
 		{
-			return FLinearColor(1.00f, 0.90f, 0.14f);   // Öğle Altını (10:00-15:59)
+			return FLinearColor(1.00f, 0.90f, 0.14f);   // Ogle Altini (10:00-15:59)
 		}
-		return FLinearColor(1.00f, 0.36f, 0.05f);       // Akşam Kehribarı (16:00-20:59)
+		return FLinearColor(1.00f, 0.36f, 0.05f);       // Aksam Kehribari (16:00-20:59)
 	}
 
 	FColor HourBandUiColor(int32 HourMin, uint8 Alpha)
@@ -1814,6 +1816,7 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 		FSunturnPlacement Placement;
 		Placement.AssetId = SunturnFiles::Utf8ToString(Card.asset);
 		Placement.Xform.Pos = ToS(Card.pos);
+		Placement.Xform.Scale = ToS(Card.scale);   // the rework (ruling 4): a card's scale for the wider camera, as the kit's pieces do
 		Placement.bCastShadows = Card.shadows;
 		Statics.Add(Placement);
 		FSunturnSlotEmission Emission;
@@ -2722,15 +2725,19 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Out.Lights.Add(Light);
 	}
 	// Dedicated soft front/rim key light following Lale so her teal coat, face, and brass pauldrons gleam naturally in dusk.
+	// The rework draws her at her picture scale (SunturnBody::PictureScale, 0.78): the lights that follow her are lowered
+	// with her, measured from her feet (the lab's figure may still stand at her full size): the key 0.55 m above her
+	// pelvis (0.86 m at her full size), 0.35 ahead and 1.40 toward the camera, all x the scale; the path light's height.
+	const float HerScale = SunturnBody::PictureScale();
 	if (bBodyShown)
 	{
 		FSunturnLightState HeroLight;
 		HeroLight.Id = 5190;
 		const float FaceSign = FeelLab.body().facing < 0 ? -1.0f : 1.0f;
 		HeroLight.Pos = FSunturnVecS(
-			FeelWorld.body.pelvis.x + FaceSign * 0.35f,
-			FeelWorld.body.pelvis.y + 0.55f,
-			FeelWorld.body.pelvis.z - 1.40f);
+			FeelWorld.body.pelvis.x + FaceSign * 0.35f * HerScale,
+			FeelLab.body().pos.y + (0.86f + 0.55f) * HerScale,
+			FeelWorld.body.pelvis.z - 1.40f * HerScale);
 		HeroLight.Color = FLinearColor(0.98f, 0.92f, 0.84f);
 		HeroLight.IntensityCd = 3.2f;
 		HeroLight.RadiusM = 3.6f;
@@ -2744,7 +2751,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		PathLight.Id = 5192;
 		PathLight.Pos = FSunturnVecS(
 			FeelLab.body().pos.x + FaceSign * 1.45f,
-			FeelLab.body().pos.y + 1.15f,
+			FeelLab.body().pos.y + 1.15f * HerScale,
 			FeelLab.strip().collision.plane_z - 1.15f);
 		PathLight.Color = (FeelChapter == 2)
 			? FLinearColor(1.00f, 0.78f, 0.60f)
@@ -2813,7 +2820,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 			{
 				if (Lt.Id == 5190)
 				{
-					Lt.Pos = FSunturnVecS(BodyX, BodyY + 1.35f, FeelLab.strip().collision.plane_z + FeelDepthZ - 1.35f);
+					Lt.Pos = FSunturnVecS(BodyX, BodyY + 1.35f * HerScale, FeelLab.strip().collision.plane_z + FeelDepthZ - 1.35f * HerScale);
 					Lt.IntensityCd = 5.2f;
 				}
 			}
@@ -3119,7 +3126,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 			UiText(Ui, HintStr, HintX, HintY - 64.0f, ESunturnFont::Ui, 16.0f, FColor(255, 222, 160, 255), ESunturnAlign::Center);
 		}
 
-		// Living Diorama Interactive World-Space Badges ([E] Evin Kalbini Yar / [E] Derinlik Odasına Gir!)
+		// Living Diorama Interactive World-Space Badges ([E] Evin Kalbini Yar / [E] Derinlik Odasina Gir!)
 		if (FeelUiMode == 0 && !bReplayStarted)
 		{
 			for (int32 Di = 0; Di < FeelDioramas.Num(); ++Di)
@@ -3563,7 +3570,7 @@ void FSunturnProbe::UpdateFeelLokum(float Dt, const FSunturnInput& Input)
 		}
 	}
 
-	// Q / Pad Y: Call Lokum — plays his tiny brass bell chime & guides Lale to the next puzzle lamp!
+	// Q / Pad Y: Call Lokum - plays his tiny brass bell chime & guides Lale to the next puzzle lamp!
 	if (Input.bLokumCallPressed && FeelUiMode == 0 && !bReplayStarted)
 	{
 		static const TCHAR* LokumBells[6] = {
@@ -4613,7 +4620,7 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
 }
 
 // =================================================================================================
-// ZAMAN DİKİŞİ (GÜNDÖNDÜ YARIĞI) — Living Diorama Parting, Zaman Köprüsü, Frozen Memory Rooms & Mist!
+// ZAMAN DIKISI (GUNDONDU YARIGI) - Living Diorama Parting, Zaman Koprusu, Frozen Memory Rooms & Mist!
 // =================================================================================================
 void FSunturnProbe::SetupFeelDioramas()
 {
@@ -4654,7 +4661,7 @@ void FSunturnProbe::SetupFeelDioramas()
 
 	if (FeelChapter == 1)
 	{
-		// Chapter I Saatli — "İki Ruh" (05:17 Sabah Kabuğu / 18:47 Dedenin Akşam Ruhu)
+		// Chapter I Saatli - "Iki Ruh" (05:17 Sabah Kabugu / 18:47 Dedenin Aksam Ruhu)
 		AddDio(55.4f, -0.46f, 1.02f, 49.8f, 52.4f, -0.46f, TEXT("pk_dio_ege"),
 			TEXT("Dedenin At\u00F6lyesi"), TEXT("18:47 \u00B7 Ak\u015Fam Ruhu"), TEXT("\u0130ki Bardak \u00C7ay"),
 			TEXT("\u201C05:17 kabu\u011Fu araland\u0131 \u2014 18:47 ak\u015Fam\u0131 h\u00E2l\u00E2 s\u0131cak. Tezgahta iki bardak \u00E7ay, bat\u0131da Zaman K\u00F6pr\u00FCs\u00FC!\u201D"),
@@ -4668,7 +4675,7 @@ void FSunturnProbe::SetupFeelDioramas()
 	}
 	else if (FeelChapter == 2)
 	{
-		// Chapter II Kapadokya — "Donmuş Anı Odaları" (Hıdır'ın 1946 Şafağı)
+		// Chapter II Kapadokya - "Donmus Ani Odalari" (Hidir'in 1946 Safagi)
 		AddDio(43.2f, -0.46f, 1.50f, 46.6f, 48.9f, -0.46f, TEXT("pk_dio_kap"),
 			TEXT("H\u0131d\u0131r\u2019\u0131n Balon Odas\u0131"), TEXT("1946 \u015Eafak \u00B7 An\u0131"), TEXT("\u0130kinci \u00C7ift Eldiven"),
 			TEXT("\u201CT\u00FCf kayadaki Zaman Diki\u015Fi a\u00E7\u0131ld\u0131 \u2014 H\u0131d\u0131r\u2019\u0131n 1946 \u015Fafa\u011F\u0131nda dikti\u011Fi eldivenler h\u00E2l\u00E2 rafta!\u201D"),
@@ -4682,7 +4689,7 @@ void FSunturnProbe::SetupFeelDioramas()
 	}
 	else if (FeelChapter == 3)
 	{
-		// Chapter III Kyoto — "Donmuş Anı Odaları" (Shōkei'nin Dolunay Tütsü Tapınağı)
+		// Chapter III Kyoto - "Donmus Ani Odalari" (Shokei'nin Dolunay Tutsu Tapinagi)
 		AddDio(43.8f, -0.46f, 1.32f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_jpn"),
 			TEXT("T\u00FCts\u00FC Tap\u0131na\u011F\u0131"), TEXT("Dolunay \u00B7 An\u0131 Odas\u0131"), TEXT("T\u00FCts\u00FC Saati K\u00FCl\u00FC"),
 			TEXT("\u201CTap\u0131nak kap\u0131s\u0131ndaki Zaman Diki\u015Fi araland\u0131 \u2014 k\u0131rk y\u0131l \u00F6nceki dolunay t\u00FCts\u00FCs\u00FC \u015Felaleye k\u00F6pr\u00FC oldu!\u201D"),
@@ -4696,7 +4703,7 @@ void FSunturnProbe::SetupFeelDioramas()
 	}
 	else if (FeelChapter == 4)
 	{
-		// Chapter IV Prag — "Donmuş Anı Odaları" (Dört Komşunun Kış Sofrası)
+		// Chapter IV Prag - "Donmus Ani Odalari" (Dort Komsunun Kis Sofrasi)
 		AddDio(43.6f, -0.46f, 1.52f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_prg"),
 			TEXT("D\u00F6rt Kom\u015Funun Odas\u0131"), TEXT("K\u0131\u015F Ak\u015Fam\u0131 \u00B7 An\u0131"), TEXT("Tek Masada D\u00F6rt Fincan"),
 			TEXT("\u201CKanal palazzosunun Zaman Diki\u015Fi a\u00E7\u0131ld\u0131 \u2014 d\u00F6rt kom\u015Funun k\u0131\u015F ak\u015Fam\u0131 Vltava\u2019ya k\u00F6pr\u00FC oldu!\u201D"),
@@ -4710,7 +4717,7 @@ void FSunturnProbe::SetupFeelDioramas()
 	}
 	else
 	{
-		// Chapter V Kuzey — "Donmuş Anı Odaları" (Signe'nin Fırtına Gecesi ve 40 Yıllık Mercek)
+		// Chapter V Kuzey - "Donmus Ani Odalari" (Signe'nin Firtina Gecesi ve 40 Yillik Mercek)
 		AddDio(43.6f, -0.46f, 1.20f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_kzy"),
 			TEXT("Fiyort Kay\u0131khanesi"), TEXT("F\u0131rt\u0131na Gecesi \u00B7 An\u0131"), TEXT("Kuzey Y\u0131ld\u0131z\u0131 Pusulas\u0131"),
 			TEXT("\u201CKay\u0131khanedeki Zaman Diki\u015Fi araland\u0131 \u2014 o f\u0131rt\u0131na gecesinin ocak \u0131\u015F\u0131\u011F\u0131 buzlu bo\u011Faz\u0131 k\u00F6pr\u00FCledi!\u201D"),
@@ -4941,7 +4948,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
 		const uint32 MemBit = 1u << uint32(FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + Di);
 		const bool bMemCollected = (CollectedMemoriesMask & MemBit) != 0u;
 
-		// Left Half Shell (Tripo 2K PBR Hero Building — slides left & swings open like a living pop-up book!)
+		// Left Half Shell (Tripo 2K PBR Hero Building - slides left & swings open like a living pop-up book!)
 		FSunturnDynamicState HalfL;
 		HalfL.Id = 800 + Di * 8 + 0;
 		HalfL.AssetId = Dio.AssetPrefix + TEXT("_L");
@@ -4951,7 +4958,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
 		HalfL.bCastShadows = true;
 		Out.Dynamics.Add(HalfL);
 
-		// Right Half Shell (Tripo 2K PBR Hero Building — slides right & swings open symmetrically!)
+		// Right Half Shell (Tripo 2K PBR Hero Building - slides right & swings open symmetrically!)
 		FSunturnDynamicState HalfR;
 		HalfR.Id = 800 + Di * 8 + 1;
 		HalfR.AssetId = Dio.AssetPrefix + TEXT("_R");
@@ -5145,7 +5152,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
 		DemoGlows.Add(Wave);
 	}
 
-	// ---- 1b. High Continuous Horizon Mist Band (z = 11.5..14.5 m) — soft upper-air veil with zero low puddles! ----
+	// ---- 1b. High Continuous Horizon Mist Band (z = 11.5..14.5 m) - soft upper-air veil with zero low puddles! ----
 	{
 		const FLinearColor MistCol =
 			(FeelChapter == 1) ? FLinearColor(0.95f, 0.82f, 0.66f) :

@@ -2,6 +2,11 @@
 // Drives Lale's skeletal mesh from real imported UAnimSequence clips (blended smoothly in C++ with upper-body strike
 // layering, front-facing camera yaw pivot, exact ground feet anchoring, closed-fist finger curl, and 0-frame-lag
 // 3D clock & lantern staff lock). Gracefully falls back to procedural FeelLab deltas if clips are not present.
+// Rework of 1 December (docs/design/REWORK_2026_12.md 3.4, 4 and ruling 17): her picture is drawn at the scale of
+// Data/body.json "picture" (0.78), the run plays one to one with her speed, a hard landing squashes and a take-off
+// stretches her body (never the staff), the strike and landing clips end with the core's phases, and the staff
+// follows her posed hand: its axis and its grip come from the fist's own frame, the hand turned fully onto it, the
+// left fist brought onto the shaft for the plant and the vault, the lantern read from the staff's sidecar.
 #include "Shell/SunturnBody.h"
 
 #include "CoreMinimal.h"
@@ -20,6 +25,7 @@
 #include "Misc/Parse.h"
 #include "ReferenceSkeleton.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/WeakObjectPtrTemplates.h"
 
 #include "Shell/SunturnAssetLibrary.h"
 #include "Shell/SunturnDiagnostics.h"
@@ -57,11 +63,192 @@ namespace
 		TEXT("Anim_Lale_Mantle"),
 	};
 
+	// The clips' names in Data/body.json "picture" (the suffix after Anim_Lale_).
+	static const char* GBodyClipKey[int32(EAnimId::Count)] = {
+		"Idle", "Walk", "Run", "Sprint", "Jump", "DoubleJump", "Fall", "Land", "Strike", "Mantle"
+	};
+
+	constexpr float BodyStepsPerSecond = 120.0f;   // the lab's step (st::body_step_dt = 1/120 s)
+
+	// ---- her picture: Data/body.json "picture" (presentation only; no rule, record or digest reads it) ----
+	struct FBodyPictureData
+	{
+		bool bLoaded = false;
+		bool bFromFile = false;
+		float Scale = 1.0f;                                  // her mesh and her staff (REWORK 3.4: 0.78)
+		float LabFigureScale = 1.0f;                         // the scale the lab draws its own figure at (1 today)
+		float IdleBelow = 0.25f;                             // m/s at her full size, x Scale in the game
+		float GroundSpeed[int32(EAnimId::Count)] = {};       // a locomotion clip's own ground speed at her full size
+		float Below[int32(EAnimId::Count)] = {};             // the speed below which that clip is chosen (full size)
+		float LandEndsAbove = 1.2f;                          // a landing clip the core has finished ends above this
+		float Squash = 0.92f;                                // her height on a hard landing or a roll
+		int32 SquashSteps = 4;
+		int32 SquashReleaseSteps = 4;
+		float Stretch = 1.06f;                               // her height on a take-off
+		float StretchFullVy = 12.0f;                         // m/s rising at which the stretch is full
+		float CarryX[int32(EAnimId::Count)] = {};            // the staff's carry per clip: along her facing,
+		float CarryY[int32(EAnimId::Count)] = {};            // toward the camera,
+		float CarryZ[int32(EAnimId::Count)] = {};            // up,
+		float HandShare[int32(EAnimId::Count)] = {};         // and the share of her posed hand's own direction in it
+		int32 SweepSteps = 25;                               // the core's sweep (Data/feel.json strike: 3 + 8 + 14)
+	};
+	FBodyPictureData BodyPicture;
+
+	void SetBodyCarry(EAnimId Id, float X, float Y, float Z, float Share)
+	{
+		BodyPicture.CarryX[int32(Id)] = X;
+		BodyPicture.CarryY[int32(Id)] = Y;
+		BodyPicture.CarryZ[int32(Id)] = Z;
+		BodyPicture.HandShare[int32(Id)] = Share;
+	}
+
+	// Reads Data/body.json "picture" and the sweep's length from Data/feel.json, once a game. Without the block the
+	// v1.0 sprint's numbers stand (her picture at scale 1, the sprint's clip speeds and carry).
+	void LoadBodyPicture(FSunturnDiagnostics* Diag)
+	{
+		BodyPicture = FBodyPictureData();
+		BodyPicture.bLoaded = true;
+		BodyPicture.GroundSpeed[int32(EAnimId::Walk)] = 2.2f;
+		BodyPicture.GroundSpeed[int32(EAnimId::Run)] = 4.6f;
+		BodyPicture.GroundSpeed[int32(EAnimId::Sprint)] = 5.8f;
+		BodyPicture.Below[int32(EAnimId::Walk)] = 3.4f;
+		BodyPicture.Below[int32(EAnimId::Run)] = 5.5f;
+		SetBodyCarry(EAnimId::Idle, 0.20f, 0.04f, 0.979f, 0.0f);
+		SetBodyCarry(EAnimId::Walk, 0.24f, 0.08f, 0.967f, 0.0f);
+		SetBodyCarry(EAnimId::Run, -0.26f, 0.10f, 0.960f, 0.0f);
+		SetBodyCarry(EAnimId::Sprint, -0.26f, 0.10f, 0.960f, 0.0f);
+		SetBodyCarry(EAnimId::Jump, -0.18f, 0.10f, 0.978f, 0.0f);
+		SetBodyCarry(EAnimId::DoubleJump, -0.18f, 0.10f, 0.978f, 0.0f);
+		SetBodyCarry(EAnimId::Fall, -0.18f, 0.10f, 0.978f, 0.0f);
+		SetBodyCarry(EAnimId::Land, 0.28f, 0.12f, 0.952f, 0.0f);
+		SetBodyCarry(EAnimId::Mantle, 0.28f, 0.12f, 0.952f, 0.0f);
+		SetBodyCarry(EAnimId::Strike, 0.25f, 0.08f, 0.35f, 0.0f);
+
+		st::json::Value Root;
+		FString Error;
+		const FString Path = SunturnFiles::DataDir() / TEXT("body.json");
+		const st::json::Value* Pic = nullptr;
+		if (SunturnFiles::LoadJsonFile(Path, Root, Error))
+		{
+			Pic = SunturnFiles::GetObjectField(&Root, "picture");
+		}
+		if (Pic != nullptr)
+		{
+			BodyPicture.bFromFile = true;
+			BodyPicture.Scale = FMath::Clamp(SunturnFiles::GetNumber(Pic, "scale", 1.0f), 0.3f, 2.0f);
+			BodyPicture.LabFigureScale = FMath::Clamp(SunturnFiles::GetNumber(Pic, "lab_figure_scale", 1.0f), 0.3f, 2.0f);
+			BodyPicture.IdleBelow = SunturnFiles::GetNumber(Pic, "idle_below", BodyPicture.IdleBelow);
+			BodyPicture.LandEndsAbove = SunturnFiles::GetNumber(Pic, "land_ends_above", BodyPicture.LandEndsAbove);
+			BodyPicture.Squash = FMath::Clamp(SunturnFiles::GetNumber(Pic, "squash", BodyPicture.Squash), 0.5f, 1.0f);
+			BodyPicture.SquashSteps = FMath::Max(0, FMath::RoundToInt(SunturnFiles::GetNumber(Pic, "squash_steps", 4.0f)));
+			BodyPicture.SquashReleaseSteps = FMath::Max(1, FMath::RoundToInt(SunturnFiles::GetNumber(Pic, "squash_release_steps", 4.0f)));
+			BodyPicture.Stretch = FMath::Clamp(SunturnFiles::GetNumber(Pic, "stretch", BodyPicture.Stretch), 1.0f, 1.5f);
+			BodyPicture.StretchFullVy = FMath::Max(0.1f, SunturnFiles::GetNumber(Pic, "stretch_full_vy", BodyPicture.StretchFullVy));
+			const st::json::Value* Clips = SunturnFiles::GetObjectField(Pic, "clips");
+			const st::json::Value* Carry = SunturnFiles::GetObjectField(Pic, "staff_carry");
+			for (int32 I = 0; I < int32(EAnimId::Count); ++I)
+			{
+				const st::json::Value* Clip = SunturnFiles::GetObjectField(Clips, GBodyClipKey[I]);
+				if (Clip != nullptr)
+				{
+					BodyPicture.GroundSpeed[I] = FMath::Max(0.05f, SunturnFiles::GetNumber(Clip, "ground_speed", BodyPicture.GroundSpeed[I]));
+					BodyPicture.Below[I] = SunturnFiles::GetNumber(Clip, "below", BodyPicture.Below[I]);
+				}
+				const st::json::Value* Row = SunturnFiles::GetArrayField(Carry, GBodyClipKey[I]);
+				if (Row != nullptr && Row->size() >= std::size_t(4))
+				{
+					float V[4] = { BodyPicture.CarryX[I], BodyPicture.CarryY[I], BodyPicture.CarryZ[I], 0.0f };
+					for (std::size_t K = 0; K < 4; ++K)
+					{
+						V[K] = Row->at(K).as_float(V[K]);
+					}
+					SetBodyCarry(EAnimId(I), V[0], V[1], V[2], FMath::Clamp(V[3], 0.0f, 1.0f));
+				}
+			}
+		}
+		st::json::Value Feel;
+		if (SunturnFiles::LoadJsonFile(SunturnFiles::DataDir() / TEXT("feel.json"), Feel, Error))
+		{
+			const st::json::Value* Strike = SunturnFiles::GetObjectField(&Feel, "strike");
+			const float Steps = SunturnFiles::GetNumber(Strike, "sweep_startup_steps", 3.0f) + SunturnFiles::GetNumber(Strike, "sweep_active_steps", 8.0f) +
+				SunturnFiles::GetNumber(Strike, "sweep_recovery_steps", 14.0f);
+			BodyPicture.SweepSteps = FMath::Max(1, FMath::RoundToInt(Steps));
+		}
+		if (Diag != nullptr)
+		{
+			if (BodyPicture.bFromFile)
+			{
+				Diag->Info(FString::Printf(TEXT("body picture: scale %.2f (Data/body.json); clip ground speeds Walk %.2f, Run %.2f, Sprint %.2f m/s at her full size (TO BE CONFIRMED on the PC: see 'ground speed measured'); sweep %d steps"),
+					double(BodyPicture.Scale), double(BodyPicture.GroundSpeed[int32(EAnimId::Walk)]), double(BodyPicture.GroundSpeed[int32(EAnimId::Run)]),
+					double(BodyPicture.GroundSpeed[int32(EAnimId::Sprint)]), BodyPicture.SweepSteps));
+			}
+			else
+			{
+				Diag->Warn(FString::Printf(TEXT("body picture: %s has no \"picture\" (%s): her picture at scale 1 with the v1.0 numbers"), *Path,
+					Error.IsEmpty() ? TEXT("no block") : *Error));
+			}
+		}
+	}
+
+	// ---- her staff's grip: the "grip" block of the staff's sidecar, copied to Data/body/<id>.asset.json by
+	// pipeline/cozykit/staff.py (scene metres at her full size; the staff is drawn at BodyPicture.Scale) ----
+	struct FBodyStaffGrip
+	{
+		bool bFromSidecar = false;
+		FVector TipLocal = FVector(0.0, 0.0, 92.0);   // the lantern, Unreal local cm (the v1.0 guess until the sidecar is read)
+		double ShaftBelowCm = 80.0;                   // the butt below the grip
+		double ShaftAboveCm = 28.0;                   // the wood's top (the collar) above the grip
+	};
+	FBodyStaffGrip BodyStaffGrip;
+
+	void LoadBodyStaffGrip(const FString& AssetId, FSunturnDiagnostics& Diag)
+	{
+		BodyStaffGrip = FBodyStaffGrip();
+		st::json::Value Root;
+		FString Error;
+		const FString Path = SunturnFiles::DataDir() / TEXT("body") / (AssetId + TEXT(".asset.json"));
+		const st::json::Value* Grip = nullptr;
+		if (SunturnFiles::LoadJsonFile(Path, Root, Error))
+		{
+			Grip = SunturnFiles::GetObjectField(&Root, "grip");
+		}
+		FSunturnVecS Tip;
+		if (Grip != nullptr && SunturnFiles::GetVec3(Grip, "tip", Tip))
+		{
+			BodyStaffGrip.bFromSidecar = true;
+			BodyStaffGrip.TipLocal = SunturnSpace::Position(Tip);   // S metres -> Unreal cm (the staff's local frame)
+			FSunturnVecS Butt;
+			FSunturnVecS ShaftTop;
+			if (SunturnFiles::GetVec3(Grip, "butt", Butt))
+			{
+				BodyStaffGrip.ShaftBelowCm = -100.0 * double(Butt.Y);
+			}
+			if (SunturnFiles::GetVec3(Grip, "shaft_top", ShaftTop))
+			{
+				BodyStaffGrip.ShaftAboveCm = 100.0 * double(ShaftTop.Y);
+			}
+			Diag.Info(FString::Printf(TEXT("body staff: %s grip from %s: lantern (tip) %.1f cm up the staff, shaft %.0f cm below and %.0f cm above the grip, drawn at %.2f"),
+				*AssetId, *Path, BodyStaffGrip.TipLocal.Z, BodyStaffGrip.ShaftBelowCm, BodyStaffGrip.ShaftAboveCm, double(BodyPicture.Scale)));
+		}
+		else
+		{
+			Diag.Warn(FString::Printf(TEXT("body staff: %s has no grip block (%s): the lantern assumed 92 cm up the staff"), *Path,
+				Error.IsEmpty() ? TEXT("no \"grip\" \"tip\"") : *Error));
+		}
+	}
+
+	FVector BodyScaleBy(const FVector& V, const FVector& S)
+	{
+		return FVector(V.X * S.X, V.Y * S.Y, V.Z * S.Z);
+	}
+
 	struct FHandBones
 	{
 		int32 UpperArm = INDEX_NONE;
 		int32 Hand = INDEX_NONE;
 		int32 LowerArm = INDEX_NONE;
+		int32 TwistNear = INDEX_NONE;   // lowerarm_twist_02: a third of the forearm from the elbow
+		int32 TwistFar = INDEX_NONE;    // lowerarm_twist_01: two thirds, near the wrist
 		TArray<int32> UpperArmSubtree;
 		TArray<int32> LowerArmSubtree;
 		TArray<int32> HandSubtree;
@@ -124,6 +311,8 @@ namespace
 		Out.UpperArm = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("upperarm_%s"), Suffix)));
 		Out.Hand = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("hand_%s"), Suffix)));
 		Out.LowerArm = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("lowerarm_%s"), Suffix)));
+		Out.TwistNear = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("lowerarm_twist_02_%s"), Suffix)));
+		Out.TwistFar = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("lowerarm_twist_01_%s"), Suffix)));
 		CollectSubtree(Ref, Out.UpperArm, Out.UpperArmSubtree);
 		CollectSubtree(Ref, Out.LowerArm, Out.LowerArmSubtree);
 		CollectSubtree(Ref, Out.Hand, Out.HandSubtree);
@@ -149,11 +338,43 @@ namespace
 		}
 	}
 
-	// Resets the gripping hand's fingers to clean anatomical RefPose, aligns the wrist smoothly to the staff axis,
-	// computes the exact hollow palm center (verified by macro render), and curls all 4 fingers + thumb around the shaft.
-	bool CurlHandAndFindPalm(const FHandBones& H, bool bIsRight, bool bCurl, const FReferenceSkeleton& Ref,
-		const TArray<FTransform>& RefPose, const FVector* TargetStaffZComp, TArray<FTransform>& Comp, FVector& OutPalmComp)
+	// ---- the grip (ruling 17): the staff follows her posed hand, never the other way round ----
+
+	// A fist's frame on the shaft, component space: the bore (pinky_01 -> index_01: the shaft runs along it, toward the
+	// lantern when she holds it thumb up), the palm's hollow where the shaft's axis lies (1.65 cm past the knuckles, 2.35
+	// cm into the palm: the PC's macro render of the v1.0 staff; the ingested staff's shaft is 1.94 cm in radius at her
+	// full size, the component's own units), the fingers' direction and the palm's inward normal.
+	struct FBodyGripFrame
 	{
+		FVector Bore = FVector::ZeroVector;
+		FVector Palm = FVector::ZeroVector;
+		FVector Finger = FVector::ZeroVector;
+		FVector PalmIn = FVector::ZeroVector;
+	};
+
+	// Resets the fingers strictly under the hand to their reference pose relative to the hand (a clip's own curl is
+	// never curled twice, and the knuckle line is the hand's own).
+	void ResetGripFingers(const FHandBones& H, const FReferenceSkeleton& Ref, const TArray<FTransform>& RefPose, TArray<FTransform>& Comp)
+	{
+		const int32 N = Comp.Num();
+		for (const int32 B : H.FingerSubtree)
+		{
+			if (B < 0 || B >= N)
+			{
+				continue;
+			}
+			const int32 Parent = Ref.GetParentIndex(B);
+			if (Parent != INDEX_NONE && Parent < N)
+			{
+				Comp[B] = RefPose[B] * Comp[Parent];
+			}
+		}
+	}
+
+	// False when the hand has no finger bones (then Palm is the wrist 12 cm along the forearm and Bore is zero).
+	bool ReadGripFrame(const FHandBones& H, bool bIsRight, const TArray<FTransform>& Comp, FBodyGripFrame& Out)
+	{
+		Out = FBodyGripFrame();
 		const int32 N = Comp.Num();
 		if (H.Hand == INDEX_NONE || H.Hand >= N)
 		{
@@ -167,131 +388,177 @@ namespace
 			Idx1 >= N || Mid1 >= N || Mid2 >= N || Pnk1 >= N)
 		{
 			const FVector Wrist = Comp[H.Hand].GetLocation();
+			Out.Palm = Wrist;
 			if (H.LowerArm != INDEX_NONE && H.LowerArm < N)
 			{
-				OutPalmComp = Wrist + (Wrist - Comp[H.LowerArm].GetLocation()).GetSafeNormal() * 12.0;
+				Out.Finger = (Wrist - Comp[H.LowerArm].GetLocation()).GetSafeNormal();
+				Out.Palm = Wrist + Out.Finger * 12.0;
 			}
-			else
-			{
-				OutPalmComp = Wrist;
-			}
-			return true;
+			return false;
 		}
-
-		// 1. Reset finger & thumb bones strictly under Hand to clean RefPose relative to Comp[H.Hand],
-		//    eliminating double-curling or inverted palm normals on animations whose hands are already curled.
-		if (bCurl)
-		{
-			for (const int32 B : H.FingerSubtree)
-			{
-				if (B < 0 || B >= N)
-				{
-					continue;
-				}
-				const int32 Parent = Ref.GetParentIndex(B);
-				if (Parent != INDEX_NONE && Parent < N)
-				{
-					Comp[B] = RefPose[B] * Comp[Parent];
-				}
-			}
-
-			// 2. Align wrist smoothly so the fist bore (pinky_01 -> index_01) matches TargetStaffZComp (clamped <= 72 deg).
-			if (TargetStaffZComp != nullptr && !TargetStaffZComp->IsNearlyZero())
-			{
-				const FVector CurKnuckle = (Comp[Idx1].GetLocation() - Comp[Pnk1].GetLocation()).GetSafeNormal();
-				if (!CurKnuckle.IsNearlyZero())
-				{
-					FQuat AlignQ = FQuat::FindBetweenNormals(CurKnuckle, *TargetStaffZComp);
-					FVector Axis;
-					float AngleRad = 0.0f;
-					AlignQ.ToAxisAndAngle(Axis, AngleRad);
-					const float MaxWristRad = FMath::DegreesToRadians(72.0f);
-					if (AngleRad > MaxWristRad)
-					{
-						AlignQ = FQuat(Axis, double(MaxWristRad));
-					}
-					if (AngleRad > 1e-3f)
-					{
-						RotateBoneSubtreeComp(H.HandSubtree, H.Hand, AlignQ, Comp);
-					}
-				}
-			}
-		}
-
 		const FVector PIdx1 = Comp[Idx1].GetLocation();
-		const FVector PMid1 = Comp[Mid1].GetLocation();
-		const FVector PMid2 = Comp[Mid2].GetLocation();
 		const FVector PPnk1 = Comp[Pnk1].GetLocation();
-		const FVector FingerDir = (PMid2 - PMid1).GetSafeNormal();
-		const FVector KnuckleAxis = (PIdx1 - PPnk1).GetSafeNormal();
-		FVector PalmIn = FVector::CrossProduct(FingerDir, KnuckleAxis).GetSafeNormal();
+		Out.Finger = (Comp[Mid2].GetLocation() - Comp[Mid1].GetLocation()).GetSafeNormal();
+		Out.Bore = (PIdx1 - PPnk1).GetSafeNormal();
+		Out.PalmIn = FVector::CrossProduct(Out.Finger, Out.Bore).GetSafeNormal();
 		if (!bIsRight)
 		{
-			PalmIn = -PalmIn;
+			Out.PalmIn = -Out.PalmIn;
 		}
-		// Guaranteed inward curl axis: Cross(CurlAxis, FingerDir) == +PalmIn for both hands in every pose.
-		const FVector CurlAxis = FVector::CrossProduct(FingerDir, PalmIn).GetSafeNormal();
-		// Macro-verified exact shaft centerline hugged inside the curled fist (1.3 cm past knuckles, 2.3 cm into palm hollow).
 		const FVector MidKnuckle = 0.5 * (PIdx1 + PPnk1);
-		OutPalmComp = MidKnuckle + FingerDir * 1.65 + PalmIn * 2.35;
+		Out.Palm = MidKnuckle + Out.Finger * 1.65 + Out.PalmIn * 2.35;
+		return !Out.Bore.IsNearlyZero();
+	}
 
-		if (bCurl && !CurlAxis.IsNearlyZero())
+	// Turns the hand about the wrist by Q (component space). The turn's twist about the forearm is shared by its two
+	// twist bones (a third and two thirds), so the wrist's skin follows.
+	void TurnGripHandBy(const FHandBones& H, const FQuat& Q, TArray<FTransform>& Comp)
+	{
+		const int32 N = Comp.Num();
+		if (H.Hand == INDEX_NONE || H.Hand >= N)
 		{
-			static const double BaseAngles[4] = { 62.0, 68.0, 72.0, 76.0 };
-			for (int32 F = 0; F < 4; ++F)
+			return;
+		}
+		if (H.LowerArm != INDEX_NONE && H.LowerArm < N)
+		{
+			const FVector Fore = (Comp[H.Hand].GetLocation() - Comp[H.LowerArm].GetLocation()).GetSafeNormal();
+			// the twist part of Q about the forearm (swing-twist), taken in the hemisphere W >= 0 (an angle up to pi)
+			const double Hemi = (Q.W >= 0.0) ? 1.0 : -1.0;
+			const double Along = Hemi * (Q.X * Fore.X + Q.Y * Fore.Y + Q.Z * Fore.Z);
+			const FQuat Twist = FQuat(Fore.X * Along, Fore.Y * Along, Fore.Z * Along, Hemi * Q.W).GetNormalized();
+			FVector TwistAxis = FVector::ZeroVector;
+			float AngleRad = 0.0f;
+			Twist.ToAxisAndAngle(TwistAxis, AngleRad);
+			if (!Fore.IsNearlyZero() && AngleRad > 1e-3f)
 			{
-				const int32 B0 = H.Fingers[F][0];
-				const int32 B1 = H.Fingers[F][1];
-				const int32 B2 = H.Fingers[F][2];
-				if (B0 == INDEX_NONE || B1 == INDEX_NONE || B0 >= N || B1 >= N)
+				const double Signed = (FVector::DotProduct(TwistAxis, Fore) >= 0.0) ? double(AngleRad) : -double(AngleRad);
+				const int32 Shares[2] = { H.TwistNear, H.TwistFar };
+				const double Parts[2] = { 1.0 / 3.0, 2.0 / 3.0 };
+				for (int32 K = 0; K < 2; ++K)
 				{
-					continue;
-				}
-				const FVector P0 = Comp[B0].GetLocation();
-				const FVector Off01 = Comp[B1].GetLocation() - P0;
-				const FVector Off12 = (B2 != INDEX_NONE && B2 < N) ? (Comp[B2].GetLocation() - Comp[B1].GetLocation()) : FVector::ZeroVector;
-				const FQuat Q1(CurlAxis, FMath::DegreesToRadians(BaseAngles[F]));
-				const FQuat Q2 = FQuat(CurlAxis, FMath::DegreesToRadians(80.0)) * Q1;
-				const FQuat Q3 = FQuat(CurlAxis, FMath::DegreesToRadians(54.0)) * Q2;
-				Comp[B0].SetRotation(Q1 * Comp[B0].GetRotation());
-				Comp[B1].SetLocation(P0 + Q1.RotateVector(Off01));
-				Comp[B1].SetRotation(Q2 * Comp[B1].GetRotation());
-				if (B2 != INDEX_NONE && B2 < N)
-				{
-					Comp[B2].SetLocation(Comp[B1].GetLocation() + Q2.RotateVector(Off12));
-					Comp[B2].SetRotation(Q3 * Comp[B2].GetRotation());
-				}
-			}
-			// Wrap thumb firmly across the front of the wooden shaft for an unmistakable closed fist grip.
-			const int32 T0 = H.Thumb[0];
-			const int32 T1 = H.Thumb[1];
-			const int32 T2 = H.Thumb[2];
-			if (T0 != INDEX_NONE && T1 != INDEX_NONE && T0 < N && T1 < N)
-			{
-				const FVector PT0 = Comp[T0].GetLocation();
-				const FVector PT1 = Comp[T1].GetLocation();
-				const FVector TOff01 = PT1 - PT0;
-				const FVector TOff12 = (T2 != INDEX_NONE && T2 < N) ? (Comp[T2].GetLocation() - PT1) : FVector::ZeroVector;
-				const FVector TDir = TOff01.GetSafeNormal();
-				const FVector ToPalm = (OutPalmComp - PT0).GetSafeNormal();
-				const FVector TAxis = FVector::CrossProduct(TDir, ToPalm).GetSafeNormal();
-				if (!TAxis.IsNearlyZero())
-				{
-					const FQuat TQ1(TAxis, FMath::DegreesToRadians(34.0));
-					const FQuat TQ2 = FQuat(TAxis, FMath::DegreesToRadians(44.0)) * TQ1;
-					const FQuat TQ3 = FQuat(TAxis, FMath::DegreesToRadians(32.0)) * TQ2;
-					Comp[T0].SetRotation(TQ1 * Comp[T0].GetRotation());
-					Comp[T1].SetLocation(PT0 + TQ1.RotateVector(TOff01));
-					Comp[T1].SetRotation(TQ2 * Comp[T1].GetRotation());
-					if (T2 != INDEX_NONE && T2 < N)
+					const int32 B = Shares[K];
+					if (B != INDEX_NONE && B < N)
 					{
-						Comp[T2].SetLocation(Comp[T1].GetLocation() + TQ2.RotateVector(TOff12));
-						Comp[T2].SetRotation(TQ3 * Comp[T2].GetRotation());
+						const FQuat Part(Fore, Signed * Parts[K]);
+						Comp[B].SetRotation((Part * Comp[B].GetRotation()).GetNormalized());
 					}
 				}
 			}
 		}
-		return true;
+		RotateBoneSubtreeComp(H.HandSubtree, H.Hand, Q, Comp);
+	}
+
+	// Turns the hand about the wrist so that From becomes To, fully (no clamp: the fist ends on the shaft).
+	void TurnGripHand(const FHandBones& H, const FVector& From, const FVector& To, TArray<FTransform>& Comp)
+	{
+		if (From.IsNearlyZero() || To.IsNearlyZero())
+		{
+			return;
+		}
+		TurnGripHandBy(H, FQuat::FindBetweenNormals(From.GetSafeNormal(), To.GetSafeNormal()), Comp);
+	}
+
+	// Curls the four fingers and the thumb round the shaft lying in the palm's hollow (the v1.0 angles).
+	void CurlGripFingers(const FHandBones& H, const FBodyGripFrame& G, TArray<FTransform>& Comp)
+	{
+		const int32 N = Comp.Num();
+		const FVector CurlAxis = FVector::CrossProduct(G.Finger, G.PalmIn).GetSafeNormal();
+		if (CurlAxis.IsNearlyZero())
+		{
+			return;
+		}
+		static const double BaseAngles[4] = { 62.0, 68.0, 72.0, 76.0 };
+		for (int32 F = 0; F < 4; ++F)
+		{
+			const int32 B0 = H.Fingers[F][0];
+			const int32 B1 = H.Fingers[F][1];
+			const int32 B2 = H.Fingers[F][2];
+			if (B0 == INDEX_NONE || B1 == INDEX_NONE || B0 >= N || B1 >= N)
+			{
+				continue;
+			}
+			const FVector P0 = Comp[B0].GetLocation();
+			const FVector Off01 = Comp[B1].GetLocation() - P0;
+			const FVector Off12 = (B2 != INDEX_NONE && B2 < N) ? (Comp[B2].GetLocation() - Comp[B1].GetLocation()) : FVector::ZeroVector;
+			const FQuat Q1(CurlAxis, FMath::DegreesToRadians(BaseAngles[F]));
+			const FQuat Q2 = FQuat(CurlAxis, FMath::DegreesToRadians(80.0)) * Q1;
+			const FQuat Q3 = FQuat(CurlAxis, FMath::DegreesToRadians(54.0)) * Q2;
+			Comp[B0].SetRotation(Q1 * Comp[B0].GetRotation());
+			Comp[B1].SetLocation(P0 + Q1.RotateVector(Off01));
+			Comp[B1].SetRotation(Q2 * Comp[B1].GetRotation());
+			if (B2 != INDEX_NONE && B2 < N)
+			{
+				Comp[B2].SetLocation(Comp[B1].GetLocation() + Q2.RotateVector(Off12));
+				Comp[B2].SetRotation(Q3 * Comp[B2].GetRotation());
+			}
+		}
+		// Wrap thumb firmly across the front of the wooden shaft for an unmistakable closed fist grip.
+		const int32 T0 = H.Thumb[0];
+		const int32 T1 = H.Thumb[1];
+		const int32 T2 = H.Thumb[2];
+		if (T0 != INDEX_NONE && T1 != INDEX_NONE && T0 < N && T1 < N)
+		{
+			const FVector PT0 = Comp[T0].GetLocation();
+			const FVector PT1 = Comp[T1].GetLocation();
+			const FVector TOff01 = PT1 - PT0;
+			const FVector TOff12 = (T2 != INDEX_NONE && T2 < N) ? (Comp[T2].GetLocation() - PT1) : FVector::ZeroVector;
+			const FVector TDir = TOff01.GetSafeNormal();
+			const FVector ToPalm = (G.Palm - PT0).GetSafeNormal();
+			const FVector TAxis = FVector::CrossProduct(TDir, ToPalm).GetSafeNormal();
+			if (!TAxis.IsNearlyZero())
+			{
+				const FQuat TQ1(TAxis, FMath::DegreesToRadians(34.0));
+				const FQuat TQ2 = FQuat(TAxis, FMath::DegreesToRadians(44.0)) * TQ1;
+				const FQuat TQ3 = FQuat(TAxis, FMath::DegreesToRadians(32.0)) * TQ2;
+				Comp[T0].SetRotation(TQ1 * Comp[T0].GetRotation());
+				Comp[T1].SetLocation(PT0 + TQ1.RotateVector(TOff01));
+				Comp[T1].SetRotation(TQ2 * Comp[T1].GetRotation());
+				if (T2 != INDEX_NONE && T2 < N)
+				{
+					Comp[T2].SetLocation(Comp[T1].GetLocation() + TQ2.RotateVector(TOff12));
+					Comp[T2].SetRotation(TQ3 * Comp[T2].GetRotation());
+				}
+			}
+		}
+	}
+
+	// Two bones: the upper arm and the forearm turn (each by its shortest way) so that the wrist reaches WristTarget,
+	// the elbow bending on the side it already bends to. Out of reach: the arm points at the target, straight.
+	void ReachGripArm(const FHandBones& H, const FVector& WristTarget, TArray<FTransform>& Comp)
+	{
+		const int32 N = Comp.Num();
+		if (H.UpperArm == INDEX_NONE || H.LowerArm == INDEX_NONE || H.Hand == INDEX_NONE || H.UpperArm >= N || H.LowerArm >= N || H.Hand >= N)
+		{
+			return;
+		}
+		const FVector Shoulder = Comp[H.UpperArm].GetLocation();
+		const FVector Elbow = Comp[H.LowerArm].GetLocation();
+		const FVector Wrist = Comp[H.Hand].GetLocation();
+		const double A = (Elbow - Shoulder).Size();
+		const double B = (Wrist - Elbow).Size();
+		const FVector ToTarget = WristTarget - Shoulder;
+		const double Dist0 = ToTarget.Size();
+		if (A < 1.0 || B < 1.0 || Dist0 < 1.0)
+		{
+			return;
+		}
+		const FVector U = ToTarget * (1.0 / Dist0);
+		const double Dist = FMath::Clamp(Dist0, FMath::Abs(A - B) + 0.5, A + B - 0.05);
+		const double X = (A * A - B * B + Dist * Dist) / (2.0 * Dist);
+		const double Height = double(FMath::Sqrt(float(FMath::Max(A * A - X * X, 0.0))));
+		FVector Bend = (Elbow - Shoulder) - U * FVector::DotProduct(Elbow - Shoulder, U);
+		if (Bend.IsNearlyZero())
+		{
+			// a straight arm: the elbow bends down and back (component space: +X her front, +Z up)
+			Bend = FVector(-0.3, 0.0, -1.0) - U * FVector::DotProduct(FVector(-0.3, 0.0, -1.0), U);
+		}
+		Bend = Bend.GetSafeNormal();
+		const FVector ElbowGoal = Shoulder + U * X + Bend * Height;
+		RotateBoneSubtreeComp(H.UpperArmSubtree, H.UpperArm, FQuat::FindBetweenNormals((Elbow - Shoulder).GetSafeNormal(), (ElbowGoal - Shoulder).GetSafeNormal()), Comp);
+		const FVector Elbow1 = Comp[H.LowerArm].GetLocation();
+		const FVector Wrist1 = Comp[H.Hand].GetLocation();
+		const FVector Goal = Shoulder + U * Dist;
+		RotateBoneSubtreeComp(H.LowerArmSubtree, H.LowerArm, FQuat::FindBetweenNormals((Wrist1 - Elbow1).GetSafeNormal(), (Goal - Elbow1).GetSafeNormal()), Comp);
 	}
 
 	FTransform BlendTransformFast(const FTransform& A, const FTransform& B, float Alpha)
@@ -328,6 +595,7 @@ namespace
 		bool bStrikeUpperOnly = false;
 		float StrikeTime = 0.0f;
 		float StrikeWeight = 0.0f;
+		int32 PrevStrikeStep = 0;   // the core's step inside its sweep last frame (a re-armed swing starts it again)
 
 		// Edge trackers for crisp one-shot reactions
 		bool bWasGrounded = true;
@@ -342,7 +610,7 @@ namespace
 		float CurrentYawDeg = 22.0f;
 		bool bYawInitialized = false;
 
-		// Smooth staff carry/swing axis & additive right-arm carry weight
+		// Smooth staff carry/swing aim & additive right-arm carry weight
 		FVector SmoothedStaffZ = FVector::ZAxisVector;
 		bool bStaffZInitialized = false;
 		float CarryArmWeight = 1.0f;
@@ -363,6 +631,7 @@ namespace
 			bStrikeUpperOnly = false;
 			StrikeTime = 0.0f;
 			StrikeWeight = 0.0f;
+			PrevStrikeStep = 0;
 			bWasGrounded = true;
 			bWasStriking = false;
 			PrevDoubleJumpSteps = 0;
@@ -401,6 +670,12 @@ namespace
 		bool bVisible = false;
 		bool bStaffVisible = false;
 		int32 UnsizedFrames = 0;        // frames whose BoneSpaceTransforms did not match the mesh's bones
+		bool bSpeedsMeasured = false;   // the locomotion clips' ground speeds were measured and logged
+		// squash and stretch (her body only): the scale written last, the hard landing's age (s; < 0: none)
+		FVector AppliedScale = FVector(1.0, 1.0, 1.0);
+		float SquashAge = -1.0f;
+		bool bSquashWasGrounded = true;
+		float TwoHandWeight = 0.0f;     // 0 .. 1: both fists on the staff (the plant, the vault), eased
 		FAnimPlayer Anim;
 	};
 	FBodyMap BodyMap;
@@ -409,6 +684,7 @@ namespace
 	double CostSum = 0.0;
 	int32 CostFrames = 0;
 
+#if !UE_BUILD_SHIPPING
 	float ReadFloat(const TCHAR* Key, float Default)
 	{
 		FString Text;
@@ -418,6 +694,109 @@ namespace
 			SunturnFiles::ParseFloat(Text, Value);
 		}
 		return Value;
+	}
+#endif
+
+	bool SampleClipLocal(const UAnimSequence* Seq, float TimeSec, bool bLoop, const TArray<FTransform>& RefPose, TArray<FTransform>& OutLocal)
+	{
+		if (Seq == nullptr)
+		{
+			return false;
+		}
+		const int32 N = RefPose.Num();
+		if (OutLocal.Num() != N)
+		{
+			OutLocal = RefPose;
+		}
+		const double Len = FMath::Max(1e-3, double(Seq->GetPlayLength()));
+		double SampleT = double(TimeSec);
+		if (bLoop)
+		{
+			SampleT = FMath::Fmod(SampleT, Len);
+			if (SampleT < 0.0)
+			{
+				SampleT += Len;
+			}
+		}
+		else
+		{
+			SampleT = FMath::Clamp(SampleT, 0.0, Len);
+		}
+		FAnimExtractContext Ctx(SampleT, false);
+		Ctx.bLooping = bLoop;
+
+		for (int32 M = 0; M < N; ++M)
+		{
+			if (M == 0 || M == BodyMap.RootBone || BodyMap.SkelBoneOf[M] == INDEX_NONE)
+			{
+				OutLocal[M] = RefPose[M];
+				continue;
+			}
+			FTransform Atom = RefPose[M];
+			Seq->GetBoneTransform(Atom, FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]), Ctx, false);
+			Atom.NormalizeRotation();
+			OutLocal[M] = Atom;
+		}
+		return true;
+	}
+
+	// The PC's confirmation of the clips' ground speeds (Data/body.json "picture" "clips"): in an in-place clip the
+	// planted foot slides back at the clip's own ground speed. Sampled 60 times over each locomotion clip, the ball of
+	// whichever foot is lower (within 3 cm of the lowest either reaches) is measured while it moves back; logged only.
+	void MeasureClipGroundSpeeds(const FReferenceSkeleton& Ref, const TArray<FTransform>& RefPose, FSunturnDiagnostics& Diag)
+	{
+		const int32 Feet[2] = { Ref.FindBoneIndex(FName(TEXT("ball_l"))), Ref.FindBoneIndex(FName(TEXT("ball_r"))) };
+		if (Feet[0] == INDEX_NONE || Feet[1] == INDEX_NONE)
+		{
+			Diag.Info(TEXT("body anims: no ball_l / ball_r bones: the clips' ground speeds are not measured"));
+			return;
+		}
+		const int32 N = Ref.GetNum();
+		const int32 Samples = 60;
+		TArray<FTransform> Local = RefPose;
+		TArray<FTransform> Comp = BodyMap.RefComp;
+		const EAnimId Moving[3] = { EAnimId::Walk, EAnimId::Run, EAnimId::Sprint };
+		for (const EAnimId Id : Moving)
+		{
+			const UAnimSequence* Seq = BodyMap.Anim.Clips[int32(Id)].Get();
+			if (Seq == nullptr)
+			{
+				continue;
+			}
+			const double Len = FMath::Max(1e-3, double(Seq->GetPlayLength()));
+			TArray<FVector> At[2];
+			double Lowest = 1e9;
+			for (int32 K = 0; K <= Samples; ++K)
+			{
+				SampleClipLocal(Seq, float(Len * double(K) / double(Samples)), true, RefPose, Local);
+				for (int32 M = 0; M < N; ++M)
+				{
+					const int32 Parent = Ref.GetParentIndex(M);
+					Comp[M] = (Parent == INDEX_NONE) ? Local[M] : Local[M] * Comp[Parent];
+				}
+				for (int32 F = 0; F < 2; ++F)
+				{
+					At[F].Add(Comp[Feet[F]].GetLocation());
+					Lowest = FMath::Min(Lowest, Comp[Feet[F]].GetLocation().Z);
+				}
+			}
+			double Sum = 0.0;
+			int32 Count = 0;
+			const double Step = Len / double(Samples);
+			for (int32 K = 0; K < Samples; ++K)
+			{
+				const int32 F = (At[0][K].Z <= At[1][K].Z) ? 0 : 1;
+				const double Back = -(At[F][K + 1].X - At[F][K].X) / Step;   // her front is the component's +X
+				if (At[F][K].Z <= Lowest + 3.0 && Back > 0.0)
+				{
+					Sum += Back;
+					++Count;
+				}
+			}
+			const double Measured = (Count > 0) ? Sum / double(Count) / 100.0 : 0.0;
+			Diag.Info(FString::Printf(TEXT("body anims: %s ground speed measured %.2f m/s at her full size (Data/body.json \"picture\" \"clips\" says %.2f; %d of %d samples planted; 0: the clip carries its own motion)"),
+				GAnimSuffix[int32(Id)], Measured, double(BodyPicture.GroundSpeed[int32(Id)]), Count, Samples));
+		}
 	}
 
 	void PrepareMap(const USkinnedAsset* SkinnedAsset, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag)
@@ -493,49 +872,11 @@ namespace
 		{
 			Diag.Warn(TEXT("body: the mesh has no pelvis bone or none of the lab's bones: not posed"));
 		}
-	}
-
-	bool SampleClipLocal(const UAnimSequence* Seq, float TimeSec, bool bLoop, const TArray<FTransform>& RefPose, TArray<FTransform>& OutLocal)
-	{
-		if (Seq == nullptr)
+		if (BodyMap.Anim.bHasClips && !BodyMap.bSpeedsMeasured)
 		{
-			return false;
+			BodyMap.bSpeedsMeasured = true;
+			MeasureClipGroundSpeeds(Ref, RefPose, Diag);
 		}
-		const int32 N = RefPose.Num();
-		if (OutLocal.Num() != N)
-		{
-			OutLocal = RefPose;
-		}
-		const double Len = FMath::Max(1e-3, double(Seq->GetPlayLength()));
-		double SampleT = double(TimeSec);
-		if (bLoop)
-		{
-			SampleT = FMath::Fmod(SampleT, Len);
-			if (SampleT < 0.0)
-			{
-				SampleT += Len;
-			}
-		}
-		else
-		{
-			SampleT = FMath::Clamp(SampleT, 0.0, Len);
-		}
-		FAnimExtractContext Ctx(SampleT, false);
-		Ctx.bLooping = bLoop;
-
-		for (int32 M = 0; M < N; ++M)
-		{
-			if (M == 0 || M == BodyMap.RootBone || BodyMap.SkelBoneOf[M] == INDEX_NONE)
-			{
-				OutLocal[M] = RefPose[M];
-				continue;
-			}
-			FTransform Atom = RefPose[M];
-			Seq->GetBoneTransform(Atom, FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]), Ctx, false);
-			Atom.NormalizeRotation();
-			OutLocal[M] = Atom;
-		}
-		return true;
 	}
 
 	bool IsLoopingClip(EAnimId Id)
@@ -551,6 +892,11 @@ namespace
 		default:
 			return false;
 		}
+	}
+
+	bool IsLocomotionClip(EAnimId Id)
+	{
+		return Id == EAnimId::Walk || Id == EAnimId::Run || Id == EAnimId::Sprint;
 	}
 
 	float ClipCrossfadeSeconds(EAnimId From, EAnimId To)
@@ -574,17 +920,33 @@ namespace
 		return 0.12f;
 	}
 
+	// Starts NewClip at StartTime with a crossfade from the pose shown, even when it is already the clip playing (a
+	// re-armed swing starts the strike again).
+	void RestartClip(FAnimPlayer& AP, EAnimId NewClip, float StartTime)
+	{
+		AP.BlendDuration = ClipCrossfadeSeconds(AP.CurClip, NewClip);
+		AP.BlendFromLocal = AP.CurLocal;
+		AP.BlendAlpha = 0.0f;
+		AP.CurClip = NewClip;
+		AP.CurTime = StartTime;
+	}
+
 	void SwitchClip(FAnimPlayer& AP, EAnimId NewClip, float StartTime = 0.0f)
 	{
 		if (AP.CurClip == NewClip)
 		{
 			return;
 		}
-		AP.BlendDuration = ClipCrossfadeSeconds(AP.CurClip, NewClip);
-		AP.BlendFromLocal = AP.CurLocal;
-		AP.BlendAlpha = 0.0f;
-		AP.CurClip = NewClip;
-		AP.CurTime = StartTime;
+		// Walk, run and sprint keep their stride's phase when one hands over to another (the same foot down).
+		const UAnimSequence* From = AP.Clips[int32(AP.CurClip)].Get();
+		const UAnimSequence* To = AP.Clips[int32(NewClip)].Get();
+		if (IsLocomotionClip(AP.CurClip) && IsLocomotionClip(NewClip) && From != nullptr && To != nullptr)
+		{
+			const double FromLen = FMath::Max(1e-3, double(From->GetPlayLength()));
+			const double Phase = FMath::Fmod(double(AP.CurTime), FromLen) / FromLen;
+			StartTime = float(Phase * FMath::Max(1e-3, double(To->GetPlayLength())));
+		}
+		RestartClip(AP, NewClip, StartTime);
 	}
 
 	// Evaluates our 10-clip blended animation state machine and populates BodyMap.Comp in component space.
@@ -593,6 +955,7 @@ namespace
 		FAnimPlayer& AP = BodyMap.Anim;
 		const float Dt = FMath::Clamp(Body.DeltaSeconds, 0.0f, 0.05f);
 		const int32 N = Ref.GetNum();
+		const float S = BodyPicture.Scale;   // her stride is S of the clips' own: every speed threshold is scaled with it
 
 		// 1. Track edges & one-shot timers
 		const bool bDoubleJumpTriggered = (Body.DoubleJumpSteps > AP.PrevDoubleJumpSteps) && (Body.DoubleJumpSteps > 10);
@@ -625,10 +988,12 @@ namespace
 		}
 		AP.bWasGrounded = Body.bGrounded;
 
-		// Cancel landing recovery immediately when the player runs, jumps, or strikes so controls feel razor-sharp!
+		// The landing clip holds while the core is landing (its recovery, a roll: moving or not); once the core has left
+		// those phases it plays on only while she stands. A jump, a strike or a plant ends it at once (cancels show).
 		if (AP.LandTimer > 0.0f)
 		{
-			if (!Body.bGrounded || Body.SpeedX > 1.2f || Body.bStriking)
+			const bool bCoreLanding = Body.bLandingRecovery || Body.bRolling;
+			if (!Body.bGrounded || Body.bStriking || Body.bPlantOrVault || (!bCoreLanding && Body.SpeedX > BodyPicture.LandEndsAbove * S))
 			{
 				AP.LandTimer = 0.0f;
 			}
@@ -638,27 +1003,36 @@ namespace
 			}
 		}
 
-		// Strike trigger (full-body when standing still, upper-body overlay when running or airborne!)
-		const bool bStrikeRising = Body.bStriking && !AP.bWasStriking;
+		// The strike follows the core's sweep: it starts with the press (a rising edge, or a re-armed sweep whose step
+		// count began again), its time is the core's step inside the sweep mapped onto the clip (a hit-stop holds it),
+		// and it ends when the core leaves the sweep (a jump out of its recovery shows at once).
+		// Full-body when standing still, upper-body overlay when running or airborne.
+		const bool bNewSwing = Body.bStriking && (!AP.bWasStriking || Body.StrikeStep < AP.PrevStrikeStep);
 		AP.bWasStriking = Body.bStriking;
-		if (bStrikeRising && AP.Clips[int32(EAnimId::Strike)].IsValid())
+		AP.PrevStrikeStep = Body.bStriking ? Body.StrikeStep : 0;
+		const UAnimSequence* StrikeSeq = AP.Clips[int32(EAnimId::Strike)].Get();
+		const float StrikeStart = 0.06f;   // skip tiny initial static frame for instant slash response
+		if (bNewSwing && StrikeSeq != nullptr)
 		{
 			AP.bStrikeActive = true;
-			AP.bStrikeUpperOnly = (!Body.bGrounded || Body.SpeedX > 0.9f);
-			AP.StrikeTime = 0.06f; // skip tiny initial static frame for instant slash response
+			AP.bStrikeUpperOnly = (!Body.bGrounded || Body.SpeedX > 0.9f * S);
+			AP.StrikeTime = StrikeStart;
 			if (!AP.bStrikeUpperOnly)
 			{
-				SwitchClip(AP, EAnimId::Strike, 0.06f);
+				RestartClip(AP, EAnimId::Strike, StrikeStart);
 			}
 		}
 		if (AP.bStrikeActive)
 		{
-			const UAnimSequence* StrikeSeq = AP.Clips[int32(EAnimId::Strike)].Get();
-			const float StrikeLen = (StrikeSeq != nullptr) ? StrikeSeq->GetPlayLength() : 1.0f;
-			AP.StrikeTime += Dt * 2.15f; // crisp ~0.45 s heroic slash arc
-			if (AP.StrikeTime >= StrikeLen - 0.04f)
+			if (!Body.bStriking || StrikeSeq == nullptr)
 			{
 				AP.bStrikeActive = false;
+			}
+			else
+			{
+				const float Usable = FMath::Max(0.05f, StrikeSeq->GetPlayLength() - StrikeStart - 0.04f);
+				const float Progress = FMath::Clamp(float(Body.StrikeStep) / float(BodyPicture.SweepSteps), 0.0f, 1.0f);
+				AP.StrikeTime = StrikeStart + Progress * Usable;
 			}
 		}
 		// Smooth overlay weight for upper-body run-and-slash / air-slash
@@ -675,10 +1049,10 @@ namespace
 			DesiredClip = EAnimId::Mantle;
 			PlayRate = 2.0f;
 		}
-		else if (AP.bStrikeActive && !AP.bStrikeUpperOnly && AP.Clips[int32(EAnimId::Strike)].IsValid())
+		else if (AP.bStrikeActive && !AP.bStrikeUpperOnly && StrikeSeq != nullptr)
 		{
 			DesiredClip = EAnimId::Strike;
-			PlayRate = 2.15f;
+			PlayRate = 0.0f;   // its time is the core's (above)
 		}
 		else if (!Body.bGrounded || Body.bVoidFalling)
 		{
@@ -705,26 +1079,28 @@ namespace
 		}
 		else
 		{
+			// The run one to one with her speed: rate = |vx| / (the clip's own ground speed x her scale), never clamped.
 			const float Spd = Body.SpeedX;
-			if (Spd < 0.25f)
+			if (Spd < BodyPicture.IdleBelow * S)
 			{
 				DesiredClip = EAnimId::Idle;
 				PlayRate = 1.0f;
 			}
-			else if (Spd < 3.4f)
-			{
-				DesiredClip = EAnimId::Walk;
-				PlayRate = FMath::Clamp(Spd / 2.2f, 0.65f, 1.45f);
-			}
-			else if (Spd < 5.5f)
-			{
-				DesiredClip = EAnimId::Run;
-				PlayRate = FMath::Clamp(Spd / 4.6f, 0.85f, 1.35f);
-			}
 			else
 			{
-				DesiredClip = AP.Clips[int32(EAnimId::Sprint)].IsValid() ? EAnimId::Sprint : EAnimId::Run;
-				PlayRate = FMath::Clamp(Spd / 5.8f, 0.92f, 1.28f);
+				if (Spd < BodyPicture.Below[int32(EAnimId::Walk)] * S)
+				{
+					DesiredClip = EAnimId::Walk;
+				}
+				else if (Spd < BodyPicture.Below[int32(EAnimId::Run)] * S)
+				{
+					DesiredClip = EAnimId::Run;
+				}
+				else
+				{
+					DesiredClip = AP.Clips[int32(EAnimId::Sprint)].IsValid() ? EAnimId::Sprint : EAnimId::Run;
+				}
+				PlayRate = Spd / (FMath::Max(0.05f, BodyPicture.GroundSpeed[int32(DesiredClip)]) * S);
 			}
 		}
 
@@ -739,11 +1115,18 @@ namespace
 		}
 		else
 		{
-			SwitchClip(AP, DesiredClip, 0.0f);
+			SwitchClip(AP, DesiredClip, DesiredClip == EAnimId::Strike ? AP.StrikeTime : 0.0f);
 		}
 
 		// Advance clock & blend
-		AP.CurTime += Dt * PlayRate;
+		if (AP.CurClip == EAnimId::Strike && AP.bStrikeActive)
+		{
+			AP.CurTime = AP.StrikeTime;
+		}
+		else
+		{
+			AP.CurTime += Dt * PlayRate;
+		}
 		if (AP.BlendAlpha < 1.0f)
 		{
 			AP.BlendAlpha = FMath::Min(1.0f, AP.BlendAlpha + Dt / FMath::Max(0.01f, AP.BlendDuration));
@@ -775,19 +1158,16 @@ namespace
 		}
 
 		// 4. Optional upper-body strike layer while running or airborne!
-		if (AP.StrikeWeight > 0.01f)
+		if (AP.StrikeWeight > 0.01f && StrikeSeq != nullptr)
 		{
-			if (const UAnimSequence* StrikeSeq = AP.Clips[int32(EAnimId::Strike)].Get())
+			if (SampleClipLocal(StrikeSeq, AP.StrikeTime, false, RefPose, AP.StrikeLocal))
 			{
-				if (SampleClipLocal(StrikeSeq, AP.StrikeTime, false, RefPose, AP.StrikeLocal))
+				const float W = AP.StrikeWeight * AP.StrikeWeight * (3.0f - 2.0f * AP.StrikeWeight);
+				for (int32 M = 0; M < N; ++M)
 				{
-					const float W = AP.StrikeWeight * AP.StrikeWeight * (3.0f - 2.0f * AP.StrikeWeight);
-					for (int32 M = 0; M < N; ++M)
+					if (BodyMap.bUpperBody[M] != 0)
 					{
-						if (BodyMap.bUpperBody[M] != 0)
-						{
-							AP.CurLocal[M] = BlendTransformFast(AP.CurLocal[M], AP.StrikeLocal[M], W);
-						}
+						AP.CurLocal[M] = BlendTransformFast(AP.CurLocal[M], AP.StrikeLocal[M], W);
 					}
 				}
 			}
@@ -850,6 +1230,175 @@ namespace
 			AP.CurrentYawDeg = FMath::FInterpTo(AP.CurrentYawDeg, TargetYaw, Dt, 15.0f);
 		}
 	}
+
+	// Clip path: where her right fist aims the staff (component space). The carry of the clip playing (Data/body.json
+	// "picture" "staff_carry"), with the given share of the posed hand's own bore; the plant and the vault aim along the
+	// lab's pole line; a strike along her forearm. Smoothed (14 / 28 / 30 per second, as in v1.0); the hand is then
+	// turned fully onto it and the staff read back from the hand.
+	FVector ClipGripAim(const FSunturnBodyState& Body, const FBodyGripFrame& Posed, const FQuat& ActiveYaw, const FVector& LabDirWorld)
+	{
+		FAnimPlayer& AP = BodyMap.Anim;
+		const double FaceSign = (Body.Facing >= 0) ? 1.0 : -1.0;
+		const FVector HandWorld = ActiveYaw.RotateVector(Posed.Bore).GetSafeNormal();
+		FVector TargetZ = LabDirWorld;
+		float InterpRate = 14.0f;
+		if (Body.bPlantOrVault)
+		{
+			InterpRate = 28.0f;
+		}
+		else
+		{
+			const EAnimId Id = AP.bStrikeActive ? EAnimId::Strike : AP.CurClip;
+			const int32 I = int32(Id);
+			const FVector Carry(FaceSign * double(BodyPicture.CarryX[I]), double(BodyPicture.CarryY[I]), double(BodyPicture.CarryZ[I]));
+			FVector Preferred = Carry.GetSafeNormal();
+			if (AP.bStrikeActive)
+			{
+				FVector ForearmWorld = LabDirWorld;
+				if (BodyMap.RightHand.Hand != INDEX_NONE && BodyMap.RightHand.LowerArm != INDEX_NONE)
+				{
+					const FVector ForearmComp = (BodyMap.Comp[BodyMap.RightHand.Hand].GetLocation() -
+						BodyMap.Comp[BodyMap.RightHand.LowerArm].GetLocation()).GetSafeNormal();
+					if (!ForearmComp.IsNearlyZero())
+					{
+						ForearmWorld = ActiveYaw.RotateVector(ForearmComp).GetSafeNormal();
+					}
+				}
+				Preferred = (ForearmWorld * 0.72 + Carry).GetSafeNormal();
+				InterpRate = 30.0f;
+			}
+			const double Share = double(BodyPicture.HandShare[I]);
+			TargetZ = (Preferred * (1.0 - Share) + HandWorld * Share).GetSafeNormal();
+			if (TargetZ.IsNearlyZero() || HandWorld.IsNearlyZero())
+			{
+				TargetZ = Preferred;
+			}
+		}
+		if (TargetZ.IsNearlyZero())
+		{
+			TargetZ = FVector::ZAxisVector;
+		}
+		if (!AP.bStaffZInitialized)
+		{
+			AP.SmoothedStaffZ = TargetZ;
+			AP.bStaffZInitialized = true;
+		}
+		else
+		{
+			const float Dt = FMath::Clamp(Body.DeltaSeconds, 0.0f, 0.05f);
+			BodyMap.Anim.SmoothedStaffZ = FMath::VInterpTo(BodyMap.Anim.SmoothedStaffZ, TargetZ, Dt, InterpRate).GetSafeNormal();
+			if (AP.SmoothedStaffZ.IsNearlyZero())
+			{
+				AP.SmoothedStaffZ = TargetZ;
+			}
+		}
+		return ActiveYaw.Inverse().RotateVector(AP.SmoothedStaffZ).GetSafeNormal();
+	}
+
+	// A fist onto a shaft, exactly: the hand turned about the wrist so that its bore lies along Axis (a TurnWeight of the
+	// way: 1 = fully), its rotation and its palm's offset from the wrist remembered, the arm bent so that the wrist lands
+	// where that palm's hollow is at PalmTarget (a MoveWeight of the way from where it is), and the hand given its
+	// remembered rotation back about the wrist (the arm's turn carried it along). Within her reach the palm's hollow is
+	// then at the target and the bore on the axis (checked with a numpy copy of this code on r3_e's rest skeleton).
+	void PlaceFistOnShaft(const FHandBones& H, bool bIsRight, const FVector& PalmTarget, const FVector& Axis, double TurnWeight, double MoveWeight,
+		TArray<FTransform>& Comp, FBodyGripFrame& OutFrame)
+	{
+		const int32 N = Comp.Num();
+		if (H.Hand == INDEX_NONE || H.Hand >= N || !ReadGripFrame(H, bIsRight, Comp, OutFrame))
+		{
+			return;
+		}
+		const FQuat Full = FQuat::FindBetweenNormals(OutFrame.Bore, Axis.GetSafeNormal());
+		TurnGripHandBy(H, (TurnWeight >= 0.999) ? Full : FQuat::FastLerp(FQuat::Identity, Full, FMath::Clamp(TurnWeight, 0.0, 1.0)).GetNormalized(), Comp);
+		ReadGripFrame(H, bIsRight, Comp, OutFrame);
+		if (MoveWeight > 0.001)
+		{
+			const FQuat Keep = Comp[H.Hand].GetRotation();
+			const FVector Wrist = Comp[H.Hand].GetLocation();
+			const FVector Goal = OutFrame.Palm + (PalmTarget - OutFrame.Palm) * FMath::Clamp(MoveWeight, 0.0, 1.0);
+			ReachGripArm(H, Goal - (OutFrame.Palm - Wrist), Comp);
+			TurnGripHandBy(H, (Keep * Comp[H.Hand].GetRotation().Inverse()).GetNormalized(), Comp);
+			ReadGripFrame(H, bIsRight, Comp, OutFrame);
+		}
+	}
+
+	// The left fist onto the shaft (the plant and the vault, or both of the lab's hands on its pole), Weight of the way:
+	// the shaft's point nearest her left shoulder (the most within her reach), kept on the wood (the sidecar's shaft) and a
+	// fist's width (10 cm, the v1.0 two-palm test, at her full size: the component's own units) from the right fist; the
+	// fist placed there exactly (its bore along the shaft, the way nearest its own), then curled.
+	void LeftFistOntoShaft(const FReferenceSkeleton& Ref, const TArray<FTransform>& RefPose, const FVector& Grip, const FVector& Axis, double Weight,
+		TArray<FTransform>& Comp)
+	{
+		const FHandBones& L = BodyMap.LeftHand;
+		const int32 N = Comp.Num();
+		if (Weight <= 0.001 || L.UpperArm == INDEX_NONE || L.LowerArm == INDEX_NONE || L.Hand == INDEX_NONE || L.UpperArm >= N || L.LowerArm >= N || L.Hand >= N)
+		{
+			return;
+		}
+		ResetGripFingers(L, Ref, RefPose, Comp);
+		FBodyGripFrame G;
+		if (!ReadGripFrame(L, false, Comp, G))
+		{
+			return;
+		}
+		const double Sign = (FVector::DotProduct(G.Bore, Axis) >= 0.0) ? 1.0 : -1.0;
+		const double Lo = -BodyStaffGrip.ShaftBelowCm + 6.0;
+		const double Hi = BodyStaffGrip.ShaftAboveCm - 4.0;
+		const double Gap = 10.0;
+		double T = FMath::Clamp(FVector::DotProduct(Comp[L.UpperArm].GetLocation() - Grip, Axis), Lo, Hi);
+		if (FMath::Abs(T) < Gap)
+		{
+			T = (T >= 0.0 && Hi >= Gap) ? Gap : -Gap;
+		}
+		PlaceFistOnShaft(L, false, Grip + Axis * T, Axis * Sign, Weight, Weight, Comp, G);
+		if (Weight >= 0.5)
+		{
+			CurlGripFingers(L, G, Comp);   // the fist closes half way onto the shaft, and opens half way off it
+		}
+	}
+
+	// Her height's squash on a hard landing or a roll and stretch on a take-off (Data/body.json "picture"); 1: none.
+	float BodySquashFactor(const FSunturnBodyState& Body)
+	{
+		const float Dt = FMath::Clamp(Body.DeltaSeconds, 0.0f, 0.05f);
+		const bool bLanded = Body.bGrounded && !BodyMap.bSquashWasGrounded;
+		BodyMap.bSquashWasGrounded = Body.bGrounded;
+		if (BodyMap.bRestOnly)
+		{
+			return 1.0f;
+		}
+		if (bLanded && (Body.bHardLanding || Body.bRolling))
+		{
+			BodyMap.SquashAge = 0.0f;
+		}
+		float K = 1.0f;
+		if (BodyMap.SquashAge >= 0.0f)
+		{
+			const float Steps = BodyMap.SquashAge * BodyStepsPerSecond;
+			const float Hold = float(BodyPicture.SquashSteps);
+			const float Release = float(FMath::Max(1, BodyPicture.SquashReleaseSteps));
+			if (Steps < Hold)
+			{
+				K = BodyPicture.Squash;
+				BodyMap.SquashAge += Dt;
+			}
+			else if (Steps < Hold + Release)
+			{
+				const float T = (Steps - Hold) / Release;
+				K = FMath::Lerp(BodyPicture.Squash, 1.0f, T * T * (3.0f - 2.0f * T));
+				BodyMap.SquashAge += Dt;
+			}
+			else
+			{
+				BodyMap.SquashAge = -1.0f;
+			}
+		}
+		if (!Body.bGrounded && !Body.bMantling && Body.VelY > 0.0f)
+		{
+			K *= 1.0f + (BodyPicture.Stretch - 1.0f) * FMath::Clamp(Body.VelY / BodyPicture.StretchFullVy, 0.0f, 1.0f);
+		}
+		return K;
+	}
 }
 
 namespace SunturnBody
@@ -868,14 +1417,21 @@ namespace SunturnBody
 		}
 		Component->SetMobility(EComponentMobility::Movable);
 		Component->SetupAttachment(Parent);
-		const float YawDeg = ReadFloat(TEXT("SunturnBodyYaw="), 0.0f);
 		BodyMap = FBodyMap();
+		float YawDeg = 0.0f;
+#if !UE_BUILD_SHIPPING
+		// the PC rounds' test switches (HANDOFF: test switches only outside Shipping)
+		YawDeg = ReadFloat(TEXT("SunturnBodyYaw="), 0.0f);
+		BodyMap.bRestOnly = FParse::Param(FCommandLine::Get(), TEXT("SunturnBodyRest"));
+		BodyMap.bForceProcedural = FParse::Param(FCommandLine::Get(), TEXT("SunturnBodyProcedural"));
+#endif
 		BodyMap.BaseYawDeg = YawDeg;
 		BodyMap.Yaw = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(YawDeg));
 		BodyMap.YawInverse = FQuat(FVector::ZAxisVector, FMath::DegreesToRadians(-YawDeg));
-		BodyMap.bRestOnly = FParse::Param(FCommandLine::Get(), TEXT("SunturnBodyRest"));
-		BodyMap.bForceProcedural = FParse::Param(FCommandLine::Get(), TEXT("SunturnBodyProcedural"));
+		LoadBodyPicture(&Diag);
+		BodyMap.AppliedScale = FVector(double(BodyPicture.Scale));
 		Component->SetRelativeRotation(FRotator(0.0, double(YawDeg), 0.0));
+		Component->SetRelativeScale3D(BodyMap.AppliedScale);
 		Component->RegisterComponent();
 		Component->AddTickPrerequisiteActor(Host);
 		Component->SetSkinnedAssetAndUpdate(Mesh, true);
@@ -887,8 +1443,8 @@ namespace SunturnBody
 		{
 			Names += (Index > 0 ? TEXT(", ") : TEXT("")) + Ref.GetBoneName(Index).ToString();
 		}
-		Diag.Info(FString::Printf(TEXT("body: %s, mesh %s, %d bones (%s ...), yaw %.0f (-SunturnBodyYaw)%s"), *AssetId, *Mesh->GetPathName(), Ref.GetNum(),
-			*Names, double(YawDeg), BodyMap.bRestOnly ? TEXT(", -SunturnBodyRest") : TEXT("")));
+		Diag.Info(FString::Printf(TEXT("body: %s, mesh %s, %d bones (%s ...), yaw %.0f (-SunturnBodyYaw), picture scale %.2f%s"), *AssetId, *Mesh->GetPathName(), Ref.GetNum(),
+			*Names, double(YawDeg), double(BodyPicture.Scale), BodyMap.bRestOnly ? TEXT(", -SunturnBodyRest") : TEXT("")));
 		return Component;
 	}
 
@@ -928,15 +1484,30 @@ namespace SunturnBody
 		{
 			return nullptr;
 		}
+		if (!BodyPicture.bLoaded)
+		{
+			LoadBodyPicture(&Diag);
+		}
+		LoadBodyStaffGrip(AssetId, Diag);
 		Staff->SetMobility(EComponentMobility::Movable);
 		Staff->SetupAttachment(Parent);
 		Staff->SetStaticMesh(Mesh);
 		Staff->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Staff->SetCastShadow(true);
 		Staff->SetVisibility(false);
+		Staff->SetRelativeScale3D(FVector(double(BodyPicture.Scale)));   // with her, uniform: never squashed
 		Staff->RegisterComponent();
-		Diag.Info(FString::Printf(TEXT("body staff: %s attached to hand bone (%s)"), *AssetId, *Mesh->GetPathName()));
+		Diag.Info(FString::Printf(TEXT("body staff: %s attached to hand bone (%s), scale %.2f"), *AssetId, *Mesh->GetPathName(), double(BodyPicture.Scale)));
 		return Staff;
+	}
+
+	float PictureScale()
+	{
+		if (!BodyPicture.bLoaded)
+		{
+			LoadBodyPicture(nullptr);
+		}
+		return BodyPicture.Scale;
 	}
 
 	bool Apply(UPoseableMeshComponent* Component, UStaticMeshComponent* StaffComponent, const FSunturnBodyState& Body,
@@ -963,6 +1534,10 @@ namespace SunturnBody
 		const USkinnedAsset* Skinned = Component->GetSkinnedAsset();
 		const FReferenceSkeleton& Ref = Skinned->GetRefSkeleton();
 		const TArray<FTransform>& RefPose = Ref.GetRefBonePose();
+		if (!BodyPicture.bLoaded)
+		{
+			LoadBodyPicture(&Diag);
+		}
 		if (BodyMap.Revision != Body.NamesRevision || BodyMap.NumBones != Ref.GetNum())
 		{
 			PrepareMap(Skinned, Body, Diag);
@@ -1015,94 +1590,94 @@ namespace SunturnBody
 			}
 		}
 
-		// Compute THIS frame's exact StaffZ BEFORE curling & wrist-aligning so the fist aligns to StaffZ with 0-frame lag!
-		FVector DesiredZ = SunturnSpace::Direction(Body.StaffDir).GetSafeNormal();
-		if (DesiredZ.IsNearlyZero())
+		// Her picture: S on the mesh (and the same S on every offset below), her height squashed or stretched on the
+		// body alone. The palms and the staff's axis go through the same scale, so the grip never bends.
+		const double S = double(BodyPicture.Scale);
+		const FVector BodyScale(S, S, S * double(BodySquashFactor(Body)));
+		if (FMath::Abs(BodyScale.X - BodyMap.AppliedScale.X) > 1e-6 || FMath::Abs(BodyScale.Z - BodyMap.AppliedScale.Z) > 1e-6)
 		{
-			DesiredZ = FVector::ZAxisVector;
+			Component->SetRelativeScale3D(BodyScale);
+			BodyMap.AppliedScale = BodyScale;
 		}
-		FVector StaffZ = DesiredZ;
-		if (bUseRealAnims && Body.bStaffShown)
+
+		// The grip (ruling 17), component space (her full size): the staff follows her posed hand. The right fist
+		// leads: its own frame is read, the hand turned fully onto the aim (the clip's carry with the hand's share, or
+		// the lab's pole line), and the staff's axis and grip are read back from the turned fist. The left fist comes
+		// onto that shaft for the plant and the vault (clips) or whenever the lab holds the pole in both hands.
+		FVector StaffZComp = FVector::ZAxisVector;
+		FVector GripComp = FVector::ZeroVector;
+		bool bGripped = false;
+		if (Body.bStaffShown && !BodyMap.bRestOnly)
 		{
-			const double FaceSign = (Body.Facing >= 0) ? 1.0 : -1.0;
-			FVector TargetZ = DesiredZ;
-			float InterpRate = 14.0f;
-			if (Body.bPlantOrVault)
+			// the lab's pole line (its direction from the butt toward the tip)
+			FVector DesiredZ = SunturnSpace::Direction(Body.StaffDir).GetSafeNormal();
+			if (DesiredZ.IsNearlyZero())
 			{
-				TargetZ = DesiredZ;
-				InterpRate = 28.0f;
+				DesiredZ = FVector::ZAxisVector;
 			}
-			else if (BodyMap.Anim.bStrikeActive)
+			const FVector LabDirWorld = DesiredZ;
+			const FVector LabDirComp = ActiveYaw.Inverse().RotateVector(LabDirWorld).GetSafeNormal();
+			const bool bRightGrips = bUseRealAnims ? true : Body.bStaffRightHand;
+			const bool bLeftGrips = bUseRealAnims ? Body.bPlantOrVault : Body.bStaffLeftHand;
+			// both fists on the staff, eased in and out (the clips' arms know nothing of the pole; the lab eases its own)
+			BodyMap.TwoHandWeight = FMath::FInterpTo(BodyMap.TwoHandWeight, (bRightGrips && bLeftGrips) ? 1.0f : 0.0f,
+				FMath::Clamp(Body.DeltaSeconds, 0.0f, 0.05f), 14.0f);
+			if (bRightGrips)
 			{
-				FVector ForearmWorld = DesiredZ;
-				if (BodyMap.RightHand.Hand != INDEX_NONE && BodyMap.RightHand.LowerArm != INDEX_NONE)
+				FBodyGripFrame G;
+				ResetGripFingers(BodyMap.RightHand, Ref, RefPose, BodyMap.Comp);
+				const bool bFist = ReadGripFrame(BodyMap.RightHand, true, BodyMap.Comp, G);
+				const FVector Aim = bUseRealAnims ? ClipGripAim(Body, G, ActiveYaw, LabDirWorld) : LabDirComp;
+				if (bFist)
 				{
-					const FVector ForearmComp = (BodyMap.Comp[BodyMap.RightHand.Hand].GetLocation() -
-						BodyMap.Comp[BodyMap.RightHand.LowerArm].GetLocation()).GetSafeNormal();
-					if (!ForearmComp.IsNearlyZero())
+					const int32 RightShoulder = BodyMap.RightHand.UpperArm;
+					const int32 LeftShoulder = BodyMap.LeftHand.UpperArm;
+					if (bUseRealAnims && BodyMap.TwoHandWeight > 0.001f && RightShoulder != INDEX_NONE && LeftShoulder != INDEX_NONE)
 					{
-						ForearmWorld = ActiveYaw.RotateVector(ForearmComp).GetSafeNormal();
+						// a clip's right arm hangs at her side, out of the left hand's reach (the numpy check: 18 to 31 cm
+						// short): for the plant and the vault her right fist comes before her chest, 22 cm ahead of her
+						// shoulders' middle and 10 cm under it (her full size), so that the left fist can close on the shaft
+						const FVector Chest = 0.5 * (BodyMap.Comp[RightShoulder].GetLocation() + BodyMap.Comp[LeftShoulder].GetLocation()) + FVector(22.0, 0.0, -10.0);
+						PlaceFistOnShaft(BodyMap.RightHand, true, Chest, Aim, 1.0, double(BodyMap.TwoHandWeight), BodyMap.Comp, G);
 					}
+					else
+					{
+						TurnGripHand(BodyMap.RightHand, G.Bore, Aim, BodyMap.Comp);
+						ReadGripFrame(BodyMap.RightHand, true, BodyMap.Comp, G);
+					}
+					CurlGripFingers(BodyMap.RightHand, G, BodyMap.Comp);
+					StaffZComp = G.Bore;
 				}
-				TargetZ = (ForearmWorld * 0.72 + FVector(FaceSign * 0.25, 0.08, 0.35)).GetSafeNormal();
-				InterpRate = 30.0f;
-			}
-			else
-			{
-				switch (BodyMap.Anim.CurClip)
+				else
 				{
-				case EAnimId::Idle:
-					TargetZ = FVector(FaceSign * 0.20, 0.04, 0.979).GetSafeNormal();
-					break;
-				case EAnimId::Walk:
-					TargetZ = FVector(FaceSign * 0.24, 0.08, 0.967).GetSafeNormal();
-					break;
-				case EAnimId::Run:
-				case EAnimId::Sprint:
-					TargetZ = FVector(-FaceSign * 0.26, 0.10, 0.960).GetSafeNormal();
-					break;
-				case EAnimId::Jump:
-				case EAnimId::DoubleJump:
-				case EAnimId::Fall:
-					TargetZ = FVector(-FaceSign * 0.18, 0.10, 0.978).GetSafeNormal();
-					break;
-				case EAnimId::Land:
-				case EAnimId::Mantle:
-					TargetZ = FVector(FaceSign * 0.28, 0.12, 0.952).GetSafeNormal();
-					break;
-				default:
-					TargetZ = FVector(FaceSign * 0.16, 0.06, 0.985).GetSafeNormal();
-					break;
+					StaffZComp = Aim;   // a hand without finger bones: the staff along the aim from the palm's guess
 				}
+				GripComp = G.Palm;
+				bGripped = true;
+				LeftFistOntoShaft(Ref, RefPose, GripComp, StaffZComp, double(BodyMap.TwoHandWeight), BodyMap.Comp);
 			}
-
-			if (!BodyMap.Anim.bStaffZInitialized)
+			else if (bLeftGrips)
 			{
-				BodyMap.Anim.SmoothedStaffZ = TargetZ;
-				BodyMap.Anim.bStaffZInitialized = true;
-			}
-			else
-			{
-				const float Dt = FMath::Clamp(Body.DeltaSeconds, 0.0f, 0.05f);
-				BodyMap.Anim.SmoothedStaffZ = FMath::VInterpTo(BodyMap.Anim.SmoothedStaffZ, TargetZ, Dt, InterpRate).GetSafeNormal();
-				if (BodyMap.Anim.SmoothedStaffZ.IsNearlyZero())
+				// the lab holds the pole in her left hand alone: that fist leads, its bore turned onto the lab's line
+				FBodyGripFrame G;
+				ResetGripFingers(BodyMap.LeftHand, Ref, RefPose, BodyMap.Comp);
+				const bool bFist = ReadGripFrame(BodyMap.LeftHand, false, BodyMap.Comp, G);
+				if (bFist)
 				{
-					BodyMap.Anim.SmoothedStaffZ = TargetZ;
+					const double Sign = (FVector::DotProduct(G.Bore, LabDirComp) >= 0.0) ? 1.0 : -1.0;
+					TurnGripHand(BodyMap.LeftHand, G.Bore, LabDirComp * Sign, BodyMap.Comp);
+					ReadGripFrame(BodyMap.LeftHand, false, BodyMap.Comp, G);
+					CurlGripFingers(BodyMap.LeftHand, G, BodyMap.Comp);
+					StaffZComp = G.Bore * Sign;
 				}
+				else
+				{
+					StaffZComp = LabDirComp;
+				}
+				GripComp = G.Palm;
+				bGripped = true;
 			}
-			StaffZ = BodyMap.Anim.SmoothedStaffZ;
 		}
-		const FVector StaffZComp = ActiveYaw.Inverse().RotateVector(StaffZ).GetSafeNormal();
-
-		// Reset fingers to RefPose, align wrist to StaffZComp, curl gripping hand(s) tightly, and capture exact palm center(s).
-		const bool bCurlRight = bUseRealAnims ? Body.bStaffShown : Body.bStaffRightHand;
-		const bool bCurlLeft = bUseRealAnims ? (Body.bStaffShown && Body.bPlantOrVault) : Body.bStaffLeftHand;
-		FVector RightPalmComp = FVector::ZeroVector;
-		FVector LeftPalmComp = FVector::ZeroVector;
-		const bool bHasRightPalm = Body.bStaffShown && !BodyMap.bRestOnly &&
-			CurlHandAndFindPalm(BodyMap.RightHand, true, bCurlRight, Ref, RefPose, &StaffZComp, BodyMap.Comp, RightPalmComp);
-		const bool bHasLeftPalm = Body.bStaffShown && !BodyMap.bRestOnly &&
-			CurlHandAndFindPalm(BodyMap.LeftHand, false, bCurlLeft, Ref, RefPose, &StaffZComp, BodyMap.Comp, LeftPalmComp);
 
 		for (int32 M = 0; M < N; ++M)
 		{
@@ -1111,17 +1686,22 @@ namespace SunturnBody
 		}
 		Component->MarkRefreshTransformDirty();
 
-		// Anchor component in scene space: exact grounded boot soles for real animations, pelvis match for procedural fallback.
+		// Anchor component in scene space: exact grounded boot soles for real animations, pelvis match for procedural
+		// fallback; the component-space offsets at her scale S (the squash works about this origin: her feet). The lab's
+		// pelvis belongs to the lab's figure (drawn at lab_figure_scale, 1 today): its place about her feet is brought to
+		// her picture's scale, so that the lab's bones, turned on her scaled mesh, put her feet on the ground.
 		FVector CompLoc;
+		const FVector FeetUE = SunturnSpace::Position(Body.FeetPos);
 		if (bUseRealAnims)
 		{
-			const FVector FeetUE = SunturnSpace::Position(Body.FeetPos);
 			const FVector PelvisRefXY(BodyMap.RefComp[BodyMap.Pelvis].GetLocation().X, BodyMap.RefComp[BodyMap.Pelvis].GetLocation().Y, 0.0);
-			CompLoc = FeetUE - ActiveYaw.RotateVector(PelvisRefXY);
+			CompLoc = FeetUE - ActiveYaw.RotateVector(PelvisRefXY * S);
 		}
 		else
 		{
-			CompLoc = SunturnSpace::Position(Body.Pelvis) - ActiveYaw.RotateVector(BodyMap.Comp[BodyMap.Pelvis].GetLocation());
+			const double ToPicture = S / double(BodyPicture.LabFigureScale);
+			const FVector PelvisDrawn = FeetUE + (SunturnSpace::Position(Body.Pelvis) - FeetUE) * ToPicture;
+			CompLoc = PelvisDrawn - ActiveYaw.RotateVector(BodyMap.Comp[BodyMap.Pelvis].GetLocation() * S);
 		}
 		Component->SetRelativeLocation(CompLoc);
 		if (!BodyMap.bVisible)
@@ -1130,30 +1710,19 @@ namespace SunturnBody
 			BodyMap.bVisible = true;
 		}
 
-		// Lock the 3D clock & lantern staff dead-center inside her curled palm(s) with 0-frame lag.
+		// Lock the 3D clock & lantern staff dead-center inside her curled fist with 0-frame lag: its origin (the grip,
+		// pipeline/cozykit/staff.py) at the palm's hollow, its local +Z along the fist's bore, its clock's face (+X)
+		// toward the camera; the palm and the bore through her body's scale (squash included), the staff at S.
 		if (StaffComponent != nullptr)
 		{
-			const bool bRightActive = (bUseRealAnims ? true : Body.bStaffRightHand) && bHasRightPalm;
-			const bool bLeftActive = (bUseRealAnims ? Body.bPlantOrVault : Body.bStaffLeftHand) && bHasLeftPalm;
-			if (Body.bStaffShown && (bRightActive || bLeftActive))
+			if (Body.bStaffShown && bGripped)
 			{
-				const FVector RightPalmLoc = CompLoc + ActiveYaw.RotateVector(RightPalmComp);
-				const FVector LeftPalmLoc = CompLoc + ActiveYaw.RotateVector(LeftPalmComp);
-				FVector AnchorLoc = bRightActive ? RightPalmLoc : LeftPalmLoc;
-				if (!bUseRealAnims && bRightActive && bLeftActive)
+				const FVector AnchorLoc = CompLoc + ActiveYaw.RotateVector(BodyScaleBy(GripComp, BodyScale));
+				FVector StaffZ = ActiveYaw.RotateVector(BodyScaleBy(StaffZComp, BodyScale)).GetSafeNormal();
+				if (StaffZ.IsNearlyZero())
 				{
-					const FVector Between = LeftPalmLoc - RightPalmLoc;
-					if (Between.Size() > 10.0)
-					{
-						StaffZ = Between.GetSafeNormal();
-						if (FVector::DotProduct(StaffZ, DesiredZ) < 0.0)
-						{
-							StaffZ = -StaffZ;
-						}
-						AnchorLoc = FMath::Lerp(RightPalmLoc, LeftPalmLoc, 0.35);
-					}
+					StaffZ = FVector::ZAxisVector;
 				}
-
 				// Turn the ornate round clock face straight toward the camera (+Y in Unreal space).
 				const FVector RefFront = (FMath::Abs(StaffZ.Y) < 0.94) ? FVector::YAxisVector : FVector::XAxisVector;
 				const FQuat StaffQuat = FRotationMatrix::MakeFromZX(StaffZ, RefFront).ToQuat();
@@ -1165,8 +1734,8 @@ namespace SunturnBody
 				}
 				if (OutStaffTipS != nullptr)
 				{
-					// Lantern glass center sits ~92 cm above the grip origin along local +Z.
-					const FVector TipUE = AnchorLoc + StaffZ * 92.0;
+					// The lantern's middle, from the staff's sidecar (its local frame, her full size), at the staff's scale.
+					const FVector TipUE = AnchorLoc + StaffQuat.RotateVector(BodyStaffGrip.TipLocal * S);
 					*OutStaffTipS = FSunturnVecS(float(TipUE.X / 100.0), float(TipUE.Z / 100.0), float(-TipUE.Y / 100.0));
 				}
 			}

@@ -70,6 +70,14 @@ private:
 // CoreMinimal.h). Same shape as the engine's: an unnamed enum.
 enum { INDEX_NONE = -1 };
 
+// UE_BUILD_SHIPPING (facts entry BuildMacros; v1.0 sprint, 2026-12-01). UnrealBuildTool defines it for every
+// translation unit: 1 in a Shipping build, 0 otherwise; the real build compiled both (#if !UE_BUILD_SHIPPING around the
+// debug keys and the still switches). The mock compile checks the non-shipping branch (-DUE_BUILD_SHIPPING=1 selects
+// the other). The other configuration macros are not in the facts and stay undefined: an #if on them fails (-Wundef).
+#ifndef UE_BUILD_SHIPPING
+#define UE_BUILD_SHIPPING 0
+#endif
+
 // UObject class handle (opaque).
 class UClass;
 class UScriptStruct;

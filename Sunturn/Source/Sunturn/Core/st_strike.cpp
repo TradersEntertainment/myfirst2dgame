@@ -305,12 +305,16 @@ void step_cap(StrikeState& s, const BodyMotion& b, const BodyInput& in, const Fe
     }
 }
 
+// 2.5 / the rework, section 4: "the recovery of any strike ... can be cancelled by a jump or a dash from their first
+// step": a ground, coyote or double jump, or a dash, on this step.
 bool jumped_this_step(const BodyEvents& ev) {
     for (std::int32_t i = 0; i < ev.count; ++i) {
         const BodyEvent& e = ev.items[idx(i)];
+        if (e.kind == BodyEventKind::Dashed) return true;
         if (e.kind != BodyEventKind::TookOff) continue;
         if (e.detail == static_cast<std::uint8_t>(TakeoffKind::Jump) ||
-            e.detail == static_cast<std::uint8_t>(TakeoffKind::CoyoteJump)) {
+            e.detail == static_cast<std::uint8_t>(TakeoffKind::CoyoteJump) ||
+            e.detail == static_cast<std::uint8_t>(TakeoffKind::DoubleJump)) {
             return true;
         }
     }

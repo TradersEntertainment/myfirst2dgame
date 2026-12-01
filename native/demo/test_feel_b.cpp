@@ -10,6 +10,8 @@
 // layer on (it never moves the body unasked); format-2 records refused when broken.
 //
 //   feel_b_tests [--data <Content/Sunturn/Data>] [filter]
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -369,7 +371,23 @@ void test_zone2_statics(Suite& s) {
     for (std::int32_t i = 0; i < v.glow_count; ++i) {
         flames += v.glows[static_cast<std::size_t>(i)].kind == stdemo::LabGlowKind::Flame ? 1 : 0;
     }
-    s.expect(flames == 4 && v.light_count == 2, "the two lamps lit at the start burn (a flame and a core each, one light each)");
+    // ruling 1 (the v1.0 sprint is the baseline): the world view also lights the chasm in view from below (its uplight),
+    // so the lamps' lights are the ones at a lamp's flame
+    std::int32_t lamp_lights = 0;
+    for (std::int32_t i = 0; i < v.light_count; ++i) {
+        const stdemo::LabLight& L = v.lights[static_cast<std::size_t>(i)];
+        for (const st::StrikeLamp& l : lab.world().lamps) {
+            if (std::fabs(L.pos.x - l.flame.x) < 0.6f && std::fabs(L.pos.y - l.flame.y) < 0.6f) {
+                ++lamp_lights;
+                break;
+            }
+        }
+    }
+    // (the v1.0 sprint draws a lit lamp's flame as three glows, its aura, its body and its core, and lights the unlit
+    // post 5, which takes only morning hours, with its hour's colour: one more light at a lamp)
+    s.expect(flames == 6 && lamp_lights == 3, "the two lamps lit at the start burn (an aura, a flame and a core each, one light each; post 5 "
+                                                  "glows its hour: " + st::fmt_int(flames) + " flames, " + st::fmt_int(lamp_lights) +
+                                                  " lamp lights of " + st::fmt_int(v.light_count) + ")");
 }
 
 // The lab's loop: a copy at post 1, the hit-stop that follows, the presentation clock, the motors.
@@ -575,11 +593,24 @@ void test_marks_and_first_glint(Suite& s) {
     FeelLab lab = make_lab(stdemo::default_strip().start_b);
     stdemo::LabWorldView v;
     lab.world_view(v);
+    // ruling 1 (the v1.0 sprint is the baseline): the world view marks the chasms' lips too (its kerb lanterns), so the
+    // lamps' marks are the ones at a lamp post
     std::vector<float> marks;
     for (std::int32_t i = 0; i < v.glow_count; ++i) {
-        if (v.glows[static_cast<std::size_t>(i)].kind == stdemo::LabGlowKind::Mark) marks.push_back(v.glows[static_cast<std::size_t>(i)].pos.x);
+        const stdemo::LabGlow& g = v.glows[static_cast<std::size_t>(i)];
+        if (g.kind != stdemo::LabGlowKind::Mark) continue;
+        for (const st::StrikeLamp& l : lab.world().lamps) {
+            if (std::fabs(g.pos.x - l.flame.x) < 0.3f) {
+                marks.push_back(g.pos.x);
+                break;
+            }
+        }
     }
-    s.expect(marks.size() == 1 && std::fabs(marks[0] - 67.2f) < 0.01f, "one steady mark, on post 5 (it takes only morning hours)");
+    bool all_on_post5 = !marks.empty();
+    for (const float x : marks) all_on_post5 = all_on_post5 && std::fabs(x - 67.2f) < 0.25f;
+    // (the v1.0 sprint marks the hour-locked lantern twice: its glass and a glow above the port)
+    s.expect(all_on_post5 && marks.size() == 2, "the steady marks at the lamps are post 5's (it takes only morning hours): " +
+                                                     st::fmt_int(static_cast<std::int64_t>(marks.size())));
     const std::int32_t port = point_index(lab.world(), "post_1.port");
     for (std::int32_t i = 0; i < 30; ++i) lab.step(LabInput());   // the game loading: no input
     s.expect(lab.strike().glint_left[static_cast<std::size_t>(port)] == 0, "the load-time glint has run out");
@@ -697,9 +728,11 @@ void test_playthrough_b_records(Suite& s) {
     s.expect(!t1.empty() && t1 == t2, "the play-through twice: byte-equal body + strike + feedback traces (" +
                                           st::fmt_int(static_cast<std::int64_t>(t1.size())) + " bytes)");
     const std::string rec = r1.text(stdemo::lab_digest(a.lab()));
-    s.expect(rec.find("\nsunturn_feel_replay 3\n") != std::string::npos && rec.find("\nhitstop on\n") != std::string::npos &&
-                 rec.find("\nsev ") != std::string::npos && rec.find("\nstick ") != std::string::npos,
-             "a format-3 record: the hit-stop setting, the strike events and the stick at the presses (R5)");
+    s.expect(rec.find("\nsunturn_feel_replay " + st::fmt_int(stdemo::feel_record_format) + "\n") != std::string::npos &&
+                 rec.find("\nhitstop on\n") != std::string::npos && rec.find("\nsev ") != std::string::npos &&
+                 rec.find("\nstick ") != std::string::npos,
+             "a record of the current format (" + st::fmt_int(stdemo::feel_record_format) +
+                 "): the hit-stop setting, the strike events and the stick at the presses (R5)");
     bool ok = false;
     std::string why;
     std::string tr;
@@ -793,16 +826,18 @@ void test_goal_light_them_all(Suite& s) {
                                                                                          st::fmt_int(static_cast<std::int64_t>(lab.goal().clock_steps)) + ")");
     lab.goal_lines(lines);
     s.expect(!lines.empty() && lines[0] == "Lambalar 2 / 6 \xC2\xB7 Lamps 2 / 6 \xC2\xB7 0:00", "the clock shows beside the count: " + (lines.empty() ? std::string() : lines[0]));
-    // the hint: standing near post 5 (it takes only 05:00-09:00) with an evening pole, 60 s
+    // the hint: standing near post 5 (it takes only 05:00-09:00) with an evening pole. Ruling 1 (the v1.0 sprint is the
+    // baseline): it comes after 3 s near the lamp (360 steps; pass J waited 60 s), 1.5 s at a dead end
     walk_to(lab, 66.4f);
-    // (she came within 2 m of it about 160 steps ago, on the way)
-    for (std::int32_t i = 0; i < stdemo::lab_goal_hint_steps - 400; ++i) lab.step(LabInput());
+    // (she came near it on the way: count from the steps already spent there)
+    const std::int32_t wait = 360 - lab.goal().near_steps;
+    for (std::int32_t i = 0; i < wait - 2; ++i) lab.step(LabInput());
     std::string hint;
     st::Vec3 at;
-    s.expect(!lab.goal_hint(hint, at), "no hint before 60 s at the lamp");
-    for (std::int32_t i = 0; i < 400; ++i) lab.step(LabInput());
+    s.expect(wait > 4 && !lab.goal_hint(hint, at), "no hint before 3 s at the lamp");
+    for (std::int32_t i = 0; i < 4; ++i) lab.step(LabInput());
     s.expect(lab.goal_hint(hint, at) && hint.find("05:00-09:00") != std::string::npos && std::fabs(at.x - 67.2f) < 0.01f,
-             "after 60 s at post 5 with an evening pole: one line beside it (" + hint + ")");
+             "after 3 s at post 5 with an evening pole: one line beside it (" + hint + ")");
     walk_to(lab, 64.6f);
     s.expect(!lab.goal_hint(hint, at), "it goes when she moves on");
     // a dead end: the evening pole overwrites post 4's morning flame; post 5's hour is gone; E starts again
@@ -838,12 +873,18 @@ void test_goal_light_them_all(Suite& s) {
     const std::string again = replay_record(text, ok, why, nullptr);
     s.expect(ok && again == text, "the goal record replays (the round matched) and is written again byte for byte (" + why + ")");
     std::string bad = text;
-    const std::size_t d = bad.find(" done ", rpos);
-    bad.replace(d, 6, " left ");
+    // the round's result must be there to be broken: without it this check fails as a check, never as a crash
+    // (a replace at npos threw std::out_of_range and aborted the whole binary before its summary)
+    const std::size_t d = rpos == std::string::npos ? std::string::npos : bad.find(" done ", rpos);
     bool ok2 = true;
-    std::string why2;
-    replay_record(bad, ok2, why2, nullptr);
-    s.expect(!ok2 && why2.find("round") != std::string::npos, "a record whose round differs fails its replay (" + why2 + ")");
+    std::string why2 = "the record has no round's result to break";
+    if (d != std::string::npos) {
+        bad.replace(d, 6, " left ");
+        why2.clear();
+        replay_record(bad, ok2, why2, nullptr);
+    }
+    s.expect(d != std::string::npos && !ok2 && why2.find("round") != std::string::npos,
+             "a record whose round differs fails its replay (" + why2 + ")");
     if (!g_data_dir.empty()) {
         std::string committed;
         s.expect(read_file(g_data_dir + "/feel_playthrough_goal_replay.txt", committed) && committed == text,
@@ -927,12 +968,13 @@ void test_record_b_corrupt(Suite& s) {
     const std::string text = rec.text(stdemo::lab_digest(lab));
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
-    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3 && !r.strike_events.empty(), "a session record is format 3 with strike events");
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == stdemo::feel_record_format && !r.strike_events.empty(),
+             "a session record is of the current format (" + st::fmt_int(stdemo::feel_record_format) + ") with strike events");
     s.expect(r.start.x == stdemo::default_strip().start_b.x, "it starts where the session began (" + f3(static_cast<double>(r.start.x)) + ")");
     std::string no_hs = text;
     const std::size_t h = no_hs.find("\nhitstop on\n");
     no_hs.erase(h + 1, 11);
-    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a format-3 record without 'hitstop' is refused");
+    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a session record without 'hitstop' is refused");
     std::string bad_sev = text;
     const std::size_t sp = bad_sev.find("\nsev ");
     const std::size_t se = bad_sev.find(' ', bad_sev.find(' ', sp + 5) + 1);
@@ -1019,10 +1061,12 @@ void test_record_keeps_the_stick(Suite& s) {
     for (std::int32_t f = 0; f < 60; ++f) lab.update(1.0f / 60.0f, LabInput(), none);
     lab.set_recorder(nullptr, false);
     const std::string text = rec.text(stdemo::lab_digest(lab));
-    s.expect(text.find("\nsunturn_feel_replay 3\n") != std::string::npos, "a session record is format 3");
+    const std::string head = "\nsunturn_feel_replay " + st::fmt_int(stdemo::feel_record_format) + "\n";
+    s.expect(stdemo::feel_record_format >= 3 && text.find(head) != std::string::npos,
+             "a session record is of the current format (" + st::fmt_int(stdemo::feel_record_format) + ", format 3 or later)");
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
-    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3, "it parses as format 3 (" + err.message + ")");
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == stdemo::feel_record_format, "it parses as that format (" + err.message + ")");
     s.expect(static_cast<std::int32_t>(r.sticks.size()) == pressed, "one 'stick' line per strike press: " +
                                                                           st::fmt_int(static_cast<std::int64_t>(r.sticks.size())) + " of " + st::fmt_int(pressed));
     bool exact = r.sticks.size() == 6u;
@@ -1048,12 +1092,12 @@ void test_record_keeps_the_stick(Suite& s) {
     bool ok = false;
     std::string why;
     const std::string again = replay_record(text, ok, why, nullptr);
-    s.expect(ok, "the format-3 record replays (" + why + ")");
+    s.expect(ok, "the session record replays (" + why + ")");
     s.expect(again == text, "and is written again byte for byte, its stick lines included");
     // the same record as format 2 (no stick lines, five counts): it still replays
     std::string f2 = text;
-    const std::size_t hp = f2.find("\nsunturn_feel_replay 3\n");
-    f2.replace(hp, 23, "\nsunturn_feel_replay 2\n");
+    const std::size_t hp = f2.find(head);
+    f2.replace(hp, head.size(), "\nsunturn_feel_replay 2\n");
     std::string lines;
     std::size_t pos = 0;
     while (pos < f2.size()) {
@@ -1122,16 +1166,17 @@ void test_backdrop_cards(Suite& s) {
     s.expect(!stdemo::cards_from_backdrop_json("{\"tiles\": [{\"layer\": \"side\", \"rect\": [0, 1, 0, 1]}]}", "gurup", cards, messages) &&
                  cards.empty() && !messages.empty(), "an unknown layer is an error, with a message");
 
-    // the committed probe_feel.json: its "backdrop" list, far to near, and the frame's statics
+    // the lab's own probe (probe_lab.json, feel_tool probe-json's whole file since the v1.0 sprint made probe_feel.json
+    // chapter I's own data): its "backdrop" list, far to near, and the frame's statics
     if (!g_data_dir.empty()) {
         std::string text;
         st::json::Value root;
         st::json::ParseError pe;
-        s.expect(read_file(g_data_dir + "/probe_feel.json", text) && st::json::parse(text, root, pe), "probe_feel.json parses");
+        s.expect(read_file(g_data_dir + "/probe_lab.json", text) && st::json::parse(text, root, pe), "probe_lab.json parses");
         float end_hour = 0.0f;
         messages.clear();
         s.expect(stdemo::read_probe_feel_backdrop(root, cards, end_hour, messages) && messages.empty(), "its backdrop list reads cleanly");
-        s.expect(cards.size() >= 2, "probe_feel.json carries the cards (" + st::fmt_int(static_cast<std::int64_t>(cards.size())) + ")");
+        s.expect(cards.size() >= 2, "probe_lab.json carries the cards (" + st::fmt_int(static_cast<std::int64_t>(cards.size())) + ")");
         bool ordered = true;
         for (std::size_t i = 1; i < cards.size(); ++i) {
             ordered = ordered && cards[i - 1].z >= cards[i].z;
@@ -1146,7 +1191,8 @@ void test_backdrop_cards(Suite& s) {
         bool placed = statics.size() == cards.size() && skipped.empty();
         for (std::size_t i = 0; placed && i < statics.size(); ++i) {
             placed = statics[i].asset == cards[i].asset && statics[i].pos.x == cards[i].x && statics[i].pos.y == cards[i].y &&
-                     statics[i].pos.z == cards[i].z && statics[i].slot == "emit_card" && statics[i].nits == cards[i].nits && !statics[i].shadows;
+                     statics[i].pos.z == cards[i].z && statics[i].slot == "emit_card" && statics[i].nits == cards[i].nits && !statics[i].shadows &&
+                     statics[i].scale.x == 1.0f && statics[i].scale.y == 1.0f && statics[i].scale.z == 1.0f;
         }
         s.expect(placed, "one static per card in the frame, at its place, far to near, its slot and nits, no shadows");
         // the strip under the cards is the compiled one (collision and zone 2 untouched)
@@ -1157,7 +1203,7 @@ void test_backdrop_cards(Suite& s) {
         s.expect(stdemo::read_probe_feel_value(root, strip, cam, messages) && messages.empty() &&
                      stdemo::collision_equal(strip.collision, stdemo::default_strip().collision, why) &&
                      stdemo::strike_world_hash(strip.world) == stdemo::strike_world_hash(stdemo::default_strip().world),
-                 "probe_feel.json with the backdrop still reads cleanly, its collision and strike world the compiled ones " + why);
+                 "probe_lab.json with the backdrop still reads cleanly, its collision and strike world the compiled ones " + why);
     }
     // a missing asset is skipped with one line; a broken entry is left out and named
     {
@@ -1198,6 +1244,29 @@ void test_backdrop_cards(Suite& s) {
             facings = facings && c.facing == (c.asset == "bkd_t" ? "up" : (c.asset == "bkd_w" ? "west" : "front"));
         }
         s.expect(facings, "each card keeps its facing; absent means front");
+        // the rework (ruling 4): a card's scale about its origin and an offset of that origin; the static carries both on
+        // the card's own width / height axes; out of range it is left out with one message
+        s.expect(st::json::parse("{\"backdrop\": [{\"asset\": \"bkd_s\", \"x\": 10, \"y\": -2, \"z\": 17.8, \"width\": 4, \"height\": 3, "
+                                 "\"scale\": [1.5, 1.25], \"offset\": [-2, -1.5]},"
+                                 " {\"asset\": \"bkd_u\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 2, \"facing\": \"up\", \"scale\": [2, 3]},"
+                                 " {\"asset\": \"bkd_v\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 2, \"scale\": [9, 1]},"
+                                 " {\"asset\": \"bkd_w\", \"x\": 1, \"y\": 0, \"z\": -0.8, \"width\": 2, \"height\": 2, \"offset\": [1]}]}", root, pe),
+                 "a backdrop list with scaled and moved cards parses");
+        msgs.clear();
+        s.expect(stdemo::read_probe_feel_backdrop(root, cards2, end_hour, msgs) && cards2.size() == 2 && msgs.size() == 2,
+                 "scale and offset are read; a scale out of 0.25 - 4 and an offset that is not two numbers leave their cards out");
+        std::vector<stdemo::LabStatic> st2;
+        std::vector<std::string> sk2;
+        stdemo::backdrop_frame_statics(cards2, nullptr, st2, sk2);
+        bool scaled = st2.size() == 2;
+        for (const stdemo::LabStatic& t : st2) {
+            if (t.asset == "bkd_s") {
+                scaled = scaled && t.pos.x == 8.0f && t.pos.y == -3.5f && t.pos.z == 17.8f && t.scale.x == 1.5f && t.scale.y == 1.25f && t.scale.z == 1.0f;
+            } else {
+                scaled = scaled && t.asset == "bkd_u" && t.scale.x == 2.0f && t.scale.y == 1.0f && t.scale.z == 3.0f;
+            }
+        }
+        s.expect(scaled, "a front card's static is moved by its offset and scaled along x / y; a top's along x / z");
     }
     // the end hour is presentation: two labs, the same steps, the same digest
     {
@@ -1213,6 +1282,101 @@ void test_backdrop_cards(Suite& s) {
         s.expect(stdemo::lab_digest(a) == stdemo::lab_digest(b), "the goal's end hour changes no digest");
         s.expect(std::fabs(b.goal_sky_hour(stdemo::lab_backdrop_hour) - stdemo::lab_backdrop_hour) < 1e-6f, "before the end the sky keeps the start hour");
     }
+}
+
+// The rework (REWORK_2026_12.md 3.5, ruling 4): at the widest camera no edge of a chapter's backdrop cards shows. Each of the
+// five chapter files is read as the shell reads it (the cards with their scale and offset; the camera and the strip's x
+// clamp); each row of cards at one depth must tile into one span, and its frustum must stay inside it for the distances
+// 19, 21 and 22 m (the 21 m arena with the breath's 4 % dolly), at 16:9 and at 21:9, the camera anywhere on its x clamp
+// and the framed height anywhere from the void's floor (-2.0 m) to a double jump off a perfect crown spring (2.8 m).
+// The card meshes live on the PC only: their size is taken to be the probe's width and height (the PC checks it).
+void test_backdrop_cards_cover(Suite& s) {
+    if (g_data_dir.empty()) {
+        s.expect(false, "--data is needed");
+        return;
+    }
+    const char* const files[5] = {"probe_feel.json", "probe_chapter2.json", "probe_chapter3.json", "probe_chapter4.json", "probe_chapter5.json"};
+    const float frame_lo = -2.0f;
+    const float frame_hi = 2.8f;
+    float worst = 1.0e9f;
+    std::string worst_where;
+    for (const char* f : files) {
+        std::string text;
+        st::json::Value root;
+        st::json::ParseError pe;
+        if (!read_file(g_data_dir + "/" + f, text) || !st::json::parse(text, root, pe)) {
+            s.expect(false, std::string(f) + " parses");
+            continue;
+        }
+        std::vector<stdemo::LabCard> cards;
+        std::vector<std::string> messages;
+        float end_hour = 0.0f;
+        stdemo::Strip strip;
+        stdemo::LabCameraParams cam;
+        std::vector<std::string> m2;
+        s.expect(stdemo::read_probe_feel_backdrop(root, cards, end_hour, messages) && messages.empty() && !cards.empty() &&
+                     stdemo::read_probe_feel_value(root, strip, cam, m2) && m2.empty(),
+                 std::string(f) + ": its cards, camera and strip read cleanly" + (messages.empty() ? std::string() : ": " + messages[0]));
+        std::vector<stdemo::LabStatic> statics;
+        std::vector<std::string> skipped;
+        stdemo::backdrop_frame_statics(cards, nullptr, statics, skipped);
+        // rows: the cards at one depth (front-facing; the chapters have no other)
+        std::vector<float> depths;
+        for (const stdemo::LabCard& c : cards) {
+            bool have = false;
+            for (const float z : depths) have = have || z == c.z;
+            if (!have) depths.push_back(c.z);
+        }
+        for (const float z : depths) {
+            std::vector<std::array<float, 4>> spans;   // x0, x1, y0, y1 of each card of the row, drawn
+            for (std::size_t i = 0; i < cards.size(); ++i) {
+                const stdemo::LabCard& c = cards[i];
+                if (c.z != z) continue;
+                s.expect(c.facing == "front", std::string(f) + ": " + c.asset + " faces the camera");
+                for (const stdemo::LabStatic& t : statics) {
+                    if (t.asset != c.asset) continue;
+                    spans.push_back({t.pos.x - 0.5f * c.width * t.scale.x, t.pos.x + 0.5f * c.width * t.scale.x, t.pos.y, t.pos.y + c.height * t.scale.y});
+                }
+            }
+            std::sort(spans.begin(), spans.end(), [](const std::array<float, 4>& a, const std::array<float, 4>& b) { return a[0] < b[0]; });
+            bool tiled = !spans.empty();
+            float x0 = spans.empty() ? 0.0f : spans.front()[0];
+            float x1 = x0;
+            float y0 = 1.0e9f;
+            float y1 = -1.0e9f;
+            for (const std::array<float, 4>& sp : spans) {
+                tiled = tiled && sp[0] <= x1 + 0.01f;
+                x1 = st::max_of(x1, sp[1]);
+                y0 = st::min_of(y0, sp[2]);
+                y1 = st::max_of(y1, sp[3]);
+            }
+            for (const std::array<float, 4>& sp : spans) {
+                tiled = tiled && std::fabs(sp[2] - y0) < 0.01f && std::fabs(sp[3] - y1) < 0.01f;
+            }
+            s.expect(tiled, std::string(f) + ": the row at depth " + f3(static_cast<double>(z)) + " tiles into one span (no gap, one height)");
+            const float t = std::tan(0.5f * cam.fov_v * 3.14159265f / 180.0f);
+            const float dists[3] = {19.0f, 21.0f, 22.0f};
+            const float aspects[2] = {16.0f / 9.0f, 21.0f / 9.0f};
+            for (const float d : dists) {
+                for (const float aspect : aspects) {
+                    const float hh = (d + z) * t;
+                    const float hw = hh * aspect;
+                    const float off = cam.height + (cam.target_height - cam.height) * (d + z) / d;
+                    const float m[4] = {(strip.camera_x_lo - hw) - x0, x1 - (strip.camera_x_hi + hw), (frame_lo + off - hh) - y0,
+                                        y1 - (frame_hi + off + hh)};
+                    for (const float v : m) {
+                        if (v < worst) {
+                            worst = v;
+                            worst_where = std::string(f) + " depth " + f3(static_cast<double>(z)) + " at " + f3(static_cast<double>(d)) + " m, " +
+                                          (aspect > 2.0f ? "21:9" : "16:9");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    s.expect(worst > 0.0f, "no card edge in view at 19, 21 and 22 m, 16:9 and 21:9, on every chapter's clamp and framed height (the "
+                           "least margin " + f3(static_cast<double>(worst)) + " m: " + worst_where + ")");
 }
 
 // Pass K2: probe_feel.json "look" (read, clamp, absent = unchanged), the key from the camera's side, the ink's rule.
@@ -1339,10 +1503,10 @@ void test_street_look(Suite& s) {
                  "an elevation alone keeps the hour's azimuth and lux");
     }
 
-    // the committed probe_feel.json: a look, read cleanly, neutral, near-fogless, keyed from the camera's side
+    // the lab's own probe (probe_lab.json): a look, read cleanly, neutral, near-fogless, keyed from the camera's side
     if (!g_data_dir.empty()) {
         std::string text;
-        s.expect(read_file(g_data_dir + "/probe_feel.json", text) && st::json::parse(text, root, pe), "probe_feel.json parses");
+        s.expect(read_file(g_data_dir + "/probe_lab.json", text) && st::json::parse(text, root, pe), "probe_lab.json parses");
         msgs.clear();
         s.expect(stdemo::read_probe_feel_look(root, true, look, msgs) && msgs.empty(), "its look reads cleanly, nothing clamped");
         stdemo::LabSkyFields sky = dusk_like_sky();
@@ -1377,13 +1541,13 @@ bool read_committed_kit(Suite& s, stdemo::LabKit& kit) {
     std::string text;
     st::json::Value root;
     st::json::ParseError pe;
-    if (!read_file(g_data_dir + "/probe_feel.json", text) || !st::json::parse(text, root, pe)) {
-        s.expect(false, "probe_feel.json parses");
+    if (!read_file(g_data_dir + "/probe_lab.json", text) || !st::json::parse(text, root, pe)) {
+        s.expect(false, "probe_lab.json parses");
         return false;
     }
     std::vector<std::string> messages;
     const bool ok = stdemo::read_probe_feel_kit(root, stdemo::default_strip().world, kit, messages);
-    s.expect(ok && messages.empty(), "probe_feel.json's \"kit\" reads cleanly" + (messages.empty() ? std::string() : ": " + messages[0]));
+    s.expect(ok && messages.empty(), "probe_lab.json's \"kit\" reads cleanly" + (messages.empty() ? std::string() : ": " + messages[0]));
     return ok;
 }
 
@@ -1732,7 +1896,7 @@ void test_kit_ground_seen(Suite& s) {
     std::string text;
     st::json::Value root;
     st::json::ParseError pe;
-    if (!read_file(g_data_dir + "/probe_feel.json", text) || !st::json::parse(text, root, pe)) return;
+    if (!read_file(g_data_dir + "/probe_lab.json", text) || !st::json::parse(text, root, pe)) return;
     // what is drawn when the ground is complete: the strip's statics and the kit's own (its bed, the marks); boxes
     std::vector<stdemo::LabStatic> drawn;
     if (const st::json::Value* list = root.find("statics")) {
@@ -2058,6 +2222,7 @@ int main(int argc, char** argv) {
         {"spring_landings_light_and_under_the_spring", test_spring_landings_light_and_under_the_spring},
         {"goal_light_them_all", test_goal_light_them_all},
         {"backdrop_cards", test_backdrop_cards},
+        {"backdrop_cards_cover", test_backdrop_cards_cover},
         {"street_look", test_street_look},
         {"kit_assets", test_kit_assets},
         {"kit_rule_points", test_kit_rule_points},

@@ -542,6 +542,19 @@ def covered_cards(lab_cards):
     return out
 
 
+def foreign(mesh_dir, aid):
+    """True when <aid> in the kit's folder was written by another tool (its sidecar names another generator)."""
+    p = os.path.join(mesh_dir, aid + '.asset.json')
+    if not os.path.exists(p):
+        return False
+    try:
+        with open(p, encoding='utf-8') as f:
+            gen = json.load(f).get('generator', '')
+    except (OSError, ValueError, AttributeError):
+        return False
+    return bool(gen) and gen != 'pipeline/cozykit/kit.py'
+
+
 def source_path(man, aid):
     for a in man['assets']:
         if a['asset'] == aid:
@@ -707,15 +720,16 @@ def build(manifest_path=DEFAULT_MANIFEST, out_root=None, catalog=True, log=print
             if not (c == 'V13' and 'preview' in m):
                 log('      warn  %s %s' % (c, m))
         ids.append(aid)
-    # assets of this set the lab no longer places
+    # assets of this set the lab no longer places (an asset another tool of the kit's road wrote stays: her staff,
+    # cozykit/staff.py, is in this folder so that the setup imports it where the kit is cooked)
     for f in sorted(os.listdir(mesh_dir)):
         stem = f.split('.', 1)[0]
-        if stem not in ids and (f.endswith('.glb') or f.endswith('.asset.json')):
+        if stem not in ids and not foreign(mesh_dir, stem) and (f.endswith('.glb') or f.endswith('.asset.json')):
             os.remove(os.path.join(mesh_dir, f))
             log('removed %s (the lab no longer places it)' % f)
     pdir = paths.preview_dir(SET, out_root)
     for f in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
-        if f.endswith('.jpg') and f[:-4] not in ids:
+        if f.endswith('.jpg') and f[:-4] not in ids and not foreign(mesh_dir, f[:-4]):
             os.remove(os.path.join(pdir, f))
     bed = stand_ground(pieces, walk, back, log)
     if os.path.exists(TABLE):

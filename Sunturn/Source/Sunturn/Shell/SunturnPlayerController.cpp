@@ -416,6 +416,10 @@ void ASunturnPlayerController::PollInput()
 	Pending.MoveX = FMath::Clamp(KeyboardX + StickX, -1.0f, 1.0f);
 	Pending.MoveY = FMath::Clamp(KeyboardY + StickY, -1.0f, 1.0f);
 	Pending.bHurry = bShiftDown || RightTrigger > 0.5f;
+	// rework 15.6: in the feel lab the keyboard's Shift is the dash and only the right trigger walks; a replay of keys
+	// gives its recorded walk level here (the records store the lab's inputs, so they never see a key).
+	Pending.bPadWalk = bReplayKeys ? ReplayKeys.bHurry : (RightTrigger > 0.5f);
+	if (!bReplayKeys && WasInputKeyJustPressed(EKeys::LeftShift)) { Pending.bDashPressed = true; }
 
 	// ---- astrolabe: hold Tab or the left trigger; then A/D or the stick turns the hour ----
 	Pending.bAstrolabe = bTabDown || LeftTrigger > 0.5f;
@@ -686,6 +690,7 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
 	Pending.bLokumCallPressed = false;
 	Pending.bDioramaPressed = false;
 	Pending.bMenuEscapePressed = false;
+	Pending.bDashPressed = false;
 	Pending.MenuChapterChoice = 0;
 	// The latch has been seen once; from now on the key's real level decides.
 	bInteractLatch = false;

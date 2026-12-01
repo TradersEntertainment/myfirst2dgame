@@ -2156,3 +2156,42 @@ times longer on three storeys**. The binding reading is `docs/design/REWORK_2026
 6. **Order of work:** safety net → (in parallel) the movement/camera/scale pass, the combat core, the forge and Lokum
    core → their integration into the playable loop and the shell → the level builder, five chapters, five dungeons →
    the PC: build, the seven verification stills, `Paketle.bat oyna`, a smoke test.
+
+## 68. The rework stopped half-way on the weekly usage limit (2026-12-01, 15:10 UTC)
+
+Five workflows ran in parallel on this machine (the code map, the safety net, the gameplay core, phase 1, the effect
+meshes). At about 15:00 UTC every agent still running failed with the account's weekly usage limit (it resets on
+2026-12-05 at 00:00 UTC). What finished: the code map (eight agents), the safety net (three), the gameplay core's
+architecture, phase 1's movement and its body and grip. What did not: the camera and input stage, the four records,
+every review and repair, the four gameplay builders, the assets engineer. **Lesson:** five workflows at once spent the
+week's allowance in an afternoon; the ultracode setting does not lift the account's limit. After the reset, run them
+one or two at a time, and push each finished stage at once, so that a stop costs nothing.
+
+The owner answered "devam et" to my questions (may I push; the Tripo round). I took it as the go-ahead for this
+session's branch: the design, the safety net and three text patches of the unfinished work were pushed so that the
+cloud machine's end cannot lose them; nothing half-built entered the game's code.
+
+## 69. The gameplay core is whole; the first balance check, and why the owner's health numbers stay (2026-12-01)
+
+After the owner renewed the quota, one engineer finished the forge and Lokum (`gameplay__PROGRESS.md`): the
+combat tests 144/144 in six configurations, 24 sandbox scripts deterministic. Its play check with a reactive bot
+found that keeper I with the owner's 20 health falls in 9–11 s to a competent player **and in 7–8 s to one who only
+spams the strike**: pressing often meets most halberd slashes (an accidental parry), a parried lunge filled the poise at
+once, and 85 % of the damage landed in the 2.4 s kneel. It raised the keeper's health to 300.
+
+**Ruling: the owner's health numbers stay (20 / 26 / 32 / 38 / 50); the causes are fixed instead.** A parry is a
+matter of timing (the strike must become active within a short window before the blow meets her; a strike in its
+recovery or pressed long before does not parry), a parried lunge gives a large poise reward but not a full bar, and the
+kneel's window is tuned by what can be poured into it. Targets: a competent player 60–120 s on keeper I at staff
+level 1 with 1–3 flames lost; a naive spammer loses; later keepers 60–150 s at the staff level the chapters will have
+given by then; guardians 30–60 s. A balance engineer measures it with the bot (`/tmp/play_check/`).
+
+**Later the same evening — the second ruling on the keepers' health.** The balance engineer kept the owner's
+numbers and fixed the causes (the parry is timing: an 8-step window; a parried lunge 8 of 10 poise; the kneel's share
+of damage 82 % → 25 %; accidental parries by spammers 5 → 1 in 8 fights), and measured honestly that **no data-only
+tuning reaches a hard fight with 20 health**: her staff deals about 6.7 health a second while she can hit, so keeper I
+lasted 7–14 s and the masher still won it. The owner's goal ("boss'lar 5 saniyede ölmesin, gerçekten zorlanarak,
+patern öğrenerek") wins over his means, as the camera's proportion did: the bars show no numbers, so **the keepers'
+and guardians' health are scaled** (keeper I from 160) for a competent player at the chapter's expected gear to take
+50–80 s (I) up to 100–150 s (V), guardians 30–50 s; the tells go back to readable lengths (keeper I's halberd 0.55 s,
+the leap 0.45 s, none under 0.4 s); every spammer loses. The owner is told plainly.

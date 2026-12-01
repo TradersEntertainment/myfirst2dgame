@@ -754,7 +754,7 @@ ST_TEST(feedback_6_1_link_bonus_cap_and_link_5_plant_under_the_socket_release_on
     BodyEvent land;
     land.kind = BodyEventKind::Landed;
     land.detail = static_cast<std::uint8_t>(LandingClass::Light);
-    land.speed = 7.5f;   // pass J: between landing_min_speed 6.03 and landing_k_from 9.05 (was 5.0 of 4 .. 6)
+    land.speed = 10.5f;  // the rework: between landing_min_speed 8.6 and landing_k_from 13.1 (pass J: 7.5)
     be.push(land);
     feedback_begin_step(r.s);
     feedback_body_events(r.s, r.t, be, r.ctx);
@@ -780,20 +780,23 @@ ST_TEST(feedback_6_1_zero_at_once_on_pause_focus_loss_and_hush) {
 
 ST_TEST(feedback_6_1_landing_by_fall_speed) {
     const FeelFeedback t;
-    // pass J: the speeds are the old 4 / 6 / 3.5 x sqrt(51.2 / 22.5) = 6.03 / 9.05 / 5.28 (the same fall heights
-    // under the heavier fall); the probes move with them: 3.9 -> 6.0, 5.0 -> 7.5, the hard threshold 7.2 -> 12.7,
-    // the full level 9.5 -> 15 (terminal speed, past 9.05 + 5.28 = 14.33)
-    ST_EXPECT_EQ(landing_pattern(t, 6.0f, false).piece_count, 0);   // nothing below 6.03 m/s
-    const RumblePattern l5 = landing_pattern(t, 7.5f, false);
+    // the rework (2026-12-01): pass J's fall heights under the fall of 107 m/s^2 and the terminal 18 m/s: nothing
+    // below a 0.355 m fall (8.6 m/s), k from a 0.80 m fall (13.1), full at the terminal speed (13.1 + 4.9 = 18.0);
+    // the probes move with them: 6.0 -> 8.5, 7.5 -> 10.5, the hard landing 12.7 -> 15 (hard_landing_speed), the full
+    // level 15 -> 18
+    ST_EXPECT(t.landing_min_speed == 8.6f && t.landing_k_from == 13.1f && t.landing_k_span == 4.9f);
+    ST_EXPECT_NEAR(t.landing_k_from + t.landing_k_span, FeelBody{}.terminal_speed, 1e-5);
+    ST_EXPECT_EQ(landing_pattern(t, 8.5f, false).piece_count, 0);   // nothing below 8.6 m/s
+    const RumblePattern l5 = landing_pattern(t, 10.5f, false);
     ST_EXPECT_EQ(l5.piece_count, 1);
     ST_EXPECT(l5.pieces[0].peak == 0.15f && l5.pieces[0].hold == 8 && l5.pieces[0].release == 6);
-    const RumblePattern l72 = landing_pattern(t, 12.7f, true);
+    const RumblePattern l72 = landing_pattern(t, 15.0f, true);
     ST_EXPECT_EQ(l72.piece_count, 2);
-    const float k = (12.7f - 9.05f) / 5.28f;
+    const float k = (15.0f - t.landing_k_from) / t.landing_k_span;
     ST_EXPECT(l72.pieces[0].peak == 0.15f + 0.55f * k);
     ST_EXPECT_EQ(l72.pieces[0].hold, static_cast<std::int32_t>(8.0f + 8.0f * k + 0.5f));
     ST_EXPECT(l72.pieces[1].motor == FeedbackMotor::High && l72.pieces[1].peak == 0.20f && l72.pieces[1].hold == 4);
-    const RumblePattern l95 = landing_pattern(t, 15.0f, true);
+    const RumblePattern l95 = landing_pattern(t, 18.0f, true);
     ST_EXPECT_NEAR(l95.pieces[0].peak, 0.70, 1e-6);
     ST_EXPECT_EQ(l95.pieces[0].hold, 16);
     // through the body's events: a hard landing also kicks the camera 3 cm down
@@ -802,7 +805,7 @@ ST_TEST(feedback_6_1_landing_by_fall_speed) {
     BodyEvent land;
     land.kind = BodyEventKind::Landed;
     land.detail = static_cast<std::uint8_t>(LandingClass::Hard);
-    land.speed = 8.0f;
+    land.speed = 16.0f;
     be.push(land);
     feedback_begin_step(r.s);
     feedback_body_events(r.s, r.t, be, r.ctx);
@@ -837,8 +840,8 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
     const FeelFeedback t;
     ST_EXPECT(t.spring_landing_factor == 0.6f);
     for (std::int32_t perfect = 0; perfect < 2; ++perfect) {
-        // pass J: from landing_min_speed to the full level, 6.03 .. 14.33 m/s (was 4 .. 9.5)
-        for (float speed = 6.25f; speed <= 14.25f; speed += 0.25f) {
+        // the rework: from landing_min_speed to the full level, 8.6 .. 18.0 m/s (pass J 6.03 .. 14.33)
+        for (float speed = 8.75f; speed <= 17.75f; speed += 0.25f) {
             Rig r;
             // the spring's pulse (through the mixer, as the plant plays it)
             const FeedbackOut spring_out = r.hit(plant(perfect != 0));
@@ -888,7 +891,7 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
                 out_low = st::max_of(out_low, q.low);
                 out_high = st::max_of(out_high, q.high);
             }
-            // an ordinary landing at the same speed (hard from 12.7 m/s, as the body would class it)
+            // an ordinary landing at the same speed (hard from hard_landing_speed, as the body would class a deep one)
             const RumblePattern ordinary = landing_pattern(t, speed, speed >= FeelBody{}.hard_landing_speed);
             ST_EXPECT(land_low <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::Low) + 1e-6f);
             ST_EXPECT(land_high <= t.spring_landing_factor * rumble_pattern_peak(ordinary, FeedbackMotor::High) + 1e-6f);
@@ -911,13 +914,13 @@ ST_TEST(feedback_R2_spring_landing_thump_at_most_0_6_and_under_the_spring) {
     BodyEvent land;
     land.kind = BodyEventKind::Landed;
     land.detail = static_cast<std::uint8_t>(LandingClass::Hard);
-    land.speed = 8.4f;
+    land.speed = 16.0f;
     be.push(land);
     feedback_begin_step(r.s);
     feedback_body_events(r.s, r.t, be, r.ctx);
     FeedbackOut o;
     feedback_end_step(r.s, r.t, r.opt, r.in, o);
-    const RumblePattern ordinary = landing_pattern(t, 8.4f, true);
+    const RumblePattern ordinary = landing_pattern(t, 16.0f, true);
     ST_EXPECT(o.low == rumble_pattern_peak(ordinary, FeedbackMotor::Low) && o.high == 0.20f);
     // the loader: the factor is a feel.json row, refused at 1 or more (never "under the spring" then)
     std::string text;
@@ -1355,9 +1358,9 @@ ST_TEST(feedback_trace_equality_pinned_across_configurations) {
                  static_cast<unsigned long long>(h_on), static_cast<unsigned long long>(h_reduced),
                  static_cast<unsigned long long>(h_off));
     ST_EXPECT(h_on != h_off);
-    // pass J (2026-11-28): the landing speeds 6.03 / 9.05 / 5.28 moved all three (were 6c813e703bc0d458,
-    // b9f1a9a81b3bc973, dc2c3619f9b00de8); the same in every configuration
-    ST_EXPECT(h_on == 0x8083a84e5c72d97bull);
-    ST_EXPECT(h_reduced == 0xa81f6e5733e7f428ull);   // round 2: Reduced halves the rolling cap too (was 14cacebd685bc60b)
-    ST_EXPECT(h_off == 0x530e44421ac03027ull);
+    // the rework (2026-12-01): its body (the run, the jump, the fall, the box) and the landing speeds 8.6 / 13.1 / 4.9
+    // moved all three (pass J: 8083a84e5c72d97b, a81f6e5733e7f428, 530e44421ac03027); the same in every configuration
+    ST_EXPECT(h_on == 0x98c46715d15522f7ull);
+    ST_EXPECT(h_reduced == 0x30c4f882c8a2e54cull);   // round 2: Reduced halves the rolling cap too
+    ST_EXPECT(h_off == 0x8dbd9f30fb17ef89ull);
 }

@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "st_body.h"
@@ -95,7 +96,8 @@ using body_test::Rig;
 
 // ---- 2.3 ground movement ----
 
-ST_TEST(body_2_3_run_accel_11_steps) {
+ST_TEST(body_2_3_run_accel_5_steps) {
+    // the rework, section 4: 0 -> run speed in 4-5 steps (run_accel_time 0.04 s = 4.8 steps: on step 5)
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     std::int32_t n = 0;
@@ -103,50 +105,109 @@ ST_TEST(body_2_3_run_accel_11_steps) {
         r.step(body_test::moving(1.0f));
         ++n;
     }
-    // pass J: 0 -> 4.8 m/s in 0.09 s = 10.8 steps, so on step 11 (11 +- 1)
-    ST_EXPECT(n >= 10 && n <= 12);
-    ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);
+    ST_EXPECT(n >= 4 && n <= 5);
+    ST_EXPECT(n == static_cast<std::int32_t>(std::ceil(r.t.p.run_accel_time * 120.0f - 1e-4f)));
+    ST_EXPECT_NEAR(r.s.vel.x, 6.0f, 1e-5);  // the run speed (v1.0's, kept by the rework)
 }
 
-ST_TEST(body_2_3_stop_9_steps_skid_0_10) {
+ST_TEST(body_2_3_stop_4_steps_skid_under_0_05) {
+    // the rework, section 4: a stop on release in <= 4 steps over <= 0.05 m
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     r.run_up(60);
-    ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);  // pass J run speed
+    ST_EXPECT_NEAR(r.s.vel.x, r.t.p.run_speed, 1e-5);
     const float x0 = r.s.pos.x;
     std::int32_t n = 0;
     while (r.s.vel.x > 0.0f && n < 100) {
         r.step(BodyInput{});
         ++n;
     }
-    ST_EXPECT(n >= 8 && n <= 10);                  // pass J: stop in 9 +- 1
-    ST_EXPECT_NEAR(r.s.pos.x - x0, 0.10f, 0.02);   // a 0.10 +- 0.02 m skid
+    ST_EXPECT(n == r.t.p.stop_steps && n <= 4);
+    ST_EXPECT_NEAR(r.s.pos.x - x0, r.t.p.stop_skid, 0.002);
+    ST_EXPECT(r.s.pos.x - x0 <= 0.05f);
     ST_EXPECT(r.s.vel.x == 0.0f);
+    ST_EXPECT(!r.had(BodyEventKind::TurnSkid) && r.s.turn_skid_left == 0);   // a stop is no turn
 }
 
 ST_TEST(body_2_2_walk_below_0_6_and_walk_key) {
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     for (std::int32_t i = 0; i < 60; ++i) r.step(body_test::moving(0.5f));
-    ST_EXPECT_NEAR(r.s.vel.x, 1.5f, 1e-5);  // pass J walk 1.5, run 4.8
+    ST_EXPECT_NEAR(r.s.vel.x, r.t.p.walk_speed, 1e-5);
     BodyInput in = body_test::moving(1.0f);
     in.walk = true;
     for (std::int32_t i = 0; i < 60; ++i) r.step(in);
-    ST_EXPECT_NEAR(r.s.vel.x, 1.5f, 1e-5);
+    ST_EXPECT_NEAR(r.s.vel.x, r.t.p.walk_speed, 1e-5);
     for (std::int32_t i = 0; i < 60; ++i) r.step(body_test::moving(1.0f));
-    ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);
+    ST_EXPECT_NEAR(r.s.vel.x, r.t.p.run_speed, 1e-5);
 }
 
-ST_TEST(body_2_3_turn_bonus_and_skid_pose) {
+ST_TEST(body_2_3_turn_reverse_in_6_steps_bonus_after_the_flip) {
+    // the rework, section 4: a full reverse (run speed one way to run speed the other) in <= 6 steps; the bonus acts
+    // while input opposes velocity AND after the sign flip until she runs at the new target
+    Rig r(body_test::flat());
+    r.place(0.0f, 0.0f);
+    r.run_up(60);
+    const float dv = r.t.run_accel / 120.0f;
+    std::int32_t n = 0;
+    bool flipped = false;
+    while (r.s.vel.x > -r.t.p.run_speed && n < 40) {
+        const float before = r.s.vel.x;
+        r.step(body_test::moving(-1.0f));
+        ++n;
+        // every step of the reverse, before and after the flip, moves at the bonus rate (the last one reaches it)
+        if (r.s.vel.x > -r.t.p.run_speed) ST_EXPECT_NEAR(before - r.s.vel.x, dv * (1.0f + r.t.p.turn_accel_bonus), 1e-4);
+        if (before < 0.0f) flipped = true;
+    }
+    ST_EXPECT(flipped);
+    ST_EXPECT(n <= 6);
+    ST_EXPECT(n == static_cast<std::int32_t>(std::ceil(2.0f * r.t.p.run_speed / (dv * (1.0f + r.t.p.turn_accel_bonus)))));
+    ST_EXPECT(r.s.turn_dir == 0);   // the reverse is complete
+    ST_EXPECT(r.s.facing == -1);
+    // a breath-grown run (the most links give +0.9) still reverses in <= 6
+    Rig b(body_test::flat());
+    b.place(0.0f, 0.0f);
+    b.s.run_cap_bonus = run_cap_bonus_for_links(b.t.p, 8);
+    b.run_up(60);
+    std::int32_t m = 0;
+    while (b.s.vel.x > -(b.t.p.run_speed + b.s.run_cap_bonus) && m < 40) {
+        b.step(body_test::moving(-1.0f));
+        ++m;
+    }
+    ST_EXPECT(m <= 6);
+}
+
+ST_TEST(body_2_3_skid_pose_only_from_full_speed) {
+    // the rework, section 4: "no skid pose below full speed" (a turn that begins at run speed may show it, as long as
+    // the reverse itself)
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     r.run_up(60);
     r.step(body_test::moving(-1.0f));
     ST_EXPECT(r.had(BodyEventKind::TurnSkid));
-    ST_EXPECT(r.s.turn_skid_left == 10);  // pass J: 10 steps (from run speed, above 2.5 m/s)
-    const float dv = 4.8f - r.s.vel.x;
-    ST_EXPECT_NEAR(dv, r.t.run_accel * 1.75f / 120.0f, 1e-4);  // +75 % while input opposes velocity
+    ST_EXPECT(r.s.turn_skid_left == r.t.p.turn_skid_steps && r.t.p.turn_skid_steps <= 6);
     ST_EXPECT(r.s.facing == -1);
+    // the same turn begun just under full speed: no skid pose
+    Rig q(body_test::flat());
+    q.place(0.0f, 0.0f);
+    std::int32_t k = 0;
+    while (q.s.vel.x < q.t.p.run_speed - 1.3f && k < 20) {
+        q.step(body_test::moving(1.0f));
+        ++k;
+    }
+    ST_EXPECT(q.s.vel.x > 4.0f && q.s.vel.x < q.t.p.turn_skid_min_speed);
+    bool skid = false;
+    for (std::int32_t i = 0; i < 10; ++i) {
+        q.step(body_test::moving(-1.0f));
+        skid = skid || q.had(BodyEventKind::TurnSkid) || q.s.turn_skid_left > 0;
+    }
+    ST_EXPECT(!skid);
+    // a walk's turn: none either
+    Rig w(body_test::flat());
+    w.place(0.0f, 0.0f);
+    for (std::int32_t i = 0; i < 30; ++i) w.step(body_test::moving(0.5f));
+    w.step(body_test::moving(-0.5f));
+    ST_EXPECT(!w.had(BodyEventKind::TurnSkid));
 }
 
 ST_TEST(body_A7_6_run_cap_bonus_table) {
@@ -159,7 +220,7 @@ ST_TEST(body_A7_6_run_cap_bonus_table) {
     r.place(0.0f, 0.0f);
     r.s.run_cap_bonus = run_cap_bonus_for_links(p, 8);
     r.run_up(80);
-    ST_EXPECT_NEAR(r.s.vel.x, 5.7f, 1e-4);  // pass J: run 4.8 + the full bonus 0.9
+    ST_EXPECT_NEAR(r.s.vel.x, p.run_speed + 0.9f, 1e-4);  // the run plus the full bonus
 }
 
 // ---- 2.3 / A1.4 / A1.5 the jump ----
@@ -206,17 +267,32 @@ void no_extra(std::int32_t, BodyInput&) {}
 
 }  // namespace body_test
 
-ST_TEST(body_2_3_running_jump_apex_1_10_step_33_length_2_4) {
+ST_TEST(body_2_3_running_jump_apex_2_4_hang_5_fall_1_8) {
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     r.run_up(60);
-    const body_test::JumpResult j = body_test::do_jump(r, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
-    // pass J: apex 1.10 m on step 33; length = 4.8 m/s x (33 rise + 27 fall steps) / 120 = 2.40 m (the
-    // ruling's "about 2.5 m": 4 % short, inside its 10 %); landing at about 10.7 m/s
-    ST_EXPECT_NEAR(j.apex, 1.10f, 0.01);
-    ST_EXPECT(j.apex_step >= 32 && j.apex_step <= 34);
-    ST_EXPECT_NEAR(j.length, 2.4f, 0.1);
-    ST_EXPECT(j.landing_speed < r.t.p.hard_landing_speed);  // every jump lands light
+    std::int32_t hang = 0;
+    float max_fall = 0.0f;
+    const body_test::JumpResult j = body_test::do_jump(
+        r, 1.0f, [](std::int32_t) { return true; },
+        [&r, &hang, &max_fall](std::int32_t k, BodyInput&) {
+            // the steps that run at the hang's gravity (|vy| < hang_speed as the step begins), the take-off excluded
+            if (k > 1 && std::fabs(r.s.vel.y) < r.t.p.hang_speed) ++hang;
+            max_fall = max_of(max_fall, -r.s.vel.y);
+        });
+    // the rework, section 4: a full hold ~ 2.4 m; the apex hang <= 5 steps (|vy| < 1.0 m/s at 0.6 x gravity); the
+    // fall's gravity >= 1.8 x the rise's; terminal 18 m/s. The apex comes about on jump_apex_steps (the closed form)
+    ST_EXPECT_NEAR(j.apex, 2.4f, 0.01);
+    ST_EXPECT(std::abs(j.apex_step - r.t.p.jump_apex_steps) <= 1);
+    ST_EXPECT(hang >= 1 && hang <= 5);
+    ST_EXPECT(r.t.p.hang_speed == 1.0f && r.t.p.hang_gravity_mult == 0.6f);
+    ST_EXPECT(r.t.p.fall_gravity >= 1.8f * r.t.g_up);
+    ST_EXPECT_NEAR(max_fall, 18.0f, 1e-4);   // it reaches the terminal speed and never passes it
+    ST_EXPECT_NEAR(j.landing_speed, r.t.p.terminal_speed, 1e-4);
+    // its own ground again: a light landing (the drop rule: hard only deeper than hard_landing_drop below the take-off)
+    ST_EXPECT(r.find(BodyEventKind::Landed) != nullptr && r.find(BodyEventKind::Landed)->detail ==
+                                                              static_cast<std::uint8_t>(LandingClass::Light));
+    ST_EXPECT_NEAR(j.length, r.t.p.run_speed * static_cast<float>(j.landed_step) / 120.0f, 0.02);
 }
 
 ST_TEST(body_2_3_takeoff_within_1_step) {
@@ -232,79 +308,101 @@ ST_TEST(body_2_3_takeoff_within_1_step) {
     ST_EXPECT(e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::Jump));
 }
 
-ST_TEST(body_2_3_standing_jump_apex_0_90) {
+ST_TEST(body_2_3_standing_jump_apex_2_4) {
+    // the rework: "a full hold ~ 2.4 m" standing as running (jump_apex_stand = jump_apex_run)
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     const body_test::JumpResult j = body_test::do_jump(r, 0.0f, [](std::int32_t) { return true; }, body_test::no_extra);
-    ST_EXPECT_NEAR(j.apex, 0.90f, 0.01);  // pass J
+    ST_EXPECT_NEAR(j.apex, 2.4f, 0.01);
+    ST_EXPECT_NEAR(j.apex, r.t.p.jump_apex_stand, 0.01);
     ST_EXPECT_NEAR(j.length, 0.0f, 1e-6);
 }
 
-ST_TEST(body_2_3_standstill_assist_3_3) {
-    // a standing jump with the stick held leaves at 3.3 m/s (pass J: the old 2.5 / 3.6 of run speed x 4.8)
-    // but keeps a standing jump's height
+ST_TEST(body_2_3_standstill_assist_4_2) {
+    // a standing jump with the stick held leaves at standstill_assist_speed (4.2 m/s) and keeps a standing jump's
+    // height; v1.0's air control then steers her on toward the run speed
     Rig r(body_test::flat());
     r.place(0.0f, 0.0f);
     const body_test::JumpResult j = body_test::do_jump(r, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
-    ST_EXPECT_NEAR(j.apex, 0.90f, 0.01);
-    ST_EXPECT(j.length > 3.3f * 0.45f);  // at least 3.3 m/s over the 0.45 s of a standing jump's air
+    ST_EXPECT_NEAR(j.apex, r.t.p.jump_apex_stand, 0.01);
+    ST_EXPECT(j.length > r.t.p.standstill_assist_speed * static_cast<float>(j.landed_step) / 120.0f);
     Rig r2(body_test::flat());
     r2.place(0.0f, 0.0f);
     BodyInput in = body_test::moving(1.0f);
     in.jump_pressed = true;
     in.jump_held = true;
     r2.step(in);
-    ST_EXPECT_NEAR(r2.s.vel.x, 3.3f, 1e-5);
+    ST_EXPECT_NEAR(r2.s.takeoff_speed, r2.t.p.standstill_assist_speed, 1e-5);
+    ST_EXPECT_NEAR(r2.s.vel.x, r2.t.p.standstill_assist_speed + r2.t.run_accel / 120.0f, 1e-4);
 }
 
-ST_TEST(body_A1_4_min_jump_0_40_released_at_step_4) {
-    // pass J: release_min_steps 4 (the old 6 of 47 rise steps scaled to 33: 6 x 33 / 47 = 4.2), min 0.40 m
-    Rig r(body_test::flat());
-    r.place(0.0f, 0.0f);
-    // held for the first 4 steps of rise, released from then on
-    const body_test::JumpResult j = body_test::do_jump(r, 0.0f, [](std::int32_t k) { return k <= 4; }, body_test::no_extra);
-    ST_EXPECT_NEAR(j.apex, 0.40f, 0.02);
-    // released at once: the cut still waits for 4 steps of rise -> the same minimum
-    Rig r2(body_test::flat());
-    r2.place(0.0f, 0.0f);
-    const body_test::JumpResult j2 = body_test::do_jump(r2, 0.0f, [](std::int32_t k) { return k <= 1; }, body_test::no_extra);
-    ST_EXPECT_NEAR(j2.apex, j.apex, 1e-6);
+ST_TEST(body_A1_4_tap_0_9_released_at_once) {
+    // the rework, section 4: a tap (released at once) ~ 0.9 m and the release cut immediate (release_min_steps 1: the
+    // first step after the press may cut). Held only on the press step, or not even then: the same 0.9 m.
+    for (std::int32_t held = 0; held <= 1; ++held) {
+        Rig r(body_test::flat());
+        r.place(0.0f, 0.0f);
+        const body_test::JumpResult j =
+            body_test::do_jump(r, 0.0f, [held](std::int32_t k) { return k <= held; }, body_test::no_extra);
+        ST_EXPECT_NEAR(j.apex, 0.9f, 0.01);
+        ST_EXPECT_NEAR(j.apex, r.t.p.min_jump_apex, 0.01);
+    }
+    // held longer, higher; the cut acts on the very step of the release (no minimum hold past the press step)
+    float last = 0.0f;
+    for (std::int32_t release : {2, 6, 12, 20}) {
+        Rig r(body_test::flat());
+        r.place(0.0f, 0.0f);
+        float apex = 0.0f;
+        for (std::int32_t k = 1; k <= 200; ++k) {
+            BodyInput in;
+            in.jump_pressed = k == 1;
+            in.jump_held = k < release;
+            r.step(in);
+            if (k == release) ST_EXPECT(r.s.cut_active);    // released on step k: cut on step k
+            if (k == release - 1) ST_EXPECT(!r.s.cut_active);
+            apex = max_of(apex, r.s.pos.y);
+            if (r.had(BodyEventKind::Landed)) break;
+        }
+        ST_EXPECT(apex > last);
+        last = apex;
+    }
+    ST_EXPECT(last < 2.4f);
 }
 
-ST_TEST(body_A1_4_running_tap_min_jump_0_40) {
-    // The director's decision 1 (2026-11-27): the minimum jump is an outcome for every jump, not only
-    // a standing one: a RUNNING jump released at release_min_steps also peaks at the minimum +- 0.02
-    // (pass J: 0.40 m, released at step 4), and so does one released at once.
-    for (std::int32_t release = 1; release <= 4; release += 3) {
+ST_TEST(body_A1_4_running_tap_min_jump_0_9) {
+    // The director's decision 1 (2026-11-27): the minimum jump is an outcome for every jump, not only a standing one:
+    // a RUNNING jump released at once also peaks at the minimum +- 0.01.
+    for (std::int32_t release = 0; release <= 1; ++release) {
         Rig r(body_test::flat());
         r.place(0.0f, 0.0f);
         r.run_up(60);
-        ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-5);
+        ST_EXPECT_NEAR(r.s.vel.x, r.t.p.run_speed, 1e-5);
         const body_test::JumpResult j =
             body_test::do_jump(r, 1.0f, [release](std::int32_t k) { return k <= release; }, body_test::no_extra);
-        ST_EXPECT_NEAR(j.apex, 0.40f, 0.02);
+        ST_EXPECT_NEAR(j.apex, r.t.p.min_jump_apex, 0.01);
     }
-    // the cut gravity lies between the standing and the running one at a half-speed take-off
+    // the cut gravity is lerped by the take-off speed as the launch speed is (equal standing and running now: the
+    // two apexes are equal, 2.4 m)
     const BodyTuning t = derive_body_tuning(FeelBody{});
-    ST_EXPECT(t.g_cut_run > t.g_cut);
+    ST_EXPECT(t.g_cut_run >= t.g_cut && t.g_cut > t.g_up);
     ST_EXPECT_NEAR(jump_cut_gravity(t, 0.0f), t.g_cut, 1e-6);
-    ST_EXPECT_NEAR(jump_cut_gravity(t, 4.8f), t.g_cut_run, 1e-6);
+    ST_EXPECT_NEAR(jump_cut_gravity(t, t.p.run_speed), t.g_cut_run, 1e-6);
     ST_EXPECT_NEAR(jump_cut_gravity(t, 9.0f), t.g_cut_run, 1e-6);
-    // held, the running jump still reaches 1.10
+    // held, the running jump still reaches 2.4
     Rig h(body_test::flat());
     h.place(0.0f, 0.0f);
     h.run_up(60);
     const body_test::JumpResult full = body_test::do_jump(h, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
-    ST_EXPECT_NEAR(full.apex, 1.10f, 0.01);
+    ST_EXPECT_NEAR(full.apex, h.t.p.jump_apex_run, 0.01);
 }
 
-ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_1_10) {
+ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_2_4) {
     // control: the release alone cuts the running jump
     Rig a(body_test::flat());
     a.place(0.0f, 0.0f);
     a.run_up(60);
     const body_test::JumpResult cut = body_test::do_jump(a, 1.0f, [](std::int32_t k) { return k < 12; }, body_test::no_extra);
-    ST_EXPECT(cut.apex < 1.00f);  // pass J: released at 12 of 33 rise steps it peaks well under 1.10
+    ST_EXPECT(cut.apex < 2.0f);  // released at 12 of 35 rise steps it peaks well under 2.4
     // the strike pressed at step 10 locks the arc at full height
     Rig b(body_test::flat());
     b.place(0.0f, 0.0f);
@@ -315,14 +413,40 @@ ST_TEST(body_A1_4_strike_at_10_release_at_12_apex_1_10) {
             in.strike_pressed = k == 10;
             in.strike_held = k >= 10 && k < 14;
         });
-    ST_EXPECT_NEAR(full.apex, 1.10f, 0.01);
+    ST_EXPECT_NEAR(full.apex, 2.4f, 0.01);
     // so does the cap
     Rig c(body_test::flat());
     c.place(0.0f, 0.0f);
     c.run_up(60);
     const body_test::JumpResult capped = body_test::do_jump(
         c, 1.0f, [](std::int32_t k) { return k < 12; }, [](std::int32_t k, BodyInput& in) { in.cap_pressed = k == 10; });
-    ST_EXPECT_NEAR(capped.apex, 1.10f, 0.01);
+    ST_EXPECT_NEAR(capped.apex, 2.4f, 0.01);
+}
+
+ST_TEST(body_ruling_7_combat_only_a_down_strike_locks_the_arc) {
+    // Ruling 7: in a combat chapter (BodyMotion::combat, the lab's switch) the arc lock of A1.4 comes only from a down
+    // strike in the air (the plant, the pogo); an air slash, an up-slash and the cap keep her variable jump.
+    const auto run = [](bool combat, bool down, bool cap) {
+        Rig r(body_test::flat());
+        r.s.combat = combat;
+        r.place(0.0f, 0.0f);
+        ST_EXPECT(r.s.combat == combat);   // place_body keeps the caller's switch
+        r.run_up(60);
+        return body_test::do_jump(r, 1.0f, [](std::int32_t k) { return k < 12; }, [down, cap](std::int32_t k, BodyInput& in) {
+            if (cap) {
+                in.cap_pressed = k == 10;
+            } else {
+                in.strike_pressed = k == 10;
+                in.down = down && k == 10;
+            }
+        });
+    };
+    const float cut = run(true, false, false).apex;      // an air slash in combat: cut as if nothing were pressed
+    ST_EXPECT(cut < 2.0f);
+    ST_EXPECT(run(true, false, true).apex < 2.0f);       // the cap in combat: cut
+    ST_EXPECT_NEAR(run(true, true, false).apex, 2.4f, 0.01);   // a down strike (the pogo / the plant): locked
+    ST_EXPECT_NEAR(run(false, false, false).apex, 2.4f, 0.01); // outside combat every strike locks (A1.4 as before)
+    ST_EXPECT_NEAR(run(false, false, true).apex, 2.4f, 0.01);
 }
 
 ST_TEST(body_A1_5_fixed_arc_held_and_unheld_same_apex) {
@@ -346,14 +470,15 @@ ST_TEST(body_A1_5_fixed_arc_held_and_unheld_same_apex) {
 }
 
 ST_TEST(body_A1_5_apex_hang_on_every_arc) {
-    // with the hang, the same launch rises higher than without
+    // with the hang, the same launch rises higher than without (the rework's band: x 0.6 below 1.0 m/s; the gain is
+    // small by design: no floating)
     const BodyTuning t = derive_body_tuning(FeelBody{});
     FeelBody nh;
     nh.hang_gravity_mult = 1.0f;
     BodyTuning t2 = t;
     t2.p = nh;
     const float vy = 4.0f;
-    ST_EXPECT(simulate_arc_rise(t, vy, -1, nullptr) > simulate_arc_rise(t2, vy, -1, nullptr) + 0.005f);
+    ST_EXPECT(simulate_arc_rise(t, vy, -1, nullptr) > simulate_arc_rise(t2, vy, -1, nullptr) + 0.002f);
 }
 
 ST_TEST(body_A3_4_apex_table_targets_0_5_to_2_5) {
@@ -388,14 +513,16 @@ ST_TEST(body_A3_4_apex_table_targets_0_5_to_2_5) {
 
 // ---- 2.3 forgiveness ----
 
-ST_TEST(body_2_3_coyote_14_steps_gravity_x0_3_for_10) {
-    // walk off a 3 m ledge; the jump pressed on airborne step 14 is a coyote jump, on 15 it is not
-    for (std::int32_t press_at = 14; press_at <= 15; ++press_at) {
+ST_TEST(body_2_3_coyote_13_steps_gravity_x0_85_for_2) {
+    // the rework, section 4: coyote 13 steps (0.11 s): walk off a 3 m ledge; the jump pressed on airborne step 13 is a
+    // coyote jump (a ground jump), on 14 it is not (it is the double jump: far above the ground, the air jump unspent)
+    for (std::int32_t press_at = 13; press_at <= 14; ++press_at) {
         Rig r(body_test::ledge(3.0f));
         r.place(-0.5f, 3.0f);
         while (r.s.phase == BodyPhase::Grounded) r.step(body_test::moving(1.0f));
         ST_EXPECT(r.s.arc == ArcKind::WalkOff && r.s.air_steps == 0);
         bool coyote = false;
+        bool doubled = false;
         float prev_vy = r.s.vel.y;
         for (std::int32_t k = 1; k <= press_at; ++k) {
             BodyInput in = body_test::moving(1.0f);
@@ -404,51 +531,130 @@ ST_TEST(body_2_3_coyote_14_steps_gravity_x0_3_for_10) {
             r.step(in);
             const BodyEvent* e = r.find(BodyEventKind::TookOff);
             if (e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::CoyoteJump)) coyote = true;
-            if (press_at == 15 && k <= 11) {
+            if (e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::DoubleJump)) doubled = true;
+            if (press_at == 14 && k < press_at) {
                 const float dv = prev_vy - r.s.vel.y;
                 const float g = r.t.p.fall_gravity / 120.0f;
-                if (k <= 10) ST_EXPECT_NEAR(dv, g * 0.3f, 1e-5);   // x0.3 for its first 10 steps
-                // then full fall gravity (pass J): after 10 steps at x0.3, |vy| = 10 x 0.3 x 51.2 / 120 = 1.28 m/s,
-                // already above the hang's 0.8 (at the old 22.5 it was 0.56, inside the hang: x0.65)
-                if (k == 11) ST_EXPECT_NEAR(dv, g, 1e-5);
+                if (k <= r.t.p.coyote_gravity_steps) {
+                    ST_EXPECT_NEAR(dv, g * r.t.p.coyote_gravity_mult, 1e-4);   // x0.85 for its first 2 steps
+                } else if (std::fabs(prev_vy) < r.t.p.hang_speed) {
+                    ST_EXPECT_NEAR(dv, g * r.t.p.hang_gravity_mult, 1e-4);     // then the hang band (x0.6 below 1 m/s)
+                } else if (-r.s.vel.y < r.t.p.terminal_speed) {
+                    ST_EXPECT_NEAR(dv, g, 1e-4);                               // then the whole fall gravity
+                }
             }
             prev_vy = r.s.vel.y;
         }
-        ST_EXPECT(coyote == (press_at == 14));
+        ST_EXPECT(r.t.p.coyote_steps == 13);
+        ST_EXPECT(coyote == (press_at == 13));
+        ST_EXPECT(doubled == (press_at == 14));
     }
 }
 
-ST_TEST(body_2_3_jump_buffer_13_steps_through_landing) {
-    // a dry run finds the landing step of a running jump
-    Rig dry(body_test::flat());
-    dry.place(0.0f, 0.0f);
-    dry.run_up(60);
-    const body_test::JumpResult j = body_test::do_jump(dry, 1.0f, [](std::int32_t) { return true; }, body_test::no_extra);
-    ST_EXPECT(j.landed_step > 20);
-    const std::int32_t first_ground = j.landed_step + 1;
-    for (std::int32_t age = 13; age <= 14; ++age) {
+ST_TEST(body_2_3_jump_buffer_14_steps_through_landing) {
+    // the rework, section 4: the jump buffer 14 steps (0.12 s). With the air jump spent (the double jump), a press up to
+    // 14 steps before the first ground step is honoured there; 15 is not.
+    const auto run = [](std::int32_t age, std::int32_t first_ground_guess) {
         Rig r(body_test::flat());
         r.place(0.0f, 0.0f);
-        r.run_up(60);
+        std::int32_t landed = -1;
         bool jumped_again = false;
-        for (std::int32_t k = 1; k <= first_ground; ++k) {
-            BodyInput in = body_test::moving(1.0f);
-            in.jump_pressed = k == 1 || k == first_ground - age;
-            in.jump_held = k < j.landed_step;
+        for (std::int32_t k = 1; k <= 400 && !jumped_again; ++k) {
+            BodyInput in;
+            in.jump_pressed = k == 1 || k == 30 || (first_ground_guess > 0 && k == first_ground_guess - age);
+            in.jump_held = k < 60;
+            r.step(in);
+            if (r.had(BodyEventKind::Landed)) landed = k;
+            const BodyEvent* e = r.find(BodyEventKind::TookOff);
+            if (landed > 0 && k == landed + 1 && e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::Jump)) {
+                jumped_again = true;
+            }
+            if (landed > 0 && k > landed + 1) break;
+        }
+        return std::pair<std::int32_t, bool>(landed, jumped_again);
+    };
+    const std::int32_t landed = run(0, -1).first;   // a dry run: jump, the double jump on step 30, the landing
+    ST_EXPECT(landed > 60);
+    for (std::int32_t age = 14; age <= 15; ++age) {
+        const auto got = run(age, landed + 1);
+        ST_EXPECT(got.first == landed);
+        ST_EXPECT(got.second == (age == 14));   // honoured up to 14 steps after the press
+    }
+}
+
+ST_TEST(body_ruling_8_a_press_near_the_ground_is_a_ground_jump) {
+    // Ruling 8: while her air jump is unspent, a press made falling with her feet less than jump_near_ground (0.35 m)
+    // above the ground she will land on becomes a buffered ground jump, not the double jump. A walk off a 2 m ledge.
+    const auto press_above = [](float above, bool& doubled, bool& ground_jump) {
+        Rig r(body_test::ledge(2.0f));
+        r.place(-0.5f, 2.0f);
+        while (r.s.phase == BodyPhase::Grounded) r.step(body_test::moving(1.0f));
+        doubled = false;
+        ground_jump = false;
+        bool pressed = false;
+        bool landed = false;
+        for (std::int32_t k = 0; k < 200; ++k) {
+            BodyInput in = body_test::moving(0.0f);
+            // press on the first step whose start finds her feet within `above` of the floor (falling, past coyote time)
+            if (!pressed && r.s.air_steps > r.t.p.coyote_steps && r.s.vel.y < 0.0f && r.s.pos.y <= above) {
+                in.jump_pressed = true;
+                pressed = true;
+            }
+            in.jump_held = pressed;
             r.step(in);
             const BodyEvent* e = r.find(BodyEventKind::TookOff);
-            if (k == first_ground && e != nullptr) jumped_again = true;
+            if (e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::DoubleJump)) doubled = true;
+            if (landed && e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::Jump)) ground_jump = true;
+            landed = landed || r.had(BodyEventKind::Landed);
+            if (ground_jump || doubled) break;
         }
-        ST_EXPECT(jumped_again == (age == 13));  // honoured up to 13 steps after the press
+        return pressed;
+    };
+    bool doubled = false;
+    bool ground = false;
+    ST_EXPECT(press_above(0.30f, doubled, ground));
+    ST_EXPECT(!doubled && ground);   // 0.30 m above: it waits, and she jumps from the ground on landing
+    ST_EXPECT(press_above(0.60f, doubled, ground));
+    ST_EXPECT(doubled && !ground);   // 0.60 m above: the double jump at once
+    // with the rule off (0), the near press is the double jump too
+    Rig r(body_test::ledge(2.0f));
+    FeelBody off;
+    off.jump_near_ground = 0.0f;
+    r.t = derive_body_tuning(off);
+    r.place(-0.5f, 2.0f);
+    while (r.s.phase == BodyPhase::Grounded) r.step(body_test::moving(1.0f));
+    bool d2 = false;
+    for (std::int32_t k = 0; k < 200 && !d2; ++k) {
+        BodyInput in;
+        in.jump_pressed = r.s.air_steps > r.t.p.coyote_steps && r.s.vel.y < 0.0f && r.s.pos.y <= 0.30f && !r.s.jump_buffer_ground;
+        r.step(in);
+        const BodyEvent* e = r.find(BodyEventKind::TookOff);
+        d2 = e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::DoubleJump);
+        if (r.had(BodyEventKind::Landed)) break;
     }
+    ST_EXPECT(d2);
+    // rising (not falling) near the ground it is the double jump (a jump's first steps: past air step 3)
+    Rig q(body_test::flat());
+    q.place(0.0f, 0.0f);
+    bool d3 = false;
+    for (std::int32_t k = 1; k <= 8; ++k) {
+        BodyInput in;
+        in.jump_pressed = k == 1 || k == 5;
+        in.jump_held = true;
+        q.step(in);
+        const BodyEvent* e = q.find(BodyEventKind::TookOff);
+        if (k == 5) d3 = e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::DoubleJump);
+    }
+    ST_EXPECT(d3);
 }
 
 ST_TEST(body_2_3_corner_correction_up_to_0_20) {
     // a ceiling whose end overlaps the head by 0.125 m: nudged aside, the jump continues
+    const float hw = 0.5f * FeelBody{}.box_width;
     Collision c = body_test::flat();
     c.segments.push_back(body_test::seg(-5.0f, 2.2f, 0.1f, 2.2f));
     Rig r(c);
-    r.place(0.2f, 0.0f);
+    r.place(0.1f - 0.125f + hw, 0.0f);
     bool corrected = false;
     float top = 0.0f;
     for (std::int32_t k = 1; k <= 80; ++k) {
@@ -461,11 +667,11 @@ ST_TEST(body_2_3_corner_correction_up_to_0_20) {
         top = max_of(top, r.s.pos.y);
     }
     ST_EXPECT(corrected);
-    ST_EXPECT(top > 0.9f * 0.5f);
-    ST_EXPECT(r.s.pos.x - 0.225f >= 0.1f);
+    ST_EXPECT(top > 2.0f);   // the full jump goes on past the ceiling's end
+    ST_EXPECT(r.s.pos.x - hw >= 0.1f);
     // overlapping by 0.30 m (> 0.20): a head bump instead
     Rig r2(c);
-    r2.place(0.025f, 0.0f);
+    r2.place(0.1f - 0.30f + hw, 0.0f);
     bool bumped = false;
     for (std::int32_t k = 1; k <= 80; ++k) {
         BodyInput in;
@@ -474,14 +680,15 @@ ST_TEST(body_2_3_corner_correction_up_to_0_20) {
         r2.step(in);
         if (r2.had(BodyEventKind::HeadBump)) bumped = true;
         ST_EXPECT(!r2.had(BodyEventKind::CornerCorrected));
-        ST_EXPECT(r2.s.pos.y + 1.7f <= 2.2f + 1e-4f);
+        ST_EXPECT(r2.s.pos.y + r2.t.p.box_height <= 2.2f + 1e-4f);
     }
     ST_EXPECT(bumped);
 }
 
 ST_TEST(body_2_3_ceiling_grace_6_steps) {
     Collision c = body_test::flat();
-    c.segments.push_back(body_test::seg(-5.0f, 2.0f, 5.0f, 2.0f));  // 0.30 m above her head
+    const float ceiling = FeelBody{}.box_height + 0.3f;
+    c.segments.push_back(body_test::seg(-5.0f, ceiling, 5.0f, ceiling));  // 0.30 m above her head
     Rig r(c);
     r.place(0.0f, 0.0f);
     std::int32_t bump_step = -1;
@@ -528,29 +735,31 @@ ST_TEST(body_2_3_ceiling_grace_6_steps) {
 
 namespace body_test {
 
-// A 1.2 m ledge: ground to x = 10 at 0, a wall at x = 10, the ledge top from 10 to 30 at 1.2.
-Collision mantle_wall() {
+// A ledge of height h (1.2 m by default): ground to x = 10 at 0, a wall at x = 10, the ledge top from 10 to 30 at h.
+Collision mantle_wall(float h = 1.2f) {
     Collision c;
     c.segments.push_back(seg(-100.0f, 0.0f, 10.0f, 0.0f));
-    c.segments.push_back(seg(10.0f, 0.0f, 10.0f, 1.2f));
-    c.segments.push_back(seg(10.0f, 1.2f, 30.0f, 1.2f));
+    c.segments.push_back(seg(10.0f, 0.0f, 10.0f, h));
+    c.segments.push_back(seg(10.0f, h, 30.0f, h));
     return c;
 }
 
 // Airborne at rest beside the wall with the feet `below` under the lip after one step of gravity.
 void hang_beside_wall(Rig& r, float below_at_start) {
-    r.place(10.0f - 0.225f - 0.01f, 1.2f - below_at_start);
+    r.place(10.0f - 0.5f * r.t.p.box_width - 0.01f, 1.2f - below_at_start);
     r.s.vel = Vec2{};
 }
 
 }  // namespace body_test
 
-ST_TEST(body_2_3_mantle_0_30_below_lip_43_steps_cancel_from_24) {
-    // one step of gravity from rest lowers her 51.2 x 0.65 (the hang) / 120^2 = 2.3 mm (pass J; it was ~1 mm):
-    // start 0.297 -> 0.2993 below (mantles), 0.298 -> 0.3003 below (falls)
+ST_TEST(body_2_3_mantle_0_30_below_lip_18_steps_cancel_from_8) {
+    // one step of gravity from rest lowers her fall_gravity x hang_gravity_mult / 120^2 (107 x 0.6: 4.5 mm): a start
+    // 0.5 mm inside the reach after that step mantles, 0.5 mm outside it falls
+    const FeelBody p;
+    const float step_drop = p.fall_gravity * p.hang_gravity_mult / (120.0f * 120.0f);
     {
         Rig r(body_test::mantle_wall());
-        body_test::hang_beside_wall(r, 0.297f);
+        body_test::hang_beside_wall(r, p.mantle_reach_below - step_drop - 0.0005f);
         ST_EXPECT(r.s.phase == BodyPhase::Airborne);
         r.step(body_test::moving(1.0f));
         ST_EXPECT(r.had(BodyEventKind::Mantled));
@@ -562,14 +771,14 @@ ST_TEST(body_2_3_mantle_0_30_below_lip_43_steps_cancel_from_24) {
             ++steps;
             ended = r.had(BodyEventKind::MantleEnded);
         }
-        ST_EXPECT(steps == 43);
+        ST_EXPECT(steps == p.mantle_steps);
         ST_EXPECT(r.s.phase == BodyPhase::Grounded);
         ST_EXPECT_NEAR(r.s.pos.y, 1.2f, 1e-5);
-        ST_EXPECT(r.s.pos.x > 10.0f + 0.225f);
+        ST_EXPECT(r.s.pos.x > 10.0f + 0.5f * p.box_width);
     }
     {
         Rig r(body_test::mantle_wall());
-        body_test::hang_beside_wall(r, 0.298f);
+        body_test::hang_beside_wall(r, p.mantle_reach_below - step_drop + 0.0005f);
         r.step(body_test::moving(1.0f));
         ST_EXPECT(!r.had(BodyEventKind::Mantled));
         ST_EXPECT(r.s.phase == BodyPhase::Airborne);
@@ -581,50 +790,50 @@ ST_TEST(body_2_3_mantle_0_30_below_lip_43_steps_cancel_from_24) {
         r.step(BodyInput{});
         ST_EXPECT(!r.had(BodyEventKind::Mantled));
     }
-    // jump-cancel: pressed on mantle step 23 it waits in the buffer and fires on step 24
-    {
+    // jump-cancel: pressed on mantle step 7 it waits in the buffer and fires on step 8; pressed on step 1 too (the
+    // buffer, 14 steps, outlasts the wait)
+    for (std::int32_t press = 1; press <= p.mantle_cancel_steps - 1; press += p.mantle_cancel_steps - 2) {
         Rig r(body_test::mantle_wall());
         body_test::hang_beside_wall(r, 0.2f);
         r.step(body_test::moving(1.0f));
         ST_EXPECT(r.s.phase == BodyPhase::Mantle);
         std::int32_t took_off_at = -1;
-        for (std::int32_t k = 1; k <= 43 && took_off_at < 0; ++k) {
+        for (std::int32_t k = 1; k <= p.mantle_steps && took_off_at < 0; ++k) {
             BodyInput in = body_test::moving(1.0f);
-            in.jump_pressed = k == 23;
-            in.jump_held = k >= 23;
+            in.jump_pressed = k == press;
+            in.jump_held = k >= press;
             r.step(in);
             if (r.had(BodyEventKind::TookOff)) took_off_at = k;
         }
-        ST_EXPECT(took_off_at == 24);
+        ST_EXPECT(took_off_at == p.mantle_cancel_steps);
         ST_EXPECT(r.s.phase == BodyPhase::Airborne);
     }
-    // pressed on step 10 the buffer runs out (13 steps) before step 24: the mantle completes
+    // pressed after the cancel step it fires on its own step
     {
         Rig r(body_test::mantle_wall());
         body_test::hang_beside_wall(r, 0.2f);
         r.step(body_test::moving(1.0f));
-        bool took_off = false;
-        bool ended = false;
-        for (std::int32_t k = 1; k <= 43; ++k) {
+        std::int32_t took_off_at = -1;
+        for (std::int32_t k = 1; k <= p.mantle_steps && took_off_at < 0; ++k) {
             BodyInput in = body_test::moving(1.0f);
-            in.jump_pressed = k == 10;
+            in.jump_pressed = k == 12;
+            in.jump_held = k >= 12;
             r.step(in);
-            took_off = took_off || r.had(BodyEventKind::TookOff);
-            ended = ended || r.had(BodyEventKind::MantleEnded);
+            if (r.had(BodyEventKind::TookOff)) took_off_at = k;
         }
-        ST_EXPECT(!took_off && ended);
+        ST_EXPECT(took_off_at == 12);
     }
 }
 
-ST_TEST(body_2_3_mantle_from_a_running_jump_at_the_1_2_ledge) {
-    // the strip's 1.2 m ledge: a running jump (apex 0.95) misses by 0.25 m and mantles
-    Rig r(body_test::mantle_wall());
+ST_TEST(body_2_3_mantle_from_a_running_jump_at_a_2_6_ledge) {
+    // a ledge just above the full jump: a running jump (apex 2.4) misses its 2.6 m lip by 0.2 m and mantles
+    Rig r(body_test::mantle_wall(2.6f));
     r.place(4.0f, 0.0f);
     bool mantled = false;
     bool jumped = false;
     for (std::int32_t k = 0; k < 400 && !mantled; ++k) {
         BodyInput in = body_test::moving(1.0f);
-        if (!jumped && r.s.pos.x > 8.6f) {
+        if (!jumped && r.s.pos.x > 10.0f - 0.5f * r.t.p.box_width - 1.6f) {
             in.jump_pressed = true;
             jumped = true;
         }
@@ -634,7 +843,7 @@ ST_TEST(body_2_3_mantle_from_a_running_jump_at_the_1_2_ledge) {
     }
     ST_EXPECT(mantled);
     for (std::int32_t k = 0; k < 60; ++k) r.step(body_test::moving(1.0f));
-    ST_EXPECT(body_grounded(r.s) && std::fabs(r.s.pos.y - 1.2f) < 1e-4f);
+    ST_EXPECT(body_grounded(r.s) && std::fabs(r.s.pos.y - 2.6f) < 1e-4f);
 }
 
 // ---- 2.3 landings ----
@@ -666,36 +875,52 @@ Landing drop_from(Rig& r, float move, std::int32_t run_steps) {
 
 }  // namespace body_test
 
-ST_TEST(body_2_3_landing_light_from_1_10_recovery_2) {
-    // pass J: a fall of the running jump's own 1.10 m lands light, recovery 2 steps
-    Rig r(body_test::ledge(1.10f));
-    r.place(-0.3f, 1.10f);
+ST_TEST(body_2_3_landing_light_from_her_own_jump_height) {
+    // the rework: a walk off a ledge as high as her full jump (2.4 m) lands at the terminal 18 m/s and still light (the
+    // drop rule: hard only deeper than hard_landing_drop 2.5 m below the ground she left); light recovery is 0 steps
+    Rig r(body_test::ledge(2.4f));
+    r.place(-0.3f, 2.4f);
     const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
     ST_EXPECT(l.landed && l.cls == LandingClass::Light);
-    ST_EXPECT(l.speed < 12.7f);
-    ST_EXPECT(r.s.recovery_left == 2);
-    std::int32_t n = 0;
-    while (r.s.recovery_left > 0 && n < 50) {
-        r.step(BodyInput{});
-        ++n;
+    ST_EXPECT_NEAR(l.speed, r.t.p.terminal_speed, 1e-4);
+    ST_EXPECT(l.speed >= r.t.p.hard_landing_speed);   // fast enough: only the depth makes it light
+    ST_EXPECT(r.s.recovery_left == r.t.p.light_recovery_steps && r.s.recovery_left == 0);
+    // a full jump and a full double jump back onto their own ground: light (v1.0 landed the double jump hard)
+    for (std::int32_t dbl = 0; dbl <= 1; ++dbl) {
+        Rig q(body_test::flat());
+        q.place(0.0f, 0.0f);
+        LandingClass cls = LandingClass::Roll;
+        float top = 0.0f;
+        for (std::int32_t k = 1; k < 400; ++k) {
+            BodyInput in;
+            in.jump_pressed = k == 1 || (dbl == 1 && k == 34);
+            in.jump_held = true;
+            q.step(in);
+            top = max_of(top, q.s.pos.y);
+            const BodyEvent* e = q.find(BodyEventKind::Landed);
+            if (e != nullptr) {
+                cls = static_cast<LandingClass>(e->detail);
+                break;
+            }
+        }
+        ST_EXPECT(cls == LandingClass::Light);
+        ST_EXPECT(top > (dbl == 1 ? 3.9f : 2.39f));
     }
-    ST_EXPECT(n == 2);
 }
 
-ST_TEST(body_2_3_light_up_to_1_55_hard_from_1_6_recovery_12) {
+ST_TEST(body_2_3_light_up_to_2_4_hard_from_2_6_recovery_5) {
     {
-        // pass J: hard_landing_speed 12.7 = a free fall of 1.575 m at 51.2 m/s^2
-        Rig r(body_test::ledge(1.55f));
-        r.place(-0.3f, 1.55f);
+        Rig r(body_test::ledge(2.45f));
+        r.place(-0.3f, 2.45f);
         const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
-        ST_EXPECT(l.landed && l.cls == LandingClass::Light);  // "falls up to 1.55 m" stay light
+        ST_EXPECT(l.landed && l.cls == LandingClass::Light);  // under hard_landing_drop: light
     }
-    Rig r(body_test::ledge(1.6f));
-    r.place(-0.3f, 1.6f);
+    Rig r(body_test::ledge(2.6f));
+    r.place(-0.3f, 2.6f);
     const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
     ST_EXPECT(l.landed && l.cls == LandingClass::Hard);
-    ST_EXPECT(l.speed >= 12.7f);
-    ST_EXPECT(r.s.recovery_left == 12);
+    ST_EXPECT(l.speed >= r.t.p.hard_landing_speed);
+    ST_EXPECT(r.s.recovery_left == r.t.p.hard_recovery_steps && r.s.recovery_left == 5);
     std::int32_t n = 0;
     float prev_vx = r.s.vel.x;
     ST_EXPECT(prev_vx > 0.5f);
@@ -705,81 +930,106 @@ ST_TEST(body_2_3_light_up_to_1_55_hard_from_1_6_recovery_12) {
         ST_EXPECT(r.s.vel.x <= prev_vx);
         prev_vx = r.s.vel.x;
     }
-    ST_EXPECT(n == 12);
-    ST_EXPECT(prev_vx == 0.0f);
+    ST_EXPECT(n == 5);
     r.step(body_test::moving(1.0f));
     ST_EXPECT(r.s.vel.x > 0.0f);  // then she runs again
+    // hard_landing_drop 0: the speed rule alone (pass J, v1.0): the 2.45 m walk-off is hard too
+    Rig s(body_test::ledge(2.45f));
+    FeelBody old;
+    old.hard_landing_drop = 0.0f;
+    s.t = derive_body_tuning(old);
+    s.place(-0.3f, 2.45f);
+    ST_EXPECT(body_test::drop_from(s, 0.3f, 0).cls == LandingClass::Hard);
 }
 
-ST_TEST(body_2_3_roll_from_1_6_forward_2_6_steps_38_cancel_8) {
-    Rig r(body_test::ledge(1.6f));
-    r.place(-3.0f, 1.6f);
+ST_TEST(body_2_3_roll_from_2_6_forward_2_6_steps_24_cancel_from_1) {
+    Rig r(body_test::ledge(2.6f));
+    r.place(-3.0f, 2.6f);
     const body_test::Landing l = body_test::drop_from(r, 1.0f, 200);
     ST_EXPECT(l.landed && l.cls == LandingClass::Roll);
     ST_EXPECT(r.had(BodyEventKind::Rolled));
     ST_EXPECT(r.s.phase == BodyPhase::Roll);
-    ST_EXPECT_NEAR(r.s.vel.x, 4.8f * 0.9f, 1e-4);  // 90 % of speed kept (pass J run 4.8)
+    const float keep = r.t.p.run_speed * r.t.p.roll_speed_keep;
+    ST_EXPECT_NEAR(r.s.vel.x, keep, 1e-4);  // 95 % of the run speed kept
     std::int32_t n = 0;
     bool ended = false;
     while (!ended && n < 100) {
         r.step(body_test::moving(1.0f));
         ++n;
         ended = r.had(BodyEventKind::RollEnded);
-        if (!ended) ST_EXPECT_NEAR(r.s.vel.x, 4.8f * 0.9f, 1e-4);
+        if (!ended) ST_EXPECT_NEAR(r.s.vel.x, keep, 1e-4);
     }
-    ST_EXPECT(n == 38);
-    // cancel: a jump pressed on roll step 7 is held and fires on step 8; on step 8 it fires at once
-    for (std::int32_t press = 7; press <= 8; ++press) {
-        Rig q(body_test::ledge(1.6f));
-        q.place(-3.0f, 1.6f);
+    ST_EXPECT(n == r.t.p.roll_steps && n == 24);
+    // the rework: a jump cancels the roll from its first step (roll_cancel_steps 1)
+    for (std::int32_t press = 1; press <= 2; ++press) {
+        Rig q(body_test::ledge(2.6f));
+        q.place(-3.0f, 2.6f);
         const body_test::Landing lq = body_test::drop_from(q, 1.0f, 200);
         ST_EXPECT(lq.cls == LandingClass::Roll);
         std::int32_t took = -1;
-        for (std::int32_t k = 1; k <= 38 && took < 0; ++k) {
+        for (std::int32_t k = 1; k <= 24 && took < 0; ++k) {
             BodyInput in = body_test::moving(1.0f);
             in.jump_pressed = k == press;
             in.jump_held = k >= press;
             q.step(in);
             if (q.had(BodyEventKind::TookOff)) took = k;
         }
-        ST_EXPECT(took == 8);
+        ST_EXPECT(took == press);
+        ST_EXPECT(q.had(BodyEventKind::RollEnded));
     }
 }
 
 ST_TEST(body_2_3_roll_needs_stick_forward_and_2_6) {
-    // stick forward but at walk speed (stick 0.5 walks): hard, not a roll
-    Rig r(body_test::ledge(1.6f));
-    r.place(-1.0f, 1.6f);
-    const body_test::Landing l = body_test::drop_from(r, 0.5f, 100);
+    // stick forward but at walk speed (the walk key): hard, not a roll. v1.0's air control would steer a walk-off up to
+    // the run speed in the air, so the take-off speed is kept here (air_control 0): the roll reads the landing's speed
+    Rig r(body_test::ledge(2.6f));
+    FeelBody still_air;
+    still_air.air_control = 0.0f;
+    r.t = derive_body_tuning(still_air);
+    r.place(-1.0f, 2.6f);
+    body_test::Landing l;
+    for (std::int32_t k = 0; k < 600 && !l.landed; ++k) {
+        BodyInput in = body_test::moving(1.0f);
+        in.walk = true;
+        r.step(in);
+        const BodyEvent* e = r.find(BodyEventKind::Landed);
+        if (e != nullptr) {
+            l.landed = true;
+            l.cls = static_cast<LandingClass>(e->detail);
+        }
+    }
     ST_EXPECT(l.landed && l.cls == LandingClass::Hard);
     // running but the stick released in the air: hard
-    Rig r2(body_test::ledge(1.6f));
-    r2.place(-3.0f, 1.6f);
+    Rig r2(body_test::ledge(2.6f));
+    r2.place(-3.0f, 2.6f);
     for (std::int32_t i = 0; i < 200 && r2.s.phase == BodyPhase::Grounded; ++i) r2.step(body_test::moving(1.0f));
     const body_test::Landing l2 = body_test::drop_from(r2, 0.0f, 0);
     ST_EXPECT(l2.landed && l2.cls == LandingClass::Hard);
 }
 
 ST_TEST(body_2_3_roll_boundary_2_6_m_s_ground_speed) {
-    // 2.3: a roll needs ground speed >= 2.6 m/s; 2.59 is hard, 2.60 rolls (run off the 1.6 m ledge)
+    // 2.3: a roll needs ground speed >= 2.6 m/s; 2.59 is hard, 2.60 rolls (run off the 2.6 m ledge; air control off so
+    // the run speed is the landing's: v1.0's air_min_cap would carry either to 5.6 m/s in the air)
     const float speeds[2] = {2.59f, 2.60f};
     const LandingClass want[2] = {LandingClass::Hard, LandingClass::Roll};
     for (std::int32_t i = 0; i < 2; ++i) {
-        Rig r(body_test::ledge(1.6f));
+        Rig r(body_test::ledge(2.6f));
         FeelBody fb;
         fb.run_speed = speeds[i];
+        fb.air_control = 0.0f;
         r.t = derive_body_tuning(fb);
-        r.place(-3.0f, 1.6f);
+        r.place(-3.0f, 2.6f);
         const body_test::Landing l = body_test::drop_from(r, 1.0f, 0);
         ST_EXPECT(l.landed && l.cls == want[i]);
     }
 }
 
 ST_TEST(body_2_3_pelvis_drop_range) {
+    // ruling 3: the pelvis drop is her body's, 0.78 x pass J's 0.05 .. 0.25 m
     const FeelBody p;
-    ST_EXPECT_NEAR(landing_pelvis_drop(p, 0.0f), 0.05f, 1e-6);
-    ST_EXPECT_NEAR(landing_pelvis_drop(p, 15.0f), 0.25f, 1e-6);  // full drop at terminal speed (pass J 15)
-    ST_EXPECT_NEAR(landing_pelvis_drop(p, 50.0f), 0.25f, 1e-6);
+    ST_EXPECT_NEAR(landing_pelvis_drop(p, 0.0f), 0.039f, 1e-6);
+    ST_EXPECT_NEAR(landing_pelvis_drop(p, p.terminal_speed), 0.195f, 1e-6);  // full drop at terminal speed
+    ST_EXPECT_NEAR(landing_pelvis_drop(p, 50.0f), 0.195f, 1e-6);
 }
 
 // ---- A14.2 the void cut ----
@@ -1126,10 +1376,10 @@ ST_TEST(body_A1_6_held_down_keeps_velocity_16_steps) {
     down.down = true;  // the stick straight down: no x
     for (std::int32_t k = 1; k <= 16; ++k) {
         r.step(down);
-        ST_EXPECT_NEAR(r.s.vel.x, 4.8f, 1e-6);  // pass J run speed
+        ST_EXPECT_NEAR(r.s.vel.x, r.t.p.run_speed, 1e-6);
     }
     r.step(down);
-    ST_EXPECT(r.s.vel.x < 4.8f);
+    ST_EXPECT(r.s.vel.x < r.t.p.run_speed);
     ST_EXPECT(stick_in_down_cone(0.0f, -1.0f));
     ST_EXPECT(stick_in_down_cone(0.35f, -0.5f));
     ST_EXPECT(!stick_in_down_cone(0.71f, -0.71f));  // a 45 degree diagonal is not down (2.2)
@@ -1167,29 +1417,40 @@ ST_TEST(body_2_3_momentum_storage_12_steps) {
         r.step(in);
         ST_EXPECT(r.had(BodyEventKind::TookOff));
         if (still == 12) {
-            ST_EXPECT_NEAR(r.s.vel.x, 2.0f, 1e-5);  // its velocity added 0.10 s after it stopped
+            ST_EXPECT_NEAR(r.s.takeoff_speed, 2.0f, 1e-5);  // its velocity added 0.10 s after it stopped
         } else {
-            ST_EXPECT_NEAR(r.s.vel.x, 0.0f, 1e-6);
+            ST_EXPECT_NEAR(r.s.takeoff_speed, 0.0f, 1e-6);
         }
     }
 }
 
 // ---- edge cases the brief does not list ----
 
-ST_TEST(body_edge_jump_buffered_during_roll_fires_on_step_8) {
-    Rig r(body_test::ledge(1.6f));
-    r.place(-3.0f, 1.6f);
-    const body_test::Landing l = body_test::drop_from(r, 1.0f, 200);
-    ST_EXPECT(l.cls == LandingClass::Roll);
+ST_TEST(body_edge_jump_pressed_before_the_landing_cancels_the_roll_at_once) {
+    // the rework: a jump buffered into a roll's landing fires on the roll's first step
+    Rig r(body_test::ledge(2.6f));
+    r.place(-3.0f, 2.6f);
+    for (std::int32_t i = 0; i < 200 && r.s.phase == BodyPhase::Grounded; ++i) r.step(body_test::moving(1.0f));
+    std::int32_t landed = -1;
     std::int32_t took = -1;
-    for (std::int32_t k = 1; k <= 38 && took < 0; ++k) {
+    bool late = false;
+    for (std::int32_t k = 1; k <= 300 && took < 0; ++k) {
         BodyInput in = body_test::moving(1.0f);
-        in.jump_pressed = k == 2;  // pressed early in the roll
         in.jump_held = true;
+        // the double jump past coyote time, high above the floor (the drop stays 2.6 m below the ledge she left)
+        in.jump_pressed = k == r.t.p.coyote_steps + 1;
+        if (!late && r.s.air_jumps_left == 0 && r.s.vel.y < 0.0f && r.s.pos.y < 1.0f) {
+            in.jump_pressed = true;   // a late press while falling: the air jump spent, it waits for the ground
+            late = true;
+        }
         r.step(in);
-        if (r.had(BodyEventKind::TookOff)) took = k;
+        if (r.had(BodyEventKind::Landed)) {
+            landed = k;
+            ST_EXPECT(r.s.phase == BodyPhase::Roll);
+        }
+        if (landed > 0 && k > landed && r.had(BodyEventKind::TookOff)) took = k;
     }
-    ST_EXPECT(took == 8);
+    ST_EXPECT(late && landed > 0 && took == landed + 1);
     ST_EXPECT(r.had(BodyEventKind::RollEnded));
 }
 
@@ -1211,7 +1472,7 @@ ST_TEST(body_edge_coyote_off_a_moving_support) {
     }
     ST_EXPECT(r.s.arc == ArcKind::WalkOff);
     const float world_vx = r.s.vel.x;
-    ST_EXPECT(world_vx > 4.8f + 1.9f);  // her run (pass J 4.8) plus the cart's speed
+    ST_EXPECT(world_vx > r.t.p.run_speed + 1.9f);  // her run plus the cart's speed
     for (std::int32_t i = 0; i < 10; ++i) r.step(body_test::moving(1.0f));
     BodyInput in = body_test::moving(1.0f);
     in.jump_pressed = true;
@@ -1225,7 +1486,8 @@ ST_TEST(body_edge_coyote_off_a_moving_support) {
 
 ST_TEST(body_edge_ceiling_directly_above) {
     Collision c = body_test::flat();
-    c.segments.push_back(body_test::seg(-5.0f, 1.7f, 5.0f, 1.7f));  // exactly at her head
+    const float head = FeelBody{}.box_height;
+    c.segments.push_back(body_test::seg(-5.0f, head, 5.0f, head));  // exactly at her head
     Rig r(c);
     r.place(0.0f, 0.0f);
     bool bumped = false;
@@ -1247,13 +1509,15 @@ ST_TEST(body_edge_ceiling_directly_above) {
 }
 
 ST_TEST(body_edge_step_up_needs_headroom) {
-    // 2.3 step_up: garden steps under a 1.80 m ceiling. The 0.18 m step would put her head at 1.88,
-    // so the step blocks her like a wall; walking, then jumping, the head never passes 1.80.
+    // 2.3 step_up: garden steps under a ceiling 0.10 m above her head. The 0.18 m step would put her head 0.08 m
+    // into it, so the step blocks her like a wall; walking, then jumping, the head never passes the ceiling.
+    const FeelBody p;
+    const float ceiling = p.box_height + 0.10f;
     Collision c;
     c.segments.push_back(body_test::seg(-5.0f, 0.0f, 1.0f, 0.0f));
     c.segments.push_back(body_test::seg(1.0f, 0.0f, 1.0f, 0.18f));
     c.segments.push_back(body_test::seg(1.0f, 0.18f, 9.0f, 0.18f));
-    c.segments.push_back(body_test::seg(0.5f, 1.80f, 9.0f, 1.80f));
+    c.segments.push_back(body_test::seg(0.5f, ceiling, 9.0f, ceiling));
     Rig r(c);
     r.place(0.0f, 0.0f);
     float head = 0.0f;
@@ -1261,8 +1525,8 @@ ST_TEST(body_edge_step_up_needs_headroom) {
         r.step(body_test::moving(1.0f));
         head = max_of(head, r.s.pos.y + r.t.p.box_height);
     }
-    ST_EXPECT(head <= 1.80f + 1e-4f);
-    ST_EXPECT(r.s.pos.y == 0.0f && r.s.pos.x < 1.0f - 0.2f);
+    ST_EXPECT(head <= ceiling + 1e-4f);
+    ST_EXPECT(r.s.pos.y == 0.0f && r.s.pos.x < 1.0f - 0.5f * p.box_width + 1e-3f);
     BodyInput j = body_test::moving(1.0f);
     j.jump_pressed = true;
     j.jump_held = true;
@@ -1271,7 +1535,7 @@ ST_TEST(body_edge_step_up_needs_headroom) {
         j.jump_pressed = false;
         head = max_of(head, r.s.pos.y + r.t.p.box_height);
     }
-    ST_EXPECT(head <= 1.80f + 1e-4f);
+    ST_EXPECT(head <= ceiling + 1e-4f);
     // with headroom (the same steps, no ceiling) she walks up them
     Collision open = c;
     open.segments.pop_back();
@@ -1283,11 +1547,12 @@ ST_TEST(body_edge_step_up_needs_headroom) {
 }
 
 ST_TEST(body_edge_overlapping_ceiling_stops_the_rise) {
-    // A ceiling the box top already overlaps (placed with the head 1 cm into a 1.69 m ceiling) is a
+    // A ceiling the box top already overlaps (placed with the head 1 cm into a ceiling 1 cm under her head) is a
     // hit at t = 0: a jump bumps on its first step and the head never rises through it.
+    const float low = FeelBody{}.box_height - 0.01f;
     Collision c;
     c.segments.push_back(body_test::seg(-500.0f, 0.0f, 500.0f, 0.0f));
-    c.segments.push_back(body_test::seg(-5.0f, 1.69f, 5.0f, 1.69f));
+    c.segments.push_back(body_test::seg(-5.0f, low, 5.0f, low));
     Rig r(c);
     r.place(0.0f, 0.0f);
     BodyInput j;
@@ -1302,17 +1567,18 @@ ST_TEST(body_edge_overlapping_ceiling_stops_the_rise) {
         head = max_of(head, r.s.pos.y + r.t.p.box_height);
     }
     ST_EXPECT(bumped);
-    ST_EXPECT(head <= 1.70f + 1e-4f);
+    ST_EXPECT(head <= FeelBody{}.box_height + 1e-4f);
     ST_EXPECT(r.s.phase == BodyPhase::Grounded);
 }
 
 ST_TEST(body_edge_landing_exactly_on_a_one_way_lip) {
     Collision c = body_test::flat();
     c.segments.push_back(body_test::one_way(0.0f, 1.0f, 2.0f, 1.0f));
+    const float hw = 0.5f * FeelBody{}.box_width;
     // 1 cm of the box over the lip: she lands on the ledge
     {
         Rig r(c);
-        r.place(-0.215f, 2.0f);
+        r.place(-hw + 0.01f, 2.0f);
         const std::int32_t n = body_test::until_landed(r, BodyInput{}, 200);
         ST_EXPECT(n > 0);
         ST_EXPECT(r.s.support == 1);
@@ -1323,7 +1589,7 @@ ST_TEST(body_edge_landing_exactly_on_a_one_way_lip) {
     // the box edge exactly at the lip (no overlap): she passes it and lands on the floor
     {
         Rig r(c);
-        r.place(-0.225f, 2.0f);
+        r.place(-hw, 2.0f);
         body_test::until_landed(r, BodyInput{}, 400);
         ST_EXPECT(r.s.support == 0);
         ST_EXPECT_NEAR(r.s.pos.y, 0.0f, 1e-6);
@@ -1413,7 +1679,7 @@ ST_TEST(body_edge_step_up_garden_steps) {
     Rig r2(w);
     r2.place(-1.0f, 0.0f);
     for (std::int32_t k = 0; k < 120; ++k) r2.step(body_test::moving(1.0f));
-    ST_EXPECT_NEAR(r2.s.pos.x, 1.0f - 0.225f, 1e-4);
+    ST_EXPECT_NEAR(r2.s.pos.x, 1.0f - 0.5f * r2.t.p.box_width, 1e-4);
     ST_EXPECT(r2.s.vel.x == 0.0f);
 }
 
@@ -1475,8 +1741,9 @@ ST_TEST(body_edge_footsteps_alternate) {
         }
     }
     ST_EXPECT(alternate);
-    // about 2 s at up to 3.6 m/s with a 1.25 m stride
-    ST_EXPECT(steps >= 4 && steps <= 7);
+    // 2 s at the run speed (6 m/s after 5 steps) with her 0.975 m run stride (ruling 3: 0.78 x 1.25): about 12
+    const float run = 2.0f * r.t.p.run_speed / r.t.p.footstep_run_stride;
+    ST_EXPECT(static_cast<float>(steps) >= run - 2.0f && static_cast<float>(steps) <= run + 1.0f);
 }
 
 // ---- determinism ----
@@ -1534,6 +1801,302 @@ ST_TEST(body_determinism_same_input_byte_equal_trace) {
     const std::string c = body_test::run_trace(42u, 1500);
     ST_EXPECT(a != c);
     ST_EXPECT(a.compare(0, 1000, c, 0, 1000) == 0);  // identical before the flip
+}
+
+// ---- the rework of 2026-12-01: the dash (ruling 6) and the combat seam ----
+
+namespace body_test {
+
+BodyInput dash(float move = 0.0f) {
+    BodyInput in;
+    in.move = move;
+    in.dash_pressed = true;
+    return in;
+}
+
+// A jump to its apex region (held), then idle: returns the steps run.
+std::int32_t jump_to(Rig& r, std::int32_t steps) {
+    for (std::int32_t k = 1; k <= steps; ++k) {
+        BodyInput in;
+        in.jump_pressed = k == 1;
+        in.jump_held = true;
+        r.step(in);
+    }
+    return steps;
+}
+
+}  // namespace body_test
+
+ST_TEST(body_ruling_6_dash_15_steps_at_18_ends_at_run_speed) {
+    Rig r(body_test::flat());
+    r.place(0.0f, 0.0f);
+    const FeelBody& p = r.t.p;
+    ST_EXPECT(p.dash_steps == 15 && p.dash_speed == 18.0f && p.dash_cooldown_steps == 50 && p.max_air_dashes == 1);
+    r.step(body_test::dash());   // the press step is the dash's step 1: it moves on it (as a jump)
+    ST_EXPECT(r.had(BodyEventKind::Dashed) && r.find(BodyEventKind::Dashed)->detail == 0);
+    ST_EXPECT(r.s.phase == BodyPhase::Dash && body_dashing(r.s) && body_grounded(r.s));
+    ST_EXPECT_NEAR(r.s.vel.x, p.dash_speed, 1e-6);
+    ST_EXPECT(r.s.dash_cooldown_left == p.dash_cooldown_steps);
+    std::int32_t steps = 1;
+    while (r.s.phase == BodyPhase::Dash && steps < 100) {
+        r.step(BodyInput{});
+        ++steps;
+        ST_EXPECT(r.s.pos.y == 0.0f);
+    }
+    ST_EXPECT(steps == p.dash_steps);
+    ST_EXPECT(r.had(BodyEventKind::DashEnded) && r.find(BodyEventKind::DashEnded)->detail == 0);
+    ST_EXPECT_NEAR(r.s.pos.x, p.dash_speed * static_cast<float>(p.dash_steps) / 120.0f, 1e-4);   // 2.25 m
+    ST_EXPECT(r.s.phase == BodyPhase::Grounded);
+    ST_EXPECT_NEAR(r.s.vel.x, p.run_speed, 1e-6);   // "ends at run speed"
+    // toward the stick when it is held (her facing otherwise)
+    Rig q(body_test::flat());
+    q.place(0.0f, 0.0f);
+    q.step(body_test::dash(-1.0f));
+    ST_EXPECT(q.s.dash_dir == -1 && q.s.facing == -1 && q.s.vel.x == -p.dash_speed);
+}
+
+ST_TEST(body_ruling_6_air_dash_no_gravity_one_until_a_landing_or_a_bounce) {
+    FeelBody quick;
+    quick.dash_cooldown_steps = 0;   // the air count alone (the cooldown has its own test)
+    Rig r(body_test::flat());
+    r.t = derive_body_tuning(quick);
+    r.place(0.0f, 0.0f);
+    body_test::jump_to(r, 20);
+    const float y0 = r.s.pos.y;
+    r.step(body_test::dash(1.0f));
+    ST_EXPECT(r.had(BodyEventKind::Dashed) && r.find(BodyEventKind::Dashed)->detail == 1);
+    ST_EXPECT(r.s.air_dashes_used == 1 && !body_grounded(r.s));
+    for (std::int32_t k = 1; k < r.t.p.dash_steps; ++k) {
+        r.step(BodyInput{});
+        ST_EXPECT(r.s.vel.y == 0.0f);
+        ST_EXPECT_NEAR(r.s.pos.y, y0, 1e-6);   // no gravity during it
+    }
+    ST_EXPECT(r.s.phase == BodyPhase::Airborne && r.s.arc == ArcKind::Fixed);
+    ST_EXPECT_NEAR(r.s.vel.x, r.t.p.run_speed, 1e-6);
+    // a second press in the same stretch: refused (one in the air)
+    r.step(body_test::dash(1.0f));
+    ST_EXPECT(!r.had(BodyEventKind::Dashed) && r.s.phase == BodyPhase::Airborne);
+    ST_EXPECT(!body_can_dash(r.s, r.t));
+    // a bounce gives it back (launch_body: the pogo, Lokum's shell)
+    r.ev.clear();
+    launch_body(r.s, r.t, 1.25f, 0.0f, r.ev);
+    ST_EXPECT(r.s.air_dashes_used == 0 && body_can_dash(r.s, r.t));
+    r.step(body_test::dash(1.0f));
+    ST_EXPECT(r.had(BodyEventKind::Dashed));
+    // and so does a landing
+    for (std::int32_t k = 0; k < 400 && !body_grounded(r.s); ++k) r.step(BodyInput{});
+    ST_EXPECT(body_grounded(r.s) && r.s.air_dashes_used == 0);
+}
+
+ST_TEST(body_ruling_6_dash_cooldown_50_steps_from_its_start) {
+    Rig r(body_test::flat());
+    r.place(0.0f, 0.0f);
+    std::int32_t first = -1;
+    std::int32_t second = -1;
+    for (std::int32_t k = 1; k <= 120 && second < 0; ++k) {
+        r.step(body_test::dash(1.0f));   // pressed on every step
+        if (r.had(BodyEventKind::Dashed)) {
+            if (first < 0) {
+                first = k;
+            } else {
+                second = k;
+            }
+        }
+    }
+    ST_EXPECT(first == 1);
+    ST_EXPECT(second - first == r.t.p.dash_cooldown_steps);
+    // a press a few steps before the cooldown ends waits in the dash buffer and fires the step it ends
+    Rig q(body_test::flat());
+    q.place(0.0f, 0.0f);
+    q.step(body_test::dash(1.0f));
+    std::int32_t fired = -1;
+    for (std::int32_t k = 2; k <= 80 && fired < 0; ++k) {
+        BodyInput in;
+        in.dash_pressed = k == 1 + q.t.p.dash_cooldown_steps - 5;
+        q.step(in);
+        if (q.had(BodyEventKind::Dashed)) fired = k;
+    }
+    ST_EXPECT(fired == 1 + q.t.p.dash_cooldown_steps);
+}
+
+ST_TEST(body_ruling_6_dash_cancels_a_landing_recovery_and_a_roll_from_their_first_step) {
+    // a hard landing (2.6 m below the ledge she left): the first recovery step dashes
+    Rig r(body_test::ledge(2.6f));
+    r.place(-0.3f, 2.6f);
+    const body_test::Landing l = body_test::drop_from(r, 0.3f, 0);
+    ST_EXPECT(l.cls == LandingClass::Hard && r.s.recovery_left == r.t.p.hard_recovery_steps);
+    r.step(body_test::dash(1.0f));
+    ST_EXPECT(r.had(BodyEventKind::Dashed) && r.s.recovery_left == 0 && r.s.phase == BodyPhase::Dash);
+    // a roll: dashed out of on its first step
+    Rig q(body_test::ledge(2.6f));
+    q.place(-3.0f, 2.6f);
+    ST_EXPECT(body_test::drop_from(q, 1.0f, 200).cls == LandingClass::Roll);
+    q.step(body_test::dash(1.0f));
+    ST_EXPECT(q.had(BodyEventKind::Dashed) && q.had(BodyEventKind::RollEnded) && q.s.phase == BodyPhase::Dash);
+    // a jump cancels the hard recovery from its first step as well
+    Rig j(body_test::ledge(2.6f));
+    j.place(-0.3f, 2.6f);
+    body_test::drop_from(j, 0.3f, 0);
+    BodyInput in;
+    in.jump_pressed = true;
+    in.jump_held = true;
+    j.step(in);
+    ST_EXPECT(j.had(BodyEventKind::TookOff) && j.s.phase == BodyPhase::Airborne);
+}
+
+ST_TEST(body_ruling_6_dash_a_wall_ends_it_an_edge_does_not) {
+    Collision c = body_test::flat();
+    c.segments.push_back(body_test::seg(1.0f, 0.0f, 1.0f, 3.0f));
+    Rig r(c);
+    r.place(0.0f, 0.0f);
+    r.step(body_test::dash(1.0f));
+    bool ended_by_wall = false;
+    for (std::int32_t k = 0; k < 20 && r.s.phase == BodyPhase::Dash; ++k) {
+        r.step(BodyInput{});
+        const BodyEvent* e = r.find(BodyEventKind::DashEnded);
+        ended_by_wall = ended_by_wall || (e != nullptr && e->detail == 1);
+    }
+    const BodyEvent* e0 = r.find(BodyEventKind::DashEnded);
+    ended_by_wall = ended_by_wall || (e0 != nullptr && e0->detail == 1);
+    ST_EXPECT(ended_by_wall);
+    ST_EXPECT_NEAR(r.s.pos.x, 1.0f - 0.5f * r.t.p.box_width, 1e-4);
+    ST_EXPECT(r.s.vel.x == 0.0f && r.s.phase == BodyPhase::Grounded);
+    // off a ledge she goes on straight at its height until the dash ends, then falls (coyote time from the edge)
+    Rig q(body_test::ledge(2.0f));
+    q.place(-0.5f, 2.0f);
+    q.step(body_test::dash(1.0f));
+    bool walked_off = false;
+    while (q.s.phase == BodyPhase::Dash) {
+        q.step(BodyInput{});
+        ST_EXPECT_NEAR(q.s.pos.y, 2.0f, 1e-6);
+        const BodyEvent* e = q.find(BodyEventKind::TookOff);
+        walked_off = walked_off || (e != nullptr && e->detail == static_cast<std::uint8_t>(TakeoffKind::WalkOff));
+    }
+    ST_EXPECT(walked_off && q.s.phase == BodyPhase::Airborne && q.s.arc == ArcKind::WalkOff);
+    q.step(BodyInput{});
+    ST_EXPECT(q.s.pos.y < 2.0f);
+}
+
+ST_TEST(body_combat_lock_control_holds_the_stick_and_the_presses) {
+    Rig r(body_test::flat());
+    r.place(0.0f, 0.0f);
+    r.run_up(60);
+    lock_body_control(r.s, 30);
+    ST_EXPECT(body_control_locked(r.s));
+    std::int32_t took = -1;
+    for (std::int32_t k = 1; k <= 40 && took < 0; ++k) {
+        BodyInput in = body_test::moving(1.0f);
+        in.jump_pressed = k == 20;    // pressed 10 steps before the lock ends: it waits and fires when it ends
+        in.jump_held = true;
+        in.dash_pressed = k == 15;    // refused while locked; its buffer (8 steps) runs out before the lock ends
+        r.step(in);
+        if (k <= 30) {
+            ST_EXPECT(r.s.control_locked);
+            ST_EXPECT(!r.had(BodyEventKind::Dashed));
+            ST_EXPECT(!strike_buffered(r.s, r.t));
+        }
+        if (k == 10) ST_EXPECT(r.s.vel.x == 0.0f);   // the stick is ignored: the stop curve brought her to rest
+        if (r.had(BodyEventKind::TookOff)) took = k;
+    }
+    ST_EXPECT(took == 31);
+    ST_EXPECT(!r.s.control_locked && !body_control_locked(r.s));
+    // a strike press waits in the strike buffer through the lock too
+    Rig s(body_test::flat());
+    s.place(0.0f, 0.0f);
+    lock_body_control(s.s, 5);
+    BodyInput st;
+    st.strike_pressed = true;
+    s.step(st);
+    ST_EXPECT(!strike_buffered(s.s, s.t));
+    for (std::int32_t k = 0; k < 4; ++k) s.step(BodyInput{});
+    ST_EXPECT(!strike_buffered(s.s, s.t));
+    s.step(BodyInput{});
+    ST_EXPECT(strike_buffered(s.s, s.t));
+}
+
+ST_TEST(body_combat_impulse_knockback_recoil_and_carry) {
+    // a knockback: dv (-4.5, 4.0) lifts her off the ground on a fixed arc; the carry keeps vx against her steering
+    Rig r(body_test::flat());
+    r.place(0.0f, 0.0f);
+    r.ev.clear();
+    impulse_body(r.s, r.t, Vec2{-4.5f, 4.0f}, 30, r.ev);
+    ST_EXPECT(r.had(BodyEventKind::TookOff) && r.find(BodyEventKind::TookOff)->detail == static_cast<std::uint8_t>(TakeoffKind::Push));
+    ST_EXPECT(r.s.phase == BodyPhase::Airborne && r.s.arc == ArcKind::Fixed);
+    ST_EXPECT(r.s.vel.x == -4.5f && r.s.vel.y == 4.0f);
+    ST_EXPECT(r.s.air_jumps_left == r.t.p.max_air_jumps);   // not given back, not spent
+    for (std::int32_t k = 0; k < 10; ++k) {
+        r.step(body_test::moving(1.0f));                   // the stick toward the other side changes nothing
+        ST_EXPECT(r.s.vel.x == -4.5f || body_grounded(r.s));
+    }
+    // a recoil on the ground: 6 m/s back for 5 steps = 0.25 m, then her steering again
+    Rig q(body_test::flat());
+    q.place(0.0f, 0.0f);
+    q.ev.clear();
+    impulse_body(q.s, q.t, Vec2{-6.0f, 0.0f}, 5, q.ev);
+    ST_EXPECT(q.s.phase == BodyPhase::Grounded && q.s.vel.y == 0.0f);
+    const float x0 = q.s.pos.x;
+    for (std::int32_t k = 0; k < 5; ++k) q.step(body_test::moving(1.0f));
+    ST_EXPECT_NEAR(q.s.pos.x - x0, -0.25f, 1e-4);
+    q.step(body_test::moving(1.0f));
+    ST_EXPECT(q.s.vel.x > -6.0f);
+    // a shove ends a dash under way
+    Rig d(body_test::flat());
+    d.place(0.0f, 0.0f);
+    d.step(body_test::dash(1.0f));
+    d.ev.clear();
+    impulse_body(d.s, d.t, Vec2{-3.0f, 0.0f}, 0, d.ev);
+    ST_EXPECT(d.had(BodyEventKind::DashEnded) && d.s.phase == BodyPhase::Grounded && !body_dashing(d.s));
+}
+
+ST_TEST(body_combat_bounce_restores_the_double_jump_and_the_air_dash) {
+    // the pogo's bounce (a 1.25 m jump) and Lokum's shell (2.6 m): launch_body gives both air charges back
+    Rig r(body_test::flat());
+    r.place(0.0f, 0.0f);
+    body_test::jump_to(r, 6);
+    BodyInput dj;
+    dj.jump_pressed = true;
+    dj.jump_held = true;
+    r.step(dj);
+    ST_EXPECT(r.s.air_jumps_left == 0);
+    FeelBody quick = r.t.p;
+    quick.dash_cooldown_steps = 0;
+    r.t = derive_body_tuning(quick);
+    r.step(body_test::dash(1.0f));
+    while (r.s.phase == BodyPhase::Dash) r.step(BodyInput{});
+    ST_EXPECT(r.s.air_dashes_used == 1);
+    for (float apex : {1.25f, 2.6f}) {
+        r.ev.clear();
+        const float y0 = r.s.pos.y;
+        launch_body(r.s, r.t, apex, 0.0f, r.ev);
+        ST_EXPECT(r.s.air_jumps_left == r.t.p.max_air_jumps && r.s.air_dashes_used == 0);
+        float top = y0;
+        for (std::int32_t k = 0; k < 200 && r.s.vel.y >= 0.0f; ++k) {
+            r.step(BodyInput{});
+            top = max_of(top, r.s.pos.y);
+        }
+        ST_EXPECT_NEAR(top - y0, apex, 0.01);
+    }
+}
+
+ST_TEST(body_digest_folds_the_reworks_state_only_when_not_at_rest) {
+    Rig a(body_test::flat());
+    a.place(0.0f, 0.0f);
+    const std::uint64_t rest = body_digest(a.s);
+    BodyMotion b = a.s;
+    b.combat = true;
+    ST_EXPECT(body_digest(b) != rest);
+    b = a.s;
+    b.dash_cooldown_left = 3;
+    ST_EXPECT(body_digest(b) != rest);
+    b = a.s;
+    b.control_lock_left = 2;
+    ST_EXPECT(body_digest(b) != rest);
+    // at rest: the same bits as a body that never heard of them
+    b = a.s;
+    b.turn_dir = 0;
+    b.jump_buffer_ground = false;
+    b.dash_buffer_age = -1;
+    ST_EXPECT(body_digest(b) == rest);
 }
 
 ST_TEST(body_place_on_ground_and_in_air) {

@@ -214,7 +214,7 @@ ST_TEST(strike_feel_bad_value_changes_nothing) {
     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "strike.ground_radius"));
     ST_EXPECT(feel_strike_equal(g.strike, f.strike));
     std::string unknown = text;
-    replace_all(unknown, "\"hitch_vy\": 2.8", "\"hitch_vy\": 2.8, \"hitch_vx\": 1");
+    replace_all(unknown, "\"hitch_vy\": 3.8", "\"hitch_vy\": 3.8, \"hitch_vx\": 1");
     ST_EXPECT(!parse_feel(unknown, "", g, rep));
     std::string field_table_ok;
     append_feel_strike_lines(field_table_ok, FeelStrike{});
@@ -241,10 +241,10 @@ ST_TEST(strike_A2_2_port_chosen_over_bar_crown_bracket_from_1_2_m_at_rest) {
     ST_EXPECT(e != nullptr && e->target == StrikeTargetKind::Port && e->point == 1);
     ST_EXPECT(r.w.points[1].kind == StrikeKind::Port && r.w.points[1].lamp == li);
     ST_EXPECT(e != nullptr && e->contact == StrikeContact::DryTock);   // capped pole, unlit lamp
-    // the bar and the crown are in the arc (the bracket's end, 1.80 m from the shoulder, just outside),
-    // and no plant-only point is ever a candidate, even brought inside the arc
+    // the bar is in the arc (ruling 3: from her lower shoulder, 1.076 m, the crown at 2.6 m is 1.94 m away and the
+    // bracket's end farther: both outside), and no plant-only point is ever a candidate, even brought inside the arc
     const SweepArc a = make_sweep_arc(Vec2{0.0f, 0.0f}, 1, false, 0.0f, r.p);
-    ST_EXPECT(point_in_arc(a, r.w.points[0].at) && point_in_arc(a, r.w.points[2].at));
+    ST_EXPECT(point_in_arc(a, r.w.points[0].at) && !point_in_arc(a, r.w.points[2].at));
     StrikeWorld only_iron = r.w;
     only_iron.points[1].present = false;
     only_iron.points[3].at.x = 1.3f;
@@ -512,9 +512,9 @@ ST_TEST(strike_A3_4_iron_1_0_m_below_resolves_within_0_15_and_reaches_top_plus_1
 }
 
 namespace strike_test {
-// Rising to 0.30 m above top + 1.0, then falling onto iron at top 1.0: press the plant on step `press`
-// (pass J: the rise was 0.08 m; under the heavier 51.2 fall it left 32 steps to the resolve, too few for the
-// press 40 steps before it; 0.30 m gives about 47)
+// Rising to 0.80 m above top + 1.0, then falling onto iron at top 1.0: press the plant on step `press`
+// (pass J: 0.30 m left about 47 steps to the resolve; under the rework's fall (107 m/s^2, terminal 18) 0.30 m leaves
+// about 30, and 0.80 m about 42)
 // (with down); returns the step of the resolve (or -1) and its grade and the apex reached after it.
 struct PlantRun {
     std::int32_t resolve = -1;
@@ -525,7 +525,7 @@ PlantRun plant_run(std::int32_t press) {
     Rig r;
     add_iron(r.w, Vec2{0.0f, 1.0f}, false, true);
     r.place(0.0f, 2.0f);
-    launch_body(r.b, r.bt, 0.30f, 0.0f, r.bev);
+    launch_body(r.b, r.bt, 0.80f, 0.0f, r.bev);
     PlantRun out;
     for (std::int32_t n = 1; n <= 300; ++n) {
         r.step(n == press ? strike_press(true) : none());
@@ -540,28 +540,33 @@ PlantRun plant_run(std::int32_t press) {
 }
 }  // namespace strike_test
 
-ST_TEST(strike_A3_5_press_0_10_11_40_steps_before_resolve_perfect_perfect_ordinary_ordinary) {
+ST_TEST(strike_A3_5_press_0_10_11_30_steps_before_resolve_perfect_perfect_ordinary_ordinary) {
+    // the rework's fast fall brings the iron into the capsule (1.10 m deep) only a few steps before the resolve, so the
+    // earliest press that still latches comes about 30 steps before it (the seek lasts 30): 11..30 is ordinary
     const strike_test::PlantRun probe = strike_test::plant_run(1);
-    ST_EXPECT(probe.resolve >= 41);   // room for a press 40 steps before
+    ST_EXPECT(probe.resolve >= 31);   // room for a press 30 steps before
     const std::int32_t rs = probe.resolve;
     const strike_test::PlantRun r0 = strike_test::plant_run(rs);
     const strike_test::PlantRun r10 = strike_test::plant_run(rs - 10);
     const strike_test::PlantRun r11 = strike_test::plant_run(rs - 11);
-    const strike_test::PlantRun r40 = strike_test::plant_run(rs - 40);
-    ST_EXPECT(r0.resolve == rs && r10.resolve == rs && r11.resolve == rs && r40.resolve == rs);
+    const strike_test::PlantRun r30 = strike_test::plant_run(rs - 30);
+    ST_EXPECT(r0.resolve == rs && r10.resolve == rs && r11.resolve == rs && r30.resolve == rs);
     ST_EXPECT(r0.perfect);
     ST_EXPECT(r10.perfect);
     ST_EXPECT(!r11.perfect);
-    ST_EXPECT(!r40.perfect);
+    ST_EXPECT(!r30.perfect);
     // A3.4: perfect reaches top + 1.35, ordinary top + 1.00 (+- 0.01)
     ST_EXPECT_NEAR(r0.apex, 2.35f, 0.01);
     ST_EXPECT_NEAR(r10.apex, 2.35f, 0.01);
     ST_EXPECT_NEAR(r11.apex, 2.00f, 0.01);
-    ST_EXPECT_NEAR(r40.apex, 2.00f, 0.01);
+    ST_EXPECT_NEAR(r30.apex, 2.00f, 0.01);
 }
 
 ST_TEST(strike_A3_5_perfect_spring_keeps_vx_and_adds_0_4_capped) {
     Rig r;
+    FeelBody still_air;
+    still_air.air_control = 0.0f;   // no air drag (v1.0's 25 %): the vx she brings is the vx the spring keeps
+    r.bt = derive_body_tuning(still_air);
     strike_test::add_iron(r.w, Vec2{0.0f, 1.0f}, false, true);
     r.place(0.0f, 1.6f);
     r.b.vel.x = 2.0f;
@@ -716,7 +721,7 @@ ST_TEST(strike_A10_3_pigeon_in_the_arc_plus_0_25_gathers_no_contact) {
     StrikeLiving pigeon;
     pigeon.id = "pigeon";
     pigeon.radius = 0.12f;
-    pigeon.at = Vec2{1.6f, 0.12f};    // on the ground beside the post, just below the arc's low edge
+    pigeon.at = Vec2{1.7f, 0.12f};    // on the ground beside the post, just past the arc's edge (her lower shoulder)
     r.w.living.push_back(pigeon);
     r.place(0.0f, 0.0f);
     r.s.pole = strike_test::pole(true, 600, 3);
@@ -857,7 +862,8 @@ ST_TEST(spring_R2_perfect_spring_off_a_0_6_m_bollard_lands_light) {
         const strike_test::SpringLanding s = strike_test::spring_landing(probe.resolve - before, 0.0f);
         ST_EXPECT(s.resolve == probe.resolve && s.perfect && s.landed);
         ST_EXPECT_NEAR(s.apex, 1.95f, 0.01);                 // top + 1.35: 1.95 m above the floor
-        ST_EXPECT(s.landing.speed > probe.landing.speed);    // a harder fall than the ordinary one ...
+        ST_EXPECT(s.landing.speed >= probe.landing.speed);   // a fall at least as hard as the ordinary one (both reach the
+                                                             // terminal 18 m/s under the rework's fall) ...
         ST_EXPECT(s.landing.detail == static_cast<std::uint8_t>(LandingClass::Light));   // ... still light
         ST_EXPECT(s.landing.spring == 2);
         ST_EXPECT_EQ(s.recovery, FeelBody{}.light_recovery_steps);
@@ -876,16 +882,17 @@ ST_TEST(spring_R2_spring_then_a_2_0_m_further_drop_lands_hard) {
 }
 
 ST_TEST(spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged) {
-    // The same 1.6 m fall with no spring: a walk-off and a fixed arc (a vault flight or a hitch: launch_body
-    // with no plant) land hard as before; only a plant's spring marks the stretch.
+    // A deep fall with no spring: a walk-off and a fixed arc (a vault flight or a hitch: launch_body with no plant) land
+    // by the ordinary rule; only a plant's spring marks the stretch. The rework's ordinary rule makes a landing hard only
+    // deeper than hard_landing_drop (2.5 m) below where she left the ground, so the fall here is 2.6 m.
     for (std::int32_t kind = 0; kind < 2; ++kind) {
         strike_test::Rig r;
         if (kind == 0) {
             // a 1.6 m ledge ending at x 0, the floor at 0 beyond; she walks off it
             r.c.segments.clear();
             CollisionSegment top;
-            top.a = Vec2{-50.0f, 1.6f};
-            top.b = Vec2{0.0f, 1.6f};
+            top.a = Vec2{-50.0f, 2.6f};
+            top.b = Vec2{0.0f, 2.6f};
             top.safe = true;
             CollisionSegment wall = top;
             wall.a = Vec2{0.0f, 0.0f};
@@ -895,9 +902,9 @@ ST_TEST(spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged) {
             r.c.segments.push_back(top);
             r.c.segments.push_back(wall);
             r.c.segments.push_back(floor);
-            r.place(-0.4f, 1.6f);
+            r.place(-0.4f, 2.6f);
         } else {
-            r.place(0.0f, 1.6f);   // airborne 1.6 m above the floor, then a fixed arc with no rise
+            r.place(0.0f, 2.6f);   // airborne 2.6 m above the floor, then a fixed arc with no rise
             launch_body(r.b, r.bt, 0.0f, 0.0f, r.bev);
         }
         BodyInput in = strike_test::none();
@@ -913,7 +920,7 @@ ST_TEST(spring_R2_a_jump_or_fixed_arc_with_no_spring_is_unchanged) {
                 }
             }
         }
-        ST_EXPECT(landed && landing.speed >= FeelBody{}.hard_landing_speed);  // pass J: 12.7 (was the literal 7.2)
+        ST_EXPECT(landed && landing.speed >= FeelBody{}.hard_landing_speed);  // the rework: 15 (pass J 12.7)
         ST_EXPECT(landing.detail == static_cast<std::uint8_t>(LandingClass::Hard) && landing.spring == 0);
         ST_EXPECT(r.b.spring == 0);
     }
@@ -1069,10 +1076,10 @@ std::int32_t count_of(const std::vector<StrikeEvent>& log, StrikeEventKind k) {
 }  // namespace strike_test
 
 ST_TEST(strike_R3_lit_pole_cap_0_to_3_steps_after_the_strike_gives_then_caps) {
-    // a lamp in put-out range (1.2 m: the press would wait to be told tap from hold) and one beyond it (1.5 m:
-    // the press would cap at once); the sweep's contact is on the strike's 4th step (startup 3), so lag 3
-    // presses the cap on the contact step itself
-    for (float lamp_x : {1.2f, 1.5f}) {
+    // a lamp in put-out range (1.2 m: the press would wait to be told tap from hold) and one beyond it (1.3 m:
+    // the press would cap at once; ruling 3's lower shoulder reaches a 2.2 m port up to 1.34 m away); the sweep's
+    // contact is on the strike's 4th step (startup 3), so lag 3 presses the cap on the contact step itself
+    for (float lamp_x : {1.2f, 1.3f}) {
         for (std::int32_t lag = 0; lag <= 3; ++lag) {
             const strike_test::ChordRun c = strike_test::chord(lamp_x, lag, true);
             ST_EXPECT(c.contact_at >= 0 && c.cap_at >= 0);
@@ -1092,7 +1099,7 @@ ST_TEST(strike_R3_lit_pole_cap_0_to_3_steps_after_the_strike_gives_then_caps) {
 }
 
 ST_TEST(strike_R3_cap_pressed_1_step_before_the_strike_caps_at_once_no_give) {
-    for (float lamp_x : {1.2f, 1.5f}) {
+    for (float lamp_x : {1.2f, 1.3f}) {
         const strike_test::ChordRun c = strike_test::chord(lamp_x, -1, true);
         ST_EXPECT(c.cap_at >= 0 && c.contact_at >= 0 && c.cap_at < c.contact_at);   // the cap wins: capped first
         for (const StrikeEvent& e : c.log) ST_EXPECT(e.contact != StrikeContact::FlameGives);   // 05:00 never given
@@ -1106,7 +1113,7 @@ ST_TEST(strike_R3_cap_pressed_1_step_before_the_strike_caps_at_once_no_give) {
 ST_TEST(strike_R3_capped_pole_cap_after_the_strike_changes_nothing) {
     // a capped pole: the cap pressed after the strike acts as before (the pole is capped anyway; the sweep
     // copies the lamp)
-    for (float lamp_x : {1.2f, 1.5f}) {
+    for (float lamp_x : {1.2f, 1.3f}) {
         for (std::int32_t lag = 0; lag <= 3; ++lag) {
             const strike_test::ChordRun c = strike_test::chord(lamp_x, lag, false);
             ST_EXPECT(c.contact_at >= 0);
@@ -1266,17 +1273,18 @@ ST_TEST(strike_2_5_grounded_sweep_keeps_her_running_at_85_percent) {
     BodyInput run;
     run.move = 1.0f;
     for (std::int32_t n = 0; n < 40; ++n) r.step(run);
-    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-4);   // pass J run speed
+    const float v = r.bt.p.run_speed;
+    ST_EXPECT_NEAR(r.b.vel.x, v, 1e-4);
     BodyInput sw = run;
     sw.strike_pressed = true;
     r.step(sw);
     for (std::int32_t n = 0; n < 20; ++n) {
-        ST_EXPECT(r.b.vel.x <= 0.85f * 4.8f + 1e-4f);
-        ST_EXPECT(r.b.vel.x >= 0.85f * 4.8f - 1e-4f);
+        ST_EXPECT(r.b.vel.x <= r.p.sweep_run_mult * v + 1e-4f);
+        ST_EXPECT(r.b.vel.x >= r.p.sweep_run_mult * v - 1e-4f);
         r.step(run);
     }
     for (std::int32_t n = 0; n < 40; ++n) r.step(run);
-    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-4);
+    ST_EXPECT_NEAR(r.b.vel.x, v, 1e-4);
 }
 
 ST_TEST(strike_A2_6_hitch_once_per_fixture_per_breath) {
@@ -1286,7 +1294,7 @@ ST_TEST(strike_A2_6_hitch_once_per_fixture_per_breath) {
     r.step(strike_test::strike_press());
     ST_EXPECT(r.until(StrikeEventKind::Hitch, strike_test::none(), 12) > 0);
     ST_EXPECT(r.get(StrikeEventKind::Hitch).point == bell);
-    ST_EXPECT_NEAR(r.b.vel.y, 2.8f, 1e-5);  // pass J: hitch_vy 2.8 (the old 0.115 m lift under the new rise gravity)
+    ST_EXPECT_NEAR(r.b.vel.y, r.p.hitch_vy, 1e-5);  // the rework: hitch_vy 3.8 (the old 0.115 m lift under its rise)
     ST_EXPECT(r.b.arc == ArcKind::Fixed);
     // the same bell again in the same airborne stretch: it sings, no second hitch
     for (std::int32_t n = 0; n < 20; ++n) r.step(strike_test::none());
@@ -1515,6 +1523,35 @@ ST_TEST(strike_2_5_jump_cancels_recovery_and_a_strike_chains_on_that_step) {
     ST_EXPECT(r.s.phase == StrikePhase::Sweep && r.s.phase_steps == 1 && r.s.sweep_air);
 }
 
+ST_TEST(strike_rework_a_double_jump_or_a_dash_cancels_recovery_from_its_first_step) {
+    // the rework, section 4: "the recovery of any strike ... can be cancelled by a jump or a dash from their first step"
+    // - an air sweep's recovery by the double jump, a grounded sweep's by the dash
+    Rig a;
+    a.place(0.0f, 0.0f);
+    BodyInput jump;
+    jump.jump_pressed = true;
+    jump.jump_held = true;
+    a.step(jump);                                          // a jump ...
+    BodyInput held;
+    held.jump_held = true;
+    BodyInput swing = held;
+    swing.strike_pressed = true;
+    a.step(swing);                                         // ... an air sweep on its step 2 (press = sweep step 1)
+    for (std::int32_t n = 2; n <= 11; ++n) a.step(held);   // whiff on step 11: the recovery's step 1 comes next
+    ST_EXPECT(a.s.phase == StrikePhase::Sweep && a.b.air_jumps_left == 1);
+    a.step(jump);                                          // recovery step 1: the double jump ends it
+    ST_EXPECT(a.b.air_jumps_left == 0 && a.s.phase == StrikePhase::Idle);
+    Rig g;
+    g.place(0.0f, 0.0f);
+    g.step(strike_test::strike_press());
+    for (std::int32_t n = 2; n <= 11; ++n) g.step(strike_test::none());
+    ST_EXPECT(g.s.phase == StrikePhase::Sweep);
+    BodyInput dash;
+    dash.dash_pressed = true;
+    g.step(dash);                                          // recovery step 1: the dash ends it
+    ST_EXPECT(g.b.phase == BodyPhase::Dash && g.s.phase == StrikePhase::Idle);
+}
+
 // ---- deterministic angles (review finding 10) ----
 
 namespace strike_test {
@@ -1623,7 +1660,9 @@ ST_TEST(strike_determinism_same_inputs_same_trace_and_digest) {
     // pass M (2026-11-29): the trace is unchanged; the digest moved (was 142f1c49e0443290) because the hitch memory now
     // ends with the breath (st_breath calls strike_end_breath; this rig has none, so it is no longer cleared on every
     // grounded step: A2.6 "once per fixture per breath", A7.4)
-    if (th != 0x787a163b726e3e46ull || digests[0] != 0xabd6738023d1ccffull) {
+    // the rework (2026-12-01): its body numbers, the lower shoulder (1.076), hitch_vy 3.8 and body_digest folding v1.0's
+    // double-jump fields moved both (were 787a163b726e3e46 / abd6738023d1ccff)
+    if (th != 0x84e20740d6228df1ull || digests[0] != 0x821ffbe571ab4a88ull) {
         ::st_test::fail(__FILE__, __LINE__, cat({"strike trace hash ", strike_test::hex64(th), " digest ", strike_test::hex64(digests[0])}));
     }
 }

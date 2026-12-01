@@ -53,6 +53,10 @@ private:
     bool run_until(float x, float dir);
     void wait_grounded(float max_seconds);
     void jump(float hold_seconds, float move);
+    // The rework's tap (section 4: "a tap (released at once) ~ 0.9 m"): pressed and released inside one frame.
+    void tap(float move);
+    // In the air: steers onto the top x0 .. x1 (forward until near it, then braking) until she lands.
+    void land_on(float x0, float x1);
     void stop_and_settle();
     float x() const { return lab_.body().pos.x; }
     float y() const { return lab_.body().pos.y; }
@@ -67,6 +71,10 @@ private:
     std::vector<std::string> mark_names_;
     std::vector<std::uint32_t> mark_steps_;
     std::int32_t section_ = 0;
+    // the rework's verbs (section 4, ruling 6), counted from the body's events (no measure of phase A counts them)
+    std::int32_t double_jumps_ = 0;
+    std::int32_t dashes_ = 0;
+    std::int32_t air_dashes_ = 0;
     // apex tracking (the highest feet since track())
     void track();
     bool tracking_ = false;

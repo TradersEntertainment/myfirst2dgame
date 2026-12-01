@@ -92,8 +92,10 @@ namespace stdemo {
 constexpr std::int32_t lab_max_parts = 43;                   // figure parts per frame (pass L: 24 -> 40, the living body's fixed list; pass O: 43, the pole drawn as a bow of four parts)
 constexpr std::int32_t lab_coat_links = 4;                   // the coat's back tail (a spring chain)
 
+// (the rework, ruling 31: Dash, the body's dash phase as a pose of its own - neither the run nor the air, nor the void
+// cut's key it fell into before; appended, so the earlier kinds keep their numbers)
 enum class PoseKind : std::uint8_t {
-    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut
+    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut, Dash
 };
 
 enum class LabShape : std::uint8_t { Box, Cylinder, Sphere };
