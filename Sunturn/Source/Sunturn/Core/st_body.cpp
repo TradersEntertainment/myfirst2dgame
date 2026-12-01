@@ -1264,16 +1264,24 @@ void read_segments(const json::Value& arr, SegmentKind kind, std::string_view wh
             f.choice("kind", kinds, 0);  // authoring names only; the slope decides floor or wall
         }
         if (kind != SegmentKind::Barrier) s.safe = f.flag("safe", false);
-        if (kind == SegmentKind::Barrier) {
-            f.str("id", "");
-            s.lokum_only = f.flag("lokum_only", false);
-        }
+        // the rework 15.25: a segment's id survives the parser (the changing geometry finds it by name)
+        const std::string id = f.str("id", "");
+        if (kind == SegmentKind::Barrier) s.lokum_only = f.flag("lokum_only", false);
         if (kind != SegmentKind::Barrier) read_xy(f, "velocity", s.velocity, false);
         f.finish();
         if (!ok_a || !ok_b) continue;
         if (!collision_segment_usable(s)) {
             diag.warn(item, cat({"collision.", what, ": a zero-length or non-finite segment is ignored"}));
             continue;
+        }
+        if (!id.empty()) {
+            if (collision_named(out, id) >= 0) {
+                diag.error(item, cat({"collision.", what, ": the id '", id, "' names another segment already"}));
+            }
+            CollisionName n;
+            n.segment = static_cast<std::int32_t>(out.segments.size());
+            n.id = id;
+            out.names.push_back(n);
         }
         out.segments.push_back(s);
     }
@@ -1344,6 +1352,13 @@ bool collision_segment_usable(const CollisionSegment& s) {
 
 bool collision_box_usable(const CollisionBox& b) {
     return body_detail::finite2(b.lo) && body_detail::finite2(b.hi) && b.lo.x <= b.hi.x && b.lo.y <= b.hi.y;
+}
+
+std::int32_t collision_named(const Collision& c, std::string_view id) {
+    for (const CollisionName& n : c.names) {
+        if (n.id == id) return n.segment;
+    }
+    return -1;
 }
 
 std::int32_t check_collision(const Collision& c, std::vector<std::string>& messages) {
@@ -1512,9 +1527,13 @@ bool stick_in_down_cone(float x, float y) {
 void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& c) {
     const float bonus = s.run_cap_bonus;
     const bool combat = s.combat;
+    const std::uint32_t clock = s.step;
     s = BodyMotion{};
     s.run_cap_bonus = bonus;
     s.combat = combat;   // the caller's (ruling 2): the chapter's switch outlives a placement
+    // ruling 15: in a combat chapter the step is the monotonic kindle clock (R1.4: a flame lit after a respawn is younger
+    // than every flame lit before it), so a placement keeps it; elsewhere it restarts at 0 as it always did
+    if (combat) s.step = clock;
     s.pos = body_detail::finite2(feet) ? feet : Vec2{};
     s.foothold = s.pos;
     s.ground_ref_y = s.pos.y;

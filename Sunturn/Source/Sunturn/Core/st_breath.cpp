@@ -253,6 +253,36 @@ void step_breath(BreathState& s, BodyMotion& body, const BodyEvents& body_events
     }
 }
 
+void breath_link_external(BreathState& s, BodyMotion& body, std::int32_t key, Vec2 at, bool airborne, const FeelBody& bp,
+                          const FeelStrike& p, BreathEvents& out) {
+    using breath_detail::push;
+    if (!s.alive || !airborne) return;   // REWORK 15.11: grounded hits are never links
+    const std::uint32_t step = body.step;
+    if (breath_visited(s, key)) {
+        push(out, BreathEventKind::Repeat, step, s.links, key, at);   // A7.3: the same thing again
+        return;
+    }
+    if (s.visited_count < breath_max_visited) {
+        s.visited[breath_detail::idx(s.visited_count)] = key;
+        ++s.visited_count;
+    }
+    ++s.links;
+    s.stretch_linked = true;
+    push(out, BreathEventKind::Link, step, s.links, key, at);
+    const std::int32_t every = max_of(1, p.breath_answer_every);
+    if (s.links % every == 0 && s.links > s.answered) {
+        s.answered = s.links;
+        push(out, BreathEventKind::Answer, step, s.links, key, at);
+    }
+    // A7.6: the run cap grows with the count, as step_breath computes it (the return, if one is still running, under it)
+    const float len = static_cast<float>(max_of(1, p.breath_return_steps));
+    const float returning = s.return_left > 0 ? s.return_from * static_cast<float>(s.return_left) / len : 0.0f;
+    s.cap_bonus = max_of(run_cap_bonus_for_links(bp, s.links), returning);
+    body.run_cap_bonus = s.cap_bonus;
+    s.ribbon = breath_ribbon_length(p, s.links);
+    s.ribbon_hang = 0;
+}
+
 std::string_view breath_event_name(BreathEventKind k) {
     switch (k) {
         case BreathEventKind::Start: return "start";
