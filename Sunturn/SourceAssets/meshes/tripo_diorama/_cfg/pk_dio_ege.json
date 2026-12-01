@@ -1,0 +1,12 @@
+{
+  "_note": "Chapter I: the Aegean watchmaker-and-bakery house. Its shop front (bougainvillea, bread window, clock window) is on the generator's +X side. At the slot's 5.3 m wall width the house would be 6.3 m tall, too tall for the camera's frame; it is made smaller as a whole (wall block about 4.96 m) so that the facade, and the round clock on it, keep their proportions. The house came out shallow (about 1.8 m deep after the allowed stretch), so its body stands about the slot's pivot (front wall at -0.97 m) instead of with its face on the stand-in's wall plane. The foundation's footprint is taken up to the rubble-stone course at the foot of the walls; flower pots standing apart get none.",
+  "id": "pk_dio_ege",
+  "src": "../_raw/pk_dio_ege/.pk_dio_ege_tripo_raw.glb",
+  "out_dir": "..",
+  "work_dir": "../_work",
+  "yaw_deg": -90.0,
+  "front_wall_y": -0.97,
+  "skirt_ref_z": 0.30,
+  "panel_rgb": [0.09, 0.19, 0.36],
+  "found_rgb": [0.80, 0.74, 0.62]
+}

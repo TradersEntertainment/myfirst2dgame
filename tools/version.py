@@ -37,6 +37,7 @@ import glob
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 
@@ -280,17 +281,159 @@ def cooked_file(cooked, project, obj_path):
     return os.path.join(base, *rest.split('/')) + '.uasset'
 
 
+# ---- what a UE 5.8 cook really holds (B-026) ----
+# The 5.8 cook writes its packages to the local Zen store (Saved/Cooked/Windows/ue.projectstore is only a
+# pointer), so no loose .uasset exists to test.  Two stdlib sources name the cooked packages instead: the
+# staged container's directory index (<game>/Sunturn/Content/Paks/Sunturn-Windows.utoc, what actually ships),
+# and the cook's own list Saved/Cooked/Windows/<project>/Metadata/ReferencedSet.txt.
+UTOC_MAGIC = b'-==--==--==--==-'
+UTOC_INVALID = 0xFFFFFFFF
+
+
+def _read_fstring(buf, off):
+    (n,) = struct.unpack_from('<i', buf, off)
+    off += 4
+    if n == 0:
+        return '', off
+    if n > 0:                                   # ANSI; the length counts the terminating null
+        return buf[off:off + n - 1].decode('latin-1'), off + n
+    n = -n                                      # UTF-16LE; the length counts the terminating null
+    return buf[off:off + 2 * (n - 1)].decode('utf-16-le'), off + 2 * n
+
+
+def _utoc_directory_index(idx):
+    mount, o = _read_fstring(idx, 0)
+    (nd,) = struct.unpack_from('<i', idx, o)
+    o += 4
+    dirs = [struct.unpack_from('<4I', idx, o + 16 * i) for i in range(nd)]   # name, first child, next sibling, first file
+    o += 16 * nd
+    (nf,) = struct.unpack_from('<i', idx, o)
+    o += 4
+    files = [struct.unpack_from('<3I', idx, o + 12 * i) for i in range(nf)]  # name, next file, toc entry
+    o += 12 * nf
+    (ns,) = struct.unpack_from('<i', idx, o)
+    o += 4
+    strings = []
+    for _ in range(ns):
+        s, o = _read_fstring(idx, o)
+        strings.append(s)
+    names = []
+    stack = [(0, '')]
+    while stack:
+        d, prefix = stack.pop()
+        name_i, first_child, _sibling, first_file = dirs[d]
+        here = prefix + (strings[name_i] + '/' if name_i != UTOC_INVALID else '')
+        f = first_file
+        while f != UTOC_INVALID:
+            fname, nxt, _entry = files[f]
+            names.append(mount + here + strings[fname])
+            f = nxt
+        c = first_child
+        while c != UTOC_INVALID:
+            stack.append((c, here))
+            c = dirs[c][2]
+    return names
+
+
+def utoc_packages(path, project):
+    """Lower-case package paths (/game/..., /engine/...) of every .uasset / .umap in an IoStore .utoc."""
+    buf = open(path, 'rb').read()
+    if buf[:16] != UTOC_MAGIC:
+        raise ValueError('not an IoStore table of contents')
+    version = buf[16]
+    (hdr, entries, blocks, block_size, methods, method_len, _bs, dir_size, _parts) = struct.unpack_from('<9I', buf, 20)
+    flags = buf[80]
+    (seeds,) = struct.unpack_from('<I', buf, 84)
+    (no_hash,) = struct.unpack_from('<I', buf, 96)
+    if not flags & 0x08:
+        raise ValueError('the container has no directory index')
+    if flags & 0x02:
+        raise ValueError('the directory index is encrypted')
+    off = hdr + entries * 12 + entries * 10
+    if version >= 4:
+        off += seeds * 4
+    if version >= 5:
+        off += no_hash * 4
+    off += blocks * block_size + methods * method_len
+    if flags & 0x04:                            # signed: the hashes sit before the index
+        (hs,) = struct.unpack_from('<i', buf, off)
+        off += 4 + 2 * hs + blocks * 20
+    out = set()
+    for name in _utoc_directory_index(buf[off:off + dir_size]):
+        p = name.replace('\\', '/')
+        while p.startswith('../'):
+            p = p[3:]
+        if not (p.endswith('.uasset') or p.endswith('.umap')):
+            continue
+        stem = p.rsplit('.', 1)[0]
+        if stem.startswith(project + '/Content/'):
+            out.add(('/Game/' + stem[len(project) + 9:]).lower())
+        elif stem.startswith('Engine/Content/'):
+            out.add(('/Engine/' + stem[len('Engine/Content/'):]).lower())
+        else:
+            m = re.match(r'(?:Engine|%s)/Plugins/(?:.*/)?([^/]+)/Content/(.*)$' % re.escape(project), stem)
+            if m:
+                out.add(('/%s/%s' % (m.group(1), m.group(2))).lower())
+    return out
+
+
+def referenced_set_packages(cooked, project):
+    path = os.path.join(cooked, project, 'Metadata', 'ReferencedSet.txt')
+    out = set()
+    with open(path, encoding='utf-8') as fh:
+        for line in fh:
+            line = line.strip()
+            if line and not line.startswith('#'):
+                out.add(line.lower())
+    return path, out
+
+
+def never_cooked_folders(repo):
+    """The DirectoriesToNeverCook paths of Config/DefaultGame.ini: what is left out of a cook on purpose."""
+    ini = os.path.join(repo, 'Sunturn', 'Config', 'DefaultGame.ini')
+    try:
+        text = open(ini, encoding='utf-8', errors='replace').read()
+    except OSError:
+        return []
+    return [p.rstrip('/') + '/' for p in re.findall(r'^\+DirectoriesToNeverCook=\(Path="([^"]+)"\)', text, re.M)]
+
+
 def cmd_cook_check(a):
     targets, err = cook_targets(a.repo, a.manifest)
     if targets is None:
         print('cook-check: %s' % err)
         return 2
-    if not os.path.isdir(a.cooked):
-        print('cook-check: cooked folder not found: %s (did the cook run? UE5 names it Saved/Cooked/Windows)' % a.cooked)
-        return 2
-    missing = [(p, why) for p, why in sorted(targets.items()) if not os.path.isfile(cooked_file(a.cooked, a.project, p))]
-    print('cook-check: %d string-loaded paths (gen_manifest.json + Shell literals), %d missing from %s'
-          % (len(targets), len(missing), a.cooked))
+    cooked = None
+    source = None
+    if a.utoc and os.path.isfile(a.utoc):
+        try:
+            cooked = utoc_packages(a.utoc, a.project)
+            source = 'the shipped container %s' % a.utoc
+        except (OSError, ValueError, struct.error, IndexError) as e:
+            print('cook-check: cannot read %s (%s); trying the cook\'s own list' % (a.utoc, e))
+    if cooked is None and os.path.isdir(a.cooked):
+        try:
+            path, cooked = referenced_set_packages(a.cooked, a.project)
+            source = 'the cook\'s list %s' % path
+        except OSError:
+            cooked = None
+    if cooked is None:
+        if not os.path.isdir(a.cooked):
+            print('cook-check: cooked folder not found: %s (did the cook run? UE5 names it Saved/Cooked/Windows)' % a.cooked)
+            return 2
+        # an older engine's loose cook: one .uasset per package
+        missing = [(p, why) for p, why in sorted(targets.items()) if not os.path.isfile(cooked_file(a.cooked, a.project, p))]
+        source = 'loose files under %s' % a.cooked
+    else:
+        missing = [(p, why) for p, why in sorted(targets.items()) if p.split('.', 1)[0].lower() not in cooked]
+    left_out = never_cooked_folders(a.repo)
+    by_design = [(p, why) for p, why in missing if any(p.startswith(f) for f in left_out)]
+    missing = [(p, why) for p, why in missing if not any(p.startswith(f) for f in left_out)]
+    print('cook-check: %d string-loaded paths (gen_manifest.json + Shell literals), %d missing, read from %s'
+          % (len(targets), len(missing), source))
+    if by_design:
+        print('cook-check: %d more are in a folder Config/DefaultGame.ini never cooks (%s): not used by the game, by design'
+              % (len(by_design), ', '.join(left_out)))
     for p, why in missing:
         print('  NOT COOKED: %s   (%s) -> add its folder to DirectoriesToAlwaysCook in Config/DefaultGame.ini' % (p, why))
     return 0 if not missing else 1
@@ -303,6 +446,8 @@ def main(argv=None):
     c.add_argument('--repo', default=repo_default())
     c.add_argument('--manifest', required=True, help='Content/Sunturn/Data/gen_manifest.json on the PC')
     c.add_argument('--cooked', required=True, help='Saved/Cooked/Windows')
+    c.add_argument('--utoc', default=None,
+                   help='the staged container, <game>/Sunturn/Content/Paks/Sunturn-Windows.utoc (UE 5.8 cooks to Zen)')
     c.add_argument('--project', default='Sunturn')
     w = sub.add_parser('write')
     w.add_argument('--repo', default=repo_default())

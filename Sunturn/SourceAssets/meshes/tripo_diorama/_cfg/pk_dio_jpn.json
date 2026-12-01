@@ -1,0 +1,16 @@
+{
+  "_note": "Chapter III: the temple gatehouse (romon). Its gate front is on the generator's +X side. The generator painted a wash of ground under the stone footing; ground_cut_raw_z removes the wash and keeps the footing. A gatehouse is mostly roof: the whole outline (eaves included) is fitted, and it is then made smaller as a whole until the ridge fits the camera's frame (about 5.5 m wide over the eaves). The depth is stretched only slightly, or the front eave would reach the walkway's props. The foundation's footprint is the stone footing (skirt_ref_z inside it), not the narrower timber body.",
+  "id": "pk_dio_jpn",
+  "src": "../_raw/pk_dio_jpn/.pk_dio_jpn_tripo_raw.glb",
+  "out_dir": "..",
+  "work_dir": "../_work",
+  "yaw_deg": -90.0,
+  "ground_cut_raw_z": -0.487,
+  "fit_width": "total",
+  "body_width": 5.7,
+  "stretch_y": 1.10,
+  "front_wall_y": -1.28,
+  "skirt_ref_z": 0.10,
+  "panel_rgb": [0.09, 0.07, 0.07],
+  "found_rgb": [0.56, 0.56, 0.53]
+}

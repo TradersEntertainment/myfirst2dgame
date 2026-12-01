@@ -1,0 +1,57 @@
+{
+  "about": "Request texts of the NPC round (2026-12-01, the owner's order 'GUNDONDU · SUNTURN — TAM SURUM (v1.0)', phase 2). One standing townsperson per country. No name of the game, the owner, a town or a character, and no studio, appears in any text (prompt_rules.py). Sent one at a time through the Tripo Studio MCP.",
+  "params": {
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+  },
+  "style_clause": "Full body from head to feet, standing upright in a relaxed natural pose, front view facing the viewer, both feet flat and slightly apart, standing on nothing. Exactly one person, realistic adult human proportions about seven and a half heads tall, calm face with closed mouth, clearly separated arms and fingers. Painterly finish like the hand-painted background art of a traditional animated feature film: gouache and watercolour textures with soft visible brushwork, muted natural colours, real weathered fabrics with honest folds and wear. Isolated on a plain background, no base, no ground, no pedestal.",
+  "negative_common": "base, pedestal, platform, stand, display stand, round plinth, ground plane, terrain, floor tiles, grass, shadow disc, second person, crowd, child, animal, chibi proportions, oversized head, big eyes, toy, figurine, plastic, vinyl, doll, cartoon, anime, exaggerated features, open mouth, glowing, fantasy armour, text, letters, logo",
+  "npcs": {
+    "pk_npc_ege": {
+      "order": 1,
+      "chapter": 1,
+      "idempotency_key": "npc-coast-baker-20261201-a",
+      "height_m": 1.72,
+      "prompt": "A heavy-set village baker from the Aegean coast of Turkey in his late fifties, about 1.72 m tall, bald head under a plain white cloth cap, grey stubble, kind tired eyes, strong forearms dusted with flour. He wears a hand-knitted brown wool cardigan with the sleeves pushed up over a white collarless cotton shirt, a long flour-dusted linen apron tied at the waist, dark trousers and worn leather shoes. In both hands, in front of his belly, he holds a small old brass oil lantern with a glass chimney and a ring handle.",
+      "negative_extra": "bakery, oven, table, bread basket, chef hat, tall toque"
+    },
+    "pk_npc_kap": {
+      "order": 2,
+      "chapter": 2,
+      "idempotency_key": "npc-valley-balloonist-20261201-a",
+      "height_m": 1.68,
+      "prompt": "An old Anatolian hot-air balloon maker in his late seventies, about 1.68 m tall, lean and weather-beaten, white moustache, deep sun lines around the eyes, a grey wool flat cap. He wears a worn brown leather flying jacket with a faded sheepskin collar and patched elbows, a long hand-knitted wool scarf in faded red, grey wool trousers and old laced boots; a pair of hand-stitched leather gloves hangs from his belt. His hands rest open at his sides.",
+      "negative_extra": "goggles on the face, helmet, parachute, balloon, basket, propeller, military insignia"
+    },
+    "pk_npc_jpn": {
+      "order": 3,
+      "chapter": 3,
+      "idempotency_key": "npc-mountain-nun-20261201-a",
+      "height_m": 1.6,
+      "prompt": "A small elderly Japanese Buddhist nun in her seventies, about 1.60 m tall, shaved head under a soft knitted grey wool cap, a gentle closed-mouth smile, bright attentive eyes. She wears a plain dark indigo cotton work robe in two pieces, worn and patched at the knees, over a cream undershirt, black rubber boots, and a string of dark wooden prayer beads on her left wrist. In both hands, in front of her chest, she holds a small square lacquered wooden box with a lid.",
+      "negative_extra": "temple, shrine gate, bell, sword, fan, umbrella, white face makeup, brightly patterned kimono, hair bun"
+    },
+    "pk_npc_prg": {
+      "order": 4,
+      "chapter": 4,
+      "idempotency_key": "npc-city-neighbour-20261201-a",
+      "height_m": 1.62,
+      "prompt": "An elderly Czech woman in her late seventies, about 1.62 m tall, upright and quick, short grey hair, half-moon reading glasses on a thin chain, a warm wry expression. She wears a long dark bottle-green winter wool coat buttoned to the neck, a patterned wool scarf loosely around her neck, thick stockings and sturdy laced shoes. In both hands, in front of her chest, she holds a white porcelain teacup on its saucer.",
+      "negative_extra": "handbag, umbrella, feathered hat, walking stick, table, chair"
+    },
+    "pk_npc_kzy": {
+      "order": 5,
+      "chapter": 5,
+      "idempotency_key": "npc-fjord-keeper-20261201-a",
+      "height_m": 1.74,
+      "prompt": "A tall, big-boned Norwegian fisherwoman of about eighty, about 1.74 m tall, long weathered face, pale eyes, white hair under a navy blue knitted wool hat. She wears a thick grey fisherman's sweater under an open yellow oilskin coat, a dark wool skirt over trousers and black rubber boots. In both hands, in front of her chest, she holds a round lighthouse lens: a thick clear glass lens with concentric ridges set in a brass ring.",
+      "negative_extra": "fishing rod, net, fish, boat, lighthouse building, rain hat with a wide brim"
+    }
+  }
+}

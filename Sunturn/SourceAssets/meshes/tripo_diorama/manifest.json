@@ -1,0 +1,2495 @@
+{
+  "round": "tripo_diorama",
+  "title": "Living-diorama hero buildings: one generated building per country, cut into pk_dio_<cc>_L / pk_dio_<cc>_R",
+  "date": "2026-11-30",
+  "made_on": "the owner's PC, in a Claude Code session: the Tripo Studio MCP for calls 1-3, the Tripo OpenAPI v3 with the owner's key for calls 4-6",
+  "order": {
+    "from": "the owner, 2026-11-30 (pasted order \"4. TRIPO STUDIO MCP EMRİ (YAŞAYAN DİORAMA HERO BİNALARI)\")",
+    "call_cap": 10,
+    "rules": [
+      "check the credit / limit state first",
+      "at most 10 paid Tripo calls in total, one task at a time (no parallel burst)",
+      "never regenerate or re-rig the r3_e character",
+      "save every generated GLB under SourceAssets/meshes/tripo_diorama and keep this manifest",
+      "import as pk_dio_*_L / pk_dio_*_R keeping the generator's own 2K PBR materials, aligned with the existing pk_dio_*_in room",
+      "check each building in Unreal (Lumen): closed, -SunturnPartDiorama and -SunturnEnterDiorama, off-screen stills"
+    ],
+    "ordered_numbers": {
+      "total_width_m": 5.3,
+      "height_m": 5.6,
+      "skirt_bottom_m": -2.2,
+      "delivered": "skirt to -3.20 m (the play camera sees 2.5-3.1 m below the walkway: 2.30 - 18.9 x tan 12.5 deg = -2.5 m at a level slot, about -3.1 m at the higher second slot; at -2.2 m the buildings would end in mid-air over the canal and the fjord); heights 5.62-6.00 m (the frame ends 5.9-6.1 m above the walkway at the facade); widths in buildings.<id>.fit (total_width_m, body_width_m)"
+    }
+  },
+  "preflight": {
+    "checked_local": "2026-11-30 11:53:59 (+03:00) active tasks and the task list; 12:01:22 the asset list",
+    "active_tasks": 0,
+    "recent_tasks_note": "the newest tasks on the account are from 2026-11-29 15:17-16:01 UTC (text_to_model HD v3.1, a rig, exports) and 2026-11-29 23:57 - 2026-11-30 00:01 UTC (retargets and one motion); all succeeded",
+    "balance": "NOT READABLE: the Tripo Studio MCP has no balance, quota or price tool, and the in-app browser is not signed in to studio.tripo3d.ai",
+    "reference_cost_per_text_to_model_call": "HD base 15 + 2K texture 10 + PBR 5 = 30 credits (reference rule from .agents/skills/tripo-studio-mcp/references/credit-rules.md, not a charge read from the account)",
+    "reference_cost_of_the_plan": "5 buildings = 150 credits; the whole cap of 10 calls = 300 credits",
+    "owner_decision": "asked in the session at 2026-11-30 12:43:06 (+03:00) because the balance could not be read; answered 12:54:17 with \"Devam et, ≤10 çağrı\" (go on within the cap of 10 calls); the first paid call followed 24 s later",
+    "owner_decision_2": "asked again at 13:20:53 (+03:00) when the third call stuck in the Studio MCP's billing step; answered 13:47:11 with an API key of his own and \"api kullan, para biterse söyle\" (use the API, tell me if the money runs out). The key is not stored in this folder.",
+    "api_wallet": "Tripo OpenAPI v3 wallet (GET /account/balance), nine readings, see api_wallet_readings: 8885 available at 10:48:06 UTC, 7700 at 10:59:46 UTC (+200 frozen). 1,185 credits left the wallet in 11 min 40 s; 60 of them are this round's three calls (credits_consumed 20 each). The other 1,125 were spent by someone else using the same wallet at the same time; who, was not established (this session sent no other API request that costs credits).",
+    "api_wallet_readings": [
+      {
+        "utc": "10:48:06",
+        "available": 8885,
+        "frozen": 140
+      },
+      {
+        "utc": "10:49:01",
+        "available": 8835,
+        "frozen": 50
+      },
+      {
+        "utc": "10:50:38",
+        "available": 8560,
+        "frozen": 200
+      },
+      {
+        "utc": "10:51:20",
+        "available": 8480,
+        "frozen": 200,
+        "note": "just before call 4"
+      },
+      {
+        "utc": "10:53:37",
+        "available": 8300,
+        "frozen": 200
+      },
+      {
+        "utc": "10:54:44",
+        "available": 8180,
+        "frozen": 120,
+        "note": "just before call 5"
+      },
+      {
+        "utc": "10:56:38",
+        "available": 8040,
+        "frozen": 120
+      },
+      {
+        "utc": "10:57:08",
+        "available": 7920,
+        "frozen": 160,
+        "note": "just before call 6"
+      },
+      {
+        "utc": "10:59:46",
+        "available": 7700,
+        "frozen": 200,
+        "note": "after call 6"
+      }
+    ],
+    "api_usage_listing": {
+      "read_utc": "10:49:24",
+      "how": "GET /account/usage, by hand (before tripo_api.py had a usage command)",
+      "rows": 41,
+      "credits": 1320,
+      "oldest_utc": "10:16:04",
+      "newest_utc": "10:49:17",
+      "by_type": {
+        "text_to_model": 22,
+        "text_to_image": 5,
+        "image_to_image": 3,
+        "image_to_model": 2,
+        "image_to_multiview": 2,
+        "multiview_to_model": 2,
+        "animate_rig": 2,
+        "animate_retarget": 2,
+        "animate_prerigcheck": 1
+      },
+      "note": "every row is older than this round's first API call (10:51:21) and started 31 minutes before the key was given in the session (10:47:11), so it was not this session; it shows that the wallet was in use by someone else, not who."
+    }
+  },
+  "paid_calls": [
+    {
+      "n": 1,
+      "via": "mcp",
+      "building": "pk_dio_prg",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "idempotency_key": "hero-building-canal-palace-20261130-a",
+      "task_id": "01a22be0-d0aa-7d90-ba15-791a729f2e4c",
+      "model_id": "01a22be2-571b-7160-b5ed-212a45a0cb99",
+      "submitted_utc": "2026-11-30T09:54:43Z",
+      "finished_utc": "2026-11-30T09:56:23Z",
+      "status": "success",
+      "credits": "not reported by the MCP (reference rule: 30)"
+    },
+    {
+      "n": 2,
+      "via": "mcp",
+      "building": "pk_dio_kap",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "idempotency_key": "hero-building-rock-house-20261130-a",
+      "task_id": "01a22be8-c737-7296-8638-6daac12b768c",
+      "model_id": "01a22beb-146c-7d29-9f96-93217c2b6b48",
+      "submitted_utc": "2026-11-30T10:03:25Z",
+      "finished_utc": "2026-11-30T10:05:56Z",
+      "status": "success",
+      "credits": "not reported by the MCP (reference rule: 30)"
+    },
+    {
+      "n": 3,
+      "via": "mcp",
+      "building": "pk_dio_jpn",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "idempotency_key": "hero-building-gatehouse-20261130-a",
+      "task_id": "01a22beb-fb32-7d76-8a03-6e27b3b6717b",
+      "model_id": null,
+      "submitted_utc": "2026-11-30T10:06:55Z",
+      "finished_utc": "2026-11-30T10:36:57Z",
+      "status": "NO MODEL: the submit answered submission_unknown (entitlement stage \"reserve\", reason upstream_internal_error, \"The billing service could not complete this request\"); recovery by key found the task in state \"admitting\" (admission unconfirmed); it ended as \"expire\" 30 minutes later without running. Counted against the cap. No replacement was sent through the MCP.",
+      "credits": "unknown; the task never ran",
+      "request": {
+        "params": {
+          "family": "hd",
+          "model_version": "v3.1-20260211",
+          "texture": true,
+          "pbr": true,
+          "texture_quality": "standard",
+          "delight": true,
+          "quad": false,
+          "face_limit": 120000
+        },
+        "prompt_text": "A small two-storey Japanese temple gatehouse (romon) as one single free-standing building, complete on all four sides with closed walls and roof. The front is mirror-symmetrical: three bays, with a two-leaf latticed wooden gate door closed in the middle bay, so that no post stands on the centre line. About 5.3 m wide, 5.6 m tall to the roof ridge and only 3 m deep, at true human scale, the door about 2.1 m tall; the building ends in a clean level line at the bottom on a low cut-stone footing. A gently curved hip-and-gable roof of dark charcoal-blue ceramic tiles with upturned eave corners and wide eaves on timber brackets. Round posts and beams in weathered vermilion-red lacquer, worn darker at the edges, over white plaster panels. On the upper storey a low red balustraded gallery and white paper shoji lattice windows in mirrored pairs; a small pent roof of the same dark tiles between the storeys. A little moss on the stone footing. Deeply modelled front; plain finished side and back walls. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+        "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, torii gate, pagoda tiers, name plaque, lanterns, statues, dragons, gilding, steps",
+        "note": "copied from _cfg/prompts_final.json (pk_dio_jpn); the session's record of the call shows the same texts (prompt 1,246 code points, SHA-1 cd5610363538...; negative 516, SHA-1 58feecd216c4...)"
+      }
+    },
+    {
+      "n": 4,
+      "via": "api",
+      "building": "pk_dio_jpn",
+      "tool": "Tripo OpenAPI v3 POST /generation/text-to-model",
+      "task_id": "29cd22b0-7749-4c15-aa7c-091d1c5caa5a",
+      "submitted_utc": "2026-11-30T10:51:21Z",
+      "finished_utc": "2026-11-30T10:53:23Z",
+      "status": "success",
+      "credits": 20
+    },
+    {
+      "n": 5,
+      "via": "api",
+      "building": "pk_dio_kzy",
+      "tool": "Tripo OpenAPI v3 POST /generation/text-to-model",
+      "task_id": "b6aa2aa4-110d-4817-8918-a7efb12bde6f",
+      "submitted_utc": "2026-11-30T10:54:45Z",
+      "finished_utc": "2026-11-30T10:56:27Z",
+      "status": "success",
+      "credits": 20
+    },
+    {
+      "n": 6,
+      "via": "api",
+      "building": "pk_dio_ege",
+      "tool": "Tripo OpenAPI v3 POST /generation/text-to-model",
+      "task_id": "00ebe301-78a3-4356-b575-da3fe32195a8",
+      "submitted_utc": "2026-11-30T10:57:09Z",
+      "finished_utc": "2026-11-30T10:59:35Z",
+      "status": "success",
+      "credits": 20
+    }
+  ],
+  "free_reads_note": "list / get / progress calls and the GLB download from model_url are reads and are not counted against the cap",
+  "contract": {
+    "frame": "Blender metres: +X right, +Y away from the camera, +Z up; the facade faces -Y; the mesh origin is the slot pivot (seam X = 0, mid depth Y = 0, ground Z = 0). glTF = (x, z, -y). Unreal mesh-local cm = (100 x, -100 y, 100 z): the facade faces +Y, toward the camera.",
+    "body_width_m": 5.3,
+    "front_wall_y_m": -1.475,
+    "back_wall_y_m": 1.475,
+    "height_range_m": [
+      5.35,
+      5.9
+    ],
+    "skirt_depth_m": 3.2,
+    "open_pose": "each half slides 2.28 m * ease along X and swings 15 deg * ease about its origin (L -15, R +15 about Blender Z); pk_dio_*_in is drawn 0.15 m deeper and only while open (SunturnProbeDemo.cpp 4209-4245)",
+    "sources": [
+      "kit_scenery/pk_dio_*_{L,R,in}.glb (the procedural stand-ins, measured)",
+      "Source/Sunturn/Shell/SunturnProbeDemo.cpp (AddDio, the open pose, the seam glow)",
+      "Content/Sunturn/Data/probe_*.json (the play camera: 15.8-16.0 m, 25 deg; the frame ends 5.9-6.1 m above the walkway at the facade)"
+    ],
+    "foundation_top_m": -0.01,
+    "room_side": "pk_dio_*_in has a floor, a ceiling and a back wall but no side walls; each half's cut panel is carried back to Y +1.45 m and up to 5.40 m (from the room's front edge at Y -0.60 m) where the closed building hides it from every play camera, so that in the open pose the panels are the room's sides (_tools/check_halves.py measures both)"
+  },
+  "tools": {
+    "_tools/split_tripo_diorama.py": "fits a building to the slot (uniform shrink when too tall, depth stretch), adds the foundation under the whole foot, cuts at X = 0, covers each cut with the panel (carried back as the room's side wall), lays the strip, writes the generator's normals back, exports the halves; --out-dir / --work-dir for trial runs",
+    "_tools/check_halves.py": "numeric check of the finished halves: file facts; a play camera must see no cut panel while closed and must not see through the room while open (_work/halves_check.json)",
+    "_tools/collect_building.py": "writes a building's facts (source, request, fit, halves) into this file",
+    "_tools/import_tripo_diorama.py": "Unreal import (the editor with -ExecutePythonScript, off-screen; not the pythonscript commandlet): checks the whole job first, one transaction per building (both halves or the stand-ins back), native materials kept, Nanite off, triangle count read from the GLB",
+    "_tools/ue_silent.ps1": "the project's silent path for the import and for off-screen stills (hidden, watchdog, exit codes, the progress file put back, earlier engine logs kept aside)",
+    "_tools/collect_ue.py": "writes the Unreal side (asset paths, slots, stills with the switches of their run) into this file",
+    "_tools/make_verify_sheet.py": "turns the stills into JPEGs and verify/overview.jpg (six columns per building)",
+    "_tools/use_hero_buildings.py": "points the ten slots at the hero buildings again after the project's editor setup has reset them; --check only reports (exit 0 = all ten right, 2 = not)",
+    "_tools/restore_standins.py": "undo: points the slots back at the procedural stand-ins",
+    "_tools/render_preview.py": "Blender contact sheets: turnaround, the slot overlay, the game's open pose and play camera",
+    "_tools/tripo_api.py": "OpenAPI v3: check, balance, usage, submit (a dry run unless --paid; refuses past the cap; on record before the POST), wait (checked download, never over an existing file); the key from TRIPO_API_KEY or TRIPO_API_KEY_FILE, never printed",
+    "_tools/prompt_rules.py": "the one banned-word rule for every request text",
+    "_tools/check_prompts.py": "composes and checks the request texts (_cfg/prompts.json, _cfg/prompts_api.json)",
+    "_tools/manifest_merge.py": "merges a JSON patch into this file",
+    "_tools/decode_glb.mjs": "optional: meshopt / quantization decode of a generator GLB (bpy 5.3 reads the raw file too)"
+  },
+  "buildings": {
+    "pk_dio_prg": {
+      "slot": "pk_dio_prg",
+      "chapter": "IV",
+      "place": "Prag (canal city)",
+      "probe_file": "probe_chapter4",
+      "status": "ready",
+      "source": {
+        "file": "_raw/pk_dio_prg/.pk_dio_prg_tripo_raw.glb",
+        "bytes": 4985744,
+        "sha1": "1ddb3473a4628385ea840b06a019f1d1e23664ed",
+        "generator": "gltfpack 1.2",
+        "extensions_required": [
+          "KHR_mesh_quantization",
+          "EXT_meshopt_compression"
+        ],
+        "triangles": 111438,
+        "vertices": 65927,
+        "materials": [
+          "tripo_material_01a22be0-d0aa-7d90-ba15-791a729f2e4c"
+        ],
+        "images": [
+          {
+            "name": "Color_01a22be0-d0aa-7d90-ba15-791a729f2e4c",
+            "mime": "image/jpeg",
+            "bytes": 1121059
+          },
+          {
+            "name": "ORM_01a22be0-d0aa-7d90-ba15-791a729f2e4c",
+            "mime": "image/jpeg",
+            "bytes": 903670
+          },
+          {
+            "name": "NormalGL_01a22be0-d0aa-7d90-ba15-791a729f2e4c",
+            "mime": "image/png",
+            "bytes": 2178802
+          }
+        ],
+        "made_by": "Tripo Studio MCP tripo_text_to_model",
+        "paid_call": 1,
+        "task_id": "01a22be0-d0aa-7d90-ba15-791a729f2e4c",
+        "model_id": "01a22be2-571b-7160-b5ed-212a45a0cb99",
+        "credits": "not reported by the MCP (reference rule: 30)",
+        "params": {
+          "family": "hd",
+          "model_version": "v3.1-20260211",
+          "texture": true,
+          "pbr": true,
+          "texture_quality": "standard",
+          "delight": true,
+          "quad": false,
+          "face_limit": 120000
+        },
+        "prompt_text": "A narrow two-storey Venetian Gothic canal town palace as one single free-standing building, complete on all four sides with closed walls and roof. The front is mirror-symmetrical: the left half mirrors the right half, with a pointed-arch stone doorway and a two-leaf wooden door exactly in the middle. About 5.3 m wide, 5.6 m tall to the top of the roof and only 3 m deep, at true human scale, the door about 2.1 m tall; the walls end in a clean level line at the bottom. Peach and rose lime-stucco walls with white stone trim and corner quoins. Tall pointed Gothic arched windows with white stone tracery in mirrored pairs on both storeys. Above the door a small stone balcony with a carved balustrade and window boxes full of red and pink flowers. A row of small quatrefoil openings under the eaves and a low hipped roof of terracotta tiles. A band of darker weathered stone at the foot. Deeply modelled front with recessed windows and door; plain finished side and back walls. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+        "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, dome, clock face, statues, coat of arms, house number"
+      },
+      "fit_settings": {
+        "_note": "Chapter IV: the Venetian Gothic canal palace. The generator delivered it with the flowered balcony front on +X, so it is turned -90 degrees to face -Y. A ledge on its back reached 1.94 m behind the pivot and swung into the room's side gears in the open pose; the trim plane cuts the unseen back away at 1.50 m, and front_back_raw pins the wall block to what was measured before the trim (the flat cut would otherwise be taken for the back wall).",
+        "trim_planes_raw": [
+          [
+            -0.2285,
+            0.0,
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "yaw_deg": -90.0,
+        "front_back_raw": [
+          -0.19802,
+          0.22497
+        ],
+        "panel_rgb": [
+          0.3,
+          0.08,
+          0.11
+        ],
+        "found_rgb": [
+          0.72,
+          0.68,
+          0.6
+        ]
+      },
+      "fit": {
+        "yaw_deg": -90.0,
+        "fit_width": "body",
+        "height_fit": "uniform",
+        "raw_bounds_min": [
+          -0.49866,
+          -0.3233,
+          -0.5
+        ],
+        "raw_bounds_max": [
+          0.49866,
+          0.2285,
+          0.5
+        ],
+        "raw_body": {
+          "left": -0.47165,
+          "right": 0.47165,
+          "front": -0.19802,
+          "back": 0.22497
+        },
+        "raw_body_found_by": {
+          "left": "wall plane (77% of that-facing area)",
+          "right": "wall plane (78% of that-facing area)",
+          "front": "given in the config",
+          "back": "given in the config"
+        },
+        "uniform_scale": 5.61861,
+        "shrunk_to_fit_height": 1.0,
+        "stretch_y": 1.2413,
+        "stretch_z": 1.0,
+        "scale_xyz": [
+          5.6186,
+          6.9742,
+          5.6186
+        ],
+        "seam_offset_m": 0.0,
+        "body_width_m": 5.3,
+        "total_width_m": 5.604,
+        "body_depth_before_stretch_m": 2.377,
+        "body_depth_m": 2.95,
+        "height_before_stretch_m": 5.619,
+        "height_m": 5.619,
+        "bounds_min_m": [
+          -2.802,
+          -2.349,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.802,
+          1.5,
+          5.619
+        ],
+        "loose_flakes_removed_vertex_counts": [],
+        "matrix_rows": [
+          [
+            -2e-07,
+            5.6186132,
+            0.0,
+            0.0
+          ],
+          [
+            -6.9741602,
+            -3e-07,
+            0.0,
+            -0.0939769
+          ],
+          [
+            0.0,
+            0.0,
+            5.6186132,
+            2.8093066
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "front_wall_y_m": -1.475,
+        "warnings": []
+      },
+      "mesh": {
+        "verts_before_weld": 65927,
+        "verts": 55587,
+        "faces": 111438,
+        "open_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands_vertex_counts": [
+          55587
+        ]
+      },
+      "cut": {
+        "loops": 4,
+        "cut_face_top_m_at_depth": {
+          "y=-1.2": 5.03,
+          "y=-0.6": 5.29,
+          "y=+0.0": 5.57,
+          "y=+0.7": 5.41,
+          "y=+1.3": 5.41
+        },
+        "cap_rectangles": 370
+      },
+      "halves": {
+        "L": {
+          "file": "pk_dio_prg_L.glb",
+          "bytes": 6793964,
+          "sha1": "14bcbf1aae5ffbb97544151a2f6ae6d7204d13ce",
+          "triangles": 58096,
+          "bounds_min_m": [
+            -2.802,
+            -2.321,
+            -3.214
+          ],
+          "bounds_max_m": [
+            0.0,
+            1.518,
+            5.635
+          ],
+          "materials": [
+            "M_pk_dio_prg_tripo",
+            "M_pk_dio_prg_found",
+            "M_pk_dio_prg_seam"
+          ]
+        },
+        "R": {
+          "file": "pk_dio_prg_R.glb",
+          "bytes": 6766464,
+          "sha1": "f02b199c1f1d5cecba7f55af73c83c1a56df8619",
+          "triangles": 56994,
+          "bounds_min_m": [
+            0.0,
+            -2.349,
+            -3.214
+          ],
+          "bounds_max_m": [
+            2.802,
+            1.518,
+            5.635
+          ],
+          "materials": [
+            "M_pk_dio_prg_tripo",
+            "M_pk_dio_prg_found",
+            "M_pk_dio_prg_seam"
+          ]
+        }
+      },
+      "ue": {
+        "L": {
+          "manifest_key": "pk_dio_prg_L",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/StaticMeshes/pk_dio_prg_L.pk_dio_prg_L",
+          "slots": [
+            "M_pk_dio_prg_tripo",
+            "M_pk_dio_prg_found",
+            "M_pk_dio_prg_seam"
+          ],
+          "bounds_cm": [
+            -280.2,
+            -151.8,
+            -321.4,
+            0.0,
+            232.1,
+            563.5
+          ],
+          "triangles_lod0": 58096,
+          "triangles_source": 58096,
+          "materials": [
+            {
+              "slot": "M_pk_dio_prg_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/Materials/M_pk_dio_prg_tripo.M_pk_dio_prg_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_prg_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/Materials/M_pk_dio_prg_found.M_pk_dio_prg_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_prg_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/Materials/M_pk_dio_prg_seam.M_pk_dio_prg_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_prg_tripo: instancing usage set",
+            "M_pk_dio_prg_found: instancing usage set",
+            "M_pk_dio_prg_seam: instancing usage set"
+          ],
+          "textures": {
+            "Color_01a22be0-d0aa-7d90-ba15-791a729f2e4c": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "NormalGL_01a22be0-d0aa-7d90-ba15-791a729f2e4c": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "ORM_01a22be0-d0aa-7d90-ba15-791a729f2e4c": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_prg_found_C": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_prg_found_N": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "T_pk_dio_prg_found_ORM": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_prg_seam_C": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_prg_seam_ORM": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            }
+          }
+        },
+        "R": {
+          "manifest_key": "pk_dio_prg_R",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_R/pk_dio_prg_R/StaticMeshes/pk_dio_prg_R.pk_dio_prg_R",
+          "slots": [
+            "M_pk_dio_prg_tripo",
+            "M_pk_dio_prg_found",
+            "M_pk_dio_prg_seam"
+          ],
+          "bounds_cm": [
+            0.0,
+            -151.8,
+            -321.4,
+            280.2,
+            234.9,
+            563.5
+          ],
+          "triangles_lod0": 56994,
+          "triangles_source": 56994,
+          "materials": [
+            {
+              "slot": "M_pk_dio_prg_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/Materials/M_pk_dio_prg_tripo.M_pk_dio_prg_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_prg_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/Materials/M_pk_dio_prg_found.M_pk_dio_prg_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_prg_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_prg_L/pk_dio_prg_L/Materials/M_pk_dio_prg_seam.M_pk_dio_prg_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_prg_tripo: instancing usage set",
+            "M_pk_dio_prg_found: instancing usage set",
+            "M_pk_dio_prg_seam: instancing usage set",
+            "3 slots now use the L half's materials; 11 duplicate assets removed; 2 empty folders removed"
+          ]
+        }
+      },
+      "verify": {
+        "stills": {
+          "closed": {
+            "file": "verify/prg_ch4_closed.jpg",
+            "bytes": 254895,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter4 -SunturnNoHud -SunturnShot=10 -SunturnShotName=prg_ch4_closed -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/prg_ch4_closed.log"
+          },
+          "parted": {
+            "file": "verify/prg_ch4_parted.jpg",
+            "bytes": 261196,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter4 -SunturnPartDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=prg_ch4_parted -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/prg_ch4_parted.log"
+          },
+          "inside": {
+            "file": "verify/prg_ch4_inside.jpg",
+            "bytes": 249727,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter4 -SunturnEnterDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=prg_ch4_inside -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/prg_ch4_inside.log"
+          },
+          "parted_w": {
+            "file": "verify/prg_ch4_parted_w.jpg",
+            "bytes": 247576,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter4 -SunturnPartDiorama -SunturnViewX=39.1 -SunturnNoHud -SunturnShot=10 -SunturnShotName=prg_ch4_parted_w -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/prg_ch4_parted_w.log"
+          },
+          "parted_e": {
+            "file": "verify/prg_ch4_parted_e.jpg",
+            "bytes": 252356,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter4 -SunturnPartDiorama -SunturnViewX=48.1 -SunturnNoHud -SunturnShot=10 -SunturnShotName=prg_ch4_parted_e -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/prg_ch4_parted_e.log"
+          },
+          "closed_b": {
+            "file": "verify/prg_ch4_closed_b.jpg",
+            "bytes": 241280,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter4 -SunturnViewX=92.2 -SunturnNoHud -SunturnShot=10 -SunturnShotName=prg_ch4_closed_b -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/prg_ch4_closed_b.log"
+          }
+        },
+        "missing": [],
+        "how": "_tools/ue_silent.ps1 -Mode shot: UnrealEditor.exe -game, off-screen, one still per run; \"switches\" is what that run's command line carried (-Sunturn*, -ResX / -ResY, -RenderOffScreen), read from the engine log in \"log\""
+      }
+    },
+    "pk_dio_kap": {
+      "slot": "pk_dio_kap",
+      "chapter": "II",
+      "place": "Kapadokya",
+      "probe_file": "probe_chapter2",
+      "status": "ready",
+      "source": {
+        "file": "_raw/pk_dio_kap/.pk_dio_kap_tripo_raw.glb",
+        "bytes": 3713036,
+        "sha1": "b39fd2ac03d94b60ad4715b24cf3c6f81c3dcb03",
+        "generator": "gltfpack 1.2",
+        "extensions_required": [
+          "KHR_mesh_quantization",
+          "EXT_meshopt_compression"
+        ],
+        "triangles": 114468,
+        "vertices": 61734,
+        "materials": [
+          "tripo_material_01a22be8-c737-7296-8638-6daac12b768c"
+        ],
+        "images": [
+          {
+            "name": "Color_01a22be8-c737-7296-8638-6daac12b768c",
+            "mime": "image/jpeg",
+            "bytes": 633206
+          },
+          {
+            "name": "ORM_01a22be8-c737-7296-8638-6daac12b768c",
+            "mime": "image/jpeg",
+            "bytes": 657829
+          },
+          {
+            "name": "NormalGL_01a22be8-c737-7296-8638-6daac12b768c",
+            "mime": "image/png",
+            "bytes": 1681232
+          }
+        ],
+        "made_by": "Tripo Studio MCP tripo_text_to_model",
+        "paid_call": 2,
+        "task_id": "01a22be8-c737-7296-8638-6daac12b768c",
+        "model_id": "01a22beb-146c-7d29-9f96-93217c2b6b48",
+        "credits": "not reported by the MCP (reference rule: 30)",
+        "params": {
+          "family": "hd",
+          "model_version": "v3.1-20260211",
+          "texture": true,
+          "pbr": true,
+          "texture_quality": "standard",
+          "delight": true,
+          "quad": false,
+          "face_limit": 120000
+        },
+        "prompt_text": "A Cappadocian fairy-chimney rock house: one single free-standing dwelling carved into a cone of volcanic tuff, complete on all sides. The rock is a broad cone, oval in plan and wider than it is deep, narrowing from its full width at the foot to a neck under a dark basalt cap stone that overhangs like a hat. The front is mirror-symmetrical, with a round-arched doorway in a dressed-stone frame and a weathered two-leaf walnut door exactly in the middle at the foot. About 5.3 m wide at the foot, 5.6 m tall to the top of the cap and only 3 m deep, at true human scale, the door about 2.1 m tall; the rock ends in a clean level line at the bottom. Rose and warm terracotta-pink tuff with paler bone-coloured bands, tool marks of the carving softened by wind, soot-dark stains above the openings. Small deep arched window niches in mirrored pairs on two levels, with carved stone surrounds; a row of small square pigeon-loft holes near the top; a carved stone band above the door. One solid carved rock, no brick or block courses. Deeply modelled front; plain weathered rock on the sides and back. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+        "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, brick courses, block masonry, castle, tower battlements, balloons, stairs, jars"
+      },
+      "fit_settings": {
+        "_note": "Chapter II: the fairy-chimney rock house. The door is on the generator's +X side; the cone is turned -104 degrees so the door looks at the viewer, and the seam is moved 0.22 m to the right of the outline's middle, onto the door's own middle, so the cut runs between the door leaves (the cone leans: its outline is not centred on its door). The generator added a thin sheet of ground beside the cone (raw +Y) and under it; the trim plane and ground_cut_raw_z remove it. A cone has no wall planes, so the whole outline is fitted to the slot width. NOT TO SCALE: at that width the cone would be 7.2 m tall and 5.0 m deep; it is pressed to 6.0 m (height x0.83) and to 3.2 m of depth (x0.64) to stay inside the camera's frame and the slot. Its door and window arches are therefore 17 % squat.",
+        "trim_planes_raw": [
+          [
+            0.0,
+            0.3,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "yaw_deg": -104.0,
+        "ground_cut_raw_z": -0.47,
+        "fit_width": "total",
+        "seam_offset": 0.22,
+        "body_band": [
+          0.04,
+          0.3
+        ],
+        "stretch_z": 0.83,
+        "panel_rgb": [
+          0.33,
+          0.13,
+          0.09
+        ],
+        "found_rgb": [
+          0.8,
+          0.56,
+          0.44
+        ],
+        "found_style": "rock"
+      },
+      "fit": {
+        "yaw_deg": -104.0,
+        "fit_width": "total",
+        "height_fit": "stretch_z given",
+        "raw_bounds_min": [
+          -0.44065,
+          -0.31023,
+          -0.47
+        ],
+        "raw_bounds_max": [
+          0.27086,
+          0.35746,
+          0.5
+        ],
+        "raw_body": {
+          "left": -0.39843,
+          "right": 0.23718,
+          "front": -0.29309,
+          "back": 0.32377
+        },
+        "raw_body_found_by": {
+          "left": "outline median (no dominant wall plane: 13%)",
+          "right": "outline median (no dominant wall plane: 17%)",
+          "front": "outline median (no dominant wall plane: 16%)",
+          "back": "outline median (no dominant wall plane: 13%)"
+        },
+        "uniform_scale": 7.44899,
+        "shrunk_to_fit_height": 1.0,
+        "stretch_y": 0.642,
+        "stretch_z": 0.83,
+        "scale_xyz": [
+          7.449,
+          4.7823,
+          6.1827
+        ],
+        "seam_offset_m": 0.22,
+        "body_width_m": 4.735,
+        "total_width_m": 5.3,
+        "body_depth_before_stretch_m": 4.595,
+        "body_depth_m": 2.95,
+        "height_before_stretch_m": 7.226,
+        "height_m": 5.997,
+        "bounds_min_m": [
+          -2.87,
+          -1.557,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.43,
+          1.636,
+          5.997
+        ],
+        "loose_flakes_removed_vertex_counts": [],
+        "matrix_rows": [
+          [
+            -1.8020736,
+            7.2277231,
+            0.0,
+            0.4123869
+          ],
+          [
+            -4.6402402,
+            -1.1569417,
+            0.0,
+            -0.073361
+          ],
+          [
+            0.0,
+            0.0,
+            6.1826615,
+            2.9058509
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "front_wall_y_m": -1.475,
+        "warnings": [
+          "height 6.00 m is outside 5.35-5.9 m",
+          "the back reaches Y = 1.64 m; a half deeper than 1.475 m swings toward the room's gears when open",
+          "stretch_z 0.83 was given by hand and is outside the usual 0.85-1.18",
+          "the facade is not to scale: height x0.830 against the width"
+        ]
+      },
+      "mesh": {
+        "verts_before_weld": 61734,
+        "verts": 57236,
+        "faces": 114468,
+        "open_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands_vertex_counts": [
+          57236
+        ]
+      },
+      "cut": {
+        "loops": 5,
+        "cut_face_top_m_at_depth": {
+          "y=-1.2": 2.38,
+          "y=-0.6": 5.51,
+          "y=+0.0": 5.96,
+          "y=+0.7": 5.41,
+          "y=+1.3": 5.16
+        },
+        "cap_rectangles": 498
+      },
+      "halves": {
+        "L": {
+          "file": "pk_dio_kap_L.glb",
+          "bytes": 5538456,
+          "sha1": "42f0b4a296f3c1f23caab4717c7e565711338737",
+          "triangles": 57291,
+          "bounds_min_m": [
+            -2.87,
+            -1.569,
+            -3.213
+          ],
+          "bounds_max_m": [
+            0.0,
+            1.652,
+            6.0
+          ],
+          "materials": [
+            "M_pk_dio_kap_tripo",
+            "M_pk_dio_kap_found",
+            "M_pk_dio_kap_seam"
+          ]
+        },
+        "R": {
+          "file": "pk_dio_kap_R.glb",
+          "bytes": 5386748,
+          "sha1": "39199355255089dafe085731036ad1f060a7e4d4",
+          "triangles": 50695,
+          "bounds_min_m": [
+            0.0,
+            -1.569,
+            -3.213
+          ],
+          "bounds_max_m": [
+            2.43,
+            1.652,
+            6.0
+          ],
+          "materials": [
+            "M_pk_dio_kap_tripo",
+            "M_pk_dio_kap_found",
+            "M_pk_dio_kap_seam"
+          ]
+        }
+      },
+      "ue": {
+        "L": {
+          "manifest_key": "pk_dio_kap_L",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/StaticMeshes/pk_dio_kap_L.pk_dio_kap_L",
+          "slots": [
+            "M_pk_dio_kap_tripo",
+            "M_pk_dio_kap_found",
+            "M_pk_dio_kap_seam"
+          ],
+          "bounds_cm": [
+            -287.0,
+            -165.2,
+            -321.3,
+            0.0,
+            156.9,
+            600.0
+          ],
+          "triangles_lod0": 57291,
+          "triangles_source": 57291,
+          "materials": [
+            {
+              "slot": "M_pk_dio_kap_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/Materials/M_pk_dio_kap_tripo.M_pk_dio_kap_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kap_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/Materials/M_pk_dio_kap_found.M_pk_dio_kap_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kap_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/Materials/M_pk_dio_kap_seam.M_pk_dio_kap_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_kap_tripo: instancing usage set",
+            "M_pk_dio_kap_found: instancing usage set",
+            "M_pk_dio_kap_seam: instancing usage set"
+          ],
+          "textures": {
+            "Color_01a22be8-c737-7296-8638-6daac12b768c": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "NormalGL_01a22be8-c737-7296-8638-6daac12b768c": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "ORM_01a22be8-c737-7296-8638-6daac12b768c": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kap_found_C": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kap_found_N": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "T_pk_dio_kap_found_ORM": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kap_seam_C": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kap_seam_ORM": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            }
+          }
+        },
+        "R": {
+          "manifest_key": "pk_dio_kap_R",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_R/pk_dio_kap_R/StaticMeshes/pk_dio_kap_R.pk_dio_kap_R",
+          "slots": [
+            "M_pk_dio_kap_tripo",
+            "M_pk_dio_kap_found",
+            "M_pk_dio_kap_seam"
+          ],
+          "bounds_cm": [
+            0.0,
+            -165.2,
+            -321.3,
+            243.0,
+            156.9,
+            600.0
+          ],
+          "triangles_lod0": 50695,
+          "triangles_source": 50695,
+          "materials": [
+            {
+              "slot": "M_pk_dio_kap_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/Materials/M_pk_dio_kap_tripo.M_pk_dio_kap_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kap_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/Materials/M_pk_dio_kap_found.M_pk_dio_kap_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kap_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kap_L/pk_dio_kap_L/Materials/M_pk_dio_kap_seam.M_pk_dio_kap_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_kap_tripo: instancing usage set",
+            "M_pk_dio_kap_found: instancing usage set",
+            "M_pk_dio_kap_seam: instancing usage set",
+            "3 slots now use the L half's materials; 11 duplicate assets removed; 2 empty folders removed"
+          ]
+        }
+      },
+      "verify": {
+        "stills": {
+          "closed": {
+            "file": "verify/kap_ch2_closed.jpg",
+            "bytes": 280368,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter2 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kap_ch2_closed -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kap_ch2_closed.log"
+          },
+          "parted": {
+            "file": "verify/kap_ch2_parted.jpg",
+            "bytes": 265584,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter2 -SunturnPartDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=kap_ch2_parted -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kap_ch2_parted.log"
+          },
+          "inside": {
+            "file": "verify/kap_ch2_inside.jpg",
+            "bytes": 249772,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter2 -SunturnEnterDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=kap_ch2_inside -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kap_ch2_inside.log"
+          },
+          "parted_w": {
+            "file": "verify/kap_ch2_parted_w.jpg",
+            "bytes": 268839,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter2 -SunturnPartDiorama -SunturnViewX=38.7 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kap_ch2_parted_w -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kap_ch2_parted_w.log"
+          },
+          "parted_e": {
+            "file": "verify/kap_ch2_parted_e.jpg",
+            "bytes": 263480,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter2 -SunturnPartDiorama -SunturnViewX=47.7 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kap_ch2_parted_e -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kap_ch2_parted_e.log"
+          },
+          "closed_b": {
+            "file": "verify/kap_ch2_closed_b.jpg",
+            "bytes": 239261,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter2 -SunturnViewX=92.4 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kap_ch2_closed_b -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kap_ch2_closed_b.log"
+          }
+        },
+        "missing": [],
+        "how": "_tools/ue_silent.ps1 -Mode shot: UnrealEditor.exe -game, off-screen, one still per run; \"switches\" is what that run's command line carried (-Sunturn*, -ResX / -ResY, -RenderOffScreen), read from the engine log in \"log\""
+      }
+    },
+    "pk_dio_jpn": {
+      "slot": "pk_dio_jpn",
+      "chapter": "III",
+      "place": "Kyoto",
+      "probe_file": "probe_chapter3",
+      "status": "ready",
+      "source": {
+        "file": "_raw/pk_dio_jpn/.pk_dio_jpn_tripo_raw.glb",
+        "bytes": 7301424,
+        "sha1": "441b7312c21344e16138fddcab65fdb4f7bb6521",
+        "generator": "https://tripo3d.ai",
+        "extensions_required": null,
+        "triangles": 107858,
+        "vertices": 65394,
+        "materials": [
+          "tripo_material_29cd22b0-7749-4c15-aa7c-091d1c5caa5a"
+        ],
+        "images": [
+          {
+            "name": "Color_29cd22b0-7749-4c15-aa7c-091d1c5caa5a",
+            "mime": "image/jpeg",
+            "bytes": 1234345
+          },
+          {
+            "name": "ORM_29cd22b0-7749-4c15-aa7c-091d1c5caa5a",
+            "mime": "image/jpeg",
+            "bytes": 1012998
+          },
+          {
+            "name": "NormalGL_29cd22b0-7749-4c15-aa7c-091d1c5caa5a",
+            "mime": "image/png",
+            "bytes": 1665104
+          }
+        ],
+        "made_by": "Tripo OpenAPI v3 POST /generation/text-to-model",
+        "paid_call": 4,
+        "task_id": "29cd22b0-7749-4c15-aa7c-091d1c5caa5a",
+        "model_id": null,
+        "credits": 20,
+        "params": {
+          "model": "v3.1-20260211",
+          "texture": true,
+          "pbr": true,
+          "texture_quality": "standard",
+          "delight": true,
+          "quad": false,
+          "face_limit": 120000
+        },
+        "prompt_text": "A small two-storey Japanese temple gatehouse (romon), one single free-standing building complete on all four sides, closed walls and roof. Mirror-symmetrical front with three bays and a two-leaf latticed wooden gate door closed in the middle bay, no post on the centre line. About 5.3 m wide, 5.6 m tall to the roof ridge and only 3 m deep, true human scale, door 2.1 m tall; level bottom edge on a low cut-stone footing. Gently curved hip-and-gable roof of dark charcoal-blue ceramic tiles with upturned eave corners, wide eaves on timber brackets. Round posts and beams in weathered vermilion-red lacquer, worn darker at the edges, over white plaster panels. Upper storey with a low red balustraded gallery and white paper shoji lattice windows in mirrored pairs; a small pent roof of the same tiles between the storeys. Deeply modelled front. Real proportions, weathered. Surfaces painted like a hand-painted animated film background: soft gouache and watercolour washes, warm clear colours, matte. Even lighting.",
+        "negative_prompt": "ground plane, base plate, terrain, grass, trees, people, text, letters, numbers, logo, multiple objects, cutaway interior, missing walls, toy, chibi, clay, plasticine, miniature, low poly, glossy, neon colours, torii, pagoda, lanterns, statues"
+      },
+      "fit_settings": {
+        "_note": "Chapter III: the temple gatehouse (romon). Its gate front is on the generator's +X side. The generator painted a wash of ground under the stone footing; ground_cut_raw_z removes the wash and keeps the footing. A gatehouse is mostly roof: the whole outline (eaves included) is fitted, and it is then made smaller as a whole until the ridge fits the camera's frame (about 5.5 m wide over the eaves). The depth is stretched only slightly, or the front eave would reach the walkway's props. The foundation's footprint is the stone footing (skirt_ref_z inside it), not the narrower timber body.",
+        "yaw_deg": -90.0,
+        "ground_cut_raw_z": -0.487,
+        "fit_width": "total",
+        "body_width": 5.7,
+        "stretch_y": 1.1,
+        "front_wall_y": -1.28,
+        "skirt_ref_z": 0.1,
+        "panel_rgb": [
+          0.09,
+          0.07,
+          0.07
+        ],
+        "found_rgb": [
+          0.56,
+          0.56,
+          0.53
+        ]
+      },
+      "fit": {
+        "yaw_deg": -90.0,
+        "fit_width": "total",
+        "height_fit": "uniform",
+        "raw_bounds_min": [
+          -0.46229,
+          -0.33835,
+          -0.487
+        ],
+        "raw_bounds_max": [
+          0.46239,
+          0.31712,
+          0.5
+        ],
+        "raw_body": {
+          "left": -0.28699,
+          "right": 0.28709,
+          "front": -0.1458,
+          "back": 0.14643
+        },
+        "raw_body_found_by": {
+          "left": "wall plane (50% of that-facing area)",
+          "right": "wall plane (50% of that-facing area)",
+          "front": "wall plane (42% of that-facing area)",
+          "back": "wall plane (67% of that-facing area)"
+        },
+        "uniform_scale": 5.97771,
+        "shrunk_to_fit_height": 0.9697,
+        "stretch_y": 1.1,
+        "stretch_z": 1.0,
+        "scale_xyz": [
+          5.9777,
+          6.5755,
+          5.9777
+        ],
+        "seam_offset_m": 0.0,
+        "body_width_m": 3.432,
+        "total_width_m": 5.527,
+        "body_depth_before_stretch_m": 1.747,
+        "body_depth_m": 1.922,
+        "height_before_stretch_m": 5.9,
+        "height_m": 5.9,
+        "bounds_min_m": [
+          -2.764,
+          -2.546,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.764,
+          1.764,
+          5.9
+        ],
+        "loose_flakes_removed_vertex_counts": [
+          48,
+          31,
+          31,
+          24,
+          22,
+          18,
+          13
+        ],
+        "matrix_rows": [
+          [
+            -3e-07,
+            5.9777102,
+            0.0,
+            -0.0003116
+          ],
+          [
+            -6.5754814,
+            -3e-07,
+            0.0,
+            -0.3212851
+          ],
+          [
+            0.0,
+            0.0,
+            5.9777102,
+            2.9111447
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "front_wall_y_m": -1.28,
+        "warnings": [
+          "body depth 1.92 m differs from the slot's 2.95 m",
+          "the back reaches Y = 1.76 m; a half deeper than 1.475 m swings toward the room's gears when open"
+        ]
+      },
+      "mesh": {
+        "verts_before_weld": 65394,
+        "verts": 53846,
+        "faces": 107858,
+        "open_edges": 16,
+        "nonmanifold_edges": 0,
+        "islands_vertex_counts": [
+          53846
+        ]
+      },
+      "cut": {
+        "loops": 3,
+        "cut_face_top_m_at_depth": {
+          "y=-1.2": 4.77,
+          "y=-0.6": 5.54,
+          "y=+0.0": 5.48,
+          "y=+0.7": 5.4,
+          "y=+1.3": 5.4
+        },
+        "cap_rectangles": 404
+      },
+      "halves": {
+        "L": {
+          "file": "pk_dio_jpn_L.glb",
+          "bytes": 6086132,
+          "sha1": "aa1329fb16c4395eed8c725d05a53b7e9f8e4795",
+          "triangles": 55229,
+          "bounds_min_m": [
+            -2.764,
+            -2.559,
+            -3.213
+          ],
+          "bounds_max_m": [
+            0.0,
+            1.762,
+            5.9
+          ],
+          "materials": [
+            "M_pk_dio_jpn_tripo",
+            "M_pk_dio_jpn_found",
+            "M_pk_dio_jpn_seam"
+          ]
+        },
+        "R": {
+          "file": "pk_dio_jpn_R.glb",
+          "bytes": 6092560,
+          "sha1": "2045c7f8269938529cd573856a06cfb786e02af4",
+          "triangles": 55245,
+          "bounds_min_m": [
+            0.0,
+            -2.559,
+            -3.213
+          ],
+          "bounds_max_m": [
+            2.764,
+            1.764,
+            5.895
+          ],
+          "materials": [
+            "M_pk_dio_jpn_tripo",
+            "M_pk_dio_jpn_found",
+            "M_pk_dio_jpn_seam"
+          ]
+        }
+      },
+      "ue": {
+        "L": {
+          "manifest_key": "pk_dio_jpn_L",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/StaticMeshes/pk_dio_jpn_L.pk_dio_jpn_L",
+          "slots": [
+            "M_pk_dio_jpn_tripo",
+            "M_pk_dio_jpn_found",
+            "M_pk_dio_jpn_seam"
+          ],
+          "bounds_cm": [
+            -276.4,
+            -176.2,
+            -321.3,
+            0.0,
+            255.9,
+            590.0
+          ],
+          "triangles_lod0": 55229,
+          "triangles_source": 55229,
+          "materials": [
+            {
+              "slot": "M_pk_dio_jpn_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/Materials/M_pk_dio_jpn_tripo.M_pk_dio_jpn_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_jpn_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/Materials/M_pk_dio_jpn_found.M_pk_dio_jpn_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_jpn_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/Materials/M_pk_dio_jpn_seam.M_pk_dio_jpn_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_jpn_tripo: instancing usage set",
+            "M_pk_dio_jpn_found: instancing usage set",
+            "M_pk_dio_jpn_seam: instancing usage set"
+          ],
+          "textures": {
+            "Color_29cd22b0-7749-4c15-aa7c-091d1c5caa5a": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "NormalGL_29cd22b0-7749-4c15-aa7c-091d1c5caa5a": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "ORM_29cd22b0-7749-4c15-aa7c-091d1c5caa5a": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_jpn_found_C": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_jpn_found_N": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "T_pk_dio_jpn_found_ORM": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_jpn_seam_C": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_jpn_seam_ORM": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            }
+          }
+        },
+        "R": {
+          "manifest_key": "pk_dio_jpn_R",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_R/pk_dio_jpn_R/StaticMeshes/pk_dio_jpn_R.pk_dio_jpn_R",
+          "slots": [
+            "M_pk_dio_jpn_tripo",
+            "M_pk_dio_jpn_found",
+            "M_pk_dio_jpn_seam"
+          ],
+          "bounds_cm": [
+            0.0,
+            -176.4,
+            -321.3,
+            276.4,
+            255.9,
+            589.5
+          ],
+          "triangles_lod0": 55245,
+          "triangles_source": 55245,
+          "materials": [
+            {
+              "slot": "M_pk_dio_jpn_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/Materials/M_pk_dio_jpn_tripo.M_pk_dio_jpn_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_jpn_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/Materials/M_pk_dio_jpn_found.M_pk_dio_jpn_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_jpn_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_jpn_L/pk_dio_jpn_L/Materials/M_pk_dio_jpn_seam.M_pk_dio_jpn_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_jpn_tripo: instancing usage set",
+            "M_pk_dio_jpn_found: instancing usage set",
+            "M_pk_dio_jpn_seam: instancing usage set",
+            "3 slots now use the L half's materials; 11 duplicate assets removed; 2 empty folders removed"
+          ]
+        }
+      },
+      "verify": {
+        "stills": {
+          "closed": {
+            "file": "verify/jpn_ch3_closed.jpg",
+            "bytes": 280416,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter3 -SunturnNoHud -SunturnShot=10 -SunturnShotName=jpn_ch3_closed -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/jpn_ch3_closed.log"
+          },
+          "parted": {
+            "file": "verify/jpn_ch3_parted.jpg",
+            "bytes": 288583,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter3 -SunturnPartDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=jpn_ch3_parted -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/jpn_ch3_parted.log"
+          },
+          "inside": {
+            "file": "verify/jpn_ch3_inside.jpg",
+            "bytes": 292412,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter3 -SunturnEnterDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=jpn_ch3_inside -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/jpn_ch3_inside.log"
+          },
+          "parted_w": {
+            "file": "verify/jpn_ch3_parted_w.jpg",
+            "bytes": 280398,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter3 -SunturnPartDiorama -SunturnViewX=39.3 -SunturnNoHud -SunturnShot=10 -SunturnShotName=jpn_ch3_parted_w -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/jpn_ch3_parted_w.log"
+          },
+          "parted_e": {
+            "file": "verify/jpn_ch3_parted_e.jpg",
+            "bytes": 289130,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter3 -SunturnPartDiorama -SunturnViewX=48.3 -SunturnNoHud -SunturnShot=10 -SunturnShotName=jpn_ch3_parted_e -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/jpn_ch3_parted_e.log"
+          },
+          "closed_b": {
+            "file": "verify/jpn_ch3_closed_b.jpg",
+            "bytes": 262351,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter3 -SunturnViewX=92.2 -SunturnNoHud -SunturnShot=10 -SunturnShotName=jpn_ch3_closed_b -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/jpn_ch3_closed_b.log"
+          }
+        },
+        "missing": [],
+        "how": "_tools/ue_silent.ps1 -Mode shot: UnrealEditor.exe -game, off-screen, one still per run; \"switches\" is what that run's command line carried (-Sunturn*, -ResX / -ResY, -RenderOffScreen), read from the engine log in \"log\""
+      }
+    },
+    "pk_dio_kzy": {
+      "slot": "pk_dio_kzy",
+      "chapter": "V",
+      "place": "Kuzey (fjord)",
+      "probe_file": "probe_chapter5",
+      "status": "ready",
+      "source": {
+        "file": "_raw/pk_dio_kzy/.pk_dio_kzy_tripo_raw.glb",
+        "bytes": 6807376,
+        "sha1": "8f85ba125333b59e8e493930f70d3e44fde3d90c",
+        "generator": "https://tripo3d.ai",
+        "extensions_required": null,
+        "triangles": 109264,
+        "vertices": 63577,
+        "materials": [
+          "tripo_material_b6aa2aa4-110d-4817-8918-a7efb12bde6f"
+        ],
+        "images": [
+          {
+            "name": "Color_b6aa2aa4-110d-4817-8918-a7efb12bde6f",
+            "mime": "image/jpeg",
+            "bytes": 1062473
+          },
+          {
+            "name": "ORM_b6aa2aa4-110d-4817-8918-a7efb12bde6f",
+            "mime": "image/jpeg",
+            "bytes": 801207
+          },
+          {
+            "name": "NormalGL_b6aa2aa4-110d-4817-8918-a7efb12bde6f",
+            "mime": "image/png",
+            "bytes": 1595962
+          }
+        ],
+        "made_by": "Tripo OpenAPI v3 POST /generation/text-to-model",
+        "paid_call": 5,
+        "task_id": "b6aa2aa4-110d-4817-8918-a7efb12bde6f",
+        "model_id": null,
+        "credits": 20,
+        "params": {
+          "model": "v3.1-20260211",
+          "texture": true,
+          "pbr": true,
+          "texture_quality": "standard",
+          "delight": true,
+          "quad": false,
+          "face_limit": 120000
+        },
+        "prompt_text": "A Norwegian fjord boathouse cabin (rorbu), one single free-standing building complete on all four sides, closed walls and roof. Its steep gable end faces the viewer, ridge on the centre line. Mirror-symmetrical front with a wide two-leaf plank boat door, tarred dark brown, exactly in the middle. About 5.3 m wide, 5.6 m tall to the ridge and only 3 m deep, true human scale, door 2.1 m tall; level bottom edge on a low dark stone foundation, no stilts. Vertical timber plank cladding painted weathered red-oxide. Chalk-white window frames, corner boards and wide white bargeboards drawing the gable triangle. A small-paned window each side of the door and one high in the gable, panes painted warm amber as if lamplit. Steep roof under a thick cap of soft blue-white snow, snow on the sills and on the small hood above the door. Deeply modelled front. Real proportions, weathered. Surfaces painted like a hand-painted animated film background: soft gouache and watercolour washes, warm clear colours, matte. Even lighting.",
+        "negative_prompt": "ground plane, base plate, terrain, grass, trees, people, text, letters, numbers, logo, multiple objects, cutaway interior, missing walls, toy, chibi, clay, plasticine, miniature, low poly, glossy, neon colours, stilts, boats, nets, barrels"
+      },
+      "fit_settings": {
+        "_note": "Chapter V: the fjord boathouse (rorbu), gable end to the viewer; its door is on the generator's +X side. The gable is tall for its width, so the wall block is fitted narrower than the slot's 5.3 m and the whole building is then made a little smaller still, so the ridge stays inside the camera's frame without pressing the facade. The cabin stands on separate boulders with open bays between them: the foundation's footprint is taken up to 0.45 m, where the wall ring closes the bays (a footprint from the boulders alone left the right half without foundation under its outer third).",
+        "yaw_deg": -90.0,
+        "body_width": 4.7,
+        "body_band": [
+          0.12,
+          0.4
+        ],
+        "front_wall_y": -1.15,
+        "skirt_ref_z": 0.45,
+        "panel_rgb": [
+          0.06,
+          0.19,
+          0.23
+        ],
+        "found_rgb": [
+          0.33,
+          0.34,
+          0.37
+        ],
+        "found_style": "rock"
+      },
+      "fit": {
+        "yaw_deg": -90.0,
+        "fit_width": "body",
+        "height_fit": "uniform",
+        "raw_bounds_min": [
+          -0.4814,
+          -0.29253,
+          -0.5
+        ],
+        "raw_bounds_max": [
+          0.4814,
+          0.29253,
+          0.5
+        ],
+        "raw_body": {
+          "left": -0.39515,
+          "right": 0.39515,
+          "front": -0.11336,
+          "back": 0.19624
+        },
+        "raw_body_found_by": {
+          "left": "wall plane (54% of that-facing area)",
+          "right": "wall plane (54% of that-facing area)",
+          "front": "wall plane (56% of that-facing area)",
+          "back": "wall plane (80% of that-facing area)"
+        },
+        "uniform_scale": 5.9,
+        "shrunk_to_fit_height": 0.9921,
+        "stretch_y": 1.35,
+        "stretch_z": 1.0,
+        "scale_xyz": [
+          5.9,
+          7.965,
+          5.9
+        ],
+        "seam_offset_m": 0.0,
+        "body_width_m": 4.663,
+        "total_width_m": 5.681,
+        "body_depth_before_stretch_m": 1.827,
+        "body_depth_m": 2.466,
+        "height_before_stretch_m": 5.9,
+        "height_m": 5.9,
+        "bounds_min_m": [
+          -2.84,
+          -2.577,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.84,
+          2.083,
+          5.9
+        ],
+        "loose_flakes_removed_vertex_counts": [],
+        "matrix_rows": [
+          [
+            -3e-07,
+            5.9000001,
+            0.0,
+            0.0
+          ],
+          [
+            -7.9650002,
+            -3e-07,
+            0.0,
+            -0.2471178
+          ],
+          [
+            0.0,
+            0.0,
+            5.9000001,
+            2.95
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "front_wall_y_m": -1.15,
+        "warnings": [
+          "body depth 2.47 m differs from the slot's 2.95 m",
+          "the back reaches Y = 2.08 m; a half deeper than 1.475 m swings toward the room's gears when open"
+        ]
+      },
+      "mesh": {
+        "verts_before_weld": 63577,
+        "verts": 54622,
+        "faces": 109264,
+        "open_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands_vertex_counts": [
+          54622
+        ]
+      },
+      "cut": {
+        "loops": 2,
+        "cut_face_top_m_at_depth": {
+          "y=-1.2": 5.91,
+          "y=-0.6": 5.91,
+          "y=+0.0": 5.91,
+          "y=+0.7": 5.9,
+          "y=+1.3": 5.9
+        },
+        "cap_rectangles": 172
+      },
+      "halves": {
+        "L": {
+          "file": "pk_dio_kzy_L.glb",
+          "bytes": 5969868,
+          "sha1": "161e3aff074b32d3a49927c98b11ed254bded550",
+          "triangles": 60119,
+          "bounds_min_m": [
+            -2.84,
+            -2.577,
+            -3.213
+          ],
+          "bounds_max_m": [
+            0.0,
+            2.1,
+            5.917
+          ],
+          "materials": [
+            "M_pk_dio_kzy_tripo",
+            "M_pk_dio_kzy_found",
+            "M_pk_dio_kzy_seam"
+          ]
+        },
+        "R": {
+          "file": "pk_dio_kzy_R.glb",
+          "bytes": 6020828,
+          "sha1": "e8db8e0c2f340e1ff44a59eac077e8ebd83c6171",
+          "triangles": 61187,
+          "bounds_min_m": [
+            0.0,
+            -2.537,
+            -3.213
+          ],
+          "bounds_max_m": [
+            2.84,
+            2.1,
+            5.917
+          ],
+          "materials": [
+            "M_pk_dio_kzy_tripo",
+            "M_pk_dio_kzy_found",
+            "M_pk_dio_kzy_seam"
+          ]
+        }
+      },
+      "ue": {
+        "L": {
+          "manifest_key": "pk_dio_kzy_L",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/StaticMeshes/pk_dio_kzy_L.pk_dio_kzy_L",
+          "slots": [
+            "M_pk_dio_kzy_tripo",
+            "M_pk_dio_kzy_found",
+            "M_pk_dio_kzy_seam"
+          ],
+          "bounds_cm": [
+            -284.0,
+            -210.0,
+            -321.3,
+            0.0,
+            257.7,
+            591.7
+          ],
+          "triangles_lod0": 60119,
+          "triangles_source": 60119,
+          "materials": [
+            {
+              "slot": "M_pk_dio_kzy_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/Materials/M_pk_dio_kzy_tripo.M_pk_dio_kzy_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kzy_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/Materials/M_pk_dio_kzy_found.M_pk_dio_kzy_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kzy_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/Materials/M_pk_dio_kzy_seam.M_pk_dio_kzy_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_kzy_tripo: instancing usage set",
+            "M_pk_dio_kzy_found: instancing usage set",
+            "M_pk_dio_kzy_seam: instancing usage set"
+          ],
+          "textures": {
+            "Color_b6aa2aa4-110d-4817-8918-a7efb12bde6f": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "NormalGL_b6aa2aa4-110d-4817-8918-a7efb12bde6f": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "ORM_b6aa2aa4-110d-4817-8918-a7efb12bde6f": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kzy_found_C": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kzy_found_N": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "T_pk_dio_kzy_found_ORM": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kzy_seam_C": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_kzy_seam_ORM": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            }
+          }
+        },
+        "R": {
+          "manifest_key": "pk_dio_kzy_R",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_R/pk_dio_kzy_R/StaticMeshes/pk_dio_kzy_R.pk_dio_kzy_R",
+          "slots": [
+            "M_pk_dio_kzy_tripo",
+            "M_pk_dio_kzy_found",
+            "M_pk_dio_kzy_seam"
+          ],
+          "bounds_cm": [
+            0.0,
+            -210.0,
+            -321.3,
+            284.0,
+            253.7,
+            591.7
+          ],
+          "triangles_lod0": 61187,
+          "triangles_source": 61187,
+          "materials": [
+            {
+              "slot": "M_pk_dio_kzy_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/Materials/M_pk_dio_kzy_tripo.M_pk_dio_kzy_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kzy_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/Materials/M_pk_dio_kzy_found.M_pk_dio_kzy_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_kzy_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_kzy_L/pk_dio_kzy_L/Materials/M_pk_dio_kzy_seam.M_pk_dio_kzy_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_kzy_tripo: instancing usage set",
+            "M_pk_dio_kzy_found: instancing usage set",
+            "M_pk_dio_kzy_seam: instancing usage set",
+            "3 slots now use the L half's materials; 11 duplicate assets removed; 2 empty folders removed"
+          ]
+        }
+      },
+      "verify": {
+        "stills": {
+          "closed": {
+            "file": "verify/kzy_ch5_closed.jpg",
+            "bytes": 233711,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter5 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kzy_ch5_closed -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kzy_ch5_closed.log"
+          },
+          "parted": {
+            "file": "verify/kzy_ch5_parted.jpg",
+            "bytes": 243468,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter5 -SunturnPartDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=kzy_ch5_parted -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kzy_ch5_parted.log"
+          },
+          "inside": {
+            "file": "verify/kzy_ch5_inside.jpg",
+            "bytes": 245358,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter5 -SunturnEnterDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=kzy_ch5_inside -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kzy_ch5_inside.log"
+          },
+          "parted_w": {
+            "file": "verify/kzy_ch5_parted_w.jpg",
+            "bytes": 230199,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter5 -SunturnPartDiorama -SunturnViewX=39.1 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kzy_ch5_parted_w -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kzy_ch5_parted_w.log"
+          },
+          "parted_e": {
+            "file": "verify/kzy_ch5_parted_e.jpg",
+            "bytes": 245466,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter5 -SunturnPartDiorama -SunturnViewX=48.1 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kzy_ch5_parted_e -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kzy_ch5_parted_e.log"
+          },
+          "closed_b": {
+            "file": "verify/kzy_ch5_closed_b.jpg",
+            "bytes": 231052,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_chapter5 -SunturnViewX=92.2 -SunturnNoHud -SunturnShot=10 -SunturnShotName=kzy_ch5_closed_b -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/kzy_ch5_closed_b.log"
+          }
+        },
+        "missing": [],
+        "how": "_tools/ue_silent.ps1 -Mode shot: UnrealEditor.exe -game, off-screen, one still per run; \"switches\" is what that run's command line carried (-Sunturn*, -ResX / -ResY, -RenderOffScreen), read from the engine log in \"log\""
+      }
+    },
+    "pk_dio_ege": {
+      "slot": "pk_dio_ege",
+      "chapter": "I",
+      "place": "Saatli (Aegean town)",
+      "probe_file": "probe_feel",
+      "status": "ready",
+      "source": {
+        "file": "_raw/pk_dio_ege/.pk_dio_ege_tripo_raw.glb",
+        "bytes": 7154736,
+        "sha1": "f5265a42f2b8cdaa6ce9af7b7665ae2bc6b13c08",
+        "generator": "https://tripo3d.ai",
+        "extensions_required": null,
+        "triangles": 112706,
+        "vertices": 71577,
+        "materials": [
+          "tripo_material_00ebe301-78a3-4356-b575-da3fe32195a8"
+        ],
+        "images": [
+          {
+            "name": "Color_00ebe301-78a3-4356-b575-da3fe32195a8",
+            "mime": "image/jpeg",
+            "bytes": 1189696
+          },
+          {
+            "name": "ORM_00ebe301-78a3-4356-b575-da3fe32195a8",
+            "mime": "image/jpeg",
+            "bytes": 824066
+          },
+          {
+            "name": "NormalGL_00ebe301-78a3-4356-b575-da3fe32195a8",
+            "mime": "image/png",
+            "bytes": 1495922
+          }
+        ],
+        "made_by": "Tripo OpenAPI v3 POST /generation/text-to-model",
+        "paid_call": 6,
+        "task_id": "00ebe301-78a3-4356-b575-da3fe32195a8",
+        "model_id": null,
+        "credits": 20,
+        "params": {
+          "model": "v3.1-20260211",
+          "texture": true,
+          "pbr": true,
+          "texture_quality": "standard",
+          "delight": true,
+          "quad": false,
+          "face_limit": 120000
+        },
+        "prompt_text": "A two-storey Aegean coastal town house, a watchmaker's workshop and bakery, one single free-standing building complete on all four sides, closed walls and roof. Mirror-symmetrical front with an arched two-leaf door exactly in the middle. About 5.3 m wide, 5.6 m tall to the roof top and only 3 m deep, true human scale, door 2.1 m tall; level bottom edge. Whitewashed lime-plaster walls over a low course of pale rubble stone. Cobalt-blue louvred shutters, blue window frames and a blue door. Low hipped roof of terracotta barrel tiles, wide eaves on carved brackets. Magenta bougainvillea climbs both front corners and arches over the door. A large round brass wall clock with plain hour marks, no numerals, centred above the door between two shuttered upper windows. A shop window each side of the door: bread loaves in one, brass clocks in the other. Real proportions, weathered. Surfaces painted like a hand-painted animated film background: soft gouache and watercolour washes, warm clear colours, matte. Even lighting.",
+        "negative_prompt": "ground plane, base plate, terrain, grass, trees, people, text, letters, numbers, logo, multiple objects, cutaway interior, missing walls, toy, chibi, clay, plasticine, miniature, low poly, glossy, neon colours, blue dome, outside stair, hanging sign"
+      },
+      "fit_settings": {
+        "_note": "Chapter I: the Aegean watchmaker-and-bakery house. Its shop front (bougainvillea, bread window, clock window) is on the generator's +X side. At the slot's 5.3 m wall width the house would be 6.3 m tall, too tall for the camera's frame; it is made smaller as a whole (wall block about 4.96 m) so that the facade, and the round clock on it, keep their proportions. The house came out shallow (about 1.8 m deep after the allowed stretch), so its body stands about the slot's pivot (front wall at -0.97 m) instead of with its face on the stand-in's wall plane. The foundation's footprint is taken up to the rubble-stone course at the foot of the walls; flower pots standing apart get none.",
+        "yaw_deg": -90.0,
+        "front_wall_y": -0.97,
+        "skirt_ref_z": 0.3,
+        "panel_rgb": [
+          0.09,
+          0.19,
+          0.36
+        ],
+        "found_rgb": [
+          0.8,
+          0.74,
+          0.62
+        ]
+      },
+      "fit": {
+        "yaw_deg": -90.0,
+        "fit_width": "body",
+        "height_fit": "uniform",
+        "raw_bounds_min": [
+          -0.49492,
+          -0.2478,
+          -0.5
+        ],
+        "raw_bounds_max": [
+          0.49492,
+          0.2478,
+          0.5
+        ],
+        "raw_body": {
+          "left": -0.40212,
+          "right": 0.43924,
+          "front": -0.11254,
+          "back": 0.11461
+        },
+        "raw_body_found_by": {
+          "left": "wall plane (33% of that-facing area)",
+          "right": "wall plane (54% of that-facing area)",
+          "front": "wall plane (51% of that-facing area)",
+          "back": "wall plane (54% of that-facing area)"
+        },
+        "uniform_scale": 5.9,
+        "shrunk_to_fit_height": 0.9366,
+        "stretch_y": 1.35,
+        "stretch_z": 1.0,
+        "scale_xyz": [
+          5.9,
+          7.965,
+          5.9
+        ],
+        "seam_offset_m": 0.0,
+        "body_width_m": 4.964,
+        "total_width_m": 5.84,
+        "body_depth_before_stretch_m": 1.34,
+        "body_depth_m": 1.809,
+        "height_before_stretch_m": 5.9,
+        "height_m": 5.9,
+        "bounds_min_m": [
+          -3.03,
+          -2.047,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.811,
+          1.9,
+          5.9
+        ],
+        "loose_flakes_removed_vertex_counts": [],
+        "matrix_rows": [
+          [
+            -3e-07,
+            5.9000001,
+            0.0,
+            -0.1095011
+          ],
+          [
+            -7.9650002,
+            -3e-07,
+            0.0,
+            -0.0736042
+          ],
+          [
+            0.0,
+            0.0,
+            5.9000001,
+            2.95
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "front_wall_y_m": -0.97,
+        "warnings": [
+          "body depth 1.81 m differs from the slot's 2.95 m",
+          "the back reaches Y = 1.90 m; a half deeper than 1.475 m swings toward the room's gears when open"
+        ]
+      },
+      "mesh": {
+        "verts_before_weld": 71577,
+        "verts": 56131,
+        "faces": 112706,
+        "open_edges": 0,
+        "nonmanifold_edges": 0,
+        "islands_vertex_counts": [
+          55596,
+          123,
+          103,
+          73,
+          69,
+          69,
+          50,
+          48
+        ]
+      },
+      "cut": {
+        "loops": 6,
+        "cut_face_top_m_at_depth": {
+          "y=-1.2": 5.22,
+          "y=-0.6": 5.52,
+          "y=+0.0": 5.87,
+          "y=+0.7": 5.41,
+          "y=+1.3": 5.41
+        },
+        "cap_rectangles": 273
+      },
+      "halves": {
+        "L": {
+          "file": "pk_dio_ege_L.glb",
+          "bytes": 6486084,
+          "sha1": "ceaed6b309bf76d8c49cb0b19a4e8f4f612f7011",
+          "triangles": 72535,
+          "bounds_min_m": [
+            -3.03,
+            -2.047,
+            -3.213
+          ],
+          "bounds_max_m": [
+            0.0,
+            1.899,
+            5.91
+          ],
+          "materials": [
+            "M_pk_dio_ege_tripo",
+            "M_pk_dio_ege_found",
+            "M_pk_dio_ege_seam"
+          ]
+        },
+        "R": {
+          "file": "pk_dio_ege_R.glb",
+          "bytes": 5635796,
+          "sha1": "be02158bed5febb7831e5064dca702213cee6941",
+          "triangles": 49689,
+          "bounds_min_m": [
+            0.0,
+            -2.045,
+            -3.213
+          ],
+          "bounds_max_m": [
+            2.811,
+            1.9,
+            5.91
+          ],
+          "materials": [
+            "M_pk_dio_ege_tripo",
+            "M_pk_dio_ege_found",
+            "M_pk_dio_ege_seam"
+          ]
+        }
+      },
+      "ue": {
+        "L": {
+          "manifest_key": "pk_dio_ege_L",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/StaticMeshes/pk_dio_ege_L.pk_dio_ege_L",
+          "slots": [
+            "M_pk_dio_ege_tripo",
+            "M_pk_dio_ege_found",
+            "M_pk_dio_ege_seam"
+          ],
+          "bounds_cm": [
+            -303.0,
+            -189.9,
+            -321.3,
+            0.0,
+            204.7,
+            591.0
+          ],
+          "triangles_lod0": 72535,
+          "triangles_source": 72535,
+          "materials": [
+            {
+              "slot": "M_pk_dio_ege_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/Materials/M_pk_dio_ege_tripo.M_pk_dio_ege_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_ege_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/Materials/M_pk_dio_ege_found.M_pk_dio_ege_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_ege_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/Materials/M_pk_dio_ege_seam.M_pk_dio_ege_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_ege_tripo: instancing usage set",
+            "M_pk_dio_ege_found: instancing usage set",
+            "M_pk_dio_ege_seam: instancing usage set"
+          ],
+          "textures": {
+            "Color_00ebe301-78a3-4356-b575-da3fe32195a8": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "NormalGL_00ebe301-78a3-4356-b575-da3fe32195a8": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "ORM_00ebe301-78a3-4356-b575-da3fe32195a8": {
+              "size": [
+                2048,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_ege_found_C": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_ege_found_N": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_NORMALMAP: 1>",
+              "srgb": "False",
+              "flip_green": "True"
+            },
+            "T_pk_dio_ege_found_ORM": {
+              "size": [
+                512,
+                512
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            },
+            "T_pk_dio_ege_seam_C": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_DEFAULT: 0>",
+              "srgb": "True",
+              "flip_green": "False"
+            },
+            "T_pk_dio_ege_seam_ORM": {
+              "size": [
+                1024,
+                2048
+              ],
+              "compression": "<TextureCompressionSettings.TC_MASKS: 2>",
+              "srgb": "False",
+              "flip_green": "False"
+            }
+          }
+        },
+        "R": {
+          "manifest_key": "pk_dio_ege_R",
+          "path": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_R/pk_dio_ege_R/StaticMeshes/pk_dio_ege_R.pk_dio_ege_R",
+          "slots": [
+            "M_pk_dio_ege_tripo",
+            "M_pk_dio_ege_found",
+            "M_pk_dio_ege_seam"
+          ],
+          "bounds_cm": [
+            0.0,
+            -190.0,
+            -321.3,
+            281.1,
+            204.5,
+            591.0
+          ],
+          "triangles_lod0": 49689,
+          "triangles_source": 49689,
+          "materials": [
+            {
+              "slot": "M_pk_dio_ege_tripo",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/Materials/M_pk_dio_ege_tripo.M_pk_dio_ege_tripo",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_ege_found",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/Materials/M_pk_dio_ege_found.M_pk_dio_ege_found",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            },
+            {
+              "slot": "M_pk_dio_ege_seam",
+              "material": "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/pk_dio_ege_L/Materials/M_pk_dio_ege_seam.M_pk_dio_ege_seam",
+              "parent": "/InterchangeAssets/gltf/MaterialInstances/MI_Default_Opaque.MI_Default_Opaque"
+            }
+          ],
+          "notes": [
+            "nanite was on -> off",
+            "M_pk_dio_ege_tripo: instancing usage set",
+            "M_pk_dio_ege_found: instancing usage set",
+            "M_pk_dio_ege_seam: instancing usage set",
+            "3 slots now use the L half's materials; 11 duplicate assets removed; 2 empty folders removed"
+          ]
+        }
+      },
+      "verify": {
+        "stills": {
+          "closed": {
+            "file": "verify/ege_ch1_closed.jpg",
+            "bytes": 293656,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_feel -SunturnNoHud -SunturnShot=10 -SunturnShotName=ege_ch1_closed -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/ege_ch1_closed.log"
+          },
+          "parted": {
+            "file": "verify/ege_ch1_parted.jpg",
+            "bytes": 282043,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_feel -SunturnPartDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=ege_ch1_parted -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/ege_ch1_parted.log"
+          },
+          "inside": {
+            "file": "verify/ege_ch1_inside.jpg",
+            "bytes": 283616,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_feel -SunturnEnterDiorama -SunturnNoHud -SunturnShot=10 -SunturnShotName=ege_ch1_inside -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/ege_ch1_inside.log"
+          },
+          "parted_w": {
+            "file": "verify/ege_ch1_parted_w.jpg",
+            "bytes": 278532,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_feel -SunturnPartDiorama -SunturnViewX=50.9 -SunturnNoHud -SunturnShot=10 -SunturnShotName=ege_ch1_parted_w -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/ege_ch1_parted_w.log"
+          },
+          "parted_e": {
+            "file": "verify/ege_ch1_parted_e.jpg",
+            "bytes": 287283,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_feel -SunturnPartDiorama -SunturnViewX=59.9 -SunturnNoHud -SunturnShot=10 -SunturnShotName=ege_ch1_parted_e -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/ege_ch1_parted_e.log"
+          },
+          "closed_b": {
+            "file": "verify/ege_ch1_closed_b.jpg",
+            "bytes": 293771,
+            "width": 1600,
+            "height": 900,
+            "switches": "-ResX=1600 -ResY=900 -RenderOffScreen -SunturnProbeFile=probe_feel -SunturnViewX=94.0 -SunturnNoHud -SunturnShot=10 -SunturnShotName=ege_ch1_closed_b -SunturnShotQuit",
+            "log": "Saved/TripoDiorama/logs/ege_ch1_closed_b.log"
+          }
+        },
+        "missing": [],
+        "how": "_tools/ue_silent.ps1 -Mode shot: UnrealEditor.exe -game, off-screen, one still per run; \"switches\" is what that run's command line carried (-Sunturn*, -ResX / -ResY, -RenderOffScreen), read from the engine log in \"log\""
+      }
+    }
+  },
+  "ue_import": {
+    "script": "_tools/import_tripo_diorama.py (run through _tools/ue_silent.ps1 -Mode import)",
+    "content_root": "/Game/Sunturn/Gen/TripoDiorama",
+    "gen_manifest": "Content/Sunturn/Data/gen_manifest.json",
+    "ok": true,
+    "errors": [],
+    "undo": "_tools/restore_standins.py (rewrites the slot entries from _work/gen_manifest_before_tripo_diorama.json)"
+  },
+  "report": "REPORT.md",
+  "ledger": "docs/legal/GENERATIONS.md, section 7",
+  "pilot": {
+    "what": "a free trial of the whole pipeline before any new building existed: an older generated house (pipeline/_explore/street_kit/round1/env_house_cumba/model_2k.glb, from an earlier round, not in this ledger) was split by an early version of the tools and imported as pk_dio_pilot_L / _R",
+    "where": "/Game/Sunturn/Gen/TripoDioramaTest; the slot pk_dio_ege pointed at it from 12:56 to 14:04 (+03:00)",
+    "stills": "three (Saved/SunturnDiagnostics-pilot_ch1_{closed,parted,inside}.txt, Saved/Screenshots ScreenShot00015-17)",
+    "removed": "the test content folder was deleted at 14:15:20 (+03:00); nothing of it is left under Content",
+    "order_note": "calls 2 and 3 were sent after this pilot and a raw look at call 1's model, before the first newly generated building had been cut or imported (first import 13:14:58)"
+  },
+  "key_handling": "The owner typed an OpenAPI key in the chat (13:47:11 +03:00). It was written to a one-line file in the session's temporary folder (outside the repository), used through TRIPO_API_KEY_FILE for calls 4-6 and the balance and usage reads, and the file was deleted at 14:15:20, 27 minutes later. It is in no file of this folder, the ledger, the logs or the scripts. The chat record on this PC holds it in plain text, so the owner is advised to renew the key in the Tripo panel. An older key file exists outside the project (%USERPROFILE%/.tripo/config.json, written 2026-11-30 00:19, before this round; not used or read here).",
+  "revisions": [
+    {
+      "date": "2026-11-30 (afternoon, +03:00)",
+      "why": "an independent read-only review (five reviewers, each finding re-checked by a second reader) of the first delivery",
+      "changed": [
+        "open pose: the cut panel is carried back to the room's depth (Y -0.60..+1.45, up to 5.40 m) wherever the closed building hides it, so the two cut faces are the side walls of pk_dio_*_in, which has none; before, the backdrop showed through beside the room in ege, kap and jpn (up to about 1 m2 with the camera 3-6 m to the side)",
+        "foundation: footprint = everything the building covers up to skirt_ref_z, bridged and filled; it ends at -0.01 m, so nothing of it shows above the ground; kzy's right half had no foundation under its outer third",
+        "proportions: a building too tall for the frame is now made smaller as a whole (ege, jpn, kzy) instead of pressed down; the ege clock is round again. kap stays pressed (x0.83 height, x0.64 depth): the cone needs it",
+        "kap: the seam moved 0.22 m onto the door's middle; prg: the unseen back ledge that swung into the room's gears is cut off at 1.50 m",
+        "the generator's own vertex normals are written back onto its surface (they were recomputed before)",
+        "the gilded strip no longer lies on the panel (inner loops and the ground line), the panel sits 1 mm behind the cut plane (no z-fight), hollows of open air (prg's balcony) stay open, loose ground flakes (jpn) removed",
+        "the five raw downloads renamed with a leading dot (bytes unchanged) so the project's editor setup does not import them",
+        "tools hardened (import as one transaction per building, the runner's exit codes, the paid-call guard), a numeric check _tools/check_halves.py added"
+      ],
+      "previous_halves": "the first delivery's halves are superseded; their hashes are in docs/legal/GENERATIONS.md section 7 only as history"
+    }
+  ]
+}

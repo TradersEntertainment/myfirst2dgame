@@ -1,0 +1,12 @@
+{
+  "_note": "Chapter IV: the Venetian Gothic canal palace. The generator delivered it with the flowered balcony front on +X, so it is turned -90 degrees to face -Y. A ledge on its back reached 1.94 m behind the pivot and swung into the room's side gears in the open pose; the trim plane cuts the unseen back away at 1.50 m, and front_back_raw pins the wall block to what was measured before the trim (the flat cut would otherwise be taken for the back wall).",
+  "id": "pk_dio_prg",
+  "src": "../_raw/pk_dio_prg/.pk_dio_prg_tripo_raw.glb",
+  "out_dir": "..",
+  "work_dir": "../_work",
+  "trim_planes_raw": [[-0.2285, 0.0, 0.0, -1.0, 0.0, 0.0]],
+  "yaw_deg": -90.0,
+  "front_back_raw": [-0.19802, 0.22497],
+  "panel_rgb": [0.30, 0.08, 0.11],
+  "found_rgb": [0.72, 0.68, 0.60]
+}

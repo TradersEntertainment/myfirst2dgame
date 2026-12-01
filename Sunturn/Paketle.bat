@@ -143,6 +143,28 @@ echo.
 >> "%LOG_FILE%" echo.
 if exist "%STAGE%\" rmdir /s /q "%STAGE%"
 
+rem ---- 1b. guard (v1.0): the generated pieces the game loads by path must point at their own meshes - the ten
+rem  hero-building halves (tripo_diorama) and the five townspeople (tripo_npcs). A normal editor start (without
+rem  SUNTURN_SETUP_DISABLE=1) can repoint or drop them, and a package made then shows stand-ins or nobody. Both
+rem  checks only read; a failure stops here and names the fix.
+if not defined PY goto guards_done
+"%PY%" -I "%~dp0SourceAssets\meshes\tripo_diorama\_tools\use_hero_buildings.py" --check >> "%LOG_FILE%" 2>&1
+if errorlevel 1 goto guard_failed
+"%PY%" -I "%~dp0SourceAssets\meshes\tripo_npcs\_tools\use_npcs.py" --check >> "%LOG_FILE%" 2>&1
+if errorlevel 1 goto guard_failed
+>> "%LOG_FILE%" echo guard: hero buildings and townspeople are in gen_manifest.json
+goto guards_done
+:guard_failed
+echo  HATA: Kahraman binalar ya da kasabalilar oyunun listesinde yerinde degil (ayrinti gunlukte).
+echo  ERROR: the hero buildings or the townspeople are not in the game's manifest (details in the log).
+echo  Duzeltmek icin / to fix, then package again:
+echo    "%PY%" -I "%~dp0SourceAssets\meshes\tripo_diorama\_tools\use_hero_buildings.py"
+echo    "%PY%" -I "%~dp0SourceAssets\meshes\tripo_npcs\_tools\use_npcs.py"
+>> "%LOG_FILE%" echo ERROR guard: a generated piece is not in gen_manifest.json (see the check lines above)
+set "RESULT=guard"
+goto failure
+:guards_done
+
 rem ---- 2. BuildCookRun ----
 rem  -project= [doc]  -clientconfig=Shipping [doc]  -platform=Win64 [unv]
 rem  -build -cook -stage -pak [unv]   -iostore [unv] (utoc/ucas containers; the 5.x default for pak)
@@ -169,7 +191,7 @@ rem ---- 4. cook check: every string-loaded path is cooked (warning only) ----
 set "COOKWARN=0"
 if not defined PY goto cook_skip
 if not exist "%DATA_DIR%\gen_manifest.json" goto cook_skip
-"%PY%" "%REPO%\tools\version.py" cook-check --repo "%REPO%" --manifest "%DATA_DIR%\gen_manifest.json" --cooked "%~dp0Saved\Cooked\Windows" > "%LOG_DIR%\SunturnCookCheck.txt" 2>&1
+"%PY%" "%REPO%\tools\version.py" cook-check --repo "%REPO%" --manifest "%DATA_DIR%\gen_manifest.json" --cooked "%~dp0Saved\Cooked\Windows" --utoc "%GAME%\Sunturn\Content\Paks\Sunturn-Windows.utoc" > "%LOG_DIR%\SunturnCookCheck.txt" 2>&1
 if errorlevel 1 set "COOKWARN=1"
 type "%LOG_DIR%\SunturnCookCheck.txt" >> "%LOG_FILE%"
 goto cook_done

@@ -1,0 +1,291 @@
+{
+  "round": "tripo_npcs",
+  "title": "Five townspeople (NPCs), one per country",
+  "date": "2026-12-01",
+  "made_on": "the owner's PC, in a Claude Code session, through the Tripo Studio MCP",
+  "order": {
+    "from": "the owner, 2026-12-01 (pasted order 'GUNDONDU · SUNTURN — TAM SURUM (v1.0) TAMAMLAMA SPRINTI', phase 2)",
+    "call_cap": 10,
+    "rules": [
+      "only the five country NPCs (and, if needed, one or two key props) may be generated",
+      "HD v3.1, 2K PBR, delight on, a hand-painted gouache / watercolour look",
+      "one task at a time (no parallel burst), at most 10 paid calls in all (5 NPCs + 2-3 retries)",
+      "save every GLB under SourceAssets/meshes/tripo_npcs and keep this manifest",
+      "never regenerate or re-rig the r3_e character; never overwrite /Game/Sunturn/Gen/TripoDiorama"
+    ]
+  },
+  "preflight": {
+    "balance": "NOT READABLE: the Tripo Studio MCP has no balance, quota or price tool (same as the diorama round)",
+    "reference_cost_per_call": "HD base 15 + 2K texture 10 + PBR 5 = 30 credits (reference rule, not a charge read from the account)",
+    "prompt_check": "_tools/check_npc_prompts.py (the diorama round's prompt_rules.py): all five OK before the first call"
+  },
+  "paid_calls": [
+    {
+      "n": 1,
+      "npc": "pk_npc_ege",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "task_id": "01a22f5b-8af9-7382-87c9-60332dff61b3",
+      "submitted_utc": "2026-12-01T02:07:38Z",
+      "status": "success",
+      "idempotency_key": "npc-coast-baker-20261201-a",
+      "finished_utc": "2026-12-01T02:09:06Z",
+      "model_id": "01a22f5c-e4e4-70be-968d-c6795986d347",
+      "credits": "not reported by the MCP (reference rule: 30)",
+      "raw_file": "_raw/pk_npc_ege/.pk_npc_ege_tripo_raw.glb",
+      "raw_bytes": 4105780,
+      "raw_sha1": "317dec696fb748aabe5bddd702c6ede9f3cad6a2"
+    },
+    {
+      "n": 2,
+      "npc": "pk_npc_kap",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "task_id": "01a22f5e-33db-715a-bfa9-1d90eea2bc30",
+      "submitted_utc": "2026-12-01T02:10:32Z",
+      "status": "success",
+      "idempotency_key": "npc-valley-balloonist-20261201-a",
+      "finished_utc": "2026-12-01T02:11:30Z",
+      "model_id": "01a22f5f-162a-77b0-832c-4251186851cc",
+      "credits": "not reported by the MCP (reference rule: 30)",
+      "raw_file": "_raw/pk_npc_kap/.pk_npc_kap_tripo_raw.glb",
+      "raw_bytes": 4307208,
+      "raw_sha1": "7a2e297f72a895b028a905d4d8dbb9d702a82f66"
+    },
+    {
+      "n": 3,
+      "npc": "pk_npc_jpn",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "task_id": "01a22f60-3042-7264-9f41-c4ebe39f1c18",
+      "submitted_utc": "2026-12-01T02:12:42Z",
+      "status": "success",
+      "idempotency_key": "npc-mountain-nun-20261201-a",
+      "finished_utc": "2026-12-01T02:14:17Z",
+      "model_id": "01a22f61-a17d-7673-9654-ecad05250f44",
+      "credits": "not reported by the MCP (reference rule: 30)",
+      "raw_file": "_raw/pk_npc_jpn/.pk_npc_jpn_tripo_raw.glb",
+      "raw_bytes": 3706052,
+      "raw_sha1": "f2cbacdbc24f520d7ccbc5bec80203bd97c0f61c"
+    },
+    {
+      "n": 4,
+      "npc": "pk_npc_prg",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "task_id": "01a22f61-ff62-7d27-b643-6d38a7fd939a",
+      "submitted_utc": "2026-12-01T02:14:41Z",
+      "status": "success",
+      "idempotency_key": "npc-city-neighbour-20261201-a",
+      "finished_utc": "2026-12-01T02:16:59Z",
+      "model_id": "01a22f64-1d28-74dd-8f58-f0470fd4cca8",
+      "credits": "not reported by the MCP (reference rule: 30)",
+      "raw_file": "_raw/pk_npc_prg/.pk_npc_prg_tripo_raw.glb",
+      "raw_bytes": 3235836,
+      "raw_sha1": "4623e40dbe2f713a8191bfa9c834ba45fd953415"
+    },
+    {
+      "n": 5,
+      "npc": "pk_npc_kzy",
+      "tool": "Tripo Studio MCP tripo_text_to_model",
+      "task_id": "01a22f64-d9d9-7616-9927-3b279ff5f08f",
+      "submitted_utc": "2026-12-01T02:17:48Z",
+      "status": "success",
+      "idempotency_key": "npc-fjord-keeper-20261201-a",
+      "finished_utc": "2026-12-01T02:19:00Z",
+      "model_id": "01a22f65-f2d5-7d80-b5d0-f9fa294508f5",
+      "credits": "not reported by the MCP (reference rule: 30)",
+      "raw_file": "_raw/pk_npc_kzy/.pk_npc_kzy_tripo_raw.glb",
+      "raw_bytes": 3815748,
+      "raw_sha1": "28e766e631e4a4a8620b6e51021c5fb82bc72f09"
+    }
+  ],
+  "npcs": {
+    "pk_npc_ege": {
+      "fitted": ".pk_npc_ege.glb",
+      "fitted_bytes": 6830720,
+      "fitted_sha1": "7ead7639cfeedffc815e00fc17c231ce6b977b95",
+      "height_m": 1.72,
+      "yaw_deg": -90,
+      "triangles": 116774,
+      "bounds_min_m": [
+        0,
+        448,
+        0,
+        411,
+        0
+      ],
+      "bounds_max_m": [
+        0,
+        527,
+        0,
+        256,
+        1,
+        72
+      ],
+      "fit_report": "_work/pk_npc_ege_fit.json",
+      "unreal": {
+        "path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/_pk_npc_ege/StaticMeshes/_pk_npc_ege._pk_npc_ege",
+        "slots": [
+          "M_pk_npc_ege_tripo"
+        ],
+        "bounds_cm": [
+          -44.8,
+          -25.6,
+          0.0,
+          52.7,
+          41.1,
+          172.0
+        ]
+      }
+    },
+    "pk_npc_kap": {
+      "fitted": ".pk_npc_kap.glb",
+      "fitted_bytes": 6295280,
+      "fitted_sha1": "f1647490fc09b1f8e24af79832e66f43fa36ed1b",
+      "height_m": 1.68,
+      "yaw_deg": -90,
+      "triangles": 115868,
+      "bounds_min_m": [
+        0,
+        384,
+        0,
+        215,
+        0
+      ],
+      "bounds_max_m": [
+        0,
+        374,
+        0,
+        211,
+        1,
+        68
+      ],
+      "fit_report": "_work/pk_npc_kap_fit.json",
+      "unreal": {
+        "path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_kap/_pk_npc_kap/StaticMeshes/_pk_npc_kap._pk_npc_kap",
+        "slots": [
+          "M_pk_npc_kap_tripo"
+        ],
+        "bounds_cm": [
+          -38.4,
+          -21.1,
+          0.0,
+          37.4,
+          21.5,
+          168.0
+        ]
+      }
+    },
+    "pk_npc_jpn": {
+      "fitted": ".pk_npc_jpn.glb",
+      "fitted_bytes": 6461376,
+      "fitted_sha1": "48d0ef852d0029a151adbf0edb51a62f6f17afa1",
+      "height_m": 1.6,
+      "yaw_deg": -90,
+      "triangles": 117230,
+      "bounds_min_m": [
+        0,
+        313,
+        0,
+        342,
+        0
+      ],
+      "bounds_max_m": [
+        0,
+        296,
+        0,
+        228,
+        1,
+        6
+      ],
+      "fit_report": "_work/pk_npc_jpn_fit.json",
+      "unreal": {
+        "path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_jpn/_pk_npc_jpn/StaticMeshes/_pk_npc_jpn._pk_npc_jpn",
+        "slots": [
+          "M_pk_npc_jpn_tripo"
+        ],
+        "bounds_cm": [
+          -31.3,
+          -22.8,
+          0.0,
+          29.6,
+          34.2,
+          160.0
+        ]
+      }
+    },
+    "pk_npc_prg": {
+      "fitted": ".pk_npc_prg.glb",
+      "fitted_bytes": 6043272,
+      "fitted_sha1": "9e34f8984a338e9168576762033057868eee37a5",
+      "height_m": 1.62,
+      "yaw_deg": -90,
+      "triangles": 118810,
+      "bounds_min_m": [
+        0,
+        299,
+        0,
+        333,
+        0
+      ],
+      "bounds_max_m": [
+        0,
+        303,
+        0,
+        219,
+        1,
+        62
+      ],
+      "fit_report": "_work/pk_npc_prg_fit.json",
+      "unreal": {
+        "path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_prg/_pk_npc_prg/StaticMeshes/_pk_npc_prg._pk_npc_prg",
+        "slots": [
+          "M_pk_npc_prg_tripo"
+        ],
+        "bounds_cm": [
+          -29.9,
+          -21.9,
+          0.0,
+          30.3,
+          33.3,
+          162.0
+        ]
+      }
+    },
+    "pk_npc_kzy": {
+      "fitted": ".pk_npc_kzy.glb",
+      "fitted_bytes": 5826712,
+      "fitted_sha1": "e79f6b20df514d2e63a276dda38931f2994e1dd1",
+      "height_m": 1.74,
+      "yaw_deg": -90,
+      "triangles": 116072,
+      "bounds_min_m": [
+        0,
+        382,
+        0,
+        35,
+        0
+      ],
+      "bounds_max_m": [
+        0,
+        379,
+        0,
+        281,
+        1,
+        74
+      ],
+      "fit_report": "_work/pk_npc_kzy_fit.json",
+      "unreal": {
+        "path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_kzy/_pk_npc_kzy/StaticMeshes/_pk_npc_kzy._pk_npc_kzy",
+        "slots": [
+          "M_pk_npc_kzy_tripo"
+        ],
+        "bounds_cm": [
+          -38.2,
+          -28.1,
+          0.0,
+          37.9,
+          35.0,
+          174.0
+        ]
+      }
+    }
+  }
+}

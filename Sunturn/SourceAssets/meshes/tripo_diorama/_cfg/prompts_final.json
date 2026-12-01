@@ -1,0 +1,54 @@
+{
+  "params": {
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+  },
+  "buildings": {
+    "pk_dio_prg": {
+      "order": 1,
+      "idempotency_key": "hero-building-canal-palace-20261130-a",
+      "prompt_text": "A narrow two-storey Venetian Gothic canal town palace as one single free-standing building, complete on all four sides with closed walls and roof. The front is mirror-symmetrical: the left half mirrors the right half, with a pointed-arch stone doorway and a two-leaf wooden door exactly in the middle. About 5.3 m wide, 5.6 m tall to the top of the roof and only 3 m deep, at true human scale, the door about 2.1 m tall; the walls end in a clean level line at the bottom. Peach and rose lime-stucco walls with white stone trim and corner quoins. Tall pointed Gothic arched windows with white stone tracery in mirrored pairs on both storeys. Above the door a small stone balcony with a carved balustrade and window boxes full of red and pink flowers. A row of small quatrefoil openings under the eaves and a low hipped roof of terracotta tiles. A band of darker weathered stone at the foot. Deeply modelled front with recessed windows and door; plain finished side and back walls. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+      "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, dome, clock face, statues, coat of arms, house number",
+      "prompt_code_points": 1220,
+      "negative_code_points": 488
+    },
+    "pk_dio_kap": {
+      "order": 2,
+      "idempotency_key": "hero-building-rock-house-20261130-a",
+      "prompt_text": "A Cappadocian fairy-chimney rock house: one single free-standing dwelling carved into a cone of volcanic tuff, complete on all sides. The rock is a broad cone, oval in plan and wider than it is deep, narrowing from its full width at the foot to a neck under a dark basalt cap stone that overhangs like a hat. The front is mirror-symmetrical, with a round-arched doorway in a dressed-stone frame and a weathered two-leaf walnut door exactly in the middle at the foot. About 5.3 m wide at the foot, 5.6 m tall to the top of the cap and only 3 m deep, at true human scale, the door about 2.1 m tall; the rock ends in a clean level line at the bottom. Rose and warm terracotta-pink tuff with paler bone-coloured bands, tool marks of the carving softened by wind, soot-dark stains above the openings. Small deep arched window niches in mirrored pairs on two levels, with carved stone surrounds; a row of small square pigeon-loft holes near the top; a carved stone band above the door. One solid carved rock, no brick or block courses. Deeply modelled front; plain weathered rock on the sides and back. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+      "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, brick courses, block masonry, castle, tower battlements, balloons, stairs, jars",
+      "prompt_code_points": 1337,
+      "negative_code_points": 514
+    },
+    "pk_dio_jpn": {
+      "order": 3,
+      "idempotency_key": "hero-building-gatehouse-20261130-a",
+      "prompt_text": "A small two-storey Japanese temple gatehouse (romon) as one single free-standing building, complete on all four sides with closed walls and roof. The front is mirror-symmetrical: three bays, with a two-leaf latticed wooden gate door closed in the middle bay, so that no post stands on the centre line. About 5.3 m wide, 5.6 m tall to the roof ridge and only 3 m deep, at true human scale, the door about 2.1 m tall; the building ends in a clean level line at the bottom on a low cut-stone footing. A gently curved hip-and-gable roof of dark charcoal-blue ceramic tiles with upturned eave corners and wide eaves on timber brackets. Round posts and beams in weathered vermilion-red lacquer, worn darker at the edges, over white plaster panels. On the upper storey a low red balustraded gallery and white paper shoji lattice windows in mirrored pairs; a small pent roof of the same dark tiles between the storeys. A little moss on the stone footing. Deeply modelled front; plain finished side and back walls. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+      "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, torii gate, pagoda tiers, name plaque, lanterns, statues, dragons, gilding, steps",
+      "prompt_code_points": 1246,
+      "negative_code_points": 516
+    },
+    "pk_dio_kzy": {
+      "order": 4,
+      "idempotency_key": "hero-building-boathouse-20261130-a",
+      "prompt_text": "A Norwegian fjord boathouse cabin (rorbu) as one single free-standing building, complete on all four sides with closed walls and roof. Its steep gable end faces the viewer with the roof ridge on the centre line. The front is mirror-symmetrical, with a wide two-leaf plank boat door, tarred dark brown, exactly in the middle. About 5.3 m wide, 5.6 m tall to the roof ridge and only 3 m deep, at true human scale, the door about 2.1 m tall; the walls end in a clean level line at the bottom on a low dark stone foundation, without stilts. Vertical timber plank cladding painted weathered red-oxide. Chalk-white window frames, corner boards and wide white bargeboards drawing the gable triangle. One small-paned window each side of the door and one small window high in the gable, their panes painted warm amber as if lamplit. A steep roof under a thick cap of soft blue-white snow, snow on the sills and on the small hood above the door. A dull brass latch on the door. Deeply modelled front; plain finished side and back walls. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+      "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, stilts, piles, boats, nets, barrels, drying racks, festive lights, bright fire-engine red",
+      "prompt_code_points": 1267,
+      "negative_code_points": 524
+    },
+    "pk_dio_ege": {
+      "order": 5,
+      "idempotency_key": "hero-building-town-house-20261130-a",
+      "prompt_text": "A two-storey Aegean coastal town house, the workshop of a watchmaker and a small bakery, as one single free-standing building complete on all four sides with closed walls and roof. The front is mirror-symmetrical: the left half mirrors the right half, with an arched two-leaf door exactly in the middle. About 5.3 m wide, 5.6 m tall to the top of the roof and only 3 m deep, at true human scale, the door about 2.1 m tall; the walls end in a clean level line at the bottom. Whitewashed lime-plaster walls over a low course of pale rubble stone. Cobalt-blue wooden louvred shutters, blue window frames and a blue door. A low hipped roof of terracotta barrel tiles with wide eaves on carved timber brackets. Magenta bougainvillea climbs both front corners and arches over the door. A large round brass wall clock with plain hour marks and no numerals hangs on the centre line above the door, between two shuttered upper windows. On the ground floor one small shop window each side of the door, with bread loaves on a shelf on one side and small brass clocks on the other. Deeply modelled front with recessed windows and door; plain finished side and back walls. Real architectural proportions, weathered and lived-in. Surfaces painted like the background art of a hand-painted animated film: soft gouache and watercolour washes, warm clear colours, gentle brush variation, matte. Neutral even lighting.",
+      "negative_prompt": "ground plane, base plate, pedestal, terrain, pavement, street, grass, trees, fence, people, animals, text, letters, numbers, numerals, signage lettering, calligraphy, logo, watermark, flag, cross, crescent, star, multiple separate objects, cutaway interior, open interior, missing walls, ruin, toy, chibi, cute, clay, plasticine, chunky rounded forms, miniature, low poly, plastic, glossy, neon colours, baked shadows, harsh lighting, blue dome, off-centre chimney, outside stair, hanging sign",
+      "prompt_code_points": 1400,
+      "negative_code_points": 493
+    }
+  }
+}

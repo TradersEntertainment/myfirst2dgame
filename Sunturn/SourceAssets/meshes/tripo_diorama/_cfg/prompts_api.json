@@ -1,0 +1,28 @@
+{
+  "_about": "The same three requests as in prompts.json, shortened for the Tripo OpenAPI v3 (POST https://openapi.tripo3d.ai/v3/generation/text-to-model: prompt up to 1024 characters, negative prompt up to 255). Used after the Studio MCP's billing service failed on the third call and the owner said to go on with his API key (2026-11-30). The key itself is never written into this folder.",
+  "params": {
+    "model": "v3.1-20260211",
+    "texture": true,
+    "pbr": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "quad": false,
+    "face_limit": 120000
+  },
+  "style_clause": "Real proportions, weathered. Surfaces painted like a hand-painted animated film background: soft gouache and watercolour washes, warm clear colours, matte. Even lighting.",
+  "negative_common": "ground plane, base plate, terrain, grass, trees, people, text, letters, numbers, logo, multiple objects, cutaway interior, missing walls, toy, chibi, clay, plasticine, miniature, low poly, glossy, neon colours",
+  "buildings": {
+    "pk_dio_jpn": {
+      "negative_extra": "torii, pagoda, lanterns, statues",
+      "prompt": "A small two-storey Japanese temple gatehouse (romon), one single free-standing building complete on all four sides, closed walls and roof. Mirror-symmetrical front with three bays and a two-leaf latticed wooden gate door closed in the middle bay, no post on the centre line. About 5.3 m wide, 5.6 m tall to the roof ridge and only 3 m deep, true human scale, door 2.1 m tall; level bottom edge on a low cut-stone footing. Gently curved hip-and-gable roof of dark charcoal-blue ceramic tiles with upturned eave corners, wide eaves on timber brackets. Round posts and beams in weathered vermilion-red lacquer, worn darker at the edges, over white plaster panels. Upper storey with a low red balustraded gallery and white paper shoji lattice windows in mirrored pairs; a small pent roof of the same tiles between the storeys. Deeply modelled front."
+    },
+    "pk_dio_kzy": {
+      "negative_extra": "stilts, boats, nets, barrels",
+      "prompt": "A Norwegian fjord boathouse cabin (rorbu), one single free-standing building complete on all four sides, closed walls and roof. Its steep gable end faces the viewer, ridge on the centre line. Mirror-symmetrical front with a wide two-leaf plank boat door, tarred dark brown, exactly in the middle. About 5.3 m wide, 5.6 m tall to the ridge and only 3 m deep, true human scale, door 2.1 m tall; level bottom edge on a low dark stone foundation, no stilts. Vertical timber plank cladding painted weathered red-oxide. Chalk-white window frames, corner boards and wide white bargeboards drawing the gable triangle. A small-paned window each side of the door and one high in the gable, panes painted warm amber as if lamplit. Steep roof under a thick cap of soft blue-white snow, snow on the sills and on the small hood above the door. Deeply modelled front."
+    },
+    "pk_dio_ege": {
+      "negative_extra": "blue dome, outside stair, hanging sign",
+      "prompt": "A two-storey Aegean coastal town house, a watchmaker's workshop and bakery, one single free-standing building complete on all four sides, closed walls and roof. Mirror-symmetrical front with an arched two-leaf door exactly in the middle. About 5.3 m wide, 5.6 m tall to the roof top and only 3 m deep, true human scale, door 2.1 m tall; level bottom edge. Whitewashed lime-plaster walls over a low course of pale rubble stone. Cobalt-blue louvred shutters, blue window frames and a blue door. Low hipped roof of terracotta barrel tiles, wide eaves on carved brackets. Magenta bougainvillea climbs both front corners and arches over the door. A large round brass wall clock with plain hour marks, no numerals, centred above the door between two shuttered upper windows. A shop window each side of the door: bread loaves in one, brass clocks in the other."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "_note": "Chapter II: the fairy-chimney rock house. The door is on the generator's +X side; the cone is turned -104 degrees so the door looks at the viewer, and the seam is moved 0.22 m to the right of the outline's middle, onto the door's own middle, so the cut runs between the door leaves (the cone leans: its outline is not centred on its door). The generator added a thin sheet of ground beside the cone (raw +Y) and under it; the trim plane and ground_cut_raw_z remove it. A cone has no wall planes, so the whole outline is fitted to the slot width. NOT TO SCALE: at that width the cone would be 7.2 m tall and 5.0 m deep; it is pressed to 6.0 m (height x0.83) and to 3.2 m of depth (x0.64) to stay inside the camera's frame and the slot. Its door and window arches are therefore 17 % squat.",
+  "id": "pk_dio_kap",
+  "src": "../_raw/pk_dio_kap/.pk_dio_kap_tripo_raw.glb",
+  "out_dir": "..",
+  "work_dir": "../_work",
+  "trim_planes_raw": [[0.0, 0.30, 0.0, 0.0, 1.0, 0.0]],
+  "yaw_deg": -104.0,
+  "ground_cut_raw_z": -0.470,
+  "fit_width": "total",
+  "seam_offset": 0.22,
+  "body_band": [0.04, 0.30],
+  "stretch_z": 0.83,
+  "panel_rgb": [0.33, 0.13, 0.09],
+  "found_rgb": [0.80, 0.56, 0.44],
+  "found_style": "rock"
+}

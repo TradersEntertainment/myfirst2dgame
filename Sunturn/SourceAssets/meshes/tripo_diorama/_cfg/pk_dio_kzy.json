@@ -1,0 +1,15 @@
+{
+  "_note": "Chapter V: the fjord boathouse (rorbu), gable end to the viewer; its door is on the generator's +X side. The gable is tall for its width, so the wall block is fitted narrower than the slot's 5.3 m and the whole building is then made a little smaller still, so the ridge stays inside the camera's frame without pressing the facade. The cabin stands on separate boulders with open bays between them: the foundation's footprint is taken up to 0.45 m, where the wall ring closes the bays (a footprint from the boulders alone left the right half without foundation under its outer third).",
+  "id": "pk_dio_kzy",
+  "src": "../_raw/pk_dio_kzy/.pk_dio_kzy_tripo_raw.glb",
+  "out_dir": "..",
+  "work_dir": "../_work",
+  "yaw_deg": -90.0,
+  "body_width": 4.7,
+  "body_band": [0.12, 0.40],
+  "front_wall_y": -1.15,
+  "skirt_ref_z": 0.45,
+  "panel_rgb": [0.06, 0.19, 0.23],
+  "found_rgb": [0.33, 0.34, 0.37],
+  "found_style": "rock"
+}
