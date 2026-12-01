@@ -531,8 +531,8 @@ private:
 struct LabFrameKeys {
     std::int32_t preset = 0;      // 1 / 2: the run-up choice; 3 / 4 / 5: the jump-length choice
     bool page_toggle = false;     // T / pad View: the rumble test page
-    bool nav_left = false;        // arrows / d-pad: the page's previous / next / play all / floor;
-    bool nav_right = false;       //   up also switches the camera 21 m <-> 15 m while the page is closed
+    bool nav_left = false;        // arrows / d-pad: the page's previous / next / play all / floor (the rework 15.4: no key
+    bool nav_right = false;       //   changes the camera any more)
     bool nav_up = false;
     bool nav_down = false;
     bool confirm = false;         // Enter: the page plays the current item (so does jump)
@@ -797,7 +797,8 @@ struct LabMeasures {
 // the cap or the copy, or its hour is gone) shows one short line beside it after she has stood within 2 m of
 // it for 60 s; it goes when she moves on. Presentation and records only: no rule of the body or the strike
 // reads it; the world reset of "again" is the lab's (like E's teleport).
-constexpr std::int32_t lab_goal_hint_steps = 60 * 120;   // 60 s near the same lamp
+constexpr std::int32_t lab_goal_hint_steps = 60 * 120;   // pass J's 60 s near the same lamp; since the v1.0 sprint the hint
+                                                         // comes after 360 steps (180 at a dead end; a refusal at once)
 constexpr float lab_goal_hint_reach = 2.0f;               // m from her feet to the lamp (x)
 constexpr std::int32_t lab_goal_dusk_steps = 3 * 120;     // the sky's slide to dusk (and back on "again")
 constexpr float lab_goal_dusk_hour = 19.25f;
@@ -827,7 +828,7 @@ struct LabGoal {
     bool dead_end = false;        // a counted lamp can no longer be lit
     std::int32_t near_lamp = -1;  // the lamp she stands near that her pole cannot light now
     std::int32_t near_steps = 0;
-    GoalHint hint = GoalHint::None;   // shown once near_steps reaches lab_goal_hint_steps
+    GoalHint hint = GoalHint::None;   // shown once near_steps reaches 360 (180 at a dead end: the v1.0 sprint)
     std::int32_t dusk = 0;        // 0 .. lab_goal_dusk_steps: the sky's slide (presentation)
     std::int32_t ring_left = 0;   // the bells' own ring (presentation)
 };

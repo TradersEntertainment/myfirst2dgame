@@ -784,8 +784,11 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
     const bool was_ground = prev_phase_ == 0;
     const float raw = (ready_ && s.grounded && was_ground) ? (s.vx - prev_vel_.x) / step_s : 0.0f;
     spring_to(accel_, raw, 60.0f, 1.0f);
-    // (a stop is a brace she chooses, never a pitch backward: pass L2. There the lean her braking gives is small)
-    const bool stopping = ground_state_ == figure_detail::ground_skid || stop_age_ < 30;
+    // (a stop is a brace she chooses, never a pitch backward: pass L2. There the lean her braking gives is small. The
+    // rework's stop takes half her speed on its first step: the release itself counts as stopping, or that one step's
+    // braking would pitch her trunk back at a stroke before the brace begins)
+    const bool releasing = s.grounded && f.move == 0.0f && s.speed < prev_speed_ && prev_speed_ >= 2.5f && !s.reversing;
+    const bool stopping = ground_state_ == figure_detail::ground_skid || stop_age_ < 30 || releasing;
     const float cap = s.reversing || brake_.x > 0.3f ? 0.36f : (stopping ? 0.06f : 0.19f);
     float lean_target = st::clamp_of(accel_.x * 0.0042f, -cap, cap);
     if (!s.grounded) lean_target = 0.0f;
@@ -1365,11 +1368,12 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
             if (ft.planted) {
                 ft.sliding = true;
             } else if (i == skid_front_) {
-                // the foot in the air comes down ahead of her, heel first
-                begin_timed_swing(i, travel_ * brace_front, 5, 0.03f, swing_place);
+                // the foot in the air comes down ahead of her, heel first. The rework's stop is 4 steps (REWORK 4): the
+                // foot comes down in 2 (pass L: 5), so it is on the ground while she still slides and brakes her
+                begin_timed_swing(i, travel_ * brace_front, 2, 0.03f, swing_place);
                 ft.swing_pitch = 15.0f * deg;
             } else {
-                begin_timed_swing(i, travel_ * brace_rear, 6, 0.03f, swing_place);
+                begin_timed_swing(i, travel_ * brace_rear, 3, 0.03f, swing_place);   // (pass L: 6)
                 ft.swing_pitch = -18.0f * deg;
             }
         }
@@ -1563,10 +1567,14 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
                 max_skid_ = st::max_of(max_skid_, ft.skid);
                 ft.plant_y = foot_ground(f.collision, ft.plant_x, b.pos.y);
                 pitch_target = (front ? 15.0f : -24.0f) * deg;
-                // (the heel that brakes her throws dust on ahead of it: at once, and while it slides)
-                if (front && !s.hard_recovery && (stop_age_ == 0 || stop_age_ % 5 == 2)) {
+                // (the heel that brakes her throws dust on ahead of it: at once, and while it slides; the rework's stop
+                // is over in 4 steps, so while the front foot is still coming down the planted one is the brake)
+                const bool brakes = front || !feet_[static_cast<std::size_t>(skid_front_)].planted;
+                // (the stop's clock has counted its first step when the feet are read here: the first two steps of the skid
+                // throw dust, then every fifth; pass L's "stop_age_ == 0" was never met, its 9-step skid reached the fifth)
+                if (brakes && !s.hard_recovery && (stop_age_ <= 2 || stop_age_ % 5 == 2)) {
                     const float hard = st::smoothstep(2.6f, 5.6f, skid_speed_);
-                    puff_ = FigurePuff{st::Vec2{ft.plant_x + travel_ * 0.04f, ft.plant_y}, (stop_age_ == 0 ? 0.30f : 0.20f) + 0.22f * hard, 0.7f * travel_};
+                    puff_ = FigurePuff{st::Vec2{ft.plant_x + travel_ * 0.04f, ft.plant_y}, (stop_age_ <= 1 ? 0.30f : 0.20f) + 0.22f * hard, 0.7f * travel_};
                 }
             } else if (ground_state_ == ground_brake) {
                 // (the braking foot comes down on its heel and rolls flat, then up onto its ball as her weight leaves

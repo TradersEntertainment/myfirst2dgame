@@ -249,29 +249,34 @@ void test_strip_seamless(Suite& s) {
     s.expect(w.body().pos.x < 30.6f && std::fabs(w.body().pos.y) < 1.0e-4f, "the 0.6 m wall stops a walk");
 }
 
+// The rework (2026-12-01): since the v1.0 sprint probe_feel.json is chapter I's own hand-edited data; the lab's own strip,
+// which feel_tool probe-json writes whole, is probe_lab.json (every record replays on it: -SunturnProbeFile=probe_lab).
+// Of chapter I the generator owns only version, demo, looks and strike (feel_tool probe-owned compares them in the
+// Makefile); here: the lab's probe is the compiled strip and camera, chapter I reads cleanly and keeps the compiled zone 2.
 void test_probe_feel_json(Suite& s) {
     if (g_data_dir.empty()) {
         s.expect(false, "--data <Content/Sunturn/Data> is needed");
         return;
     }
     std::string text;
-    s.expect(read_file(g_data_dir + "/probe_feel.json", text), "probe_feel.json is readable");
+    s.expect(read_file(g_data_dir + "/probe_lab.json", text), "probe_lab.json is readable");
     stdemo::Strip strip;
     stdemo::LabCameraParams cam;
     std::vector<std::string> msgs;
     const bool ok = stdemo::read_probe_feel(text, strip, cam, msgs);
-    s.expect(ok, "probe_feel.json reads without error");
+    s.expect(ok, "probe_lab.json reads without error");
     s.expect(msgs.empty(), "no messages (" + st::fmt_int(static_cast<std::int64_t>(msgs.size())) + ")" + (msgs.empty() ? "" : ": " + msgs[0]));
     std::string why;
-    s.expect(stdemo::strip_equal(strip, stdemo::default_strip(), why), "probe_feel.json's collision and strip == default_strip() " + why);
+    s.expect(stdemo::strip_equal(strip, stdemo::default_strip(), why), "probe_lab.json's collision and strip == default_strip() " + why);
     const stdemo::LabCameraParams d;
     s.expect(cam.distance == d.distance && cam.zone_distance == d.zone_distance && cam.fov_v == d.fov_v && cam.height == d.height &&
-                 cam.target_height == d.target_height && cam.look_walk == d.look_walk && cam.look_run == d.look_run,
-             "probe_feel.json's camera == the compiled defaults (21 m, 15 m, 24.7)");
+                 cam.target_height == d.target_height && cam.look_walk == d.look_walk && cam.look_run == d.look_run &&
+                 cam.dead_up == d.dead_up && cam.dead_down == d.dead_down,
+             "probe_lab.json's camera == the compiled defaults (the rework: 19 m, the arenas' 21 m, the dead zone 2.3 / 0.4 m, fov 25)");
     // a typo is an error and leaves the defaults
     std::string typo = text;
     const std::size_t at = typo.find("\"zone_distance\"");
-    s.expect(at != std::string::npos, "probe_feel.json has zone_distance");
+    s.expect(at != std::string::npos, "probe_lab.json has zone_distance");
     if (at != std::string::npos) {
         typo.replace(at, 15, "\"zone_distanse\"");
         stdemo::Strip s2;
@@ -281,6 +286,17 @@ void test_probe_feel_json(Suite& s) {
     }
     std::vector<std::string> m3;
     s.expect(!stdemo::read_probe_feel("{", strip, cam, m3) && !m3.empty(), "broken JSON is refused");
+    // chapter I: its own strip and camera; zone 2's points, lamps and pigeon are still the compiled ones
+    std::string ch1;
+    s.expect(read_file(g_data_dir + "/probe_feel.json", ch1), "chapter I's probe_feel.json is readable");
+    stdemo::Strip c1;
+    stdemo::LabCameraParams cc1;
+    std::vector<std::string> mc1;
+    s.expect(stdemo::read_probe_feel(ch1, c1, cc1, mc1) && mc1.empty(), "chapter I reads without error or message" + (mc1.empty() ? std::string() : ": " + mc1[0]));
+    s.expect(stdemo::strike_world_hash(c1.world) == stdemo::strike_world_hash(stdemo::default_strip().world),
+             "chapter I's zone 2 (\"strike\") is the compiled one (the generator owns it)");
+    s.expect(cc1.distance == d.distance && cc1.dead_up == d.dead_up && cc1.dead_down == d.dead_down,
+             "chapter I frames at the rework's 19 m with the 2.3 / 0.4 m dead zone");
 }
 
 void test_update_loop(Suite& s) {
@@ -474,8 +490,13 @@ void test_pose_kinds(Suite& s) {
     for (std::int32_t i = 0; i < 200; ++i) { LabInput w = mv(1.0f); w.walk = true; l.step(w); note(l); }
     // The rework (REWORK_2026_12.md 4; the movement pass's hard_landing_drop 2.5 m): a landing is hard only deeper than
     // her own full jump below the ground she left, and no drop of the strip is; a test strip with a 3.5 m roof shows both
-    FeelLab h = make_roof_lab(st::Vec2{85.6f, 3.04f});   // walk off the roof: a hard landing
-    for (std::int32_t i = 0; i < 200; ++i) { LabInput w = mv(1.0f); w.walk = true; h.step(w); note(h); }
+    FeelLab h = make_roof_lab(st::Vec2{85.6f, 3.04f});   // walk off the roof, the stick let go in the air: a hard landing
+    for (std::int32_t i = 0; i < 200; ++i) {
+        LabInput w = mv(h.body().phase == st::BodyPhase::Grounded && h.measures().walk_offs == 0 ? 1.0f : 0.0f);
+        w.walk = true;
+        h.step(w);
+        note(h);
+    }
     FeelLab r = make_roof_lab(st::Vec2{84.4f, 3.04f});   // run off it: a roll
     for (std::int32_t i = 0; i < 200; ++i) { r.step(mv(1.0f)); note(r); }
     FeelLab m = make_lab(st::Vec2{33.55f, 0.54f});   // the ledge: a hop (the jump held 2 steps) comes up short of P: a mantle
@@ -490,6 +511,10 @@ void test_pose_kinds(Suite& s) {
     for (std::int32_t i = 0; i < 120; ++i) { LabInput w = mv(1.0f); w.walk = true; v.step(w); note(v); }
     const char* names[12] = {"idle", "walk", "run", "skid", "rise", "apex", "fall", "land_light", "land_hard", "roll", "mantle", "void_cut"};
     for (std::int32_t k = 0; k < 12; ++k) {
+        // land_light is a pose of the light landing's recovery, and since the v1.0 sprint (ruling 1) a light landing has
+        // none (light_recovery_steps 0: a jump or a run goes on from its first step, REWORK 4's cancels); its landing
+        // squash still shows it
+        if (k == 7) continue;
         s.expect(seen[k], std::string("pose kind reached: ") + names[k]);
     }
 }
@@ -506,7 +531,9 @@ void test_coat_tail(Suite& s) {
     a.step(j);
     j.jump_pressed = false;
     float max_lag = 0.0f;
-    for (std::int32_t i = 0; i < 6; ++i) {
+    // the rework's take-off (16.9 m/s up, REWORK 4) begins with the figure's crouch, which lowers the coat's anchor for its
+    // first steps: the hem's lag shows from about step 6, so the first 12 steps (0.1 s) are measured (pass J: 6)
+    for (std::int32_t i = 0; i < 12; ++i) {
         a.step(j);
         const st::Vec2 tip = a.coat().p[static_cast<std::size_t>(stdemo::lab_coat_links)];
         const st::Vec2 anc = a.coat().p[0];
@@ -1432,7 +1459,8 @@ void test_committed_record(Suite& s) {
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
     stdemo::parse_feel_record(text, r, err);
-    s.expect(r.marks.size() == 17u, "17 marks (one per section)");
+    // the rework's re-authored play (ruling 1): sections 0-17, the new section 15 the double jump and the dash
+    s.expect(r.marks.size() == 18u, "18 marks (one per section)");
     // a flipped input (the run of section 1 reversed) fails at the first mark after it, every mark
     // before it OK (as the garden's replay test)
     stdemo::FeelRecord flipped = r;
@@ -1741,7 +1769,9 @@ void test_figure_gait(Suite& s) {
         FeelLab l = make_lab(st::Vec2{54.4f, figure_floor});   // zone 2 and 3: 38 m of flat floor
         if (kind == 2) l.set_run_cap_bonus(l.numbers().run_cap_bonus_max);   // the sprint of a full breath
         const LabInput in = kind == 0 ? walk_in(1.0f) : mv(1.0f);
-        for (std::int32_t i = 0; i < 240; ++i) l.step(in);
+        // (the rework: she is at speed in 5 steps and runs 6.0 m/s, the sprint 7.2: a 1 s run-up, not 2 s, keeps the
+        // measured stretch on the flat floor)
+        for (std::int32_t i = 0; i < 120; ++i) l.step(in);
         Gait g;
         const float x0 = l.body().pos.x;
         const float cy0 = l.figure().cycle();
@@ -1804,11 +1834,16 @@ void test_figure_gait(Suite& s) {
     const Gait walk = measure(0);
     const Gait run = measure(1);
     const Gait sprint = measure(2);
-    s.expect(std::fabs(walk.per_metre - 1.0f / 1.4f) < 0.03f && std::fabs(run.per_metre - 1.0f / 2.5f) < 0.02f,
+    // ruling 3 (REWORK_2026_12.md 15.3): the body's footstep strides are 0.78 x pass J's (0.546 / 0.975 m, were 0.70 / 1.25);
+    // the cycle and the footfalls follow the body's own numbers, so they are read from it
+    const st::FeelBody& fb = lab.numbers();
+    s.expect(std::fabs(walk.per_metre - 1.0f / (2.0f * fb.footstep_walk_stride)) < 0.03f && std::fabs(run.per_metre - 1.0f / (2.0f * fb.footstep_run_stride)) < 0.02f,
              "one cycle is two of the body's own strides: " + f3(static_cast<double>(1.0f / walk.per_metre)) + " m walking, " +
                  f3(static_cast<double>(1.0f / run.per_metre)) + " m running");
-    s.expect(walk.stride > 0.6f && walk.stride < 0.8f && run.stride > 1.1f && run.stride < 1.4f,
-             "footfall to footfall " + f3(static_cast<double>(walk.stride)) + " m walking, " + f3(static_cast<double>(run.stride)) + " m running");
+    s.expect(walk.stride > 0.86f * fb.footstep_walk_stride && walk.stride < 1.14f * fb.footstep_walk_stride && run.stride > 0.88f * fb.footstep_run_stride &&
+                 run.stride < 1.12f * fb.footstep_run_stride,
+             "footfall to footfall " + f3(static_cast<double>(walk.stride)) + " m walking, " + f3(static_cast<double>(run.stride)) + " m running (the body's " +
+                 f3(static_cast<double>(fb.footstep_walk_stride)) + " / " + f3(static_cast<double>(fb.footstep_run_stride)) + ")");
     s.expect(walk.flight == 0.0f && run.flight > 0.15f && sprint.flight > run.flight,
              "no flight phase walking, one running (" + f3(static_cast<double>(run.flight)) + " of the time), a longer one sprinting (" +
                  f3(static_cast<double>(sprint.flight)) + ")");
@@ -1968,14 +2003,16 @@ void test_figure_jump(Suite& s) {
         }
     }
     s.expect(split > 0.8f && one_hand, "apex of a running jump: a long leap (the feet " + f3(static_cast<double>(split)) + " m apart), the pole trailing in one hand");
-    // the hard landing off H (1.6 m): a deeper fold than a jump's, and a hand on the ground
-    FeelLab h = make_lab(st::Vec2{47.35f, 1.14f});
+    // the hard landing: a deeper fold than a jump's, and a hand on the ground. The rework (the movement pass's
+    // hard_landing_drop): hard only deeper than 2.5 m below the ground she left, so not off H (1.6 m: light now) but off
+    // the test strip's 3.5 m roof, the stick let go in the air (held, her air control takes her to a roll's speed)
+    FeelLab h = make_roof_lab(st::Vec2{85.6f, 3.04f});
     float hard_sink = 10.0f;
     float hand_low = 10.0f;
     float arms_up = -10.0f;
     bool hard = false;
     for (std::int32_t i = 0; i < 260; ++i) {
-        h.step(walk_in(h.measures().landings[1] > 0 ? 0.0f : 1.0f));
+        h.step(walk_in(h.measures().landings[1] > 0 || h.measures().walk_offs > 0 ? 0.0f : 1.0f));
         const stdemo::FigureSkeleton& k = h.figure().skeleton();
         if (h.body().phase == st::BodyPhase::Airborne) {
             arms_up = st::max_of(arms_up, st::max_of(k.hand[0].y, k.hand[1].y) - k.neck.y);
@@ -1986,7 +2023,7 @@ void test_figure_jump(Suite& s) {
             hand_low = st::min_of(hand_low, k.hand[0].y - h.body().pos.y);
         }
     }
-    s.expect(hard, "the walk off H is a hard landing");
+    s.expect(hard, "the walk off the 3.5 m roof is a hard landing");
     s.expect(arms_up > 0.05f, "a fall from height lifts her arms (a hand " + f3(static_cast<double>(arms_up)) + " m above her shoulders)");
     s.expect(stand_hip - hard_sink > light_drop + 0.1f, "the hard landing folds her deeper (" + f3(static_cast<double>(stand_hip - hard_sink)) + " m against " +
                                                            f3(static_cast<double>(light_drop)) + " m)");
@@ -2112,7 +2149,8 @@ void test_figure_stance(Suite& s) {
     s.expect(lean_hi - lean_lo > 6.0f, "her stance changes by itself: the staff leans one way, then another");
     s.expect(lab.figure().exertion() == 0.0f, "rested, she is not out of breath");
     lab.set_run_cap_bonus(lab.numbers().run_cap_bonus_max);
-    for (std::int32_t i = 0; i < 420; ++i) lab.step(mv(1.0f));
+    // (the rework's sprint is 7.2 m/s: 2.5 s of it, not 3.5, keep her on the flat floor; her exertion is full by then)
+    for (std::int32_t i = 0; i < 300; ++i) lab.step(mv(1.0f));
     for (std::int32_t i = 0; i < 80; ++i) lab.step(LabInput());
     const float winded = lab.figure().exertion();
     float breath_after = 0.0f;
