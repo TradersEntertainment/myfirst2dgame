@@ -2185,3 +2185,13 @@ recovery or pressed long before does not parry), a parried lunge gives a large p
 kneel's window is tuned by what can be poured into it. Targets: a competent player 60–120 s on keeper I at staff
 level 1 with 1–3 flames lost; a naive spammer loses; later keepers 60–150 s at the staff level the chapters will have
 given by then; guardians 30–60 s. A balance engineer measures it with the bot (`/tmp/play_check/`).
+
+**Later the same evening — the second ruling on the keepers' health.** The balance engineer kept the owner's
+numbers and fixed the causes (the parry is timing: an 8-step window; a parried lunge 8 of 10 poise; the kneel's share
+of damage 82 % → 25 %; accidental parries by spammers 5 → 1 in 8 fights), and measured honestly that **no data-only
+tuning reaches a hard fight with 20 health**: her staff deals about 6.7 health a second while she can hit, so keeper I
+lasted 7–14 s and the masher still won it. The owner's goal ("boss'lar 5 saniyede ölmesin, gerçekten zorlanarak,
+patern öğrenerek") wins over his means, as the camera's proportion did: the bars show no numbers, so **the keepers'
+and guardians' health are scaled** (keeper I from 160) for a competent player at the chapter's expected gear to take
+50–80 s (I) up to 100–150 s (V), guardians 30–50 s; the tells go back to readable lengths (keeper I's halberd 0.55 s,
+the leap 0.45 s, none under 0.4 s); every spammer loses. The owner is told plainly.
