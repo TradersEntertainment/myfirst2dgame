@@ -922,7 +922,16 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
-  - **Running:** integration A (the loop `Shell/Demo/st_play.{h,cpp}`, the chapters' `"combat"` data, seams and
+  - **Update 21:00 UTC:** the effects and props pass is merged (gate green, `DIRECTOR_NOTES.md` §70); integration A
+    is done (`integration__PROGRESS.md`, commit `5597601` in `wt/integrate`). **Running now:** integration B (the
+    world view, the Memory Bell's reward, a turning platform, `probe_combat_lab.json` and its records, the play check
+    re-run) in `/home/user/wt/integrate`, and content stage 1 (the level builder `tools/levels/`, the reachability
+    check, chapter I at 150–180 m with its memory dungeon, a bot record) in `/home/user/wt/content` (branch
+    `wt/content`); both from `bde3390`. Their text patches: `docs/handoff/wip/pass_Integration_wip.patch` and
+    `pass_Content_wip.patch`, both against `ccc8586` (a branch commit). The PC's phase 1 round is pinned to
+    `27e869c`. Prompts: the session's `scratchpad/intB_final.txt`, `content1_final.md`; C, reviews and repair in
+    `intC_prompt.txt`, `intReview_fn.txt`, `intRepair_prompt.txt`.
+  - **Earlier (20:00):** integration A (the loop `Shell/Demo/st_play.{h,cpp}`, the chapters' `"combat"` data, seams and
     the townsperson as data, checkpoints and death, inputs F R Q U, record format 5) in `/home/user/wt/integrate`
     (branch `wt/integrate`, base `15c4cba`, the core merged in); the fx finisher (the `combatfx` and `props` meshes,
     the setup's routing, the parts splitter) in `/home/user/wt/fx` (base `be5b99d`). **If this machine is
