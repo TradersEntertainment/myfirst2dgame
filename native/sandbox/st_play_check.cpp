@@ -92,6 +92,9 @@ struct Options {
     std::int32_t shell = 1;
     std::vector<std::string> charms;
     float sigma = 2.0f;
+    bool steady = true;           // the steady style (default) punishes only recoveries, idle and kneels; --greedy any safe window
+    std::int32_t react_lo = 16;   // steps before a new attack is read (a human's reaction to a tell)
+    std::int32_t react_hi = 28;
     std::int32_t max_steps = 36000;
     std::string data_dir;
     std::string out;
@@ -112,6 +115,9 @@ struct Mind {
     std::int32_t focus_hold = 0;
     std::int32_t last_kneel_seen = 0;
     std::int32_t jump_hold = 0;
+    // reading the keeper: the step its attack under way began, and the reaction time drawn for it
+    std::int32_t attack_began = -1;
+    std::int32_t react = 0;
 };
 
 float gauss(st::Rng& r) {
@@ -131,7 +137,7 @@ const st::KeeperDef* keeper_def(const CombatSandbox& sb) {
 }
 
 // The keeper ahead (her standing where she is) and the projectiles ahead, the keeper's new volleys included.
-void see(const CombatSandbox& sb, std::vector<Frame>& kf, std::vector<ProjSeen>& ps) {
+void see(const CombatSandbox& sb, bool know_current, std::vector<Frame>& kf, std::vector<ProjSeen>& ps) {
     kf.assign(see_ahead + 1, Frame{});
     ps.clear();
     const st::Box2 hb = st::her_hurt_box(sb.body(), sb.tuning());
@@ -169,20 +175,23 @@ void see(const CombatSandbox& sb, std::vector<Frame>& kf, std::vector<ProjSeen>&
     in.terrain = terrain;
     in.arena = &sb.world().layout.arena;
     in.projectiles = &pt;
+    // what a player knows: the attack under way once she has read its tell (know_current), never one not begun yet
+    bool known = k.stage != st::KeeperStage::Attacking || know_current;
     for (std::int32_t t = 1; t <= see_ahead; ++t) {
         st::KeeperStepOut o;
         st::CombatEvents ev;
         in.step = sb.body().step + static_cast<std::uint32_t>(t);
         st::step_keeper(k, *d, sb.data().keeper_framework, in, o, ev);
+        if (k.stage == st::KeeperStage::Attacking && k.stage_steps == 1) known = false;   // a new attack: not read yet
         Frame& f = kf[static_cast<std::size_t>(t)];
         f.stage = k.stage;
         f.attack = k.attack;
         f.beat = k.beat;
-        f.box_count = o.box_count;
+        f.box_count = known ? o.box_count : 0;
         f.boxes = o.boxes;
         f.hurt_count = st::keeper_hurt_boxes(k, *d, f.hurt);
         f.feet = k.feet;
-        for (std::int32_t s = 0; s < o.spawn_count; ++s) {
+        for (std::int32_t s = 0; s < o.spawn_count && known; ++s) {
             st::Projectile q;
             st::projectile_init(q, o.spawns[static_cast<std::size_t>(s)], pt);
             ProjSeen sn;
@@ -416,7 +425,17 @@ struct Competent {
             return k;
         }
         if (kp.stage == st::KeeperStage::Defeated || kp.stage == st::KeeperStage::Done) return k;
-        see(sb, kf, ps);
+        // a new attack is read after the player's reaction time (drawn per attack: 0.13 - 0.23 s by default)
+        bool know_current = true;
+        if (kp.stage == st::KeeperStage::Attacking) {
+            const std::int32_t began = static_cast<std::int32_t>(sb.steps()) - kp.stage_steps;
+            if (began != m.attack_began) {
+                m.attack_began = began;
+                m.react = o.react_lo + static_cast<std::int32_t>(m.rng.below(static_cast<std::uint32_t>(st::max_of(1, o.react_hi - o.react_lo + 1))));
+            }
+            know_current = kp.stage_steps >= m.react;
+        }
+        see(sb, know_current, kf, ps);
         const st::KeeperDef* d = keeper_def(sb);
 
         // ---- a dodge plan under way: follow it while it is still safe ----
@@ -617,7 +636,7 @@ struct Competent {
         // ---- the sun-crescent wave: into a kneel, or a poke when nothing comes for a while ----
         const float reserve = her.flames <= her.max_flames - 2 ? sb.data().her.focus_cost : 0.0f;
         if (can_strike(sb) && grounded && b.facing == to_k && her.energy >= sb.data().her.wave_cost + reserve && !high &&
-            dist > 1.2f && dist < 12.0f && (kneeling || next_threat > 40)) {
+            dist > 1.2f && dist < 12.0f && (kneeling || (next_threat > 40 && !o.steady))) {
             k.wave_pressed = true;
             ++st->waves;
             return k;
@@ -665,8 +684,17 @@ struct Competent {
             return k;
         }
 
-        // ---- punish: only when she is free again before the next blow ----
-        if (next_threat > commit && can_strike(sb) && reaches(grounded ? st::StrikeMove::Combo1 : st::StrikeMove::AirSlash, to_k)) {
+        // ---- punish: only when she is free again before the next blow; the steady player never strikes into a tell
+        // she has read (only the keeper's recoveries, its idle and its kneel), the greedy one in any safe window ----
+        bool opening = true;
+        if (o.steady && kp.stage == st::KeeperStage::Attacking && kp.attack >= 0 &&
+            static_cast<std::size_t>(kp.attack) < d->attacks.size()) {
+            const st::AttackDef& atk = d->attacks[static_cast<std::size_t>(kp.attack)];
+            const bool recovering = kp.beat >= 0 && static_cast<std::size_t>(kp.beat) < atk.beats.size() &&
+                                    atk.beats[static_cast<std::size_t>(kp.beat)].kind == st::BeatKind::Recovery;
+            opening = recovering || kp.stage_steps < m.react;   // a tell not read yet looks like the idle
+        }
+        if (opening && next_threat > commit && can_strike(sb) && reaches(grounded ? st::StrikeMove::Combo1 : st::StrikeMove::AirSlash, to_k)) {
             if (b.facing != to_k) {
                 k.move = static_cast<float>(to_k);
                 return k;
@@ -674,7 +702,7 @@ struct Competent {
             k.strike_pressed = true;
             return k;
         }
-        if (her.act == st::HerAct::Strike && her.move != st::StrikeMove::None && next_threat > commit &&
+        if (opening && her.act == st::HerAct::Strike && her.move != st::StrikeMove::None && next_threat > commit &&
             her.act_steps >= her.move_t.startup + her.move_t.active) {
             k.strike_pressed = true;   // the next of the combo
             return k;
@@ -738,10 +766,15 @@ int main(int argc, char** argv) {
         else if (s == "--shell") o.shell = std::atoi(next().c_str());
         else if (s == "--charm") o.charms.push_back(next());
         else if (s == "--sigma") o.sigma = static_cast<float>(std::atof(next().c_str()));
+        else if (s == "--react") {
+            o.react_lo = std::atoi(next().c_str());
+            o.react_hi = std::atoi(next().c_str());
+        }
         else if (s == "--max") o.max_steps = std::atoi(next().c_str());
         else if (s == "--data") o.data_dir = next();
         else if (s == "--out") o.out = next();
         else if (s == "--log") o.log = true;
+        else if (s == "--greedy") o.steady = false;
     }
     CombatSandbox sb;
     if (!o.data_dir.empty()) {
