@@ -527,3 +527,21 @@ charmotion report has the numbers and the rest of the spring requests (capsules,
   (`gear_progress_text`).
 - Contract, ownership, data formats, risks: `docs/handoff/reports/gameplay__architecture.md`; builders' state:
   `docs/handoff/reports/gameplay__PROGRESS.md`.
+
+## 2026-12-01 · INTEGRATOR (rework integration, engineer A) · the playable loop of a combat chapter
+- **Core (additions; nothing else moves with the switch off):** `st_body.h` `CollisionName`, `Collision::names`,
+  `collision_named` (every collision segment kind may carry an `"id"`; barrier ids survive the parser, REWORK 15.25; a
+  duplicate id is an error); `place_body` keeps `BodyMotion::step` when `combat` is set (the strike's monotonic kindle
+  clock, ruling 15 / R1.4: answers the architecture's request 9.1(e)). `st_breath.h` `breath_link_external` (the
+  fight's airborne hits and pogo bounces as links, REWORK 15.11: answers the @INTEGRATOR request above).
+- **Lab (Shell/Demo):** `st_play.{h,cpp}` (new: `PlayChapter`, `read_probe_play`, `LabPlay`, `play_gate_point`);
+  `st_feel_lab.{h,cpp}`: `Strip::play`, `Strip::probe`, `Strip::probe_hash`, `FeelLab::play()`, `set_play_texts`,
+  `set_gear`, `set_screen`, `gate_point`, six new `LabInput` fields (record letters `F R Q G M L`), record format 5. The
+  lab suite links the combat modules and st_rng.
+- **Sandbox (builder 1's, a contract change):** `SandboxDash` is gone: the sandbox steps the body's own dash (REWORK
+  15.6); `dashing()`, `dash_left()`, `dash_cooldown_left()` read the body. Seven scripts re-timed for phase 1's movement
+  (each says why), two combat tests and one Lokum test reworded to the same rules (see the integration report).
+- **Data:** the five chapter probes gain `"seams"` and `"townsperson"` (from the shell's tables), `probe_chapter2.json`
+  `"updrafts"`.
+- **Who is affected:** the world view (engineer B) and the shell (engineer C): the lists in
+  `docs/handoff/reports/integration__PROGRESS.md` ("For engineer B", "For engineer C").

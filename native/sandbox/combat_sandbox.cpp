@@ -474,45 +474,25 @@ void CombatSandbox::step(const SandboxKeys& k) {
         st::StrikeEvents sev;
         st::BreathEvents brev;
         st::combat_before_body(her_, data_, mods_, ci, bin, body_, bt_, strike_);
-        // the dash is st_body's (REWORK 15.6, the movement pass): its press reaches the body only while
-        // combat_dash_allowed(her_). Until st_body has it, the stand-in (SandboxDash) moves her here.
-        const bool dash_press = k.dash_pressed && st::combat_dash_allowed(her_);
+        // REWORK 15.6: the body's dash is the only dash (the integration, 2026-12-01, retired the sandbox's stand-in): its
+        // press reaches the body only while combat_dash_allowed(her_) (a press made then is not kept); the fight reads the
+        // body's dash phase as a DashView; Kor Pelerini's x0.7 goes to the body's cooldown (counted from the dash's start)
+        const bool dash_allowed = st::combat_dash_allowed(her_);
+        bin.dash_pressed = k.dash_pressed && dash_allowed;
+        if (!dash_allowed) body_.dash_buffer_age = -1;
         st::strike_filter_input(strike_, bin);
         st::DashView dash{};
-        if (dash_cooldown_left_ > 0) --dash_cooldown_left_;
-        const bool air = body_.phase == st::BodyPhase::Airborne;
-        const bool body_free = body_.phase == st::BodyPhase::Grounded || body_.phase == st::BodyPhase::Roll || air;
-        if (dash_press && dash_left_ == 0 && dash_cooldown_left_ == 0 && body_free && (!air || air_dashes_ < dash_t_.max_air)) {
-            dash_left_ = dash_t_.steps;
-            dash_dir_ = k.move < 0.0f ? -1 : (k.move > 0.0f ? 1 : (body_.facing < 0 ? -1 : 1));
-            const float cd = static_cast<float>(dash_t_.cooldown_steps) * mods_.dash_cooldown_mult;
-            dash_cooldown_left_ = static_cast<std::int32_t>(std::floor(cd + 0.5f));
-            if (air) ++air_dashes_;
-            dash.began = true;
-        }
-        const bool dashing = dash_left_ > 0;
-        const st::Vec2 before = body_.pos;
-        if (dashing) {
-            bin.move = 0.0f;
-            bin.jump_pressed = false;
-            bin.down = false;
-        }
         st::step_body(body_, bin, bt_, col_, bev);
-        if (dashing) {
-            // no gravity, dash_speed along her dash; a wall ends it; it ends at run speed
-            const float want = static_cast<float>(dash_dir_) * dash_t_.speed * st::body_step_dt;
-            body_.pos.x = before.x;
-            if (body_.phase == st::BodyPhase::Airborne) body_.pos.y = before.y;
-            const float moved = st::nudge_body_x(body_, bt_, col_, want);
-            body_.facing = dash_dir_;
-            body_.vel = st::Vec2{static_cast<float>(dash_dir_) * dash_t_.speed, 0.0f};
-            --dash_left_;
-            dash.active = true;
-            if (dash_left_ == 0 || std::fabs(moved) + 1.0e-5f < std::fabs(want)) {
-                dash_left_ = 0;
-                dash.ended = true;
-                body_.vel.x = static_cast<float>(dash_dir_) * bt_.p.run_speed;
-            }
+        for (std::int32_t i = 0; i < bev.count && i < st::body_max_events; ++i) {
+            const st::BodyEvent& e = bev.items[static_cast<std::size_t>(i)];
+            if (e.kind == st::BodyEventKind::Dashed) dash.began = true;
+            if (e.kind == st::BodyEventKind::DashEnded) dash.ended = true;
+        }
+        dash.active = body_.phase == st::BodyPhase::Dash;
+        if (dash.active || dash.began) dash_dir_ = body_.dash_dir != 0 ? body_.dash_dir : (body_.facing < 0 ? -1 : 1);
+        if (dash.began && mods_.dash_cooldown_mult != 1.0f) {
+            const float cd = static_cast<float>(bt_.p.dash_cooldown_steps) * mods_.dash_cooldown_mult;
+            body_.dash_cooldown_left = st::max_of(1, static_cast<std::int32_t>(std::floor(cd + 0.5f)));
         }
         dash.dir = dash_dir_;
         dash_view_ = dash;
@@ -587,15 +567,6 @@ void CombatSandbox::step(const SandboxKeys& k) {
             }
         }
         engaged_ = out_.engaged;
-        // the stand-in's air dash comes back on a landing or a bounce
-        if (st::body_grounded(body_)) air_dashes_ = 0;
-        for (std::int32_t i = 0; i < bev.count; ++i) {
-            const st::BodyEvent& e = bev.items[static_cast<std::size_t>(i)];
-            if (e.kind == st::BodyEventKind::Landed ||
-                (e.kind == st::BodyEventKind::TookOff && e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Launch))) {
-                air_dashes_ = 0;
-            }
-        }
     }
     st::FeedbackOut fo;
     st::FeedbackStepInput fin;
@@ -638,10 +609,7 @@ std::uint64_t CombatSandbox::digest() const {
     h = sandbox_detail::mix(h, lokum_on_ ? st::lokum_digest(lokum_) : 0u);
     h = sandbox_detail::mix(h, st::gear_digest(gear_));
     h = sandbox_detail::mix(h, static_cast<std::uint64_t>(steps_));
-    h = sandbox_detail::mix(h, static_cast<std::uint64_t>(static_cast<std::uint32_t>(dash_left_)) |
-                                   (static_cast<std::uint64_t>(static_cast<std::uint32_t>(dash_cooldown_left_)) << 16u) |
-                                   (static_cast<std::uint64_t>(static_cast<std::uint32_t>(air_dashes_)) << 32u) |
-                                   (static_cast<std::uint64_t>(dash_dir_ < 0 ? 1u : 0u) << 48u));
+    h = sandbox_detail::mix(h, static_cast<std::uint64_t>(dash_dir_ < 0 ? 1u : 0u));   // the dash itself is the body's
     // builder 4: Lokum's plates and buttons (the loop's world), what he gathered
     if (lokum_on_ || !lokum_world_.plates.empty() || !lokum_world_.buttons.empty()) {
         std::uint64_t bits = 0;

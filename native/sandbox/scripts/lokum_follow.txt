@@ -14,5 +14,7 @@ expect lokum_visible == 1
 expect lokum_mode == hurry
 run 600 -
 expect lokum_mode == wait
-expect lokum_x > 72.8
-expect lokum_x < 72.9
+# (the integration, 2026-12-01: 2 m behind her; phase 1's stop is over in 4 steps, so she stands 0.1 m further on than
+# when this was written: 74.95, he 72.95 - the bounds moved with her)
+expect lokum_x > 72.9
+expect lokum_x < 73.0

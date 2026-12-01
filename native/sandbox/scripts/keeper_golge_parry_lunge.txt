@@ -12,8 +12,10 @@ keeper golge_bekcisi 6 34 28
 run 100 r
 expect keeper_stage == intro
 run 180 r
-run 112 -
-# step 393: her strike, out on steps 397 - 402. The lunging keeper's body comes within her reach first (step 397: a
+run 111 -
+# (the integration, 2026-12-01: one step earlier than the balance pass's 112 for phase 1's movement; presses on steps
+# 391 - 392 meet it now, the body hit first)
+# step 392: her strike, out on steps 396 - 401. The lunging keeper's body comes within her reach first (step 397: a
 # hit, 1 health, 0.1 poise, then the hit's 6-step freeze); its blade reaches her body on step 406, her strike still out
 # (3 steps old): the parry (+35 energy, +8 poise). Only a press on steps 392 - 395 meets it.
 run 1 X

@@ -721,6 +721,28 @@ std::vector<std::int32_t> parrying_presses(const HalberdDuel& h, std::int32_t lo
     return out;
 }
 
+// The timing rule press by press: a press parries exactly when its strike is out - became active at most `window` steps
+// before and still out (`out_steps`: its active steps, Ayna Dislisi's four more) - on the step the slash reaches her body,
+// the step its Parried or Hurt event names. (The integration, 2026-12-01: with phase 1's movement combo 1's lunge carries
+// her into the slash a step sooner for the earlier presses, so the slash's arrival depends on the press and the count of
+// parrying presses is no longer exactly the active steps; the rule holds press by press.)
+bool timing_rule_holds(const HalberdDuel& h, std::int32_t lo, std::int32_t hi, std::int32_t startup, std::int32_t out_steps,
+                       std::int32_t window, std::int32_t& parries) {
+    parries = 0;
+    for (std::int32_t p = lo; p <= hi; ++p) {
+        std::int32_t parried = -1;
+        std::int32_t hurt = -1;
+        play_press(h, p, parried, hurt);
+        const std::int32_t arrival = parried > 0 ? parried : hurt;
+        if (arrival < 0) return false;
+        const std::int32_t age = arrival - (p + startup);
+        const bool should = age >= 0 && age < out_steps && age <= window;
+        if (should != (parried > 0 && hurt < 0)) return false;
+        if (parried > 0) ++parries;
+    }
+    return true;
+}
+
 bool contiguous(const std::vector<std::int32_t>& v) {
     for (std::size_t i = 1; i < v.size(); ++i) {
         if (v[i] != v[i - 1] + 1) return false;
@@ -744,8 +766,11 @@ ST_TEST(combat_5_5_a_strike_parries_only_when_it_is_out_as_the_blow_reaches_her)
     std::int32_t parry_step = -1;
     const std::vector<std::int32_t> ok = combat_test::parrying_presses(h, h.contact - 16, h.contact + 4, hurts, parry_step);
     ST_EXPECT(combat_test::contiguous(ok));
-    ST_EXPECT_EQ(static_cast<std::int32_t>(ok.size()), c1.active);
-    ST_EXPECT_EQ(hurts, 21 - c1.active);   // every other press: hurt
+    std::int32_t parries = 0;
+    ST_EXPECT(combat_test::timing_rule_holds(h, h.contact - 16, h.contact + 4, c1.startup, c1.active,
+                                             h.sb.data().her.parry_window_steps, parries));
+    ST_EXPECT(parries >= c1.active && parries <= c1.active + 1);   // the active steps (one more: the lunge's earlier arrival)
+    ST_EXPECT_EQ(hurts, 21 - static_cast<std::int32_t>(ok.size()));   // every other press: hurt
     if (ok.empty()) return;
     ST_EXPECT_EQ(parry_step, ok.back() + c1.startup);   // the latest press: out on the step the slash arrives (age 0)
     std::int32_t parried = -1;
@@ -796,7 +821,9 @@ ST_TEST(combat_5_5_the_window_is_data_and_ayna_dislisi_widens_it_by_4) {
         h.sb.data_mut().her.parry_window_steps = 2;
         const std::vector<std::int32_t> ok = combat_test::parrying_presses(h, h.contact - 16, h.contact + 4, hurts, parry_step);
         ST_EXPECT(combat_test::contiguous(ok));
-        ST_EXPECT_EQ(ok.size(), 3u);
+        std::int32_t parries = 0;
+        ST_EXPECT(combat_test::timing_rule_holds(h, h.contact - 16, h.contact + 4, c1.startup, c1.active, 2, parries));
+        ST_EXPECT(ok.size() >= 3u && ok.size() <= 4u);   // ages 0, 1, 2 (one twice: the lunge's earlier arrival)
     }
     {
         // Ayna Dislisi (8.3): her box parries 4 steps past its active ones and the window is 8 + 4: active + 4 presses
@@ -807,7 +834,10 @@ ST_TEST(combat_5_5_the_window_is_data_and_ayna_dislisi_widens_it_by_4) {
         const std::vector<std::int32_t> ok =
             combat_test::parrying_presses(mirror, mirror.contact - 20, mirror.contact + 4, hurts, parry_step);
         ST_EXPECT(combat_test::contiguous(ok));
-        ST_EXPECT_EQ(static_cast<std::int32_t>(ok.size()), c1.active + 4);
+        std::int32_t parries = 0;
+        ST_EXPECT(combat_test::timing_rule_holds(mirror, mirror.contact - 20, mirror.contact + 4, c1.startup, c1.active + 4,
+                                                 mirror.sb.data().her.parry_window_steps + 4, parries));
+        ST_EXPECT(static_cast<std::int32_t>(ok.size()) >= c1.active + 4 && static_cast<std::int32_t>(ok.size()) <= c1.active + 5);
     }
 }
 

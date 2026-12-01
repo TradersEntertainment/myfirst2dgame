@@ -9,6 +9,7 @@
 
 #include "st_body.h"
 #include "st_feel.h"
+#include "st_json.h"
 #include "st_math.h"
 #include "st_rng.h"
 #include "st_str.h"
@@ -2109,4 +2110,57 @@ ST_TEST(body_place_on_ground_and_in_air) {
     ST_EXPECT(r.s.phase == BodyPhase::Airborne);
     const std::int32_t n = body_test::until_landed(r, BodyInput{}, 200);
     ST_EXPECT(n > 0 && r.s.phase == BodyPhase::Grounded);
+}
+
+// The integration (REWORK 15.15, R1.4): in a combat chapter the body's step is the strike's monotonic kindle clock, so a
+// placement (her wake at a lamp, a door) keeps it; with the switch off a placement restarts it at 0 as it always did.
+ST_TEST(body_15_15_a_placement_keeps_the_kindle_clock_in_a_combat_chapter) {
+    const BodyTuning t = derive_body_tuning(feel_defaults().body);
+    const Collision c = body_test::flat();
+    BodyEvents ev;
+    BodyMotion fight;
+    fight.combat = true;
+    place_body(fight, Vec2{0.0f, 0.0f}, t, c);
+    BodyMotion plain;
+    place_body(plain, Vec2{0.0f, 0.0f}, t, c);
+    for (std::int32_t i = 0; i < 37; ++i) {
+        step_body(fight, BodyInput{}, t, c, ev);
+        step_body(plain, BodyInput{}, t, c, ev);
+    }
+    ST_EXPECT_EQ(fight.step, 37u);
+    place_body(fight, Vec2{5.0f, 0.0f}, t, c);
+    place_body(plain, Vec2{5.0f, 0.0f}, t, c);
+    ST_EXPECT_EQ(fight.step, 37u);
+    ST_EXPECT(fight.combat && fight.pos.x == 5.0f && fight.phase == BodyPhase::Grounded);
+    ST_EXPECT_EQ(plain.step, 0u);
+    step_body(fight, BodyInput{}, t, c, ev);
+    ST_EXPECT_EQ(fight.step, 38u);
+}
+
+// The integration (REWORK 15.25): a segment's id survives the collision parser (Collision::names), so the changing
+// geometry finds a barrier (or any named segment) by its id; an id used twice is an error.
+ST_TEST(body_15_25_segment_ids_survive_the_parser) {
+    const char* text =
+        "{\"segments\": [{\"a\": [0, 0], \"b\": [10, 0], \"safe\": true, \"id\": \"floor\"}, {\"a\": [10, 0], \"b\": [20, 0]}],"
+        " \"one_way\": [{\"a\": [2, 2], \"b\": [4, 2], \"id\": \"ledge\"}],"
+        " \"barriers\": [{\"id\": \"stair_gate\", \"a\": [6, 0], \"b\": [6, 3], \"lokum_only\": true}, {\"a\": [8, 0], \"b\": [8, 1]}]}";
+    json::Value v;
+    json::ParseError pe;
+    ST_EXPECT(json::parse(text, v, pe));
+    Collision c;
+    json::Diag diag("test");
+    ST_EXPECT(parse_collision(v, c, diag) && diag.ok());
+    ST_EXPECT_EQ(c.segments.size(), static_cast<std::size_t>(5));
+    ST_EXPECT_EQ(c.names.size(), static_cast<std::size_t>(3));
+    ST_EXPECT_EQ(collision_named(c, "floor"), 0);
+    ST_EXPECT_EQ(collision_named(c, "ledge"), 2);
+    ST_EXPECT_EQ(collision_named(c, "stair_gate"), 3);
+    ST_EXPECT(c.segments[3].kind == SegmentKind::Barrier && c.segments[3].lokum_only);
+    ST_EXPECT_EQ(collision_named(c, "none"), -1);
+    const char* twice = "{\"segments\": [{\"a\": [0, 0], \"b\": [1, 0], \"id\": \"x\"}, {\"a\": [1, 0], \"b\": [2, 0], \"id\": \"x\"}]}";
+    ST_EXPECT(json::parse(twice, v, pe));
+    Collision d;
+    json::Diag diag2("test");
+    parse_collision(v, d, diag2);
+    ST_EXPECT(!diag2.ok());
 }

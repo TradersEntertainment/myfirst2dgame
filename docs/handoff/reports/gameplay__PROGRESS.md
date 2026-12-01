@@ -123,6 +123,13 @@ Use `make combat-test`, never `make test`, to judge your work. No state-changing
   - Tests: `test_boss.cpp`'s numbers follow the data, each with its reason; new `boss_tells_are_readable_for_a_person`.
     Scripts: `keeper_cark_ustasi` re-timed, `keeper_muhafiz_saatli` re-authored from the play check's competent fight
     (seed 8), `keeper_golge` waits 20 steps longer, the other keeper scripts' health and poise checks follow the data.
+- 2026-12-01 night, the integration (engineer A; `docs/handoff/reports/integration__PROGRESS.md`): the sandbox's
+  stand-in dash is retired - `CombatSandbox::step` steps the body's own dash (REWORK 15.6), `SandboxDash` is gone,
+  `dashing()` / `dash_left()` / `dash_cooldown_left()` read the body; the play check's planner steps the body's dash.
+  Phase 1's movement (merged with this core) had broken 7 scripts and 5 tests at the merge (`e507340`): re-timed /
+  reworded, each with its reason (`crow_parry`, `keeper_golge_parry_lunge`, `keeper_gundondu`, `keeper_cark_ustasi`,
+  `keeper_muhafiz_saatli`, `lokum_springboard`, `lokum_follow`; `test_combat.cpp`'s two parry-window tests,
+  `test_lokum.cpp`'s slow crossing). The balance tables above were measured before both changes.
 ---
 
 ## Builder 1 — st_combat + st_foes + their tests + the sandbox

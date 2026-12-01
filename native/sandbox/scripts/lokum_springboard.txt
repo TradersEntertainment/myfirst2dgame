@@ -4,14 +4,15 @@ seed 1
 arena 0 40
 start 10
 lokum 10
-run 60 J
-run 27 -
+# (the integration, 2026-12-01: re-timed for phase 1's movement - she comes down on him on step 59 now, the bounce's
+# height on step 96, the next bounce on step 125; the expects are unchanged)
+run 59 J
 expect vy > 14
 expect air_jumps == 1
 mark bounced
-run 54 -
+run 37 -
 expect y > 3.0
 expect y < 3.2
-run 54 -
+run 29 -
 expect vy > 14
 mark again

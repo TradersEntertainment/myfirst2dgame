@@ -854,7 +854,7 @@ int cmd_play_b(int argc, char** argv, const std::string& data) {
     return r;
 }
 
-int cmd_replay(int argc, char** argv) {
+int cmd_replay(int argc, char** argv, const std::string& data) {
     if (argc < 3) {
         std::fprintf(stderr, "usage: feel_tool replay <file>\n");
         return 2;
@@ -896,7 +896,33 @@ int cmd_replay(int argc, char** argv) {
         (script ? " (the script record: bit for bit)" : " (a session record: another compiler may round differently)") + "\n");
     std::string trace_text;
     stdemo::FeelLab lab;
-    lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    if (record.format >= stdemo::feel_record_format_combat) {
+        // ruling 33: a combat chapter's record replays on its probe's strip (<data>/<probe>.json) with combat.json and
+        // gear.json from the same folder; the gear itself comes from the record (FeelReplay::begin)
+        std::string probe_text;
+        stdemo::Strip strip;
+        stdemo::LabCameraParams cam;
+        std::vector<std::string> messages;
+        if (!read_file(data + "/" + record.probe + ".json", probe_text) || !stdemo::read_probe_feel(probe_text, strip, cam, messages)) {
+            out("replay refused: the record's probe " + data + "/" + record.probe + ".json could not be read" +
+                (messages.empty() ? std::string() : " (" + messages[0] + ")") + "\n");
+            return 1;
+        }
+        strip.probe = record.probe;
+        lab.init(strip, st::feel_defaults(), "");
+        std::string combat_text;
+        std::string gear_text;
+        read_file(data + "/combat.json", combat_text);
+        read_file(data + "/gear.json", gear_text);
+        std::vector<std::string> data_messages;
+        if (!lab.set_play_texts(combat_text, gear_text, data_messages)) {
+            out("replay refused: combat.json or gear.json: " + (data_messages.empty() ? std::string("?") : data_messages[0]) + "\n");
+            return 1;
+        }
+        out("probe " + record.probe + " (strip " + stdemo::replay_hex(strip.probe_hash) + "), seed " + stdemo::replay_hex(record.seed) + "\n");
+    } else {
+        lab.init(stdemo::default_strip(), st::feel_defaults(), "");
+    }
     // pass M-2: the breath's layer drawn or not (presentation only: the replay must match under both)
     const std::string style = arg_value(argc, argv, "--breath-style", "on");
     lab.set_breath_style(style == "off" ? stdemo::LabBreathStyle::Off : stdemo::LabBreathStyle::On);
@@ -2227,7 +2253,7 @@ int main(int argc, char** argv) {
     if (cmd == "play-b") return cmd_play_b(argc, argv, data);
     if (cmd == "play-goal") return cmd_play_goal(argc, argv, data);
     if (cmd == "play-breath") return cmd_play_breath(argc, argv, data);
-    if (cmd == "replay") return cmd_replay(argc, argv);
+    if (cmd == "replay") return cmd_replay(argc, argv, data);
     if (cmd == "probe-json") {
         std::vector<stdemo::LabCard> cards;
         const std::string backdrop = arg_value(argc, argv, "--backdrop", "");

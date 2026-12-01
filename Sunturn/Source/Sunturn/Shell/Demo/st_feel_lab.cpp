@@ -1971,6 +1971,7 @@ void FeelLab::init(const Strip& strip, const st::Feel& feel, std::string_view fe
     strip_ = strip;
     feel_text_ = std::string(feel_text);
     feel_hash_ = feel.source_hash;
+    play_.set_seed_override(0);   // the integration: live play takes the chapter's seed (a record's replay sets its own)
     restart(feel.body, feel.strike, feel.feedback, feel.preset, strip.start);
 }
 
@@ -6052,7 +6053,7 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
         s += "# Format 3 as written below, plus three button letters after P, in this order:\n";
         s += "#   U / u                          up pressed / held (W, the stick up: ruling 5; no rule reads it yet)\n";
         s += "#   A                              the dash pressed (Left Shift in a combat chapter: ruling 6)\n";
-        s += "# A record is made with the chapter's combat switch off (ruling 2) and replays so.\n";
+        if (format_ < feel_record_format_combat) s += "# A record is made with the chapter's combat switch off (ruling 2) and replays so.\n";
         s += "#\n";
     }
     if (format_ >= 3) {

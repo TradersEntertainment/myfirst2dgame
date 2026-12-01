@@ -407,21 +407,35 @@ ST_TEST(lokum_9_springboard_needs_2_m_s_and_bounces_2_6_m) {
         top = std::fmax(top, sb.body().pos.y);
     }
     ST_EXPECT_NEAR(top - from, 2.6f, 0.03f);
-    // a tap hop crosses his top slower than 2 m/s: no bounce
-    stsandbox::CombatSandbox hop;
-    hop.set_start(10.0f);
-    hop.add_lokum(10.0f, true, -1);
-    hop.begin();
-    lokum_test::run(hop, 1, "J");
-    bool bounced = false;
-    float min_vy = 0.0f;
-    for (std::int32_t i = 0; i < 80; ++i) {
-        hop.step(lokum_test::keys("", false));
-        bounced = bounced || lokum_test::has(hop, LokumEventKind::Springboard);
-        if (hop.body().pos.y <= 0.6f && hop.body().pos.y > 0.5f) min_vy = std::fmin(min_vy, hop.body().vel.y);
+    // crossing his top slower than 2 m/s: no bounce; faster: the springboard (the integration, 2026-12-01: phase 1's
+    // fall - 107 m/s^2 - makes even a tap hop cross his top at 8 m/s, so her crossing is set by hand on his own step)
+    for (std::int32_t pass = 0; pass < 2; ++pass) {
+        const float vy = pass == 0 ? -1.5f : -2.5f;
+        stsandbox::CombatSandbox hop;
+        hop.set_start(10.0f);
+        hop.add_lokum(10.0f, true, -1);
+        hop.begin();
+        lokum_test::run(hop, 2);
+        LokumState lokum = hop.lokum();
+        LokumWorld world = hop.lokum_world();
+        const float shell_top = lokum_shell_top(lokum, hop.lokum_tuning()).hi.y;
+        BodyMotion her = hop.body();
+        her.phase = BodyPhase::Airborne;
+        her.support = -1;
+        bool bounced = false;
+        for (std::int32_t i = 0; i < 2; ++i) {
+            her.pos.y = i == 0 ? shell_top + 0.1f : shell_top - 0.01f;   // above his top, then through it
+            her.vel.y = vy;
+            LokumStepIn in;
+            in.body = &her;
+            in.body_tuning = &hop.tuning();
+            in.terrain = terrain_of(hop.collision(), hop.tuning());
+            LokumOut out;
+            step_lokum(lokum, world, hop.lokum_tuning(), hop.shell(), in, out);
+            bounced = bounced || out.springboard;
+        }
+        ST_EXPECT(bounced == (pass == 1));
     }
-    ST_EXPECT(!bounced);
-    ST_EXPECT(min_vy > -2.0f && min_vy < 0.0f);   // it did cross his top, slowly
     // landing beside him is no springboard
     stsandbox::CombatSandbox side;
     side.set_start(12.0f);

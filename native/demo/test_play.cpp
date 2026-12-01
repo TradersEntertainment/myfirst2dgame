@@ -7,7 +7,10 @@
 // forge's page, E's one meaning, record format 5 and its replay; and the first combat record (one moth, one beetle, a
 // lamp checkpoint, a death and a wake) replaying to its pinned digest in every configuration.
 //
-//   play_tests [--data <Content/Sunturn/Data>] [--record <file>] [filter]
+//   play_tests [--data <Content/Sunturn/Data>] [--record <file>] [--probe-out <file>] [filter]
+//   (--record / --probe-out: the first combat record and the tests' probe it names, written as files: the lab suite's
+//   Makefile compares them with native/demo/play_first_record.txt and probe_play_test.json and replays the committed
+//   record with feel_tool, which loads that probe: ruling 33)
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -36,6 +39,7 @@ using stdemo::LabInput;
 
 std::string g_data_dir;
 std::string g_record_out;
+std::string g_probe_out;
 
 void out(const std::string& s) { std::fwrite(s.data(), 1, s.size(), stdout); }
 
@@ -52,7 +56,7 @@ struct Suite {
     }
 };
 
-std::string f3(double v) { return st::fmt_fixed(v, 3); }
+std::string f3(float v) { return st::fmt_fixed(static_cast<double>(v), 3); }
 
 bool read_file(const std::string& path, std::string& text) {
     std::FILE* f = std::fopen(path.c_str(), "rb");
@@ -1016,7 +1020,8 @@ void test_record_format_5(Suite& s) {
 // Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
 // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 // byte to the pinned digest in every configuration.
-constexpr std::uint64_t first_record_digest = 0x0ull;   // pinned below when known
+// Pinned (engineer A, 2026-12-01; native/demo/Makefile DIGEST_PLAY_FIRST): every configuration plays it to this digest.
+constexpr std::uint64_t first_record_digest = 0xc43c834bfb2b6dffull;
 
 std::string play_first_record(FeelLab& lab, Watch& w) {
     make_lab(lab, ProbeOpts{});
@@ -1046,8 +1051,29 @@ std::string play_first_record(FeelLab& lab, Watch& w) {
         }
     }
     lab.mark("woke");
-    wait(lab, 60);
-    walk_to(lab, 12.0f);
+    // the second life: the beetle from above (a pogo meets no armour: 5.6's ways in), three tries
+    walk_to(lab, 34.0f);
+    for (std::int32_t attempt = 0; attempt < 3 && lab.play().her().act != st::HerAct::LightOut; ++attempt) {
+        for (std::int32_t i = 0; i < 400; ++i) {
+            const float dx = lab.play().world().foes[1].pos.x - lab.body().pos.x;
+            if (dx > 0.8f && dx < 2.2f) break;
+            step(lab, keys(dx > 2.2f ? 0.3f : -0.3f, "", false));
+        }
+        run(lab, 1, 1.0f, "J");
+        bool pressed = false;
+        for (std::int32_t i = 0; i < 120; ++i) {
+            const float dx = lab.play().world().foes[1].pos.x - lab.body().pos.x;
+            if (!pressed && lab.body().vel.y < 0.0f && std::fabs(dx) < 0.5f) {
+                run(lab, 1, 0.0f, "DX");
+                pressed = true;
+                continue;
+            }
+            step(lab, keys(pressed ? 0.0f : (dx > 0.0f ? 0.6f : -0.6f), pressed ? "D" : "j", false));
+            if (lab.body().phase != st::BodyPhase::Airborne && i > 5) break;
+        }
+        wait(lab, 30);
+    }
+    walk_to(lab, 30.0f);
     lab.mark("end");
     g_watch = nullptr;
     lab.set_recorder(nullptr, false);
@@ -1060,13 +1086,15 @@ void test_first_record(Suite& s) {
     const std::string text = play_first_record(a, w);
     s.expect(w.count(st::CombatEventKind::Checkpoint) >= 1, "the checkpoint at lamp_b");
     s.expect(w.hits_moth >= 1, "the moth hit (" + st::fmt_int(w.hits_moth) + ")");
-    s.expect(w.hits_beetle + w.count(st::CombatEventKind::Blocked) >= 1, "the beetle met (" + st::fmt_int(w.hits_beetle) + " hits, " +
-                                                                           st::fmt_int(w.count(st::CombatEventKind::Blocked)) + " blocked)");
+    s.expect(w.hits_beetle >= 1 && w.count(st::CombatEventKind::Blocked) >= 1,
+             "the beetle: its front armour blocks the staff, a pogo from above hits it (" + st::fmt_int(w.hits_beetle) + " hits, " +
+                 st::fmt_int(w.count(st::CombatEventKind::Blocked)) + " blocked)");
     s.expect(w.count(st::CombatEventKind::LightOut) == 1 && w.woke == 1, "her light out once, her wake once");
     FeelLab b;
     Watch w2;
     s.expect(play_first_record(b, w2) == text, "played twice: the same record, byte for byte");
-    if (!g_record_out.empty()) write_file(g_record_out, text);
+    if (!g_record_out.empty()) s.expect(write_file(g_record_out, text), "the record written to " + g_record_out);
+    if (!g_probe_out.empty()) s.expect(write_file(g_probe_out, probe_text(ProbeOpts{})), "its probe written to " + g_probe_out);
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
     s.expect(stdemo::parse_feel_record(text, r, err), "it parses (" + err.message + ")");
@@ -1077,8 +1105,11 @@ void test_first_record(Suite& s) {
     s.expect(rp.begin(r, c, 0.0f, why), "it replays (" + why + ")");
     while (!rp.finished()) rp.step(c, nullptr);
     s.expect(rp.finish(c) && rp.marks_bad() == 0 && rp.event_mismatches() == 0, "byte for byte");
-    out("  first combat record: " + st::fmt_int(r.step_count) + " steps, digest " + stdemo::replay_hex(r.final_digest) + "\n");
-    s.expect(first_record_digest == 0u || r.final_digest == first_record_digest,
+    out("  first combat record: " + st::fmt_int(r.step_count) + " steps, " + st::fmt_int(w.hits_moth) + " hits on the moth, " +
+        st::fmt_int(w.hits_beetle) + " on the beetle (" + st::fmt_int(w.count(st::CombatEventKind::Blocked)) + " blocked), " +
+        st::fmt_int(w.count(st::CombatEventKind::Hurt)) + " hurts, her light out " + st::fmt_int(w.count(st::CombatEventKind::LightOut)) +
+        ", woke " + st::fmt_int(w.woke) + ", digest " + stdemo::replay_hex(r.final_digest) + "\n");
+    s.expect(r.final_digest == first_record_digest,
              "its digest is the pinned one (" + stdemo::replay_hex(r.final_digest) + ")");
 }
 
@@ -1092,6 +1123,8 @@ int main(int argc, char** argv) {
             g_data_dir = argv[++i];
         } else if (a == "--record" && i + 1 < argc) {
             g_record_out = argv[++i];
+        } else if (a == "--probe-out" && i + 1 < argc) {
+            g_probe_out = argv[++i];
         } else {
             filter = std::string(a);
         }

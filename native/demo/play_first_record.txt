@@ -1,0 +1,392 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 5 (a combat chapter: the integration).
+#
+# Format 4 as written below, with (ruling 33):
+#   strip probe                    the record was made on a probe's strip, not the default one
+#   probe <stem> <hash>            the probe (Content/Sunturn/Data/<stem>.json) and stdemo::play_strip_hash of
+#                                  its strip: the replay loads that probe and checks the hash
+#   combat <seed>                  the fight's seed (the regions' worlds' Rng, ruling 27)
+#   gear <json>                    what she owned (st::gear_record_text): the replay plays with it, never
+#                                  with the progress file
+#   abilities <key> ...            the abilities she had ('-' none; they are in the gear too)
+# and six button letters after A, in this order:
+#   F focus held, R the wave pressed, Q Lokum pressed, G the forge pressed (the U key), M a screen is open
+#   (the fight holds: ruling 23), L back to the last lamp pressed (the pause screen's 'Son fenere don')
+# H (E) interacts in a combat chapter: talk, a seam house's door, a dungeon's exit (nearest first).
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).
+#
+# Format 3 as written below, plus three button letters after P, in this order:
+#   U / u                          up pressed / held (W, the stick up: ruling 5; no rule reads it yet)
+#   A                              the dash pressed (Left Shift in a combat chapter: ruling 6)
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
+#
+# Format 2 as written below, plus (R5, the designer 2026-11-28):
+#   counts <steps> <marks> <events> <retunes> <strike events> <stick presses>
+#   stick <step> <x> <y> <angle> <magnitude>
+#                                  the pad stick at a strike or plant press on that step (x right, y up;
+#                                  0 0 for keys), after its 'sev' lines; angle in degrees (0 right, -90
+#                                  straight down) and magnitude: stdemo::lab_stick_angle_deg / _magnitude.
+#                                  No rule reads it: it counts presses near the plant cone's edge.
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 2 (phase B: the strike and the plant).
+#
+# Format 1 (phase A) as written below, plus:
+#   hitstop on|reduced|off         ACTION 6.6 / A8.5: the hit-stop setting (only which steps freeze)
+#   tune strike.<key> <value>      the strike's numbers (feel.json "strike") and
+#   tune feedback.<key> <value>    the feedback's scalars (feel.json "feedback"), as body tunes
+#   counts <steps> <marks> <events> <retunes> <strike events>
+#   sev <step> <kind> <target> <contact> <point> <perfect> <x> <y>
+#                                  a strike event of that step (st_strike_events.h), after its 'ev' lines
+# Steps are lab steps: a hit-stop step (A8.1) is a step whose input is buffered and nothing moves.
+# Zone 2 is stdemo::default_strip()'s strike world (== probe_feel.json "strike"). A record starts
+# where the session began (zone 2's west end, x 52.9, for a phase B session).
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
+#
+# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
+# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
+#   sunturn_feel_replay 1          format and version (first line that is not a comment)
+#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
+#   session <word>                 "script", or when the owner's session began
+#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
+#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then
+#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none
+#   start <x> <y>                  her feet at the start (st::place_body)
+#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
+#                                  st::feel_defaults() with these fields changed
+#   counts <steps> <marks> <events> <retunes>
+#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
+#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
+#                                  P the press came from the pad, '-' none (in this order)
+#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
+#                                  a body event of that step, in order (st::BodyEvents)
+#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
+#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>
+#                                  is the choices from then on (every switch of keys 1-5, and F5)
+#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
+#   end <steps> <digest>           the last line: the step count and the final digest
+# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
+# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
+# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
+# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
+# -SunturnDemoReplay=<file>.
+
+sunturn_feel_replay 5
+strip probe
+hitstop on
+probe probe_play_test 708cb6e1d4f0a773
+combat 0000000000000007
+gear {"wallet":{"sparks":0,"cores":0,"fragments":0},"levels":{"staff":1,"vessel":1,"shell":1},"charms":[],"worn":[null,null,null],"abilities":[],"chapters":[{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]}]}
+abilities -
+session script
+feel 0000000000000000
+preset -
+start 2 0
+tunes 0
+counts 3303 3 109 0 32 38
+in 51 x3e99999a -
+ev 36 footstep 0 x3fe66666 x40233a17 0 0
+in 8 0 -
+in 1 0 Ss
+stick 59 0 0 0 0
+in 30 0 -
+sev 63 contact port pole_takes_copy 0 0 4 x3ee66666
+sev 63 kindle pole none -1 0 4 x3ee66666
+in 105 1 -
+ev 106 footstep 1 6 x4067c2e3 0 0
+ev 126 footstep 0 6 x4093e176 0 0
+ev 145 footstep 1 6 x40b247e4 0 0
+ev 165 footstep 0 6 x40d247ec 0 0
+ev 184 footstep 1 6 x40f0ae5a 0 0
+in 49 x3e99999a -
+ev 197 footstep 0 x3fe66666 x41014060 0 0
+ev 233 footstep 1 x3fe66666 x4109e444 0 0
+in 8 0 -
+in 1 0 Ss
+stick 252 0 0 0 0
+in 30 0 -
+sev 256 contact port flame_gives 1 0 10 x3ee66666
+sev 256 kindle port none 1 0 10 x3ee66666
+mark 283 checkpoint d4adfcd3d6a08d69
+in 404 1 -
+ev 301 footstep 0 6 x411baa57 0 0
+ev 320 footstep 1 6 x412add8e 0 0
+ev 340 footstep 0 6 x413add92 0 0
+ev 359 footstep 1 6 x414a10c9 0 0
+ev 379 footstep 0 6 x415a10cd 0 0
+ev 398 footstep 1 6 x41694404 0 0
+ev 418 footstep 0 6 x41794408 0 0
+ev 437 footstep 1 6 x41843b9a 0 0
+ev 457 footstep 0 6 x418c3b92 0 0
+ev 473 took_off 3 4 x4192a1f2 0 -1
+ev 497 landed 0 x409b7489 x41909ec1 0 0
+ev 523 footstep 1 6 x4194a746 0 0
+ev 543 footstep 0 6 x419ca73e 0 0
+ev 562 footstep 1 6 x41a440d0 0 0
+ev 582 footstep 0 6 x41ac40c8 0 0
+ev 601 footstep 1 6 x41b3da5a 0 0
+ev 621 footstep 0 6 x41bbda52 0 0
+ev 640 footstep 1 6 x41c373e4 0 0
+ev 660 footstep 0 6 x41cb73dc 0 0
+ev 679 footstep 1 6 x41d30d6e 0 0
+in 48 x3e99999a -
+ev 698 footstep 0 x3fe66666 x41d76348 0 0
+ev 734 footstep 1 x3fe66666 x41dbb528 0 0
+in 8 0 -
+in 60 1 -
+ev 764 footstep 0 6 x41e3cb59 0 0
+ev 783 footstep 1 6 x41eb64eb 0 0
+in 1 0 SsUu
+ev 803 footstep 0 x404ed4c8 x41f335a5 0 0
+stick 803 0 0 0 0
+in 24 0 -
+sev 812 whiff none none -1 0 x42001bb4 x3fdf72f7
+in 20 1 -
+ev 843 footstep 1 6 x41f8ea55 0 0
+in 1 0 SsUu
+stick 848 0 0 0 0
+in 24 0 -
+sev 857 whiff none none -1 0 x4203de6c x3fdf72f7
+in 20 1 -
+ev 888 footstep 0 6 x420037e3 0 0
+in 1 0 SsUu
+stick 893 0 0 0 0
+in 24 0 -
+sev 902 whiff none none -1 0 x4207a124 x3fdf72f7
+in 20 1 -
+ev 934 footstep 1 6 x42042dce 0 0
+in 1 0 SsUu
+stick 938 0 0 0 0
+in 24 0 -
+sev 947 whiff none none -1 0 x420b63dc x3fdf72f7
+in 1 0 SsUu
+stick 963 0 0 0 0
+in 24 0 -
+sev 972 whiff none none -1 0 x420b63dc x3fdf72f7
+in 1 0 SsUu
+stick 988 0 0 0 0
+in 24 0 -
+sev 997 whiff none none -1 0 x420b63dc x3fdf72f7
+ev 1010 took_off 3 4 x4204ec44 0 -1
+in 1 0 Ss
+stick 1013 0 0 0 0
+in 24 0 -
+ev 1034 landed 0 x409b7489 x4203eaab 0 0
+in 1 0 Ss
+stick 1038 0 0 0 0
+in 24 0 -
+in 1 0 Ss
+stick 1063 0 0 0 0
+in 24 0 -
+sev 1064 whiff none none -1 0 x42098b38 x3fdf72f7
+sev 1083 whiff none none -1 0 x42088b39 x3fdf72f7
+in 1 0 Ss
+stick 1088 0 0 0 0
+in 24 0 -
+sev 1110 whiff none none -1 0 x42078b3a x3fdf72f7
+in 1 0 Ss
+stick 1113 0 0 0 0
+in 24 0 -
+in 1 0 Ss
+stick 1138 0 0 0 0
+in 24 0 -
+sev 1153 whiff none none -1 0 x4206b42f x3fdf72f7
+in 20 1 -
+ev 1174 footstep 0 6 x420240da 0 0
+in 1 0 Ss
+stick 1183 0 0 0 0
+in 24 0 -
+sev 1192 whiff none none -1 0 x42099fdc x3fdf72f7
+in 140 1 -
+ev 1220 footstep 1 6 x42055fba 0 0
+ev 1239 footstep 0 6 x42092c83 0 0
+ev 1259 footstep 1 6 x420d2c7f 0 0
+ev 1278 footstep 0 6 x4210f948 0 0
+ev 1298 footstep 1 6 x4214f944 0 0
+ev 1317 footstep 0 6 x4218c60d 0 0
+ev 1337 footstep 1 6 x421cc609 0 0
+in 1 0 Ss
+stick 1348 0 0 0 0
+in 20 0 -
+ev 1349 footstep 0 x3f66e479 x421ef38a 0 0
+sev 1363 whiff none none -1 0 x42240b6f x3fdf72f7
+in 20 1 -
+in 1 0 Ss
+ev 1389 footstep 1 x404ed4c8 x422066df 0 0
+stick 1389 0 0 0 0
+in 20 0 -
+sev 1404 whiff none none -1 0 x422590b3 x3fdf72f7
+in 1 0 Ss
+stick 1410 0 0 0 0
+in 20 0 -
+sev 1425 whiff none none -1 0 x42232a4b x3fdf72f7
+in 20 1 -
+ev 1439 took_off 3 4 x421d36f6 0 -1
+in 1 0 Ss
+stick 1451 0 0 0 0
+in 20 0 -
+ev 1463 landed 0 x409b7489 x421c355d 0 0
+in 20 1 -
+ev 1489 footstep 0 6 x421e39a0 0 0
+in 1 0 Ss
+stick 1492 0 0 0 0
+in 20 0 -
+sev 1507 whiff none none -1 0 x4223e56e x3fdf72f7
+in 1 0 Ss
+stick 1513 0 0 0 0
+in 20 0 -
+sev 1528 whiff none none -1 0 x42217f06 x3fdf72f7
+in 20 1 -
+ev 1552 footstep 1 6 x421d8baf 0 0
+in 1 0 Ss
+stick 1554 0 0 0 0
+in 20 0 -
+sev 1569 whiff none none -1 0 x4223044a x3fdf72f7
+in 20 1 -
+ev 1594 footstep 0 6 x421f4426 0 0
+ev 1594 took_off 3 4 x421f4426 0 -1
+in 1 0 Ss
+stick 1595 0 0 0 0
+in 20 0 -
+in 1 0 Ss
+stick 1616 0 0 0 0
+in 20 0 -
+ev 1618 landed 0 x409b7489 x421e428d 0 0
+in 1 0 Ss
+stick 1637 0 0 0 0
+in 20 0 -
+sev 1652 whiff none none -1 0 x42236318 x3fdf72f7
+in 20 1 -
+ev 1669 footstep 1 6 x421e095c 0 0
+in 1 0 Ss
+stick 1678 0 0 0 0
+in 20 0 -
+sev 1693 whiff none none -1 0 x4224e85c x3fdf72f7
+in 1 0 Ss
+stick 1699 0 0 0 0
+in 20 0 -
+sev 1714 whiff none none -1 0 x422281f4 x3fdf72f7
+in 20 1 -
+ev 1732 footstep 0 6 x421d5b6b 0 0
+in 1 0 Ss
+stick 1740 0 0 0 0
+in 20 0 -
+sev 1755 whiff none none -1 0 x42240738 x3fdf72f7
+in 1 0 Ss
+stick 1761 0 0 0 0
+in 20 0 -
+sev 1776 whiff none none -1 0 x4221a0d0 x3fdf72f7
+in 20 1 -
+ev 1795 footstep 1 6 x421cad7a 0 0
+in 1 0 Ss
+stick 1802 0 0 0 0
+in 20 0 -
+sev 1817 whiff none none -1 0 x42232614 x3fdf72f7
+in 20 1 -
+ev 1836 footstep 0 6 x421e32be 0 0
+in 1 0 Ss
+stick 1843 0 0 0 0
+in 20 0 -
+sev 1862 whiff none none -1 0 x4224ab58 x3fdf72f7
+in 1 0 Ss
+stick 1864 0 0 0 0
+in 20 0 -
+sev 1881 whiff none none -1 0 x422244f0 x3fdf72f7
+in 20 1 -
+ev 1899 footstep 1 6 x421d84cd 0 0
+in 1 0 Ss
+stick 1905 0 0 0 0
+in 20 0 -
+sev 1920 whiff none none -1 0 x4223ca34 x3fdf72f7
+in 20 1 -
+ev 1941 footstep 0 6 x421f3d44 0 0
+in 1 0 Ss
+stick 1946 0 0 0 0
+in 20 0 -
+sev 1961 whiff none none -1 0 x42254f78 x3fdf72f7
+in 1 0 Ss
+stick 1967 0 0 0 0
+in 20 0 -
+sev 1982 whiff none none -1 0 x4222e910 x3fdf72f7
+in 20 1 -
+ev 2006 footstep 1 x404ed4c8 x421d4482 0 0
+in 1 0 Ss
+stick 2008 0 0 0 0
+in 20 0 -
+mark 2029 woke 7e86a076ab4b7114
+in 109 -1 -
+in 511 1 -
+ev 2159 footstep 0 6 x41301115 0 0
+ev 2178 footstep 1 6 x413f444c 0 0
+ev 2198 footstep 0 6 x414f4450 0 0
+ev 2217 footstep 1 6 x415e7787 0 0
+ev 2237 footstep 0 6 x416e778b 0 0
+ev 2256 footstep 1 6 x417daac2 0 0
+ev 2276 footstep 0 6 x4186d55a 0 0
+ev 2295 footstep 1 6 x418e6eec 0 0
+ev 2306 took_off 3 4 x4192d54e 0 -1
+ev 2330 landed 0 x409b7489 x4190d21d 0 0
+ev 2356 footstep 0 6 x4194daa2 0 0
+ev 2376 footstep 1 6 x419cda9a 0 0
+ev 2395 footstep 0 6 x41a4742c 0 0
+ev 2415 footstep 1 6 x41ac7424 0 0
+ev 2434 footstep 0 6 x41b40db6 0 0
+ev 2454 footstep 1 6 x41bc0dae 0 0
+ev 2473 footstep 0 6 x41c3a740 0 0
+ev 2493 footstep 1 6 x41cba738 0 0
+ev 2512 footstep 0 6 x41d340ca 0 0
+ev 2532 footstep 1 6 x41db40c2 0 0
+ev 2551 footstep 0 6 x41e2da54 0 0
+ev 2571 footstep 1 6 x41eada4c 0 0
+ev 2590 footstep 0 6 x41f273de 0 0
+ev 2610 footstep 1 6 x41fa73d6 0 0
+ev 2629 footstep 0 6 x420106b4 0 0
+in 50 x3e99999a -
+ev 2649 footstep 1 x404ed4c8 x4204ef11 0 0
+ev 2666 footstep 0 x3fe66666 x4205f42d 0 0
+in 8 0 -
+in 36 x3e99999a -
+ev 2710 footstep 1 x3fe66666 x42081f44 0 0
+in 1 1 Jj
+ev 2743 took_off 0 x4186dc57 x420a0ac4 0 -1
+in 45 x3f19999a j
+in 1 0 dSs
+stick 2789 0 0 0 0
+in 66 0 d
+ev 2792 took_off 3 x41439141 x421004f4 x3fd929ae -1
+ev 2855 landed 0 18 x421046a9 0 0
+in 30 0 -
+in 26 xbe99999a -
+ev 2890 footstep 0 x3fe66666 x420ffe8e 0 0
+ev 2898 took_off 3 4 x420f83ae 0 -1
+in 1 1 Jj
+in 10 x3f19999a j
+ev 2922 landed 0 x409b7489 x420e8215 0 0
+in 30 0 -
+in 1 1 Jj
+ev 2953 took_off 0 x4186dc57 x420e8215 0 -1
+in 29 x3f19999a j
+in 4 xbf19999a j
+in 2 x3f19999a j
+in 1 0 dSs
+stick 2989 0 0 0 0
+in 75 0 d
+ev 2999 took_off 3 x41439141 x421233a3 x3ffc0fde -1
+ev 3064 landed 0 18 x421233a3 0 0
+in 30 0 -
+in 152 -1 -
+ev 3106 footstep 1 x40c3bbbc x421026e8 0 0
+ev 3107 took_off 3 4 x420ff2ba 0 -1
+ev 3131 landed 0 x409b7489 x420ef121 0 0
+ev 3157 footstep 0 x40c1b27d x420ce8f9 0 0
+ev 3176 footstep 1 x40c102d8 x42091567 0 0
+ev 3196 footstep 0 x40c049f5 x42051208 0 0
+ev 3215 footstep 1 6 x420144f8 0 0
+ev 3235 footstep 0 6 x41fa89f8 0 0
+in 48 xbe99999a -
+ev 3248 footstep 1 x3fe66666 x41f5cdb6 0 0
+ev 3280 footstep 0 x3fe66666 x41f1f6b6 0 0
+in 8 0 -
+mark 3303 end c43c834bfb2b6dff
+end 3303 c43c834bfb2b6dff

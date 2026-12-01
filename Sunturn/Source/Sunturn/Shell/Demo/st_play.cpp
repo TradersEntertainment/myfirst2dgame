@@ -147,9 +147,10 @@ void read_seams(const Value& arr, std::vector<PlaySeam>& out, Diag& diag) {
         read_pair(f, "secret", s.secret, true, "seams[]");
         s.dungeon = f.id("dungeon", false);
         s.reach = f.num("reach", s.reach);
+        s.reach_up = f.num("reach_up", s.reach_up);
         f.opt("about");
         f.finish();
-        if (!(s.reach > 0.0f)) diag.error(arr.at(i), "seams[].reach must be positive");
+        if (!(s.reach > 0.0f) || !(s.reach_up > 0.0f)) diag.error(arr.at(i), "seams[].reach and reach_up must be positive");
         out.push_back(s);
     }
 }
@@ -206,6 +207,7 @@ void read_regions(const Value& arr, std::vector<PlayRegion>& out, Diag& diag) {
         read_vec(f, "entry", r.entry, true);
         r.has_door = read_vec(f, "door", r.door, false);
         r.door_reach = f.num("door_reach", r.door_reach);
+        r.door_reach_up = f.num("door_reach_up", r.door_reach_up);
         r.seam = f.id("seam", false);
         r.entry_checkpoint = f.flag("entry_checkpoint", !r.seam.empty());
         f.opt("about");
@@ -213,7 +215,7 @@ void read_regions(const Value& arr, std::vector<PlayRegion>& out, Diag& diag) {
         if (!(r.x1 > r.x0)) diag.error(arr.at(i), "regions[].x must be [x0, x1] with x1 > x0");
         if (r.entry.x < r.x0 || r.entry.x > r.x1) diag.error(arr.at(i), "regions[].entry must lie inside the region's x range");
         if (r.has_door && (r.door.x < r.x0 || r.door.x > r.x1)) diag.error(arr.at(i), "regions[].door must lie inside the region");
-        if (!(r.door_reach > 0.0f)) diag.error(arr.at(i), "regions[].door_reach must be positive");
+        if (!(r.door_reach > 0.0f) || !(r.door_reach_up > 0.0f)) diag.error(arr.at(i), "regions[].door_reach and door_reach_up must be positive");
         out.push_back(r);
     }
 }
@@ -684,6 +686,7 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.put(r.has_door ? 1 : 0);
         d.v2(r.door);
         d.bits(r.door_reach);
+        d.bits(r.door_reach_up);
         d.text(r.seam);
         d.put(r.entry_checkpoint ? 1 : 0);
     }
@@ -693,6 +696,7 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.v2(s.at);
         d.text(s.dungeon);
         d.bits(s.reach);
+        d.bits(s.reach_up);
     }
     d.put(c.townsperson.present ? 1 : 0);
     d.bits(c.townsperson.x);
@@ -1046,11 +1050,11 @@ PlayInteract LabPlay::interact_now(const st::BodyMotion& body, std::int32_t* sub
         for (std::size_t i = 0; i < chapter_.seams.size(); ++i) {
             const PlaySeam& s = chapter_.seams[i];
             const float d = std::fabs(s.at.x - x);
-            if (d > s.reach || std::fabs(s.at.y - body.pos.y) > 1.5f || region_at(s.at.x) != region_at(x)) continue;
+            if (d > s.reach || std::fabs(s.at.y - body.pos.y) > s.reach_up || region_at(s.at.x) != region_at(x)) continue;
             consider(s.dungeon.empty() ? PlayInteract::Room : PlayInteract::Enter, d, static_cast<std::int32_t>(i));
         }
         const PlayRegion& r = region_def(region_);
-        if (r.has_door && std::fabs(r.door.x - x) <= r.door_reach && std::fabs(r.door.y - body.pos.y) <= 1.5f) {
+        if (r.has_door && std::fabs(r.door.x - x) <= r.door_reach && std::fabs(r.door.y - body.pos.y) <= r.door_reach_up) {
             consider(PlayInteract::Leave, std::fabs(r.door.x - x), region_);
         }
     }
@@ -1489,7 +1493,9 @@ void LabPlay::append_trace(std::string& out) const {
     st::append_int(out, region_);
     out += ' ';
     out += forge_.open ? "forge " : "";
-    st::append_combat_trace(out, world(), her_, out_);
+    // the fight's events only on a step it stepped (out_ keeps the last world step's through a freeze or a screen)
+    const st::CombatOut none{};
+    st::append_combat_trace(out, world(), her_, report_.world_step ? out_ : none);
     if (lokum_on_) {
         out += " | lokum ";
         st::append_lokum_trace(out, lokum_, lokum_out_);

@@ -10,8 +10,9 @@ keeper gundondunun_golgesi 6 34 28
 run 100 r
 expect keeper_stage == intro
 run 180 r
-run 117 -
-# step 398: her strike
+run 116 -
+# step 397: her strike (the integration, 2026-12-01: one step earlier for phase 1's movement; presses on steps 394 - 397
+# meet the lunge now)
 run 1 X
 run 20 -
 expect keeper_poise >= 8

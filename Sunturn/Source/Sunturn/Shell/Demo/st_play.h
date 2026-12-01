@@ -69,7 +69,8 @@ struct PlayRegion {
     st::Vec2 entry;                       // where she stands when she enters it (a dungeon: from its seam house)
     bool has_door = false;                // a dungeon's exit door: E there takes her back to its seam house
     st::Vec2 door;
-    float door_reach = 1.2f;              // m (x) from her feet to the door
+    float door_reach = 1.2f;              // m (x) from her feet to the door ...
+    float door_reach_up = 1.5f;           // ... and at most this far above or below it (a storey apart: no)
     std::string seam;                     // the seam house it is entered from ("" the street)
     bool entry_checkpoint = false;        // entering it saves the checkpoint at its entry (10: dying in a dungeon
                                           // wakes her at its entry; a dungeon's default)
@@ -91,7 +92,8 @@ struct PlaySeam {
     st::Bilingual memory_title;
     st::Bilingual secret;                 // the line when it parts
     std::string dungeon;                  // the region it opens (the memory dungeon); "" its small memory room
-    float reach = 1.5f;                   // m (x) from her feet to its door for E
+    float reach = 1.5f;                   // m (x) from her feet to its door for E ...
+    float reach_up = 1.5f;                // ... and at most this far above or below it
 };
 
 // The chapter's townsperson (v1.0's SunturnProbeNpcs.cpp table, now data).
@@ -354,7 +356,6 @@ private:
     st::LokumOut lokum_out_;
     st::ForgePage forge_;
     std::vector<PlayGeometry> geometry_;
-    std::int32_t geometry_base_ = 0;      // the collision's own segments (the geometry's rows follow them)
     std::uint32_t world_steps_ = 0;
     st::DashView dash_;
     std::int32_t dash_dir_ = 1;

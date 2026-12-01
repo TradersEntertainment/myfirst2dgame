@@ -8,9 +8,16 @@ copy `/home/user/wt/integrate` (branch `wt/integrate`). Each engineer writes onl
 ## Engineer A: the loop
 
 Owns: the brief's items 1-4 in the portable code (`Shell/Demo/st_play.{h,cpp}` new, the lab's hooks in
-`Shell/Demo/st_feel_lab.{h,cpp}`, the breath's external link in `Core/st_breath`, the monotonic kindle clock in
-`Core/st_body`, the barrier ids in the collision parser), their tests (`native/demo/test_play.cpp`), the first combat
-record and this section.
+`Shell/Demo/st_feel_lab.{h,cpp}`, the breath's external link in `Core/st_breath`, the monotonic kindle clock and the
+segment ids in `Core/st_body`), their tests (`native/demo/test_play.cpp`, three core tests), the first combat record
+and this section.
+
+**Sahip için (Türkçe):** Savaş bölümlerinde laboratuvar artık dövüşü kendi adımında oynuyor: beden, vuruş, savaş
+dünyası, Lokum, nefes ve geri bildirim tek, sabit bir sırayla. Atılma yalnız bedenin atılması. Fener son yakılan
+yerdir; ışığı sönünce dünya yeniden kurulmadan o fenerin dibinde uyanıyor. Bölüm verisi (yaratıklar, arenalar, Lokum,
+plakalar, kapılar, köprüler, hareketli dişli platformlar, bölgeler, zaman dikişi evleri, kasabalı) artık dosyada.
+Kayıtlar yeni biçimde (5) prob'u, donanımı ve yetenekleri adıyla söylüyor ve o prob'un şeridinde oynuyor. Eski dört
+kayıt aynen eski özetlerine oynuyor.
 
 ### Plan (2026-12-01, evening)
 
@@ -19,15 +26,241 @@ record and this section.
    shell stats), the forge's page, the geometry table and the moving platforms. `FeelLab::step` calls it in place of
    its own body / strike / breath block when the strip's combat switch is on; the seam's order is the sandbox's
    (`native/sandbox/combat_sandbox.cpp`). With the switch off nothing of it runs.
-2. **The data.** The probe's root gains `"combat"` (seed, Lokum and his hour, foes, breakables, hazards, bulbs, the
-   keeper's arena and a guardian's, ground lamps, plates, buttons, geometry, platforms, updrafts), `"regions"`,
-   `"seams"`, `"townsperson"`, `"updrafts"` (any chapter) and `lab.strip.gate`. Read by `read_probe_feel_value` into
-   `Strip::play`.
+2. **The data.** The probe's root gains `"combat"`, `"regions"`, `"seams"`, `"townsperson"`, `"updrafts"` (any chapter)
+   and `lab.strip.gate`, read by `read_probe_feel_value` into `Strip::play`.
 3. **Checkpoints and death** through st_combat's rules; the loop places her (the body's placement keeps its step in a
    combat chapter: the monotonic kindle clock), ends the breath, puts the strike away, places Lokum, resets the
-   region worlds' foes.
+   regions' foes.
 4. **Geometry and input.** An id -> segment table (collapsed, never erased); platforms moved each step; the updraft as
    data; `LabInput` gains focus, wave, Lokum, forge, a screen open and "back to the last lamp" (letters `FRQGML`); record
    format 5 names the probe, the seed, the gear and the abilities.
 
 ### Log
+
+- **19:20** Baseline: `make -C native/demo run-gcc20` green at `e507340` (the four records at their phase-1 digests).
+- **19:45** `Shell/Demo/st_play.{h,cpp}` written; the lab's hooks; `Core/st_breath` `breath_link_external`;
+  `Core/st_body` `place_body` keeps `step` when `combat`, `Collision::names` + `collision_named` (every segment kind may
+  carry an `"id"`; a duplicate is an error). The lab suite links st_combat, st_combat_types, st_foes, st_boss, st_gear,
+  st_lokum and st_rng (ruling 27). gcc20: the four records replay unchanged.
+- **19:58** The chapters' data: the two seam houses and the townsperson of each of the five chapter probes and
+  Kapadokya's column moved from the shell's C++ tables into the files (extracted from `SunturnProbeDemo.cpp`
+  `SetupFeelDioramas`, `SunturnProbeNpcs.cpp` `NpcDefs`, `SunturnProbeSeams.cpp`; "Shōkei" written "Shokei", ruling
+  36). The shell's tables are untouched.
+- **20:01** `native/demo/test_play.cpp` (16 tests) and the first combat record (`play_first_record.txt` +
+  `probe_play_test.json`, compared and replayed by `feel_tool` in every configuration).
+- **20:05** **Found red at the base `e507340`, not caused here:** `make -C native combat-test` (and `make test`) had 5
+  failures and 7 of the 24 sandbox scripts failed: phase 1's movement (merged with the gameplay core, never run
+  together) moved the fights' timings. Fixed (scripts re-timed, expects unchanged except where they encoded her old
+  stop; reasons written in each file): `crow_parry` (wait 171, was 168), `keeper_golge_parry_lunge` (111, was 112),
+  `keeper_gundondu` (116, was 117), `keeper_cark_ustasi` (a double jump over the saws: one jump is 58 steps in the air
+  now), `keeper_muhafiz_saatli` (re-played by the play check's competent player, seed 8: 47.0 s, hurt 2), `lokum_springboard`
+  (waits 59 / 37 / 29), `lokum_follow` (her 4-step stop: he waits at 72.95, the bounds 72.9 - 73.0);
+  `test_combat.cpp`'s two parry-window tests check the timing rule press by press (combo 1's lunge now carries her into
+  the slash a step sooner for the earlier presses: one more parrying press, the rule unchanged); `test_lokum.cpp`'s
+  slow crossing of his shell is set by hand (the new fall makes a tap hop cross at 8 m/s).
+- **20:13** **The sandbox's stand-in dash is retired** (REWORK 15.6, the brief's "the body's dash is the only dash"):
+  `CombatSandbox::step` hands the press to the body (gated by `combat_dash_allowed`), reads the body's dash phase as
+  the `DashView`, gives Kor Pelerini's x0.7 to `body.dash_cooldown_left`; `SandboxDash` is gone; `dashing()`,
+  `dash_left()`, `dash_cooldown_left()` read the body; the play check's planner steps the body's own dash. Every
+  script passes with and without `--data`; the combat tests 148 / 0.
+- **20:18** clang's `-Wunused-private-field` and `-Wdouble-promotion` fixed; E's heights are data (`seams[].reach_up`,
+  `regions[].door_reach_up`, 1.5 m); `FeelLab::init` resets the fight's seed override (a replay sets its own). The first
+  record regenerated (its probe line's hash moved with the data's new keys; its digest did not).
+- **20:23** The lab suite green in all five configurations (below). The first full core run stopped at "No space
+  left on device" (the machine's shared disk, 20:20 - 20:30; the director freed it): the lab suite's run in that
+  window had passed whole (every record compared and replayed); the core suite, `combat-test`, the lint and the lab
+  suite were run again after it (the checks below).
+
+### What was built (items 1-4)
+
+**1. The loop** (`Shell/Demo/st_play.cpp` `LabPlay::step`, called by `FeelLab::step_play` from `FeelLab::step` only
+when `strip().combat`). One world step, in the seam's order of `Core/st_combat.h`: the platforms move;
+`combat_before_body`; the dash press gated (below); `strike_filter_input`; `step_body`; the chapter's updrafts (and the
+arena's while its fight is on); the body's dash read as a `DashView` (Dashed / DashEnded events, the Dash phase, its
+direction); Kor Pelerini's cooldown; `combat_after_body`; `combat_strike_feel`; `step_strike`; `step_lokum` (the view:
+her x +- the chapter's `view_half`); doors and bridges; `step_combat` on her region's world; `lokum_after_combat`;
+`step_breath`; **the fight's breath links** (`breath_link_external` for every event with `links_breath`: an airborne foe
+hit, a pogo bounce, ruling 11); the feedback's strike and body events and the exhale; **the fight's hit-stop**
+(`feedback_request_hitstop` on the same step as the strike's contacts) and `feedback_end_step` with
+`combat_feedback_numbers` (the fight's budget while engaged, ruling 12). Then the loop's side: loot to the gear, the
+checkpoint lamp to the gear's chapter progress, a beaten keeper or guardian, the gates and a broken floor into the
+geometry, her wake. A frozen step: `hold_combat`, `hold_body`, `hold_strike`, `hold_lokum`; E, U and "back" are carried
+to the next free step.
+- **The body's dash is the only dash.** The press reaches `BodyInput::dash_pressed` only while
+  `combat_dash_allowed(her)`; a press made in a strike's startup or active steps (or focus, the wave, a hurt) waits as
+  the body's buffer would (8 steps) and reaches the body on the first step that allows a dash. Nothing writes her
+  velocity for the dash: the body's own 18 m/s (tested). Kor Pelerini: `body.dash_cooldown_left = round(50 x 0.7) = 35`
+  on the step the dash begins (tested). The sandbox follows (above).
+- With the switch off nothing runs: `play().begun()` stays false on the default strip; the six new inputs are dropped
+  (a lab stepped with them equals one stepped without, digest for digest); the four records replay to `d7c27cca8c3a693b`,
+  `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f` in every configuration.
+
+**2. The data** (`read_probe_play`, called by `read_probe_feel_value`; every problem is a "file:line:col" message, an
+unknown key an error):
+- `"combat"`: `seed`, `view_half` (7.5 m: Lokum's "out of view" is data, records never depend on the camera),
+  `lokum` `{at, lokum_hour}`, the layout's `foes` / `breakables` / `hazards` / `bulbs` / `arena` (st_combat's own
+  parser), `guardian` (a second arena), `ground_lamps` `[{id, x, y, lit, hour, kindled, takes, port}]` (added to the
+  strike world: a lamp and its port 0.45 m up), `plates` / `buttons` `[{id, min, max}]`, `geometry`
+  `[{id, kind: door|bridge|wall, a, b, one_way, safe, plate | button}]` (no `a`/`b`: the collision's segment of that id),
+  `platforms` `[{id, a, b, travel, period_steps, phase_steps}]`, `tower_lamp`.
+- `"regions"` `[{id, x, camera_x, look, entry, door, door_reach, seam, entry_checkpoint}]`: each placed thing belongs to
+  the region its x lies in, at most one arena per region, regions do not overlap.
+- `"seams"` `[{id, at, z, depth_offset, bridge, asset, title, hour_tag, memory_title, secret, dungeon, reach}]` and
+  `"townsperson"` `{asset, x, z, name, before, after, talk_range}` (texts `["Turkish", "English"]`): **written into the
+  five chapter files from the shell's tables** (the test compares them with the tables' numbers).
+- `"updrafts"` `[{x0, x1, top_y, up_speed, accel}]`: Kapadokya's column is in `probe_chapter2.json` (76.3 - 79.1 m, top
+  2.9, 1.7 m/s, 30 m/s^2), stepped by the lab in live play and records alike; the shell's live `set_updraft` is ignored
+  where the chapter has one (ruling 28).
+- `lab.strip.gate` `[x, y]`: the east gate. Without it `play_gate_point` takes the street region's rightmost low safe
+  floor less 0.85 m, **with no x limit** (the lab's `x < 160 m` went; the five chapters' gates are where they were:
+  their floors end at 104 - 107 m).
+- `Strip::probe` (the stem, set by the loader), `Strip::probe_hash` (`play_strip_hash` as read: collision, strike world,
+  play data, switch, start).
+
+**3. Checkpoints and death** (st_combat's rules; the loop's part): an unlit-to-lit lamp saves the checkpoint (and the
+gear's chapter checkpoint id); each lamp gives +2 flames once a life (a lamp put out and lit again: a checkpoint again,
+no heal; tested); at no flames she kneels, the fade runs, and the loop wakes her at the checkpoint lamp's foot: the
+breath ends (Placed), the body is placed **keeping its step** (`place_body` in a combat chapter: the strike's monotonic
+kindle clock - a lamp lit after her wake is younger than one lit before, tested; R1.4), the strike is put away, Lokum
+placed beside her, every region's foes back (st_combat resets hers, the loop the others); lamps keep their flames,
+nothing she owns is lost. Entering a dungeon saves its entry as the checkpoint (10). "Son fenere don" (`back_pressed`)
+places her at the checkpoint without a death.
+
+**4. Geometry and input.**
+- The id -> segment table (`LabPlay::geometry`): the data's doors, bridges and walls (a named barrier is taken over by
+  its id), the platforms, two gate rows per arena (`gate.<region>.0/1`), one row per cracked floor (`floor.<id>`). Every
+  row is a segment of the lab's collision found again by its name (`Collision::names`), so an index never changes; a row
+  not there is collapsed to zero length (`b = a`), never erased. A platform's ends move each world step on a there-and-
+  back path and its `velocity` is set from the step's displacement, so the body rides it (st_body). Doors and bridges
+  follow the plates Lokum holds (and pressed buttons), the gates follow `CombatOut::gates`, a floor goes when broken.
+  `FeelLab::set_strip` puts the rows back into a replaced collision (an F5 reload, the shell's added Time Bridge).
+- Inputs: `LabInput` gains `focus_held` (F), `wave_pressed` (R), `lokum_pressed` (Q), `forge_pressed` (U), `screen`
+  (a screen open) and `back_pressed` ("Son fenere don"); record letters `F R Q G M L` appended after `A`; E (the lab's
+  hands) interacts in a combat chapter: the townsperson's talk, a seam house's dungeon, its exit door, the other
+  house's small memory room - nearest first, one meaning. U opens the forge's page within 2 m of a lit lamp or at the
+  townsperson; the page holds the fight and reads W (up), S (the held down's edge), the strike or jump (Enter) and the
+  cap, U or E (close).
+- Ruling 23: `FeelLab::set_screen(bool)` sets `LabInput::screen` on every step of a frame (recorded as `M`); in a
+  combat chapter such a step holds the fight whole (no feedback step, no body, nothing of the fight; the drawing holds as
+  in a hit-stop). Ignored while her light is out: the fade is the fight's own curtain and her wake must come.
+- Record format 5 (`feel_record_format_combat`): `strip probe`, `probe <stem> <hash>`, `combat <seed>`,
+  `gear <gear_record_text>`, `abilities <keys>|-`; `FeelReplay::begin` plays it only on that strip (hash) with the
+  record's gear and seed; `feel_tool replay` loads `<data>/<probe>.json` (and combat.json, gear.json) first. Formats
+  1 - 4 refuse the new letters.
+
+### Tests and records
+
+- `native/demo/test_play.cpp`, `play_tests` in every configuration (16 tests): off_nothing_runs, data_reads,
+  data_refused (12 kinds of bad data), chapters_seams_and_townspeople (the five files against the shell's tables),
+  gate_without_limit (a 175 m street: 174.15), updraft_is_data, dash_is_the_body, checkpoint_heals_once,
+  death_and_wake (with Lokum's golden shell stopping one blow, the wake through an open screen, the kindle clock),
+  back_to_the_lamp, breath_and_hitstop (a pogo links, the same crate repeats, a grounded hit does not; the freeze),
+  geometry (the lift at y 2.0 and 2 m/s after 60 steps; Lokum's shell on the plate collapses the door and raises the
+  bridge, she walks through, Q shuts it; the slam breaks the cracked floor and she falls in the pit),
+  interact_and_regions (talk, enter, the dungeon's camera and checkpoint, the door back, the small room, the guardian's
+  gates at x 220), screen_and_forge (120 held steps move nothing; the staff bought for 60 sparks; a refusal; U closes),
+  record_format_5 (header, letters, replay with the record's gear, refused elsewhere), first_record.
+- Core: `body_15_15_a_placement_keeps_the_kindle_clock_in_a_combat_chapter`, `body_15_25_segment_ids_survive_the_parser`
+  (test_body.cpp), `breath_15_11_the_fights_links` (test_breath.cpp).
+- **The first combat record** `native/demo/play_first_record.txt` on `native/demo/probe_play_test.json` (the tests'
+  strip): lamp_b lit (the checkpoint), the moth hit 5 times, the beetle's armour blocks 17 strikes, she is hurt until her
+  light goes out (Lokum's golden shell stops one blow), she wakes at lamp_b, then pogoes the beetle twice from above.
+  3303 steps, digest **`c43c834bfb2b6dff`** (pinned in `test_play.cpp` and the Makefile's `DIGEST_PLAY_FIRST`); played
+  twice to the same text, compared with the committed file and replayed by `feel_tool` (which loads its probe) in every
+  configuration. Regenerate: `make -C native/demo play_record`.
+
+### What is left or weak
+
+- `native/demo/play_first_record.txt` and `native/demo/probe_play_test.json` are new and still untracked: the next
+  snapshot must add them (the lab suite compares its play with them in every configuration).
+- **The Memory Bell's reward** (§10: ringing it after the guardian gives a core, the ability and wakes the Time Bridge)
+  is not wired: the shell still decides the bridge in its small rooms; a dungeon's bell, its ability grant and the
+  bridge as a geometry row are the next step (data hooks exist: a `bridge` row can name a plate or a button only).
+- Platforms move on a straight there-and-back path; turning gear platforms are not modelled.
+- Kapadokya's column keeps v1.0's numbers (1.7 m/s at 30 m/s^2 against v1.0's 34 m/s^2 fall); the rework's fall is
+  107 m/s^2, so it slows her fall and no longer floats her. Measured with the lab (a standing full jump inside the
+  test's column): top 2.443 m and 87 steps in the air, against 2.400 m and 61 steps without it. Its numbers are the
+  content pass's to tune (whether she still crosses Kapadokya's second gully on it was not measured).
+- Lokum's "out of view" is a data half-width about her (7.5 m), not the drawn camera (records never depend on the
+  camera).
+- A light out resets the foes of every region (the design's "zone" read as the chapter).
+- The moved texts keep the shell's ‘ ’ quotes (ruling 36 lists only · — … “ ”: for the content pass).
+- The sandbox's balance tables (`gameplay__PROGRESS.md`) were measured with the stand-in dash and the old movement; the
+  play check builds and plays with the body's dash now but was not re-run across its 240 fights.
+
+### Checks (2026-12-01, after the disk-full window; `nice -n 10`, at most 2 jobs)
+
+- `make -C native test JOBS=2`: the lint's self-test 59 / 59, the lint, `make headers`; **561 tests, 0 failed** in each
+  of gcc17, gcc20, clang17, clang20, asan and libcxx ("all 6 configurations passed").
+- `make -C native combat-test`: [gcc20] **148 tests, 0 failed**; every one of the 24 sandbox scripts passes with and
+  without `--data` (48 runs, `build/st_combat_sandbox`).
+- `make -C native/demo test JOBS=2`: **all five configurations passed** (gcc17, gcc20, clang17, clang20, asan). In
+  each: A, B, goal and the showpiece replay to `d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`,
+  `a497135f402f0e0f` (also with her measures, breath style on and off); `play PASS: 16 tests, 155 checks, 0 failures`;
+  the first combat record is played to the committed text (3303 steps, digest `c43c834bfb2b6dff`) and `feel_tool` loads
+  its probe and replays it byte for byte. The phase B trace is byte-equal across the five.
+- `/opt/sunturn/venv/bin/python native/lint_core.py`: 96 files, 0 findings; on `Shell/Demo`: 19 files, 0 findings.
+- `native/mock_compile.sh` (MOCK_JOBS=2; the shell includes the lab's header): all 25 shell files pass in every mode (108
+  compiles); `uht_lint`: 0 errors, 11 warnings, none about a file this work touches (GC notes in shell headers, system
+  headers, ini lines). The mutation self-test (`--selftest`) was not run.
+- Machine note: the first full core run (20:23) stopped at "No space left on device" (the shared disk, 20:20 - 20:30).
+  Every check above was run again after the director freed it; the files written in that window (this report, the
+  notes in `native/INTEGRATION_NOTES.md`, `native/demo/README.md`, `gameplay__PROGRESS.md`) were checked whole.
+
+### For engineer B (the world view: every new field of the lab's state the view needs)
+
+All through `FeelLab::play()` (`const stdemo::LabPlay&`, `Shell/Demo/st_play.h`); presentation only reads it.
+- `begun()`; `region()`, `region_count()`, `region_def(i)` (`look`, `camera_x_lo/hi`, `entry`, `door`, `seam`),
+  `region_state(i)` (`world`, `arena`, `gate_geometry`, `keeper_beaten`); `world()` = her region's `st::CombatWorld`
+  (foes, projectiles, sparks, breakables, hazards, bulbs, the keeper).
+- Her: `her()` (`st::LaleCombat`: flames, max_flames, energy, act, act_steps, move, invulnerable_left, checkpoint),
+  `mods()` (`staff_level`: the slash's colour, ruling 19), `dash()` (`st::DashView`), `engaged()`.
+- `out()`: the last world step's `st::CombatOut` (events, `camera_kick` - already added to the lab camera x D/15.8 -,
+  `fade`, `arena_on/x0/x1`, `gates`, `slow_left`, `forge_lamp`). It is kept through hit-stops and screens; `report()`
+  says whether this step was a world step (`world_step`), held, frozen, and what E did.
+- The core's views: `st::combat_view(play.world(), play.her(), play.data(), play.mods(), view)`, `st::keeper_view`,
+  `st::lokum_view(play.lokum(), play.lokum_tuning(), view)`.
+- Lokum: `lokum_on()`, `lokum()`, `lokum_world()` (plates held, buttons), `lokum_out()`.
+- The forge: `forge_open()`, `forge()` (`st::ForgePage`: title, wallet, slots, rows with name / sentence / level /
+  price / next / state / reason, selected, help - Turkish first unless `set_language(1)`); `gear()` (wallet: the spark
+  count for the HUD).
+- Geometry: `geometry_count()`, `geometry(i)` (`id`, `kind`: door / bridge / wall / gate / cracked_floor / platform,
+  `shape` = where it is when there, `there`, `segment`); the gates' mesh rise is `out().gates[k].shown`.
+- Data: `chapter()` (the `PlayChapter`: seams, townsperson, regions, arenas, plates, ground lamps are ordinary lamps of
+  `FeelLab::world()` with a port 0.45 m up - a `pk_prop_ground_lamp` there).
+- The camera: its x clamp is her region's (`FeelLab::camera()` already applies it); `FeelLab::gate_point()`.
+- A screen-held step reads `frozen()` true (the drawing holds as in a hit-stop).
+
+### For engineer C (every new lab call and input the shell must make)
+
+- **Data:** read `combat.json` and `gear.json` and call `FeelLab.set_play_texts(combat, gear, messages)` once (before
+  `init`, or before a restart: it takes effect at the next one). Set `Strip.probe = <the probe's stem>` before `init`.
+- **Gear and saving:** at start `st::gear_from_progress_text(file, gear, log)` -> `FeelLab.set_gear(gear)`; save when
+  `play().report().gear_changed` (never in a replay) with `st::gear_progress_text(old_text, play().gear())`, a temp file
+  then a rename.
+- **Inputs** (LabInput, combat chapters): `up_pressed / up_held` = W, `dash_pressed` = Left Shift / RB, `focus_held` = F
+  / Y, `wave_pressed` = R / B (R is no longer "back"), `lokum_pressed` = Q / LT (no more chime and hint there),
+  `forge_pressed` = U (and Tab's forge page at a lamp or the townsperson), `hands_pressed` = E / D-pad up (interact),
+  `back_pressed` = the pause screen's "Son fenere don". On the open forge page: W -> `up_pressed`, S -> `down`,
+  Enter / left click -> `strike_pressed`, Esc / right click -> `cap_pressed` (or `forge_pressed`).
+- **Screens (ruling 23):** `FeelLab.set_screen(true)` every frame the title, the book, the pause, the settings, the
+  townsperson's talk, the finale or a small memory room is open; false otherwise (never during a replay: the record
+  carries its own `M` steps). Not for the death fade: draw the curtain from `play().out().fade` (the lab ignores the
+  hold while her light is out). The shell's `LabInput` builder (`SunturnProbeDemo.cpp`, where `In.hands_pressed` is
+  set) gains the six new fields.
+- **E:** `play().report().talk` -> open the talk; `.room` / `.room_seam` -> the house's small memory room; enter and
+  leave a dungeon are the lab's own placements (no teleport in the shell). The prompt: `play().interact_now(body, &subject)`.
+- **Seam houses and the townsperson:** read `FeelLab.strip().play.seams` / `.townsperson` instead of
+  `SetupFeelDioramas`'s `AddDio` calls and `NpcDefs` (same numbers and words; `reach` 4.1 = the shell's `BestDist`).
+- **The gate:** replace the two `x < 160` searches (`SunturnProbeDemo.cpp` ~2202 and ~3987) with
+  `FeelLab.gate_point(G)`.
+- **Kapadokya's column:** the probe carries it; stop calling `set_updraft` with `SunturnProbeSeams.cpp`'s constants (the
+  lab ignores a live column where the chapter has one); the whisper and the embers can read `strip().play.updrafts`. It
+  now acts in replays too (the shell's `!bReplayStarted` guard on it goes), so a chapter 2 record replays with the
+  column it was played with.
+- **Lokum** in a combat chapter: draw `st::lokum_view(play().lokum(), ...)` instead of `UpdateFeelLokum`.
+- **The chapter's end** in a combat chapter: `play().chapter_end(FeelLab.world())` (the tower lamp after the keeper,
+  ruling 16) instead of `goal().stage == Done`.
+- **Replays:** a format-5 record (`-SunturnDemoReplay`) names its probe: load that probe's strip (and
+  `set_play_texts`) before `FeelReplay::begin`, which refuses another strip.
+- **The arena camera:** `play().out().arena_on`, `arena_x0/x1` (21.0 m, ruling 20).

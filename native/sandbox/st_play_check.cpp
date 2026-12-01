@@ -217,16 +217,13 @@ void see(const CombatSandbox& sb, bool know_current, std::vector<Frame>& kf, std
     }
 }
 
-// Her body ahead under a plan of keys (the dash as the sandbox's stand-in moves her): her hurt box per step.
+// Her body ahead under a plan of keys (the dash is the body's own: REWORK 15.6): her hurt box per step.
 void body_ahead(const CombatSandbox& sb, const std::vector<SandboxKeys>& keys, std::vector<st::Box2>& out) {
     out.assign(keys.size() + 1, st::Box2{});
     st::BodyMotion b = sb.body();
     const st::BodyTuning& bt = sb.tuning();
     const st::Collision& col = sb.collision();
-    const stsandbox::SandboxDash dash_t;
-    std::int32_t dash_left = sb.dash_left();   // a dash under way runs on
-    std::int32_t dash_dir = sb.dash_dir();
-    const bool may_dash = st::combat_dash_allowed(sb.her()) && sb.dash_cooldown_left() == 0 && !sb.dashing();
+    const bool may_dash = st::combat_dash_allowed(sb.her());
     const bool locked = sb.her().act == st::HerAct::Hurt || sb.her().act == st::HerAct::Wave || sb.her().act == st::HerAct::Focus;
     for (std::size_t t = 1; t < keys.size(); ++t) {
         const SandboxKeys& k = keys[t];
@@ -234,24 +231,9 @@ void body_ahead(const CombatSandbox& sb, const std::vector<SandboxKeys>& keys, s
         bin.move = locked && static_cast<std::int32_t>(t) <= sb.her().lock_left ? 0.0f : k.move;
         bin.jump_pressed = k.jump_pressed;
         bin.jump_held = k.jump_held || k.jump_pressed;
-        if (k.dash_pressed && may_dash && t == 1) {
-            dash_left = dash_t.steps;
-            dash_dir = k.move < 0.0f ? -1 : 1;
-        }
-        const st::Vec2 before = b.pos;
-        if (dash_left > 0) {
-            bin.move = 0.0f;
-            bin.jump_pressed = false;
-        }
+        bin.dash_pressed = k.dash_pressed && may_dash && t == 1;
         st::BodyEvents ev;
         st::step_body(b, bin, bt, col, ev);
-        if (dash_left > 0) {
-            b.pos.x = before.x;
-            if (b.phase == st::BodyPhase::Airborne) b.pos.y = before.y;
-            st::nudge_body_x(b, bt, col, static_cast<float>(dash_dir) * dash_t.speed * st::body_step_dt);
-            b.vel = st::Vec2{static_cast<float>(dash_dir) * dash_t.speed, 0.0f};
-            if (--dash_left == 0) b.vel.x = static_cast<float>(dash_dir) * bt.p.run_speed;
-        }
         out[t] = st::her_hurt_box(b, bt);
     }
 }

@@ -17,8 +17,12 @@ run 171 -
 run 1 X
 run 102 -
 # step 535: over the two saws (rolled on step 400 from both gates; standing still they would cut her)
+# (the integration, 2026-12-01: phase 1's movement falls at 107 m/s^2 - one jump is in the air 58 steps, too short for the
+# two saws now - so she double-jumps at its height)
 run 1 J
-run 60 j
+run 20 j
+run 1 J
+run 29 j
 run 20 -
 expect flames == 5
 expect energy >= 35

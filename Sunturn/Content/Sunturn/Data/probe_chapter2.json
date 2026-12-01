@@ -2180,5 +2180,115 @@
       "fstop": 0.85,
       "sensor_mm": 138
     }
-  }
+  },
+  "seams": [
+    {
+      "id": "seam_1",
+      "at": [
+        43.2,
+        -0.46
+      ],
+      "z": 4.6,
+      "depth_offset": 1.5,
+      "bridge": [
+        46.6,
+        48.9,
+        -0.46
+      ],
+      "asset": "pk_dio_kap",
+      "title": [
+        "Hıdır’ın Balon Odası",
+        "Hıdır’s Balloon Room"
+      ],
+      "hour_tag": [
+        "1946 Şafak · Anı",
+        "1946 Dawn · Memory"
+      ],
+      "memory_title": [
+        "İkinci Çift Eldiven",
+        "Second Pair of Gloves"
+      ],
+      "secret": [
+        "“Tüf kayadaki Zaman Dikişi açıldı — Hıdır’ın 1946 şafağında diktiği eldivenler hâlâ rafta!”",
+        "“The Time Seam in the tuff opens — gloves Hıdır sewed at dawn in 1946, still on the shelf.”"
+      ],
+      "reach": 4.1
+    },
+    {
+      "id": "seam_2",
+      "at": [
+        92.4,
+        0.14
+      ],
+      "z": 4.6,
+      "depth_offset": 1.5,
+      "bridge": [
+        95.6,
+        98.8,
+        0.14
+      ],
+      "asset": "pk_dio_kap",
+      "title": [
+        "Rüzgâr Mağarası",
+        "The Wind Cave"
+      ],
+      "hour_tag": [
+        "Üçüncü Sabah · Anı",
+        "Third Morning · Memory"
+      ],
+      "memory_title": [
+        "Şafak Rüzgârı Haritası",
+        "Map of the Dawn Wind"
+      ],
+      "secret": [
+        "“‘Bir sabah dönerim’ sözü mağarada donmuştu — taşan ışık balon platosuna köprü oldu!”",
+        "“‘I’ll be back one morning’ froze in the cave — its light now bridges to the plateau.”"
+      ],
+      "reach": 4.1
+    }
+  ],
+  "townsperson": {
+    "asset": "pk_npc_kap",
+    "x": 52.6,
+    "z": 0.85,
+    "name": [
+      "Hıdır · Baloncu",
+      "Hıdır · the balloon maker"
+    ],
+    "before": [
+      [
+        "Rüzgâr dinmeden balon kalkmaz. Üç sabah bekledik, deden ve ben.",
+        "A balloon won’t rise until the wind drops. We waited three mornings, he and I."
+      ],
+      [
+        "Kırk altının şafağıydı. Annemin çarşaflarından on dokuz yama diktim.",
+        "The dawn of forty-six. I sewed nineteen patches from my mother’s sheets."
+      ],
+      [
+        "“Bir sabah dönerim” dedi. Eldivenleri hâlâ belimde, hiç giyilmedi.",
+        "“I’ll come back some morning,” he said. The gloves are still at my belt, never worn."
+      ]
+    ],
+    "after": [
+      [
+        "Vadinin üstünde ışık var. Sabah sonunda geldi, geç de olsa.",
+        "There is light over the valley. The morning came at last, however late."
+      ],
+      [
+        "Eldivenleri sen al. Onun elleri senin ellerine benzerdi.",
+        "Take the gloves. His hands were like yours."
+      ]
+    ],
+    "talk_range": 2.2
+  },
+  "updrafts": [
+    {
+      "about": "Kapadokya's warm column over the second gully (ruling 28: chapter data stepped by the lab; v1.0's numbers)",
+      "x0": 76.3,
+      "x1": 79.1,
+      "top_y": 2.9,
+      "up_speed": 1.7,
+      "accel": 30
+    }
+  ]
 }

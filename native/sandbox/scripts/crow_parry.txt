@@ -10,7 +10,8 @@ foe crow 14 5
 # still she is hit by them; she steps aside while they fly (run 40 r), then faces the crow (run 1 l) for the dive.
 run 200 -         # it notices her, circles; the feathers' tell begins at step 145, the first feather leaves at 193
 run 40 r          # aside: both feathers miss
-run 168 -         # the dive's tell (60 steps) aims at where she stands; the dive leaves at step 379
+run 171 -         # the dive's tell (60 steps) aims at where she stands (the integration, 2026-12-01: 171, was 168, for
+                  # phase 1's movement: she stands a little further on after stepping aside; presses after 171 - 172 meet it)
 run 1 l           # she faces it
 run 1 X           # her active box (steps 5 - 10 after the press) meets the dive: a parry
 run 40 -

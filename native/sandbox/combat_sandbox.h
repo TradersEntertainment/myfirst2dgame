@@ -38,7 +38,7 @@
 //                                       D     down (S) held              J   jump pressed on the first step, held after
 //                                       j     jump held only             X   strike pressed on the first step
 //                                       S     dash pressed (first step;  F   focus held
-//                                             a stand-in until st_body has its dash, see SandboxDash)
+//                                             the body's own dash, REWORK 15.6)
 //                                       R     wave pressed (first step)  Q   Lokum's Q pressed (first step)
 //                                       C     cap pressed (first step), held after
 //   the gear at any time (builder 3; st_gear: the wallet, purchases and charms change the mods at once):
@@ -97,16 +97,6 @@ struct SandboxKeys {
     bool cap_held = false;
 };
 
-// The dash's stand-in. REWORK 15.6 puts the dash in st_body (the movement pass); until st_body has its dash phase the
-// sandbox drives her body itself with the design's numbers (5.4) and hands the fight the DashView the body will, so the
-// fight's dash rules (allowed only in a recovery, the sweep put away, Kor Pelerini's singe, Kor Atilmasi's burn and
-// invulnerability, the cooldown x CombatMods::dash_cooldown_mult) are played end to end. Native only, not core data.
-struct SandboxDash {
-    std::int32_t steps = 15;            // 15 steps ...
-    float speed = 18.0f;                // ... at 18 m/s (2.25 m), no gravity, ending at run speed
-    std::int32_t cooldown_steps = 50;   // from its start (Kor Pelerini x0.7)
-    std::int32_t max_air = 1;           // one in the air until she lands or bounces
-};
 
 struct SandboxOptions {
     bool trace = false;            // one line per step into the result's text
@@ -204,10 +194,11 @@ public:
     // the hit-stop clock (the balance pass's play check reads freeze_left: frozen steps still to come)
     const st::FeedbackState& feedback() const { return fb_; }
     const st::Collision& collision() const { return col_; }
-    bool dashing() const { return dash_left_ > 0; }
-    std::int32_t dash_left() const { return dash_left_; }   // the stand-in dash's steps still to come
+    // the body's dash (REWORK 15.6; the integration retired the sandbox's stand-in, 2026-12-01)
+    bool dashing() const { return body_.phase == st::BodyPhase::Dash; }
+    std::int32_t dash_left() const { return dashing() ? st::max_of(0, bt_.p.dash_steps - body_.phase_steps) : 0; }   // steps to come
     std::int32_t dash_dir() const { return dash_dir_; }
-    std::int32_t dash_cooldown_left() const { return dash_cooldown_left_; }
+    std::int32_t dash_cooldown_left() const { return body_.dash_cooldown_left; }
     const st::DashView& last_dash() const { return dash_view_; }
     // tests: write her state or the world before or between steps (a scenario's set-up)
     st::LaleCombat& her_mut() { return her_; }
@@ -279,12 +270,8 @@ private:
     bool frozen_ = false;
     std::uint32_t steps_ = 0;
     std::array<st::GateView, 2> gates_ = {};
-    // the dash's stand-in (SandboxDash)
-    SandboxDash dash_t_;
-    std::int32_t dash_left_ = 0;
+    // the body's dash as the fight last saw it (REWORK 15.6)
     std::int32_t dash_dir_ = 1;
-    std::int32_t dash_cooldown_left_ = 0;
-    std::int32_t air_dashes_ = 0;
     st::DashView dash_view_;
     bool mods_fixed_ = false;
     bool allies_forced_ = false;

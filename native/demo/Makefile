@@ -75,6 +75,11 @@ DIGEST_A := d7c27cca8c3a693b
 DIGEST_B := 49e19c47460284cd
 DIGEST_GOAL := 3b3a1a6e86e4e6de
 DIGEST_SHOWPIECE := a497135f402f0e0f
+# The integration (engineer A, 2026-12-01): the first combat record, on the tests' own strip (native/demo/probe_play_test.json:
+# one moth, one beetle, a lamp checkpoint, a death and a wake; test_play.cpp first_record). Pinned in test_play.cpp too.
+DIGEST_PLAY_FIRST := c43c834bfb2b6dff
+PLAY_RECORD := play_first_record.txt
+PLAY_PROBE := probe_play_test.json
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -106,7 +111,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -305,10 +310,17 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@$(BUILD)/$(1)/wear_tests --data $(DATA) --repo $(REPO) --test-rest $(BODY_REST) > $(BUILD)/$(1)/wear_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/wear_test.log; echo "*** body stage 2 tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/wear_test.log | sed 's/^/        [$(1)] body stage 2 (the figure the game wears, Data\/body.json): /'
-	@$(BUILD)/$(1)/play_tests --data $(DATA) --record $(BUILD)/$(1)/play_first_record.txt > $(BUILD)/$(1)/play_test.log 2>&1 || \
+	@$(BUILD)/$(1)/play_tests --data $(DATA) --record $(BUILD)/$(1)/play_first_record.txt --probe-out $(BUILD)/$(1)/probe_play_test.json \
+	  > $(BUILD)/$(1)/play_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/play_test.log; echo "*** the playable loop's tests (the integration) FAILED in configuration $(1)"; exit 1)
 	@grep "first combat record" $(BUILD)/$(1)/play_test.log | sed 's/^  /        [$(1)] /'
 	@tail -n 1 $(BUILD)/$(1)/play_test.log | sed 's/^/        [$(1)] the playable loop (st_play): /'
+	@cmp -s $(BUILD)/$(1)/play_first_record.txt $(PLAY_RECORD) && cmp -s $(BUILD)/$(1)/probe_play_test.json $(PLAY_PROBE) || \
+	  (diff $(PLAY_RECORD) $(BUILD)/$(1)/play_first_record.txt | head -n 20; \
+	   echo "*** the first combat record or its probe of $(1) differs from native/demo/play_first_record.txt / probe_play_test.json (make -C native/demo play_record)"; exit 1)
+	@$(BUILD)/$(1)/feel_tool replay $(PLAY_RECORD) --data . > $(BUILD)/$(1)/play_replay.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/play_replay.log; echo "*** the committed first combat record does not replay in configuration $(1)"; exit 1)
+	@echo "        [$(1)] first combat record: identical to native/demo/play_first_record.txt (digest $(DIGEST_PLAY_FIRST)); feel_tool loads its probe and replays it byte for byte"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
@@ -354,6 +366,10 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@echo "wrote native/demo/feel_playthrough_goal.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_goal_replay.txt"
 	@$(BUILD)/gcc20/feel_tool play-breath --data $(DATA) --record $(FEEL_REPLAY_BREATH) > feel_playthrough_breath.txt
 	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
+
+play_record: $(BUILD)/gcc20/play_tests
+	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record
+	@echo "wrote native/demo/play_first_record.txt and probe_play_test.json (the first combat record and the probe it names)"
 
 probe_lab: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(FEEL_PROBE)
