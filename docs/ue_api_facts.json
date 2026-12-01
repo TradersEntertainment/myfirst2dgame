@@ -1261,7 +1261,7 @@
      "type": "int32",
      "python": "",
      "confidence": "VERIFIED",
-     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnUserSettings.cpp:42 and :47 and Shell/SunturnProbeDemo.cpp:476 and :3226 and Shell/SunturnProbeFinale.cpp:181 - FMath::RoundToInt(X) with one float argument (a float variable, a float product, SunturnFiles::GetNumber's float), the result stored in an int32 or passed to FMath::Clamp(..., 0, 255) with two int literals: Clamp takes one type T (entry Clamp), so that compile shows the float form returns int32. No PC report quotes the engine declaration, so only this call form is declared: exactly one float argument (no implicit conversion). Not verified: the double overload (believed, from memory, to return int64 since UE 5.0: not declared, so a double argument fails here), RoundToInt32 / RoundToInt64, the parameter name. [real build 2026-12-01, v1.0 sprint]"
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnUserSettings.cpp:42 and :47 and Shell/SunturnProbeDemo.cpp:476 and :3226 and Shell/SunturnProbeFinale.cpp:181 - FMath::RoundToInt(X) with one float argument (a float variable, a float product, SunturnFiles::GetNumber's float), the result stored in an int32 or passed to FMath::Clamp(..., 0, 255). That build shows the call form, not the return type: the engine's Clamp is not the stubs' one-type template (Epic's API reference also lists static int64 Clamp(const int64 X, const int32 Min, const int32 Max) in Math/UnrealMathUtility.h), and the module's /wd4244 would hide an int64 stored in an int32. The return type is from Epic's API reference: FGenericPlatformMath::RoundToInt (GenericPlatform/GenericPlatformMath.h, a base of FMath through FPlatformMath) lists static int32 RoundToInt(float F) and static int64 RoundToInt(double F) (read through a web search index on 2026-12-01: the C++ pages themselves are script-rendered). Only the float form is declared: exactly one float argument (no implicit conversion). KNOWN from the same reference and not declared: RoundToInt(double) -> int64 (no build has called it, so a double argument fails here). Not verified: RoundToInt32 / RoundToInt64. [real build 2026-12-01, v1.0 sprint]"
     },
     {
      "cpp": "static float FInterpTo(float Current, float Target, float DeltaTime, float InterpSpeed)",
@@ -6213,7 +6213,7 @@
      "type": "void",
      "python": "set_fullscreen_mode",
      "confidence": "VERIFIED",
-     "note": "Python set_fullscreen_mode (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:748 - the settings screen's window mode. The const qualifier of a getter is from memory. [real build 2026-12-01, v1.0 sprint]"
+     "note": "Python set_fullscreen_mode (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:748 - the settings screen's window mode. [real build 2026-12-01, v1.0 sprint]"
     },
     {
      "cpp": "void SetScreenResolution(FIntPoint Resolution)",
@@ -6222,7 +6222,7 @@
      "type": "void",
      "python": "set_screen_resolution",
      "confidence": "VERIFIED",
-     "note": "Python set_screen_resolution (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:749 - the desktop size, or 1600 x 900 for a window. The const qualifier of a getter is from memory. [real build 2026-12-01, v1.0 sprint]"
+     "note": "Python set_screen_resolution (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:749 - the desktop size, or 1600 x 900 for a window. [real build 2026-12-01, v1.0 sprint]"
     },
     {
      "cpp": "void ApplyResolutionSettings(bool bCheckForCommandLineOverrides)",
@@ -6231,7 +6231,7 @@
      "type": "void",
      "python": "apply_resolution_settings",
      "confidence": "VERIFIED",
-     "note": "Python apply_resolution_settings (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:750 - with false: the player's own choice is applied (a command-line override would undo it); SaveSettings follows. The const qualifier of a getter is from memory. [real build 2026-12-01, v1.0 sprint]"
+     "note": "Python apply_resolution_settings (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:750 - with false: the player's own choice is applied (a command-line override would undo it); SaveSettings follows. [real build 2026-12-01, v1.0 sprint]"
     }
    ],
    "python_file": "GameUserSettings.h",
@@ -6249,7 +6249,7 @@
    "include": "GameFramework/GameUserSettings.h",
    "base": "",
    "python": "WindowMode",
-   "note": "Python page unreal.WindowMode (5.8 reference, read 2026-12-01): 'Supported windowing modes (mirrored from GenericWindow.h)', C++ Source Module Engine, File GameUserSettings.h; FULLSCREEN 0, WINDOWED_FULLSCREEN 1, WINDOWED 2. The C++ shape namespace EWindowMode { enum Type : int { ... }; } compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:743 (const EWindowMode::Type Mode = ...). From memory the enum the compiler sees is declared in GenericPlatform/GenericWindow.h (ApplicationCore), which GameUserSettings.h includes; that header is not recorded here: reach the enum through GameFramework/GameUserSettings.h, as the shell does. The underlying type int is from memory (modelled as int32). [real build 2026-12-01, v1.0 sprint]",
+   "note": "Python page unreal.WindowMode (5.8 reference, read 2026-12-01): 'Supported windowing modes (mirrored from GenericWindow.h)', C++ Source Module Engine, File GameUserSettings.h; FULLSCREEN 0, WINDOWED_FULLSCREEN 1, WINDOWED 2. The C++ names EWindowMode::Type, Fullscreen, WindowedFullscreen and Windowed compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:743 (const EWindowMode::Type Mode = ...). The enum the compiler sees is declared in ApplicationCore's GenericPlatform/GenericWindow.h (Epic's 5.1 API reference, read through a web search index on 2026-12-01: namespace EWindowMode { enum Type { Fullscreen, WindowedFullscreen, Windowed, NumWindowModes } }), which GameUserSettings.h includes; that header is not recorded here: reach the enum through GameFramework/GameUserSettings.h, as the shell does. Underlying type: the 5.1 reference shows none (UE 4.27's page neither); whether 5.8.4 writes ': int' (as it does for EBoneSpaces) is not settled, a question for the next PC round. The stubs model the plain 'enum Type', the stricter case: it cannot be list-initialised from an int (self-test window-mode-brace-from-int). [real build 2026-12-01, v1.0 sprint]",
    "members": [
     {
      "cpp": "EWindowMode::Fullscreen",
@@ -7690,7 +7690,7 @@
    "include": "Animation/AnimationAsset.h",
    "base": "",
    "python": "",
-   "note": "Utility struct for sampling an animation asset at a time. Not reflected. The header is from memory (Animation/AnimationAsset.h, the base of UAnimSequence's chain): the real build reached it through Animation/AnimSequence.h, the only animation header SunturnBody.cpp includes besides Animation/Skeleton.h. [real build 2026-12-01, v1.0 sprint]",
+   "note": "Utility struct for sampling an animation asset at a time. Not reflected. Header Animation/AnimationAsset.h, module Engine (/Engine/Source/Runtime/Engine/Classes/Animation/AnimationAsset.h), from Epic's API reference (FAnimExtractContext, read through a web search index on 2026-12-01: the page itself is script-rendered); the real build reached it through Animation/AnimSequence.h, the only animation header SunturnBody.cpp includes besides Animation/Skeleton.h. [real build 2026-12-01, v1.0 sprint]",
    "members": [
     {
      "cpp": "FAnimExtractContext(double InCurrentTime, bool InbExtractRootMotion)",
@@ -7699,7 +7699,7 @@
      "type": "",
      "python": "",
      "confidence": "VERIFIED",
-     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:523 - FAnimExtractContext Ctx(SampleT, false): the sample time in seconds (a double) and no root motion. No PC report quotes the engine declaration, so only this call form is declared: exactly these two arguments. Not verified: the further parameters (believed, from memory: a delta-time record and the looping flag, with defaults), the defaults of these two. [real build 2026-12-01, v1.0 sprint]"
+     "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:523 - FAnimExtractContext Ctx(SampleT, false): the sample time in seconds (a double) and no root motion. No PC report quotes the engine declaration, so only this call form is declared: exactly these two arguments, the time exactly a double (the stub's constructor takes stub_detail::exactly<double>, gen_stubs.py EXACT_MEMBERS: a float or an int time does not convert). From Epic's API reference (read through a web search index on 2026-12-01): the double constructor has two further parameters, FDeltaTimeRecord InDeltaTimeRecord and bool InbLooping (defaults not shown; the two-argument call shows they have them): not declared. KNOWN and not declared: a float-time constructor, FAnimExtractContext(float InCurrentTime, ...). The older reference (UE4 / 5.0, when CurrentTime was a float) lists (float) and (float, bool); the review of the safety net repair (2026-12-01) read the current page as listing a float-time constructor beside the double one, while the search index used by the repair shows only the double one. Whether 5.8.4 still has it, or deprecates it, is a question for the next PC round; no build has used it, so a float time fails here (self-test anim-extract-float-time-not-in-facts). [real build 2026-12-01, v1.0 sprint]"
     },
     {
      "cpp": "bool bLooping",
@@ -16261,6 +16261,13 @@
    "line": "+DirectoriesToNeverCook=(Path=\"/Game/Sunturn/Gen/Exp\")",
    "confidence": "VERIFIED",
    "note": "Seen working in a real cook, UE 5.8.4: PC round M0-F2 (2026-11-28, commit 98632c1): with this line the container listing (UnrealPak -List) holds 0 paths under Gen/Exp and 0 of the sample mannequin those experiments referenced; without it (round M0-F) 46 and 13. It wins over DirectoriesToAlwaysCook for the folder below it. Evidence: docs/handoff/pc_runs/2026-11-28/m0f2/REPORT.md."
+  },
+  {
+   "file": "DefaultGame.ini",
+   "section": "/Script/UnrealEd.ProjectPackagingSettings",
+   "line": "+DirectoriesToNeverCook=(Path=\"/Game/Sunturn/Gen/Meshes\")",
+   "confidence": "KNOWN",
+   "note": "The editor setup's default import folder is never cooked: nothing in the game loads from it (the hero slots point elsewhere). Added by the v1.0 sprint, commit a7e4c95 (its message: 'DefaultGame.ini: /Game/Sunturn/Gen/Meshes is never cooked (unused; the hero slots point elsewhere)'), and in force in the real Shipping cook of that state (0.1.0+2a77abe.dirty, HANDOFF.md, 1 Dec 2026), where the cook check on the shipped .utoc found 0 of 501 string-loaded paths missing (tools/version.py cook-check counts the paths under a never-cooked folder apart, 'by design'). The ini's own comment: the 2026-11-30 22:50 package cooked 0 of the folder's 349 assets and plays the same. KNOWN, not VERIFIED: no container listing (UnrealPak -List) of that package has been recorded for this folder, as PC round M0-F2 did for Gen/Exp. The same array key as the Gen/Exp line: the cook takes both. [real build 2026-12-01, v1.0 sprint]"
   },
   {
    "file": "DefaultEngine.ini",

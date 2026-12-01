@@ -8,6 +8,109 @@ checks were not run on it. This pass repairs the checks; it changes no tuning an
 scratch folder (`MOCK_LOGS`, `SUNTURN_SELFTEST_WORK`), not to the shared `/tmp/sunturn-stubs` (the lint's header check
 still writes its one-line test files to `/tmp/sunturn-stubs/selfcontained`, as it always does).
 
+The repair ran in two passes. The first (sections "Before" to "Step 4" below) made the checks green; a reviewer then
+read it and raised five findings, which the **second pass** (the next section, the same day, on top of the first pass's
+commit `90c9f73`) repaired. Where the first pass's text below was wrong it is marked *(corrected in the second pass)*.
+
+## Second pass: the review's five findings (2026-12-01, on `90c9f73`)
+
+Changed files: `native/ue_stubs/gen_stubs.py`, `native/ue_stubs/selftest.sh`, `native/ue_stubs/README.md`,
+`docs/ue_api_facts.json`, `docs/UE_API_FACTS.md` and this log. No shell, core, lab, test or tuning file was touched.
+
+**Sources.** Epic's C++ API pages are script-rendered (WebFetch gets an empty "Table of Contents"; the older
+`docs.unrealengine.com/5.1/...` answers HTTP 403), but a web search index of them can be read (summaries of the pages,
+so every note says "read through a web search index"). What it gave, 2026-12-01:
+- `FGenericPlatformMath::RoundToInt` (`GenericPlatform/GenericPlatformMath.h`, 5.1 and 5.3 pages and the current one):
+  `static int32 RoundToInt(float F)` and `static int64 RoundToInt(double F)`.
+- `FMath::Clamp` (`Math/UnrealMathUtility.h`): also `static int64 Clamp(const int64 X, const int32 Min, const int32 Max)`,
+  "an overload to support mixed int64/int32 types" (the review's evidence, confirmed).
+- `FAnimExtractContext`: declared in `/Engine/Source/Runtime/Engine/Classes/Animation/AnimationAsset.h` (module Engine);
+  the current page, as the index shows it, lists one constructor `FAnimExtractContext(double InCurrentTime, bool
+  InbExtractRootMotion, FDeltaTimeRecord InDeltaTimeRecord, bool InbLooping)`; the older reference (UE4 / 5.0, when
+  `CurrentTime` was a `float`) lists `(float)` and `(float, bool)`. The review read the current page as listing a float
+  constructor beside the double one; my three searches show only the double one there. Either way a float-time
+  constructor is KNOWN to have existed and no build has used it, so the finding stands as written.
+- `EWindowMode::Type`: the 5.1 page (ApplicationCore, `GenericPlatform/GenericWindow.h`) shows `namespace EWindowMode {
+  enum Type { Fullscreen, WindowedFullscreen, Windowed, NumWindowModes } }`, no fixed underlying type; the 5.5 page
+  also has the reflected mirror in `GameFramework/GameUserSettings.h` ("mirrored from GenericWindow.h"). 5.8.4 unquoted.
+
+**Finding 1 - a self-test case for every member (README rule 5).** 35 cases added (`selftest.sh`, after
+`ue-build-test-not-in-facts`); every existing case kept unchanged (none of their anchors had moved). Each was first
+probed with clang++ and g++ (wide mode, the mock compile's flags) in a scratch copy: all 35 are rejected by the repaired
+stubs, and none is in the baseline. The review's five mutations are among them, as given:
+`relative-location-rotation-sweep-not-in-facts` (`..., StaffQuat, false)`: "too many arguments"),
+`finterpconstantto-double-not-in-facts` (`double(WeightRate)`), `getskeleton-result-is-const` (`if (USkeleton* Skel`),
+`crossproduct-operator-not-in-facts` (`(FingerDir ^ KnuckleAxis)`), `intpoint-default-not-in-facts`
+(`const FIntPoint SelfTestPoint;` in `SunturnDirector.cpp`). One wrong-use case each for the rest of the review's list:
+`vector-two-components` (`FVector Axis(0.5, 0.5)`), `dotproduct-operator-not-in-facts` (`(StaffZ | DesiredZ)`),
+`findbetweennormals-one-normal`, `fastlerp-without-alpha`, `quat-inverse-is-a-quat` (the result into an `FRotator`),
+`transform-setlocation-not-a-vector` (an `FRotator`), `normalizerotation-argument` (`NormalizeRotation(true)`),
+`matrix-rotator-not-in-facts` (`.Rotator()` instead of `.ToQuat()`), `makefromzx-one-axis`, `left-text-instead-of-count`
+(`Left(TEXT("x"))`), `desktop-resolution-is-a-point`, `fullscreen-mode-is-an-enum`, `screen-resolution-is-a-point` (each
+result compared with or stored as the wrong type), `set-screen-resolution-two-ints`, `apply-resolution-without-argument`
+(`ApplyResolutionSettings()`), `getskeleton-non-const-not-in-facts` (through a `const_cast`: catches a non-const overload
+too, which the review's case cannot), `reference-skeleton-is-const`, `play-length-takes-no-argument`. Then every left-out
+form that the facts notes name and that a compile can tell apart got its `...-not-in-facts` case:
+`isnearlyequal-double-not-in-facts`, `relative-location-rotator-not-in-facts` (the FRotator overload),
+`getbonetransform-time-not-in-facts` (the time overload), `animextract-looping-argument-not-in-facts` (the
+four-argument form, `(SampleT, false, {}, bLoop)`), and the two of findings 4 and 5 (below). Three more where a family
+had none: `ekeys-key-not-in-facts` (`EKeys::C`), `xaxisvector-is-const`, `bone-indices-without-header` (the stricter
+include model of `BoneIndices.h`). Checking the README's claim across rounds 9 and 11 too found three left-out forms
+with no case, now covered: `join-other-range-not-in-facts` (`FString::Join` over a C array of `FString`),
+`transform-times-quat-not-in-facts`, `transform-times-scalar-not-in-facts`. README lines 299-302 ("The self-test") and
+rule 5 now say exactly what holds: every stub family has a wrong-use case; every function and constructor of rounds 9,
+11 and the v1.0 sprint has its own case (data members, enumerators, keys and macros are covered by their family's
+case: no case was ever written per key or per enumerator); every left-out form a compile can tell apart has a
+`...-not-in-facts` case, and the two kinds of form no compile can tell apart are named (an rvalue overload beside a
+`const&` one; an assignment from a braced list). The probes: `sn2/probe.sh`, `sn2/cases_new.txt`,
+`sn2/cases_extra*.txt`, `sn2/probe1.txt` in this session's scratch folder.
+
+**Finding 2 - `RoundToInt`'s return type.** The note (JSON `FMath::RoundToInt`; `UE_API_FACTS.md` §2g row and the
+`FMath` table row) no longer infers the type through `Clamp`: it says the build shows the call form only (the engine's
+`Clamp` also has the `int64` form above, and `/wd4244` would hide an `int64` stored in an `int32`), takes `int32` from
+the API reference of `FGenericPlatformMath::RoundToInt`, and records `RoundToInt(double) -> int64` as KNOWN from the same
+reference and not declared (a double argument still fails here: `roundtoint-double-not-in-facts`). The README's
+modelling paragraph says the same about `Clamp`.
+
+**Finding 3 - the sprint's ini line.** `docs/ue_api_facts.json` `ini_keys` gained, right after the `Gen/Exp` line,
+`DefaultGame.ini` `[/Script/UnrealEd.ProjectPackagingSettings]` `+DirectoriesToNeverCook=(Path="/Game/Sunturn/Gen/Meshes")`,
+**KNOWN** (no container listing of the folder was recorded, unlike M0-F2's for `Gen/Exp`), with the evidence: the message
+of `a7e4c95`, the real Shipping cook of that state (HANDOFF 1 Dec: the cook check on the shipped `.utoc`, 0 of 501
+missing), the ini's own comment (the 2026-11-30 package cooked 0 of the folder's 349 assets), `[real build 2026-12-01,
+v1.0 sprint]`; `UE_API_FACTS.md` §4 has the row. The lint now reports **11 warnings** (the `DefaultGame.ini:15` warning is
+gone). The §11 ini row was stale before the sprint: it said 33 / 23 / 4 = 60 (its value since Round 3, 2026-11-27), the
+JSON held 36 / 23 / 4 = 63 (the three VERIFIED lines of rounds M0-F / M0-F2 had not been counted); it now reads
+**36 / 24 / 4 = 64**, recounted from the JSON (members unchanged: 898 / 383 / 27 = 1308, 249 types).
+
+**Finding 4 - a float time for `FAnimExtractContext`.** `gen_stubs.py` gained `EXACT_MEMBERS` (a generated member that a
+build compiled in one argument type, declared through `stub_detail::exactly` like `FMath`'s call forms; gen_stubs stops if
+the facts entry no longer reads as recorded). Its one entry makes the constructor `template
+<stub_detail::exactly<double> T> FAnimExtractContext(T InCurrentTime, bool InbExtractRootMotion);`. Probe: `Ctx(float(SampleT),
+false)` compiled against the first pass's stubs (rc 0) and is rejected now ("no matching constructor"); case
+`anim-extract-float-time-not-in-facts`. The notes (class and constructor, JSON and MD) take the header from the API
+reference, name the double constructor's two further parameters, and record the float-time constructor as KNOWN and not
+declared, with the disagreement of the two readings above.
+
+**Finding 5 - `EWindowMode::Type`'s underlying type.** `ENUMS["EWindowMode"]` is now `("namespace", None)`, and
+`enum_block` writes no `: <type>` for `None` (a plain `enum Type`, the stricter case while 5.8.4 is unquoted; an `enum
+class` keeps its implicit `int`). Probe: `SetFullscreenMode(EWindowMode::Type{S.WindowMode})` compiled against the first
+pass's stubs (rc 0) and is rejected now (clang "cannot initialize a value of type 'EWindowMode::Type' with an lvalue of
+type 'const int32'"); case `window-mode-brace-from-int`. The facts note quotes the 5.1 page's shape and header; the
+question is on the PC helper's list (Open, item 3).
+
+**Also fixed:** the notes of the three setters `SetFullscreenMode`, `SetScreenResolution`, `ApplyResolutionSettings`
+ended with "The const qualifier of a getter is from memory" (copied from the getters by the first pass); removed in the
+JSON and the MD.
+
+**Checks after the second pass** (all re-run on the final tree):
+- `bash native/mock_compile.sh`: exit 0, 25 files PASS in every run; uht_lint **0 errors, 11 warnings** (five `gc-safety`
+  raw pointers in plain structs, two system headers in `SunturnProbeDemo.cpp`, the ApplicationCore reach-through, three
+  ini lines that are UNSURE in the facts); `facts-evidence`: 108 sites of 77 notes, 0 false. About 32 s.
+- `bash native/mock_compile.sh --selftest`: see "End state" (105 cases: 69 + 35 + the facts-evidence case).
+- `native/lint_core.py`, `pipeline/tests/test_setup.py`: see "End state".
+- Step 4 re-measured on this tree (the core and the lab are unchanged since `90c9f73`): every number of the first pass's
+  step 4 below came out the same (details at the end of "Step 4").
+
 ## Before (measured at `75d53b1`, unmodified)
 - `native/mock_compile.sh`: 44 compile runs failed in 10 files (AssetLibrary, Audio, Body, Director, PlayerController,
   ProbeDemo, ProbeFinale, ProbeNpcs, ProbeSeams, UserSettings); the lint: 5 errors, 12 warnings (non-ASCII bytes at
@@ -52,7 +155,7 @@ settle the reflected names (`GameUserSettings`, `WindowMode`, `IntPoint`, `Matri
 | keys, build | `EKeys`: `N`, `F6`, `B`, `V`; new `BuildMacros` (`Misc/Build.h`): `UE_BUILD_SHIPPING` | VERIFIED call form | `SunturnPlayerController.cpp:542, 543, 545, 549`, `SunturnDirector.cpp:158`, `SunturnProbeDemo.cpp:1518` |
 | settings | `UGameUserSettings`: `GetDesktopResolution`, `GetFullscreenMode`, `GetScreenResolution`, `SetFullscreenMode`, `SetScreenResolution`, `ApplyResolutionSettings`; new enum `EWindowMode` (`Fullscreen` 0, `WindowedFullscreen` 1, `Windowed` 2) | VERIFIED (Python names, compiled) | `SunturnDirector.cpp:743-750` |
 | scene | `USceneComponent::SetRelativeLocationAndRotation(FVector, const FQuat&)` | VERIFIED (Python name; the FQuat overload as call form) | `SunturnBody.cpp:1160` |
-| animation | `UAnimationAsset::GetPlayLength()`; new `UAnimSequenceBase` (`Animation/AnimSequenceBase.h`); new `UAnimSequence` (`Animation/AnimSequence.h`): `GetBoneTransform(FTransform&, FSkeletonPoseBoneIndex, const FAnimExtractContext&, bool) const`; new `FAnimExtractContext` (header from memory: `Animation/AnimationAsset.h`): `(double, bool)`, `bLooping`; new `FSkeletonPoseBoneIndex` (`BoneIndices.h`): `explicit (int32)`; `USkinnedAsset::GetSkeleton() const` (`result_include` `Animation/Skeleton.h`); `USkeleton::GetReferenceSkeleton() const` | VERIFIED (Python classes + call forms) | `SunturnAssetLibrary.cpp:5, 579`, `SunturnBody.cpp:8, 10, 440, 442, 509, 523, 524, 534` |
+| animation | `UAnimationAsset::GetPlayLength()`; new `UAnimSequenceBase` (`Animation/AnimSequenceBase.h`); new `UAnimSequence` (`Animation/AnimSequence.h`): `GetBoneTransform(FTransform&, FSkeletonPoseBoneIndex, const FAnimExtractContext&, bool) const`; new `FAnimExtractContext` (header from memory: `Animation/AnimationAsset.h` *(corrected in the second pass: from Epic's API reference; the time exactly a `double`)*): `(double, bool)`, `bLooping`; new `FSkeletonPoseBoneIndex` (`BoneIndices.h`): `explicit (int32)`; `USkinnedAsset::GetSkeleton() const` (`result_include` `Animation/Skeleton.h`); `USkeleton::GetReferenceSkeleton() const` | VERIFIED (Python classes + call forms) | `SunturnAssetLibrary.cpp:5, 579`, `SunturnBody.cpp:8, 10, 440, 442, 509, 523, 524, 534` |
 | facts | `real_builds`: the sprint's record; the `TWeakObjectPtr` and `USkeleton` class notes | — | — |
 
 The uht_lint's three `build-modules` errors went away with the entries for `Animation/AnimSequence.h` and
@@ -70,7 +173,7 @@ The uht_lint's three `build-modules` errors went away with the entries for `Anim
   `Math/RotationMatrix.h`; `HEADERS` gains `Animation/AnimSequenceBase.h`, `Animation/AnimSequence.h` (forward-declares
   `FSkeletonPoseBoneIndex`), `BoneIndices.h`, `FAnimExtractContext` in `Animation/AnimationAsset.h`, `EWindowMode` in
   `GameFramework/GameUserSettings.h`, forward declarations of `USkeleton` in `Engine/SkinnedAsset.h` and of
-  `FReferenceSkeleton` in `Animation/Skeleton.h`; `ENUMS["EWindowMode"]` (namespace, int32).
+  `FReferenceSkeleton` in `Animation/Skeleton.h`; `ENUMS["EWindowMode"]` (namespace, int32) *(corrected in the second pass: `(namespace, None)`, no fixed underlying type)*.
 - `check_evidence.py`: a subscript (`operator[]`, called as `X[i]`) is checked by its opening bracket on the cited line
   (the old rule looked for the text "[]", which no subscript call contains). Nothing else changed in it.
 - `README.md` of the stubs: the v1.0 sprint paragraph, the default-constructor sentence, the self-test list.
@@ -84,7 +187,7 @@ The uht_lint's three `build-modules` errors went away with the entries for `Anim
   stubs keep the strict model of round 11: only that header provides the template).
 - No implicit narrowing conversion and no other rule break was found in the sprint's shell code.
 
-### Self-test cases added (18; every existing case kept unchanged, none of their anchors had moved)
+### Self-test cases added (18; every existing case kept unchanged, none of their anchors had moved; the second pass added 35 more)
 `roundtoint-double-not-in-facts`, `finterpto-double-speed-not-in-facts`, `isnearlyequal-tolerance-not-in-facts`,
 `fmod-double-and-float`, `vinterpto-double-delta`, `isnearlyzero-tolerance-not-in-facts`, `int-times-vector-not-in-facts`,
 `toaxisandangle-double-not-in-facts`, `rotation-matrix-not-constructible`, `bone-index-from-int`,
@@ -96,8 +199,12 @@ The uht_lint's three `build-modules` errors went away with the entries for `Anim
 - `bash native/mock_compile.sh`: exit 0, every file PASS in every run (25 files x clang/gcc x wide/format, and the
   fallback / cand-a / cand-b / cand-ab runs of the two files with `requires`); lint **0 errors**, 12 warnings (the same
   12 as before: five `gc-safety` raw pointers in plain structs, two system headers in `SunturnProbeDemo.cpp`, the
-  ApplicationCore reach-through, four ini lines). About 27 s with two jobs.
-- `bash native/mock_compile.sh --selftest`: **70 / 70 injected errors caught** (52 existing + 18 new; the baseline
+  ApplicationCore reach-through, four ini lines). About 27 s with two jobs. *(Corrected in the second pass: "the same 12
+  as before" meant the same as at `75d53b1`, which already carries the sprint; one of the four ini warnings,
+  `DefaultGame.ini:15` "value differs from the facts table" for `+DirectoriesToNeverCook=(Path="/Game/Sunturn/Gen/Meshes")`,
+  came with the sprint - before it, at `2a77abe`, the only NeverCook line matched the table. The line is now in the facts:
+  11 warnings.)*
+- `bash native/mock_compile.sh --selftest`: **70 / 70 injected errors caught** *(105 / 105 after the second pass)* (52 existing + 18 new; the baseline
   over the unmodified sources: "mock_compile: all passed"), about 2.5 min.
 - `native/lint_core.py` (with `/opt/sunturn/venv/bin/python`): its self-test 59/59; `Core`: 84 files, 0 findings;
   `Shell/Demo`: 17 files, 0 findings.
@@ -198,13 +305,39 @@ names still carry the old numbers):
 | the tuning file and its presets (`feel.json` mirrors the new defaults; the blind lengths 29 / 33 / 38 -> 38 / 46 / 54 steps) | `feel_blind_choices_runup_and_length`, `feel_derived_constants_pinned_as_bits` (every preset's derived constants are pinned as bits), `feel_bad_reload_changes_nothing` (its "bad" files are made by replacing `"run_speed": 4.8` and `"jump_apex_stand": 0.9`, which the file no longer holds, so they parse), `feel_partial_file_warns_and_uses_defaults` (walk 1.5), `feel_field_table_round_trip` ("run_speed 4.8") |
 | a pinned determinism value | `strike_determinism_same_inputs_same_trace_and_digest`: the two runs still agree with each other; the pinned trace hash `0x787a163b726e3e46` / digest `0xabd6738023d1ccff` are now `0x6a5aa9af9d54b2e4` / `0x8f313653afd2bd68` |
 
-## End state (all re-run on the final tree)
-- `bash native/mock_compile.sh`: exit 0, 25 files PASS in every run; uht_lint 0 errors, 12 warnings (unchanged set);
-  facts-evidence 108 sites of 77 notes, 0 false.
-- `bash native/mock_compile.sh --selftest`: 70 / 70 caught (baseline "all passed").
-- `native/lint_core.py`: 59/59 self-test; Core 84 files and Shell/Demo 17 files, 0 findings.
-- `make -C native/demo`: all nine binaries of all five configurations build; its tests fail as measured above.
-- `make -C native test`: 397 tests, the same 39 fail in all six configurations, as measured above.
+### Step 4 re-measured in the second pass (the same tree: no core, lab, data or test file changed since `90c9f73`)
+Run 14:12-14:18 UTC with a script that only runs and logs (scratch `sn2/measure.sh`, logs in `sn2/measure/`), and the
+two suites again on the final tree:
+- `make -C native/demo test JOBS=2`: rc 2, the same stop (gcc20 and gcc17 `feel_tests`: 54 tests, 755 checks, 60
+  failures) after the same passing steps (lint 59/59 and 17 files 0 findings; `demo_tests` 30, `replay_tests` 7, the
+  rumble page 14, the play-through and its record identical).
+- `make -C native test JOBS=2`: rc 2, gcc17 and gcc20 each 397 tests, 39 failed; then every core configuration on its
+  own (gcc17, gcc20, clang17, clang20, asan with no sanitizer report, libcxx): 397 tests, 39 failed, the same 39 names in
+  all six, identical to the first pass's list in the table above.
+- Every lab configuration on its own (gcc17, gcc20, clang17, clang20, asan), the same in all five: `demo_tests`,
+  `replay_tests`, the rumble page pass; `feel_tests` 20 of 54 tests / 60 of 755 checks red (the same 20 names);
+  `feel_b_tests` run test by test: the same 13 of 24 red (`backdrop_cards`, `freeze_holds_camera_and_coat`,
+  `goal_light_them_all` - the `npos` abort -, `kit_fallback`, `kit_ground_seen`, `layer_leaves_the_body_alone`,
+  `marks_and_first_glint`, `measures`, `pigeon_and_pole_flame`, `playthrough_b_records`,
+  `spring_landings_light_and_under_the_spring`, `street_look`, `zone2_statics`); `feel_tool play / play-b / play-goal /
+  play-breath` exit 1; `body_tests` 8 tests, 135 checks, 3 failures; `wear_tests` 6 tests, 86 checks, 8 failures
+  (`view_equals_solve`: 2182 / 2671 steps differ in gcc17, gcc20, clang17 and 2170 / 2670 in clang20 and asan, the first
+  at step 947; `digests_with_body`: the four digests below).
+- **The four records** (`feel_tool replay`, all five configurations): none replays to its pinned digest, and the new
+  end digests are the first pass's: A `687493cdf1204f21` -> `d700a28d69d47f41` (marks 0 OK / 17 mismatch, events 0 / 137);
+  B `e8476e68a6db4556` -> `3373bb8230968bf1` (0 / 19, 7 / 95); goal `34c1bfed92fb8254` -> `7b573b6f53a69603` (0 / 8,
+  4 / 50); showpiece `8425b391d40eb753` -> `26eca4f73da54dbf` (0 / 29, 3 / 128).
+
+## End state (second pass; all re-run on the final tree)
+- `bash native/mock_compile.sh`: exit 0, 25 files PASS in every run; uht_lint **0 errors, 11 warnings** (the
+  `DefaultGame.ini:15` warning is gone); facts-evidence 108 sites of 77 notes, 0 false.
+- `bash native/mock_compile.sh --selftest`: **105 / 105 injected errors caught** (69 cases before this pass, 35 new, and
+  `facts-evidence-slipped-line`; baseline "mock_compile: all passed"), about 3 min 15 s.
+- `native/lint_core.py` (venv python): self-test 59/59; Core 84 files and Shell/Demo 17 files, 0 findings.
+- `pipeline/tests/test_setup.py` (the facts' other reader): 83 tests OK.
+- `make -C native/demo test JOBS=2` and `make -C native test JOBS=2`: red exactly as measured in step 4 (the lab: 60
+  failures in `feel_tests` first; the core: 39 of 397 in all six configurations); every lab binary of the five
+  configurations builds.
 - Nothing was committed (no state-changing git command); the changed files are listed by `git status` in the
   working copy.
 
@@ -219,12 +352,19 @@ names still carry the old numbers):
    clang17, 2170 in clang20 and asan; the record digests themselves agree everywhere): the view and the solve no longer
    compute the same bones, worth a look when the body is fitted to the new arc.
 2. **The PC's next build** should compile the five shell lines this pass changed: the include in `SunturnBody.cpp`
-   (a real CoreUObject header) and comments only in `SunturnProbe.h` / `SunturnProbeDemo.cpp`.
-3. **Facts from memory that a PC helper could settle by quoting the 5.8.4 headers:** the type of `PI`; the return
-   type of `FMath::RoundToInt(double)` (believed `int64`: not declared); `FInterpTo`'s template shape; the header of
-   `FAnimExtractContext` (believed `Animation/AnimationAsset.h`) and of the C++ `EWindowMode` (believed
-   `GenericPlatform/GenericWindow.h`, ApplicationCore); `DotProduct`'s `double`; the tolerance defaults left out; and
-   whether the sprint's build printed any deprecation warning (`GetBoneTransform`, `PI`), which nobody recorded.
+   (a real CoreUObject header) and comments only in `SunturnProbe.h` / `SunturnProbeDemo.cpp`. (The second pass changed
+   no shell line.)
+3. **The PC helper's list: facts that quoting the 5.8.4 headers would settle** (the second pass settled the return
+   types of `RoundToInt` and the header of `FAnimExtractContext` from the API reference, read through a search index):
+   the type of `PI` and whether it is deprecated; **`EWindowMode`'s `enum Type` in `GenericPlatform/GenericWindow.h`:
+   a fixed `: int` or none** (the stubs model none; the 5.1 page shows none); **whether `FAnimExtractContext` still has
+   a float-time constructor, and whether it is deprecated**, and the defaults of the double constructor's last two
+   parameters; `FInterpTo`'s template shape; `DotProduct`'s `double`; `UAnimationAsset::GetPlayLength`'s `float` (from
+   memory: `SunturnBody.cpp:658` stores it in a `float` beside `1.0f`, which a `double` would turn into a narrowing that
+   only MSVC's `/wd4244` hides); the non-const `USkinnedAsset::GetSkeleton()` (believed to exist; not declared, a case
+   pins it); the tolerance defaults left out; whether the sprint's build printed any deprecation warning
+   (`GetBoneTransform`, `PI`), which nobody recorded. A header quote outranks a search-index summary: where the two
+   readings of the `FAnimExtractContext` page disagree, the quote decides.
 4. The mock compile checks only the non-shipping side of `#if !UE_BUILD_SHIPPING` (the stub defines 0). A run with
    `-DUE_BUILD_SHIPPING=1` for the files that use it would cover the Shipping side too (the real Shipping build did
    compile it); not added here (a new mode is a new mechanism).

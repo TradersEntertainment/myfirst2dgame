@@ -42,6 +42,14 @@ mkdir -p "$WORK"
 # int * FVector, FAnimExtractContext(Time), FIntPoint ==, Move with three arguments, a write through FString's
 # subscript, an #if on UE_BUILD_TEST). animsequence-without-header and weak-object-ptr-without-header keep the include
 # rules (the second is the shell finding of SunturnBody.cpp: the stubs stay strict, the include was added).
+# Its second pass (after a review, same day) gave every new function and constructor its own case (README rule 5), the
+# 35 cases from finterpconstantto-double-not-in-facts to transform-times-scalar-not-in-facts: each form the engine has and
+# the facts left out that a compile can tell apart does not compile (FInterpConstantTo or IsNearlyEqual with doubles,
+# A ^ B and A | B, the default FIntPoint, FMatrix::Rotator, the sweep argument and the FRotator overload of
+# SetRelativeLocationAndRotation, the non-const GetSkeleton, a float time and the four-argument form of
+# FAnimExtractContext, the time form of GetBoneTransform, EWindowMode::Type{int}, a key outside the facts; and three of
+# rounds 9 and 11 that had none: Join over another range, FTransform * FQuat, FTransform * a scalar), and a wrong use of
+# every other member fails (an argument too many or too few, a result of the wrong type or constness, a header left out).
 CASES=$(cat <<'EOF'
 api-not-in-facts ||| SunturnSkyRig.cpp ||| 		SunLight->SetIntensity(10.0f); ||| 		SunLight->SetIntensity(10.0f);\n		SunLight->SetLightFunctionMaterial(nullptr); ||| 0 ||| no member named 'SetLightFunctionMaterial'
 wrong-arg-count ||| SunturnSkyRig.cpp ||| SunLight->SetAtmosphereSunLightIndex(0); ||| SunLight->SetAtmosphereSunLightIndex(0, true); ||| 0 ||| (too many arguments|no matching member function|no matching function)
@@ -112,6 +120,41 @@ intpoint-equality-not-in-facts ||| SunturnDirector.cpp ||| UserSettings->GetScre
 move-three-arguments-not-in-facts ||| SunturnUserSettings.cpp ||| .Move(*Path, *TempPath, true, true) ||| .Move(*Path, *TempPath, true) ||| 0 ||| (too few arguments to function call|no matching function for call to .*Move)
 fstring-subscript-write-not-in-facts ||| SunturnProbeNpcs.cpp ||| 		OutA = Text.Left(Cut); ||| 		OutA = Text.Left(Cut);\n		OutA[0] = TEXT(' '); ||| 0 ||| (cannot assign to return value because function 'operator\[\]' returns a const value|assignment of read-only location)
 ue-build-test-not-in-facts ||| SunturnPlayerController.cpp ||| #if !UE_BUILD_SHIPPING ||| #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST ||| 0 ||| .UE_BUILD_TEST. is not defined
+finterpconstantto-double-not-in-facts ||| SunturnBody.cpp ||| FMath::FInterpConstantTo(AP.StrikeWeight, TargetStrikeWeight, Dt, WeightRate) ||| FMath::FInterpConstantTo(AP.StrikeWeight, TargetStrikeWeight, Dt, double(WeightRate)) ||| 0 ||| no matching function for call to .*FInterpConstantTo
+vector-two-components ||| SunturnBody.cpp ||| 					FVector Axis; ||| 					FVector Axis(0.5, 0.5); ||| 0 ||| (no matching constructor for initialization of .FVector|no matching function for call to .FVector::FVector)
+crossproduct-operator-not-in-facts ||| SunturnBody.cpp ||| FVector::CrossProduct(FingerDir, KnuckleAxis) ||| (FingerDir ^ KnuckleAxis) ||| 0 ||| (invalid operands to binary expression|no match for .operator\^)
+dotproduct-operator-not-in-facts ||| SunturnBody.cpp ||| FVector::DotProduct(StaffZ, DesiredZ) < 0.0 ||| (StaffZ | DesiredZ) < 0.0 ||| 0 ||| (invalid operands to binary expression|no match for .operator\|)
+findbetweennormals-one-normal ||| SunturnBody.cpp ||| FQuat::FindBetweenNormals(CurKnuckle, *TargetStaffZComp) ||| FQuat::FindBetweenNormals(CurKnuckle) ||| 0 ||| (too few arguments to function call|no matching function for call to .*FindBetweenNormals)
+fastlerp-without-alpha ||| SunturnBody.cpp ||| FQuat::FastLerp(QA, QB, T) ||| FQuat::FastLerp(QA, QB) ||| 0 ||| (too few arguments to function call|no matching function for call to .*FastLerp)
+quat-inverse-is-a-quat ||| SunturnBody.cpp ||| 		const FVector StaffZComp = ActiveYaw.Inverse().RotateVector(StaffZ).GetSafeNormal(); ||| 		const FRotator SelfTestInverse = ActiveYaw.Inverse();\n		(void)SelfTestInverse;\n		const FVector StaffZComp = ActiveYaw.Inverse().RotateVector(StaffZ).GetSafeNormal(); ||| 0 ||| (no viable conversion from .FQuat. to .const FRotator|conversion from .FQuat. to non-scalar type .const FRotator)
+transform-setlocation-not-a-vector ||| SunturnBody.cpp ||| Comp[B].SetLocation(Pivot + DeltaQ.RotateVector(Rel)); ||| Comp[B].SetLocation((Pivot + DeltaQ.RotateVector(Rel)).Rotation()); ||| 0 ||| (no viable conversion from .FRotator. to .const FVector|invalid initialization of reference of type .const FVector&|cannot convert .FRotator.)
+normalizerotation-argument ||| SunturnBody.cpp ||| Atom.NormalizeRotation(); ||| Atom.NormalizeRotation(true); ||| 0 ||| (too many arguments to function call|no matching function for call to .*NormalizeRotation)
+intpoint-default-not-in-facts ||| SunturnDirector.cpp ||| 			UserSettings->SetScreenResolution(Resolution); ||| 			UserSettings->SetScreenResolution(Resolution);\n			const FIntPoint SelfTestPoint;\n			(void)SelfTestPoint; ||| 0 ||| (no matching constructor for initialization of .const FIntPoint|no matching function for call to .FIntPoint::FIntPoint\(\))
+matrix-rotator-not-in-facts ||| SunturnBody.cpp ||| FRotationMatrix::MakeFromZX(StaffZ, RefFront).ToQuat() ||| FRotationMatrix::MakeFromZX(StaffZ, RefFront).Rotator().Quaternion() ||| 0 ||| (no member named 'Rotator' in 'FMatrix'|'struct FMatrix' has no member named 'Rotator')
+makefromzx-one-axis ||| SunturnBody.cpp ||| FRotationMatrix::MakeFromZX(StaffZ, RefFront).ToQuat() ||| FRotationMatrix::MakeFromZX(StaffZ + RefFront).ToQuat() ||| 0 ||| (too few arguments to function call|no matching function for call to .*MakeFromZX)
+left-text-instead-of-count ||| SunturnProbeNpcs.cpp ||| OutA = Text.Left(Cut); ||| OutA = Text.Left(TEXT("x")); ||| 0 ||| (cannot initialize a parameter of type .int32|invalid conversion from .* to .int32)
+desktop-resolution-is-a-point ||| SunturnDirector.cpp ||| 			UserSettings->SetScreenResolution(Resolution); ||| 			UserSettings->SetScreenResolution(Resolution);\n			const int32 SelfTestWidth = UserSettings->GetDesktopResolution();\n			(void)SelfTestWidth; ||| 0 ||| (no viable conversion from .FIntPoint. to .const int32|cannot convert .FIntPoint. to .const int32)
+fullscreen-mode-is-an-enum ||| SunturnDirector.cpp ||| UserSettings->GetFullscreenMode() != Mode ||| UserSettings->GetFullscreenMode() != Resolution ||| 0 ||| (invalid operands to binary expression|no match for .operator!=)
+screen-resolution-is-a-point ||| SunturnDirector.cpp ||| UserSettings->GetScreenResolution() != Resolution ||| UserSettings->GetScreenResolution() != Mode ||| 0 ||| (invalid operands to binary expression|no match for .operator!=)
+set-screen-resolution-two-ints ||| SunturnDirector.cpp ||| UserSettings->SetScreenResolution(Resolution); ||| UserSettings->SetScreenResolution(Resolution.X, Resolution.Y); ||| 0 ||| (too many arguments to function call|no matching function for call to .*SetScreenResolution)
+apply-resolution-without-argument ||| SunturnDirector.cpp ||| UserSettings->ApplyResolutionSettings(false); ||| UserSettings->ApplyResolutionSettings(); ||| 0 ||| (too few arguments to function call|no matching function for call to .*ApplyResolutionSettings)
+relative-location-rotation-sweep-not-in-facts ||| SunturnBody.cpp ||| StaffComponent->SetRelativeLocationAndRotation(AnchorLoc, StaffQuat); ||| StaffComponent->SetRelativeLocationAndRotation(AnchorLoc, StaffQuat, false); ||| 0 ||| (too many arguments to function call|no matching function for call to .*SetRelativeLocationAndRotation)
+getskeleton-result-is-const ||| SunturnBody.cpp ||| if (const USkeleton* Skel = SkinnedAsset->GetSkeleton()) ||| if (USkeleton* Skel = SkinnedAsset->GetSkeleton()) ||| 0 ||| (cannot initialize a variable of type .USkeleton \*. with an rvalue of type .const USkeleton \*.|invalid conversion from .const USkeleton\*. to .USkeleton\*.)
+getskeleton-non-const-not-in-facts ||| SunturnBody.cpp ||| if (const USkeleton* Skel = SkinnedAsset->GetSkeleton()) ||| if (USkeleton* Skel = const_cast<USkinnedAsset*>(SkinnedAsset)->GetSkeleton()) ||| 0 ||| (cannot initialize a variable of type .USkeleton \*. with an rvalue of type .const USkeleton \*.|invalid conversion from .const USkeleton\*. to .USkeleton\*.)
+reference-skeleton-is-const ||| SunturnBody.cpp ||| const FReferenceSkeleton& SkelRef = Skel->GetReferenceSkeleton(); ||| FReferenceSkeleton& SkelRef = Skel->GetReferenceSkeleton(); ||| 0 ||| (binding reference of type .FReferenceSkeleton. to value of type .const FReferenceSkeleton. drops .const. qualifier|binding reference of type .FReferenceSkeleton&. to .const FReferenceSkeleton. discards qualifiers)
+play-length-takes-no-argument ||| SunturnBody.cpp ||| double(Seq->GetPlayLength()) ||| double(Seq->GetPlayLength(true)) ||| 0 ||| (too many arguments to function call|no matching function for call to .*GetPlayLength)
+anim-extract-float-time-not-in-facts ||| SunturnBody.cpp ||| FAnimExtractContext Ctx(SampleT, false); ||| FAnimExtractContext Ctx(float(SampleT), false); ||| 0 ||| (no matching constructor for initialization of 'FAnimExtractContext'|no matching function for call to .FAnimExtractContext::FAnimExtractContext\(float, bool\))
+window-mode-brace-from-int ||| SunturnDirector.cpp ||| UserSettings->SetFullscreenMode(Mode); ||| UserSettings->SetFullscreenMode(EWindowMode::Type{S.WindowMode}); ||| 0 ||| (cannot initialize a value of type 'EWindowMode::Type' with an lvalue of type|invalid conversion from .int32.* to .EWindowMode::Type)
+ekeys-key-not-in-facts ||| SunturnPlayerController.cpp ||| WasInputKeyJustPressed(EKeys::V) ||| WasInputKeyJustPressed(EKeys::C) ||| 0 ||| (no member named 'C' in 'EKeys'|'C' is not a member of 'EKeys')
+getbonetransform-time-not-in-facts ||| SunturnBody.cpp ||| Seq->GetBoneTransform(Atom, FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]), Ctx, false); ||| Seq->GetBoneTransform(Atom, FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]), SampleT, false); ||| 0 ||| (reference to type 'const FAnimExtractContext' could not bind to an lvalue of type 'double'|cannot convert 'double' to 'const FAnimExtractContext&')
+xaxisvector-is-const ||| SunturnBody.cpp ||| const FVector RefFront = (FMath::Abs(StaffZ.Y) < 0.94) ? FVector::YAxisVector : FVector::XAxisVector; ||| FVector::XAxisVector.X = 1.0;\n				const FVector RefFront = (FMath::Abs(StaffZ.Y) < 0.94) ? FVector::YAxisVector : FVector::XAxisVector; ||| 0 ||| (cannot assign to variable 'XAxisVector' with const-qualified type|assignment of member .FVector::X. in read-only object)
+bone-indices-without-header ||| SunturnBody.cpp ||| #include "BoneIndices.h" ||| // (include removed by self-test) ||| 0 ||| (incomplete type|invalid use of incomplete type)
+isnearlyequal-double-not-in-facts ||| SunturnAudio.cpp ||| FMath::IsNearlyEqual(InMaster, MasterBus) ||| FMath::IsNearlyEqual(double(InMaster), double(MasterBus)) ||| 0 ||| no matching function for call to .*IsNearlyEqual
+relative-location-rotator-not-in-facts ||| SunturnBody.cpp ||| StaffComponent->SetRelativeLocationAndRotation(AnchorLoc, StaffQuat); ||| StaffComponent->SetRelativeLocationAndRotation(AnchorLoc, StaffQuat.Rotator()); ||| 0 ||| (no viable conversion from 'FRotator' to 'const FQuat'|cannot convert 'FRotator' to 'const FQuat&')
+animextract-looping-argument-not-in-facts ||| SunturnBody.cpp ||| FAnimExtractContext Ctx(SampleT, false); ||| FAnimExtractContext Ctx(SampleT, false, {}, bLoop); ||| 0 ||| (no matching constructor for initialization of 'FAnimExtractContext'|no matching function for call to .FAnimExtractContext::FAnimExtractContext\(double&, bool, <brace-enclosed initializer list>)
+join-other-range-not-in-facts ||| SunturnScenery.cpp ||| 		if (Matched == 0 && Diag != nullptr)\n		{\n ||| 		if (Matched == 0 && Diag != nullptr)\n		{\n			const FString SelfTestParts[2] = { Entry.Slot, Entry.Slot };\n			Diag->Info(FString::Join(SelfTestParts, TEXT(", ")));\n ||| 0 ||| (reference to type 'const TArray<FString>' could not bind to an lvalue of type 'const FString\[2\]'|cannot convert 'const FString \[2\]' to 'const TArray<FString>&')
+transform-times-quat-not-in-facts ||| SunturnSkelTest.cpp ||| RefPose[Index] * Dump.RefComp[Parent] ||| RefPose[Index] * Dump.RefComp[Parent].GetRotation() ||| 0 ||| (invalid operands to binary expression .*FTransform.* and 'FQuat'|no match for .operator\*. .*FTransform.* and 'FQuat')
+transform-times-scalar-not-in-facts ||| SunturnSkelTest.cpp ||| RefPose[Index] * Dump.RefComp[Parent] ||| RefPose[Index] * 2.0 ||| 0 ||| (invalid operands to binary expression .*FTransform.* and 'double'|no match for .operator\*. .*FTransform.* and 'double')
 EOF
 )
 
@@ -129,8 +172,8 @@ grep -E '^(WARN|ERROR) |^uht_lint:' "$BASE/out.txt" >"$BASE/lint.txt" 2>/dev/nul
 TOTAL=0
 CAUGHT=0
 RED_TARGETS=""
-printf '%-42s %-26s %-8s %s\n' "case" "file" "result" "evidence"
-printf '%-42s %-26s %-8s %s\n' "----" "----" "------" "--------"
+printf '%-46s %-26s %-8s %s\n' "case" "file" "result" "evidence"
+printf '%-46s %-26s %-8s %s\n' "----" "----" "------" "--------"
 while IFS= read -r line; do
 	[ -z "$line" ] && continue
 	TOTAL=$((TOTAL + 1))
@@ -152,7 +195,7 @@ if old not in s:
 open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
 PYEOF
 	then
-		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
+		printf '%-46s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
 		continue
 	fi
 	use_lint="$(awk -F' \\|\\|\\| ' '{print $5}' <<<"$line")"
@@ -182,17 +225,17 @@ PYEOF
 	if ! ls "$BASE"/logs/"$tbase".*.log.status >/dev/null 2>&1; then red=1; fi
 	if [ "$use_lint" = 1 ] && grep -q '^ERROR ' "$BASE/lint.txt" 2>/dev/null; then red=1; fi
 	if [ -n "$basehit" ]; then
-		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
+		printf '%-46s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
 	elif [ $rc -ne 0 ] && [ -n "$hit" ]; then
 		CAUGHT=$((CAUGHT + 1))
 		if [ $red = 1 ]; then
-			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "CAUGHT*" "$hit"
+			printf '%-46s %-26s %-8s %s\n' "$name" "$file" "CAUGHT*" "$hit"
 			case " $RED_TARGETS " in *" $target "*) ;; *) RED_TARGETS="$RED_TARGETS $target" ;; esac
 		else
-			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
+			printf '%-46s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
 		fi
 	else
-		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc; see $dir/out.txt"
+		printf '%-46s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc; see $dir/out.txt"
 	fi
 done <<<"$CASES"
 
@@ -218,7 +261,7 @@ if sys.argv[3] not in s:
 open(sys.argv[2], "w", encoding="utf-8").write(s.replace(sys.argv[3], sys.argv[4], 1))
 PYEOF
 	then
-		printf '%-42s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
+		printf '%-46s %-26s %-8s %s\n' "$name" "$file" "BROKEN" "mutation anchor not found (update selftest.sh)"
 	else
 		"$PY" "$HERE/check_evidence.py" --repo "$REPO" --facts "$dir/facts.json" >"$dir/out.txt" 2>&1
 		rc=$?
@@ -226,16 +269,16 @@ PYEOF
 		hit="$(grep -E -m1 -- "$want" "$dir/out.txt" | cut -c1-110)"
 		basehit="$(grep -E -m1 -- "$want" "$dir/base.txt" | cut -c1-110)"
 		if [ -n "$basehit" ]; then
-			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
+			printf '%-46s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
 		elif [ $rc -ne 0 ] && [ -n "$hit" ] && [ $brc -eq 0 ]; then
 			CAUGHT=$((CAUGHT + 1))
-			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
+			printf '%-46s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
 		else
-			printf '%-42s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc, unmodified rc=$brc; see $dir/out.txt"
+			printf '%-46s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc, unmodified rc=$brc; see $dir/out.txt"
 		fi
 	fi
 else
-	printf '%-42s %-26s %-8s %s\n' "$name" "$file" "SKIPPED" "commit $EV_COMMIT is not available here (no git history): not counted"
+	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "SKIPPED" "commit $EV_COMMIT is not available here (no git history): not counted"
 fi
 
 # leave the stub tree generated for the real sources again

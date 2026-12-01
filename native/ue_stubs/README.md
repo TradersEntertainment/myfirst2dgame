@@ -106,9 +106,14 @@ and casting what it uses:
   uninitialised); `FMatrix` / `FRotationMatrix` have no public constructor at all (only `MakeFromZX` makes one);
   `FString`, `FName` cannot be built from a narrow
   literal (the engine has an ANSI constructor); `FMath::Clamp/Min/Max` take one type `T` (UE5 also has mixed
-  float/double overloads); `FMath::Sin/Cos/...` take `float` only; `FMath::Max3`, `RoundToInt`, `FInterpTo`,
-  `FInterpConstantTo` and `IsNearlyEqual` take **exactly** `float` arguments and `FMath::Fmod` exactly two `float`s or
-  exactly two `double`s (no implicit conversion: the only forms a real build compiled). Use explicit casts.
+  float/double overloads, and an `int64` `Clamp` with `int32` bounds: a compile through the stubs' `Clamp` proves
+  nothing about another function's return type); `FMath::Sin/Cos/...` take `float` only; `FMath::Max3`, `RoundToInt`,
+  `FInterpTo`, `FInterpConstantTo` and `IsNearlyEqual` take **exactly** `float` arguments and `FMath::Fmod` exactly two
+  `float`s or exactly two `double`s, and the generated `FAnimExtractContext` constructor exactly a `double` time
+  (`EXACT_MEMBERS` in `gen_stubs.py`) (no implicit conversion: the only forms a real build compiled). Use explicit casts.
+- An enum whose fixed underlying type is not settled is declared without one (`ENUMS` shape `(..., None)`, today
+  `EWindowMode`): only an enum with a fixed type can be list-initialised from an integer, so
+  `EWindowMode::Type{S.WindowMode}` (an `int32`) fails here (self-test `window-mode-brace-from-int`).
 - Default arguments that are not literals are replaced by `stub_def<T>()`, so the stubs do not have to
   declare constants such as `FLinearColor::Black` that the facts do not list.
 - C++ access levels from the facts notes: `AActor::BeginPlay/EndPlay` protected, `FKey::KeyName` private,
@@ -175,7 +180,8 @@ and casting what it uses:
   target and a Shipping package from exactly commit `a7e4c95`, 2026-12-01) was written on the PC like rounds 9 and 11,
   and the Linux gate was not run there: 44 compile runs and 5 lint errors were red afterwards. The same rule was applied
   (one call form, commit `a7e4c95` and the shell line in the note, `check_evidence.py` checks it): `FMath::RoundToInt(float)
-  -> int32`, `FInterpTo` / `FInterpConstantTo` with four `float`s, `IsNearlyEqual(float, float)` (no tolerance),
+  -> int32` (the return type from Epic's API reference, not from the build: see the second pass below), `FInterpTo` /
+  `FInterpConstantTo` with four `float`s, `IsNearlyEqual(float, float)` (no tolerance),
   `Fmod(double, double)` beside the `float` form, `VInterpTo(FVector, FVector, float, float)`, `PI` (KNOWN: the float
   literal, from memory); `FVector()`, `IsNearlyZero()` (no tolerance), `CrossProduct`, `DotProduct`, `XAxisVector`,
   `double * FVector` (a `double` on the left only); `FQuat::FindBetweenNormals`, `ToAxisAndAngle(FVector&, float&)`,
@@ -184,13 +190,14 @@ and casting what it uses:
   three through `CoreMinimal.h`; `FString::operator[]` (the const form) and `Left(int32)`; `IFileManager::Move` with
   exactly four arguments; `EKeys::N`, `F6`, `B`, `V`; `UE_BUILD_SHIPPING` (`_stub/base.h`, 0 unless the command line
   defines it: the mock compile checks the non-shipping branch, only the real Shipping build compiles the other; no other
-  configuration macro is defined); from the Python reference with a compiled call: `EWindowMode` (namespace enum, in
-  `GameFramework/GameUserSettings.h` here), `UGameUserSettings::GetDesktopResolution / GetFullscreenMode /
+  configuration macro is defined); from the Python reference with a compiled call: `EWindowMode` (namespace enum with no
+  fixed underlying type, in `GameFramework/GameUserSettings.h` here), `UGameUserSettings::GetDesktopResolution / GetFullscreenMode /
   GetScreenResolution / SetFullscreenMode / SetScreenResolution / ApplyResolutionSettings`,
   `USceneComponent::SetRelativeLocationAndRotation(FVector, const FQuat&)`, `UAnimationAsset::GetPlayLength()`; the
   animation path of `SunturnBody.cpp`: `Animation/AnimSequenceBase.h`, `Animation/AnimSequence.h`
   (`UAnimSequence::GetBoneTransform(FTransform&, FSkeletonPoseBoneIndex, const FAnimExtractContext&, bool) const`),
-  `FAnimExtractContext(double, bool)` and `bLooping` (declared in `Animation/AnimationAsset.h`: from memory),
+  `FAnimExtractContext(double, bool)`, the time exactly a `double`, and `bLooping` (in `Animation/AnimationAsset.h`, the
+  header Epic's API reference gives),
   `BoneIndices.h` (`explicit FSkeletonPoseBoneIndex(int32)`; `AnimSequence.h` only forward-declares it),
   `USkinnedAsset::GetSkeleton() const` (`result_include` `Animation/Skeleton.h`; `SkinnedAsset.h` forward-declares
   `USkeleton`) and `USkeleton::GetReferenceSkeleton() const` (`Skeleton.h` forward-declares `FReferenceSkeleton`). Three
@@ -200,7 +207,16 @@ and casting what it uses:
   API pages of Epic's documentation could not be read from this machine (a Cloudflare challenge answers every request
   for `dev.epicgames.com/documentation/.../API/...` and its JSON endpoint); the Python reference pages still can.
   `check_evidence.py` now reads a subscript (`operator[]`, called as `X[i]`) as the opening bracket on the cited line.
-  Self-test: 18 new cases, see "The self-test".
+  Self-test: 18 new cases, see "The self-test". **Second pass, after a review (same day):** a web search index of the
+  C++ pages could be read, and settles three things the first pass took from the build or from memory:
+  `FGenericPlatformMath::RoundToInt` returns `int32` for a `float` and `int64` for a `double` (the build alone did not
+  show the return type: the engine's `Clamp` also has an `int64` form with `int32` bounds, and `/wd4244` hides a
+  narrowing store); `FAnimExtractContext` is in `Animation/AnimationAsset.h`, and a float-time constructor is KNOWN
+  beside the double one (not declared: the stub's constructor now takes exactly a `double`, `EXACT_MEMBERS`); the 5.1
+  page shows `EWindowMode`'s `enum Type` (ApplicationCore, `GenericPlatform/GenericWindow.h`) with no fixed underlying
+  type (now modelled so: `ENUMS` shape `("namespace", None)`). The sprint's ini line
+  (`DirectoriesToNeverCook` for `/Game/Sunturn/Gen/Meshes`) joined the facts' ini table (KNOWN), and every function and
+  constructor of the sprint got its own self-test case (35 more cases, three of them for rounds 9 and 11).
 - `TWeakObjectPtr` is still provided by `UObject/WeakObjectPtrTemplates.h` only. Round 11's `SunturnSkelTest.cpp` uses it
   without that include and builds on the PC (the engine reaches the template through other headers); here it fails, on
   purpose, like `Cast` without `UObject/UObjectGlobals.h`: the fix is the include, in the shell. (The v1.0 sprint's
@@ -295,11 +311,30 @@ The v1.0 sprint added 18 cases (2026-12-01): `roundtoint-double-not-in-facts`, `
 `rotation-matrix-not-constructible`, `bone-index-from-int`, `animextract-time-only-not-in-facts`,
 `animsequence-without-header`, `weak-object-ptr-without-header`, `window-mode-from-int`, `intpoint-equality-not-in-facts`,
 `move-three-arguments-not-in-facts`, `fstring-subscript-write-not-in-facts`, `ue-build-test-not-in-facts`.
+Its second pass (after a review, the same day) added 35: one for every function and constructor of the sprint that had
+none, one for each left-out form a compile can tell apart, and three for rounds 9 and 11 whose left-out forms had none -
+`finterpconstantto-double-not-in-facts`, `vector-two-components`, `crossproduct-operator-not-in-facts`,
+`dotproduct-operator-not-in-facts`, `findbetweennormals-one-normal`, `fastlerp-without-alpha`, `quat-inverse-is-a-quat`,
+`transform-setlocation-not-a-vector`, `normalizerotation-argument`, `intpoint-default-not-in-facts`,
+`matrix-rotator-not-in-facts`, `makefromzx-one-axis`, `left-text-instead-of-count`, `desktop-resolution-is-a-point`,
+`fullscreen-mode-is-an-enum`, `screen-resolution-is-a-point`, `set-screen-resolution-two-ints`,
+`apply-resolution-without-argument`, `relative-location-rotation-sweep-not-in-facts`, `getskeleton-result-is-const`,
+`getskeleton-non-const-not-in-facts`, `reference-skeleton-is-const`, `play-length-takes-no-argument`,
+`anim-extract-float-time-not-in-facts`, `window-mode-brace-from-int`, `ekeys-key-not-in-facts`,
+`getbonetransform-time-not-in-facts`, `xaxisvector-is-const`, `bone-indices-without-header`,
+`isnearlyequal-double-not-in-facts`, `relative-location-rotator-not-in-facts`,
+`animextract-looping-argument-not-in-facts`; rounds 9 and 11: `join-other-range-not-in-facts`,
+`transform-times-quat-not-in-facts`, `transform-times-scalar-not-in-facts`.
 
-Every stub family has at least one case that proves a wrong use fails; the members that are declared in one call
-form only (see "Rounds 9 and 11" above) also have a case named `...-not-in-facts` that proves the wider form does
-**not** compile. Such a case is the tripwire for a stub that was widened without evidence: change it only together
-with the fact.
+Every stub family has at least one case that proves a wrong use fails, and every function and constructor that rounds 9
+and 11 and the v1.0 sprint declared for a shell call has its own (a data member, enumerator, key or macro is covered by
+its family's case). A member declared in one call form only (see "Rounds 9 and 11" above) also has a case named
+`...-not-in-facts` for each form its facts note leaves out that a compile can tell apart from the declared one (a default
+argument such as a tolerance or a sweep flag, another argument type, an operator spelling, another overload or
+constructor): it proves that form does **not** compile. A left-out form that no compile can tell apart has no such case
+(an rvalue overload beside a `const&` one; an assignment from a braced list, which the declared `initializer_list`
+constructor already makes compile); the member's wrong-use case is then its only tripwire. Such a case is the tripwire
+for a stub that was widened without evidence: change it only together with the fact.
 
 ## How to add a newly verified API
 
@@ -319,13 +354,17 @@ with the fact.
    say what is not verified. `python3 native/ue_stubs/check_evidence.py` must report 0 false.
 3. If it is a member of a class that `gen_stubs.py` already maps to a header, nothing else is needed: the next
    `mock_compile.sh` run regenerates the stubs. A new class needs an entry in `HEADERS` (include path, the
-   headers it really needs, forward declarations); a new enum needs its C++ shape in `ENUMS`; a template member
-   needs `TEMPLATE_MEMBERS`; a core template or macro goes into `handwritten/` (keep it minimal).
+   headers it really needs, forward declarations); a new enum needs its C++ shape in `ENUMS` (underlying type `None`
+   while the engine's fixed type is not settled); a template member needs `TEMPLATE_MEMBERS`; a generated member that a
+   build compiled in one argument type, where another type would convert silently, needs `EXACT_MEMBERS`
+   (`stub_detail::exactly`, like `FMath`'s call forms); a core template or macro goes into `handwritten/` (keep it
+   minimal).
 4. Never add something to the stubs only to make the compile pass. If it cannot be verified, it stays out and
    the shell must not use it (or must use it behind a documented, compiling fallback).
-5. Add a self-test case that proves a wrong use of the new member still fails (and, for a member declared in one
-   call form only, a `...-not-in-facts` case for the form you left out). `native/mock_compile.sh --selftest` must
-   catch every case.
+5. Add a self-test case that proves a wrong use of the new member still fails - one for each new function or
+   constructor, not one per family (a new data member, enumerator, key or macro needs at least its family's case) -
+   and, for a member declared in one call form only, a `...-not-in-facts` case for each form you left out that a compile
+   can tell apart (see "The self-test"). `native/mock_compile.sh --selftest` must catch every case.
 6. A red gate after a PC round is not always a stale stub. If the PC-written code breaks one of the gate's own
    rules (an include the file does not write itself, an implicit narrowing conversion, non-ASCII bytes), the stubs
    stay as they are and the shell line is fixed: report it, do not model around it.
