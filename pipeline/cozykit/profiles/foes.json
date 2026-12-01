@@ -1,0 +1,16 @@
+{
+  "name": "foes",
+  "about": "The foes' and keepers' moving parts (cozykit/parts.py, REWORK_2026_12 section 12 and 16): cut from the generated creatures (Tripo, fitted on the owner's PC) into rigid parts the shell poses every frame. LIT like the cinematic profile: base colour, normal and metallic-roughness (ORM) maps from the generator, carried whole into every part (bytes unchanged), 2048 px at most; an emit_* slot only where the generator's material emits (an ember eye). Up to four slots. A part never holds more triangles than its creature: 70 000 (the largest source, keeper I, has about 85 000 in all; its body is about half). Every file under 8 MB (the brief's limit).",
+  "max_slots": 4,
+  "budgets": {"creature": 70000},
+  "tex_max_px": 2048,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "allow", "metallicRoughnessTexture": "allow",
+    "normalTexture": "allow", "occlusionTexture": "allow"
+  },
+  "opaque_base_formats": ["jpeg", "png"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 4096,
+  "size_hard_kb": 8192,
+  "allowed_extensions": ["KHR_materials_emissive_strength"]
+}

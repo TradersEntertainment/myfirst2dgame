@@ -1,0 +1,90 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "fx",
+  "assetId": "pk_fx_shock_ring",
+  "set": "combatfx",
+  "category": "fx",
+  "tags": [
+    "combatfx",
+    "effect",
+    "light",
+    "shock"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_shock_ring.glb",
+  "fileBytes": 186580,
+  "glb_sha1": "e34a52c6567eca16d71f088eeb1ef586871e5ec1",
+  "bounds": {
+    "min": [
+      -1,
+      0,
+      -1
+    ],
+    "max": [
+      1,
+      0.0586,
+      1
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2,
+    0.0586,
+    2
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 5148,
+  "budget": 8000,
+  "materials": [
+    "emit_ring"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_shock_ring_light",
+      "mime": "image/png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 17122
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_shock_ring.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "8399da5d5116bbd53efe1ece37c985245d5ee21a",
+  "kit_version": "1.0",
+  "notes": "a shock wave's ring of light lying on the floor: outer radius 1.00 m, 0.12 m wide, broken into 5 arcs (their ends sharp; no break at its +x and -x sides, which are the keeper's two waves along the floor seen from the side); a clean leading edge with a crest 6 cm high (its height wandering round the ring with its light), the inner edge breaking into low tongues trailing toward the centre; origin at its centre on the floor. emit_ring: a white-hot line along the crest, a body that glows all through, dimmer toward the tongues, fine radial striations; warm gold, 5 nits as authored (the lamp's ring of light, a parry's ring, the keeper's shock: the shell tints it).",
+  "standin": false,
+  "breaks": [
+    [
+      0.055,
+      0.085
+    ],
+    [
+      0.179,
+      0.201
+    ],
+    [
+      0.383,
+      0.417
+    ],
+    [
+      0.557,
+      0.583
+    ],
+    [
+      0.905,
+      0.935
+    ]
+  ],
+  "grow": "scale x and z to spread it along the floor (radius 1 m as authored); scale y to raise the wave (x 11.7 for the keeper's 0.7 m shock)",
+  "uv": "u round the ring (0 .. 1 from behind, the seam at the back; an arc that crosses it runs past 1); v from the outer (leading) edge (0) to the inner, flame-tongued edge (1)"
+}

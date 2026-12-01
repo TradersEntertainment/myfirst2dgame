@@ -49,6 +49,32 @@ KIT_SETS = ("kit",)                       # SourceAssets/meshes/<set>/ folders w
 # OpenGL (+Y up); Unreal reads DirectX, so the wanted flip is True.
 KIT_DATA_TEXTURES = (("NormalGL_", "TC_NORMALMAP", True), ("ORM_", "TC_MASKS", False))
 
+# The rework of 1 December (docs/design/REWORK_2026_12.md section 16): two more sets made by code
+# (pipeline/cozykit/fxprops.py), each with a content folder of its own, one sub-folder per asset, imported like kit
+# pieces (the glTF importer's own materials; an effect's emit_* slot keeps its EmissiveFactor and EmissiveStrength,
+# which the shell sets per slot). Both are under GEN_ROOT, which is cooked (DirectoriesToAlwaysCook; only Gen/Meshes
+# and Gen/Exp are never cooked), so the packaged game carries them.
+#   combatfx: the slash arc, the shock ring, the sun crescent, the dust puff, the ember, the feather, the smoke orb,
+#             the spanner, the saw wheel (pk_fx_*)
+#   props:    the arena gate, the pogo bulb, the weight plate, the plate door, the gear platform, the crate, the barrel,
+#             the ground lamp (pk_prop_*; code-built stand-ins until generated pieces replace them)
+COMBATFX_ROOT = GEN_ROOT + "/CombatFx"
+COMBATFX_SETS = ("combatfx",)
+PROPS_ROOT = GEN_ROOT + "/Props"
+PROPS_SETS = ("props",)
+# The foes' and keepers' moving parts (pipeline/cozykit/parts.py cuts the fitted generated models into
+# pk_foe_<kind>_<part> and pk_keeper<n>_<part>, set "foes"): cooked like the rest of Gen, never into Gen/Meshes.
+FOES_ROOT = GEN_ROOT + "/Foes"
+FOES_SETS = ("foes",)
+# set folders -> their content root, for every set that is not imported into MESH_ROOT
+SET_ROOTS = (
+    (BACKDROP_SETS, BACKDROP_ROOT),
+    (KIT_SETS, KIT_ROOT),
+    (COMBATFX_SETS, COMBATFX_ROOT),
+    (PROPS_SETS, PROPS_ROOT),
+    (FOES_SETS, FOES_ROOT),
+)
+
 
 # Body stage 2: the heroine's skinned body (pipeline/cozykit/body.py writes SourceAssets/bodies/<assetId>.fbx and .glb:
 # one figure, two routes to the engine). One folder per body, BODY_ROOT/<assetId>/; under Gen, so it is cooked
@@ -62,10 +88,16 @@ BODY_ROUTES = ("fbx", "glb")              # file extension = route name, in the 
 
 
 def mesh_root_for(category):
-    """The content root of a mesh by its SourceAssets/meshes/<set>/ folder."""
-    if category in KIT_SETS:
-        return KIT_ROOT
-    return BACKDROP_ROOT if category in BACKDROP_SETS else MESH_ROOT
+    """The content root of a mesh by its SourceAssets/meshes/<set>/ folder (MESH_ROOT for every other set)."""
+    for sets, root in SET_ROOTS:
+        if category in sets:
+            return root
+    return MESH_ROOT
+
+
+def mesh_roots():
+    """Every content root a mesh may be imported into (MESH_ROOT first)."""
+    return (MESH_ROOT,) + tuple(root for _sets, root in SET_ROOTS)
 
 
 # --- Source file types -------------------------------------------------------

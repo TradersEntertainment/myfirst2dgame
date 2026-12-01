@@ -1,0 +1,67 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_arena_gate",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "gate",
+    "iron",
+    "arena",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_arena_gate.glb",
+  "fileBytes": 145740,
+  "glb_sha1": "f2e64c0c9034157999d3527a8db46d4d49016287",
+  "bounds": {
+    "min": [
+      -0.6,
+      0,
+      -0.125
+    ],
+    "max": [
+      0.6,
+      4.5,
+      0.125
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.2,
+    4.5,
+    0.25
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2468,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_arena_gate_iron",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 14184
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/props/pk_prop_arena_gate.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "ba08d534a4bc842140470ab31b26b6ae3e16712e",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until the generated arena gates replace it, REWORK §13). One module of the keeper's arena gate: five round iron bars (7 cm) 4.5 m tall with spear points (collars below them), pointed feet, three cross straps clamping them front and back, bolted at every crossing, and a sill 0.25 m deep at the foot; 1.2 m wide (modules repeat at 1.2 m), 0.25 m deep; origin on the floor at its middle: it rises out of the floor (the shell moves it up 4.5 m) and sinks when the fight ends.",
+  "standin": true
+}

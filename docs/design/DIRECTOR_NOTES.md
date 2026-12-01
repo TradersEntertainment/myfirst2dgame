@@ -2195,3 +2195,25 @@ patern öğrenerek") wins over his means, as the camera's proportion did: the ba
 and guardians' health are scaled** (keeper I from 160) for a competent player at the chapter's expected gear to take
 50–80 s (I) up to 100–150 s (V), guardians 30–50 s; the tells go back to readable lengths (keeper I's halberd 0.55 s,
 the leap 0.45 s, none under 0.4 s); every spammer loses. The owner is told plainly.
+
+## 70. The effects and props are merged as stand-ins; the disk ran out once (2026-12-01, evening)
+
+The assets engineer finished the seventeen pieces the fights need (`docs/handoff/reports/fx__final.md`): nine effects
+(the slash arc in the five staff tints, the sun crescent of the wave, the shock ring, the ember, the smoke orb, the dust,
+the crow's feather, the spanner, the saw wheel) and eight props (crate, barrel, gear platform, ground lamp, plate door,
+pogo bulb, weight plate, arena gate), all by code, byte-stable, routed by the editor setup into cooked folders, with
+the parts splitter that will cut the four creatures made on the owner's PC into moving parts. I looked at the sheet
+(`previews/assets/combatfx_props_sheet.jpg`): each reads as what it is at a glance; the sun crescent still reads a
+little like a solid gold moon, and the light pieces are opaque emissive meshes that may look solid against a bright
+sky. **They are stand-ins** (the props and the solid projectiles are code-built, marked `"standin": true`); §54 holds:
+the generated pieces come in a later round with the owner's word. What they lack is in `GAP_PLAN.md`.
+
+**Ruling for the PC:** the phase 1 round merges exactly `27e869c` (before these import sets); the effects reach the
+engine in the integration round, so that a first run of new setup code cannot stall the round that checks her camera,
+her size and her grip.
+
+**The disk.** Around 20:25 UTC the session's disk allowance ran out (eight old worktrees of about 2 GB each, every
+one already merged, and old scratch builds): the gate's core step failed with "No space left on device", not with a
+code error. Freed 23 GB; integration A was told to rerun anything that failed in that window. **Rule from now on: a
+worktree is removed (`git worktree remove`; its branch stays) as soon as its pass is merged, and a gate's scratch
+folder after its result is read.**

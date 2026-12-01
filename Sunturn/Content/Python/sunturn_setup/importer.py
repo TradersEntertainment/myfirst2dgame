@@ -514,6 +514,9 @@ class MeshJob(_Job):
         if self.src.category in config.KIT_SETS:
             from . import cards
             cards.after_kit_import(self.src.id, self.dest)
+        if self.src.category in config.COMBATFX_SETS + config.PROPS_SETS + config.FOES_SETS:
+            from . import cards
+            cards.after_rework_import(self.src.id, self.dest, self.src.category)
         entry, details, err = describe_mesh(path)
         if err:
             self._strategy_failed(err)

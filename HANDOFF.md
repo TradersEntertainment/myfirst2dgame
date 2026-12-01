@@ -909,6 +909,36 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **1 Dec 2026, about 20:00 UTC: THE OWNER RENEWED THE QUOTA ("kotayı yeniledim devam", about 16:00 UTC); THE
+  REWORK RUNS AGAIN, WITH THE AGENT TOOL, AT MOST TWO HEAVY AGENTS AT ONCE** (workflows need the owner's opt-in again;
+  `DIRECTOR_NOTES.md` §68, §69). The entry below (15:10 UTC) is overtaken where this one differs.
+  - **On the branch, green** (core suite, lab suite in five configurations, mock compile and its self-test 105/105,
+    lint, the gate): **phase 1** (`docs/handoff/reports/phase1__final.md`): one wide camera at 19 m (arenas 21 m),
+    the dead zone +2.3 / −0.4 m, her 0.78 picture (about 15 % of the screen), the grip from the fist, W = up, Left
+    Shift = the dash (a body phase), coyote 13, buffer 14, the cancels, the four lab records re-pinned. The PC's
+    record of the old combat prototype came in as `1b1e1a3` (`docs/handoff/wip/combat_prototype_pc.patch`,
+    `docs/legal/GENERATIONS.md` §9): it is NOT built anywhere and its "Hollow Knight" comments must not carry over.
+  - **The gameplay core is whole** (`docs/handoff/reports/gameplay__architecture.md`, `gameplay__PROGRESS.md`):
+    `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
+    sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
+    120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Running:** integration A (the loop `Shell/Demo/st_play.{h,cpp}`, the chapters' `"combat"` data, seams and
+    the townsperson as data, checkpoints and death, inputs F R Q U, record format 5) in `/home/user/wt/integrate`
+    (branch `wt/integrate`, base `15c4cba`, the core merged in); the fx finisher (the `combatfx` and `props` meshes,
+    the setup's routing, the parts splitter) in `/home/user/wt/fx` (base `be5b99d`). **If this machine is
+    replaced:** `docs/handoff/wip/pass_Integration_wip.patch` (base `15c4cba`) and `pass_Fx_wip.patch` (base
+    `be5b99d`) hold their work: a worktree at the base, `git apply -3`, then resume from the agents' PROGRESS files
+    (`integration__PROGRESS.md`, `fx__PROGRESS.md`). Snapshots: the session's `scratchpad/snap.sh integrate
+    Integration .integrate_base fx Fx .fx_base`.
+  - **Next:** integration B (the world view, `probe_combat_lab.json` and its records), C (the shell:
+    `SunturnProbeCombat.cpp`, the HUD, the forge panel, saving, the PC brief `rework_pc_round1.md`), four reviews
+    (rules, play, unreal, screen), the repair, the merge; then the content pass (`docs/handoff/briefs/rework_content.md`).
+    The B and C prompts are in the session's `scratchpad/integration.js` (usable as Agent prompts).
+  - **On the owner's PC (helper "Tripo Studio diorama hero binaları"), waiting for HIS click or sentence there:** the
+    phase 1 round (`docs/handoff/briefs/rework_pc_round_phase1.md`; the helper backs up today's installed game under
+    `Sunturn/Saved/Builds/` first, because `Paketle.bat oyna` replaces it and phase 1 has no fights); the Tripo round
+    for the four new keepers (at most 6 calls; his sentence: "Savaş modelleri 1. tur için en fazla 6 Tripo
+    çağrısına onay veriyorum."). The PC's two local commits are pushed (merged as `1b1e1a3`).
 - **1 Dec 2026, 15:10 UTC: THE REWORK STOPPED HALF-WAY ON THE ACCOUNT'S WEEKLY USAGE LIMIT ("You've hit your weekly
   limit · resets Dec 5, 12am (UTC)").** Every agent of four workflows failed with that message; nothing can be
   delegated until **2026-12-05 00:00 UTC**. The owner then wrote "devam et"; the director took it as the go-ahead to
