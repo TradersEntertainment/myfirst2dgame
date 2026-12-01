@@ -1365,7 +1365,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("golge_bekcisi", KeeperKind::Keeper, KeeperIdea::Halberd, 1,
                                "05:17 G\xC3\xB6lge Bek\xC3\xA7isi", "05:17 Shadow Keeper",
-                               160.0f, 10.0f, 3.7f);
+                               100.0f, 10.0f, 3.7f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.2f), box4(-0.45f, 0.45f, 3.2f, 3.8f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
@@ -1414,7 +1414,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("kizil_ruzgar", KeeperKind::Keeper, KeeperIdea::Columns, 2,
                                "K\xC4\xB1z\xC4\xB1l R\xC3\xBCzg\xC3\xA2r", "The Red Wind",
-                               62.0f, 12.0f, 3.4f);
+                               105.0f, 12.0f, 3.4f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.8f, 0.8f, 0.0f, 2.6f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
@@ -1489,7 +1489,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("cark_ustasi", KeeperKind::Keeper, KeeperIdea::Saws, 4,
                                "\xC3\x87" "ark Ustas\xC4\xB1", "The Gear Master",
-                               275.0f, 16.0f, 3.5f);
+                               245.0f, 16.0f, 3.5f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.8f, 0.8f, 0.0f, 3.0f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
@@ -1655,7 +1655,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_kyoto", KeeperKind::Guardian, KeeperIdea::Copies, 3,
                                "Kyoto'nun An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of Kyoto",
-                               235.0f, 12.0f, 2.6f);
+                               175.0f, 16.0f, 2.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.5f, 0.5f, 0.0f, 2.4f)};
         d.phases = {phase(1.0f, 1.0f)};
@@ -1693,7 +1693,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_prag", KeeperKind::Guardian, KeeperIdea::Saws, 4,
                                "Prag'\xC4\xB1n An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of Prague",
-                               295.0f, 13.0f, 2.6f);
+                               210.0f, 13.0f, 2.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.55f, 0.55f, 0.0f, 2.3f)};
         d.phases = {phase(1.0f, 1.0f)};
@@ -1711,7 +1711,7 @@ std::vector<KeeperDef> keeper_defaults() {
         }));
         d.attacks.push_back(attack("gear_press", 2, 0, 99, 0.0f, 3.0f, 0, {
                 BeatBuild(BeatKind::Tell, 60, "press_raise").b,
-                BeatBuild(BeatKind::Active, 12, "press").damage(1.0f).parryable(true).box(0.0f, 1.3f, 0.3f, 1.3f)
+                BeatBuild(BeatKind::Active, 12, "press").damage(1.0f).heavy(true).parryable(true).box(0.0f, 1.3f, 0.3f, 1.3f)
                         .to(0.6f, 2.4f, 0.0f, 0.9f).b,
                 BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
@@ -1729,13 +1729,13 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_kuzey", KeeperKind::Guardian, KeeperIdea::Halberd, 5,
                                "Kuzey'in An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of the North",
-                               460.0f, 14.0f, 2.8f);
+                               430.0f, 14.0f, 2.8f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.55f, 0.55f, 0.0f, 2.6f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
         d.attacks.push_back(attack("single_slash", 3, 0, 99, 0.0f, 3.5f, 0, {
                 BeatBuild(BeatKind::Tell, 57, "crouch_raise").b,
-                BeatBuild(BeatKind::Active, 12, "slash_low").damage(1.0f).parryable(true).box(0.4f, 1.9f, 0.8f, 2.0f)
+                BeatBuild(BeatKind::Active, 12, "slash_low").damage(1.0f).heavy(true).parryable(true).box(0.4f, 1.9f, 0.8f, 2.0f)
                         .to(1.4f, 2.8f, 0.0f, 1.2f).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));

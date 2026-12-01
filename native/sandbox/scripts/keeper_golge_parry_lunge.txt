@@ -3,8 +3,8 @@
 # meets the lunge only if it is out (became active at most 8 steps before) on the step the lunge's box reaches her
 # body, and a parried lunge gives a large poise (8 of its 10, no longer the whole bar): the attack ends in its short
 # recovery and she punishes it. Seed 2: its first attack from 11 m is the lunge (rolled by weight among those whose
-# range holds her distance); it reaches her near its 10 m. The balance pass's second iteration: its health is 160 (the
-# owner's 20 before), a hit gives 0.1 poise (0.25 before).
+# range holds her distance); it reaches her near its 10 m. The balance pass's second iteration: its health was 160
+# (100 since the integration's re-run; the owner's 20 before), a hit gives 0.1 poise (0.25 before).
 seed 2
 arena 0 40
 start 3
@@ -31,7 +31,7 @@ run 1 X
 run 13 -
 run 1 X
 run 30 -
-expect keeper_health < 159
+expect keeper_health < 99
 expect keeper_poise > 8.1
 expect flames == 5
 mark punished

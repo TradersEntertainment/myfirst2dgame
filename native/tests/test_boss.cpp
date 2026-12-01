@@ -65,8 +65,8 @@ Box2 box_union(const Box2& a, const Box2& b) {
 
 // The keeper and a test double of her on a flat arena (floor y = 0, gates at x0 and x1).
 // 05:17 Golge Bekcisi at the owner's health 20: the framework's arithmetic below (phases at 50 %, the kneel's x1.25)
-// reads small numbers. The data holds 160 since the balance pass's second iteration (PROGRESS "Balance, second
-// iteration"); the mechanics are the same at any health.
+// reads small numbers. The data holds 100 (160 from the balance pass's second iteration until the integration's re-run
+// after the body's dash, integration PROGRESS engineer B); the mechanics are the same at any health.
 KeeperDef at_design_health(KeeperDef d) {
     if (d.id == "golge_bekcisi") d.health = 20.0f;
     return d;
@@ -224,8 +224,13 @@ ST_TEST(boss_5_7_the_five_keepers_and_five_guardians) {
     // guardians), and both spammers lose. II floats out of reach most of the fight and IV's saws keep her jumping, so
     // their healths are below the staff's growth; the guardians' bars grew with their healths (they were 6 - 10: two
     // parries, a hammered button's accidental ones too, knelt them).
-    const float health[] = {160.0f, 62.0f, 480.0f, 275.0f, 1200.0f, 135.0f, 95.0f, 235.0f, 295.0f, 460.0f};
-    const float poise[] = {10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 10.0f, 11.0f, 12.0f, 13.0f, 14.0f};
+    // The integration's re-run (engineer B, 2026-12-01; integration PROGRESS "The play check after the dash change"):
+    // with the body's dash the only dash and phase 1's movement the same player took I 100.7 s, II 47.1, IV 116.2, the
+    // Kyoto guardian 56.9 and the Prag 76.0, and both spammers beat the North's guardian once in 8: I 160 -> 100, II
+    // 62 -> 105, IV 275 -> 245, the Kyoto guardian 235 -> 175 (its bar 12 -> 16), the Prag 295 -> 210, the North's
+    // 460 -> 430 (the Prag guardian's press and the North's low slash heavy: 2 flames).
+    const float health[] = {100.0f, 105.0f, 480.0f, 245.0f, 1200.0f, 135.0f, 95.0f, 175.0f, 210.0f, 430.0f};
+    const float poise[] = {10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 10.0f, 11.0f, 16.0f, 13.0f, 14.0f};
     const KeeperIdea ideas[] = {KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies, KeeperIdea::Saws,
                                 KeeperIdea::Composite, KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies,
                                 KeeperIdea::Saws, KeeperIdea::Halberd};
@@ -1701,13 +1706,13 @@ ST_TEST(boss_5_7_v_three_phases_bring_their_attacks) {
 ST_TEST(boss_10_guardians_fight_with_the_framework) {
     const std::vector<KeeperDef> v = keeper_defaults();
     // the second balance iteration's healths and bars (the owner's 12 - 20 and the design's 6 - 10 before: PROGRESS
-    // "Balance, second iteration")
-    const float health[] = {135.0f, 95.0f, 235.0f, 295.0f, 460.0f};
+    // "Balance, second iteration"), the Kyoto, Prag and North ones re-tuned by the integration's re-run (engineer B)
+    const float health[] = {135.0f, 95.0f, 175.0f, 210.0f, 430.0f};
     for (std::size_t i = 5; i < 10 && i < v.size(); ++i) {
         const KeeperDef& g = v[i];
         ST_EXPECT(g.kind == KeeperKind::Guardian);
         ST_EXPECT_NEAR(g.health, health[i - 5], 1e-6);
-        ST_EXPECT(g.poise >= 10.0f && g.poise <= 14.0f);
+        ST_EXPECT(g.poise >= 10.0f && g.poise <= 16.0f);
         ST_EXPECT(g.attacks.size() >= 2u && g.attacks.size() <= 3u);
         Duel duel(g);
         duel.her = Vec2{17.5f, 0.0f};

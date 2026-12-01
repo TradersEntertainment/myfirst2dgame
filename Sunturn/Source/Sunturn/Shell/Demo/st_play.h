@@ -57,6 +57,21 @@ namespace stdemo {
 // The chapter's data (the probe)
 // =================================================================================================
 
+// A dungeon's Memory Bell (REWORK 10; engineer B): rung after the region's guardian is beaten (E within reach, or her
+// strike meeting the bell), it gives the gear its cores and the chapter's ability for good and wakes the Time Bridge
+// outside (a geometry row of kind bridge, there from then on: the gear owns the ability). Rung again it only sings.
+struct PlayBell {
+    bool present = false;
+    std::string point;                    // the id of a strike point of kind bell ("strike" "points"), in the region
+    std::int32_t point_index = -1;        // StrikeWorld::points index (resolved when read)
+    st::Vec2 at;                          // that point (E's reach is measured to it)
+    st::AbilityId ability = st::AbilityId::EmberDash;   // I Kor Atilmasi .. V Gundondu Muhru
+    std::int32_t cores = 1;               // mainspring cores it gives
+    std::string bridge;                   // the "combat" "geometry" row of kind bridge it wakes ("" none)
+    float reach = 1.5f;                   // m (x) from her feet to the bell for E ...
+    float reach_up = 3.0f;                // ... the bell at most this far above her feet (and at most 0.5 m below)
+};
+
 // A region of a chapter file (REWORK 10, 11): the street, or a memory dungeon reached through a seam house. Her feet's x
 // decides which region she is in; each region keeps its own fight (its foes, at most one arena) for the whole chapter.
 struct PlayRegion {
@@ -74,6 +89,7 @@ struct PlayRegion {
     std::string seam;                     // the seam house it is entered from ("" the street)
     bool entry_checkpoint = false;        // entering it saves the checkpoint at its entry (10: dying in a dungeon
                                           // wakes her at its entry; a dungeon's default)
+    PlayBell bell;                        // its Memory Bell (a dungeon's; engineer B)
 };
 
 // One of a chapter's two seam houses (ruling 21; until engineer C switches the shell they stand in the shell's table
@@ -112,6 +128,12 @@ struct PlayTownsperson {
 // bridge is there only while held; a wall stays (a hook for the shell's later changes); a platform moves.
 enum class PlayGeometryKind : std::uint8_t { Door, Bridge, Wall, Gate, CrackedFloor, Platform };
 
+// A platform's path (engineer B: design 10's turning gear platforms beside the straight lift). Line: there and back along
+// `travel`. Circle: its middle goes round `centre` at a constant angular speed, one turn a period (counter-clockwise
+// unless `clockwise`), the platform kept level. Arc: from its start round `centre` by `sweep_deg` and back, at a
+// constant angular speed. The radius and the starting angle are those of its middle at the start ("a", "b").
+enum class PlayPath : std::uint8_t { Line, Circle, Arc };
+
 struct PlayGeometryDef {
     std::string id;                       // "door_1"; a named collision segment (a barrier's id) is taken over
     PlayGeometryKind kind = PlayGeometryKind::Door;
@@ -119,9 +141,15 @@ struct PlayGeometryDef {
     bool named = false;                   // the shape is the collision's segment of this id (barrier ids survive)
     std::string plate;                    // a door or a bridge: the weight plate that holds it ("" none)
     std::string button;                   // ... or the button that opens it
-    st::Vec2 travel;                      // a platform: from its start to the far end of its path
-    std::int32_t period_steps = 0;        // a platform: one way and back (>= 2)
+    std::int32_t ability = -1;            // ... or the ability that opens a door for good (st::AbilityId; V: the seal) or
+                                          // keeps a bridge there (a Memory Bell's Time Bridge); -1 none
+    st::Vec2 travel;                      // a platform on a line: from its start to the far end of its path
+    std::int32_t period_steps = 0;        // a platform: one way and back, or one turn (>= 2)
     std::int32_t phase_steps = 0;         // where in its period it starts
+    PlayPath path = PlayPath::Line;       // a platform's path
+    st::Vec2 centre;                      // Circle, Arc: the centre it turns about
+    float sweep_deg = 0.0f;               // Arc: degrees from its start (counter-clockwise +), there and back
+    bool clockwise = false;               // Circle: turns clockwise
 };
 
 // The probe's data for the loop (read_probe_play). Everything is optional: a chapter without a "combat" block has
@@ -185,8 +213,8 @@ struct PlayKeys {
     bool screen = false;                  // a screen is open: the fight holds (ruling 23)
 };
 
-// What E would do where she stands (nearest first; the shell's prompt).
-enum class PlayInteract : std::uint8_t { None, Talk, Enter, Room, Leave };
+// What E would do where she stands (nearest first; the shell's prompt). Ring: a dungeon's Memory Bell (engineer B).
+enum class PlayInteract : std::uint8_t { None, Talk, Enter, Room, Leave, Ring };
 
 // What the loop needs of the lab for one step (every pointer required).
 struct PlayStepIo {
@@ -227,6 +255,10 @@ struct PlayStepReport {
     bool back = false;                            // "Son fenere don" placed her
     std::int32_t region_from = -1;                // a region change this step (a door, a wake)
     std::int32_t region_to = -1;
+    std::int32_t bell_rung = -1;                  // the region whose Memory Bell gave its gifts this step (the cores,
+                                                  // the ability, the bridge: the shell's sound and words)
+    std::int32_t bell_waits = -1;                 // the region whose bell was rung before its guardian fell (it sings,
+                                                  // gives nothing)
 };
 
 // The geometry as it stands (presentation and tests): one row per changing segment.
@@ -317,6 +349,9 @@ public:
     PlayInteract interact_now(const st::BodyMotion& body, std::int32_t* subject) const;   // what E would do now
     bool chapter_end(const st::StrikeWorld& lamps) const;            // 16: the end lamp lit after the region's keeper
     std::int32_t forge_lamp() const { return forge_lamp_; }           // a lit lamp within reach (U opens the forge)
+    // The region's Memory Bell gives its gifts when rung now (its guardian beaten, in this sitting or by the gear's
+    // record; a region without an arena: at once).
+    bool bell_ready(std::int32_t region) const;
     bool engaged() const { return engaged_; }
     std::int32_t held_dash_age() const { return held_dash_age_; }
 
@@ -332,6 +367,7 @@ private:
     void apply_geometry(st::Collision& collision);
     void move_platforms(st::Collision& collision);
     void place_her(PlayStepIo& io, st::Vec2 feet);
+    void ring_bell(PlayStepIo& io, std::int32_t region);
     std::int32_t region_at(float x) const;
 
     // data
@@ -364,6 +400,7 @@ private:
     bool carry_interact_ = false;         // E pressed in a hit-stop: acted on the next step
     bool carry_back_ = false;
     bool carry_forge_ = false;
+    bool geometry_dirty_ = false;         // the gear changed outside a step (set_gear): doors and bridges by ability
     bool engaged_ = false;
     std::int32_t forge_lamp_ = -1;
     int language_ = 0;
@@ -373,5 +410,8 @@ private:
 // Names (the log, traces).
 std::string_view play_geometry_kind_name(PlayGeometryKind k);
 std::string_view play_interact_name(PlayInteract i);
+std::string_view play_path_name(PlayPath p);
+// A platform's offset from its start along its path at the platforms' clock t (presentation and tests too).
+st::Vec2 play_platform_offset(const PlayGeometryDef& d, std::uint32_t t);
 
 }  // namespace stdemo

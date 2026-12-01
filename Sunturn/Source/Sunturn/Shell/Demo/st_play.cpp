@@ -183,7 +183,36 @@ void read_townsperson(const Value& v, PlayTownsperson& out, Diag& diag) {
     if (!(out.talk_range > 0.0f)) diag.error(v, "townsperson.talk_range must be positive");
 }
 
-void read_regions(const Value& arr, std::vector<PlayRegion>& out, Diag& diag) {
+// A region's Memory Bell (engineer B): {"point", "ability", "cores", "bridge", "reach", "reach_up"}.
+void read_bell(const Value& v, const st::StrikeWorld& world, PlayBell& b, Diag& diag) {
+    Fields f(v, diag, "regions[].bell");
+    if (!f.valid()) return;
+    b.present = true;
+    b.point = f.id("point", true);
+    const std::string ability = f.req_str("ability");
+    if (!ability.empty() && !st::ability_from_key(ability, b.ability)) {
+        diag.error(v, st::cat({"regions[].bell.ability '", ability, "' is none of ember_dash, sun_slam, echo_cut, slow_parry, seal"}));
+    }
+    b.cores = f.int32("cores", b.cores);
+    b.bridge = f.id("bridge", false);
+    b.reach = f.num("reach", b.reach);
+    b.reach_up = f.num("reach_up", b.reach_up);
+    f.opt("about");
+    f.finish();
+    if (b.cores < 0) diag.error(v, "regions[].bell.cores must not be negative");
+    if (!(b.reach > 0.0f) || !(b.reach_up > 0.0f)) diag.error(v, "regions[].bell.reach and reach_up must be positive");
+    for (std::size_t i = 0; i < world.points.size(); ++i) {
+        if (world.points[i].id != b.point) continue;
+        if (world.points[i].kind != st::StrikeKind::Bell) {
+            diag.error(v, st::cat({"regions[].bell.point '", b.point, "' is not a strike point of kind bell"}));
+        }
+        b.point_index = static_cast<std::int32_t>(i);
+        b.at = world.points[i].at;
+    }
+    if (b.point_index < 0 && !b.point.empty()) diag.error(v, st::cat({"regions[].bell.point '", b.point, "' names no strike point"}));
+}
+
+void read_regions(const Value& arr, const st::StrikeWorld& world, std::vector<PlayRegion>& out, Diag& diag) {
     if (!arr.is_array()) {
         diag.error(arr, "regions must be an array");
         return;
@@ -210,8 +239,12 @@ void read_regions(const Value& arr, std::vector<PlayRegion>& out, Diag& diag) {
         r.door_reach_up = f.num("door_reach_up", r.door_reach_up);
         r.seam = f.id("seam", false);
         r.entry_checkpoint = f.flag("entry_checkpoint", !r.seam.empty());
+        if (const Value* bv = f.opt("bell")) read_bell(*bv, world, r.bell, diag);
         f.opt("about");
         f.finish();
+        if (r.bell.present && r.bell.point_index >= 0 && (r.bell.at.x < r.x0 || r.bell.at.x > r.x1)) {
+            diag.error(arr.at(i), "regions[].bell: its point lies outside the region");
+        }
         if (!(r.x1 > r.x0)) diag.error(arr.at(i), "regions[].x must be [x0, x1] with x1 > x0");
         if (r.entry.x < r.x0 || r.entry.x > r.x1) diag.error(arr.at(i), "regions[].entry must lie inside the region's x range");
         if (r.has_door && (r.door.x < r.x0 || r.door.x > r.x1)) diag.error(arr.at(i), "regions[].door must lie inside the region");
@@ -331,7 +364,26 @@ void read_geometry(const Value& arr, bool platforms, const st::Collision& collis
             diag.error(arr.at(i), st::cat({what, " needs both \"a\" and \"b\""}));
         }
         if (platforms) {
-            read_vec(f, "travel", d.travel, true);
+            const std::int32_t path = f.choice("path", {"line", "circle", "arc"}, 0);
+            if (path < 0) diag.error(arr.at(i), st::cat({what, ".path must be line, circle or arc"}));
+            d.path = path == 1 ? PlayPath::Circle : (path == 2 ? PlayPath::Arc : PlayPath::Line);
+            if (d.path == PlayPath::Line) {
+                read_vec(f, "travel", d.travel, true);
+            } else {
+                read_vec(f, "centre", d.centre, true);
+                if (d.path == PlayPath::Arc) {
+                    d.sweep_deg = f.req_num("sweep_deg");
+                    if (!(std::fabs(d.sweep_deg) > 0.0f) || std::fabs(d.sweep_deg) > 360.0f) {
+                        diag.error(arr.at(i), st::cat({what, ".sweep_deg must be non-zero and at most 360"}));
+                    }
+                } else {
+                    d.clockwise = f.flag("clockwise", false);
+                }
+                const st::Vec2 mid = (d.shape.a + d.shape.b) * 0.5f;
+                if (has_a && has_b && st::length(mid - d.centre) < 0.05f) {
+                    diag.error(arr.at(i), st::cat({what, ": its middle must lie away from its centre (the path's radius)"}));
+                }
+            }
             d.period_steps = f.int32("period_steps", 0);
             d.phase_steps = f.int32("phase_steps", 0);
             if (d.period_steps < 2) diag.error(arr.at(i), st::cat({what, ".period_steps must be 2 or more"}));
@@ -339,9 +391,16 @@ void read_geometry(const Value& arr, bool platforms, const st::Collision& collis
         } else {
             d.plate = f.id("plate", false);
             d.button = f.id("button", false);
-            if (d.kind != PlayGeometryKind::Wall && d.plate.empty() && d.button.empty()) {
-                diag.error(arr.at(i), st::cat({what, ": a door or a bridge names its \"plate\" or \"button\""}));
+            const std::string ability = f.str("ability", "");
+            if (!ability.empty()) {
+                st::AbilityId owned = st::AbilityId::EmberDash;
+                if (st::ability_from_key(ability, owned)) {
+                    d.ability = static_cast<std::int32_t>(owned);
+                } else {
+                    diag.error(arr.at(i), st::cat({what, ".ability '", ability, "' is none of ember_dash, sun_slam, echo_cut, slow_parry, seal"}));
+                }
             }
+            // (a door or a bridge names its plate, button or ability, or a Memory Bell names it: check_play)
         }
         f.opt("about");
         f.finish();
@@ -434,6 +493,28 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
     ids.clear();
     for (const PlaySeam& s : c.seams) ids.push_back(s.id);
     unique(ids, "seams");
+    // a Memory Bell's bridge: a bridge row, there while she owns the bell's ability (engineer B)
+    for (const PlayRegion& r : c.regions) {
+        if (!r.bell.present || r.bell.bridge.empty()) continue;
+        bool found = false;
+        for (PlayGeometryDef& g : c.geometry) {
+            if (g.id != r.bell.bridge) continue;
+            found = true;
+            if (g.kind != PlayGeometryKind::Bridge) {
+                diag.error(root, st::cat({"regions '", r.id, "': the bell's bridge '", g.id, "' is not a bridge"}));
+            } else if (g.ability >= 0 && g.ability != static_cast<std::int32_t>(r.bell.ability)) {
+                diag.error(root, st::cat({"regions '", r.id, "': the bell's bridge '", g.id, "' names another ability"}));
+            } else {
+                g.ability = static_cast<std::int32_t>(r.bell.ability);
+            }
+        }
+        if (!found) diag.error(root, st::cat({"regions '", r.id, "': the bell's bridge '", r.bell.bridge, "' is no combat.geometry row"}));
+    }
+    for (const PlayGeometryDef& g : c.geometry) {
+        if ((g.kind == PlayGeometryKind::Door || g.kind == PlayGeometryKind::Bridge) && g.plate.empty() && g.button.empty() && g.ability < 0) {
+            diag.error(root, st::cat({"combat.geometry '", g.id, "': a door or a bridge names its \"plate\", \"button\" or \"ability\" (or a bell names it)"}));
+        }
+    }
     // what a door or a bridge names
     for (const PlayGeometryDef& g : c.geometry) {
         if (!g.plate.empty()) {
@@ -488,6 +569,24 @@ float platform_k(const PlayGeometryDef& d, std::uint32_t t) {
     return static_cast<float>(period - u) / static_cast<float>(period - half);
 }
 
+// A circle's turn at t: 0 .. 1 of a whole turn (one a period).
+float platform_turn(const PlayGeometryDef& d, std::uint32_t t) {
+    const std::int64_t period = st::max_of<std::int64_t>(2, d.period_steps);
+    const std::int64_t u = (static_cast<std::int64_t>(t) + st::max_of<std::int64_t>(0, d.phase_steps)) % period;
+    return static_cast<float>(u) / static_cast<float>(period);
+}
+
+// Whether a door is open or a bridge there by what holds it: a plate Lokum sits on, a pressed button, an ability she owns.
+bool geometry_held(const PlayGeometryDef& d, const st::LokumWorld& lw, const st::Gear& gear) {
+    bool held = false;
+    for (const st::LokumPlate& p : lw.plates) held = held || (p.held && !d.plate.empty() && p.id == d.plate);
+    for (const st::LokumButton& b : lw.buttons) held = held || (b.pressed && !d.button.empty() && b.id == d.button);
+    if (d.ability >= 0 && d.ability < static_cast<std::int32_t>(st::ability_count)) {
+        held = held || st::gear_has_ability(gear, static_cast<st::AbilityId>(d.ability));
+    }
+    return held;
+}
+
 void calm_her(st::LaleCombat& her) {
     // a placement (a door, the last lamp) ends whatever fight act she was in (never her light: it comes only awake)
     if (her.act == st::HerAct::LightOut) return;
@@ -524,7 +623,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
     if (const Value* u = root.find("updrafts")) play_detail::read_updrafts(*u, out.updrafts, diag);
     if (const Value* s = root.find("seams")) play_detail::read_seams(*s, out.seams, diag);
     if (const Value* t = root.find("townsperson")) play_detail::read_townsperson(*t, out.townsperson, diag);
-    if (const Value* r = root.find("regions")) play_detail::read_regions(*r, out.regions, diag);
+    if (const Value* r = root.find("regions")) play_detail::read_regions(*r, world, out.regions, diag);
     if (const Value* cb = root.find("combat")) {
         play_detail::Fields f(*cb, diag, "combat");
         if (f.valid()) {
@@ -676,6 +775,18 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.v2(g.travel);
         d.put(g.period_steps);
         d.put(g.phase_steps);
+        // engineer B's additions are folded only where used: a probe without them keeps its hash (records name it)
+        if (g.ability >= 0) {
+            d.put(1001);
+            d.put(g.ability);
+        }
+        if (g.path != PlayPath::Line) {
+            d.put(1002);
+            d.put(static_cast<std::int64_t>(g.path));
+            d.v2(g.centre);
+            d.bits(g.sweep_deg);
+            d.put(g.clockwise ? 1 : 0);
+        }
     }
     d.put(static_cast<std::int64_t>(c.regions.size()));
     for (const PlayRegion& r : c.regions) {
@@ -689,6 +800,17 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.bits(r.door_reach_up);
         d.text(r.seam);
         d.put(r.entry_checkpoint ? 1 : 0);
+        if (r.bell.present) {
+            d.put(1003);
+            d.text(r.bell.point);
+            d.put(r.bell.point_index);
+            d.v2(r.bell.at);
+            d.put(static_cast<std::int64_t>(r.bell.ability));
+            d.put(r.bell.cores);
+            d.text(r.bell.bridge);
+            d.bits(r.bell.reach);
+            d.bits(r.bell.reach_up);
+        }
     }
     d.put(static_cast<std::int64_t>(c.seams.size()));
     for (const PlaySeam& s : c.seams) {
@@ -790,6 +912,7 @@ bool LabPlay::set_data_texts(std::string_view combat_json, std::string_view gear
 void LabPlay::set_gear(const st::Gear& g) {
     gear_ = g;
     refresh_mods();
+    geometry_dirty_ = true;   // a door opened or a bridge woken by an ability follows at the next step
 }
 
 std::uint64_t LabPlay::seed() const { return seed_override_ != 0 ? seed_override_ : chapter_.seed; }
@@ -916,9 +1039,9 @@ void LabPlay::build_geometry(st::Collision& c) {
         g.def = static_cast<std::int32_t>(i);
         g.there = d.kind != PlayGeometryKind::Bridge;
         if (d.kind == PlayGeometryKind::Platform) {
-            const float k = play_detail::platform_k(d, 0u);
-            g.shape.a = d.shape.a + d.travel * k;
-            g.shape.b = d.shape.b + d.travel * k;
+            const st::Vec2 off = play_platform_offset(d, 0u);
+            g.shape.a = d.shape.a + off;
+            g.shape.b = d.shape.b + off;
             g.shape.velocity = st::Vec2{};
         }
         g.segment = d.named ? st::collision_named(c, d.id) : play_detail::ensure_segment(c, d.id, g.shape);
@@ -972,9 +1095,7 @@ void LabPlay::apply_geometry(st::Collision& c) {
     for (PlayGeometry& g : geometry_) {
         if (g.def >= 0) {
             const PlayGeometryDef& d = chapter_.geometry[static_cast<std::size_t>(g.def)];
-            bool held = false;
-            for (const st::LokumPlate& p : lokum_world_.plates) held = held || (p.held && !d.plate.empty() && p.id == d.plate);
-            for (const st::LokumButton& b : lokum_world_.buttons) held = held || (b.pressed && !d.button.empty() && b.id == d.button);
+            const bool held = play_detail::geometry_held(d, lokum_world_, gear_);
             if (d.kind == PlayGeometryKind::Door) g.there = !held;
             if (d.kind == PlayGeometryKind::Bridge) g.there = held;
             if (d.kind == PlayGeometryKind::Wall || d.kind == PlayGeometryKind::Platform) g.there = true;
@@ -991,12 +1112,19 @@ void LabPlay::move_platforms(st::Collision& c) {
     for (PlayGeometry& g : geometry_) {
         if (g.kind != PlayGeometryKind::Platform || g.def < 0) continue;
         const PlayGeometryDef& d = chapter_.geometry[static_cast<std::size_t>(g.def)];
-        const float k0 = play_detail::platform_k(d, world_steps_ - 1u);
-        const float k1 = play_detail::platform_k(d, world_steps_);
-        g.shape.a = d.shape.a + d.travel * k1;
-        g.shape.b = d.shape.b + d.travel * k1;
-        // the body rides a support by its velocity (st_body: the caller moves the ends itself each step)
-        g.shape.velocity = d.travel * ((k1 - k0) / st::body_step_dt);
+        const st::Vec2 o0 = play_platform_offset(d, world_steps_ - 1u);
+        const st::Vec2 o1 = play_platform_offset(d, world_steps_);
+        g.shape.a = d.shape.a + o1;
+        g.shape.b = d.shape.b + o1;
+        // the body rides a support by its velocity (st_body: the caller moves the ends itself each step); a line's as
+        // integration A wrote it (its bits are in the records' digests), a turning one's from the step's chord
+        if (d.path == PlayPath::Line) {
+            const float k0 = play_detail::platform_k(d, world_steps_ - 1u);
+            const float k1 = play_detail::platform_k(d, world_steps_);
+            g.shape.velocity = d.travel * ((k1 - k0) / st::body_step_dt);
+        } else {
+            g.shape.velocity = (o1 - o0) * (1.0f / st::body_step_dt);
+        }
         if (g.segment >= 0 && static_cast<std::size_t>(g.segment) < c.segments.size()) c.segments[static_cast<std::size_t>(g.segment)] = g.shape;
     }
 }
@@ -1057,6 +1185,12 @@ PlayInteract LabPlay::interact_now(const st::BodyMotion& body, std::int32_t* sub
         if (r.has_door && std::fabs(r.door.x - x) <= r.door_reach && std::fabs(r.door.y - body.pos.y) <= r.door_reach_up) {
             consider(PlayInteract::Leave, std::fabs(r.door.x - x), region_);
         }
+        // a dungeon's Memory Bell (engineer B): hung above her, within reach
+        const PlayBell& b = r.bell;
+        const float up = b.at.y - body.pos.y;
+        if (b.present && b.point_index >= 0 && std::fabs(b.at.x - x) <= b.reach && up >= -0.5f && up <= b.reach_up) {
+            consider(PlayInteract::Ring, std::fabs(b.at.x - x), region_);
+        }
     }
     if (subject != nullptr) *subject = best_subject;
     return best;
@@ -1073,6 +1207,37 @@ bool LabPlay::chapter_end(const st::StrikeWorld& lamps) const {
         if (!R.keeper_beaten) return false;
     }
     return true;
+}
+
+bool LabPlay::bell_ready(std::int32_t region) const {
+    if (!begun_ || region < 0 || static_cast<std::size_t>(region) >= regions_.size()) return false;
+    const PlayRegionState& R = regions_[static_cast<std::size_t>(region)];
+    if (R.arena < 0) return true;   // no guardian to wait for
+    if (R.keeper_beaten) return true;
+    // beaten in an earlier sitting (the gear's chapter progress) and the bell not rung then
+    const std::int32_t ch = chapter_.chapter;
+    if (ch < 1 || ch > st::combat_chapters) return false;
+    const st::ChapterGear& cg = gear_.chapters[static_cast<std::size_t>(ch - 1)];
+    const std::int32_t def = st::find_keeper(data_, chapter_.arenas[static_cast<std::size_t>(R.arena)].keeper);
+    if (def < 0) return false;
+    return data_.keepers[static_cast<std::size_t>(def)].kind == st::KeeperKind::Keeper ? cg.keeper_beaten : cg.guardian_beaten;
+}
+
+void LabPlay::ring_bell(PlayStepIo& io, std::int32_t region) {
+    if (region < 0 || static_cast<std::size_t>(region) >= region_defs_.size()) return;
+    const PlayBell& b = region_defs_[static_cast<std::size_t>(region)].bell;
+    if (!b.present) return;
+    if (!bell_ready(region)) {
+        report_.bell_waits = region;   // it sings; nothing is given before its guardian falls
+        return;
+    }
+    if (st::gear_has_ability(gear_, b.ability)) return;   // rung before: it sings, nothing more
+    st::gear_add_loot(gear_, gear_t_, 0, b.cores, 0);
+    st::gear_grant_ability(gear_, b.ability);
+    refresh_mods();
+    report_.bell_rung = region;
+    report_.gear_changed = true;
+    apply_geometry(*io.collision);   // the Time Bridge outside wakes (a bridge row of the bell's ability)
 }
 
 void LabPlay::place_her(PlayStepIo& io, st::Vec2 feet) {
@@ -1190,6 +1355,8 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
                 place_her(io, s.at);
                 return;
             }
+        } else if (what == PlayInteract::Ring) {
+            ring_bell(io, subject);   // the world steps on: she stands at the bell
         }
     }
     // "Son fenere don" (the pause screen): back to the last lamp she lit, the world as it is (not a death)
@@ -1215,6 +1382,10 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     report_.world_step = true;
     out_.clear();
     lokum_out_.clear();
+    if (geometry_dirty_) {
+        apply_geometry(collision);   // set_gear: a door or a bridge held by an ability
+        geometry_dirty_ = false;
+    }
     move_platforms(collision);
     st::combat_before_body(her_, data_, mods_, ci, bin, body, bt, strike);
     gate_dash(true);
@@ -1275,6 +1446,17 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     if (lokum_on_) cio.allies = st::lokum_allies(lokum_, lokum_t_, shell_, lokum_out_);
     st::step_combat(R.world, her_, data_, mods_, cio, out_);
     if (lokum_on_) st::lokum_after_combat(lokum_, shell_, out_);
+    // her strike meeting her region's Memory Bell rings it (engineer B; E rings it too, above)
+    if (region_def(region_).bell.present && region_def(region_).bell.point_index >= 0) {
+        for (std::int32_t i = 0; i < sev.count && i < st::strike_max_events; ++i) {
+            const st::StrikeEvent& e = sev.items[static_cast<std::size_t>(i)];
+            if (e.kind == st::StrikeEventKind::Contact && e.target == st::StrikeTargetKind::Bell &&
+                e.point == region_def(region_).bell.point_index) {
+                ring_bell(io, region_);
+                break;
+            }
+        }
+    }
     st::step_breath(*io.breath, body, bev, sev, strike, bt.p, *io.strike_numbers, *io.breath_events);
     // REWORK 15.11: an airborne hit on a foe and a pogo bounce are links of the breath (the fight marks them)
     for (std::int32_t i = 0; i < out_.events.count; ++i) {
@@ -1524,8 +1706,36 @@ std::string_view play_interact_name(PlayInteract i) {
         case PlayInteract::Enter: return "enter";
         case PlayInteract::Room: return "room";
         case PlayInteract::Leave: return "leave";
+        case PlayInteract::Ring: return "ring";
     }
     return "?";
+}
+
+std::string_view play_path_name(PlayPath p) {
+    switch (p) {
+        case PlayPath::Line: return "line";
+        case PlayPath::Circle: return "circle";
+        case PlayPath::Arc: return "arc";
+    }
+    return "?";
+}
+
+st::Vec2 play_platform_offset(const PlayGeometryDef& d, std::uint32_t t) {
+    if (d.path == PlayPath::Line) return d.travel * play_detail::platform_k(d, t);
+    // a turning platform (engineer B): its middle on a circle about the centre, kept level; the deterministic angle
+    // functions of the strike (the same bits on every platform)
+    const st::Vec2 mid = (d.shape.a + d.shape.b) * 0.5f;
+    const st::Vec2 r0 = mid - d.centre;
+    const float radius = st::length(r0);
+    const float a0 = st::det_atan2_deg(r0.y, r0.x);
+    float a = a0;
+    if (d.path == PlayPath::Circle) {
+        const float turn = play_detail::platform_turn(d, t) * 360.0f;
+        a = d.clockwise ? a0 - turn : a0 + turn;
+    } else {
+        a = a0 + d.sweep_deg * play_detail::platform_k(d, t);
+    }
+    return d.centre + st::det_dir_from_deg(a) * radius - mid;
 }
 
 }  // namespace stdemo

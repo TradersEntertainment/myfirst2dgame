@@ -4,7 +4,7 @@
 # (2026-12-01) shortened its recoveries and the idle between attacks: the saws come soon after the spanners. Seed 2:
 # its first attack is the spanners. Re-timed by the balance pass's second iteration: the spanners' tell is 0.48 s
 # (was 0.35 s: no tell under 0.4 s), a sent-back spanner gives 2 poise (the orb's; was 3), the saws are not rolled
-# again within 2 s (a cooldown: the arena held up to ten of them), its health is 275 (the owner's 38 before).
+# again within 2 s (a cooldown: the arena held up to ten of them), its health was 275 (245 since the integration's re-run; the owner's 38 before).
 seed 2
 arena 0 40
 start 3
@@ -26,5 +26,5 @@ run 29 j
 run 20 -
 expect flames == 5
 expect energy >= 35
-expect keeper_health < 275
+expect keeper_health < 245
 mark sent_back

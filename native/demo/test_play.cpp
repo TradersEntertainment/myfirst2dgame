@@ -1017,6 +1017,209 @@ void test_record_format_5(Suite& s) {
     s.expect(!stdemo::parse_feel_record(four, r, err), "a format-4 record with them is refused (" + err.message + ")");
 }
 
+// =================================================================================================
+// Engineer B: the Memory Bell (REWORK 10), doors and bridges by an ability, turning platforms
+// =================================================================================================
+
+// The tests' strip with a Memory Bell in the dungeon (x 212, y 2.0: Kor Atilmasi, its Time Bridge on the street at
+// y 3 over x 100 - 104), a door the seal opens (x 110), a turning platform (a circle about (106, 4), its middle 1.5 m
+// below the centre, one turn in 720 steps) and a swinging one (an arc of 60 degrees about (116, 4) and back in 480).
+std::string bell_probe_text(std::string_view bell_extra = "", std::string_view geometry_extra = "") {
+    std::string t = probe_text(ProbeOpts{});
+    auto put = [&t](std::string_view from, const std::string& to) {
+        const std::size_t at = t.find(from);
+        if (at != std::string::npos) t.replace(at, from.size(), to);
+    };
+    put("\"strike\": {\"points\": []", "\"strike\": {\"points\": [{\"id\": \"memory_bell\", \"kind\": \"bell\", \"at\": [212, 2.0]}]");
+    put("\"seam\": \"seam_a\"}", st::cat({"\"seam\": \"seam_a\", \"bell\": {\"point\": \"memory_bell\", \"ability\": \"ember_dash\", "
+                                       "\"bridge\": \"time_bridge\"", bell_extra, "}}"}));
+    put("\"one_way\": true}],", st::cat({"\"one_way\": true},\n   {\"id\": \"time_bridge\", \"kind\": \"bridge\", \"a\": [100, 3], "
+                                     "\"b\": [104, 3], \"one_way\": true},\n   {\"id\": \"seal_door\", \"kind\": \"door\", \"a\": [110, 0], "
+                                     "\"b\": [110, 4], \"ability\": \"seal\"}", geometry_extra, "],"}));
+    put("\"period_steps\": 240}]", "\"period_steps\": 240},\n   {\"id\": \"wheel_1\", \"a\": [105.4, 2.5], \"b\": [106.6, 2.5], \"path\": "
+        "\"circle\", \"centre\": [106, 4], \"period_steps\": 720},\n   {\"id\": \"swing_1\", \"a\": [115.4, 2.5], \"b\": [116.6, 2.5], "
+        "\"path\": \"arc\", \"centre\": [116, 4], \"sweep_deg\": 60, \"period_steps\": 480}]");
+    return t;
+}
+
+bool make_bell_lab(FeelLab& lab, const st::Gear& gear, std::vector<std::string>* messages = nullptr) {
+    stdemo::Strip strip;
+    std::vector<std::string> m;
+    const bool ok = load_strip(bell_probe_text(), strip, m);
+    if (messages != nullptr) *messages = m;
+    lab.set_gear(gear);
+    lab.init(strip, st::feel_defaults(), "");
+    return ok;
+}
+
+bool usable(const FeelLab& lab, std::string_view row) {
+    const std::int32_t i = lab.play().geometry_index(row);
+    return i >= 0 && st::collision_segment_usable(lab.strip().collision.segments[static_cast<std::size_t>(lab.play().geometry(i).segment)]);
+}
+
+// REWORK 10: the bell sings but gives nothing before its guardian falls; rung after it (beaten in this sitting or in the
+// gear's record), it gives a core, the chapter's ability for good and wakes the Time Bridge outside, once; E rings it,
+// and so does her strike meeting it; a later start with the ability finds the bridge there.
+void test_bell_rings_after_its_guardian(Suite& s) {
+    FeelLab lab;
+    std::vector<std::string> m;
+    s.expect(make_bell_lab(lab, st::Gear{}, &m), "the bell's probe reads" + (m.empty() ? std::string() : ": " + m[0]));
+    const stdemo::PlayBell& b = lab.play().chapter().regions[1].bell;
+    s.expect(b.present && b.point_index == 0 && b.ability == st::AbilityId::EmberDash && b.cores == 1 && b.at.x == 212.0f,
+             "the region's bell: its strike point, its ability, one core");
+    wait(lab, 1);
+    s.expect(!usable(lab, "time_bridge") && usable(lab, "seal_door"), "at the start: no Time Bridge, the seal's door shut");
+    walk_to(lab, 59.4f);
+    run(lab, 1, 0.0f, "E");
+    walk_to(lab, 211.0f);
+    face(lab, 1);
+    s.expect(lab.play().interact_now(lab.body(), nullptr) == stdemo::PlayInteract::Ring, "under the bell: E rings it");
+    s.expect(!lab.play().bell_ready(1), "its guardian stands: not ready");
+    run(lab, 1, 0.0f, "E");
+    s.expect(lab.play().report().bell_waits == 1 && lab.play().report().bell_rung < 0 &&
+                 !st::gear_has_ability(lab.play().gear(), st::AbilityId::EmberDash),
+             "rung before its guardian falls: it only sings");
+    strike(lab);
+    s.expect(!st::gear_has_ability(lab.play().gear(), st::AbilityId::EmberDash) && lab.play().gear().wallet.cores == 0, "struck: nothing either");
+    // the guardian beaten in an earlier sitting (the gear's record)
+    st::Gear g = lab.play().gear();
+    st::gear_mark_guardian(g, 1);
+    lab.set_gear(g);
+    s.expect(lab.play().bell_ready(1), "the gear says its guardian fell: ready");
+    run(lab, 1, 0.0f, "E");
+    const stdemo::PlayStepReport r = lab.play().report();
+    s.expect(r.bell_rung == 1 && r.gear_changed && st::gear_has_ability(lab.play().gear(), st::AbilityId::EmberDash) &&
+                 lab.play().gear().wallet.cores == 1 && st::mods_have(lab.play().mods(), st::AbilityId::EmberDash),
+             "rung: a core, Kor Atilmasi for good (the fight's mods at once), the save asked");
+    s.expect(usable(lab, "time_bridge") && usable(lab, "seal_door"), "the Time Bridge outside wakes; the seal's door stays");
+    run(lab, 1, 0.0f, "E");
+    s.expect(lab.play().report().bell_rung < 0 && lab.play().gear().wallet.cores == 1, "rung again: nothing more");
+    // her strike rings it too
+    FeelLab hit;
+    st::Gear beaten;
+    st::gear_mark_guardian(beaten, 1);
+    make_bell_lab(hit, beaten);
+    walk_to(hit, 59.4f);
+    run(hit, 1, 0.0f, "E");
+    walk_to(hit, 211.0f);
+    face(hit, 1);
+    bool rung = false;
+    run(hit, 1, 0.0f, "X");
+    for (std::int32_t i = 0; i < 30 && !rung; ++i) {
+        rung = hit.play().report().bell_rung == 1;
+        wait(hit, 1);
+    }
+    s.expect(st::gear_has_ability(hit.play().gear(), st::AbilityId::EmberDash) && hit.play().gear().wallet.cores == 1,
+             "her strike meeting the bell rings it");
+    // a later start: the gear owns the ability, the bridge is there from the first step; the seal opens its door
+    FeelLab later;
+    st::Gear owned;
+    st::gear_grant_ability(owned, st::AbilityId::EmberDash);
+    st::gear_grant_ability(owned, st::AbilityId::Seal);
+    make_bell_lab(later, owned);
+    wait(later, 1);
+    s.expect(usable(later, "time_bridge") && !usable(later, "seal_door"), "a later start: the bridge there, the seal's door open");
+    // set_gear during a session: the geometry follows at the next step
+    FeelLab grant;
+    make_bell_lab(grant, st::Gear{});
+    wait(grant, 5);
+    grant.set_gear(owned);
+    wait(grant, 1);
+    s.expect(usable(grant, "time_bridge") && !usable(grant, "seal_door"), "a gear set mid-session: the bridge and the door follow");
+    // bad bell data is refused
+    const char* bad[][2] = {
+        {", \"cores\": -1", ""},
+        {", \"reach\": 0", ""},
+    };
+    for (const auto& b2 : bad) {
+        stdemo::Strip strip;
+        std::vector<std::string> mm;
+        s.expect(!load_strip(bell_probe_text(b2[0], b2[1]), strip, mm) && !mm.empty(), std::string("refused: bell") + b2[0]);
+    }
+    std::string t = bell_probe_text();
+    t.replace(t.find("\"ability\": \"ember_dash\""), 25, "\"ability\": \"ember_dahs\"");
+    stdemo::Strip strip;
+    std::vector<std::string> mm;
+    s.expect(!load_strip(t, strip, mm), "refused: an unknown ability");
+    t = bell_probe_text();
+    t.replace(t.find("\"bridge\": \"time_bridge\""), 24, "\"bridge\": \"seal_door\"");
+    s.expect(!load_strip(t, strip, mm), "refused: a bell's bridge that is a door");
+    t = bell_probe_text();
+    t.replace(t.find("\"kind\": \"bell\""), 14, "\"kind\": \"iron\"");
+    s.expect(!load_strip(t, strip, mm), "refused: a bell's point that is no bell");
+    t = bell_probe_text();
+    t.replace(t.find(", \"ability\": \"seal\""), 18, "");
+    s.expect(!load_strip(t, strip, mm), "refused: a door with no plate, button or ability");
+}
+
+// Design 10's turning gear platforms: a circle and an arc, constant angular speed, period and phase from data; the
+// platform kept level and its velocity the step's chord; she rides it as she rides the lift.
+void test_turning_platforms(Suite& s) {
+    FeelLab lab;
+    make_bell_lab(lab, st::Gear{});
+    const std::int32_t wheel = lab.play().geometry_index("wheel_1");
+    const std::int32_t swing = lab.play().geometry_index("swing_1");
+    s.expect(wheel >= 0 && swing >= 0, "both have their rows");
+    if (wheel < 0 || swing < 0) return;
+    const stdemo::PlayGeometryDef& wd = lab.play().chapter().geometry[static_cast<std::size_t>(lab.play().geometry(wheel).def)];
+    const stdemo::PlayGeometryDef& sd = lab.play().chapter().geometry[static_cast<std::size_t>(lab.play().geometry(swing).def)];
+    s.expect(wd.path == stdemo::PlayPath::Circle && sd.path == stdemo::PlayPath::Arc && sd.sweep_deg == 60.0f, "their paths read");
+    // the circle: a quarter turn (180 steps) takes its middle from below the centre to the right of it; half a turn above
+    const st::Vec2 q = stdemo::play_platform_offset(wd, 180u);
+    const st::Vec2 h = stdemo::play_platform_offset(wd, 360u);
+    const st::Vec2 full = stdemo::play_platform_offset(wd, 720u);
+    s.expect(std::fabs(q.x - 1.5f) < 1.0e-4f && std::fabs(q.y - 1.5f) < 1.0e-4f, "a quarter turn: (+1.5, +1.5) (" + f3(q.x) + ", " + f3(q.y) + ")");
+    s.expect(std::fabs(h.x) < 1.0e-4f && std::fabs(h.y - 3.0f) < 1.0e-4f, "half a turn: 3 m up");
+    s.expect(std::fabs(full.x) < 1.0e-4f && std::fabs(full.y) < 1.0e-4f, "a whole turn: back at its start");
+    stdemo::PlayGeometryDef cw = wd;
+    cw.clockwise = true;
+    s.expect(stdemo::play_platform_offset(cw, 180u).x < -1.49f, "clockwise: a quarter turn takes it to the left");
+    stdemo::PlayGeometryDef ph = wd;
+    ph.phase_steps = 180;
+    const st::Vec2 p0 = stdemo::play_platform_offset(ph, 0u);
+    s.expect(std::fabs(p0.x - q.x) < 1.0e-5f && std::fabs(p0.y - q.y) < 1.0e-5f, "a phase starts it further round");
+    // the arc: 60 degrees there (240 steps) and back (480)
+    const st::Vec2 a1 = stdemo::play_platform_offset(sd, 240u);
+    const st::Vec2 a2 = stdemo::play_platform_offset(sd, 480u);
+    s.expect(std::fabs(a1.x - 1.5f * 0.8660254f) < 1.0e-4f && std::fabs(a1.y - 0.75f) < 1.0e-4f && std::fabs(a2.x) < 1.0e-4f &&
+                 std::fabs(a2.y) < 1.0e-4f,
+             "the arc: at 60 degrees halfway, back at its start");
+    // in the lab: the segment level, its velocity the chord over a step
+    for (std::int32_t i = 0; i < 90; ++i) wait(lab, 1);
+    const st::CollisionSegment& w = lab.strip().collision.segments[static_cast<std::size_t>(lab.play().geometry(wheel).segment)];
+    const st::Vec2 o89 = stdemo::play_platform_offset(wd, 89u);
+    const st::Vec2 o90 = stdemo::play_platform_offset(wd, 90u);
+    s.expect(w.a.y == w.b.y && std::fabs(w.b.x - w.a.x - 1.2f) < 1.0e-4f, "kept level, its length kept");
+    s.expect(std::fabs(w.velocity.x - (o90.x - o89.x) * 120.0f) < 1.0e-3f && std::fabs(w.velocity.y - (o90.y - o89.y) * 120.0f) < 1.0e-3f &&
+                 std::fabs(st::length(w.velocity) - 1.5f * 6.2831853f / 6.0f) < 0.01f,
+             "its velocity: the step's chord, 1.57 m/s along the circle (" + f3(st::length(w.velocity)) + ")");
+    // she rides it: placed on it at its start, half a turn later she is on it at the top
+    FeelLab ride;
+    make_bell_lab(ride, st::Gear{});
+    ride.restart(ride.numbers(), ride.preset(), st::Vec2{106.0f, 2.5f});
+    std::int32_t off = 0;
+    for (std::int32_t i = 0; i < 360; ++i) {
+        wait(ride, 1);
+        const st::CollisionSegment& seg = ride.strip().collision.segments[static_cast<std::size_t>(ride.play().geometry(wheel).segment)];
+        const bool on = ride.body().phase == st::BodyPhase::Grounded && std::fabs(ride.body().pos.y - seg.a.y) < 0.02f &&
+                        ride.body().pos.x >= seg.a.x - 0.2f && ride.body().pos.x <= seg.b.x + 0.2f;
+        if (!on) ++off;
+    }
+    s.expect(off == 0 && std::fabs(ride.body().pos.y - 5.5f) < 0.05f && std::fabs(ride.body().pos.x - 106.0f) < 0.1f,
+             "she rides it half a turn, on it every step, to its top (" + f3(ride.body().pos.x) + ", " + f3(ride.body().pos.y) +
+                 "; off " + st::fmt_int(off) + ")");
+    // determinism: two labs, the same digest
+    FeelLab a;
+    FeelLab b;
+    make_bell_lab(a, st::Gear{});
+    make_bell_lab(b, st::Gear{});
+    for (std::int32_t i = 0; i < 500; ++i) {
+        wait(a, 1);
+        wait(b, 1);
+    }
+    s.expect(stdemo::lab_digest(a) == stdemo::lab_digest(b), "two labs: one digest");
+}
+
 // Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
 // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 // byte to the pinned digest in every configuration.
@@ -1149,6 +1352,8 @@ int main(int argc, char** argv) {
         {"interact_and_regions", test_interact_and_regions},
         {"screen_and_forge", test_screen_and_forge},
         {"record_format_5", test_record_format_5},
+        {"bell_rings_after_its_guardian", test_bell_rings_after_its_guardian},
+        {"turning_platforms", test_turning_platforms},
         {"first_record", test_first_record},
     };
     Suite s;

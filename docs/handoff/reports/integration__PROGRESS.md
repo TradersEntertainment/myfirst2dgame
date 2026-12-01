@@ -264,3 +264,127 @@ All through `FeelLab::play()` (`const stdemo::LabPlay&`, `Shell/Demo/st_play.h`)
 - **Replays:** a format-5 record (`-SunturnDemoReplay`) names its probe: load that probe's strip (and
   `set_play_texts`) before `FeelReplay::begin`, which refuses another strip.
 - **The arena camera:** `play().out().arena_on`, `arena_x0/x1` (21.0 m, ruling 20).
+
+---
+
+## Engineer B: the view, the test chapter, the records
+
+Owns: the brief's items 5 and 7 (the world view for the shell, `Content/Sunturn/Data/probe_combat_lab.json` and its
+records), the Memory Bell's reward and the turning platforms in `LabPlay`, the play check's re-run, the lab's pose kinds
+for the new verbs (ruling 31) and the body view's squash (ruling 29); `Shell/Demo` (with st_play), the lab's Makefile
+and tests, Core only where a rule needs it (said why), this section.
+
+### Plan (2026-12-01, 20:45)
+
+1. **The Memory Bell (design 10) in `LabPlay`, data first** (below, for the content pass), then its tests.
+2. **Turning platforms** beside the straight ones (a circle or an arc about a centre, constant angular speed, the
+   period and phase from data; she rides them by their velocity), tests.
+3. **The play check's 240 fights re-run** after the dash change, the numbers against `DIRECTOR_NOTES.md` 69.
+4. **The world view** (`Shell/Demo/st_play_view.{h,cpp}`, new): foes and keepers as parts (asset ids of design 16,
+   transforms from their state), projectiles, sparks as light, slash arcs, rings, gates, Lokum's pose, the HUD numbers,
+   the forge's lines, the help strip; culled by the camera, counted (no silent cap); the shell's glow ids kept apart from
+   the lab's. The lab's figure gains pose kinds for the new verbs (ruling 31); the body view a squash (ruling 29).
+5. **`probe_combat_lab.json`** and its records through the real loop (foes, the keeper at staff 1 with five flames,
+   Lokum's acts, the forge, a death and a wake), digests pinned; drafts at four moments, looked at.
+
+### For the content pass: the Memory Bell's data (fields and meaning; written 20:45, before the code)
+
+A dungeon region of `"regions"` carries its bell:
+
+```json
+{"id": "dungeon", "x": [200, 262], "camera_x": [208, 254], "look": "memory", "entry": [203, 0],
+ "door": [201.5, 0], "seam": "seam_a",
+ "bell": {"point": "memory_bell", "ability": "ember_dash", "cores": 1, "bridge": "time_bridge",
+          "reach": 1.5, "reach_up": 1.5}}
+```
+
+- `point` (required): the id of a strike point of kind `"bell"` in the probe's `"strike": {"points": [...]}` (A9.1:
+  `{"id": "memory_bell", "kind": "bell", "at": [x, y]}`, `at` the bell's mouth she strikes), inside the region's x range.
+- `ability` (required): the chapter's ability for good, by its key: `"ember_dash"` (I Kor Atilmasi), `"sun_slam"` (II
+  Gunes Cakilmasi), `"echo_cut"` (III Yanki Kesmesi), `"slow_parry"` (IV 05:17 Agir Cekim), `"seal"` (V Gundondu
+  Muhru).
+- `cores` (optional, default 1): mainspring cores it gives. **Note for the director:** each guardian already gives a
+  core when beaten (combat.json `guardians[].reward_cores` 1), so a dungeon gives two cores with the defaults; design
+  8.1 lists one ("a guardian 1"). Set one of them to 0 (data only) if one is meant.
+- `bridge` (optional): the id of a `"combat"` `"geometry"` row of kind `"bridge"` with its own `"a"` and `"b"` (no plate
+  or button needed): the Time Bridge outside. It is there from the ring on, and at every later start of the chapter
+  (because the gear then owns the ability: the save is the gear's).
+- `reach`, `reach_up` (optional, 1.5 m and 3.0 m): E rings it while her feet are within `reach` of it in x and the bell
+  hangs at most `reach_up` above her feet (and at most 0.5 m below them).
+
+**How it rings:** E (nearest first, like the house's door and the exit) within reach, or her strike meeting the bell
+(a sweep's contact on that point: the bell sings as any bell). **Only after the region's guardian is beaten** (the
+arena of that region, beaten in this sitting or recorded as beaten in the gear's chapter progress); a region without an
+arena: at once. Before that the bell only sings and gives nothing. **What it gives, once** (when the gear does not own
+the ability yet): the cores, the ability (`gear_grant_ability`, the fight's mods at once), the bridge row there; the
+shell saves the gear (`report().gear_changed`) and reads `report().bell_rung` (the region) for its sound and words.
+Rung again later: it sings, nothing more.
+
+**Gates by an ability** (V: "Gundondu Muhru opening the last keeper's gate"): a `"geometry"` row of kind `"door"` may
+name `"ability": "seal"` instead of a plate or a button: it stands until she owns that ability and is open from then on
+(a bridge row may name one too: there while she owns it). The keeper's own arena keeps `"requires": "seal"` (the
+fight does not begin without it).
+
+### Log
+
+- **20:45** Read the brief, the design (15, 16, 17), the reports and A's notes. The bell's data above.
+- **20:51** The bell and the turning platforms are in `LabPlay` (`Shell/Demo/st_play.{h,cpp}`), as written above:
+  `PlayRegion::bell` (`PlayBell`), `PlayInteract::Ring`, `report().bell_rung` / `bell_waits`, `bell_ready(region)`; a
+  geometry row's `"ability"` (`PlayGeometryDef::ability`); platforms gain `"path": "line" | "circle" | "arc"`,
+  `"centre"`, `"sweep_deg"` (arc), `"clockwise"` (circle) beside `period_steps` / `phase_steps` (a circle: one turn a
+  period; an arc: there and back a period; the radius and the starting angle are those of its middle at "a"/"b"; kept
+  level; the deterministic angle functions `st::det_atan2_deg` / `det_dir_from_deg`). A probe without them keeps its hash
+  (the first record's header is unchanged). Tests (test_play.cpp): `bell_rings_after_its_guardian` (20 checks: waits
+  before the guardian, rung by E and by her strike, once, the core, the ability, the mods, the bridge, the seal's door, a
+  later start, a gear set mid-session, five refusals), `turning_platforms` (12: a quarter, half and whole turn, clockwise,
+  the phase, the arc, level, the chord's velocity 1.57 m/s, she rides half a turn on it every step to its top, one
+  digest twice). gcc20: 18 tests, 185 checks, 0 failures; the first record still `c43c834bfb2b6dff`.
+- **20:51** The play check re-run (below, "The play check after the dash change").
+
+### The play check after the dash change (2026-12-01, 20:50 - 21:05)
+
+`make -C native play-check && python3 native/sandbox/play_check.py --seeds 8 --scripts <dir>` (the balance pass's
+protocol: 10 fights x 3 players x seeds 1 - 8, every fight written as a sandbox script and replayed to the player's own
+digest) on the integration copy, where the sandbox steps the body's own dash (A, 20:13) and phase 1's movement. The
+targets (`DIRECTOR_NOTES.md` 69, its second ruling): the competent player at the chapter's gear I 50 - 80 s, II 60 - 90,
+III 70 - 100, IV 80 - 110, V 100 - 150, guardians 30 - 50; the naive player and the masher lose every fight.
+
+**Before (the data as it came, seeds 1 - 8):** I 100.7 s (68.7 - 131.1, 4.0 flames lost, 41 % of the damage in kneels:
+**missed**), II 47.1 (**missed**, short), III 98.1, IV 116.2 (**missed**), V 120.4, Saatli 46.9, Kapadokya 42.5, Kyoto
+56.9 (**missed**), Prag 76.0 (**missed**), Kuzey 48.3 with **the naive player and the masher each winning 1 of 8**
+(**missed**). Every other spammer lost. The competent player now loses more flames than the balance pass measured (I:
+4.0 a fight against 0.6): it is hit more with the body's dash (no stand-in) and phase 1's jump and fall, heals more and
+hits less, so the fights grew long; the spammers do not dodge and did not change.
+
+**What I changed (data only, combat.json and the compiled defaults `st_boss.cpp` `keeper_defaults`; the reason is in
+combat.json `keeper_framework.about`):** I's health 160 -> **100**; II 62 -> **105**; IV 275 -> **245**; the Kyoto
+guardian 235 -> **175** and its bar 12 -> **16**; the Prag guardian 295 -> **210** and its `gear_press` blow **heavy**
+(2 flames); the North's guardian 460 -> **430** and its `single_slash` blow **heavy**. Why the two heavy blows: health
+alone could not meet both targets there - the masher (hammering at the guardian's feet) deals 11 - 12 health a second and
+lives 15 - 19 s, the competent player (dodging) only 4 - 5; with a heavy blow at its feet the masher dies sooner while the
+competent player parries or dodges it (design 5.1: "a keeper's heavy blow 2"). Tried and not taken: Prag at 220 / 200 /
+190 (the masher won 14 / 5 / 5 of 32), Prag with a bar of 20 (the masher still 5 of 32), Kuzey with a bar of 20 (the
+naive player won 4 of 32), Kyoto 170 (the masher 2 of 32). Nothing else changed (her strikes, energy, the framework,
+tells, recoveries, every other keeper).
+
+**After (seeds 1 - 8 | seeds 9 - 32; median of the competent player's wins; every fight's script replays):**
+
+| fight (staff, vessel) | health | competent | target | naive / masher |
+|---|---:|---|---|---|
+| I 05:17 Golge Bekcisi (1, 1) | 100 | 8/8, **65.2** s (49.0 - 97.4), 3.1 flames lost, 35 % in kneels / 24/24, 64.5 | 50 - 80 | lost 32/32 each |
+| II Kizil Ruzgar (2, 2) | 105 | 8/8, **75.5** / 24/24, 73.6 | 60 - 90 | lost all |
+| III Can Golgesi (3, 3) | 480 | 8/8, **98.1** / 24/24, 93.3 (unchanged) | 70 - 100 | lost all |
+| IV Cark Ustasi (4, 4) | 245 | 8/8, **107.0** / 24/24, 106.5 | 80 - 110 | lost all |
+| V Gundondu'nun Golgesi (5, 4) | 1200 | 8/8, **120.4** / 24/24, 119.3 (unchanged) | 100 - 150 | lost all |
+| g. Saatli (1, 1) | 135 | 8/8, **46.9** / 24/24, 47.8 (unchanged) | 30 - 50 | lost all |
+| g. Kapadokya (2, 2) | 95 | 8/8, **42.5** / 24/24, 43.5 (unchanged) | 30 - 50 | lost 8/8; **the masher won 3 of 24** on seeds 9 - 32 (2 of 24 in the balance pass) |
+| g. Kyoto (3, 3) | 175, bar 16 | 8/8, **48.0** / 24/24, 44.4 | 30 - 50 | lost all |
+| g. Prag (4, 4) | 210, heavy press | 8/8, **50.4** / 24/24, 54.1 | 30 - 50 | lost all |
+| g. Kuzey (5, 4) | 430, heavy slash | **7/8** (lost 1 at 25.5 s), **45.5** / 24/24, 45.1 | 30 - 50 | lost all |
+
+Targets met on the protocol's seeds 1 - 8 but: the Prag guardian sits on the band's edge (50.4 s; 54.1 on seeds 9 - 32:
+its fight is bimodal, 24 - 76 s); the competent player loses 1 of 8 to the North's guardian (its heavy slash); the
+Kapadokya guardian (data unchanged) still falls to the masher 3 times in 24 on the robustness seeds (the balance pass's
+known weak point: a floating guardian the masher reaches with up-slashes). Checks after the change: `make -C native
+combat-test` 148 / 0 (test_boss.cpp's tables follow the data, each with its reason); all 24 sandbox scripts pass with and
+without `--data` with one digest (the three keeper scripts' "health went down" expects follow: < 99, < 105, < 245).
