@@ -232,3 +232,30 @@ the five chapter files, `Shell/SunturnProbeDemo.cpp` (the cards only), the playk
 - [16:52 UTC] records and texts written (`make -C native/demo feel_playthrough`), the four digests pinned once with the
   reason beside them (`native/demo/Makefile` DIGEST_*, `test_wear.cpp`): A `d7c27cca8c3a693b` (5568 steps), B
   `49e19c47460284cd` (3942), the goal `3b3a1a6e86e4e6de` (2774), the showpiece `a497135f402f0e0f` (3102).
+- [17:05 UTC] **what the generator owns** (item 2): `probe_lab.json` (new) is the generator's whole file, the lab's own
+  strip the four records replay on (`make -C native/demo probe_lab`; `probe_feel` is its old name); chapter I's
+  `probe_feel.json` is the owner's chapter data, and of it the generator owns only `version`, `demo`, `looks` and
+  `strike`: `feel_tool probe-owned <generated> <chapter file>` compares exactly those four (run in `make test`). The
+  generator tests of `test_feel_b.cpp` read `probe_lab.json`.
+- [17:15 UTC] **the cards at the wider camera** (item 3): a card takes `"scale": [x, y]` (about its bottom-centre origin)
+  and `"offset": [x, y]` (scene metres) from the probe; the lab reads and checks them (a bad value is reported and left
+  out) and hands them to the shell in the card's static (pos + offset, scale per facing); the shell adds one line,
+  `Placement.Xform.Scale = ToS(Card.scale)`, the kit's own pattern two blocks above it. Values set in the five chapter
+  files; `test_backdrop_cards_cover` (feel_b_tests) checks every chapter's rows at 19, 21 and 22 m, 16:9 and 21:9, on
+  its own camera clamp and the framed height's band (-2.0 .. 2.8 m): least margin 0.89 m (chapter I's and II's near
+  row, 22 m, 16:9). The probe's width / height are taken as the meshes' sizes.
+- [17:45 UTC] **every red lab test** (item 2): feel_tests 55 / 55, feel_b_tests 25 / 25. Decided one by one (the reason
+  is beside each changed limit in the test files): code where the figure was wrong for the rework's body (the stop's
+  skid swings 2 / 3 steps and its dust at the braking foot; the pivot's lean 0.20 with the drive's over 13 steps, the dip
+  over 11, the brake's arms over 5, no bounce held through a brake, the braking foot 0.18 m ahead and let go at a 3 cm
+  sink; the plant's left hand in a half-life of 0.017 s); the test where it measured pass L's slower body (the turn's
+  end taken from the way she ran, the stop's sprint stroke 0.033, the hard landing and the roll on a 3.5 m test roof,
+  the strip's chasms, the v1.0 lamp lights and marks). The pivot's post is switched off and its wide square stance
+  restated: at 6 m/s the body passes the post and leaves the braking foot's reach before she is square (written in
+  `test_figure_pivot_beats` and `st_lab_figure.cpp`; for the animation pass). Ruling 31: `PoseKind::Dash`, the dash as
+  a state and a pose of its own in the living figure and the Mannequin style (it fell into the void cut's key 4).
+- [17:50 UTC] `feel_tool figure-measures` was red since the v1.0 sprint (hidden while the records did not replay): the
+  lamps' flames reached 3.12 under the gain, the marks 1.80, the pole's flame and the ribbon 1.68, over pass O's 1.5;
+  `add_glow` now hands no level above `lab_glow_top` 1.5 (REWORK 12, no cheap lights). The pops' ceilings counted again on
+  the new records (`pops_ceiling.awk`, reason inside): A 28 / 5, B 37 / 8, goal 4 / 0, the showpiece 17 / 9. The motion
+  sheets' strip 4 plant re-timed (a part-held jump, pressed in the capsule); it resolves again.

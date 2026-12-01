@@ -2711,6 +2711,9 @@ void LabFigure::blend_channels(const Situation& s, const Rig& t) {
     if (quick_steps_ > 0) --quick_steps_;
     if (arm_quick_ > 0) --arm_quick_;
     if (stop_age_ == 1) arm_quick_ = 16;
+    // (the rework, ruling 31: a dash lasts 15 steps; its pose comes in at a take-off's pace, or it would arrive only as
+    // the dash ends)
+    if (changed && s.dash) quick_steps_ = 12;
     if ((changed || ready_) && s.took_off && s.air && air_kind_ != 1) {
         quick_steps_ = 16;
         // the squash is on the take-off step itself: the pelvis drops and the spine curls on this very step,

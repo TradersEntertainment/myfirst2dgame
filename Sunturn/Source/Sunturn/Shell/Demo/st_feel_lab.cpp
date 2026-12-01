@@ -4098,7 +4098,7 @@ void FeelLab::world_view(LabWorldView& v) const {
             q.r = r;
             q.g = g;
             q.b = b;
-            q.intensity = intensity * lab_glow_gain;
+            q.intensity = st::min_of(intensity * lab_glow_gain, lab_glow_top);
             q.height = height;
             ++v.glow_count;
         }

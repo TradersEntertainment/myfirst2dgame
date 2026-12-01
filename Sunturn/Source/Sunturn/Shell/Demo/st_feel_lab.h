@@ -76,6 +76,11 @@ constexpr std::int32_t lab_max_glows = 448;                  // flames, glints, 
 // level): one gain on every glow the lab hands the shell. At 0.12 the ribbon's core is a warm cream that still reads at a
 // glance; the lamps' white glass is not a glow (the lantern box lit by its own point light) and does not change.
 constexpr float lab_glow_gain = 0.12f;
+// The highest level a glow is handed to the shell at, under the gain (pass O round 2's ceiling, which feel_tool
+// figure-measures holds every record to). The v1.0 sprint raised the lamps' flames to 3.12 under the gain, their marks
+// to 1.80, the pole's flame and the ribbon to 1.68, past it; the rework keeps it (REWORK_2026_12.md 12: no cheap
+// lights): add_glow hands no level above it.
+constexpr float lab_glow_top = 1.5f;
 constexpr std::int32_t lab_max_lights = 24;                  // point lights of lit lamps, pole, and chasm depth (shadows off)
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of

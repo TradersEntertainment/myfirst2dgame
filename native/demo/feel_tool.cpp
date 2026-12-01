@@ -1904,19 +1904,19 @@ std::string sheet_strip_4(bool old_figure, const std::string& text, float* slide
     bool resolved = false;
     std::int32_t landed = -1;
     for (std::int32_t i = 0; i < 300 && landed < 0; ++i) {
-        in.jump_held = t.steps() < jumped + 36;
+        // (the rework, as test_figure_holds_and_aims: a part-held jump, a full one now passes over the iron before she
+        // comes down to it; pressed once the iron is in the plant capsule, past the apex)
+        in.jump_held = t.steps() < jumped + 17;
         in.strike_pressed = false;
         in.strike_held = false;
         in.down = false;
         const st::BodyMotion& b = t.lab().body();
-        if (!pressed && bollard >= 0 && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f) {
-            const float top_x = t.lab().world().points[static_cast<std::size_t>(bollard)].at.x;
-            if (top_x - b.pos.x < 1.6f && top_x - b.pos.x > 0.2f) {
-                in.strike_pressed = true;
-                in.strike_held = true;
-                in.down = true;
-                pressed = true;
-            }
+        if (!pressed && bollard >= 0 && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f &&
+            st::find_plant_iron(t.lab().world(), b.pos, t.lab().strike_numbers()) == bollard) {
+            in.strike_pressed = true;
+            in.strike_held = true;
+            in.down = true;
+            pressed = true;
         }
         const bool was_air = !t.grounded();
         t.go(in);

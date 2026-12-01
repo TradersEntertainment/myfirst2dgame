@@ -510,7 +510,7 @@ void test_pose_kinds(Suite& s) {
     FeelLab v = make_lab(st::Vec2{49.2f, -0.46f});   // the void (the v1.0 chasm from x 49.8)
     for (std::int32_t i = 0; i < 120; ++i) { LabInput w = mv(1.0f); w.walk = true; v.step(w); note(v); }
     // the rework (ruling 31): the dash is a pose of its own, on the ground and in the air
-    FeelLab d = make_lab(st::Vec2{60.0f, figure_floor});
+    FeelLab d = make_lab(st::Vec2{60.0f, -0.46f});   // (zone 3's flat floor)
     std::int32_t dash_steps = 0;
     for (std::int32_t i = 0; i < 240; ++i) {
         LabInput in = mv(1.0f);
