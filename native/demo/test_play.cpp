@@ -478,6 +478,16 @@ void test_chapters_seams_and_townspeople(Suite& s) {
         stdemo::LabCameraParams cam;
         const bool ok = stdemo::read_probe_feel(text, strip, cam, m);
         s.expect(ok && m.empty(), std::string(w.file) + " reads cleanly" + (m.empty() ? std::string() : ": " + m[0]));
+        if (std::string(w.file) == "probe_feel.json") {
+            // the content pass (2026-12-01) rebuilt chapter I (tools/levels): its houses and its townsperson moved along
+            // the new length and its fight is on; what they are is checked here, where they are by test_chapters.cpp
+            const stdemo::PlayChapter& c1 = strip.play;
+            s.expect(strip.combat && c1.seams.size() == 2u && c1.seams[0].asset == w.asset && c1.seams[1].asset == w.asset &&
+                         !c1.seams[0].dungeon.empty() && c1.seams[1].dungeon.empty() && c1.townsperson.present &&
+                         c1.townsperson.asset == w.npc_asset && c1.townsperson.before.size() == 3u && c1.townsperson.after.size() == 2u,
+                     "probe_feel.json: chapter I as the content pass built it (a combat chapter; house 0 opens its dungeon)");
+            continue;
+        }
         const stdemo::PlayChapter& c = strip.play;
         s.expect(!strip.combat, std::string(w.file) + ": not a combat chapter yet (the content pass switches it on)");
         s.expect(c.seams.size() == 2u, std::string(w.file) + ": two seam houses");

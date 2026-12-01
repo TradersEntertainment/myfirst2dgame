@@ -18,9 +18,11 @@ The kept members' text is never parsed and written again (jsonw.merge_object_tex
 Deterministic: no clock, no random source, numbers rounded to 4 decimals (jsonw.num); the same description and the
 same kept members give the same bytes.
 
-The Memory Bell (integration B: regions[].bell, the Time Bridge as a "geometry" bridge row with no plate) is written
-only when the description's "emit_bell" is true: the lab at this copy's base refuses both (unknown key, a bridge without
-a plate). Until then the bell is a strike point that only sings and the chasm east of the seam house has no bridge.
+The Memory Bell (integration B's data, fixed by the director on 2026-12-01: regions[].bell = {point, ability, cores,
+bridge, reach, reach_up}, the Time Bridge a "geometry" bridge row with its own a and b and no plate) is written when the
+description's "emit_bell" is true (chapter I: yes). A lab that does not read it yet (this copy before B's code is merged)
+refuses the file; `--no-bell --out <file>` writes a variant without the bell and the bridge for such a lab (scratch
+only: never the chapter file).
 """
 import argparse
 import json
@@ -94,6 +96,12 @@ def assemble(desc):
     chapter.add(dungeon)
     chapter.x0 = street.x0
     chapter.x1 = street.x1
+    # the critical path in the order she walks it: the street up to the seam house's door, the dungeon (entry to exit),
+    # then the rest of the street
+    wps = street.waypoints
+    at = next((k for k, w in enumerate(wps) if w.get('note', '').startswith('enter:')), None)
+    if at is not None and dungeon.waypoints:
+        chapter.waypoints = wps[:at + 1] + dungeon.waypoints + wps[at + 1:]
     return street, dungeon, chapter
 
 
@@ -274,8 +282,10 @@ def combat_section(desc, chapter, loot):
 
 
 def seams_section(desc, chapter):
+    # in the order of their ids: the house's index is its place in this list (the progress file's memories_mask bit
+    # (chapter - 1) * 2 + house, the finale's meeting at chapter I's house 0): seam_1 stays house 0
     rows = []
-    for s in chapter.seams:
+    for s in sorted(chapter.seams, key=lambda s: s['id']):
         q = {'id': s['id'], 'at': s['at'], 'z': s.get('z', 4.6), 'depth_offset': s.get('depth_offset', 1.02)}
         if 'bridge' in s:
             q['bridge'] = s['bridge']
@@ -414,8 +424,13 @@ def main(argv=None):
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--data', default=DATA)
     ap.add_argument('--out')
+    ap.add_argument('--no-bell', action='store_true', help='leave the Memory Bell\'s data out (needs --out)')
     a = ap.parse_args(argv)
     desc = load_desc(a.chapter)
+    if a.no_bell:
+        if not a.out:
+            ap.error('--no-bell writes a scratch variant: give --out')
+        desc['emit_bell'] = False
     path = os.path.join(a.data, desc['probe'])
     with open(path, encoding='utf-8') as f:
         text = f.read()

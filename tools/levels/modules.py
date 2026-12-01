@@ -335,6 +335,15 @@ def lokum_plate_door(ctx, name, x0, y0, p):
                    'the house the door opens through: facade over a doorway (generated)')
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], y0, c[1])
+    for i, b in enumerate(p.get('bollards', [])):
+        bollard(pc, '%s_bollard_%d' % (name, i + 1), x0 + b, y0, BOLLARDS[(ctx.n('bollard') - 1) % 3])
+    if 'bell' in p:
+        bell(pc, '%s_bell' % name, x0 + p['bell']['at'], y0, p['bell'].get('kind', 'lane'))
+    if 'balcony' in p:
+        b = p['balcony']
+        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
+        if 'crate' in b:
+            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
     send = float(p.get('send_from', p0 - 2.5))
     pc.waypoint('send the shell (Q) at the plate', x0 + send, y0, note='lokum_plate:' + pid)
     pc.waypoint('through the door', x0 + dx + 1.0, y0, stage=1, note='door_open:' + did)
@@ -406,6 +415,9 @@ def balcony_run(ctx, name, x0, y0, p):
     dress_behind(ctx, pc, x0, x0 + L, street)
     for i, c in enumerate(lane.get('crates', [])):
         crate(pc, '%s_lane_crate_%d' % (name, i + 1), x0 + c[0], street, c[1])
+    # the way back up from the lane (an awning, a sill): one-way ledges she climbs to the balconies
+    for i, l in enumerate(lane.get('ledges', [])):
+        balcony(pc, x0 + l[0], x0 + l[1], street + l[2], what='%s lane awning %d' % (name, i + 1), storey=1.5)
     if 'seam' in lane:
         s = dict(lane['seam'])
         s['at'] = [round(x0 + s['at'], 4), round(street, 4)]
@@ -416,8 +428,11 @@ def balcony_run(ctx, name, x0, y0, p):
         balcony(pc, x0 + b[0], x0 + b[1], y0 + b[2] if p.get('relative', False) else b[2], what='%s balcony %d' % (name, i + 1))
     for i, c in enumerate(p.get('balcony_crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
+    pair = ctx.n('pair')
     for i, m in enumerate(p.get('moths', [])):
-        foe(pc, '%s_moth_%d' % (name, i + 1), 'moth', x0 + m[0], m[1])
+        foe(pc, '%s_moth_%d' % (name, i + 1), 'moth', x0 + m[0], m[1], pair=pair if len(p['moths']) == 2 else None)
+    if 'niche' in p:
+        niche(pc, name + '_niche', x0 + p['niche']['at'], p['niche']['y'], p['niche']['loot'], 2)
     last = p['balconies'][-1]
     pc.waypoint('the last balcony', x0 + 0.5 * (last[0] + last[1]), last[2])
     pc.exit_y = last[2]
@@ -460,8 +475,16 @@ def roof_run(ctx, name, x0, y0, p):
                      what=name + ' hidden passage')
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
+    lamp_roof = -1
+    if 'lamp' in p:
+        lp = p['lamp']
+        lamp_roof = int(lp.get('roof', 0))
+        post, lan = ctx.post_assets(full=True)
+        lamp_post(pc, lp.get('thing', '%s_post' % name), x0 + lp['at'], roofs[lamp_roof][2], post, lan, lp)
     for i, r in enumerate(roofs):
         pc.waypoint('roof %d' % (i + 1), x0 + 0.5 * (r[0] + r[1]), r[2])
+        if i == lamp_roof:
+            pc.waypoint('lamp ' + p['lamp']['id'], x0 + p['lamp']['at'] - 1.1, r[2])
     pc.exit_y = STREET
     return pc
 
@@ -500,6 +523,8 @@ def forge_square(ctx, name, x0, y0, p):
         pc.pigeon = [x0 + p['pigeon'][0], x0 + p['pigeon'][1], y0]
     if 'signs' in p:
         signs(pc, '%s_sign' % name, x0 + p['signs']['at'], y0, [(p['signs'].get('board', 'pk_board_sign_3'), 0.4)])
+    for i, b in enumerate(p.get('bulbs', [])):
+        bulb(pc, '%s_bulb_%d' % (name, i + 1), x0 + b[0], y0 + b[1])
     pc.platform(name + ' square', x0, x0 + L, y0, 1)
     pc.note(x0 + 0.5 * L, y0 + 3.4, 'the forge (no foes)')
     pc.exit_y = y0
@@ -534,6 +559,11 @@ def seam_house(ctx, name, x0, y0, p):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], y0, c[1])
     for i, b in enumerate(p.get('bollards', [])):
         bollard(pc, '%s_bollard_%d' % (name, i + 1), x0 + b, y0, BOLLARDS[(ctx.n('bollard') - 1) % 3])
+    if 'signs' in p:
+        sg = p['signs']
+        signs(pc, '%s_sign' % name, x0 + sg['at'], y0, [(sg.get('board', 'pk_board_sign_4'), sg.get('dx', -0.4))])
+    if 'bell' in p:
+        bell(pc, '%s_bell' % name, x0 + p['bell']['at'], y0, p['bell'].get('kind', 'high'))
     pc.waypoint('the seam house (E: the memory dungeon)', s['at'][0], y0, note='enter:' + s['id'])
     pc.waypoint('over the Time Bridge', x0 + c1 + 1.0, y0, stage=2, note='bridge:' + bid)
     pc.note(x0 + 0.5 * (c0 + c1), y0 + 0.8, 'Time Bridge (after the bell)')
@@ -697,8 +727,19 @@ def dungeon_hall(ctx, name, x0, y0, p):
     pc.wall(x0, y0 - 2.0, y0 + top + 1.0)
     pc.wall(x0 + L, y0 - 2.0, y0 + top + 1.0)
     pc.ceiling(x0, x0 + L, y0 + top)
-    pc.standin_box(x0 - 1.0, x0 + L + 1.0, y0 - 2.0, y0 + top + 1.0, 4.0, 6.0, TINT['dungeon_wall'], name + ' back wall', 0,
+    # the back wall reaches past the ends and the top of what the camera sees at its depth (19 m, 21:9, z 5)
+    pc.standin_box(x0 - 6.0, x0 + L + 6.0, y0 - 4.0, y0 + top + 8.0, 4.0, 6.0, TINT['dungeon_wall'], name + ' back wall', 0,
                    'the memory workshop\'s back wall: shelves, clock faces, gear trains in dark gold (generated)')
+    pc.standin_box(x0 - 1.0, x0 + L + 1.0, y0 + top, y0 + top + 1.2, -1.0, 4.0, TINT['dungeon_wall'], name + ' ceiling', 0,
+                   'the workshop\'s ceiling beams (generated)')
+    # the clockwork on the back wall: gear wheels as flattened spheres (stand-ins: a disc facing the camera, no rotation
+    # asked of the shell), large and small, placed by the module's index (no random source)
+    gears = p.get('wall_gears', [])
+    for k, (gx, gy, gr) in enumerate(gears):
+        pc.static('shape_sphere', x0 + gx, y0 + gy - gr, 3.7, scale=(2 * gr, 2 * gr, 0.25), tint=TINT['dungeon_gear'])
+        pc.standins.append({'x0': round(x0 + gx - gr, 4), 'x1': round(x0 + gx + gr, 4), 'y0': round(y0 + gy - gr, 4),
+                            'y1': round(y0 + gy + gr, 4), 'what': name + ' wall gear %d' % (k + 1), 'storey': 0,
+                            'needs': 'the clockwork on the workshop\'s wall: gear trains, a pendulum (generated)', 'module': name})
     pc.standin_box(x0 - 1.0, x0, y0 - 2.0, y0 + top + 1.0, -1.0, 6.0, TINT['dungeon_wall'], name + ' west wall', 0,
                    'the workshop\'s end wall (generated)')
     pc.standin_box(x0 + L, x0 + L + 1.0, y0 - 2.0, y0 + top + 1.0, -1.0, 6.0, TINT['dungeon_wall'], name + ' east wall', 0,
@@ -762,6 +803,7 @@ def dungeon_gallery(ctx, name, x0, y0, p):
     pc.wall(x0 + dx + 0.35, by + 3.0, cy - 0.45)
     pc.standin_box(x0 + dx - 0.35, x0 + dx + 0.35, by + 3.0, cy - 0.45, -0.4, 2.0, TINT['dungeon_wall'], name + ' wall over the door', 2,
                    'the workshop\'s partition over the plate door (generated)')
+    pc.waypoint('over the bulbs', x0 + h0 - 1.0, by, stage=1, note='pogo')
     pc.waypoint('send the shell (Q) at the plate', x0 + p1 + 2.5, by, stage=1, note='lokum_plate:' + pid)
     pc.waypoint('through the door', x0 + dx - 1.0, by, stage=1, note='door_open:' + did)
     for i, l in enumerate(p.get('climb', [])):
@@ -769,7 +811,6 @@ def dungeon_gallery(ctx, name, x0, y0, p):
         pc.waypoint('climb ledge %d' % (i + 1), x0 + 0.5 * (l[0] + l[1]), y0 + l[2], stage=1)
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], by, c[1])
-    pc.waypoint('over the bulbs', x0 + h0 - 1.0, by, stage=1, note='pogo')
     pc.exit_y = by
     return pc
 
@@ -806,8 +847,11 @@ def dungeon_crown(ctx, name, x0, y0, p):
     pc.points.append(_point(bid, 'bell', x0 + b['at'], cy + b['y'], True, False, 0.05, 'bronze'))
     pc.kit.append({'asset': 'pk_dio_bell', 'thing': 'memory_bell', 'role': 'bell', 'pos': [round(x0 + b['at'], 4), round(cy + b['y'] + 0.28, 4), KIT_Z],
                    'point': bid, 'marks': []})
-    pc.bell = {'point': bid, 'ability': p.get('ability', 'ember_dash'), 'cores': int(p.get('bell_cores', 0)),
-               'bridge': p.get('bridge_id', 'time_bridge')}
+    # integration B's data (the director, 2026-12-01): regions[].bell = {point, ability, cores, bridge, reach, reach_up};
+    # the dungeon's one mainspring core is the bell's (guardians give none)
+    pc.bell = {'point': bid, 'ability': p.get('ability', 'ember_dash'), 'cores': int(p.get('bell_cores', 1)),
+               'bridge': p.get('bridge_id', 'time_bridge'), 'reach': float(b.get('reach', 1.5)),
+               'reach_up': float(b.get('reach_up', 3.0))}
     pc.waypoint('the Memory Bell (rung)', x0 + b['at'] - 1.0, cy, stage=1, note='bell')
     door = [round(x0 + p['door'], 4), round(cy, 4)]
     pc.dungeon_door = door
