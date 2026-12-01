@@ -355,8 +355,10 @@ Vec2 support_velocity(const BodyMotion& s, const Collision& c) {
     return seg_velocity(c.segments[static_cast<std::size_t>(s.support)]);
 }
 
-// Ground velocity (2.3): accelerate to the target, the turn bonus while input opposes velocity,
-// the stop curve when slowing or stopping. Returns true when this is a turn.
+// Ground velocity (2.3): accelerate to the target, the turn bonus while input opposes velocity and, once the sign
+// has flipped, on until she runs at the new target (the rework, section 4: "a full reverse in <= 6 steps"; the bonus
+// that stopped at the flip left the second half of a reverse at the plain run-up), the stop curve when slowing or
+// stopping. Returns true on a step where input opposes velocity (a turn: its first step may show the skid pose).
 bool ground_velocity(BodyMotion& s, const BodyInput& in, const BodyTuning& t) {
     const FeelBody& p = t.p;
     float target_speed = 0.0f;
@@ -368,13 +370,18 @@ bool ground_velocity(BodyMotion& s, const BodyInput& in, const BodyTuning& t) {
     const float vx = s.vel.x;
     const float dv = t.run_accel * body_step_dt;
     if (vx != 0.0f && target != 0.0f && sgn(target) != sgn(vx)) {
+        s.turn_dir = isgn(target);
         s.vel.x = move_toward(vx, target, dv * (1.0f + p.turn_accel_bonus));
         return true;
     }
+    if (s.turn_dir != 0 && (target == 0.0f || isgn(target) != s.turn_dir)) s.turn_dir = 0;   // let go, or turned back
     if (std::fabs(target) > std::fabs(vx)) {
-        s.vel.x = move_toward(vx, target, dv);
+        const float k = s.turn_dir != 0 ? 1.0f + p.turn_accel_bonus : 1.0f;
+        s.vel.x = move_toward(vx, target, dv * k);
+        if (s.vel.x == target) s.turn_dir = 0;   // the reverse is complete
         return false;
     }
+    s.turn_dir = 0;
     const float floor_speed = std::fabs(target);
     float mag = std::fabs(vx) * t.stop_mult - t.stop_sub;
     if (mag < floor_speed) mag = floor_speed;
@@ -389,8 +396,9 @@ float stop_curve(float vx, const BodyTuning& t) {
 }
 
 // Responsive air control: full mid-air steering and direction reversal (like modern 2.5D action platformers),
-// with gentle air braking when input is released.
+// with gentle air braking when input is released. An impulse's carry (impulse_body) keeps her velocity as it is.
 void air_control(BodyMotion& s, const BodyInput& in, const BodyTuning& t) {
+    if (s.push_carry_left > 0) return;
     const float a = t.run_accel * t.p.air_control * body_step_dt;
     if (in.move == 0.0f) {
         // Gentle air drag so letting go of direction feels controlled rather than icy
@@ -414,6 +422,9 @@ void start_void_cut(BodyMotion& s, BodyEvents& out) {
     s.support_safe = false;
     s.air_jumps_left = 0;
     s.recovery_left = 0;
+    s.dash_dir = 0;
+    s.turn_dir = 0;
+    s.push_carry_left = 0;
     clear_stretch(s);
     emit(out, BodyEventKind::VoidCut, 0, 0.0f, s.pos, -1);
 }
@@ -444,19 +455,25 @@ void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collisi
     // is cleared below)
     const std::uint8_t spring = s.spring;
     const bool spring_light = spring != 0 && s.spring_apex_y - su.y <= s.spring_light_fall + spring_fall_tolerance;
+    // 2.3 as the rework needs it: under a fall that reaches its terminal speed after 1.4 m, the speed alone cannot tell
+    // a drop off a roof from her own jump; the depth below the ground she last left can (hard_landing_drop 0: speed)
+    const float drop = s.ground_ref_y - su.y;
+    const bool deep = p.hard_landing_drop <= 0.0f || drop >= p.hard_landing_drop;
     s.pos.y = su.y;
     s.vel.y = 0.0f;
     s.vel.x -= seg_velocity(seg).x;  // relative to the new support
     s.support = su.seg;
     s.support_safe = seg.safe;
     s.air_jumps_left = p.max_air_jumps;
+    s.air_dashes_used = 0;
+    s.jump_buffer_ground = false;    // ruling 8: the press waits in the buffer as an ordinary ground press now
     clear_stretch(s);
     s.safe_steps = 0;
     s.stored_left = 0;
     s.down_steps = 0;
     s.stride_acc = 0.5f * p.footstep_run_stride;
     LandingClass cls = LandingClass::Light;
-    if (!spring_light && impact >= p.hard_landing_speed) {
+    if (!spring_light && impact >= p.hard_landing_speed && deep) {
         const bool forward = s.vel.x != 0.0f && in.move * sgn(s.vel.x) >= p.roll_stick_min;
         cls = (forward && std::fabs(s.vel.x) >= p.roll_min_ground_speed) ? LandingClass::Roll : LandingClass::Hard;
     }
@@ -477,6 +494,13 @@ void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collisi
     emit(out, BodyEventKind::Landed, static_cast<std::uint8_t>(cls), impact, s.pos, su.seg);
     if (spring_light && out.count > 0) out.items[static_cast<std::size_t>(out.count - 1)].spring = spring;
     if (cls == LandingClass::Roll) emit(out, BodyEventKind::Rolled, 0, std::fabs(s.vel.x), s.pos, su.seg);
+}
+
+// A1.4: does this step's input lock the arc of the stretch (no release cut from now on)? Any strike or cap press; in a
+// combat chapter (ruling 7) only a down strike in the air (the plant, the pogo; the vault's flight is a fixed arc).
+bool locks_arc(const BodyMotion& s, const BodyInput& in) {
+    if (s.combat) return in.strike_pressed && in.down;
+    return in.strike_pressed || in.cap_pressed;
 }
 
 // 2.3 the jump: launch speed by run-up, the standstill assist, momentum storage. Leaves her
@@ -502,19 +526,22 @@ void do_jump(BodyMotion& s, const BodyInput& in, const BodyTuning& t, Vec2 suppo
     s.air_steps = 1;
     s.takeoff_speed = std::fabs(s.vel.x);
     s.takeoff_dir = isgn(s.vel.x);
-    s.stretch_locked = in.strike_pressed || in.cap_pressed;
+    s.stretch_locked = locks_arc(s, in);
     s.cut_active = false;
     s.ceiling_grace_left = 0;
     s.support = -1;
     s.support_safe = false;
     s.jump_buffer_age = -1;
+    s.jump_buffer_ground = false;
     s.recovery_left = 0;
     s.stored_left = 0;
     s.stored_vel = Vec2{};
     s.phase_steps = 0;
     s.down_steps = 0;
     s.safe_steps = 0;
+    s.turn_dir = 0;
     s.air_jumps_left = p.max_air_jumps;
+    s.air_dashes_used = 0;
     emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(kind), s.vel.y, s.pos, -1);
 }
 
@@ -540,6 +567,7 @@ void do_double_jump(BodyMotion& s, const BodyInput& in, const BodyTuning& t, Bod
     s.cut_active = false;
     s.ceiling_grace_left = 0;
     s.jump_buffer_age = -1;
+    s.jump_buffer_ground = false;
     emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::DoubleJump), s.vel.y, s.pos, -1);
 }
 
@@ -677,15 +705,27 @@ void air_move(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Col
     if (s.phase == BodyPhase::Airborne) check_mantle(s, in, t, c, out);
 }
 
+// Ruling 8: falling, with the ground she will land on less than jump_near_ground below her feet (the floor under
+// her footprint now: at the fall's speed she lands within two or three steps, before she can move off it).
+bool near_ground(const BodyMotion& s, const BodyTuning& t, const Collision& c) {
+    if (t.p.jump_near_ground <= 0.0f || s.vel.y >= 0.0f) return false;
+    return find_support(c, t, s.pos, 0.0f, t.p.jump_near_ground).found;
+}
+
 void step_air(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.air_steps < counter_cap) ++s.air_steps;
     if (s.double_jump_steps > 0) --s.double_jump_steps;
     // 2.3 coyote time: a jump within coyote_steps of stepping off an edge.
     if (s.arc == ArcKind::WalkOff && s.air_steps <= t.p.coyote_steps && jump_buffered(s, t)) {
         do_jump(s, in, t, Vec2{}, TakeoffKind::CoyoteJump, out);
-    } else if (s.air_jumps_left > 0 && s.air_steps > 3 && jump_buffered(s, t)) {
-        // Double jump in mid-air (only after 3 steps so one press never fires jump + double jump together).
-        do_double_jump(s, in, t, out);
+    } else if (s.air_jumps_left > 0 && s.air_steps > 3 && jump_buffered(s, t) && !s.jump_buffer_ground) {
+        // Double jump in mid-air (only after 3 steps so one press never fires jump + double jump together) -
+        // unless the press came falling just above the ground (ruling 8): then it waits for the landing.
+        if (near_ground(s, t, c)) {
+            s.jump_buffer_ground = true;
+        } else {
+            do_double_jump(s, in, t, out);
+        }
     }
     air_move(s, in, t, c, out);
 }
@@ -827,16 +867,23 @@ void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
     bool turning = false;
     if (rolling) {
         // the roll keeps its speed (roll_speed_keep applied at the landing)
+        s.turn_dir = 0;
+    } else if (s.push_carry_left > 0) {
+        s.turn_dir = 0;                    // an impulse carries her (impulse_body): her own steering waits
     } else if (s.recovery_left > 0 && s.recovery_class == LandingClass::Hard) {
         s.vel.x = stop_curve(s.vel.x, t);  // a hard landing brakes; input waits
+        s.turn_dir = 0;
     } else if (in.down && s.down_steps <= p.held_down_steps) {
         // A1.6 held down never brakes: velocity kept for held_down_steps
+        s.turn_dir = 0;
     } else {
+        // the rework: no skid pose below full speed - her speed as the turn begins decides it
+        const float speed_before = std::fabs(s.vel.x);
         turning = ground_velocity(s, in, t);
         if (in.move != 0.0f) s.facing = isgn(in.move);
-        if (turning && std::fabs(s.vel.x) >= p.turn_skid_min_speed && s.turn_skid_left == 0 && p.turn_skid_steps > 0) {
+        if (turning && speed_before >= p.turn_skid_min_speed && s.turn_skid_left == 0 && p.turn_skid_steps > 0) {
             s.turn_skid_left = p.turn_skid_steps;
-            emit(out, BodyEventKind::TurnSkid, 0, std::fabs(s.vel.x), s.pos, s.support);
+            emit(out, BodyEventKind::TurnSkid, 0, speed_before, s.pos, s.support);
         }
     }
 
@@ -869,12 +916,14 @@ void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
         s.support = -1;
         s.support_safe = false;
         s.air_jumps_left = p.max_air_jumps;
+        s.air_dashes_used = 0;
         s.recovery_left = 0;
         s.phase_steps = 0;
         s.stored_left = 0;
         s.stored_vel = Vec2{};
         s.safe_steps = 0;
         s.down_steps = 0;
+        s.turn_dir = 0;
         emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::WalkOff), 0.0f, s.pos, -1);
         return;
     }
@@ -948,6 +997,8 @@ void stand_after(BodyMotion& s, const BodyTuning& t, const Collision& c) {
     s.vel = Vec2{};
     s.phase_steps = 0;
     s.recovery_left = 0;
+    s.dash_dir = 0;
+    s.turn_dir = 0;
     clear_stretch(s);
     if (su.found) {
         s.phase = BodyPhase::Grounded;
@@ -956,6 +1007,7 @@ void stand_after(BodyMotion& s, const BodyTuning& t, const Collision& c) {
         s.support_safe = c.segments[static_cast<std::size_t>(su.seg)].safe;
         s.ground_ref_y = s.pos.y;
         s.air_jumps_left = t.p.max_air_jumps;
+        s.air_dashes_used = 0;
     } else {
         s.phase = BodyPhase::Airborne;
         s.support = -1;
@@ -1027,22 +1079,121 @@ void step_void(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvent
     emit(out, BodyEventKind::Respawned, 0, 0.0f, s.pos, s.support);
 }
 
+// ---- the rework 5.4 / ruling 6: the dash ----
+
+// The dash ends: at run speed toward its side ("ends at run speed"; 0 when a wall stopped it), on the ground when it
+// ran along the ground to its end, else in the air (falling from vy 0). why: DashEnded's detail.
+void end_dash(BodyMotion& s, const BodyTuning& t, std::uint8_t why, BodyEvents& out) {
+    const FeelBody& p = t.p;
+    const float run = p.run_speed + max_of(0.0f, s.run_cap_bonus);
+    const float dir = static_cast<float>(s.dash_dir);
+    s.vel = Vec2{why == 1 ? 0.0f : dir * min_of(p.dash_speed, run), 0.0f};
+    s.phase_steps = 0;
+    s.dash_dir = 0;
+    if (s.support >= 0) {
+        s.phase = BodyPhase::Grounded;
+        s.recovery_left = 0;
+        s.arc = ArcKind::None;
+    } else {
+        s.phase = BodyPhase::Airborne;
+        s.takeoff_speed = std::fabs(s.vel.x);
+        s.takeoff_dir = isgn(s.vel.x);
+    }
+    emit(out, BodyEventKind::DashEnded, why, std::fabs(s.vel.x), s.pos, s.support);
+}
+
+// One step of a dash: dash_speed toward its side, no gravity. Along the ground it steps up and down risers as a run
+// does; off an edge it goes straight on (coyote time counts from the edge: 2.3); a floor met at her feet in the air
+// takes her on along it; a wall ends it at once.
+void step_dash(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
+    const FeelBody& p = t.p;
+    if (s.phase_steps < counter_cap) ++s.phase_steps;
+    s.vel = Vec2{static_cast<float>(s.dash_dir) * p.dash_speed, 0.0f};
+    bool blocked = false;
+    if (s.support >= 0) {
+        const Vec2 sv = support_velocity(s, c);
+        const float dx = (s.vel.x + sv.x) * body_step_dt;
+        std::int32_t hit = -1;
+        const float mx = sweep_x(c, t, s.pos, dx, p.step_up, hit);
+        s.pos.x += mx;
+        blocked = hit >= 0 && std::fabs(mx) < std::fabs(dx);
+        s.pos.y += sv.y * body_step_dt;
+        Hit su = find_support(c, t, s.pos, p.step_up, p.step_up);
+        if (su.found && su.y > s.pos.y + contact_tol && !headroom_clear(c, t, Vec2{s.pos.x, su.y})) {
+            s.pos.x -= mx;   // a step under a low ceiling stops her as a wall does (2.3)
+            blocked = true;
+            su = find_support(c, t, s.pos, p.step_up, p.step_up);
+        }
+        if (su.found) {
+            s.pos.y = su.y;
+            s.support = su.seg;
+            s.support_safe = c.segments[static_cast<std::size_t>(su.seg)].safe;
+            s.ground_ref_y = s.pos.y;
+        } else {
+            s.support = -1;
+            s.support_safe = false;
+            clear_stretch(s);
+            s.arc = ArcKind::WalkOff;
+            s.ground_ref_y = s.pos.y;
+            s.takeoff_speed = p.run_speed;
+            s.takeoff_dir = s.dash_dir;
+            emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::WalkOff), 0.0f, s.pos, -1);
+        }
+    } else {
+        if (s.air_steps < counter_cap) ++s.air_steps;
+        const float dx = s.vel.x * body_step_dt;
+        std::int32_t hit = -1;
+        const float mx = sweep_x(c, t, s.pos, dx, p.ledge_pop, hit);
+        s.pos.x += mx;
+        blocked = hit >= 0 && std::fabs(mx) < std::fabs(dx);
+        const Hit su = find_support(c, t, s.pos, p.ledge_pop, 0.0f);
+        if (su.found) {
+            s.pos.y = su.y;
+            s.support = su.seg;
+            s.support_safe = c.segments[static_cast<std::size_t>(su.seg)].safe;
+            s.ground_ref_y = s.pos.y;
+            s.air_jumps_left = p.max_air_jumps;
+            s.air_dashes_used = 0;
+            clear_stretch(s);
+            emit(out, BodyEventKind::Landed, static_cast<std::uint8_t>(LandingClass::Light), 0.0f, s.pos, su.seg);
+        }
+    }
+    s.safe_steps = 0;
+    if (blocked) {
+        end_dash(s, t, 1, out);
+    } else if (s.phase_steps >= p.dash_steps) {
+        end_dash(s, t, 0, out);
+    }
+}
+
 void age_buffers(BodyMotion& s, const BodyTuning& t) {
     if (s.jump_buffer_age >= 0) {
         ++s.jump_buffer_age;
-        if (s.jump_buffer_age > t.p.jump_buffer_steps) s.jump_buffer_age = -1;
+        if (s.jump_buffer_age > t.p.jump_buffer_steps) {
+            s.jump_buffer_age = -1;
+            s.jump_buffer_ground = false;
+        }
     }
     if (s.strike_buffer_age >= 0) {
         ++s.strike_buffer_age;
         if (s.strike_buffer_age > t.p.strike_buffer_steps) s.strike_buffer_age = -1;
     }
+    if (s.dash_buffer_age >= 0) {
+        ++s.dash_buffer_age;
+        if (s.dash_buffer_age > t.p.dash_buffer_steps) s.dash_buffer_age = -1;
+    }
 }
 
 void register_presses(BodyMotion& s, const BodyInput& in) {
-    if (in.jump_pressed) s.jump_buffer_age = 0;
+    if (in.jump_pressed) {
+        s.jump_buffer_age = 0;
+        s.jump_buffer_ground = false;   // a new press is decided anew (ruling 8)
+    }
     if (in.strike_pressed) s.strike_buffer_age = 0;
-    // A1.4: once the strike or the cap is pressed in an airborne stretch, its arc is locked.
-    if (s.phase == BodyPhase::Airborne && (in.strike_pressed || in.cap_pressed)) s.stretch_locked = true;
+    if (in.dash_pressed) s.dash_buffer_age = 0;
+    // A1.4: once the strike or the cap is pressed in an airborne stretch, its arc is locked (ruling 7: in a combat
+    // chapter only by a down strike).
+    if (s.phase == BodyPhase::Airborne && locks_arc(s, in)) s.stretch_locked = true;
 }
 
 BodyInput sanitize(const BodyInput& raw) {
@@ -1360,8 +1511,10 @@ bool stick_in_down_cone(float x, float y) {
 
 void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& c) {
     const float bonus = s.run_cap_bonus;
+    const bool combat = s.combat;
     s = BodyMotion{};
     s.run_cap_bonus = bonus;
+    s.combat = combat;   // the caller's (ruling 2): the chapter's switch outlives a placement
     s.pos = body_detail::finite2(feet) ? feet : Vec2{};
     s.foothold = s.pos;
     s.ground_ref_y = s.pos.y;
@@ -1395,11 +1548,26 @@ void step_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t, const C
     ++s.step;
     body_detail::age_buffers(s, t);
     body_detail::register_presses(s, in);
+    // combat (the rework 5.1): a control lock holds this step's stick, walk and down; its presses wait in the buffers
+    s.control_locked = s.control_lock_left > 0;
+    if (s.control_locked) {
+        --s.control_lock_left;
+        in.move = 0.0f;
+        in.walk = false;
+        in.down = false;
+    }
     if (s.turn_skid_left > 0) --s.turn_skid_left;
+    if (s.dash_cooldown_left > 0) --s.dash_cooldown_left;
+    if (s.phase != BodyPhase::Grounded) s.turn_dir = 0;
     if (in.down && body_grounded(s)) {
         if (s.down_steps < body_detail::counter_cap) ++s.down_steps;
     } else {
         s.down_steps = 0;
+    }
+    // ruling 6: a dash press begins the dash as soon as the body may dash (a landing recovery and a roll are dashed
+    // out of), toward the stick or else her facing; it moves on this very step
+    if (dash_buffered(s, t) && body_can_dash(s, t)) {
+        dash_body(s, t, in.move != 0.0f ? body_detail::isgn(in.move) : s.facing, out);
     }
     switch (s.phase) {
         case BodyPhase::VoidCut:
@@ -1414,6 +1582,9 @@ void step_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t, const C
             break;
         case BodyPhase::Airborne:
             body_detail::step_air(s, in, t, c, out);
+            break;
+        case BodyPhase::Dash:
+            body_detail::step_dash(s, t, c, out);
             break;
     }
     // R2: the highest feet since a spring in this stretch (the landing compares its fall with it)
@@ -1432,6 +1603,7 @@ void step_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t, const C
         s.pos = s.foothold;
         body_detail::stand_after(s, t, c);
     }
+    if (s.push_carry_left > 0) --s.push_carry_left;
 }
 
 void hold_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t) {
@@ -1442,6 +1614,9 @@ void hold_body(BodyMotion& s, const BodyInput& raw, const BodyTuning& t) {
 
 void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out) {
     const float vy = apex_launch_vy(t, apex_rise);
+    if (s.phase == BodyPhase::Dash) {
+        body_detail::emit(out, BodyEventKind::DashEnded, 2, std::fabs(s.vel.x), s.pos, s.support);   // a bounce ends it
+    }
     s.vel = Vec2{std::isfinite(vx) ? vx : 0.0f, vy};
     s.phase = BodyPhase::Airborne;
     body_detail::clear_stretch(s);
@@ -1452,11 +1627,128 @@ void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, 
     s.support = -1;
     s.support_safe = false;
     s.air_jumps_left = t.p.max_air_jumps;
+    s.air_dashes_used = 0;      // the rework: a bounce gives the air dash back as well
+    s.dash_dir = 0;
+    s.push_carry_left = 0;
+    s.turn_dir = 0;
+    s.jump_buffer_ground = false;
     s.recovery_left = 0;
     s.phase_steps = 0;
     s.safe_steps = 0;
     s.down_steps = 0;
     body_detail::emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::Launch), vy, s.pos, -1);
+}
+
+bool body_control_locked(const BodyMotion& s) { return s.control_locked || s.control_lock_left > 0; }
+
+void lock_body_control(BodyMotion& s, std::int32_t steps) {
+    if (steps > s.control_lock_left) s.control_lock_left = steps;
+}
+
+bool body_dashing(const BodyMotion& s) { return s.phase == BodyPhase::Dash; }
+
+bool dash_buffered(const BodyMotion& s, const BodyTuning& t) {
+    return s.dash_buffer_age >= 0 && s.dash_buffer_age <= t.p.dash_buffer_steps && !body_control_locked(s);
+}
+
+bool body_can_dash(const BodyMotion& s, const BodyTuning& t) {
+    if (body_control_locked(s) || s.dash_cooldown_left > 0 || t.p.dash_steps <= 0) return false;
+    switch (s.phase) {
+        case BodyPhase::Grounded:
+        case BodyPhase::Roll:
+            return true;
+        case BodyPhase::Airborne:
+            return s.air_dashes_used < t.p.max_air_dashes;
+        case BodyPhase::Mantle:
+        case BodyPhase::VoidCut:
+        case BodyPhase::Dash:
+            return false;
+    }
+    return false;
+}
+
+bool dash_body(BodyMotion& s, const BodyTuning& t, std::int32_t dir, BodyEvents& out) {
+    if (!body_can_dash(s, t)) return false;
+    const std::int32_t d = dir > 0 ? 1 : (dir < 0 ? -1 : (s.facing < 0 ? -1 : 1));
+    const bool air = s.phase == BodyPhase::Airborne;
+    if (s.phase == BodyPhase::Roll) {
+        body_detail::emit(out, BodyEventKind::RollEnded, 3, std::fabs(s.vel.x), s.pos, s.support);   // dashed out of
+    }
+    if (air) {
+        ++s.air_dashes_used;
+        s.arc = ArcKind::Fixed;   // after an air dash: no release cut (she falls from vy 0) and no coyote jump
+        s.ceiling_grace_left = 0;
+        s.grace_vy = 0.0f;
+    }
+    s.phase = BodyPhase::Dash;
+    s.phase_steps = 0;
+    s.dash_dir = d;
+    s.facing = d;
+    s.dash_cooldown_left = t.p.dash_cooldown_steps;
+    s.dash_buffer_age = -1;
+    s.vel = Vec2{static_cast<float>(d) * t.p.dash_speed, 0.0f};
+    s.recovery_left = 0;   // the rework: a dash cancels a landing recovery from its first step
+    s.turn_dir = 0;
+    s.turn_skid_left = 0;
+    s.down_steps = 0;
+    s.stored_left = 0;
+    s.stored_vel = Vec2{};
+    s.push_carry_left = 0;
+    body_detail::emit(out, BodyEventKind::Dashed, air ? 1 : 0, t.p.dash_speed, s.pos, s.support);
+    return true;
+}
+
+void impulse_body(BodyMotion& s, const BodyTuning& t, Vec2 dv, std::int32_t carry_steps, BodyEvents& out) {
+    (void)t;
+    if (!body_detail::finite2(dv) || s.phase == BodyPhase::VoidCut) return;
+    if (s.phase == BodyPhase::Dash) {
+        // a shove ends a dash under way where it is
+        s.dash_dir = 0;
+        s.phase_steps = 0;
+        s.phase = s.support >= 0 ? BodyPhase::Grounded : BodyPhase::Airborne;
+        s.recovery_left = 0;
+        body_detail::emit(out, BodyEventKind::DashEnded, 2, std::fabs(s.vel.x), s.pos, s.support);
+    } else if (s.phase == BodyPhase::Mantle) {
+        // a shove takes her off the lip
+        s.phase = BodyPhase::Airborne;
+        s.phase_steps = 0;
+        body_detail::clear_stretch(s);
+        s.arc = ArcKind::Fixed;
+        s.support = -1;
+        s.support_safe = false;
+        body_detail::emit(out, BodyEventKind::MantleEnded, 3, 0.0f, s.pos, -1);
+    }
+    s.vel.x += dv.x;
+    if (carry_steps > s.push_carry_left) s.push_carry_left = carry_steps;
+    s.turn_dir = 0;
+    if (s.phase == BodyPhase::Grounded || s.phase == BodyPhase::Roll) {
+        if (dv.y > 0.0f) {
+            if (s.phase == BodyPhase::Roll) body_detail::emit(out, BodyEventKind::RollEnded, 3, 0.0f, s.pos, s.support);
+            s.vel.y = dv.y;
+            s.phase = BodyPhase::Airborne;
+            body_detail::clear_stretch(s);
+            s.arc = ArcKind::Fixed;   // A1.5: a shove's rise is never cut
+            s.takeoff_speed = std::fabs(s.vel.x);
+            s.takeoff_dir = body_detail::isgn(s.vel.x);
+            s.ground_ref_y = s.pos.y;
+            s.support = -1;
+            s.support_safe = false;
+            s.recovery_left = 0;
+            s.phase_steps = 0;
+            s.safe_steps = 0;
+            s.down_steps = 0;
+            s.stored_left = 0;
+            s.stored_vel = Vec2{};
+            body_detail::emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::Push), s.vel.y, s.pos, -1);
+        }
+    } else {
+        s.vel.y += dv.y;
+        if (dv.y > 0.0f) {
+            s.arc = ArcKind::Fixed;
+            s.ceiling_grace_left = 0;
+            s.grace_vy = 0.0f;
+        }
+    }
 }
 
 void mark_body_spring(BodyMotion& s, bool perfect, float light_fall, float extra) {
@@ -1468,18 +1760,20 @@ void mark_body_spring(BodyMotion& s, bool perfect, float light_fall, float extra
     s.spring_light_fall = fall + more;
 }
 
-bool body_grounded(const BodyMotion& s) { return s.phase == BodyPhase::Grounded || s.phase == BodyPhase::Roll; }
+bool body_grounded(const BodyMotion& s) {
+    return s.phase == BodyPhase::Grounded || s.phase == BodyPhase::Roll || (s.phase == BodyPhase::Dash && s.support >= 0);
+}
 
 bool body_recovering(const BodyMotion& s) {
     return s.phase == BodyPhase::Roll || (s.phase == BodyPhase::Grounded && s.recovery_left > 0);
 }
 
 bool jump_buffered(const BodyMotion& s, const BodyTuning& t) {
-    return s.jump_buffer_age >= 0 && s.jump_buffer_age <= t.p.jump_buffer_steps;
+    return s.jump_buffer_age >= 0 && s.jump_buffer_age <= t.p.jump_buffer_steps && !body_control_locked(s);
 }
 
 bool strike_buffered(const BodyMotion& s, const BodyTuning& t) {
-    return s.strike_buffer_age >= 0 && s.strike_buffer_age <= t.p.strike_buffer_steps;
+    return s.strike_buffer_age >= 0 && s.strike_buffer_age <= t.p.strike_buffer_steps && !body_control_locked(s);
 }
 
 void consume_strike_buffer(BodyMotion& s) { s.strike_buffer_age = -1; }
@@ -1499,6 +1793,7 @@ std::string_view body_phase_name(BodyPhase p) {
         case BodyPhase::Mantle: return "mantle";
         case BodyPhase::Roll: return "roll";
         case BodyPhase::VoidCut: return "void_cut";
+        case BodyPhase::Dash: return "dash";
     }
     return "?";
 }
@@ -1517,6 +1812,8 @@ std::string_view body_event_name(BodyEventKind k) {
         case BodyEventKind::Footstep: return "footstep";
         case BodyEventKind::VoidCut: return "void_cut";
         case BodyEventKind::Respawned: return "respawned";
+        case BodyEventKind::Dashed: return "dashed";
+        case BodyEventKind::DashEnded: return "dash_ended";
     }
     return "?";
 }
@@ -1537,6 +1834,7 @@ std::string_view takeoff_kind_name(TakeoffKind k) {
         case TakeoffKind::WalkOff: return "walk_off";
         case TakeoffKind::Launch: return "launch";
         case TakeoffKind::DoubleJump: return "double_jump";
+        case TakeoffKind::Push: return "push";
     }
     return "?";
 }
@@ -1556,6 +1854,7 @@ void append_body_trace(std::string& out, const BodyMotion& s, const BodyInput& i
     if (in.strike_held) out += 's';
     if (in.cap_pressed) out += 'C';
     if (in.cap_held) out += 'c';
+    if (in.dash_pressed) out += 'A';
     if (out.size() == mark) out += '-';
     out += ' ';
     out += body_phase_name(s.phase);
@@ -1640,6 +1939,25 @@ std::uint64_t body_digest(const BodyMotion& s) {
         h.f(s.spring_apex_y);
         h.f(s.spring_light_fall);
         h.byte(s.last_landing_spring);
+    }
+    // v1.0's double jump (a7e4c95 left them out of "every field above")
+    h.i32(s.air_jumps_left);
+    h.i32(s.double_jump_steps);
+    // the rework of 2026-12-01, folded only when not at rest (a body that never turned, dashed, was locked or shoved,
+    // pressed near the ground or played a combat chapter hashes as before)
+    if (s.combat || s.turn_dir != 0 || s.jump_buffer_ground || s.dash_dir != 0 || s.dash_cooldown_left != 0 ||
+        s.air_dashes_used != 0 || s.dash_buffer_age >= 0 || s.control_lock_left != 0 || s.control_locked ||
+        s.push_carry_left != 0) {
+        h.b(s.combat);
+        h.i32(s.turn_dir);
+        h.b(s.jump_buffer_ground);
+        h.i32(s.dash_dir);
+        h.i32(s.dash_cooldown_left);
+        h.i32(s.air_dashes_used);
+        h.i32(s.dash_buffer_age);
+        h.i32(s.control_lock_left);
+        h.b(s.control_locked);
+        h.i32(s.push_carry_left);
     }
     return h.h;
 }

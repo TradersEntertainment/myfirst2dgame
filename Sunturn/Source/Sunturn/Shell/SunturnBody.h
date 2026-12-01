@@ -15,6 +15,11 @@
 // stills of the PC brief show it); the lab's changes are turned with it (G^-1 q G) so the pose stays the lab's.
 // -SunturnBodyRest: every bone at its reference pose (the unposed mesh), only the pelvis' place from the lab: the PC
 // brief's rest still (previews/character/body/<tag>/pcref_rest.jpg).
+// Rework of 1 December (docs/design/REWORK_2026_12.md 3.4, 4, ruling 17): Data/body.json "picture" gives her picture's
+// scale (0.78: the mesh and the staff, every component-space offset with them), the clips' own ground speeds (the run
+// plays at |vx| / (ground speed x scale)), the squash and stretch of her body and the staff's carry per clip; the staff
+// follows her posed fist (its axis and grip read from the hand turned fully onto it) and its lantern is read from the
+// staff's sidecar copy Data/body/<staff id>.asset.json (pipeline/cozykit/staff.py).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -47,4 +52,8 @@ namespace SunturnBody
 	// directly to Lale's hand palm bone and optionally outputs the lantern tip position in Scene space S (metres).
 	bool Apply(UPoseableMeshComponent* Component, UStaticMeshComponent* StaffComponent, const FSunturnBodyState& Body,
 		FSunturnDiagnostics& Diag, FSunturnVecS* OutStaffTipS = nullptr);
+
+	// Her picture's scale (Data/body.json "picture" "scale"; 1 without it), read once: the lights that follow her are
+	// lowered with it (SunturnProbeDemo.cpp).
+	float PictureScale();
 }

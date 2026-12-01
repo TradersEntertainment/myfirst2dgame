@@ -76,6 +76,8 @@
 
 // body stage 1 (feel_tool_body.cpp): dump-bones; --body <rest.json> on dump-breath and figure-measures
 int cmd_dump_bones(int argc, char** argv);  bool body_arg(stdemo::FeelLab& lab, int argc, char** argv);
+// the rework's movement (feel_tool_feel.cpp): feel-targets measures every target of REWORK_2026_12.md section 4
+int cmd_feel_targets(int argc, char** argv, const std::string& data);
 
 namespace {
 
@@ -2228,6 +2230,7 @@ int main(int argc, char** argv) {
     if (cmd == "figure-measures") return cmd_figure_measures(argc, argv, data);
     if (cmd == "dump-breath") return cmd_dump_breath(argc, argv);
     if (cmd == "dump-bones") return cmd_dump_bones(argc, argv);
+    if (cmd == "feel-targets") return cmd_feel_targets(argc, argv, data);
     std::fprintf(stderr, "feel_tool: unknown command %s\n", cmd.c_str());
     return 2;
 }

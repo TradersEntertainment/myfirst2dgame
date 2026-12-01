@@ -310,6 +310,12 @@ float land_envelope(std::int32_t age) {
     return e;
 }
 
+// The rework's dash (ruling 6) drawn by the poses as what it looks like: the run along the ground, the air in the air.
+st::BodyPhase shown_phase(const st::BodyMotion& b) {
+    if (b.phase != st::BodyPhase::Dash) return b.phase;
+    return b.support >= 0 ? st::BodyPhase::Grounded : st::BodyPhase::Airborne;
+}
+
 std::string_view arc_name(st::ArcKind a) {
     switch (a) {
         case st::ArcKind::None: return "-";
@@ -320,8 +326,10 @@ std::string_view arc_name(st::ArcKind a) {
     return "?";
 }
 
+// The record's letters in their written order; the rework (format 4) appended U (up pressed), u (up held) and A
+// (the dash pressed), so every older 'in' line reads as it always did.
 std::string_view buttons_order() {
-    return "wdJjSsCcHhP";
+    return "wdJjSsCcHhPUuA";
 }
 
 std::string buttons_text(const LabInput& in) {
@@ -337,7 +345,16 @@ std::string buttons_text(const LabInput& in) {
     if (in.hands_pressed) b += 'H';
     if (in.hands_held) b += 'h';
     if (in.pad) b += 'P';
+    if (in.up_pressed) b += 'U';
+    if (in.up_held) b += 'u';
+    if (in.dash_pressed) b += 'A';
     return b.empty() ? std::string("-") : b;
+}
+
+// A letter the rework added: a format-4 record may hold it, and phase A's format 1 (it has no later format: a phase A
+// session recorded since the rework); formats 2 and 3 never do.
+bool format4_buttons(const LabInput& in) {
+    return in.up_pressed || in.up_held || in.dash_pressed;
 }
 
 bool read_buttons(std::string_view s, LabInput& in) {
@@ -352,6 +369,9 @@ bool read_buttons(std::string_view s, LabInput& in) {
     in.hands_pressed = false;
     in.hands_held = false;
     in.pad = false;
+    in.up_pressed = false;
+    in.up_held = false;
+    in.dash_pressed = false;
     if (s == "-") {
         return true;
     }
@@ -379,6 +399,9 @@ bool read_buttons(std::string_view s, LabInput& in) {
             case 'H': in.hands_pressed = true; break;
             case 'h': in.hands_held = true; break;
             case 'P': in.pad = true; break;
+            case 'U': in.up_pressed = true; break;
+            case 'u': in.up_held = true; break;
+            case 'A': in.dash_pressed = true; break;
             default: return false;
         }
     }
@@ -389,9 +412,11 @@ bool same_input(const LabInput& a, const LabInput& b) {
     return same_bits(a.move, b.move) && a.walk == b.walk && a.down == b.down && a.jump_held == b.jump_held &&
            a.jump_pressed == b.jump_pressed && a.strike_held == b.strike_held &&
            a.strike_pressed == b.strike_pressed && a.cap_held == b.cap_held && a.cap_pressed == b.cap_pressed &&
-           a.hands_held == b.hands_held && a.hands_pressed == b.hands_pressed && a.pad == b.pad;
+           a.hands_held == b.hands_held && a.hands_pressed == b.hands_pressed && a.pad == b.pad &&
+           a.up_held == b.up_held && a.up_pressed == b.up_pressed && a.dash_pressed == b.dash_pressed;
 }
 
+// "up" (ruling 5) is not the body's: no rule reads it yet (the up-slash's aim is the combat layer's, later).
 st::BodyInput body_input(const LabInput& in) {
     st::BodyInput b;
     b.move = in.move;
@@ -403,6 +428,7 @@ st::BodyInput body_input(const LabInput& in) {
     b.strike_held = in.strike_held;
     b.cap_pressed = in.cap_pressed;
     b.cap_held = in.cap_held;
+    b.dash_pressed = in.dash_pressed;
     return b;
 }
 
@@ -411,7 +437,8 @@ bool event_kind_from(std::string_view s, st::BodyEventKind& out) {
         st::BodyEventKind::TookOff,   st::BodyEventKind::Landed,          st::BodyEventKind::Rolled,
         st::BodyEventKind::RollEnded, st::BodyEventKind::Mantled,         st::BodyEventKind::MantleEnded,
         st::BodyEventKind::HeadBump,  st::BodyEventKind::CornerCorrected, st::BodyEventKind::TurnSkid,
-        st::BodyEventKind::Footstep,  st::BodyEventKind::VoidCut,         st::BodyEventKind::Respawned};
+        st::BodyEventKind::Footstep,  st::BodyEventKind::VoidCut,         st::BodyEventKind::Respawned,
+        st::BodyEventKind::Dashed,    st::BodyEventKind::DashEnded};
     for (st::BodyEventKind k : kinds) {
         if (st::body_event_name(k) == s) {
             out = k;
@@ -945,6 +972,10 @@ bool strip_equal(const Strip& a, const Strip& b, std::string& why) {
         why = "the pigeon's pause differs";
         return false;
     }
+    if (a.combat != b.combat) {
+        why = "the combat switch differs";
+        return false;
+    }
     return true;
 }
 
@@ -1130,6 +1161,7 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
             cam.sensor_mm = f.num("sensor_mm", cam.sensor_mm);
             f.finish();
         }
+        s.combat = lf.flag("combat", s.combat);   // ruling 2: the chapter's combat switch (off when absent)
         lf.opt("about");
         lf.finish();
     }
@@ -1874,6 +1906,7 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
     preset_ = std::string(preset);
     lab_detail::choices_of(preset_, runup_choice_, length_choice_);
     body_ = st::BodyMotion();
+    body_.combat = strip_.combat;   // ruling 2 (place_body keeps it)
     held_cap_bonus_ = 0.0f;
     start_ = start;
     st::place_body(body_, start, tuning_, strip_.collision);
@@ -1883,6 +1916,8 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
     pending_strike_ = false;
     pending_cap_ = false;
     pending_hands_ = false;
+    pending_up_ = false;
+    pending_dash_ = false;
     pending_jump_age_ = -1;
     air_start_x_ = body_.pos.x;
     air_start_y_ = body_.pos.y;
@@ -1943,6 +1978,12 @@ void FeelLab::reset_world() {
 
 void FeelLab::set_strip(const Strip& strip) {
     strip_ = strip;
+    body_.combat = strip_.combat;
+}
+
+void FeelLab::set_combat(bool on) {
+    strip_.combat = on;
+    body_.combat = on;
 }
 
 void FeelLab::reset_presentation() {
@@ -2095,6 +2136,8 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     }
     if (body_in.cap_pressed) pending_cap_ = true;
     if (body_in.hands_pressed) pending_hands_ = true;
+    if (body_in.up_pressed) pending_up_ = true;
+    if (body_in.dash_pressed) pending_dash_ = true;
 
     // Integer time (lab_ticks_per_step ticks per 1/120 s step): no float drift decides a step count.
     carry_ticks_ += static_cast<std::int64_t>(std::round(frame_dt * static_cast<float>(lab_ticks_per_second)));   // <= 30000: exact in float
@@ -2116,10 +2159,14 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
         }
         si.cap_pressed = pending_cap_;
         si.hands_pressed = pending_hands_;
+        si.up_pressed = pending_up_;
+        si.dash_pressed = pending_dash_;
         pending_jump_ = false;
         pending_strike_ = false;
         pending_cap_ = false;
         pending_hands_ = false;
+        pending_up_ = false;
+        pending_dash_ = false;
         step(si, true);
     }
     // Phase B: the two motor levels of this frame (6.1, the per-motor maximum over its steps) go to the
@@ -2167,7 +2214,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         strike_events_.clear();
         breath_events_.clear();
         if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
-                               in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed)) {
+                               in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed || in.up_held ||
+                               in.up_pressed || in.dash_pressed)) {
             // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
             // so its glint would be spent while the game loads; the first input re-arms it (finding 28).
             glints_armed_ = true;
@@ -2746,6 +2794,8 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
             case st::BodyEventKind::VoidCut: ++m.void_cuts; break;
             case st::BodyEventKind::Footstep:
             case st::BodyEventKind::Respawned:
+            case st::BodyEventKind::Dashed:      // the rework's dash (ruling 6): no measure of phase A counts it
+            case st::BodyEventKind::DashEnded:
                 break;
         }
     }
@@ -2808,7 +2858,7 @@ void FeelLab::step_coat() {
 PoseKind FeelLab::read_pose_kind() const {
     const st::BodyMotion& b = body_;
     const st::FeelBody& p = tuning_.p;
-    switch (b.phase) {
+    switch (lab_detail::shown_phase(b)) {
         case st::BodyPhase::Airborne:
             if (b.vel.y > 0.8f) return PoseKind::Rise;
             if (b.vel.y < -0.8f) return PoseKind::Fall;
@@ -2817,6 +2867,7 @@ PoseKind FeelLab::read_pose_kind() const {
         case st::BodyPhase::Roll: return PoseKind::Roll;
         case st::BodyPhase::VoidCut: return PoseKind::VoidCut;
         case st::BodyPhase::Grounded: break;
+        case st::BodyPhase::Dash: break;   // never: shown_phase draws a dash as the ground or the air
     }
     if (b.recovery_left > 0) {
         return b.recovery_class == st::LandingClass::Hard ? PoseKind::LandHard : PoseKind::LandLight;
@@ -2984,7 +3035,8 @@ void FeelLab::build_pose() {
     float whole_rot = 0.0f;
     float hip_lift = 0.0f;   // airborne: the hip above the feet
 
-    switch (b.phase) {
+    switch (lab_detail::shown_phase(b)) {
+        case st::BodyPhase::Dash:   // never: shown_phase draws a dash as the ground or the air
         case st::BodyPhase::Airborne: {
             grounded_feet = false;
             const float vy = b.vel.y;
@@ -4820,6 +4872,79 @@ StickEdgeCount count_stick_edge(const std::vector<FeelStickPress>& sticks) {
     return c;
 }
 
+// Ruling 1 (2026-12-01): the st::FeelBody keys lab_digest folds in full, in this order - the body as it stood after the
+// rework's movement pass. FROZEN: never edit, reorder or shorten this list; a body field added later is folded only
+// while it differs from its compiled default (lab_digest), so it moves no old record's digest.
+constexpr std::string_view lab_digest_body_keys[] = {
+    "box_width", "box_height", "walk_speed", "run_speed", "walk_stick_below", "run_accel_time", "stop_steps", "stop_skid",
+    "turn_accel_bonus", "turn_skid_steps", "turn_skid_min_speed", "step_up", "max_floor_slope_tan",
+    "run_cap_link_bonus_early", "run_cap_link_bonus_late", "run_cap_bonus_max", "jump_apex_run", "jump_apex_steps",
+    "jump_apex_stand", "standstill_assist_speed", "standstill_stick_min", "fall_gravity", "terminal_speed",
+    "min_jump_apex", "release_min_steps", "hang_gravity_mult", "hang_speed", "air_control", "air_min_cap",
+    "max_air_jumps", "double_jump_apex", "momentum_store_steps", "jump_near_ground", "coyote_steps",
+    "coyote_gravity_steps", "coyote_gravity_mult", "jump_buffer_steps", "strike_buffer_steps", "corner_correction",
+    "ceiling_grace_steps", "ledge_pop", "mantle_reach_below", "mantle_reach_side", "mantle_stick_min", "mantle_steps",
+    "mantle_cancel_steps", "hard_landing_speed", "hard_landing_drop", "light_recovery_steps", "hard_recovery_steps",
+    "roll_min_ground_speed", "roll_stick_min", "roll_steps", "roll_cancel_steps", "roll_speed_keep", "pelvis_drop_min",
+    "pelvis_drop_max", "held_down_steps", "void_cut_steps", "void_drop_depth", "safe_foothold_steps", "foothold_setback",
+    "footstep_walk_stride", "footstep_run_stride", "dash_steps", "dash_speed", "dash_cooldown_steps", "max_air_dashes",
+    "dash_buffer_steps",
+};
+constexpr std::size_t lab_digest_body_key_total = sizeof(lab_digest_body_keys) / sizeof(lab_digest_body_keys[0]);
+
+std::size_t lab_digest_body_key_count() { return lab_digest_body_key_total; }
+
+std::string_view lab_digest_body_key(std::size_t i) {
+    return i < lab_digest_body_key_total ? lab_digest_body_keys[i] : std::string_view();
+}
+
+std::string_view lab_buttons_order() { return lab_detail::buttons_order(); }
+
+namespace lab_detail {
+
+// The index of a FeelBody field by its key (-1: none: a frozen key the table no longer has folds 0).
+std::int32_t body_field_index(std::string_view key) {
+    for (std::size_t i = 0; i < st::feel_body_field_count(); ++i) {
+        if (st::feel_body_field(i).key == key) return static_cast<std::int32_t>(i);
+    }
+    return -1;
+}
+
+// Whether key is one of the first `frozen` keys of the frozen list.
+bool frozen_body_key(std::string_view key, std::size_t frozen) {
+    for (std::size_t k = 0; k < frozen && k < lab_digest_body_key_total; ++k) {
+        if (lab_digest_body_keys[k] == key) return true;
+    }
+    return false;
+}
+
+// Ruling 1: the body's numbers into d - the first `frozen` keys of the frozen list in their order (lab_digest: all of
+// them), then every other body field only while it differs from its compiled default (its key's characters and value).
+void fold_body_numbers(Fnv& d, const st::FeelBody& p, std::size_t frozen) {
+    const std::size_t n = frozen < lab_digest_body_key_total ? frozen : lab_digest_body_key_total;
+    for (std::size_t k = 0; k < n; ++k) {
+        const std::int32_t i = body_field_index(lab_digest_body_keys[k]);
+        d.tenk(i >= 0 ? st::feel_body_get(p, static_cast<std::size_t>(i)) : 0.0f);
+    }
+    const st::FeelBody rest = st::feel_defaults().body;
+    for (std::size_t i = 0; i < st::feel_body_field_count(); ++i) {
+        const st::FeelFieldInfo info = st::feel_body_field(i);
+        if (frozen_body_key(info.key, n)) continue;
+        const float v = st::feel_body_get(p, i);
+        if (same_bits(v, st::feel_body_get(rest, i))) continue;
+        for (char c : info.key) d.put(static_cast<std::int64_t>(static_cast<unsigned char>(c)));
+        d.tenk(v);
+    }
+}
+
+}  // namespace lab_detail
+
+std::uint64_t lab_digest_body_numbers(const st::FeelBody& p, std::size_t frozen) {
+    lab_detail::Fnv d;
+    lab_detail::fold_body_numbers(d, p, frozen);
+    return d.h;
+}
+
 std::uint64_t lab_digest(const FeelLab& lab) {
     lab_detail::Fnv d;
     const st::BodyMotion& b = lab.body();
@@ -4848,10 +4973,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
     d.put(b.safe_steps);
     d.put(static_cast<std::int64_t>(b.last_landing));
     d.milli(b.last_landing_speed);
-    const st::FeelBody& p = lab.numbers();
-    for (std::size_t i = 0; i < st::feel_body_field_count(); ++i) {
-        d.tenk(st::feel_body_get(p, i));
+    d.put(b.air_jumps_left);   // v1.0's double jump: it decides whether a later press is one
+    // the rework's body state, folded only when not at rest (a lab that never dashed, turned, was locked or shoved,
+    // pressed near the ground or played a combat chapter hashes as before)
+    if (b.combat || b.turn_dir != 0 || b.jump_buffer_ground || b.dash_dir != 0 || b.dash_cooldown_left != 0 ||
+        b.air_dashes_used != 0 || b.dash_buffer_age >= 0 || b.control_lock_left != 0 || b.control_locked ||
+        b.push_carry_left != 0) {
+        d.put(b.combat ? 1 : 0);
+        d.put(b.turn_dir);
+        d.put(b.jump_buffer_ground ? 1 : 0);
+        d.put(b.dash_dir);
+        d.put(b.dash_cooldown_left);
+        d.put(b.air_dashes_used);
+        d.put(b.dash_buffer_age);
+        d.put(b.control_lock_left);
+        d.put(b.control_locked ? 1 : 0);
+        d.put(b.push_carry_left);
     }
+    // ruling 1: the body's numbers - the frozen keys in their order, then a later field only while it differs from its
+    // compiled default (its key's characters and its value)
+    lab_detail::fold_body_numbers(d, lab.numbers(), lab_digest_body_key_total);
     const LabMeasures& m = lab.measures();
     d.put(m.jumps);
     d.put(m.coyote_jumps);
@@ -5658,6 +5799,15 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     using replay_detail::put_int;
     using replay_detail::put_uint;
     std::string s;
+    if (format_ >= 4) {
+        s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).\n";
+        s += "#\n";
+        s += "# Format 3 as written below, plus three button letters after P, in this order:\n";
+        s += "#   U / u                          up pressed / held (W, the stick up: ruling 5; no rule reads it yet)\n";
+        s += "#   A                              the dash pressed (Left Shift in a combat chapter: ruling 6)\n";
+        s += "# A record is made with the chapter's combat switch off (ruling 2) and replays so.\n";
+        s += "#\n";
+    }
     if (format_ >= 3) {
         s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).\n";
         s += "#\n";
@@ -5702,6 +5852,12 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     s += "#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,\n";
     s += "#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,\n";
     s += "#                                  P the press came from the pad, '-' none (in this order)\n";
+    bool rework_letters = false;
+    for (const FeelRun& r : runs_) rework_letters = rework_letters || lab_detail::format4_buttons(r.in);
+    if (format_ < 2 && rework_letters) {
+        s += "#                                  then U / u up pressed / held, A the dash pressed (the rework,\n";
+        s += "#                                  2026-12-01: a phase A record may hold them)\n";
+    }
     s += "#   ev <step> <kind> <detail> <speed> <x> <y> <segment>\n";
     s += "#                                  a body event of that step, in order (st::BodyEvents)\n";
     s += "#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become\n";
@@ -5928,8 +6084,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
                 return fail(err, line_no, "not a feel lab record (the first line must be 'sunturn_feel_replay 1')");
             }
             if (!read_i32(tk.t[1], version) ||
-                (version != feel_record_format && version != feel_record_format_b && version != feel_record_format_a)) {
-                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2 and 3)");
+                (version != feel_record_format && version != feel_record_format_b1 && version != feel_record_format_b &&
+                 version != feel_record_format_a)) {
+                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2, 3 and 4)");
             }
             out.format = version;
             have_header = true;
@@ -5975,7 +6132,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
         }
         if (key == "hitstop") {
             if (out.format < 2 || tk.n != 2 || !lab_detail::hitstop_from(tk.t[1], out.hitstop) || have_hitstop) {
-                return fail(err, line_no, "'hitstop' must be 'hitstop on|reduced|off' (once, format 2 or 3)");
+                return fail(err, line_no, "'hitstop' must be 'hitstop on|reduced|off' (once, format 2 or later)");
             }
             have_hitstop = true;
             continue;
@@ -6045,7 +6202,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             continue;
         }
         if (out.format >= 2 && !have_hitstop) {
-            return fail(err, line_no, "a format-2 or format-3 record names its 'hitstop' setting before the data");
+            return fail(err, line_no, "a record of format 2 or later names its 'hitstop' setting before the data");
         }
         if (!have_counts || out.strip.empty() || out.session.empty() || !have_feel || out.preset.empty() || !have_start ||
             !have_tunes) {
@@ -6059,6 +6216,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             }
             if (!std::isfinite(r.in.move) || r.in.move < -1.0f || r.in.move > 1.0f) {
                 return fail(err, line_no, "'in' move out of range (-1..1)");
+            }
+            if ((out.format == 2 || out.format == 3) && lab_detail::format4_buttons(r.in)) {
+                return fail(err, line_no, "the button letters U, u and A belong to format 4 records (and phase A's format 1)");
             }
             r.first = out.step_count;
             if (static_cast<std::uint64_t>(out.step_count) + r.count > want_steps) {
@@ -6118,7 +6278,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             const bool kind_ok = tk.n == 6 && (tk.t[2] == "done" || tk.t[2] == "left");
             if (out.format < 3 || !kind_ok || !read_u32(tk.t[1], e.step) || !read_u32(tk.t[3], e.clock_steps) || !read_u32(tk.t[4], lit) ||
                 !read_u32(tk.t[5], total) || lit > total || total > 1024u) {
-                return fail(err, line_no, "bad 'round' line (round <step> done|left <clock steps> <lit> <total>; format 3)");
+                return fail(err, line_no, "bad 'round' line (round <step> done|left <clock steps> <lit> <total>; format 3 or later)");
             }
             e.done = tk.t[2] == "done";
             e.lit = static_cast<std::int32_t>(lit);
@@ -6137,7 +6297,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             if (out.format < 3 || tk.n != 6 || !read_u32(tk.t[1], p.step) || !read_float(tk.t[2], p.x) || !read_float(tk.t[3], p.y) ||
                 !read_float(tk.t[4], p.angle_deg) || !read_float(tk.t[5], p.magnitude) || !std::isfinite(p.x) || !std::isfinite(p.y) ||
                 !std::isfinite(p.angle_deg) || !std::isfinite(p.magnitude) || p.x < -1.5f || p.x > 1.5f || p.y < -1.5f || p.y > 1.5f) {
-                return fail(err, line_no, "bad 'stick' line (stick <step> <x> <y> <angle> <magnitude>; format 3)");
+                return fail(err, line_no, "bad 'stick' line (stick <step> <x> <y> <angle> <magnitude>; format 3 or later)");
             }
             if (p.step >= out.step_count) {
                 return fail(err, line_no, "'stick' for a step that no 'in' line above has given");
@@ -6250,6 +6410,7 @@ bool FeelReplay::begin(const FeelRecord& record, FeelLab& lab, float tolerance, 
     }
     lab.set_strike_layer(record.format >= 2);
     lab.set_hitstop(record.hitstop);
+    lab.set_combat(false);   // ruling 2: every record so far is made with the combat switch off (no format carries it)
     const std::string_view preset = record.preset == "-" ? std::string_view("") : std::string_view(record.preset);
     if (record.format >= 2) {
         lab.restart(record.start_body(), record.start_strike(), record.start_feedback(), preset, record.start);

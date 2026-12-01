@@ -6,7 +6,8 @@
 // body; the rumble page as a mode; the camera (21 m / 15 m, never following the arc); presets and F5;
 // E back to the start; the measures (falls into the gap); records (round trip with retunes and marks,
 // byte-for-byte re-recording, a flipped input caught at the next mark, corrupt records refused with
-// their line, CRLF and BOM, the committed play-through record); no allocation per step.
+// their line, CRLF and BOM, the committed play-through record); the rework's input (up and the dash, record format 4,
+// the combat switch, lab_digest's frozen list of body keys); no allocation per step.
 //
 //   feel_tests [--data <Content/Sunturn/Data>] [filter]
 #include <array>
@@ -937,6 +938,215 @@ void test_record_corrupt(Suite& s) {
     counts_line.replace(f2 + 1, f3p - f2 - 1, "100000000");
     huge.replace(hp + 1, he - hp - 1, counts_line);
     s.expect(!stdemo::parse_feel_record(huge, r, err), "a counts line claiming 1e8 events is refused (" + err.message + ")");
+}
+
+// FNV-1a 64 of 64-bit integers, as lab_digest folds them (an independent copy for the frozen list's check).
+struct DigestCopy {
+    std::uint64_t h = 1469598103934665603ull;
+    void put(std::int64_t v) {
+        std::uint64_t u = static_cast<std::uint64_t>(v);
+        for (std::int32_t i = 0; i < 8; ++i) {
+            h ^= (u & 0xFFu);
+            h *= 1099511628211ull;
+            u >>= 8u;
+        }
+    }
+    void tenk(float v) { put(static_cast<std::int64_t>(std::round(static_cast<double>(v) * 10000.0))); }
+};
+
+std::int32_t count_runs(const stdemo::FeelRecord& r, bool (*has)(const LabInput&)) {
+    std::int32_t n = 0;
+    for (const stdemo::FeelRun& run : r.runs) n += has(run.in) ? static_cast<std::int32_t>(run.count) : 0;
+    return n;
+}
+
+// The rework (2026-12-01; REWORK_2026_12.md rulings 1, 2, 5, 6): the lab's new input - "up" (W: a level and an edge)
+// and the dash press - with their record letters U u A appended after P (record format 4; phase A's format 1 may hold
+// them; formats 2 and 3 refuse them), latched to a frame's first step like every press; the chapter's combat switch
+// (probe "lab" "combat", off by default, carried by the body, forced off by a replay); and lab_digest's frozen list of
+// body keys (a later body field folded only while it differs from its default).
+void test_rework_input(Suite& s) {
+    s.expect(stdemo::lab_buttons_order() == "wdJjSsCcHhPUuA", "the letters: the eleven of formats 1-3 in place, then U, u, A");
+    s.expect(stdemo::feel_record_format == 4 && stdemo::feel_record_format_b1 == 3, "a session record is format 4; format 3 still reads");
+    const LabFrameKeys none;
+
+    // the latch: a dash press in a frame that runs no step dashes on the next frame's first step; in a frame of two
+    // steps it goes to the first only
+    FeelLab d = make_lab(st::Vec2{27.4f, 0.0f});
+    LabInput dash;
+    dash.dash_pressed = true;
+    d.update(0.004f, dash, none);
+    s.expect(d.steps() == 0u, "a 4 ms frame runs no step");
+    d.update(0.005f, LabInput(), none);
+    s.expect(d.steps() == 1u && has_event(d, st::BodyEventKind::Dashed), "the latched dash press dashes on the next frame's first step");
+    FeelLab e = make_lab(st::Vec2{27.4f, 0.0f});
+    e.update(1.0f / 60.0f, dash, none);
+    std::int32_t dashed = 0;
+    for (std::int32_t i = 0; i < e.event_count(); ++i) dashed += e.event_at(i).e.kind == st::BodyEventKind::Dashed ? 1 : 0;
+    s.expect(e.steps() == 2u && dashed == 1 && e.event_at(0).step == 0u && e.body().phase == st::BodyPhase::Dash,
+             "a frame of two steps: the dash starts on its first step, once");
+    // the up press latched the same way, seen in the record: the press on step 0 only, the level on both
+    {
+        FeelLab u = make_lab(st::Vec2{27.4f, 0.0f});
+        stdemo::FeelRecorder rec;
+        rec.begin(u, "2026.12.01-12.00.00");
+        u.set_recorder(&rec, false);
+        LabInput up;
+        up.up_pressed = true;
+        up.up_held = true;
+        u.update(0.004f, up, none);
+        LabInput held;
+        held.up_held = true;
+        u.update(1.0f / 60.0f, held, none);
+        u.set_recorder(nullptr, false);
+        stdemo::FeelRecord r;
+        stdemo::ReplayError err;
+        const bool ok = stdemo::parse_feel_record(rec.text(stdemo::lab_digest(u)), r, err);
+        s.expect(ok && r.runs.size() == 2u && r.runs[0].count == 1u && r.runs[0].in.up_pressed && r.runs[0].in.up_held &&
+                     !r.runs[1].in.up_pressed && r.runs[1].in.up_held,
+                 "the latched up press is on the first step only, the level on both (two runs: same_input tells them apart)");
+    }
+
+    // a session with up and dash presses: format 4, the letters in its 'in' lines, the dashes among its events; it
+    // replays and is written again byte for byte
+    FeelLab lab = make_lab(st::Vec2{27.4f, 0.0f});
+    stdemo::FeelRecorder rec;
+    rec.begin(lab, "2026.12.01-12.10.00");
+    lab.set_recorder(&rec, true);
+    lab.mark("session_start");
+    std::int32_t up_presses = 0;
+    std::int32_t live_dashes = 0;
+    for (std::int32_t f = 0; f < 240; ++f) {
+        LabInput in = mv(f < 120 ? 1.0f : -1.0f);
+        in.up_pressed = f % 40 == 0;
+        in.up_held = f % 40 < 10;
+        in.dash_pressed = f == 30 || f == 100 || f == 170;
+        in.jump_pressed = f == 60;
+        in.jump_held = f >= 60 && f < 80;
+        up_presses += in.up_pressed ? 1 : 0;
+        lab.update(1.0f / 60.0f, in, none);
+        for (std::int32_t i = 0; i < lab.event_count(); ++i) live_dashes += lab.event_at(i).e.kind == st::BodyEventKind::Dashed ? 1 : 0;
+    }
+    lab.set_recorder(nullptr, false);
+    const std::string text = rec.text(stdemo::lab_digest(lab));
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 4, "the session record parses as format 4 (" + err.message + ")");
+    s.expect(count_runs(r, [](const LabInput& in) { return in.dash_pressed; }) == 3 &&
+                 count_runs(r, [](const LabInput& in) { return in.up_pressed; }) == up_presses,
+             "its 'in' lines hold the three dash presses and the " + st::fmt_int(up_presses) + " up presses");
+    std::int32_t dash_events = 0;
+    for (const stdemo::FeelRecordEvent& ev : r.events) dash_events += ev.kind == st::BodyEventKind::Dashed ? 1 : 0;
+    s.expect(live_dashes >= 2 && dash_events == live_dashes,
+             "and the session's dashes among its events (" + st::fmt_int(dash_events) + " of " + st::fmt_int(live_dashes) + ")");
+    s.expect(text.find(" Uu\n") != std::string::npos && text.find(" A\n") != std::string::npos, "the letters are written ('Uu', 'A')");
+    std::string regenerated;
+    std::int32_t first_bad = -1;
+    std::string why;
+    s.expect(replay_text(text, regenerated, first_bad, why), "it replays: every mark, event and the end digest (" + why + ")");
+    s.expect(regenerated == text, "and is written again byte for byte");
+    // the same text called format 3 is refused at its first U, u or A
+    std::string f3_text = text;
+    const std::size_t hp = f3_text.find("\nsunturn_feel_replay 4\n");
+    f3_text.replace(hp, 23, "\nsunturn_feel_replay 3\n");
+    s.expect(!stdemo::parse_feel_record(f3_text, r, err) && err.message.find("U, u and A") != std::string::npos,
+             "a format-3 record holding U, u or A is refused (" + err.message + ")");
+
+    // phase A (the strike layer off: a format-1 record, as -SunturnFeelPhase=A records): the dash is the body's, so its
+    // record may hold the letter and says so in its comment; it replays
+    {
+        stdemo::Strip strip = stdemo::default_strip();
+        strip.start = st::Vec2{27.4f, 0.0f};
+        FeelLab pa;
+        pa.set_strike_layer(false);
+        pa.init(strip, st::feel_defaults(), "");
+        stdemo::FeelRecorder ra;
+        ra.begin(pa, "2026.12.01-12.20.00");
+        pa.set_recorder(&ra, true);
+        for (std::int32_t f = 0; f < 120; ++f) {
+            LabInput in = mv(1.0f);
+            in.dash_pressed = f == 20;
+            pa.update(1.0f / 60.0f, in, none);
+        }
+        pa.set_recorder(nullptr, false);
+        const std::string ta = ra.text(stdemo::lab_digest(pa));
+        stdemo::FeelRecord a;
+        s.expect(stdemo::parse_feel_record(ta, a, err) && a.format == 1 &&
+                     count_runs(a, [](const LabInput& in) { return in.dash_pressed; }) == 1,
+                 "a phase A session with a dash is a format-1 record holding its A (" + err.message + ")");
+        s.expect(ta.find("a phase A record may hold them") != std::string::npos, "its comment names the letters");
+        std::string again_a;
+        s.expect(replay_text(ta, again_a, first_bad, why) && again_a == ta, "it replays and is written again byte for byte (" + why + ")");
+    }
+
+    // ruling 2: the combat switch - probe "lab" "combat", off when absent; the body carries it; a replay forces it off
+    if (g_data_dir.empty()) {
+        s.expect(false, "--data <Content/Sunturn/Data> is needed");
+        return;
+    }
+    std::string probe;
+    s.expect(read_file(g_data_dir + "/probe_feel.json", probe), "probe_feel.json is readable");
+    stdemo::Strip plain;
+    stdemo::LabCameraParams cam;
+    std::vector<std::string> msgs;
+    s.expect(stdemo::read_probe_feel(probe, plain, cam, msgs) && !plain.combat && !stdemo::default_strip().combat,
+             "combat is off by default (the default strip, probe_feel.json)");
+    std::string with = probe;
+    const std::size_t lp = with.find("\"lab\": {");
+    s.expect(lp != std::string::npos, "probe_feel.json has its \"lab\" section");
+    if (lp == std::string::npos) return;
+    with.insert(lp + 8, "\n    \"combat\": true,");
+    stdemo::Strip fight;
+    std::vector<std::string> m2;
+    s.expect(stdemo::read_probe_feel(with, fight, cam, m2) && fight.combat && m2.empty(), "\"combat\": true in the lab section turns it on");
+    std::string why2;
+    s.expect(!stdemo::strip_equal(fight, plain, why2), "a strip with combat on is not the same strip");
+    stdemo::Strip arena = stdemo::default_strip();   // the default strip with the switch on (records replay on it)
+    arena.combat = true;
+    FeelLab c;
+    c.init(arena, st::feel_defaults(), "");
+    s.expect(c.combat() && c.body().combat, "the lab and its body carry it");
+    c.set_combat(false);
+    s.expect(!c.combat() && !c.body().combat, "set_combat(false) turns both off at once");
+    c.set_combat(true);
+    stdemo::FeelRecord rr;
+    s.expect(stdemo::parse_feel_record(text, rr, err), "the session record parses again");
+    stdemo::FeelReplay rp;
+    std::string w;
+    const bool began = rp.begin(rr, c, 0.0f, w);
+    s.expect(began && !c.combat() && !c.body().combat, "a replay turns it off (no record format carries it yet) (" + w + ")");
+    if (began) {
+        while (!rp.finished()) rp.step(c, nullptr);
+        s.expect(rp.finish(c), "and the record made with it off replays on that lab");
+    }
+
+    // ruling 1: lab_digest's frozen list of body keys - today every field of the table, in its order - and the rule for
+    // a field added later, played on the last key as if the list ended before it
+    const std::size_t n = stdemo::lab_digest_body_key_count();
+    s.expect(n == st::feel_body_field_count(), "the frozen list holds every body field of today (" + st::fmt_int(static_cast<std::int64_t>(n)) + ")");
+    bool in_order = true;
+    for (std::size_t i = 0; i < n && i < st::feel_body_field_count(); ++i) in_order = in_order && stdemo::lab_digest_body_key(i) == st::feel_body_field(i).key;
+    s.expect(in_order && stdemo::lab_digest_body_key(n).empty(), "in the table's order; \"\" past its end");
+    const st::FeelBody rest = st::feel_defaults().body;
+    st::FeelBody moved = rest;
+    moved.dash_buffer_steps = rest.dash_buffer_steps + 1;
+    s.expect(stdemo::lab_digest_body_key(n - 1) == "dash_buffer_steps", "the last frozen key is dash_buffer_steps");
+    DigestCopy frozen_part;
+    for (std::size_t i = 0; i + 1 < n; ++i) frozen_part.tenk(st::feel_body_get(rest, i));
+    s.expect(stdemo::lab_digest_body_numbers(rest, n - 1) == frozen_part.h, "a later field at its rest value is not folded at all");
+    DigestCopy with_later = frozen_part;
+    for (char ch : std::string_view("dash_buffer_steps")) with_later.put(static_cast<std::int64_t>(static_cast<unsigned char>(ch)));
+    with_later.tenk(static_cast<float>(moved.dash_buffer_steps));
+    s.expect(stdemo::lab_digest_body_numbers(moved, n - 1) == with_later.h, "away from it, it is folded with its key, after the frozen ones");
+    DigestCopy whole;
+    for (std::size_t i = 0; i < n; ++i) whole.tenk(st::feel_body_get(moved, i));
+    s.expect(stdemo::lab_digest_body_numbers(moved, n) == whole.h && stdemo::lab_digest_body_numbers(rest, n) != whole.h,
+             "the whole list folds every frozen value in its order");
+    FeelLab l1 = make_lab(st::Vec2{27.4f, 0.0f});
+    FeelLab l2 = make_lab(st::Vec2{27.4f, 0.0f});
+    s.expect(stdemo::lab_digest(l1) == stdemo::lab_digest(l2), "two equal labs hash the same");
+    l2.set_body_numbers(moved, l2.preset());
+    s.expect(stdemo::lab_digest(l1) != stdemo::lab_digest(l2), "a frozen field changed moves lab_digest");
 }
 
 // The director's decision 6 (2026-11-27): a ten-second session leaves a complete record. The shell
@@ -1956,13 +2166,15 @@ void test_figure_holds_and_aims(Suite& s) {
     std::int32_t latched = 0;
     std::int32_t both = 0;
     for (std::int32_t i = 0; i < 300 && bollard >= 0; ++i) {
-        in.jump_held = i < 35;
+        in.jump_held = i < 17;   // (the rework: a part-held jump; a full one now passes over the iron before she comes down to it)
         in.strike_pressed = false;
         in.strike_held = false;
         in.down = false;
         const st::BodyMotion& b = lab.body();
-        const float top_x = lab.world().points[static_cast<std::size_t>(bollard)].at.x;
-        if (!pressed && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f && top_x - b.pos.x < 1.6f && top_x - b.pos.x > 0.2f) {
+        // (the rework: pressed once the iron is in the plant capsule, past the apex - the press-ahead distances of
+        // pass J no longer meet the capsule at the rework's run and fall)
+        if (!pressed && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f &&
+            st::find_plant_iron(lab.world(), b.pos, lab.strike_numbers()) == bollard) {
             in.strike_pressed = true;
             in.strike_held = true;
             in.down = true;
@@ -2517,13 +2729,14 @@ void test_figure_spring(Suite& s) {
     float longest = 0.0f;
     std::int32_t after = 0;
     for (std::int32_t i = 0; i < 300 && bollard >= 0; ++i) {
-        in.jump_held = i < 35;
+        in.jump_held = i < 17;   // (the rework: as in test_figure_holds_and_aims)
         in.strike_pressed = false;
         in.strike_held = false;
         in.down = false;
         const st::BodyMotion& b = lab.body();
-        const float top_x = lab.world().points[static_cast<std::size_t>(bollard)].at.x;
-        if (!pressed && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f && top_x - b.pos.x < 1.6f && top_x - b.pos.x > 0.2f) {
+        // (the rework: pressed once the iron is in the plant capsule, past the apex, as in test_figure_holds_and_aims)
+        if (!pressed && b.phase == st::BodyPhase::Airborne && b.vel.y < 0.3f &&
+            st::find_plant_iron(lab.world(), b.pos, lab.strike_numbers()) == bollard) {
             in.strike_pressed = true;
             in.strike_held = true;
             in.down = true;
@@ -3405,6 +3618,7 @@ int main(int argc, char** argv) {
         {"gap_windows", test_gap_windows},
         {"record_round_trip", test_record_round_trip},
         {"record_corrupt", test_record_corrupt},
+        {"rework_input", test_rework_input},
         {"ten_second_session", test_ten_second_session},
         {"no_teaching_text", test_no_teaching_text},
         {"committed_record", test_committed_record},

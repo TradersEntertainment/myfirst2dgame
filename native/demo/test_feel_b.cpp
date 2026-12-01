@@ -697,9 +697,11 @@ void test_playthrough_b_records(Suite& s) {
     s.expect(!t1.empty() && t1 == t2, "the play-through twice: byte-equal body + strike + feedback traces (" +
                                           st::fmt_int(static_cast<std::int64_t>(t1.size())) + " bytes)");
     const std::string rec = r1.text(stdemo::lab_digest(a.lab()));
-    s.expect(rec.find("\nsunturn_feel_replay 3\n") != std::string::npos && rec.find("\nhitstop on\n") != std::string::npos &&
-                 rec.find("\nsev ") != std::string::npos && rec.find("\nstick ") != std::string::npos,
-             "a format-3 record: the hit-stop setting, the strike events and the stick at the presses (R5)");
+    s.expect(rec.find("\nsunturn_feel_replay " + st::fmt_int(stdemo::feel_record_format) + "\n") != std::string::npos &&
+                 rec.find("\nhitstop on\n") != std::string::npos && rec.find("\nsev ") != std::string::npos &&
+                 rec.find("\nstick ") != std::string::npos,
+             "a record of the current format (" + st::fmt_int(stdemo::feel_record_format) +
+                 "): the hit-stop setting, the strike events and the stick at the presses (R5)");
     bool ok = false;
     std::string why;
     std::string tr;
@@ -927,12 +929,13 @@ void test_record_b_corrupt(Suite& s) {
     const std::string text = rec.text(stdemo::lab_digest(lab));
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
-    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3 && !r.strike_events.empty(), "a session record is format 3 with strike events");
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == stdemo::feel_record_format && !r.strike_events.empty(),
+             "a session record is of the current format (" + st::fmt_int(stdemo::feel_record_format) + ") with strike events");
     s.expect(r.start.x == stdemo::default_strip().start_b.x, "it starts where the session began (" + f3(static_cast<double>(r.start.x)) + ")");
     std::string no_hs = text;
     const std::size_t h = no_hs.find("\nhitstop on\n");
     no_hs.erase(h + 1, 11);
-    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a format-3 record without 'hitstop' is refused");
+    s.expect(!stdemo::parse_feel_record(no_hs, r, err) && err.message.find("hitstop") != std::string::npos, "a session record without 'hitstop' is refused");
     std::string bad_sev = text;
     const std::size_t sp = bad_sev.find("\nsev ");
     const std::size_t se = bad_sev.find(' ', bad_sev.find(' ', sp + 5) + 1);
@@ -1019,10 +1022,12 @@ void test_record_keeps_the_stick(Suite& s) {
     for (std::int32_t f = 0; f < 60; ++f) lab.update(1.0f / 60.0f, LabInput(), none);
     lab.set_recorder(nullptr, false);
     const std::string text = rec.text(stdemo::lab_digest(lab));
-    s.expect(text.find("\nsunturn_feel_replay 3\n") != std::string::npos, "a session record is format 3");
+    const std::string head = "\nsunturn_feel_replay " + st::fmt_int(stdemo::feel_record_format) + "\n";
+    s.expect(stdemo::feel_record_format >= 3 && text.find(head) != std::string::npos,
+             "a session record is of the current format (" + st::fmt_int(stdemo::feel_record_format) + ", format 3 or later)");
     stdemo::FeelRecord r;
     stdemo::ReplayError err;
-    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 3, "it parses as format 3 (" + err.message + ")");
+    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == stdemo::feel_record_format, "it parses as that format (" + err.message + ")");
     s.expect(static_cast<std::int32_t>(r.sticks.size()) == pressed, "one 'stick' line per strike press: " +
                                                                           st::fmt_int(static_cast<std::int64_t>(r.sticks.size())) + " of " + st::fmt_int(pressed));
     bool exact = r.sticks.size() == 6u;
@@ -1048,12 +1053,12 @@ void test_record_keeps_the_stick(Suite& s) {
     bool ok = false;
     std::string why;
     const std::string again = replay_record(text, ok, why, nullptr);
-    s.expect(ok, "the format-3 record replays (" + why + ")");
+    s.expect(ok, "the session record replays (" + why + ")");
     s.expect(again == text, "and is written again byte for byte, its stick lines included");
     // the same record as format 2 (no stick lines, five counts): it still replays
     std::string f2 = text;
-    const std::size_t hp = f2.find("\nsunturn_feel_replay 3\n");
-    f2.replace(hp, 23, "\nsunturn_feel_replay 2\n");
+    const std::size_t hp = f2.find(head);
+    f2.replace(hp, head.size(), "\nsunturn_feel_replay 2\n");
     std::string lines;
     std::size_t pos = 0;
     while (pos < f2.size()) {

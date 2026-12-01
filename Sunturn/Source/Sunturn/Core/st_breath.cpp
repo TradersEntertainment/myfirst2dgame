@@ -17,9 +17,10 @@ namespace breath_detail {
 
 std::size_t idx(std::int32_t i) { return static_cast<std::size_t>(i); }
 
-bool standable_phase(BodyPhase ph) {
-    // A7.1: "anything standable" - ground, and the body's own grounded moves on it (a roll, a mantle's climb)
-    return ph == BodyPhase::Grounded || ph == BodyPhase::Roll || ph == BodyPhase::Mantle;
+bool standable_phase(const BodyMotion& b) {
+    // A7.1: "anything standable" - ground, and the body's own grounded moves on it (a roll, a mantle's climb, a dash
+    // along the ground: body_grounded)
+    return body_grounded(b) || b.phase == BodyPhase::Mantle;
 }
 
 void push(BreathEvents& out, BreathEventKind kind, std::uint32_t step, std::int32_t links, std::int32_t point, Vec2 at,
@@ -142,7 +143,7 @@ void step_breath(BreathState& s, BodyMotion& body, const BodyEvents& body_events
     using breath_detail::push;
     out.clear();
     const std::uint32_t step = body.step;
-    const bool ground_now = breath_detail::standable_phase(body.phase);
+    const bool ground_now = breath_detail::standable_phase(body);
     bool ended_now = false;
     auto finish = [&](BreathEnd why) {
         if (!s.alive) return;

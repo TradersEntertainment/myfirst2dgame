@@ -3,5 +3,92 @@
  "tag": "r3_e",
  "asset": "body_r3_e",
  "rest": "body/rest_r3_e.json",
- "rest_source": "pipeline/body/rest_r3_e.json"
+ "rest_source": "pipeline/body/rest_r3_e.json",
+ "picture": {
+  "about": "How the game draws her (Shell/SunturnBody.cpp; presentation only: no rule, record or digest reads it). scale: her mesh and her staff (REWORK_2026_12.md 3.4); every offset the shell adds to them is scaled with it. lab_figure_scale: the scale the lab draws its own figure at (Shell/Demo st_lab_figure, from her rest file: 1 today); without the clips the shell poses her by the lab's bones and lowers the lab's pelvis about her feet by scale / lab_figure_scale, so her drawn feet stay on the ground (set it to the lab's scale when the lab draws its figure at her picture scale). clips: each locomotion clip's own ground speed in m/s at her full size and the speed below which it is chosen; in the game both are multiplied by scale, and the clip plays at |vx| / (ground_speed x scale), never clamped. The ground speeds are the v1.0 sprint's divisors and are TO BE CONFIRMED ON THE PC: at the first pose the shell logs \"body anims: <clip> ground speed measured ...\" from the planted foot of each clip. idle_below: below it (x scale) she stands. land_ends_above: a landing clip that the core has finished ends when she runs faster than this (x scale); a jump, a strike or a plant ends it at once. squash: her height on a hard landing or a roll, held squash_steps and eased back over squash_release_steps (120 Hz steps). stretch: her height on a take-off, full at stretch_full_vy m/s rising, 1 at the apex. Never the staff. staff_carry: per clip the direction she carries the staff toward (x along her facing, y toward the camera, z up) and the share of her posed hand's own direction in it (0 the carry alone, 1 the hand alone); the hand is turned fully onto the result and the staff follows the hand (REWORK_2026_12.md ruling 17). For Strike the first three numbers are added to her forearm's direction x 0.72 (the v1.0 rule).",
+  "scale": 0.78,
+  "lab_figure_scale": 1.0,
+  "idle_below": 0.25,
+  "clips": {
+   "Walk": {
+    "ground_speed": 2.2,
+    "below": 3.4
+   },
+   "Run": {
+    "ground_speed": 4.6,
+    "below": 5.5
+   },
+   "Sprint": {
+    "ground_speed": 5.8
+   }
+  },
+  "land_ends_above": 1.2,
+  "squash": 0.92,
+  "squash_steps": 4,
+  "squash_release_steps": 4,
+  "stretch": 1.06,
+  "stretch_full_vy": 12.0,
+  "staff_carry": {
+   "Idle": [
+    0.2,
+    0.04,
+    0.979,
+    0.0
+   ],
+   "Walk": [
+    0.24,
+    0.08,
+    0.967,
+    0.2
+   ],
+   "Run": [
+    -0.26,
+    0.1,
+    0.96,
+    0.35
+   ],
+   "Sprint": [
+    -0.26,
+    0.1,
+    0.96,
+    0.35
+   ],
+   "Jump": [
+    -0.18,
+    0.1,
+    0.978,
+    0.35
+   ],
+   "DoubleJump": [
+    -0.18,
+    0.1,
+    0.978,
+    0.35
+   ],
+   "Fall": [
+    -0.18,
+    0.1,
+    0.978,
+    0.35
+   ],
+   "Land": [
+    0.28,
+    0.12,
+    0.952,
+    0.2
+   ],
+   "Mantle": [
+    0.28,
+    0.12,
+    0.952,
+    0.2
+   ],
+   "Strike": [
+    0.25,
+    0.08,
+    0.35,
+    0.0
+   ]
+  }
+ }
 }

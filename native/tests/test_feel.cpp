@@ -140,10 +140,9 @@ std::int32_t runup_steps(const BodyTuning& t) {
 // The director's decision 2 (2026-11-27): the blind choice is two independent choices. Keys 1 / 2
 // switch the run-up and change nothing else; keys 3 / 4 / 5 switch the running jump's timing and change
 // nothing else (the same apex, the fall rule, landing classes scaled so the same falls stay light and hard).
-// Pass J (2026-11-28) re-centred them: run-up 0.09 / 0.12 s; the same 1.10 m apex on step 29 / 33 / 38 with
-// fall gravity 1.6 x its own rise gravity, so at 4.8 m/s the running jump is 4.8 x (29 + 23) / 120 = 2.08,
-// 4.8 x (33 + 27) / 120 = 2.40 and 4.8 x (38 + 30) / 120 = 2.72 m long (rise + fall steps of the body's
-// integrator): the want_length row below is 2.1 / 2.4 / 2.7 at the old +- 0.1.
+// The rework (2026-12-01; ruling 18 retires them from the game, the data stays for the lab's tools) re-centred them:
+// run-up 0.04 / 0.065 s (5 / 8 steps); the same 2.4 m apex for apex steps 32 / 36 / 40 with fall gravity 1.86 x its
+// own rise gravity, so at 6 m/s the running jump is 6 x (58 / 63 / 70 air steps) / 120 = 2.90 / 3.15 / 3.50 m long.
 ST_TEST(feel_blind_choices_runup_and_length) {
     const std::string text = feel_test::feel_text();
     std::vector<FeelPresetInfo> presets;
@@ -166,14 +165,14 @@ ST_TEST(feel_blind_choices_runup_and_length) {
     ST_EXPECT_STR(feel_body_diff(start.body, base.body), "");
     // run-up: only run_accel_time differs, in every length
     const char* const lengths[3] = {"3", "4", "5"};
-    const float want_length[3] = {2.1f, 2.4f, 2.7f};
+    const float want_length[3] = {2.9f, 3.15f, 3.5f};
     for (std::size_t l = 0; l < 3; ++l) {
         Feel a;
         Feel b;
         ST_EXPECT(parse_feel(text, std::string("1+") + lengths[l], a, rep));
         ST_EXPECT(parse_feel(text, std::string("2+") + lengths[l], b, rep));
-        ST_EXPECT_NEAR(a.body.run_accel_time, 0.09f, 1e-6);
-        ST_EXPECT_NEAR(b.body.run_accel_time, 0.12f, 1e-6);
+        ST_EXPECT_NEAR(a.body.run_accel_time, 0.04f, 1e-6);
+        ST_EXPECT_NEAR(b.body.run_accel_time, 0.065f, 1e-6);
         FeelBody b_back = b.body;
         b_back.run_accel_time = a.body.run_accel_time;
         ST_EXPECT_STR(feel_body_diff(a.body, b_back), "");
@@ -181,19 +180,19 @@ ST_TEST(feel_blind_choices_runup_and_length) {
         const BodyTuning tb = derive_body_tuning(b.body);
         const std::int32_t na = feel_test::runup_steps(ta);
         const std::int32_t nb = feel_test::runup_steps(tb);
-        ST_EXPECT(na >= 10 && na <= 12);  // 11 +- 1 (0.09 s = 10.8 steps)
-        ST_EXPECT(nb >= 14 && nb <= 16);  // 15 +- 1 (0.12 s = 14.4 steps)
+        ST_EXPECT(na >= 4 && na <= 5);  // the rework: 4-5 steps (0.04 s = 4.8 steps)
+        ST_EXPECT(nb >= 7 && nb <= 9);  // 8 +- 1 (0.065 s = 7.8 steps, v1.0's)
         // length: the same for both run-ups (the run-up changes nothing else)
         const float la = feel_test::jump_length(ta);
         const float lb = feel_test::jump_length(tb);
         ST_EXPECT_NEAR(la, want_length[l], 0.1);
         ST_EXPECT_NEAR(la, lb, 1e-4);
         // every length keeps the apex, the fall rule, and the same falls light / hard (2.3)
-        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 1.10f, 0.01);
+        ST_EXPECT_NEAR(simulate_arc_rise(ta, ta.v0_run, -1, nullptr), 2.4f, 0.01);
         ST_EXPECT_NEAR(a.body.fall_gravity / ta.g_up, base.body.fall_gravity / derive_body_tuning(base.body).g_up, 0.005);
-        // pass J: falls up to 1.5 m light in every timing, the strip's 1.6 m drop hard (feel.json's about lines)
-        ST_EXPECT(feel_test::walk_off_class(ta, 1.5f) == LandingClass::Light);
-        ST_EXPECT(feel_test::walk_off_class(ta, 1.6f) == LandingClass::Hard);
+        // the drop rule: a walk-off as deep as her full jump (2.4 m) lands light in every timing, one of 2.6 m hard
+        ST_EXPECT(feel_test::walk_off_class(ta, 2.4f) == LandingClass::Light);
+        ST_EXPECT(feel_test::walk_off_class(ta, 2.6f) == LandingClass::Hard);
         // a length choice touches only the length fields
         FeelBody only_len = a.body;
         only_len.jump_apex_steps = base.body.jump_apex_steps;
@@ -211,7 +210,7 @@ ST_TEST(feel_blind_choices_runup_and_length) {
     ST_EXPECT(!parse_feel(text, "1+", f, rep));
     ST_EXPECT_STR(f.preset, "1+4");
     std::string twice = text;
-    replace_all(twice, "\"run_accel_time\": 0.12", "\"run_accel_time\": 0.12, \"fall_gravity\": 20");
+    replace_all(twice, "\"run_accel_time\": 0.065", "\"run_accel_time\": 0.065, \"fall_gravity\": 20");
     ST_EXPECT(!parse_feel(twice, "2+3", f, rep));
     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "also set by another preset"));
     ST_EXPECT(parse_feel(twice, "2+4", f, rep));  // alone it is a legal (if mixed) preset
@@ -275,12 +274,13 @@ ST_TEST(feel_derived_constants_pinned_as_bits) {
     // run_accel g_up g_cut g_cut_run v0_run v0_stand stop_mult stop_sub floor_slope_tan apex_table_max_vy
     // and an FNV-1a 64 of the apex table's 256 floats
     const char* const want[4] = {
-        // pass J (2026-11-28): the new defaults and presets moved every row (run_accel 0x42555555 = 53.33 =
-        // 4.8 / 0.09; g_up 0x420004d7 = 32.005; 2+4: 4.8 / 0.12 = 40.0); the same on gcc and clang
-        "42555555 420004d7 42e41e08 432466e6 41081768 40f67d8f 3f48ded6 3e06834e 3f800000 418fc648 9eafb8fdd53316f7",
-        "42200001 420004d7 42e41e08 432466e6 41081768 40f67d8f 3f48ded6 3e06834e 3f800000 418fc648 9eafb8fdd53316f7",
-        "42555555 42240d65 43244354 43741cd8 411a7532 410c1074 3f48ded6 3e06834e 3f800000 41a1b312 2435a443b20119e6",
-        "42555555 41c38c18 42a13650 42dd9938 40ed5cf8 40d70b9c 3f48ded6 3e06834e 3f800000 417d5035 c687e670aab4fd90",
+        // the rework (2026-12-01): the new defaults and presets moved every row (run_accel 0x43160000 = 150 = 6.0 / 0.04;
+        // g_up 0x426640d2 = 57.563; 2+4: 6.0 / 0.065 = 92.31; the standing and running jumps are equal, so are their
+        // launch speeds and cut gravities)
+        "43160000 426640d2 4321676e 4321676e 4186dc57 4186dc57 3f18ee6c 3eb486d2 3f800000 41be16d3 849cde4fbeaef470",
+        "42b89d8a 426640d2 4321676e 4321676e 4186dc57 4186dc57 3f18ee6c 3eb486d2 3f800000 41be16d3 849cde4fbeaef470",
+        "43160000 42909153 434be6c8 434be6c8 419754df 419754df 3f18ee6c 3eb486d2 3f800000 41d40c3a 6073928cd616f768",
+        "43160000 423bf2de 43030886 43030886 41734177 41734177 3f18ee6c 3eb486d2 3f800000 41ac8365 51f36dbbcec458a5",
     };
     for (std::size_t i = 0; i < 4; ++i) {
         Feel f;
@@ -306,14 +306,18 @@ ST_TEST(feel_bad_reload_changes_nothing) {
     ST_EXPECT(!parse_feel(bad, "", f, rep));
     ST_EXPECT(!rep.errors.empty() && contains(rep.errors[0], "run_sped"));
     ST_EXPECT(feel_body_equal(f.body, before.body) && f.preset == "2");
-    // out of range (48 for 4.8)
+    // out of range (60 for 6.0)
     bad = text;
-    replace_all(bad, "\"run_speed\": 4.8", "\"run_speed\": 48");
+    replace_all(bad, "\"run_speed\": 6.0", "\"run_speed\": 60");
     ST_EXPECT(!parse_feel(bad, "", f, rep));
     ST_EXPECT(feel_body_equal(f.body, before.body));
     // a fraction for a step count
     bad = text;
-    replace_all(bad, "\"coyote_steps\": 14", "\"coyote_steps\": 14.5");
+    replace_all(bad, "\"coyote_steps\": 13", "\"coyote_steps\": 13.5");
+    ST_EXPECT(!parse_feel(bad, "", f, rep));
+    // the rework's new keys are checked as the others: a fraction for the dash's steps
+    bad = text;
+    replace_all(bad, "\"dash_steps\": 15", "\"dash_steps\": 15.5");
     ST_EXPECT(!parse_feel(bad, "", f, rep));
     // broken JSON
     ST_EXPECT(!parse_feel("{\"version\": 1, \"body\": {", "", f, rep));
@@ -321,9 +325,9 @@ ST_TEST(feel_bad_reload_changes_nothing) {
     // an unknown preset
     ST_EXPECT(!parse_feel(text, "9", f, rep));
     ST_EXPECT(feel_body_equal(f.body, before.body) && f.preset == "2");
-    // a cross-field rule
+    // a cross-field rule (the standing jump above the running one)
     bad = text;
-    replace_all(bad, "\"jump_apex_stand\": 0.9", "\"jump_apex_stand\": 1.5");
+    replace_all(bad, "\"jump_apex_stand\": 2.4", "\"jump_apex_stand\": 2.6");
     ST_EXPECT(!parse_feel(bad, "", f, rep));
 }
 
@@ -333,7 +337,7 @@ ST_TEST(feel_partial_file_warns_and_uses_defaults) {
     ST_EXPECT(parse_feel("{\"version\": 1, \"body\": {\"run_speed\": 4.0}}", "", f, rep));
     ST_EXPECT(!rep.warnings.empty());
     ST_EXPECT_NEAR(f.body.run_speed, 4.0f, 1e-6);
-    ST_EXPECT_NEAR(f.body.walk_speed, 1.5f, 1e-6);  // the compiled default (pass J)
+    ST_EXPECT_NEAR(f.body.walk_speed, 1.8f, 1e-6);  // the compiled default (v1.0, kept by the rework)
 }
 
 ST_TEST(feel_text_hash_ignores_crlf) {
@@ -354,7 +358,8 @@ ST_TEST(feel_field_table_round_trip) {
     ST_EXPECT(!feel_body_set(b, 0, -1.0f));
     std::string lines;
     append_feel_body_lines(lines, b);
-    ST_EXPECT(contains(lines, "run_speed 4.8\n"));
+    ST_EXPECT(contains(lines, "run_speed 6\n"));
+    ST_EXPECT(contains(lines, "dash_speed 18\n"));
 }
 
 ST_TEST(feel_collision_json_core_delta_10_2) {

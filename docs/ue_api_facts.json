@@ -1198,7 +1198,7 @@
      "type": "float",
      "python": "",
      "confidence": "KNOWN",
-     "note": ""
+     "note": "First shell use in the rework of 1 December 2026 (phase 1, body and grip): Shell/SunturnBody.cpp ReachGripArm, FMath::Sqrt(float(...)) with an explicit float argument. Not yet compiled by a real build: unverified until the PC's next build. The engine is believed to have a double overload too (from memory); the shell passes a float only."
     },
     {
      "cpp": "static float Fmod(float X, float Y)",
@@ -6513,7 +6513,7 @@
      "type": "void",
      "python": "set_relative_scale3d",
      "confidence": "VERIFIED",
-     "note": ""
+     "note": "Rework of 1 December 2026 (phase 1, body and grip): Shell/SunturnBody.cpp sets her picture's scale on the UPoseableMeshComponent (uniform at spawn; non-uniform (S, S, S x squash) whenever her squash or stretch changes, as SunturnSkelTest.cpp's mirrored pose does) and once on the staff's UStaticMeshComponent. The new call sites are unverified until the PC's next build."
     },
     {
      "cpp": "void SetVisibility(bool bNewVisibility, bool bPropagateToChildren = false)",

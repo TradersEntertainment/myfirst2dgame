@@ -8,7 +8,9 @@
 #                                     phase A and its record must equal the committed files; probe_feel.json
 #                                     must equal what feel_tool writes; the committed record must replay),
 #                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
-#                                     format-2 record must equal the committed files and replay; --trace feel twice)
+#                                     format-2 record must equal the committed files and replay; --trace feel twice),
+#                                     the rework's movement targets (feel_tool feel-targets: every target of
+#                                     docs/design/REWORK_2026_12.md section 4 measured through the lab, all met)
 #   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5), _breath.txt (pass M)
 #                                     and their records (gcc20)
 #   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20; pass K: with the
@@ -136,7 +138,7 @@ $(BUILD)/$(1)/wear_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_wear.o
 	@echo "  LD  [$(1)] wear_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
@@ -162,6 +164,9 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	  (diff $(REPLAY) $(BUILD)/$(1)/probe_demo_replay.txt | head -n 20; \
 	   echo "*** the replay record of $(1) differs from Content/Sunturn/Data/probe_demo_replay.txt (make -C native/demo replay)"; exit 1)
 	@echo "        [$(1)] replay record: identical to Content/Sunturn/Data/probe_demo_replay.txt"
+	@$(BUILD)/$(1)/feel_tool feel-targets --data $(DATA) > $(BUILD)/$(1)/feel_targets.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_targets.txt; echo "*** a movement target of the rework (section 4) is OFF in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/feel_targets.txt | sed 's/^/        [$(1)] feel-targets: /'
 	@$(BUILD)/$(1)/feel_tests --data $(DATA) > $(BUILD)/$(1)/feel_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/feel_test.log; echo "*** feel lab tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/feel_test.log | sed 's/^/        [$(1)] /'
@@ -277,7 +282,8 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
-         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d
+         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
+         $(BUILD)/$(1)/tools/feel_tool_feel.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
