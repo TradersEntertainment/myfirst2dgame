@@ -934,11 +934,12 @@ ProjectileTunings projectile_defaults() {
     // 5.7 the shock wave: along the floor 7 m/s for 1.6 s, 0.7 m high, 1 damage, not parryable
     at(ProjectileKind::ShockWave) = projectile(7.0f, 192, Vec2{0.35f, 0.35f}, 1.0f);
     at(ProjectileKind::ShockWave).floor_bound = true;
-    // 5.7 IV the spanner to send back [arch numbers]
+    // 5.7 IV the spanner to send back [arch numbers]; sent back 3 damage and 2 poise (the orb's; 3 before the second
+    // balance iteration: reflected spanners knelt Cark Ustasi, 41 % of the damage in kneels)
     at(ProjectileKind::Spanner) = projectile(8.0f, 240, Vec2{0.25f, 0.25f}, 1.0f);
     at(ProjectileKind::Spanner).reflectable = true;
     at(ProjectileKind::Spanner).reflected_damage = 3.0f;
-    at(ProjectileKind::Spanner).reflected_poise = 3.0f;
+    at(ProjectileKind::Spanner).reflected_poise = 2.0f;
     // 5.7 IV the brass saw wheel rolled along the floor: pogo it [arch numbers]
     at(ProjectileKind::Saw) = projectile(6.0f, 600, Vec2{0.45f, 0.45f}, 1.0f);
     at(ProjectileKind::Saw).floor_bound = true;

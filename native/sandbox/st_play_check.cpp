@@ -13,8 +13,10 @@
 //              that is not hit), sends reflectable projectiles back, punishes only when no blow can reach her before her
 //              strike is done (the steady style, the default: only in recoveries, the idle and kneels, never into a tell
 //              it has read; --greedy: in any window it can prove safe), pours combos and the sun-crescent wave into a
-//              kneel, heals with focus when no blow can come for the focus's length, and jumps at a floating keeper with
-//              the up-slash.
+//              kneel, heals with focus when no blow can come for the focus's length, and strikes a floating keeper with
+//              the up-slash: from the ground when that reaches it (in an opening, as any punish; added by the second
+//              iteration of the balance pass, PROGRESS "Balance, second iteration" - the Kapadokya guardian floats 2.5 m
+//              up, within that reach, and the jump was all it knew), else jumping under it.
 //   naive      walks up to the keeper and presses the strike whenever her strike is idle (the up-slash when the keeper
 //              is above her reach).
 //   masher     the same, pressing the strike on every step (a held, hammered button: presses are buffered and chained).
@@ -637,6 +639,16 @@ struct Competent {
         };
         const st::MoveTuning full = c1;
         const std::int32_t commit = full.startup + full.active + full.recovery + 4;   // she is free again before the blow
+        // an opening: the steady player never strikes into a tell she has read (only the keeper's recoveries, its idle
+        // and its kneel), the greedy one in any safe window
+        bool opening = true;
+        if (o.steady && kp.stage == st::KeeperStage::Attacking && kp.attack >= 0 &&
+            static_cast<std::size_t>(kp.attack) < d->attacks.size()) {
+            const st::AttackDef& atk = d->attacks[static_cast<std::size_t>(kp.attack)];
+            const bool recovering = kp.beat >= 0 && static_cast<std::size_t>(kp.beat) < atk.beats.size() &&
+                                    atk.beats[static_cast<std::size_t>(kp.beat)].kind == st::BeatKind::Recovery;
+            opening = recovering || kp.stage_steps < m.react;   // a tell not read yet looks like the idle
+        }
 
         // ---- the sun-crescent wave: into a kneel, or a poke when nothing comes for a while ----
         const float reserve = her.flames <= her.max_flames - 2 ? sb.data().her.focus_cost : 0.0f;
@@ -647,8 +659,17 @@ struct Competent {
             return k;
         }
 
-        // ---- a floating keeper: jump under it and up-slash at the top ----
+        // ---- a floating keeper: the up-slash from the ground when it reaches it, else jump under it and up-slash at
+        // the top. (The second iteration of the balance pass: a keeper floating low, or one sinking to strike, is struck
+        // from where she stands in an opening, as any player does - the spammers did; the jump was all this player
+        // knew, so it took the Kapadokya guardian in 48 s that a hammered button took in 6.) ----
         if (high) {
+            if (m.air_attack == 0 && grounded && can_strike(sb) && (kneeling || (opening && next_threat > commit)) &&
+                reaches(st::StrikeMove::UpSlash, b.facing)) {
+                k.up = true;
+                k.strike_pressed = true;
+                return k;
+            }
             if (m.air_attack > 0) {
                 ++m.air_attack;
                 k.jump_held = m.air_attack < 40;
@@ -689,16 +710,7 @@ struct Competent {
             return k;
         }
 
-        // ---- punish: only when she is free again before the next blow; the steady player never strikes into a tell
-        // she has read (only the keeper's recoveries, its idle and its kneel), the greedy one in any safe window ----
-        bool opening = true;
-        if (o.steady && kp.stage == st::KeeperStage::Attacking && kp.attack >= 0 &&
-            static_cast<std::size_t>(kp.attack) < d->attacks.size()) {
-            const st::AttackDef& atk = d->attacks[static_cast<std::size_t>(kp.attack)];
-            const bool recovering = kp.beat >= 0 && static_cast<std::size_t>(kp.beat) < atk.beats.size() &&
-                                    atk.beats[static_cast<std::size_t>(kp.beat)].kind == st::BeatKind::Recovery;
-            opening = recovering || kp.stage_steps < m.react;   // a tell not read yet looks like the idle
-        }
+        // ---- punish: only when she is free again before the next blow, in an opening (above) ----
         if (opening && next_threat > commit && can_strike(sb) && reaches(grounded ? st::StrikeMove::Combo1 : st::StrikeMove::AirSlash, to_k)) {
             if (b.facing != to_k) {
                 k.move = static_cast<float>(to_k);

@@ -1,7 +1,8 @@
-# Builder 2 (REWORK 5.7 V): Gundondu'nun Golgesi, the last keeper (50 health, poise 18, three phases at 66 % and 33 %)
+# Builder 2 (REWORK 5.7 V): Gundondu'nun Golgesi, the last keeper (poise 18, three phases at 66 % and 33 %)
 # borrows I's halberd and lunge in its first phase; from 11 m its first attack here is the lunge. The balance pass
 # (2026-12-01): met by her strike at the moment its box reaches her (presses on steps 396 - 399 only), a parried
-# lunge gives a large poise (8 of its 18) and ends in its short recovery; she punishes it.
+# lunge gives a large poise (8 of its 18) and ends in its short recovery; she punishes it. The balance pass's second
+# iteration: its health is 1200 (the owner's 50 before).
 seed 1
 arena 0 40
 start 3
@@ -22,6 +23,6 @@ run 1 X
 run 13 -
 run 1 X
 run 30 -
-expect keeper_health < 49
+expect keeper_health < 1200
 expect flames == 5
 mark punished

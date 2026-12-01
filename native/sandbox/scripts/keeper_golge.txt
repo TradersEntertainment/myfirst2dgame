@@ -1,12 +1,13 @@
 # Builder 2's target (5.7): she walks into the arena of 05:17 Golge Bekcisi; the gates rise and the fight begins;
 # standing still she is hurt by its attacks (never by touching its body). The balance pass (2026-12-01): its leap comes
-# at any distance and lands where she stood (2 flames, a heavy blow) 3.4 s after she walked in; standing still for the
-# old 7.5 s her light would go out and she would wake whole, so the check comes after the landing.
+# at any distance and lands where she stood (2 flames, a heavy blow) on step 418, 3.5 s from the start (its second
+# iteration put the leap's tell back to the design's 0.45 s: 0.1 s later than before); standing still for the old 7.5 s
+# her light would go out and she would wake whole, so the check comes soon after the landing.
 seed 11
 arena 0 40
 start 3
 keeper golge_bekcisi 6 34 28
 run 120 r
 expect keeper_stage != waiting
-run 300 -
+run 320 -
 expect flames < 5

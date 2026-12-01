@@ -1356,18 +1356,21 @@ std::vector<KeeperDef> keeper_defaults() {
     using boss_detail::SpawnBuild;
     std::vector<KeeperDef> v;
     // 5.7 the five keepers (2.5 - 3 x her height): I is the design's own; II - V are [arch] around each one's idea.
-    // 10 the five memory guardians: health 12 - 20, poise 6 - 10, two or three attacks each, 25 sparks.
+    // 10 the five memory guardians: two or three attacks each, 25 sparks.
+    // Health and the guardians' bars: the second balance iteration (2026-12-01, PROGRESS "Balance, second
+    // iteration") scaled the owner's healths (keepers 20 / 26 / 32 / 38 / 50, guardians 12 - 20, bars 6 - 10) for a
+    // competent player at the chapter's gear to need 50 - 150 s for a keeper, 30 - 50 s for a guardian.
     // Generated from combat.json's "keepers" and "guardians" (keep the two equal: the native test says where they
     // differ).
     {
         KeeperDef d = identity("golge_bekcisi", KeeperKind::Keeper, KeeperIdea::Halberd, 1,
                                "05:17 G\xC3\xB6lge Bek\xC3\xA7isi", "05:17 Shadow Keeper",
-                               20.0f, 10.0f, 3.7f);
+                               160.0f, 10.0f, 3.7f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.2f), box4(-0.45f, 0.45f, 3.2f, 3.8f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
         d.attacks.push_back(attack("double_halberd", 2, 0, 99, 0.0f, 4.5f, 0, {
-                BeatBuild(BeatKind::Tell, 42, "crouch_raise").b,
+                BeatBuild(BeatKind::Tell, 66, "crouch_raise").b,
                 BeatBuild(BeatKind::Active, 14, "slash_low").damage(1.0f).parryable(true).box(0.5f, 2.2f, 1.0f, 2.2f)
                         .to(1.8f, 3.6f, 0.0f, 1.2f).b,
                 BeatBuild(BeatKind::Pause, 30, "").b,
@@ -1377,7 +1380,7 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Recovery, 24, "recover").b
         }));
         d.attacks.push_back(attack("leap_crack", 4, 0, 99, 0.0f, 30.0f, 0, {
-                BeatBuild(BeatKind::Tell, 42, "crouch_cloak_open").b,
+                BeatBuild(BeatKind::Tell, 54, "crouch_cloak_open").b,
                 BeatBuild(BeatKind::Move, 120, "leap").move(BeatMove::Leap).height(5.5f).b,
                 BeatBuild(BeatKind::Active, 6, "land").damage(2.0f).parryable(false).box(-1.6f, 1.6f, 0.0f, 1.2f)
                         .heavy(true).spawn(SpawnBuild(ProjectileKind::ShockWave, 1).speed(7.0f).both_ways(true)
@@ -1411,18 +1414,18 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("kizil_ruzgar", KeeperKind::Keeper, KeeperIdea::Columns, 2,
                                "K\xC4\xB1z\xC4\xB1l R\xC3\xBCzg\xC3\xA2r", "The Red Wind",
-                               26.0f, 12.0f, 3.4f);
+                               62.0f, 12.0f, 3.4f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.8f, 0.8f, 0.0f, 2.6f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
         d.attacks.push_back(attack("fire_columns", 3, 0, 99, 0.0f, 100.0f, 0, {
-                BeatBuild(BeatKind::Tell, 60, "arms_down_glow").b,
+                BeatBuild(BeatKind::Tell, 60, "arms_down_glow").move(BeatMove::Float).speed(4.5f).b,
                 BeatBuild(BeatKind::Active, 1, "columns").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::FireColumn, 3).at_her(true).spacing(2.5f).s).b,
                 BeatBuild(BeatKind::Recovery, 90, "recover").b
         }));
         d.attacks.push_back(attack("ember_rain", 2, 0, 99, 0.0f, 100.0f, 0, {
-                BeatBuild(BeatKind::Tell, 48, "wings_open").b,
+                BeatBuild(BeatKind::Tell, 57, "wings_open").move(BeatMove::Float).speed(4.5f).b,
                 BeatBuild(BeatKind::Active, 1, "embers").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::KeeperEmber, 5).speed(4.0f).fan(100.0f).offset(0.0f, 0.5f)
                         .aimed(true).s).b,
@@ -1448,7 +1451,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("can_golgesi", KeeperKind::Keeper, KeeperIdea::Copies, 3,
                                "\xC3\x87" "an G\xC3\xB6lgesi", "The Bell's Shadow",
-                               32.0f, 14.0f, 3.6f);
+                               480.0f, 14.0f, 3.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.0f), box4(-0.5f, 0.5f, 3.0f, 3.6f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
@@ -1486,18 +1489,18 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("cark_ustasi", KeeperKind::Keeper, KeeperIdea::Saws, 4,
                                "\xC3\x87" "ark Ustas\xC4\xB1", "The Gear Master",
-                               38.0f, 16.0f, 3.5f);
+                               275.0f, 16.0f, 3.5f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.8f, 0.8f, 0.0f, 3.0f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
-        d.attacks.push_back(attack("saw_wheels", 3, 0, 0, 0.0f, 100.0f, 0, {
+        d.attacks.push_back(attack("saw_wheels", 3, 0, 0, 0.0f, 100.0f, 240, {
                 BeatBuild(BeatKind::Tell, 48, "lever_pull").b,
                 BeatBuild(BeatKind::Active, 1, "saws").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Saw, 1).speed(6.0f).from_walls(true).aimed(false).s).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("spanner_throw", 2, 0, 99, 2.0f, 30.0f, 0, {
-                BeatBuild(BeatKind::Tell, 42, "wind_up").b,
+                BeatBuild(BeatKind::Tell, 57, "wind_up").b,
                 BeatBuild(BeatKind::Active, 1, "throw").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Spanner, 2).speed(8.0f).fan(12.0f).offset(0.6f, 2.4f)
                         .aimed(true).s).b,
@@ -1509,8 +1512,8 @@ std::vector<KeeperDef> keeper_defaults() {
                         .to(0.8f, 3.0f, 0.0f, 1.0f).b,
                 BeatBuild(BeatKind::Recovery, 48, "recover").b
         }));
-        d.attacks.push_back(attack("saw_pairs", 3, 1, 99, 0.0f, 100.0f, 0, {
-                BeatBuild(BeatKind::Tell, 40, "lever_pull").b,
+        d.attacks.push_back(attack("saw_pairs", 3, 1, 99, 0.0f, 100.0f, 240, {
+                BeatBuild(BeatKind::Tell, 48, "lever_pull").b,
                 BeatBuild(BeatKind::Active, 1, "saws").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Saw, 2).speed(6.5f).from_walls(true).spacing(2.0f)
                         .aimed(false).s).b,
@@ -1530,7 +1533,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("gundondunun_golgesi", KeeperKind::Keeper, KeeperIdea::Composite, 5,
                                "G\xC3\xBCnd\xC3\xB6nd\xC3\xBC'n\xC3\xBCn G\xC3\xB6lgesi", "The Shadow of the Sunturn",
-                               50.0f, 18.0f, 3.9f);
+                               1200.0f, 18.0f, 3.9f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.8f, 0.8f, 0.0f, 3.3f), box4(-0.5f, 0.5f, 3.3f, 3.9f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.66f, 0.85f), phase(0.33f, 0.85f)};
@@ -1585,7 +1588,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_saatli", KeeperKind::Guardian, KeeperIdea::Halberd, 1,
                                "Saatli'nin An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of Saatli",
-                               12.0f, 6.0f, 2.6f);
+                               135.0f, 10.0f, 2.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.5f, 0.5f, 0.0f, 2.4f)};
         d.phases = {phase(1.0f, 1.0f)};
@@ -1595,8 +1598,8 @@ std::vector<KeeperDef> keeper_defaults() {
                         .to(0.8f, 2.2f, 0.0f, 1.2f).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
-        d.attacks.push_back(attack("hop_slam", 2, 0, 99, 2.5f, 20.0f, 0, {
-                BeatBuild(BeatKind::Tell, 42, "crouch").b,
+        d.attacks.push_back(attack("hop_slam", 2, 0, 99, 0.0f, 20.0f, 0, {
+                BeatBuild(BeatKind::Tell, 48, "crouch").b,
                 BeatBuild(BeatKind::Move, 60, "leap").move(BeatMove::Leap).height(2.0f).b,
                 BeatBuild(BeatKind::Active, 6, "land").damage(1.0f).parryable(false).box(-1.2f, 1.2f, 0.0f, 1.0f).b,
                 BeatBuild(BeatKind::Recovery, 42, "recover").b
@@ -1615,19 +1618,19 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_kapadokya", KeeperKind::Guardian, KeeperIdea::Columns, 2,
                                "Kapadokya'n\xC4\xB1n An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of Cappadocia",
-                               14.0f, 7.0f, 2.6f);
+                               95.0f, 11.0f, 2.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.55f, 0.55f, 0.0f, 2.2f)};
         d.phases = {phase(1.0f, 1.0f)};
         d.attacks.push_back(attack("ember_toss", 2, 0, 99, 0.0f, 100.0f, 0, {
-                BeatBuild(BeatKind::Tell, 42, "wings_open").b,
+                BeatBuild(BeatKind::Tell, 48, "wings_open").move(BeatMove::Float).speed(4.5f).b,
                 BeatBuild(BeatKind::Active, 1, "embers").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::KeeperEmber, 3).speed(4.5f).fan(40.0f).offset(0.4f, 1.6f)
                         .aimed(true).s).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("fire_columns", 2, 0, 99, 0.0f, 100.0f, 0, {
-                BeatBuild(BeatKind::Tell, 60, "arms_down_glow").b,
+                BeatBuild(BeatKind::Tell, 60, "arms_down_glow").move(BeatMove::Float).speed(4.5f).b,
                 BeatBuild(BeatKind::Active, 1, "columns").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::FireColumn, 1).at_her(true).spacing(0.0f).s).b,
                 BeatBuild(BeatKind::Recovery, 42, "recover").b
@@ -1652,7 +1655,7 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_kyoto", KeeperKind::Guardian, KeeperIdea::Copies, 3,
                                "Kyoto'nun An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of Kyoto",
-                               16.0f, 8.0f, 2.6f);
+                               235.0f, 12.0f, 2.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.5f, 0.5f, 0.0f, 2.4f)};
         d.phases = {phase(1.0f, 1.0f)};
@@ -1690,18 +1693,18 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_prag", KeeperKind::Guardian, KeeperIdea::Saws, 4,
                                "Prag'\xC4\xB1n An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of Prague",
-                               18.0f, 9.0f, 2.6f);
+                               295.0f, 13.0f, 2.6f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.55f, 0.55f, 0.0f, 2.3f)};
         d.phases = {phase(1.0f, 1.0f)};
-        d.attacks.push_back(attack("saw_wheels", 2, 0, 99, 0.0f, 100.0f, 0, {
+        d.attacks.push_back(attack("saw_wheels", 2, 0, 99, 0.0f, 100.0f, 240, {
                 BeatBuild(BeatKind::Tell, 48, "lever_pull").b,
                 BeatBuild(BeatKind::Active, 1, "saws").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Saw, 1).speed(5.5f).from_walls(true).aimed(false).s).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("spanner_throw", 2, 0, 99, 2.0f, 30.0f, 0, {
-                BeatBuild(BeatKind::Tell, 42, "wind_up").b,
+                BeatBuild(BeatKind::Tell, 48, "wind_up").b,
                 BeatBuild(BeatKind::Active, 1, "throw").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Spanner, 1).speed(7.5f).offset(0.5f, 1.8f).aimed(true).s).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b
@@ -1726,12 +1729,12 @@ std::vector<KeeperDef> keeper_defaults() {
     {
         KeeperDef d = identity("muhafiz_kuzey", KeeperKind::Guardian, KeeperIdea::Halberd, 5,
                                "Kuzey'in An\xC4\xB1 Muhaf\xC4\xB1z\xC4\xB1", "The Memory Guardian of the North",
-                               20.0f, 10.0f, 2.8f);
+                               460.0f, 14.0f, 2.8f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.55f, 0.55f, 0.0f, 2.6f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
         d.attacks.push_back(attack("single_slash", 3, 0, 99, 0.0f, 3.5f, 0, {
-                BeatBuild(BeatKind::Tell, 54, "crouch_raise").b,
+                BeatBuild(BeatKind::Tell, 57, "crouch_raise").b,
                 BeatBuild(BeatKind::Active, 12, "slash_low").damage(1.0f).parryable(true).box(0.4f, 1.9f, 0.8f, 2.0f)
                         .to(1.4f, 2.8f, 0.0f, 1.2f).b,
                 BeatBuild(BeatKind::Recovery, 36, "recover").b

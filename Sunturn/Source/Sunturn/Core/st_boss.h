@@ -11,8 +11,11 @@
 //   IV  Cark Ustasi          brass saw wheels rolled along the floor from both sides; spanners to send back
 //   V   Gundondu'nun Golgesi three phases: I's halberd and lunge; II's columns and III's copies; in phase 3 the tower
 //                            bell tolls every 6 s and each toll quickens it (x1.08, at most x1.4)
-//   guardians (one per dungeon): health 12 / 14 / 16 / 18 / 20, poise 6 - 10, two or three attacks each, built from
-//   the same framework.
+//   guardians (one per dungeon): two or three attacks each, built from the same framework.
+// Health and poise are combat.json's. The second balance iteration (2026-12-01, PROGRESS "Balance, second iteration")
+// scaled the owner's healths (20 / 26 / 32 / 38 / 50, guardians 12 - 20) so that a competent player at the chapter's
+// gear needs 50 - 150 s for a keeper and 30 - 50 s for a guardian (the bars show no numbers); the guardians' gold bars
+// grew with them (10 - 14).
 // No damage ever comes from standing next to a keeper's body: only its attack boxes and projectiles hurt (5.4, 5.7).
 //
 // Owner: builder 2. How the world uses it (st_combat.cpp; the keeper never touches her body or vessel: it hands the
@@ -73,14 +76,16 @@ class Diag;
 // =============================================================================================
 
 // 5.7 the framework's numbers (combat.json "keeper_framework"). The balance pass of 2026-12-01 (PROGRESS "Balance with
-// the owner's numbers") made the gold bar a matter of parries: a hit 0.25 (the design's 1), a finisher or the wave 0.5
-// (2), a parry 4 (6), a parried lunge 8 (its large reward: 8 of 05:17's 10, no longer the full bar), the drain after 2 s
-// (2.5 s); and the idle between attacks 0.05 - 0.15 s (0.25 - 0.6 s). A kneel takes a parry plus hits, never hits alone.
+// the owner's numbers") made the gold bar a matter of parries: a parried lunge 8 (its large reward: 8 of 05:17's 10, no
+// longer the full bar), the drain after 2 s (2.5 s), the idle between attacks 0.05 - 0.15 s (0.25 - 0.6 s). Its second
+// iteration (the healths scaled x2.4 - x24) kept a kneel the reward of parries: a hit 0.1 (the design's 1; 0.25
+// before), a finisher or the wave 0.2 (2; 0.5), a parry 3 (6; 4) - at 0.25 a hit, 160 health worth of hits filled
+// 05:17's bar three times over and 43 % of the damage fell in kneels; now 29 - 34 % (PROGRESS's tables).
 struct KeeperFramework {
-    float poise_per_hit = 0.25f;            // poise grows by 0.25 per hit ...
-    float poise_per_finisher = 0.5f;        // ... 0.5 per finisher ...
-    float poise_per_wave = 0.5f;            // ... or wave ...
-    float poise_per_parry = 4.0f;           // ... 4 per parry ...
+    float poise_per_hit = 0.1f;             // poise grows by 0.1 per hit ...
+    float poise_per_finisher = 0.2f;        // ... 0.2 per finisher ...
+    float poise_per_wave = 0.2f;            // ... or wave ...
+    float poise_per_parry = 3.0f;           // ... 3 per parry ...
     float poise_per_parry_lunge = 8.0f;     // ... (8 on a lunge); Lokum's shell gives ShellStats::poise (3 - 6)
     std::int32_t poise_drain_delay_steps = 240;  // it drains after 2 s without poise damage ...
     float poise_drain_per_s = 1.5f;         // ... 1.5 per second

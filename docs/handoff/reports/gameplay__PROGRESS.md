@@ -112,6 +112,17 @@ Use `make combat-test`, never `make test`, to judge your work. No state-changing
   - Tests: `test_combat.cpp` gains three parry tests (5.5); `test_boss.cpp`'s numbers follow the data; five keeper
     scripts re-timed for the timing rule (`keeper_golge`, `_parry_lunge`, `keeper_can_golgesi`, `keeper_cark_ustasi`,
     `keeper_gundondu`), `keeper_muhafiz_saatli`'s check reads the health.
+- 2026-12-01 late night, the combat-balance engineer (the balance pass's second iteration; no declaration changed):
+  - combat.json and the compiled defaults (`st_boss.cpp` `keeper_defaults`, `st_boss.h` `KeeperFramework`, `st_foes.cpp`
+    `projectile_defaults`): data only - the keepers' and guardians' health, the guardians' bars, the framework's poise
+    per hit / finisher / wave / parry, the spanner's reflected poise, tells, II's and the Kapadokya guardian's floating
+    tells (the existing `BeatMove::Float`), the saws' `cooldown_steps`, the Saatli guardian's hop range (all listed in
+    "Balance, second iteration").
+  - The play check: the competent player strikes a floating keeper with the up-slash from the ground when that reaches
+    it; `play_check.py --seed-from`.
+  - Tests: `test_boss.cpp`'s numbers follow the data, each with its reason; new `boss_tells_are_readable_for_a_person`.
+    Scripts: `keeper_cark_ustasi` re-timed, `keeper_muhafiz_saatli` re-authored from the play check's competent fight
+    (seed 8), `keeper_golge` waits 20 steps longer, the other keeper scripts' health and poise checks follow the data.
 ---
 
 ## Builder 1 — st_combat + st_foes + their tests + the sandbox
@@ -425,6 +436,9 @@ probably short by the same economy: a play check each before they ship); a human
 
 ## Balance with the owner's numbers (the combat-balance engineer, 2026-12-01 night)
 
+*Its numbers are superseded by "Balance, second iteration" below (the director's second ruling: the healths are scaled,
+the tells readable again); its rules stand (the parry's timing, a parried lunge's 8 poise, the short recoveries).*
+
 The director's order: keep the owner's numbers (keepers 20 / 26 / 32 / 38 / 50, the 2.4 s kneel at x1.25, the parry's
 +35 energy, the staff 1.0 ... 3.2, five flames) and fix the causes the play check found, then measure every keeper and
 guardian. Keeper I's 300 is gone: 20 again in combat.json, the compiled defaults, the tests and the scripts.
@@ -523,6 +537,125 @@ design's structure):
 
 ---
 
+## Balance, second iteration (the combat-balance engineer, 2026-12-01, late night)
+
+**The director's ruling** (`DIRECTOR_NOTES.md` §69, its second ruling; binding): the owner's goal - keeper fights that
+are really hard and learned by their patterns ("boss'lar 5 saniyede ölmesin, gerçekten zorlanarak, patern öğrenerek") -
+wins over his numbers (keepers 20 / 26 / 32 / 38 / 50, guardians 12 - 20), which his staff (1.0 → 3.2 damage) ends in
+4 - 14 s. The bars show no numbers, so the keepers' and guardians' health are scaled until a competent player (the play
+check's, its skill as it was: reaction 0.13 - 0.23 s, parry timing off by about 2 steps) at the chapter's gear (staff n,
+vessel min(n, 4)) needs **I 50 - 80 s, II 60 - 90, III 70 - 100, IV 80 - 110, V 100 - 150, guardians 30 - 50**; the
+tells go back to readable lengths (05:17's halberd 0.55 s, its leap 0.45 s, none under 0.4 s but a combo's second
+strike); the naive player and the masher lose every fight (8 seeds); the kneel carries under 40 % of the damage. Her
+strikes' design numbers (staff damage, energy, the wave's cost, five flames, the 2.4 s kneel) and the structure stay.
+
+**The result (seeds 1 - 8, the protocol): every target is met.** Competent medians I 70.9 s, II 74.5, III 79.9, IV 101.9,
+V 120.5; guardians 45.2, 46.8, 42.1, 46.2, 46.8. The naive player and the masher lose all 80 of their fights. The kneel
+carries 0 - 34 % of the competent player's damage. On 24 more seeds (9 - 32) every median stays in its band but the
+Kapadokya guardian's (52.5 s), and the masher beats that guardian twice in 24 (see "What is still weak").
+
+### The numbers changed (combat.json and the compiled defaults; the tests and scripts follow, each with its reason)
+| where | number | before | after | why |
+|---|---|---|---|---|
+| keepers | health | 20 / 26 / 32 / 38 / 50 | **160 / 62 / 480 / 275 / 1200** | the ruling: each is the health at which the competent player's median sits in its band and both spammers lose (tables below). Not the staff's growth alone: II floats out of reach most of its fight and IV's saws keep her jumping, so the competent player deals 0.8 (II) and 2.7 (IV) health a second against 2.3 (I), 6.0 (III) and 10.0 (V) |
+| guardians | health | 12 / 14 / 16 / 18 / 20 | **135 / 95 / 235 / 295 / 460** | the same; each at the upper half of its band, because the masher deals 4 - 15 health a second and lives 9 - 30 s against a guardian (one the competent player took in 30 - 40 s still fell to it) |
+| guardians | poise (the gold bar) | 6 / 7 / 8 / 9 / 10 | **10 / 11 / 12 / 13 / 14** | at 6 - 10 two parries knelt a guardian, a hammered button's accidental ones too: the masher beat Saatli 7 of 8 at 98 health with 3 kneels a fight (57 % of its damage), and once with 8 accidental parries at 155 |
+| keeper_framework | poise_per_hit / _finisher / _wave | 0.25 / 0.5 / 0.5 | **0.1 / 0.2 / 0.2** | with 2.4 - 24 x the health, hits alone filled the bar again and again: 05:17 at 160 knelt 3.2 times a fight and 43 % of the damage fell in kneels (III 47 %, V 42 %, Kyoto 50 %, Kuzey 52 %) |
+| keeper_framework | poise_per_parry | 4 | **3** | III still put 41 - 43 % of its damage into kneels at 4 (15 parries a fight) |
+| projectiles.spanner | reflected_poise | 3 | **2** (the orb's) | reflected spanners knelt IV: 41 % of its damage in kneels |
+| 05:17 | the double halberd's tell / the leap's tell | 42 / 42 | **66 / 54** | the design's 0.55 / 0.45 s (the ruling) |
+| II | the embers' tell | 48 | **57** | 0.4 s also in its phase 2 (x0.85 gave 41 steps) |
+| IV | the spanners' tell / the paired saws' tell | 42 / 40 | **57 / 48** | none under 0.4 s (the spanners' also in phase 2) |
+| guardians | Saatli's hop, Kapadokya's embers, Prag's spanners: tells | 42 each | **48** | none under 0.4 s |
+| the North's guardian | its slash's tell | 54 | **57** | 0.4 s also in its phase 2 (it was 46 steps there) |
+| II, the Kapadokya guardian | the columns' and the embers' tells | (no move) | **"move": "float", "speed": 4.5** | they drift toward above her through those tells (the Float move st_boss has for II, unused until now). With the last pass's idle of 0.05 - 0.15 s they hung over one spot and the competent player, its dodges pushing it back from their volleys, stayed out of reach: the Kapadokya guardian took it 48 s at 26 health while the masher, standing under it with up-slashes, took it in 6 s |
+| IV (saw wheels, paired saws), the Prag guardian (saw wheels) | cooldown_steps | 0 | **240** | not rolled again within 2 s: with the last pass's 0.3 s recoveries the arena held up to ten saws; the competent player lost 1 - 5 of 8 at IV (at 220 - 584 health), cornered at a gate where the saws come in, with 16 - 41 focus heals a fight |
+| the Saatli guardian | its hop's range | 2.5 - 20 m | **0 - 20 m** | it hops on whoever stands still, as 05:17 leaps since the last pass: a spammer at its feet met only swipes, which it parried by accident; the competent player now loses 3.5 flames to it (0 before) |
+| play check, the competent player | the up-slash at a floating keeper | jump under it only | **also from the ground** when that reaches it, in an opening (as any punish) | a blind spot: the Kapadokya guardian floats 2.5 m up, within the ground up-slash's 3.0 m, and the spammers struck it so. Only floating keepers change (at the final data the Kapadokya guardian's median 51.6 → 46.8 s, II's 73.2 → 74.5) |
+| `play_check.py` | `--seed-from` | - | new | the robustness seeds |
+
+Not changed: her strikes and every number of them, the staff's damage, the energy (+14 a hit, +35 a parry), the wave's
+cost and 2.5 x, the vessel's flames, the kneel's 2.4 s at x1.25, the parry rule and its window (8 steps), a parried
+lunge's 8 poise, the drain, the idle between attacks (6 - 18 steps), every recovery, every blow, box and damage, the
+phases (x0.85), V's tolls, the attacks' weights (but the saws' cooldown) and the arenas.
+
+### How each health was found (the competent player's median on seeds 1 - 8 unless said)
+- **05:17 Gölge Bekçisi:** 160 (the ruling's start) with the readable tells: 63.1 s at the last pass's poise (43 % in
+  kneels), 70.9 s at this one's.
+- **Kızıl Rüzgâr:** 258 (the staff's growth) never ends (5 min, the keeper at 174); 40 without the float: 52.8 - 152.1 s
+  (84.3); floating tells at 3 m/s, 62: 79.9; at 4.5 m/s, 62: 74.5, 75: 91.6.
+- **Çan Gölgesi:** 398: 60.2 (47 % in kneels); 540: 93.2 (0.1 / 3 poise); 520: 93.5; **480: 79.9**.
+- **Çark Ustası:** 584 without the cooldown: won 3 of 8 in 168 - 257 s; 240: 109.7, lost 2 of 8; with the cooldown 220:
+  78.7; 250: 92.1 (the masher won 1 of 8); 265: 101.9; **275: 101.9** (100.6 on seeds 1 - 32, no spammer win in 32).
+- **Gündöndü'nün Gölgesi:** 983: 100.5; **1200: 120.5**.
+- **Saatli guardian:** 98: 29.6 (the masher won 7 of 8); bar 10, hop at any distance, 120: 40.2; 125: 41.8 (the
+  masher's best of 32 seeds dealt 99.5 % of it); **135: 45.2**.
+- **Kapadokya guardian:** 26: a 46 - 52 s median while both spammers won in 6 - 8 s; floating at 4.5 m/s, 85: 40.3, 90: 41.8,
+  **95: 46.8**; at 100 the masher still won 2 of 32 (they come from 2 - 4 accidental parries, a bigger bar does not help).
+- **Kyoto guardian:** 187 (bar 8): 31.1; 250: 37.0 (41 % in kneels); bar 12, 250: 45.3; **235: 42.1**.
+- **Prag guardian:** 246 (bar 9): 42.7 (the masher won 1 of 8); bar 13, 215: 58.5 (2 of 8); with the saws' cooldown 190:
+  27.7 (3 of 8), 250: 38.0, 280: 44.4 (the masher's best of 32 dealt 98 %); **295: 46.2**.
+- **Kuzey guardian:** 315 (bar 10): 30.6 (the masher won 7 of 8); bar 14, 410: 44.0 (1 of 8); 440: 43.8 (its best of 32
+  dealt 97 %); **460: 46.8**.
+
+### Measured: 8 seeds each, the chapter's gear (seconds from the gates rising; "lost" = her light went out)
+| fight (staff, vessel) | health | competent | its flames lost / focus heals a fight | kneel share | parries met / tried | naive | masher |
+|---|---:|---|---|---:|---:|---|---|
+| I 05:17 Gölge Bekçisi (1, 1) | 20 → 160 | won 8/8, 60.6 - 74.3 (70.9) | 0.6 / 0.1 | 29 % | 22 / 32 | lost 8/8 at 7.0 - 10.9 s, dealt 11 % (at most 16 %) | lost 8/8 at 7.1 - 15.2, 15 % (35 %) |
+| II Kızıl Rüzgâr (2, 2) | 26 → 62 | won 8/8, 57.9 - 102.2 (74.5) | 4.5 / 3.1 | 0 % | 4 / 8 | lost 8/8 at 8.8 - 9.7, 14 % (16 %) | lost 8/8 at 8.8 - 9.7, 19 % (23 %) |
+| III Çan Gölgesi (3, 3) | 32 → 480 | won 7/8, 74.5 - 92.6 (79.9); lost 1 at 103.7 | 10.8 / 8.5 | 34 % | 143 / 251 | lost 8/8 at 11.3 - 16.9, 16 % (23 %) | lost 8/8 at 15.1 - 28.9, 37 % (54 %) |
+| IV Çark Ustası (4, 4) | 38 → 275 | won 8/8, 85.5 - 131.8 (101.9) | 5.6 / 7.4 | 30 % | 6 / 7 | lost 8/8 at 14.9 - 20.2, 46 % (58 %) | lost 8/8 at 16.0 - 21.0, 67 % (79 %) |
+| V Gündöndü'nün Gölgesi (5, 4) | 50 → 1200 | won 8/8, 114.3 - 142.8 (120.5) | 4.8 / 2.8 | 33 % | 199 / 299 | lost 8/8 at 18.9 - 27.8, 20 % (27 %) | lost 8/8 at 17.9 - 18.3, 21 % (21 %) |
+| g. Saatli (1, 1) | 12 → 135 | won 8/8, 40.2 - 47.7 (45.2) | 3.5 / 1.9 | 15 % | 1 / 8 | lost 8/8 at 10.6 - 16.9, 33 % (47 %) | lost 8/8 at 13.1 - 23.2, 63 % (87 %) |
+| g. Kapadokya (2, 2) | 14 → 95 | won 8/8, 42.6 - 67.8 (46.8) | 2.8 / 2.2 | 0 % | 6 / 8 | lost 8/8 at 8.8 - 11.5, 44 % (52 %) | lost 8/8 at 8.8 - 12.5, 64 % (80 %) |
+| g. Kyoto (3, 3) | 16 → 235 | won 7/8, 36.8 - 47.6 (42.1); lost 1 at 35.7 | 4.9 / 2.6 | 32 % | 54 / 123 | lost 8/8 at 10.3 - 17.1, 35 % (48 %) | lost 8/8 at 11.3 - 18.4, 57 % (70 %) |
+| g. Prag (4, 4) | 18 → 295 | won 8/8, 39.7 - 58.0 (46.2) | 1.9 / 1.5 | 23 % | 6 / 8 | lost 8/8 at 14.1 - 16.3, 42 % (48 %) | lost 8/8 at 14.7 - 18.1, 65 % (75 %) |
+| g. Kuzey (5, 4) | 20 → 460 | won 8/8, 41.3 - 67.1 (46.8) | 3.2 / 4.9 | 31 % | 29 / 51 | lost 8/8 at 12.1 - 29.3, 42 % (76 %) | lost 8/8 at 12.7 - 29.7, 60 % (95 %) |
+
+Medians in brackets. Flames lost and focus heals are the competent player's means per fight (it heals while no blow
+can come for the focus's length, so a long fight loses more than its vessel). The kneel share is the share of the
+competent player's damage dealt while the keeper knelt. Parries: met and tried by the competent player in all 8 fights
+(it tries only a blow that reaches it where it stands; it dodges the rest). The spammers' share is the mean (and the
+largest) part of the health they took before their light went out; their accidental parries in the 8 fights, naive /
+masher: I 4 / 8, III 20 / 43, IV 14 / 16, V 25 / 0, Saatli 11 / 20, Kapadokya 3 / 2, Kyoto 19 / 22, Prag 4 / 9, Kuzey
+26 / 26. Before (the last pass, same bot without the ground up-slash, same gear): the competent player won I in 6.8 -
+13.8 s (11.2), II 38.5 - 93.7 (50.6), III 4.9 - 11.9 (8.2), IV 9.7 - 52.7 (42.2), V 8.6 - 12.6 (10.1), the guardians in
+4.5 - 26.1 s (medians); the naive player won I 2 of 8 and III - V and every guardian 8 of 8, the masher I 6 of 8 and the
+same; the kneel share at I was 25 %.
+
+**Robustness: seeds 9 - 32 (24 more, the same data).** The competent player: I won 24/24, median 71.5 s; II 24/24,
+73.3; III 21/24 (lost 3), 78.4; IV 24/24, 100.6; V 24/24, 126.0; Saatli 24/24, 45.8; Kapadokya 24/24, **52.5**; Kyoto
+24/24, 43.9; Prag 24/24, 45.1; Kuzey 24/24, 47.8. Kneel shares 0 - 34 %. Spammers: 0 wins in 480 fights but **the
+masher's 2 of 24 against the Kapadokya guardian** (14.4 - 14.6 s, each after 2 - 4 accidental parries). The masher's
+best seed came within 85 - 93 % of a guardian's health (Saatli 92 %, Prag 93 %, Kuzey 85 %; on seeds 1 - 8 Kuzey 95 %)
+and 91 % of IV's.
+
+### What is still weak
+- **The Kapadokya guardian is the thinnest fight.** The competent player deals it 2 health a second (it floats 2.5 m up
+  and throws embers and columns the player dodges away from); the masher deals 5.9 and lives 8.6 - 14.6 s, longest when
+  it parries the swipe by accident. Health 95 puts the competent median at 46.8 s on seeds 1 - 8 but 52.5 on 9 - 32, and
+  the masher wins 2 of 24 there. No health meets both robustly; what would: a guardian that punishes standing still
+  (a heavier blow, or a slam under it) or one the player can close on (an updraft in its room). Not done: it changes the
+  guardian's design, not its numbers.
+- **The play check has no updrafts and never pogoes an ember**, the two ways REWORK 5.7 gives to reach II. II's 62 is
+  measured against a player who can only jump under it; in an arena with updrafts the fight will be shorter. Re-measure
+  II (and the Kapadokya guardian) once their arenas exist.
+- **The competent player loses 1 of 8 at III and at the Kyoto guardian** (3 of 24 more at III): III by attrition (10.8
+  flames lost a fight against a vessel of 7, 8.5 focus heals), Kyoto cornered at a gate and struck mid-combo - it chains
+  a combo into the first 0.13 - 0.23 s of the next attack, before it has read it, and is hit in the combo's recovery
+  (a human does the same; it is also how the Saatli guardian takes its 3.5 flames). The bot's dodges are exact once it
+  reads an attack, so a human loses more flames than these tables say.
+- **Tells under 0.4 s remain where the design puts them:** 05:17's leap is the design's 0.45 s, 0.38 s in its phase 2
+  (x0.85); V's phase-3 tolls quicken every beat up to x1.4, its tells to 40 - 55 steps at the end (the halberd 40, the
+  columns 43; the design's quickening). Every other tell is at least 48 steps in every phase (a combo's second strike
+  aside; III's chime and the Kyoto guardian's count their two beats - the chime, the shimmer - whole).
+- The masher's best seeds come within 85 - 95 % of the guardians' and IV's health: the margins against spammers hold on
+  32 seeds but are not wide.
+- The healths do not follow the staff's growth (II 62 and IV 275 under III's 480): each fight's idea sets how much
+  of it is hittable. The numbers are hidden, but a later change to II's or IV's pattern must be measured again.
+
+---
+
 ## Verification (architecture pass, 2026-12-01)
 
 - New core files: `g++ -std=c++17` and `clang++ -std=c++20` with the Makefile's flags, `-fsyntax-only`: clean.
@@ -569,3 +702,19 @@ Run in `/home/user/wt/combat/native` (2 jobs, `nice -n 10`):
   (05:17 set to 20 in a copy of its combat.json).
 - Not run: the full `make test` (the movement pass's known red tests), `native/demo`, anything Unreal-side. No
   state-changing git command was run by this pass (the backup loop's "wip" snapshots are the director's).
+
+## Verification (the balance pass's second iteration, 2026-12-01 late night)
+
+Run in `/home/user/wt/combat/native` (2 jobs, `nice -n 10`):
+- `make combat-test CONFIG=<c>` for gcc20, gcc17, clang17, clang20, asan (clang ASan + UBSan) and libcxx: **148 tests,
+  0 failed** in each (147 before, plus `boss_tells_are_readable_for_a_person`). `make headers`: 50 core headers compile
+  on their own. `python3 lint_core.py ../Sunturn/Source/Sunturn/Core`: 96 files, 0 findings.
+- `build/st_combat_sandbox sandbox/scripts/<s>.txt`: all 24 scripts pass; each run twice gives one digest, and with
+  `--data ../Sunturn/Content/Sunturn/Data` the same digest (the file equals the compiled defaults; the native test
+  `boss_data_defaults_equal_combat_json` says so too).
+- `make play-check && python3 sandbox/play_check.py --seeds 8 --scripts <dir>`: the table of "Balance, second
+  iteration"; all 240 fights written as scripts replay to the player's own digests, and the same 240 again with
+  `--data ../Sunturn/Content/Sunturn/Data` (the same table, the same digests). `--seeds 24 --seed-from 9`: the
+  robustness seeds (no scripts written). The "before" numbers are the last pass's table above.
+- Not run: the full `make test` (the movement pass's known red tests), `native/demo`, anything Unreal-side. No
+  state-changing git command was run.

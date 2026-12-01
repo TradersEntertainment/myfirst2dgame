@@ -2,10 +2,11 @@
 """The balance pass's play check (2026-12-01): every keeper and memory guardian against the reactive players of
 build/st_play_check (native/sandbox/st_play_check.cpp), several seeds each, at the gear the chapter expects (keeper or
 guardian n: staff n, vessel min(n, 4), shell 1, no charms). Prints one table row per fight kind and player, the numbers
-of docs/handoff/reports/gameplay__PROGRESS.md "Balance with the owner's numbers".
+of docs/handoff/reports/gameplay__PROGRESS.md "Balance with the owner's numbers" and "Balance, second iteration"
+(--seed-from n plays seeds n .. n + seeds - 1: the second iteration's robustness check used 9 .. 32).
 
-  make -C native play-check && python3 native/sandbox/play_check.py [--seeds 8] [--only <id>] [--players a,b]
-                                                                        [--sigma 2.0] [--data <dir>] [--scripts <dir>]
+  make -C native play-check && python3 native/sandbox/play_check.py [--seeds 8] [--seed-from 1] [--only <id>]
+                                         [--players a,b] [--sigma 2.0] [--data <dir>] [--scripts <dir>]
 
 --scripts <dir> also writes each fight as a sandbox script (<id>_<player>_<seed>.txt) and replays it with
 build/st_combat_sandbox, checking the replay ends on the player's own digest. Standard library only.
@@ -75,6 +76,7 @@ def row(fid, player, staff, vessel, rs):
 def main():
     a = sys.argv[1:]
     seeds = 8
+    seed_from = 1
     only = None
     players = ['competent', 'naive', 'masher']
     sigma = 2.0
@@ -83,6 +85,7 @@ def main():
     i = 0
     while i < len(a):
         if a[i] == '--seeds': seeds = int(a[i + 1]); i += 2
+        elif a[i] == '--seed-from': seed_from = int(a[i + 1]); i += 2
         elif a[i] == '--only': only = a[i + 1]; i += 2
         elif a[i] == '--players': players = a[i + 1].split(','); i += 2
         elif a[i] == '--sigma': sigma = float(a[i + 1]); i += 2
@@ -97,7 +100,7 @@ def main():
         staff, vessel = n, min(n, 4)
         for p in players:
             rs = []
-            for seed in range(1, seeds + 1):
+            for seed in range(seed_from, seed_from + seeds):
                 path = os.path.join(scripts, '%s_%s_%d.txt' % (fid, p, seed)) if scripts else ''
                 rs.append(play(fid, p, seed, staff, vessel, sigma, data, path))
             print(row(fid, p, staff, vessel, rs), flush=True)
