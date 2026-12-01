@@ -149,7 +149,8 @@ def probe():
     p['combat'] = {
         'about': 'the fight\'s data (Shell/Demo/st_play.h read_probe_play): foes, breakables, the pogo chain, ground lamps, '
                  'the weight plate and its door, the Time Bridge (woken by the dungeon\'s bell), the turning platform, the '
-                 'keeper\'s and the guardian\'s arenas, Lokum and his hour, the tower lamp',
+                 'keeper\'s and the guardian\'s arenas, Lokum and his hour, the tower lamp; where the chapter teaches the dash '
+                 'and the parry (teach: the help strip shows their lines there; presentation, not hashed)',
         'seed': 11,
         'lokum': {'at': [0.8, 0.0], 'lokum_hour': '18:30'},
         'ground_lamps': [
@@ -189,6 +190,13 @@ def probe():
         'arena': {'keeper': 'golge_bekcisi', 'x0': 86.0, 'x1': 114.0, 'floor_y': 0.0, 'enter_x': 88.0, 'home': [106.0, 0.0]},
         'guardian': {'keeper': 'muhafiz_saatli', 'x0': 220.0, 'x1': 248.0, 'floor_y': 0.0, 'enter_x': 222.0, 'home': [240.0, 0.0]},
         'tower_lamp': 'lamp_tower',
+        # the director's ruling (2026-12-01): the help strip teaches the dash by the second beetle's patrol, the parry
+        # under the crow and in 05:17 Golge Bekcisi's arena
+        'teach': [
+            {'verb': 'dash', 'x': [36.0, 44.0]},
+            {'verb': 'parry', 'x': [50.0, 62.0]},
+            {'verb': 'parry', 'x': [86.0, 114.0]},
+        ],
     }
     return p
 

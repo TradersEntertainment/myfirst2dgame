@@ -9,15 +9,17 @@
 // What is here:
 // - PlayChapter: the probe's data for it. The root's "combat" block (the world's seed, Lokum's start and his hour, the
 //   foes, breakables, hazards and bulbs, the keeper's arena and a guardian's, ground lamps, weight plates and buttons,
-//   the geometry that changes, the moving gear platforms, the end lamp), "regions" (a street and its memory dungeon in
+//   the geometry that changes, the moving gear platforms, the end lamp, where the chapter teaches a verb), "regions" (a
+//   street and its memory dungeon in
 //   one file: each region's x range, camera clamp, look, entry and exit door), "seams" (the chapter's two seam houses),
 //   "townsperson", "updrafts" (Kapadokya's warm column: chapter data stepped by the lab, ruling 28) and lab.strip.gate
 //   (the east gate: the old x < 160 m search is gone). read_probe_play reads them (read_probe_feel_value calls it).
 // - LabPlay: the fight's whole state (one CombatWorld per region, her LaleCombat, Lokum, the gear, the forge's page,
 //   the geometry table, the platforms' clock) and its step. Every rule is the core's; LabPlay only orders the calls,
-//   applies what the fight asks of the loop (loot to the gear, the checkpoint, her wake, the gates, a broken floor,
-//   doors and bridges held by Lokum) and moves the changing geometry (REWORK 15.25: an id -> segment table; a segment
-//   is disabled by collapsing it to zero length, never erased).
+//   applies what the fight asks of the loop (loot to the gear, a charm found in a breakable, the checkpoint, her wake,
+//   the gates, a broken floor, doors and bridges held by Lokum) and moves the changing geometry (REWORK 15.25: an id ->
+//   segment table; a segment is disabled by collapsing it to zero length, never erased). It remembers, for the view
+//   only, how often she used each verb (the help strip).
 //
 // Determinism: integer steps, no clock, no allocation in a step beyond what the core's step does; the regions' worlds
 // are seeded from the chapter (or a record), their Rng state folded into the lab's digests (ruling 27).
@@ -152,6 +154,26 @@ struct PlayGeometryDef {
     bool clockwise = false;               // Circle: turns clockwise
 };
 
+// Her verbs as the help strip teaches them (the director's ruling, 2026-12-01: one line a verb, only what the moment
+// teaches; st_play_view.h PlayHelpLine). Move A / D, Jump Space, Strike the left click, Dash Shift, Parry the right
+// click (the cap), Focus F held, Wave R, Lokum Q (his shell), Talk E, Forge U.
+enum class PlayVerb : std::uint8_t { Move, Jump, Strike, Dash, Parry, Focus, Wave, Lokum, Talk, Forge, Count };
+constexpr std::size_t play_verb_count = static_cast<std::size_t>(PlayVerb::Count);
+std::string_view play_verb_key(PlayVerb v);                     // "move", "jump", ... (the probe's "teach" rows)
+bool play_verb_from_key(std::string_view key, PlayVerb& out);
+// Uses after which a verb counts as learned (its help line fades out over a second, then stays away): walking counts
+// a use a second; a strike, a dash, a jump, the wave, Q, E, U a use a press that acted; a parry a blow met; focus one
+// begun. [arch] presentation numbers (no rule reads them).
+constexpr std::array<std::int32_t, play_verb_count> play_verb_learn_uses = {3, 3, 4, 3, 2, 2, 2, 3, 2, 2};
+
+// Where the chapter teaches a verb (combat "teach": [{"verb": "dash", "x": [x0, x1]}]): its help line shows while her
+// feet are inside x0 - x1 and she has not learned it. Presentation only: not hashed (records never depend on it).
+struct PlayTeach {
+    PlayVerb verb = PlayVerb::Dash;
+    float x0 = 0.0f;
+    float x1 = 0.0f;
+};
+
 // The probe's data for the loop (read_probe_play). Everything is optional: a chapter without a "combat" block has
 // no fight (its switch may still be on: the loop then runs with an empty world).
 struct PlayChapter {
@@ -172,6 +194,7 @@ struct PlayChapter {
     std::string tower_lamp;               // the chapter's end lamp (16): lit after the keeper, the chapter ends
     std::vector<std::string> ground_lamps;   // the ground lamps' ids (they are lamps of the strike world: the view draws
                                              // pk_prop_ground_lamp under each; not hashed: the strike world holds them)
+    std::vector<PlayTeach> teach;         // where the chapter teaches the dash, the parry ... (the help strip; not hashed)
     // any chapter (combat or not)
     std::vector<PlaySeam> seams;
     PlayTownsperson townsperson;
@@ -261,6 +284,8 @@ struct PlayStepReport {
                                                   // the ability, the bridge: the shell's sound and words)
     std::int32_t bell_waits = -1;                 // the region whose bell was rung before its guardian fell (it sings,
                                                   // gives nothing)
+    std::int32_t charm_found = -1;                // a charm (CharmId) found in a breakable broken this step (a hidden
+                                                  // niche, 8.3): the gear owns it from now on (the shell's words, the save)
 };
 
 // The geometry as it stands (presentation and tests): one row per changing segment.
@@ -374,6 +399,10 @@ public:
     const std::array<PlayFx, play_fx_max>& fx() const { return fx_; }
     std::uint32_t sparks_changed_at() const { return sparks_changed_at_; }
     std::uint32_t chapter_steps() const { return chapter_steps_; }   // steps since the chapter began (any step)
+    // the help strip's memory (this sitting): how often she used each verb, and the chapter step it became learned
+    // (play_verb_learn_uses reached; 0 not yet)
+    std::int32_t verb_uses(PlayVerb v) const { return verb_uses_[static_cast<std::size_t>(v)]; }
+    std::uint32_t verb_learned_at(PlayVerb v) const { return verb_learned_at_[static_cast<std::size_t>(v)]; }
 
     // The lab's digests (lab_digest: integers only; exact: the core's own digests).
     void fold_digest(std::uint64_t& h) const;
@@ -431,7 +460,11 @@ private:
     std::int32_t sparks_seen_ = 0;
     std::uint32_t sparks_changed_at_ = 0;
     std::uint32_t chapter_steps_ = 0;
+    std::array<std::int32_t, play_verb_count> verb_uses_ = {};
+    std::array<std::uint32_t, play_verb_count> verb_learned_at_ = {};
+    std::int32_t walk_steps_ = 0;         // grounded steps with the stick or a key held (a Move use every 120)
     void remember_fx(PlayFxKind kind, st::Vec2 at, st::Vec2 dir, float size);
+    void used(PlayVerb v);
 };
 
 // Names (the log, traces).

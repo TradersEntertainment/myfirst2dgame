@@ -296,6 +296,33 @@ void read_ground_lamps(const Value& arr, st::StrikeWorld& world, std::vector<std
     }
 }
 
+// combat "teach": [{"verb": "dash", "x": [x0, x1]}]: where the chapter teaches a verb (the help strip; engineer B)
+void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
+    if (!arr.is_array()) {
+        diag.error(arr, "combat.teach must be an array");
+        return;
+    }
+    for (std::size_t i = 0; i < arr.size(); ++i) {
+        Fields f(arr.at(i), diag, "combat.teach[]");
+        if (!f.valid()) continue;
+        PlayTeach t;
+        const std::string verb = f.req_str("verb");
+        if (!play_verb_from_key(verb, t.verb) && f.has("verb")) {
+            diag.error(arr.at(i), st::cat({"combat.teach[].verb must be move, jump, strike, dash, parry, focus, wave, lokum, talk or forge (got '",
+                                           verb, "')"}));
+        }
+        float x[2] = {0.0f, 0.0f};
+        if (f.floats("x", x, 2, true)) {
+            t.x0 = st::min_of(x[0], x[1]);
+            t.x1 = st::max_of(x[0], x[1]);
+            if (!(t.x1 > t.x0)) diag.error(arr.at(i), "combat.teach[].x must span some metres");
+        }
+        f.opt("about");
+        f.finish();
+        out.push_back(t);
+    }
+}
+
 void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag) {
     if (!arr.is_array()) {
         diag.error(arr, st::cat({what, " must be an array"}));
@@ -681,6 +708,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
             }
             if (const Value* v = f.opt("geometry")) play_detail::read_geometry(*v, false, collision, out.geometry, diag);
             if (const Value* v = f.opt("platforms")) play_detail::read_geometry(*v, true, collision, out.geometry, diag);
+            if (const Value* v = f.opt("teach")) play_detail::read_teach(*v, out.teach, diag);
             out.tower_lamp = f.id("tower_lamp", false);
             f.opt("about");
             f.finish();
@@ -718,6 +746,10 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.v2(s.at);
         d.v2(s.size);
         d.put(s.loot);
+        if (s.charm >= 0) {   // folded only where used (engineer B): a probe without it keeps its hash
+            d.put(1005);
+            d.put(s.charm);
+        }
     }
     d.put(static_cast<std::int64_t>(c.layout.hazards.size()));
     for (const st::HazardSpawn& s : c.layout.hazards) {
@@ -742,6 +774,11 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.bits(a.enter_x);
         d.v2(a.keeper_home);
         d.put(a.requires_ability);
+        if (a.has_enter_y) {   // folded only where used (engineer B): a probe without it keeps its hash
+            d.put(1004);
+            d.bits(a.enter_y0);
+            d.bits(a.enter_y1);
+        }
         d.put(static_cast<std::int64_t>(a.updrafts.size()));
         for (const st::ArenaUpdraft& u : a.updrafts) {
             d.bits(u.x0);
@@ -1029,6 +1066,9 @@ void LabPlay::begin(const PlayChapter& chapter, st::Collision& collision, st::Ve
     sparks_seen_ = gear_.wallet.sparks;
     sparks_changed_at_ = 0;
     chapter_steps_ = 0;
+    verb_uses_ = {};
+    verb_learned_at_ = {};
+    walk_steps_ = 0;
     begun_ = true;
     const std::int32_t r = region_at(start.x);
     region_ = r >= 0 ? r : 0;
@@ -1149,6 +1189,13 @@ void LabPlay::remember_fx(PlayFxKind kind, st::Vec2 at, st::Vec2 dir, float size
     f.size = size;
     f.step = world_steps_;
     fx_next_ = (fx_next_ + 1) % play_fx_max;
+}
+
+void LabPlay::used(PlayVerb v) {
+    const std::size_t i = static_cast<std::size_t>(v);
+    if (i >= play_verb_count) return;
+    ++verb_uses_[i];
+    if (verb_uses_[i] == play_verb_learn_uses[i]) verb_learned_at_[i] = st::max_of(1u, chapter_steps_);
 }
 
 void LabPlay::hold(PlayStepIo& io) {
@@ -1350,6 +1397,7 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
         const PlayInteract what = interact_now(body, &subject);
         report_.interact = what;
         report_.interact_subject = subject;
+        if (what != PlayInteract::None) used(PlayVerb::Talk);
         if (what == PlayInteract::Talk) {
             report_.talk = true;   // the shell opens the talk (a screen: the fight holds)
         } else if (what == PlayInteract::Room) {
@@ -1392,6 +1440,7 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
             st::forge_open(forge_, gear_, gear_t_, at_person ? st::ForgePlace::Townsperson : st::ForgePlace::Lamp,
                            language_ == 1 ? st::ForgeLanguage::English : st::ForgeLanguage::TurkishFirst);
             report_.forge_opened = true;
+            used(PlayVerb::Forge);
             return;
         }
     }
@@ -1499,11 +1548,31 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     if (out_.hitstop > 0) st::feedback_request_hitstop(*io.fb, out_.hitstop, out_.hitstop_vertical, -1, out_.hitstop_at);
 
     // presentation memory (the world view; no rule reads it)
+    // the help strip's: her verbs used this step (a second's walk, a jump, Q; the strike, the dash, a parry, focus and
+    // the wave from the fight's events below)
+    if (st::body_grounded(body) && std::fabs(bin.move) > 0.3f && ++walk_steps_ % 120 == 0) used(PlayVerb::Move);
+    for (std::int32_t i = 0; i < bev.count && i < st::body_max_events; ++i) {
+        const st::BodyEvent& e = bev.items[static_cast<std::size_t>(i)];
+        if (e.kind != st::BodyEventKind::TookOff) continue;
+        const st::TakeoffKind k = static_cast<st::TakeoffKind>(e.detail);
+        if (k == st::TakeoffKind::Jump || k == st::TakeoffKind::CoyoteJump || k == st::TakeoffKind::DoubleJump) used(PlayVerb::Jump);
+    }
+    if (li.send_pressed && lokum_on_) used(PlayVerb::Lokum);
     for (std::int32_t i = 0; i < out_.events.count; ++i) {
         const st::CombatEvent& e = out_.events.items[static_cast<std::size_t>(i)];
         switch (e.kind) {
+            case st::CombatEventKind::MoveBegan: used(PlayVerb::Strike); break;
+            case st::CombatEventKind::DashBegan: used(PlayVerb::Dash); break;
+            case st::CombatEventKind::FocusBegan: used(PlayVerb::Focus); break;
+            case st::CombatEventKind::WaveCast: used(PlayVerb::Wave); break;
+            default: break;
+        }
+        switch (e.kind) {
             case st::CombatEventKind::LampRing: remember_fx(PlayFxKind::LampRing, e.at, e.dir, data_.her.lamp_ring_radius); break;
-            case st::CombatEventKind::Parried: remember_fx(PlayFxKind::Parry, e.at, e.dir, 0.9f); break;
+            case st::CombatEventKind::Parried:
+                remember_fx(PlayFxKind::Parry, e.at, e.dir, 0.9f);
+                used(PlayVerb::Parry);
+                break;
             case st::CombatEventKind::Reflected: remember_fx(PlayFxKind::Reflect, e.at, e.dir, 0.7f); break;
             case st::CombatEventKind::SlamLanded: remember_fx(PlayFxKind::Slam, e.at, e.dir, data_.abilities.slam_radius); break;
             case st::CombatEventKind::FoeDied: remember_fx(PlayFxKind::FoeDied, e.at, e.dir, 0.0f); break;
@@ -1517,6 +1586,18 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     // ---- the loop's side of what the fight hands back ----
     const st::Gear before = gear_;
     st::gear_add_loot(gear_, gear_t_, out_.sparks + out_.sparks_by_lokum, out_.cores, out_.fragments);
+    // a charm found in a breakable (8.3: a hidden niche; engineer B): the gear owns it from now on. Broken again in a
+    // later sitting (the world is laid out anew) it gives nothing more: gear_find_charm refuses an owned charm
+    for (std::int32_t i = 0; i < out_.events.count; ++i) {
+        const st::CombatEvent& e = out_.events.items[static_cast<std::size_t>(i)];
+        if (e.kind != st::CombatEventKind::BreakableBroken || e.subject < 0 || e.subject >= R.world.breakable_count) continue;
+        const st::Breakable& b = R.world.breakables[static_cast<std::size_t>(e.subject)];
+        if (b.layout_index < 0 || static_cast<std::size_t>(b.layout_index) >= R.world.layout.breakables.size()) continue;
+        const std::int32_t charm = R.world.layout.breakables[static_cast<std::size_t>(b.layout_index)].charm;
+        if (charm >= 0 && charm < static_cast<std::int32_t>(st::charm_count) && st::gear_find_charm(gear_, static_cast<st::CharmId>(charm))) {
+            report_.charm_found = charm;
+        }
+    }
     const std::int32_t chapter_no = chapter_.chapter;
     if (out_.checkpoint_lamp >= 0 && static_cast<std::size_t>(out_.checkpoint_lamp) < io.strike_world->lamps.size()) {
         st::gear_set_checkpoint(gear_, chapter_no, io.strike_world->lamps[static_cast<std::size_t>(out_.checkpoint_lamp)].id);
@@ -1748,6 +1829,33 @@ std::string_view play_interact_name(PlayInteract i) {
         case PlayInteract::Ring: return "ring";
     }
     return "?";
+}
+
+std::string_view play_verb_key(PlayVerb v) {
+    switch (v) {
+        case PlayVerb::Move: return "move";
+        case PlayVerb::Jump: return "jump";
+        case PlayVerb::Strike: return "strike";
+        case PlayVerb::Dash: return "dash";
+        case PlayVerb::Parry: return "parry";
+        case PlayVerb::Focus: return "focus";
+        case PlayVerb::Wave: return "wave";
+        case PlayVerb::Lokum: return "lokum";
+        case PlayVerb::Talk: return "talk";
+        case PlayVerb::Forge: return "forge";
+        case PlayVerb::Count: break;
+    }
+    return "?";
+}
+
+bool play_verb_from_key(std::string_view key, PlayVerb& out) {
+    for (std::size_t i = 0; i < play_verb_count; ++i) {
+        if (play_verb_key(static_cast<PlayVerb>(i)) == key) {
+            out = static_cast<PlayVerb>(i);
+            return true;
+        }
+    }
+    return false;
 }
 
 std::string_view play_path_name(PlayPath p) {

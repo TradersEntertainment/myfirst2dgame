@@ -476,20 +476,72 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
     forward rather than into the floor when the crouch lowers its shoulder (the stand-in's reach below the shoulder: 0.62
     of its height); the kneel's arms 40 / 30 (were 5 / 5). `view_fights` checks every keeper part's pivot and the
     halberd's foot above its feet in every frame of the keeper record;
-  - the help strip lay over the keeper's bars (and would over the forge's page): `help_shown` is now false while either
-    shows (checked in every frame of the keeper record);
+  - the help strip (then all eleven verbs, two lines each) lay over the keeper's bars: replaced at 22:20 by the
+    director's ruling below (the moment's lines only, at most four);
   - E's pill flashed over her mid-jump past a door: it now shows only when E would act (she stands, her light not out:
     LabPlay's own test for E; checked in every frame of the keeper record);
-  - the draft drew only the help strip's Turkish lines: it draws each English line under its Turkish one (design 2).
+  - the draft drew only the help strip's Turkish lines: it now draws the moment's lines, one a verb, each faded by its
+    alpha, with its reason as a small note of the draft's own.
 
   The four moments kept (in my scratch folder; `draw_play.py <combat_lab_tests> <record> <steps> <dir>` draws them
-  again from the committed records): **foes 1300** (10.8 s: her strike landing on a beetle, the copper slash arc,
-  the hit's sparks along the blow, the beetle's flash, four flames of five, the help strip); **keeper 6000** (50.0 s:
-  05:17 Golge Bekcisi kneeling with its poise broken, its halberd lowered to the floor ahead of it, her third combo
-  blow at its head, its name and bars at the bottom centre, no help strip); **lokum 3140** (26.2 s: Lokum on the weight
-  plate with his candle, the door open beyond, the help strip in both languages); **forge 120** (1.0 s: the forge's page:
-  Atolye / The Forge, the wallet, the slots, the staff's next level greyed for the core it lacks, the charms and where
-  the unfound ones are found, the selection's bar).
+  again from the committed records; drawn last at 22:27 with the final view): **foes 1300** (10.8 s: her strike landing
+  on a beetle, the copper slash arc, the hit's sparks along the blow, the beetle's flash, four flames of five; the help
+  strip's three lines: jump (the start), F and R (the energy allows; a flame lost) - the strike's and the run's lines are
+  already gone, used); **keeper 6000** (50.0 s: 05:17 Golge Bekcisi kneeling with its poise broken, its halberd lowered
+  to the floor ahead of it, her third combo blow at its head, its name and bars at the bottom centre); **lokum 3140**
+  (26.2 s: Lokum on the weight plate with his candle, the door open beyond, the beetle past it; R's line only - Q's
+  stopped when he sat on the plate, where Q would call him back); **forge 120** (1.0 s: the forge's page: Atolye / The
+  Forge, the wallet, the slots, the staff's next level greyed for the core it lacks, the charms and where the unfound
+  ones are found, the selection's bar; no help lines while it is open).
+
+### The director's three additions (2026-12-01, 22:05 - 22:30)
+
+1. **An arena's fight begins only when her feet are on or near its floor.** Core (a rule: `st_boss.h`
+   `arena_entry_band` / `arena_entered`, used by `st_combat`'s start): past `enter_x` **and** her feet's y within
+   `"enter_y0"` - `"enter_y1"` of the `"arena"` (either may be given; the other keeps its default) or, without them,
+   the floor -/+ `arena_enter_reach_y` (2.5 m, [arch]); `enter_y0` above `enter_y1` is refused. LabPlay folds the two
+   into the chapter's hash only where given (old probes keep their hash: every record replays unchanged). Test
+   (`test_play.cpp arena_waits_for_her_floor`, 9 checks): on a storey 4 m over the guardian's floor, past its enter_x,
+   it waits (walking on too); down off the storey it wakes; on its floor at once; a data band of 3 - 6 m reverses both;
+   the refusal; `arena_entered` alone at the band's edges.
+2. **A found charm in a breakable.** `"breakables": [{..., "charm": "<charm key>"}]` (Core: `BreakableSpawn::charm`,
+   read by `parse_combat_layout`; an unknown key is refused with the six keys named). When it breaks, LabPlay gives it
+   to the gear (`st::gear_find_charm`: owned, not worn), `report().charm_found` names it and `gear_changed` asks for the
+   save; a later sitting lays the world out anew, and breaking the niche again gives nothing more (the gear owns it).
+   Folded into the hash only where used. Test (`test_play.cpp charm_in_a_niche`, 5 checks): Ayna Dislisi in a niche,
+   given once with the save, a later sitting gives nothing, the refusal. With it the loot table's unread
+   `guardian_cores` is 0 (combat.json and `st_foes.h`) and its about no longer says "a guardian 1" (the bell ruling).
+3. **The help strip shows only what the moment teaches** (`PlayHud::help`, at most four `PlayHelpLine`s: the verb,
+   why it shows, its keys, the Turkish, the English, an alpha; the shell draws "keys  tr · en" and nothing else). The
+   choice, most urgent first: the strike while an awake foe is within 6 m (or the keeper's fight is on); the dash, the
+   parry (any verb) where the chapter teaches it (combat `"teach": [{"verb": "dash", "x": [x0, x1]}]`, presentation
+   only, not hashed: this chapter teaches the dash by the second beetle, 36 - 44, and the parry under the crow, 50 - 62,
+   and in the keeper's arena); the run and the jump in the chapter's first minute; Q near a weight plate or a beetle his
+   shell can flip while Lokum can be sent; U at a lit lamp or the townsperson, E at the townsperson; F when the energy
+   allows a flame back, R when it allows the wave with a foe within 12 m. None while the forge's page is open or her
+   light is out. LabPlay counts her uses of each verb (presentation memory, no digest: a second's walk, a jump, a strike
+   begun, a dash begun, a blow parried - the parry is her strike meeting a blow, 5.5 -, focus begun, the wave cast, Q, E,
+   U); after 3, 3, 4, 3, 2, 2, 2, 3, 2, 2 uses a verb's line fades out over a second and stays away for the sitting.
+   `play_help_lines` stays as the pause screen's full list. Tests (`test_combat_lab.cpp help_moments`, 14 checks: the
+   start at a lit lamp - run, jump, U; the run's line fading at alpha 0.5 a half second after it is learned and gone a
+   second on; three jumps; U at the lamp, U and E at the townsperson, none with the page open; the dash's place by a
+   beetle - strike, dash, run, jump, four and no more; the parry under the crow; the lokum and keeper records replayed
+   with the view: Q 1563 frames, F 660, R 7695, the parry taught 1708, never a line without its reason, never more than
+   four); `view` and `view_fights` check the same in their frames.
+
+  Every record replays to the same digest (the six above, the four lab records, the first combat record).
+
+### Checks (2026-12-01, 22:30 - 22:50; `nice -n 10`, at most 2 jobs, builds in my scratch folder)
+
+- `make -C native/demo test` (gcc17, gcc20, clang17, clang20, asan): all green. play 20 tests / 201 checks, combat lab
+  10 tests / 91 checks; the six combat lab records identical to the committed files in every configuration and replayed
+  by `feel_tool` byte for byte, their digests also checked against `DIGEST_LAB_*` (the Makefile's pins are live now);
+  the four lab records at `d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`; the first
+  combat record at `c43c834bfb2b6dff`; `probe_combat_lab.json` identical to its generator's output.
+- `make -C native test` (six configurations): 561 tests, 0 failed each. `make -C native combat-test`: 148, 0 failed.
+- `native/lint_core.py` on Core (96 files) and on Shell/Demo (21 files): 0 findings.
+- `native/mock_compile.sh`: every shell file compiles in every mode; its lint found two non-ASCII bytes of mine (the
+  middle dot in two comments of `st_play_view.{h,cpp}`), now written as words. MOCKRESULT
 
 ### For engineer C (the view's contract: `Shell/Demo/st_play_view.h`)
 
@@ -516,8 +568,10 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
   (the screen to black when her light goes out); the keeper's or guardian's bars (`keeper_health`, `keeper_poise`) and
   its name Turkish · English at the bottom centre while `keeper`; the spark count while `sparks_shown` at
   `sparks_alpha` (3 s after it changes); cores and fragments; `prompt`: E's pill (`interact`: talk, enter, room, leave,
-  **ring**; `at` in scene metres; only while E would act) and `forge` (U opens the forge here); `help_shown`: draw
-  `play_help_lines(...)` at the bottom right (each verb's Turkish line, its English under it).
+  **ring**; `at` in scene metres; only while E would act) and `forge` (U opens the forge here); `help` /
+  `help_count`: the moment's lines (at most four, bottom right): draw each as its `keys`, two spaces, `tr`, " · ", `en`
+  at its `alpha`; `why` is for the log. `play_help_lines(...)` is the pause screen's full list (each verb's Turkish
+  line, its English under it).
 - **The forge's page:** while `lab.play().forge_open()`, `play_forge_lines(lab.play().forge(), lines)`: a role a line
   (title, wallet, slots, row, the selected row, detail, reason), Turkish first and English under it, `can_act` for
   greying a row.
@@ -526,6 +580,7 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
   scale about her feet (never the staff).
 - **The bell:** `PlayInteract::Ring` (the pill hangs at the bell), `report().bell_rung` (the region: its sound and words;
   the gear changed, so save it) and `report().bell_waits` (rung before its guardian fell: it only sings).
+- **A found charm:** `report().charm_found` (a `CharmId`): its words ("Ayna Dislisi" ...) and the save.
 - **The lab's world view** now culls beyond the camera's half width at 21:9 plus 8 m (`LabWorldView::culled`) and counts
   what a full list could not hold (`parts_dropped`, `glows_dropped`, `lights_dropped`); its moving parts' ids are
   stable (`lab_part_id_base` 40000 + ...); a tool that wants the whole strip calls `set_view_cull(false)`.
@@ -541,8 +596,10 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
   seeds); inside the brief's 60 - 120 s, above 69's 50 - 80 s. The hit-stop explains about 4 s of the 18; the rest is
   not explained. If 69's band is to hold in the game's own loop, the keeper's health wants measuring there, not in
   the sandbox. The guardian in the dungeon record took 52.0 s (one seed; 69: 30 - 50).
-- **The help strip in both languages is tall** (11 verbs, two lines each: about a third of the screen's height at the
-  right, over the way she walks in the first minute). The shell may want two columns or a smaller face; the director may
-  want it shorter.
+- **The help strip's choices are mine where the ruling left room:** the distances (a foe within 6 m, the wave's
+  target within 12 m, Lokum's task within 6 m), the uses that make a verb learned, the parry's line naming the strike
+  ("Sol tik  darbeyi karsila · parry the blow": the parry is her strike meeting a blow). A player who never casts the
+  wave sees R's line whenever the energy allows (7695 frames of the keeper record); the director may want lines to stop
+  after a while unused too. The five chapter files have no `"teach"` rows yet (the content pass: the format above).
 - The play check's remaining edges (above): the Prag guardian on its band's edge, the North's guardian beating the
   competent player once in 8, the Kapadokya guardian falling to the masher 3 times in 24 on the robustness seeds.

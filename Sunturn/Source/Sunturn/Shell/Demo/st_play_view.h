@@ -21,9 +21,14 @@
 //     the spark count for 3 s after it changes, cores, fragments, the fade, what E and U would do here: E's pill only
 //     while E would act, that is while she stands with her light not out, as LabPlay's E asks).
 // - play_forge_lines(page, out): the forge page as the panel's lines, Turkish first and English under it.
-// - play_help_lines(out): the help strip's lines (design 2's keys), Turkish first and English under it; drawn at the
-//   bottom right for the first minute of a chapter (PlayHud::help_shown: never over a keeper's bars or the forge's
-//   page) and on the pause screen (ruling 22).
+// - the help strip (PlayHud::help, the director's ruling of 2026-12-01): only what the moment teaches, never every verb:
+//   at most four lines, one verb a line (Shift, two spaces, "atil" with its dotless i, a middle dot, "dash": the
+//   director's example), each with why it shows (the movement lines at the start, the strike when a foe is near, the
+//   dash and the parry where the chapter teaches them, F and R when the energy allows, Q near Lokum's tasks, U and E at
+//   a lit lamp or the townsperson); a line fades out once she has used its verb a few times (LabPlay counts the uses).
+//   The shell only draws the lines it is given.
+// - play_help_lines(out): every verb's keys (design 2), Turkish first and English under it: the pause screen's list
+//   (ruling 22), never the play's strip.
 //
 // Culling and caps: everything farther than the camera's half width (at 21:9, the widest screen) plus a margin from the
 // camera's x is left out (counted in `culled`); a list that is full counts what it could not hold in `dropped` (never a
@@ -72,8 +77,11 @@ constexpr float play_view_aspect = 21.0f / 9.0f;
 constexpr float play_view_margin = 3.0f;
 // the spark count shows for 3 s after it changes (REWORK 12)
 constexpr std::int32_t play_view_sparks_steps = 360;
-// the help strip shows for the first minute of a chapter (ruling 22)
+// the help strip's movement lines show in a chapter's first minute (until she has used them); at most four lines
 constexpr std::int32_t play_view_help_steps = 7200;
+constexpr std::int32_t play_view_max_help = 4;
+// a learned verb's line fades out over this many steps
+constexpr std::int32_t play_view_help_fade_steps = 120;
 
 // What a part is (the log, tests; the shell treats them alike).
 enum class PlayPartRole : std::uint8_t { Foe, Keeper, KeeperCopy, Projectile, Gate, Prop, Lokum, Slash, Ring };
@@ -163,6 +171,20 @@ struct PlayLokum {
     bool trail = false;                   // his candle trailing fire (the slide)
 };
 
+// Why a help line shows (the moment that teaches its verb).
+enum class PlayHelpWhy : std::uint8_t { Start, FoeNear, Taught, EnergyReady, LokumTask, AtLamp, AtTownsperson };
+
+// One line of the help strip: one verb, drawn as its keys, two spaces, the Turkish, " <middle dot> ", the English
+// (UTF-8 U+00B7: the separator every bilingual line of the game uses).
+struct PlayHelpLine {
+    PlayVerb verb = PlayVerb::Move;
+    PlayHelpWhy why = PlayHelpWhy::Start;
+    std::string_view keys;                // "Shift" (static text)
+    std::string_view tr;                  // "atil" (UTF-8 Turkish)
+    std::string_view en;                  // "dash"
+    float alpha = 1.0f;                   // 1 .. 0: it fades out over a second once she has used the verb enough
+};
+
 // What E and U would do where she stands (the shell's prompts).
 struct PlayPrompt {
     PlayInteract interact = PlayInteract::None;   // what E would do now (None while she is off the ground or her light is out)
@@ -198,7 +220,10 @@ struct PlayHud {
     std::int32_t fragments = 0;
     std::int32_t fragments_per_core = 3;
     PlayPrompt prompt;
-    bool help_shown = false;              // the help strip (ruling 22: the first minute of a chapter; not over the bars or the forge)
+    // the help strip (bottom right; the director's ruling, 2026-12-01): what the moment teaches, at most four lines;
+    // none while the forge's page is open or her light is out
+    std::array<PlayHelpLine, play_view_max_help> help = {};
+    std::int32_t help_count = 0;
 };
 
 struct PlayView {
@@ -239,11 +264,14 @@ struct PlayLine {
 
 // The forge page as the panel draws it, top to bottom: the title, the wallet, the slots, then per row its name (the
 // selected one marked) and its details (the sentence; the level and the price; what the next level brings or a charm's
-// state), the selected row's reason when it cannot act, and the keys line. A line "TR · EN" is split at its " · " (the
-// forge's words keep " · " for joining the two languages only: gear.json's rule); an English-only page fills `en`.
+// state), the selected row's reason when it cannot act, and the keys line. A line "TR <middle dot> EN" is split at its
+// " <middle dot> " (UTF-8 C2 B7; the forge's words keep it for joining the two languages only: gear.json's rule); an
+// English-only page fills `en`.
 void play_forge_lines(const st::ForgePage& page, std::vector<PlayLine>& out);
-// The help strip (design 2's keys of a combat chapter), one verb a line.
+// Every verb's keys (design 2's, a combat chapter's), one verb a line: the pause screen's list (ruling 22). The play's
+// strip is PlayHud::help (the moment's lines only).
 void play_help_lines(std::vector<PlayLine>& out);
+std::string_view play_help_why_name(PlayHelpWhy w);
 
 // The asset ids of design 16 (static text), for the shell's log and tests: "" for a part a kind does not have.
 std::string_view play_foe_part_asset(st::FoeKind kind, std::int32_t part);

@@ -22,9 +22,11 @@
 #include <vector>
 
 #include "Core/st_body.h"
+#include "Core/st_boss.h"
 #include "Core/st_breath.h"
 #include "Core/st_combat.h"
 #include "Core/st_feel.h"
+#include "Core/st_foes.h"
 #include "Core/st_gear.h"
 #include "Core/st_json.h"
 #include "Core/st_str.h"
@@ -1220,6 +1222,167 @@ void test_turning_platforms(Suite& s) {
     s.expect(stdemo::lab_digest(a) == stdemo::lab_digest(b), "two labs: one digest");
 }
 
+// ---- the director's additions (2026-12-01, engineer B) ----
+
+// The tests' strip with a storey over the guardian's door: a ledge at y 4 from x 221 to 234 (its enter_x 222), and
+// more members for the guardian's "arena" object (", \"enter_y0\": 3" ...).
+std::string storey_probe_text(std::string_view guardian_extra) {
+    std::string t = probe_text(ProbeOpts{});
+    auto put = [&t](std::string_view from, const std::string& to) {
+        const std::size_t at = t.find(from);
+        if (at != std::string::npos) t.replace(at, from.size(), to);
+    };
+    put(" {\"a\": [200, 0], \"b\": [260, 0], \"safe\": true},\n",
+        " {\"a\": [200, 0], \"b\": [260, 0], \"safe\": true},\n {\"a\": [221, 4], \"b\": [234, 4], \"safe\": true},\n");
+    put("\"enter_x\": 222, \"home\": [240, 0]}", st::cat({"\"enter_x\": 222, \"home\": [240, 0]", guardian_extra, "}"}));
+    return t;
+}
+
+bool make_storey_lab(FeelLab& lab, std::string_view guardian_extra, st::Vec2 start, std::vector<std::string>* messages = nullptr) {
+    stdemo::Strip strip;
+    std::vector<std::string> m;
+    const bool ok = load_strip(storey_probe_text(guardian_extra), strip, m);
+    if (messages != nullptr) *messages = m;
+    lab.init(strip, st::feel_defaults(), "");
+    lab.restart(lab.numbers(), lab.preset(), start);
+    return ok;
+}
+
+bool guardian_woke(const FeelLab& lab) { return lab.play().world().keeper.stage != st::KeeperStage::Waiting; }
+
+// An arena's fight begins only when her feet are on or near its floor (within 2.5 m, or the data's enter_y0 - enter_y1):
+// in a chapter with storeys a keeper never wakes from the storey above or below it.
+void test_arena_waits_for_her_floor(Suite& s) {
+    FeelLab up;
+    std::vector<std::string> m;
+    s.expect(make_storey_lab(up, "", st::Vec2{226.0f, 4.0f}, &m), "the storey's probe reads" + (m.empty() ? std::string() : ": " + m[0]));
+    wait(up, 60);
+    s.expect(up.play().region() == 1 && up.body().pos.y > 3.9f && !guardian_woke(up),
+             "on the storey 4 m above its floor, past its enter_x: the guardian waits (feet y " +
+                 st::fmt_fixed(static_cast<double>(up.body().pos.y), 2) + ")");
+    walk_to(up, 231.0f);
+    s.expect(!guardian_woke(up), "walking on along the storey: it still waits");
+    walk_to(up, 236.5f);
+    wait(up, 20);
+    s.expect(up.body().pos.y < 0.05f && guardian_woke(up), "down off the storey onto its floor: the fight begins");
+    FeelLab floor;
+    make_storey_lab(floor, "", st::Vec2{226.0f, 0.0f});
+    wait(floor, 10);
+    s.expect(guardian_woke(floor), "on its floor past its enter_x: it wakes at once");
+    // the band from the data: here the storey's feet only
+    FeelLab band;
+    s.expect(make_storey_lab(band, ", \"enter_y0\": 3, \"enter_y1\": 6", st::Vec2{226.0f, 0.0f}, &m),
+             "enter_y0 / enter_y1 read" + (m.empty() ? std::string() : ": " + m[0]));
+    wait(band, 30);
+    FeelLab band_up;
+    make_storey_lab(band_up, ", \"enter_y0\": 3, \"enter_y1\": 6", st::Vec2{226.0f, 4.0f});
+    wait(band_up, 30);
+    s.expect(!guardian_woke(band) && guardian_woke(band_up),
+             "a band of 3 - 6 m from the data: it waits for her on its floor, wakes for her on the storey");
+    stdemo::Strip bad;
+    std::vector<std::string> why;
+    s.expect(!load_strip(storey_probe_text(", \"enter_y0\": 3, \"enter_y1\": 1"), bad, why) && !why.empty() &&
+                 why[0].find("enter_y0") != std::string::npos,
+             "enter_y0 above enter_y1 is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
+    // the core's rule alone (st_boss arena_entered)
+    st::ArenaDef a;
+    a.x0 = 0.0f;
+    a.x1 = 30.0f;
+    a.floor_y = 2.0f;
+    a.enter_x = 1.0f;
+    s.expect(st::arena_entered(a, st::Vec2{5.0f, 2.0f}) && st::arena_entered(a, st::Vec2{5.0f, 4.5f}) &&
+                 st::arena_entered(a, st::Vec2{5.0f, -0.5f}) && !st::arena_entered(a, st::Vec2{5.0f, 4.6f}) &&
+                 !st::arena_entered(a, st::Vec2{5.0f, -0.6f}) && !st::arena_entered(a, st::Vec2{0.5f, 2.0f}),
+             "arena_entered: past enter_x, within 2.5 m of its floor");
+}
+
+// The tests' strip with a niche at x 26 holding a charm (design 8.3: the found charms in hidden niches); no foes, no crate.
+std::string niche_probe_text(std::string_view charm) {
+    ProbeOpts o;
+    o.foes = false;
+    o.crate = false;
+    std::string t = probe_text(o);
+    const std::string from = "\"breakables\": [";
+    const std::size_t at = t.find(from);
+    if (at != std::string::npos) {
+        t.insert(at + from.size(), st::cat({"{\"id\": \"niche_1\", \"kind\": \"niche\", \"at\": [26, 0], \"loot\": 5, \"charm\": \"", charm, "\"}, "}));
+    }
+    return t;
+}
+
+bool make_niche_lab(FeelLab& lab, std::string_view charm, const st::Gear& gear, std::vector<std::string>* messages = nullptr) {
+    stdemo::Strip strip;
+    std::vector<std::string> m;
+    const bool ok = load_strip(niche_probe_text(charm), strip, m);
+    if (messages != nullptr) *messages = m;
+    lab.set_gear(gear);
+    lab.init(strip, st::feel_defaults(), "");
+    return ok;
+}
+
+// What breaking the niche reported, step by step.
+struct NicheBroken {
+    bool broken = false;
+    std::int32_t charm_found = -1;        // the report's charm_found, when a step gave one
+    std::int32_t times = 0;               // steps that gave one
+    bool saved = false;                   // such a step asked for the save (gear_changed)
+};
+
+// Strikes the niche at x 26 until it breaks (at most 8 swings).
+NicheBroken break_niche(FeelLab& lab) {
+    NicheBroken r;
+    walk_to(lab, 24.9f);
+    face(lab, 1);
+    auto look = [&lab, &r]() {
+        const stdemo::PlayStepReport& p = lab.play().report();
+        if (p.charm_found >= 0) {
+            r.charm_found = p.charm_found;
+            ++r.times;
+            r.saved = r.saved || p.gear_changed;
+        }
+    };
+    for (std::int32_t k = 0; k < 8 && !r.broken; ++k) {
+        run(lab, 1, 0.0f, "X");
+        look();
+        for (std::int32_t i = 0; i < 30; ++i) {
+            wait(lab, 1);
+            look();
+        }
+        const st::CombatWorld& w = lab.play().world();
+        for (std::int32_t b = 0; b < w.breakable_count; ++b) {
+            const st::Breakable& br = w.breakables[static_cast<std::size_t>(b)];
+            r.broken = r.broken || (br.kind == st::BreakableKind::Niche && br.broken);
+        }
+    }
+    return r;
+}
+
+// A found charm in a breakable: "charm" names it; breaking it gives it to the gear once (the save asked); a later
+// sitting finds the niche whole again and breaking it gives nothing more; an unknown key is refused.
+void test_charm_in_a_niche(Suite& s) {
+    FeelLab lab;
+    std::vector<std::string> m;
+    s.expect(make_niche_lab(lab, "mirror_gear", st::Gear{}, &m), "the niche's probe reads" + (m.empty() ? std::string() : ": " + m[0]));
+    s.expect(!lab.play().chapter().layout.breakables.empty() &&
+                 lab.play().chapter().layout.breakables[0].charm == static_cast<std::int32_t>(st::CharmId::MirrorGear),
+             "its charm read: Ayna Dislisi");
+    wait(lab, 1);
+    const NicheBroken a = break_niche(lab);
+    s.expect(a.broken && a.charm_found == static_cast<std::int32_t>(st::CharmId::MirrorGear) && a.times == 1 && a.saved &&
+                 st::gear_owns(lab.play().gear(), st::CharmId::MirrorGear) && !st::gear_wears(lab.play().gear(), st::CharmId::MirrorGear),
+             "broken: Ayna Dislisi is hers (owned, not worn), given once, the save asked");
+    FeelLab later;
+    make_niche_lab(later, "mirror_gear", lab.play().gear());
+    wait(later, 1);
+    const NicheBroken b = break_niche(later);
+    s.expect(b.broken && b.charm_found < 0 && st::gear_owns(later.play().gear(), st::CharmId::MirrorGear),
+             "a later sitting: the niche whole again, broken it gives nothing more");
+    stdemo::Strip bad;
+    std::vector<std::string> why;
+    s.expect(!load_strip(niche_probe_text("no_such_charm"), bad, why) && !why.empty() && why[0].find("charm") != std::string::npos,
+             "an unknown charm key is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
+}
+
 // Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
 // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 // byte to the pinned digest in every configuration.
@@ -1354,6 +1517,8 @@ int main(int argc, char** argv) {
         {"record_format_5", test_record_format_5},
         {"bell_rings_after_its_guardian", test_bell_rings_after_its_guardian},
         {"turning_platforms", test_turning_platforms},
+        {"arena_waits_for_her_floor", test_arena_waits_for_her_floor},
+        {"charm_in_a_niche", test_charm_in_a_niche},
         {"first_record", test_first_record},
     };
     Suite s;

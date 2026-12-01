@@ -257,10 +257,10 @@ struct CombatLayout {
 
 // Reads {"foes": [{"id", "kind": "moth"|"beetle"|"crow", "at": [x, y], "elder", "patrol": [x0, x1], "hour": "05:17",
 // "fragment", "pair": n, "health"}], "breakables": [{"id", "kind": "crate"|"niche"|"cracked_floor", "at": [x, y],
-// "size": [w, h], "loot"}], "hazards": [{"id", "min": [x, y], "max": [x, y], "damage", "pogo"}], "bulbs": [{"id",
-// "at": [x, y], "radius"}], "arena": {"keeper", "x0", "x1", "floor_y", "enter_x", "home": [x, y],
-// "requires": "<ability key>", "updrafts": [{"x0", "x1", "top_y", "up_speed", "accel"}]}}. Every key but the ids'
-// kinds and positions is optional; unknown keys are errors.
+// "size": [w, h], "loot", "charm": "<charm key>"}], "hazards": [{"id", "min": [x, y], "max": [x, y], "damage", "pogo"}],
+// "bulbs": [{"id", "at": [x, y], "radius"}], "arena": {"keeper", "x0", "x1", "floor_y", "enter_x", "enter_y0",
+// "enter_y1", "home": [x, y], "requires": "<ability key>", "updrafts": [{"x0", "x1", "top_y", "up_speed", "accel"}]}}.
+// Every key but the ids' kinds and positions is optional; unknown keys are errors.
 bool parse_combat_layout(const json::Value& v, CombatLayout& out, json::Diag& diag);
 
 // =============================================================================================

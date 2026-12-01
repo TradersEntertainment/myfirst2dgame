@@ -1069,6 +1069,186 @@ void test_probe_reads(Suite& s) {
     s.expect(again.probe_hash == strip.probe_hash, "one hash");
 }
 
+// ---- the help strip (the director's ruling, 2026-12-01): only what the moment teaches ----
+
+bool has_line(const stdemo::PlayView& v, stdemo::PlayVerb verb, stdemo::PlayHelpWhy why) {
+    for (std::int32_t i = 0; i < v.hud.help_count; ++i) {
+        const stdemo::PlayHelpLine& l = v.hud.help[static_cast<std::size_t>(i)];
+        if (l.verb == verb && l.why == why) return true;
+    }
+    return false;
+}
+
+const stdemo::PlayHelpLine* line_of(const stdemo::PlayView& v, stdemo::PlayVerb verb) {
+    for (std::int32_t i = 0; i < v.hud.help_count; ++i) {
+        if (v.hud.help[static_cast<std::size_t>(i)].verb == verb) return &v.hud.help[static_cast<std::size_t>(i)];
+    }
+    return nullptr;
+}
+
+// What breaks the ruling in this frame: more than four lines, a verb twice, a line while the forge's page is open or her
+// light is out, an empty text, a fade outside 0 - 1, a line whose reason does not hold.
+std::int32_t help_mistakes(const FeelLab& lab, const stdemo::PlayView& v) {
+    const stdemo::PlayHud& h = v.hud;
+    const stdemo::LabPlay& play = lab.play();
+    const st::LaleCombat& her = play.her();
+    const st::Vec2 at = lab.body().pos;
+    std::int32_t bad = h.help_count > stdemo::play_view_max_help ? 1 : 0;
+    if (h.help_count > 0 && (play.forge_open() || her.act == st::HerAct::LightOut)) ++bad;
+    for (std::int32_t i = 0; i < h.help_count && i < stdemo::play_view_max_help; ++i) {
+        const stdemo::PlayHelpLine& l = h.help[static_cast<std::size_t>(i)];
+        for (std::int32_t k = 0; k < i; ++k) bad += h.help[static_cast<std::size_t>(k)].verb == l.verb ? 1 : 0;
+        if (!(l.alpha > 0.0f && l.alpha <= 1.0f) || l.keys.empty() || l.tr.empty() || l.en.empty()) ++bad;
+        bool holds = true;
+        switch (l.why) {
+            case stdemo::PlayHelpWhy::Start: holds = play.chapter_steps() < static_cast<std::uint32_t>(stdemo::play_view_help_steps); break;
+            case stdemo::PlayHelpWhy::FoeNear: {
+                holds = h.keeper;
+                const st::CombatWorld& w = play.world();
+                for (std::int32_t f = 0; f < w.foe_count; ++f) {
+                    const st::Foe& foe = w.foes[static_cast<std::size_t>(f)];
+                    if (!foe.used || foe.mode == st::FoeMode::Dead || foe.mode == st::FoeMode::Dying) continue;
+                    holds = holds || (std::fabs(foe.pos.x - at.x) <= 6.0f && std::fabs(foe.pos.y - at.y) <= 4.0f);
+                }
+                break;
+            }
+            case stdemo::PlayHelpWhy::Taught:
+                holds = false;
+                for (const stdemo::PlayTeach& t : play.chapter().teach) holds = holds || (t.verb == l.verb && at.x >= t.x0 && at.x <= t.x1);
+                break;
+            case stdemo::PlayHelpWhy::EnergyReady:
+                holds = l.verb == stdemo::PlayVerb::Focus ? her.energy >= play.data().her.focus_cost && her.flames < her.max_flames
+                                                          : her.energy >= play.data().her.wave_cost;
+                break;
+            case stdemo::PlayHelpWhy::LokumTask: {
+                const st::LokumMode lm = play.lokum().mode;
+                holds = play.lokum_on() && l.verb == stdemo::PlayVerb::Lokum &&
+                        (lm == st::LokumMode::Follow || lm == st::LokumMode::Hurry || lm == st::LokumMode::Wait);
+                break;
+            }
+            case stdemo::PlayHelpWhy::AtLamp: holds = h.prompt.forge && l.verb == stdemo::PlayVerb::Forge; break;
+            case stdemo::PlayHelpWhy::AtTownsperson: {
+                const stdemo::PlayTownsperson& p = play.chapter().townsperson;
+                holds = p.present && std::fabs(p.x - at.x) <= p.talk_range;
+                break;
+            }
+        }
+        bad += holds ? 0 : 1;
+    }
+    return bad;
+}
+
+// A committed record replayed with the view every step: frames showing each verb's line, and the frames' mistakes.
+struct HelpSeen {
+    std::array<std::int32_t, stdemo::play_verb_count> frames = {};
+    std::array<std::int32_t, stdemo::play_verb_count> taught = {};   // frames where the line showed as taught there
+    std::int32_t mistakes = 0;
+    std::int32_t most = 0;
+};
+
+bool replay_help(std::string_view name, HelpSeen& seen) {
+    std::string text;
+    if (!read_file(g_data_dir + "/combat_lab_" + std::string(name) + "_replay.txt", text)) return false;
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    if (!stdemo::parse_feel_record(text, r, err)) return false;
+    FeelLab lab;
+    make_lab(lab, st::Vec2{2.0f, 0.0f}, st::Gear{});
+    stdemo::FeelReplay rp;
+    std::string why;
+    if (!rp.begin(r, lab, 0.0f, why)) return false;
+    stdemo::PlayView v;
+    while (!rp.finished()) {
+        rp.step(lab, nullptr);
+        stdemo::play_view(lab, v);
+        seen.mistakes += help_mistakes(lab, v);
+        seen.most = st::max_of(seen.most, v.hud.help_count);
+        for (std::int32_t i = 0; i < v.hud.help_count; ++i) {
+            const stdemo::PlayHelpLine& l = v.hud.help[static_cast<std::size_t>(i)];
+            ++seen.frames[static_cast<std::size_t>(l.verb)];
+            if (l.why == stdemo::PlayHelpWhy::Taught) ++seen.taught[static_cast<std::size_t>(l.verb)];
+        }
+    }
+    return true;
+}
+
+// The director's ruling (2026-12-01): the help strip shows only what the moment teaches - at most four lines, one a
+// verb, each for its reason - and a verb's line fades out once she has used it a few times.
+void test_help_moments(Suite& s) {
+    using stdemo::PlayHelpWhy;
+    using stdemo::PlayVerb;
+    FeelLab lab;
+    s.expect(make_lab(lab, st::Vec2{4.0f, 0.0f}, st::Gear{}), "the lab at lamp_start");
+    stdemo::PlayView v;
+    wait(lab, 10);
+    stdemo::play_view(lab, v);
+    s.expect(v.hud.help_count == 3 && has_line(v, PlayVerb::Move, PlayHelpWhy::Start) && has_line(v, PlayVerb::Jump, PlayHelpWhy::Start) &&
+                 has_line(v, PlayVerb::Forge, PlayHelpWhy::AtLamp) && help_mistakes(lab, v) == 0,
+             "the start at a lit lamp, no foe near: run, jump and U (" + st::fmt_int(v.hud.help_count) + " lines)");
+    // three seconds of walking: the run's line fades out over a second, then stays away
+    std::int32_t guard = 0;
+    while (lab.play().verb_learned_at(PlayVerb::Move) == 0u && guard < 3000) {
+        step(lab, keys(guard % 160 < 80 ? 1.0f : -1.0f, "", false));
+        ++guard;
+    }
+    wait(lab, 60);
+    stdemo::play_view(lab, v);
+    const stdemo::PlayHelpLine* run_line = line_of(v, PlayVerb::Move);
+    s.expect(run_line != nullptr && run_line->alpha > 0.3f && run_line->alpha < 0.7f,
+             "walked 3 s: the run's line fading (alpha " + (run_line != nullptr ? f1(static_cast<double>(run_line->alpha)) : std::string("-")) + ")");
+    wait(lab, 70);
+    stdemo::play_view(lab, v);
+    s.expect(line_of(v, PlayVerb::Move) == nullptr && line_of(v, PlayVerb::Jump) != nullptr, "a second on it is gone; the jump's stays");
+    for (std::int32_t i = 0; i < 3; ++i) {
+        run(lab, 1, 0.0f, "J");
+        wait(lab, 90);
+    }
+    wait(lab, 130);
+    stdemo::play_view(lab, v);
+    s.expect(lab.play().verb_uses(PlayVerb::Jump) >= 3 && line_of(v, PlayVerb::Jump) == nullptr, "three jumps: its line gone too");
+    // U at the lit forge lamp; U and E at the townsperson; none while the forge's page is open
+    walk_to(lab, 13.0f);
+    stdemo::play_view(lab, v);
+    s.expect(has_line(v, PlayVerb::Forge, PlayHelpWhy::AtLamp), "at the lit forge lamp: U, the forge");
+    walk_to(lab, 17.0f);
+    stdemo::play_view(lab, v);
+    s.expect(has_line(v, PlayVerb::Forge, PlayHelpWhy::AtTownsperson) && has_line(v, PlayVerb::Talk, PlayHelpWhy::AtTownsperson),
+             "at the townsperson: U and E");
+    run(lab, 1, 0.0f, "G");
+    stdemo::play_view(lab, v);
+    s.expect(lab.play().forge_open() && v.hud.help_count == 0, "the forge's page open: no lines");
+    s.expect(help_mistakes(lab, v) == 0, "every line for its reason");
+    // where the chapter teaches the dash (36 - 44: the second beetle's patrol) and the parry (50 - 62: the crow)
+    FeelLab dash;
+    make_lab(dash, st::Vec2{37.0f, 0.0f}, st::Gear{});
+    wait(dash, 10);
+    stdemo::play_view(dash, v);
+    s.expect(has_line(v, PlayVerb::Dash, PlayHelpWhy::Taught) && has_line(v, PlayVerb::Strike, PlayHelpWhy::FoeNear) &&
+                 v.hud.help_count == stdemo::play_view_max_help && help_mistakes(dash, v) == 0,
+             "in the dash's place by a beetle: strike, dash, run, jump (four lines, no more)");
+    FeelLab parry;
+    make_lab(parry, st::Vec2{52.0f, 0.0f}, st::Gear{});
+    wait(parry, 10);
+    stdemo::play_view(parry, v);
+    s.expect(has_line(v, PlayVerb::Parry, PlayHelpWhy::Taught), "under the crow: the parry, as the chapter teaches it there");
+    // the records: Q near Lokum's tasks, F and R when the energy allows, the parry taught in the arena, never a wrong line
+    HelpSeen lok;
+    HelpSeen kee;
+    s.expect(replay_help("lokum", lok) && replay_help("keeper", kee), "the lokum and keeper records replay with the view");
+    const auto at = [](const HelpSeen& h, PlayVerb verb) { return h.frames[static_cast<std::size_t>(verb)]; };
+    out("  help: lokum record Q " + st::fmt_int(at(lok, PlayVerb::Lokum)) + " frames; keeper record F " + st::fmt_int(at(kee, PlayVerb::Focus)) +
+        ", R " + st::fmt_int(at(kee, PlayVerb::Wave)) + ", strike " + st::fmt_int(at(kee, PlayVerb::Strike)) + ", parry taught " +
+        st::fmt_int(kee.taught[static_cast<std::size_t>(PlayVerb::Parry)]) + " frames; at most " + st::fmt_int(st::max_of(lok.most, kee.most)) +
+        " lines\n");
+    s.expect(at(lok, PlayVerb::Lokum) > 0 && lok.mistakes == 0 && lok.most <= stdemo::play_view_max_help,
+             "lokum: Q near his tasks (" + st::fmt_int(at(lok, PlayVerb::Lokum)) + " frames), every line for its reason");
+    s.expect(at(kee, PlayVerb::Focus) + at(kee, PlayVerb::Wave) > 0 && kee.taught[static_cast<std::size_t>(PlayVerb::Parry)] > 0 &&
+                 kee.mistakes == 0 && kee.most <= stdemo::play_view_max_help,
+             "keeper: F / R when the energy allows (" + st::fmt_int(at(kee, PlayVerb::Focus)) + " / " + st::fmt_int(at(kee, PlayVerb::Wave)) +
+                 " frames), the parry taught in its arena (" + st::fmt_int(kee.taught[static_cast<std::size_t>(PlayVerb::Parry)]) +
+                 "), every line for its reason");
+}
+
 // The world view at the chapter's start and in the fights: design 16's asset ids, stable ids, the camera's culling, no drop.
 void test_view(Suite& s) {
     FeelLab lab;
@@ -1104,10 +1284,14 @@ void test_view(Suite& s) {
         }
     }
     s.expect(same, "an id keeps its asset");
-    // the help strip and the forge's lines
+    // the help strip at the start: the movement's lines, the strike's (the moth 5 m ahead); the pause screen's full list
+    s.expect(has_line(v, stdemo::PlayVerb::Move, stdemo::PlayHelpWhy::Start) && has_line(v, stdemo::PlayVerb::Jump, stdemo::PlayHelpWhy::Start) &&
+                 has_line(v, stdemo::PlayVerb::Strike, stdemo::PlayHelpWhy::FoeNear) && v.hud.help_count <= stdemo::play_view_max_help &&
+                 help_mistakes(lab, v) == 0,
+             "the help strip at the start: run and jump (the start), strike (the moth near); " + st::fmt_int(v.hud.help_count) + " lines");
     std::vector<stdemo::PlayLine> help;
     stdemo::play_help_lines(help);
-    s.expect(help.size() >= 10u && !help[0].tr.empty() && !help[0].en.empty() && v.hud.help_shown, "the help strip: every verb, Turkish first");
+    s.expect(help.size() >= 10u && !help[0].tr.empty() && !help[0].en.empty(), "the pause screen's list: every verb, Turkish first");
 }
 
 // The records' digests (engineer B, 2026-12-01; native/demo/Makefile DIGEST_LAB_*): every configuration plays each to
@@ -1256,7 +1440,8 @@ void test_view_fights(Suite& s) {
     std::int32_t most_glows = 0;
     std::int32_t dropped = 0;
     std::int32_t sunk = 0;
-    std::int32_t help_over_bars = 0;
+    std::int32_t help_wrong = 0;          // a line whose reason does not hold, more than four, one verb twice
+    std::int32_t help_frames = 0;
     std::int32_t pill_in_air = 0;
     stdemo::PlayView v;
     st::CombatView cv;
@@ -1267,7 +1452,8 @@ void test_view_fights(Suite& s) {
         most_parts = st::max_of(most_parts, v.part_count);
         most_glows = st::max_of(most_glows, v.glow_count);
         dropped += v.dropped;
-        help_over_bars += v.hud.keeper && v.hud.help_shown ? 1 : 0;
+        help_wrong += help_mistakes(lab, v);
+        help_frames += v.hud.help_count > 0 ? 1 : 0;
         pill_in_air += v.hud.prompt.interact != stdemo::PlayInteract::None && !st::body_grounded(lab.body()) ? 1 : 0;
         std::int32_t kp = 0;
         for (std::int32_t i = 0; i < v.part_count; ++i) {
@@ -1299,8 +1485,9 @@ void test_view_fights(Suite& s) {
     s.expect(keeper_parts && gates, "05:17 Golge Bekcisi as its five parts (pk_keeper1_*), the arena's gates risen");
     s.expect(sunk == 0, "its parts stand on its feet in every frame (" + st::fmt_int(sunk) + " below)");
     s.expect(bars, "its health and name on the HUD while its fight is on");
-    s.expect(help_over_bars == 0 && pill_in_air == 0, "the help strip never over its bars (" + st::fmt_int(help_over_bars) +
-                                                          "); E's pill only while she stands (" + st::fmt_int(pill_in_air) + " frames)");
+    s.expect(help_wrong == 0 && help_frames > 0 && pill_in_air == 0,
+             "the help strip: at most four lines, one a verb, each for its reason (" + st::fmt_int(help_frames) + " frames with lines, " +
+                 st::fmt_int(help_wrong) + " wrong); E's pill only while she stands (" + st::fmt_int(pill_in_air) + " frames)");
     s.expect(slash, "her slash: copper at staff level 1, 0 - 14 steps old");
     s.expect(dropped == 0 && most_parts < stdemo::play_view_max_parts && most_glows < stdemo::play_view_max_glows,
              "nothing dropped (the most parts in a frame " + st::fmt_int(most_parts) + ", glows " + st::fmt_int(most_glows) + ")");
@@ -1392,7 +1579,7 @@ std::string frame_json(const FeelLab& lab, std::int32_t at) {
          ", \"keeper_name_en\": " + quoted(h.keeper_name_en) + ", \"sparks\": " + st::fmt_int(h.sparks) + ", \"sparks_shown\": " +
          (h.sparks_shown ? "true" : "false") + ", \"cores\": " + st::fmt_int(h.cores) + ", \"fragments\": " + st::fmt_int(h.fragments) +
          ", \"prompt\": " + quoted(stdemo::play_interact_name(h.prompt.interact)) + ", \"prompt_at\": " + v3(h.prompt.at) + ", \"forge_prompt\": " +
-         (h.prompt.forge ? "true" : "false") + ", \"help_shown\": " + (h.help_shown ? "true" : "false") + "}";
+         (h.prompt.forge ? "true" : "false") + ", \"help_count\": " + st::fmt_int(h.help_count) + "}";
     j += ", \"forge\": [";
     std::vector<stdemo::PlayLine> lines;
     stdemo::play_forge_lines(lab.play().forge(), lines);
@@ -1401,10 +1588,11 @@ std::string frame_json(const FeelLab& lab, std::int32_t at) {
              ", \"en\": " + quoted(lines[i].en) + ", \"can\": " + (lines[i].can_act ? "true" : "false") + "}";
     }
     j += "], \"help\": [";
-    std::vector<stdemo::PlayLine> help;
-    if (h.help_shown) stdemo::play_help_lines(help);
-    for (std::size_t i = 0; i < help.size(); ++i) {
-        j += std::string(i > 0 ? ", " : "") + "{\"tr\": " + quoted(help[i].tr) + ", \"en\": " + quoted(help[i].en) + "}";
+    for (std::int32_t i = 0; i < h.help_count; ++i) {
+        const stdemo::PlayHelpLine& l = h.help[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"verb\": " + quoted(stdemo::play_verb_key(l.verb)) + ", \"why\": " +
+             quoted(stdemo::play_help_why_name(l.why)) + ", \"keys\": " + quoted(l.keys) + ", \"tr\": " + quoted(l.tr) + ", \"en\": " +
+             quoted(l.en) + ", \"alpha\": " + num(l.alpha) + "}";
     }
     j += "]}}";
     return j;
@@ -1489,6 +1677,7 @@ int main(int argc, char** argv) {
         {"record_death", test_record_death},
         {"record_dungeon", test_record_dungeon},
         {"view_fights", test_view_fights},
+        {"help_moments", test_help_moments},
     };
     Suite s;
     std::int32_t run_count = 0;

@@ -828,10 +828,8 @@ void lamps_of_this_step(Fight& F) {
 
 // ---- the arena (5.7) ----
 
-bool entered_arena(const ArenaDef& a, Vec2 feet) {
-    if (a.enter_x - a.x0 <= a.x1 - a.enter_x) return feet.x >= a.enter_x && feet.x <= a.x1;
-    return feet.x <= a.enter_x && feet.x >= a.x0;
-}
+// past enter_x going in, and her feet on or near its floor (st_boss arena_entered: a storey above or below never wakes it)
+bool entered_arena(const ArenaDef& a, Vec2 feet) { return arena_entered(a, feet); }
 
 void respawn(Fight& F) {
     LaleCombat& her = F.her;
@@ -1237,6 +1235,15 @@ bool parse_combat_layout(const json::Value& v, CombatLayout& out, json::Diag& di
             float size[2] = {0.0f, 0.0f};
             if (f.floats("size", size, 2, false)) s.size = Vec2{size[0], size[1]};
             s.loot = f.int32("loot", -1);
+            if (const json::Value* c = f.opt("charm")) {
+                CharmId charm = CharmId::QuickMainspring;
+                if (!c->is_string() || !charm_from_key(c->as_string(), charm)) {
+                    diag.error(*c, "combat.breakables[].charm must be a charm key (quick_mainspring, mirror_gear, ember_cloak, "
+                                   "heavy_hammer, spark_magnet, last_breath_bell)");
+                } else {
+                    s.charm = static_cast<std::int32_t>(charm);
+                }
+            }
             f.finish();
             next.breakables.push_back(s);
         }
@@ -1285,6 +1292,13 @@ bool parse_combat_layout(const json::Value& v, CombatLayout& out, json::Diag& di
             a.x1 = max_of(x0, x1);
             a.floor_y = f.num("floor_y", 0.0f);
             a.enter_x = f.num("enter_x", a.x0 + 1.0f);
+            // her feet's height band for the start (a chapter with storeys); either end alone keeps the other's default
+            if (f.has("enter_y0") || f.has("enter_y1")) {
+                a.has_enter_y = true;
+                a.enter_y0 = f.num("enter_y0", a.floor_y - arena_enter_reach_y);
+                a.enter_y1 = f.num("enter_y1", a.floor_y + arena_enter_reach_y);
+                if (!(a.enter_y0 < a.enter_y1)) diag.error(*arena, "combat.arena.enter_y0 must lie below enter_y1");
+            }
             float home[2] = {0.5f * (a.x0 + a.x1), a.floor_y};
             if (f.floats("home", home, 2, false)) a.keeper_home = Vec2{home[0], home[1]};
             a.keeper_home = Vec2{home[0], home[1]};

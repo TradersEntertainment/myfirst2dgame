@@ -424,7 +424,7 @@ struct LootTuning {
     std::int32_t niche_lo = 15;             // a hidden niche 15 - 30
     std::int32_t niche_hi = 30;
     std::int32_t pogo_spring = 5;
-    std::int32_t guardian_cores = 1;        // mainspring cores: a guardian 1, a keeper 1
+    std::int32_t guardian_cores = 0;        // mainspring cores: a guardian 0 (a dungeon's core is its bell's), a keeper 1
     std::int32_t keeper_cores = 1;
     std::int32_t elder_fragments = 1;       // a marked elder: one mainspring fragment (three make a core: gear.json)
 };
@@ -507,6 +507,9 @@ struct BreakableSpawn {
     Vec2 at;                                // bottom centre
     Vec2 size;                              // zero: the kind's
     std::int32_t loot = -1;                 // sparks; < 0: rolled in the kind's range (crate 2 - 6, niche 15 - 30)
+    // a found charm it holds (8.3: a hidden niche), CharmId or -1: the loop gives it to the gear when it breaks, once
+    // (the gear owns it from then on: broken again in a later sitting it gives nothing more). "charm": "<charm key>"
+    std::int32_t charm = -1;
 };
 
 struct Breakable {

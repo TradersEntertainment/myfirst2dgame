@@ -1962,6 +1962,20 @@ std::int32_t keeper_beat_length(const KeeperState& k, const KeeperDef& d, const 
     return boss_detail::scaled_steps(b->steps, mult, k.tempo_milli, cap);
 }
 
+void arena_entry_band(const ArenaDef& a, float& y0, float& y1) {
+    y0 = a.has_enter_y ? a.enter_y0 : a.floor_y - arena_enter_reach_y;
+    y1 = a.has_enter_y ? a.enter_y1 : a.floor_y + arena_enter_reach_y;
+}
+
+bool arena_entered(const ArenaDef& a, Vec2 feet) {
+    float y0 = 0.0f;
+    float y1 = 0.0f;
+    arena_entry_band(a, y0, y1);
+    if (feet.y < y0 || feet.y > y1) return false;   // a storey above or below its floor
+    if (a.enter_x - a.x0 <= a.x1 - a.enter_x) return feet.x >= a.enter_x && feet.x <= a.x1;
+    return feet.x <= a.enter_x && feet.x >= a.x0;
+}
+
 void keeper_begin(KeeperState& k, std::int32_t def_index, const KeeperDef& d, const KeeperFramework& fw,
                   const ArenaDef& a, std::uint64_t seed, std::uint32_t step, CombatEvents& events) {
     k = KeeperState{};

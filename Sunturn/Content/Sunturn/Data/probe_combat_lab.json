@@ -719,7 +719,7 @@
   "talk_range": 2.2
  },
  "combat": {
-  "about": "the fight's data (Shell/Demo/st_play.h read_probe_play): foes, breakables, the pogo chain, ground lamps, the weight plate and its door, the Time Bridge (woken by the dungeon's bell), the turning platform, the keeper's and the guardian's arenas, Lokum and his hour, the tower lamp",
+  "about": "the fight's data (Shell/Demo/st_play.h read_probe_play): foes, breakables, the pogo chain, ground lamps, the weight plate and its door, the Time Bridge (woken by the dungeon's bell), the turning platform, the keeper's and the guardian's arenas, Lokum and his hour, the tower lamp; where the chapter teaches the dash and the parry (teach: the help strip shows their lines there; presentation, not hashed)",
   "seed": 11,
   "lokum": {
    "at": [
@@ -957,6 +957,29 @@
     0.0
    ]
   },
-  "tower_lamp": "lamp_tower"
+  "tower_lamp": "lamp_tower",
+  "teach": [
+   {
+    "verb": "dash",
+    "x": [
+     36.0,
+     44.0
+    ]
+   },
+   {
+    "verb": "parry",
+    "x": [
+     50.0,
+     62.0
+    ]
+   },
+   {
+    "verb": "parry",
+    "x": [
+     86.0,
+     114.0
+    ]
+   }
+  ]
  }
 }

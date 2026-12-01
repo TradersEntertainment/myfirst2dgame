@@ -10,7 +10,7 @@ projection), from the lab's own data only:
     pieces do not exist yet; the box is turned by the part's own rotation and named by its asset id), the slash arc in
     its staff level's tint, the rings, the fight's glows (sparks of light, embers, the candle), and the HUD as the shell
     is to draw it (her flames and the energy bar top left, the keeper's health and poise bars at the bottom centre, the
-    spark count for 3 s after it changes, E's prompt, the forge's panel, the help strip).
+    spark count for 3 s after it changes, E's prompt, the forge's panel, the help strip's lines of the moment).
 
 A sketch of what the shell must draw and where, NOT a lighting prediction.
 
@@ -333,13 +333,17 @@ def draw_frame(fr, probe, out_path, title):
             if y > 910:
                 break
     if fr['view']['help']:
-        # design 2's one layout: each verb's Turkish line, its English under it (dimmer)
-        y = 1080 - 31 * len(fr['view']['help']) - 20
-        d.rounded_rectangle([1300, y - 10, 1905, 1072], 10, fill=(16, 14, 12, 170))
+        # the director's ruling (2026-12-01): only the moment's lines, at most four, one verb a line
+        # ("Shift  atıl · dash"), each faded by its alpha; the reason is the draft's own small note (not drawn in game)
+        y = 1080 - 24 * len(fr['view']['help']) - 24
         for ln in fr['view']['help']:
-            d.text((1312, y), ln['tr'], fill=(236, 228, 214, 255), font=F14)
-            d.text((1330, y + 15), ln['en'], fill=(168, 160, 148, 255), font=F12)
-            y += 31
+            a = max(0.0, min(1.0, ln['alpha']))
+            text = '%s  %s · %s' % (ln['keys'], ln['tr'], ln['en'])
+            w = d.textlength(text, font=F16)
+            d.rounded_rectangle([1880 - w - 16, y - 3, 1888, y + 20], 8, fill=(16, 14, 12, int(170 * a)))
+            d.text((1880 - w - 8, y), text, fill=(240, 232, 218, int(255 * a)), font=F16)
+            d.text((1880 - w - 120, y + 3), '(%s)' % ln['why'], fill=(150, 150, 150, int(200 * a)), font=F12)
+            y += 24
     # the draft's own caption (not the HUD)
     d.text((40, 1040), title, fill=(255, 255, 255, 200), font=F16)
     img.save(out_path)

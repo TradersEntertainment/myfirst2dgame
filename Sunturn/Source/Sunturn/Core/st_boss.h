@@ -266,16 +266,32 @@ struct ArenaUpdraft {
     float accel = 30.0f;                    // [arch]
 };
 
+// Her feet's reach above and below the arena's floor within which its fight may begin (the default band of
+// ArenaDef::enter_y0 / enter_y1). [arch] (integration B, 2026-12-01, the director: a keeper never wakes from a storey
+// above or below its floor)
+constexpr float arena_enter_reach_y = 2.5f;
+
 struct ArenaDef {
     std::string keeper;                     // the KeeperDef id
     float x0 = 0.0f;                        // the gates' x (her side and the far side)
     float x1 = 0.0f;
     float floor_y = 0.0f;
     float enter_x = 0.0f;                   // the fight starts when her feet pass this x going in (x0 < enter < x1)
+    // ... and only while her feet's y lies within [enter_y0, enter_y1]: "enter_y0" / "enter_y1" in "arena"
+    // (has_enter_y), else floor_y -/+ arena_enter_reach_y (arena_entry_band)
+    bool has_enter_y = false;
+    float enter_y0 = 0.0f;
+    float enter_y1 = 0.0f;
     Vec2 keeper_home;                       // its feet at the start
     std::int32_t requires_ability = -1;     // AbilityId (V: the Gundondu Muhru) or -1; without it the gate stays shut
     std::vector<ArenaUpdraft> updrafts;
 };
+
+// The band of her feet's y within which the arena's fight may begin: enter_y0 / enter_y1 when the data gives them,
+// else its floor -/+ arena_enter_reach_y.
+void arena_entry_band(const ArenaDef& a, float& y0, float& y1);
+// Her feet have passed enter_x going in (and stand inside x0 - x1) within the entry band: the fight may begin.
+bool arena_entered(const ArenaDef& a, Vec2 feet);
 
 // One gate as the loop builds it (real geometry: a wall from bottom to bottom + height while solid). The wall exists
 // from the first rising step until the sink begins, so she can never leave over a half-risen gate; the mesh rises and

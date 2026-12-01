@@ -478,7 +478,7 @@
     }
   },
   "loot": {
-    "about": "Sun sparks a thing breaks into (8.1): moth 3, crow 4, beetle 5, elder 12, guardian 25, keeper 40, a crate 2 - 6, a niche 15 - 30, a pogo spring 5 (x1.4 with Kivilcim Miknatisi); mainspring cores: a guardian 1, a keeper 1; a marked elder: a fragment (gear.json: three make a core).",
+    "about": "Sun sparks a thing breaks into (8.1): moth 3, crow 4, beetle 5, elder 12, guardian 25, keeper 40, a crate 2 - 6, a niche 15 - 30, a pogo spring 5 (x1.4 with Kivilcim Miknatisi); mainspring cores: a keeper 1, a guardian 0 (the director, 2026-12-01: a dungeon's one core comes from its Memory Bell, rung after its guardian falls; guardian_cores is not read: each keeper's and guardian's own reward_cores is); a marked elder: a fragment (gear.json: three make a core).",
     "moth": 3,
     "crow": 4,
     "beetle": 5,
@@ -490,7 +490,7 @@
     "niche_lo": 15,
     "niche_hi": 30,
     "pogo_spring": 5,
-    "guardian_cores": 1,
+    "guardian_cores": 0,
     "keeper_cores": 1,
     "elder_fragments": 1
   },

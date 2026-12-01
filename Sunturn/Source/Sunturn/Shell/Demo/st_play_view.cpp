@@ -613,6 +613,99 @@ void add_keeper(Out& o, const st::KeeperView& kv, const st::KeeperDef& kd, float
 
 namespace view_detail {
 
+// ---- the help strip (the director's ruling, 2026-12-01): only what the moment teaches ----
+
+struct HelpText {
+    std::string_view keys;
+    std::string_view tr;
+    std::string_view en;
+};
+
+// one line a verb, in PlayVerb's order: its keys, the Turkish, the English
+constexpr std::array<HelpText, play_verb_count> help_texts = {{
+    {"A / D", "ko\xC5\x9F", "run"},
+    {"Bo\xC5\x9Fluk", "z\xC4\xB1pla", "jump"},
+    {"Sol t\xC4\xB1k", "vur", "strike"},
+    {"Shift", "at\xC4\xB1l", "dash"},
+    {"Sol t\xC4\xB1k", "darbeyi kar\xC5\x9F\xC4\xB1la", "parry the blow"},
+    {"F bas\xC4\xB1l\xC4\xB1", "odaklan", "focus"},
+    {"R", "g\xC3\xBCne\xC5\x9F hilali", "sun crescent"},
+    {"Q", "kabu\xC4\x9Fu g\xC3\xB6nder", "send the shell"},
+    {"E", "konu\xC5\x9F", "talk"},
+    {"U", "at\xC3\xB6lye", "the forge"},
+}};
+
+// The moment's lines, most urgent first, at most four, one a verb: 1. the strike when a foe is near (or the keeper's
+// fight is on); 2. the dash, the parry ... where the chapter teaches them (combat "teach"); 3. the movement in the
+// chapter's first minute; 4. Q near Lokum's tasks (a weight plate, a beetle his shell can flip) while he can be sent;
+// 5. U at a lit lamp or the townsperson, E at the townsperson; 6. F when the energy allows a flame back, R when it allows
+// the wave and a foe is within 12 m. A verb she has used play_verb_learn_uses times fades out over
+// play_view_help_fade_steps, then stays away.
+void help_strip(const LabPlay& play, const st::BodyMotion& body, const st::CombatData& d, PlayHud& hud) {
+    hud.help_count = 0;
+    const st::LaleCombat& her = play.her();
+    if (play.forge_open() || her.act == st::HerAct::LightOut || hud.fade > 0.0f) return;
+    const std::uint32_t t = play.chapter_steps();
+    auto add = [&](PlayVerb verb, PlayHelpWhy why) {
+        if (hud.help_count >= play_view_max_help) return;
+        for (std::int32_t i = 0; i < hud.help_count; ++i) {
+            if (hud.help[idx(i)].verb == verb) return;   // one line a verb
+        }
+        float alpha = 1.0f;
+        const std::uint32_t learned = play.verb_learned_at(verb);
+        if (learned > 0u) {
+            const std::uint32_t since = t >= learned ? t - learned : 0u;
+            if (since >= static_cast<std::uint32_t>(play_view_help_fade_steps)) return;   // learned: gone
+            alpha = 1.0f - static_cast<float>(since) / static_cast<float>(play_view_help_fade_steps);
+        }
+        const HelpText& text = help_texts[static_cast<std::size_t>(verb)];
+        PlayHelpLine& l = hud.help[idx(hud.help_count)];
+        l.verb = verb;
+        l.why = why;
+        l.keys = text.keys;
+        l.tr = text.tr;
+        l.en = text.en;
+        l.alpha = alpha;
+        ++hud.help_count;
+    };
+    // what is near her: a foe awake (or the keeper's fight), a weight plate, a beetle his shell can flip
+    const st::CombatWorld& w = play.world();
+    bool foe_near = hud.keeper;
+    bool wave_target = hud.keeper;
+    bool lokum_task = false;
+    for (std::int32_t i = 0; i < w.foe_count; ++i) {
+        const st::Foe& f = w.foes[idx(i)];
+        if (!f.used || f.mode == st::FoeMode::Dead || f.mode == st::FoeMode::Dying) continue;
+        const float dx = std::fabs(f.pos.x - body.pos.x);
+        const float dy = std::fabs(f.pos.y - body.pos.y);
+        foe_near = foe_near || (dx <= 6.0f && dy <= 4.0f);
+        wave_target = wave_target || (dx <= 12.0f && dy <= 4.0f);
+        lokum_task = lokum_task || (f.kind == st::FoeKind::Beetle && f.armour && f.mode != st::FoeMode::Flipped && dx <= 6.0f && dy <= 2.0f);
+    }
+    for (const st::LokumPlate& p : play.chapter().plates) {
+        const float cx = 0.5f * (p.box.lo.x + p.box.hi.x);
+        lokum_task = lokum_task || (std::fabs(cx - body.pos.x) <= 6.0f && std::fabs(p.box.lo.y - body.pos.y) <= 2.0f);
+    }
+    // ... and only while he can be sent (walking with her or waiting): on a plate, Q would call him back
+    const st::LokumMode lm = play.lokum().mode;
+    lokum_task = lokum_task && play.lokum_on() && (lm == st::LokumMode::Follow || lm == st::LokumMode::Hurry || lm == st::LokumMode::Wait);
+    if (foe_near) add(PlayVerb::Strike, PlayHelpWhy::FoeNear);
+    for (const PlayTeach& taught : play.chapter().teach) {
+        if (body.pos.x >= taught.x0 && body.pos.x <= taught.x1) add(taught.verb, PlayHelpWhy::Taught);
+    }
+    if (t < static_cast<std::uint32_t>(play_view_help_steps)) {
+        add(PlayVerb::Move, PlayHelpWhy::Start);
+        add(PlayVerb::Jump, PlayHelpWhy::Start);
+    }
+    if (lokum_task) add(PlayVerb::Lokum, PlayHelpWhy::LokumTask);
+    const PlayTownsperson& person = play.chapter().townsperson;
+    const bool at_person = person.present && std::fabs(person.x - body.pos.x) <= person.talk_range;
+    if (hud.prompt.forge) add(PlayVerb::Forge, at_person ? PlayHelpWhy::AtTownsperson : PlayHelpWhy::AtLamp);
+    if (hud.prompt.interact == PlayInteract::Talk) add(PlayVerb::Talk, PlayHelpWhy::AtTownsperson);
+    if (her.energy >= d.her.focus_cost && her.flames < her.max_flames) add(PlayVerb::Focus, PlayHelpWhy::EnergyReady);
+    if (her.energy >= d.her.wave_cost && wave_target) add(PlayVerb::Wave, PlayHelpWhy::EnergyReady);
+}
+
 void build_view(const FeelLab& lab, PlayView& v) {
     v.on = false;
     v.region = 0;
@@ -1149,8 +1242,8 @@ void build_view(const FeelLab& lab, PlayView& v) {
     }
     const PlayTownsperson& t = ch.townsperson;
     hud.prompt.forge = play.forge_lamp() >= 0 || (t.present && std::fabs(t.x - body.pos.x) <= t.talk_range && play.region_def(play.region()).seam.empty());
-    // the help strip in the first minute, but never over a keeper's bars or the forge's page
-    hud.help_shown = clock < static_cast<std::uint32_t>(play_view_help_steps) && !hud.keeper && !play.forge_open();
+    // the help strip: the moment's lines (the director's ruling, 2026-12-01)
+    help_strip(play, body, d, hud);
 }
 
 }  // namespace view_detail
@@ -1168,7 +1261,7 @@ void split_line(std::string_view text, bool english_only, std::string& tr, std::
         en = std::string(text);
         return;
     }
-    const std::string_view sep = " \xC2\xB7 ";   // " · " joins the two languages (gear.json's rule)
+    const std::string_view sep = " \xC2\xB7 ";   // " <middle dot> " joins the two languages (gear.json's rule)
     const std::size_t at = text.find(sep);
     if (at == std::string_view::npos) {
         tr = std::string(text);
@@ -1203,7 +1296,7 @@ void play_forge_lines(const st::ForgePage& page, std::vector<PlayLine>& out) {
         view_detail::add_line(out, PlayLineRole::Detail, r.sentence, en, r.can_act);
         std::string level_price = r.level;
         if (!r.price.empty()) {
-            // the level and the price on one detail line, each language with its own (the price "TR · EN" too)
+            // the level and the price on one detail line, each language with its own (the price "TR <middle dot> EN" too)
             std::string ltr;
             std::string len;
             std::string ptr;
@@ -1224,6 +1317,19 @@ void play_forge_lines(const st::ForgePage& page, std::vector<PlayLine>& out) {
         if (selected && !r.can_act) view_detail::add_line(out, PlayLineRole::Reason, r.reason, en, false);
     }
     view_detail::add_line(out, PlayLineRole::Help, page.help, en);
+}
+
+std::string_view play_help_why_name(PlayHelpWhy w) {
+    switch (w) {
+        case PlayHelpWhy::Start: return "start";
+        case PlayHelpWhy::FoeNear: return "foe_near";
+        case PlayHelpWhy::Taught: return "taught";
+        case PlayHelpWhy::EnergyReady: return "energy";
+        case PlayHelpWhy::LokumTask: return "lokum_task";
+        case PlayHelpWhy::AtLamp: return "at_lamp";
+        case PlayHelpWhy::AtTownsperson: return "at_townsperson";
+    }
+    return "?";
 }
 
 void play_help_lines(std::vector<PlayLine>& out) {
