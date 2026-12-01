@@ -141,61 +141,81 @@ def smoothstep(a, b, x):
 
 # -- the light pictures (linear values, stored sRGB, grey: the slot's factor gives the colour) ----------------------
 
+def _streaks(size, seed, cells=46):
+    """Fine streaks along u (lines of constant v), each fading in and out along u: the motion of a sweep."""
+    lines = 0.80 + 0.20 * stretch(noise1(size, cells, seed, 3))[:, None]
+    fade = 0.45 + 0.55 * noise2(size, size, 5, seed + 1, 2)
+    return 1.0 - (1.0 - lines) * fade
+
+
 def glow_slash(size=256, seed=11):
-    """The slash's light: columns = u along the arc (tail 0 .. head 1), rows = v across (outer cutting edge 0 ..
-    inner edge 1). A white-hot line just inside the cutting edge, a soft body falling off inward, a faint inner rim;
-    the tail dims; fine streaks along the arc (motion), broken here and there."""
+    """The slash's light: columns = u along the arc (tail 0 .. head 1), rows = v across (the cutting edge 0 .. the
+    flame-tongued inner edge 1). A white-hot line just inside the cutting edge, a glowing body that never falls to
+    black (the mesh is opaque: a dark band would read as a solid blade), dimmer toward the tongues; the tail fades
+    (the oldest part of the sweep); fine streaks along the arc."""
     u = (np.arange(size) + 0.5) / size
     v = (np.arange(size) + 0.5) / size
     U, V = np.meshgrid(u, v)
-    edge = 0.06 + 0.94 * np.exp(-((V - 0.03) / 0.055) ** 2) + 0.30 * np.exp(-((V - 0.10) / 0.16) ** 2)
-    edge += 0.10 * np.exp(-((V - 0.55) / 0.30) ** 2) + 0.16 * np.exp(-((1.0 - V) / 0.05) ** 2)
-    along = 0.04 + 0.96 * smoothstep(0.0, 0.85, U) ** 1.6
-    along *= 1.0 - 0.30 * smoothstep(0.95, 1.0, U)
-    # streaks along the arc: lines of constant v, each fading in and out along u
-    streak = 0.55 + 0.45 * noise1(size, 40, seed, 3)[:, None]
-    fade = 0.55 + 0.45 * noise2(size, size, 4, seed + 1, 2)
-    streak = 1.0 - (1.0 - streak) * fade
-    val = np.clip(edge * along * streak, 0.0, 1.0)
-    return srgb(val)
+    core = np.exp(-((V - 0.035) / 0.032) ** 2)
+    body = 0.30 + 0.34 * np.exp(-((V - 0.16) / 0.20) ** 2)
+    inner = 1.0 - 0.38 * smoothstep(0.55, 1.0, V)
+    along = 0.14 + 0.86 * smoothstep(0.0, 0.90, U) ** 1.3
+    val = (0.70 * core + body * inner) * along * (0.82 + 0.18 * _streaks(size, seed))
+    return srgb(np.clip(val, 0.0, 1.0))
 
 
 def glow_wave(size=256, seed=21):
     """The sun-crescent's light: columns = u from the lower tip (0) to the upper tip (1), rows = v from the leading
-    (outer) edge (0) to the trailing (inner) edge (1). A bright leading rim, a warm full body, tongues of light
-    trailing at the inner edge, both tips dimmer."""
+    (outer) edge (0) to the flame-tongued trailing edge (1). A white-hot leading rim, a warm full body, the tongues
+    dimmer, both tips dimmer; streaks along its length."""
     u = (np.arange(size) + 0.5) / size
     v = (np.arange(size) + 0.5) / size
     U, V = np.meshgrid(u, v)
-    rim = np.exp(-((V - 0.04) / 0.07) ** 2)
-    body = 0.30 * np.exp(-((V - 0.35) / 0.32) ** 2)
-    tongues = stretch(noise1(size, 14, seed, 3))[None, :]
-    trail = 0.35 * smoothstep(0.55, 1.0, V) * smoothstep(0.45, 0.85, tongues)
-    tips = np.sin(np.pi * U) ** 0.6
-    streak = 0.86 + 0.14 * noise2(size, size, 24, seed + 1, 2)
-    val = np.clip((0.05 + 0.95 * rim + body + trail) * (0.20 + 0.80 * tips) * streak, 0.0, 1.0)
-    return srgb(val)
+    rim = np.exp(-((V - 0.04) / 0.045) ** 2)
+    body = 0.38 + 0.30 * np.exp(-((V - 0.22) / 0.26) ** 2)
+    inner = 1.0 - 0.42 * smoothstep(0.50, 1.0, V)
+    tips = 0.30 + 0.70 * np.sin(np.pi * U) ** 0.7
+    val = (0.65 * rim + body * inner) * tips * (0.84 + 0.16 * _streaks(size, seed, 34))
+    return srgb(np.clip(val, 0.0, 1.0))
 
 
 def glow_ring(size=256, seed=31):
-    """The shock ring's light: columns = u round the ring, rows = v from the outer (leading) edge (0) to the inner
-    edge (1). The crest burns, the inside fades; the brightness breaks round the ring and fine radial striations show
-    it moving outward."""
+    """The shock ring's light: columns = u round the ring (from behind), rows = v from the outer (leading) edge (0) to
+    the flame-tongued inner edge (1). A white-hot line along the crest, a body that fades inward but never to black,
+    its strength wandering round the ring (never out: the gaps are in the mesh), fine radial striations (it moves
+    outward)."""
     u = (np.arange(size) + 0.5) / size
     v = (np.arange(size) + 0.5) / size
     U, V = np.meshgrid(u, v)
-    crest = np.exp(-((V - 0.18) / 0.11) ** 2)
-    fade = 0.05 + 0.95 * crest + 0.30 * np.exp(-((V - 0.45) / 0.25) ** 2) * (1.0 - V)
-    round_ = 0.03 + 0.97 * ring_breaks(size, seed)[None, :]
-    stria = 0.65 + 0.35 * stretch(noise1(size, 120, seed + 1, 2))[None, :]
-    val = np.clip(fade * round_ * stria, 0.0, 1.0)
-    return srgb(val)
+    crest = np.exp(-((V - 0.16) / 0.07) ** 2)
+    body = 0.30 + 0.28 * np.exp(-((V - 0.28) / 0.24) ** 2)
+    inner = 1.0 - 0.45 * smoothstep(0.50, 1.0, V)
+    round_ = ring_strength(size, seed)[None, :]
+    stria = 0.80 + 0.20 * stretch(noise1(size, 150, seed + 1, 2))[None, :]
+    val = (0.70 * crest + body * inner) * round_ * stria
+    return srgb(np.clip(val, 0.0, 1.0))
 
 
-def ring_breaks(size=256, seed=31):
-    """How much the shock ring burns round its circumference (0..1, u from behind): its picture's brightness and its
-    crest's height both follow it."""
-    return smoothstep(0.30, 0.75, stretch(noise1(size, 9, seed, 3))) ** 1.5
+def ring_strength(size=256, seed=31):
+    """How strongly the shock ring burns round its circumference (0.55..1, u from behind): its picture's brightness
+    and its crest's height both follow it."""
+    return 0.55 + 0.45 * smoothstep(0.15, 0.85, stretch(noise1(size, 7, seed, 3)))
+
+
+def tongues(t, n, seed, depth=0.4, tip=0.3, jitter=0.35):
+    """A modulation (len(t),) in [1 - depth, 1] along t (0..1): n tongues of flame along an edge, irregular in spacing
+    and size. 1 at a tongue's tip, 1 - depth * (0.6..1) at the notch between two. tip: where in its period the tip
+    stands (0.5 a symmetric tongue; less: its tip leans back toward t = 0, a tongue swept behind a moving edge)."""
+    rng = np.random.default_rng(seed)
+    t = np.asarray(t, np.float64)
+    phase = n * t + jitter * (noise1(len(t), 3, seed, 2) - 0.5) * 2.0
+    k = np.floor(phase).astype(np.int64)
+    s = phase - k
+    amp = rng.uniform(0.6, 1.0, int(n) + 4)[np.clip(k + 2, 0, int(n) + 3)]
+    rise = np.clip(s / tip, 0.0, 1.0) ** 0.75
+    fall = np.clip((1.0 - s) / (1.0 - tip), 0.0, 1.0) ** 1.35
+    f = np.where(s < tip, rise, fall)
+    return 1.0 - depth * amp * (1.0 - f)
 
 
 def glow_bulb(size=128, seed=41):
@@ -294,19 +314,16 @@ def paint_soot(size=256, seed=81):
 
 
 def paint_smoke(size=256, seed=91, ang=0.0):
-    """Turned smoke: dark slate with paler wisps running along u (the length of each band of the orb)."""
+    """Turned smoke: charcoal with soft, cloudy paler billows (no strokes: lines along the band read as wood grain)."""
     from . import paint
     rng = np.random.default_rng(seed)
     img = np.empty((size, size, 3), np.float32)
-    img[:] = paint.hexc('#2b2930')
-    n = paint.value_noise(size, size, 5, rng, 4)
-    img *= (0.75 + 0.5 * n)[..., None]
-    k = size / 256.0
-    for _ in range(int(700 * k * k)):
-        x, y = rng.random() * size, rng.random() * size
-        c = paint.hexc('#5a5560') * rng.uniform(0.7, 1.3)
-        paint.stroke(img, x, y, ang + rng.normal(0, 0.12), rng.uniform(20, 60) * k, rng.uniform(2, 6) * k, c,
-                     rng.uniform(0.08, 0.3), wrap=True)
+    img[:] = paint.hexc('#2c2a29')
+    lo = paint.value_noise(size, size, 3, rng, 3)
+    hi = paint.value_noise(size, size, 9, rng, 3)
+    cloud = np.clip(0.55 * lo + 0.45 * hi, 0.0, 1.0)
+    pale = smoothstep(0.45, 0.85, cloud)[..., None]
+    img[:] = img * (0.78 + 0.40 * cloud[..., None]) * (1.0 - 0.55 * pale) + paint.hexc('#625b56') * 0.55 * pale
     return np.clip(img, 0, 1)
 
 
@@ -425,44 +442,77 @@ def recipe(aid, set_name, profile, origin, tags, standin):
 SLASH_R = 1.75          # the outer edge's radius: the sweep's reach (REWORK §15.3: 1.75 / 1.90 m)
 SLASH_LEN = 2.2         # along the outer edge
 SLASH_W = 0.35          # at its widest
-SLASH_PEAK = 0.70       # where along the arc it is widest (the head is fuller than the long thin tail)
+SLASH_PEAK = 0.60       # where along the arc it is widest (the head a little fuller than the tail)
+# the tail frays into thin trailing streaks: (depth inside the cutting edge, width, where it starts along the arc
+# (t < 0: past the tail's tip)), each running along its circle until the crescent's body would meet it
+SLASH_STREAKS = ((0.010, 0.012, -0.26), (0.045, 0.016, -0.19), (0.086, 0.018, -0.13), (0.130, 0.014, -0.08))
+
+
+def _slash_width(t):
+    a = math.log(0.5) / math.log(SLASH_PEAK)
+    tt = np.clip(t, 0.0, 1.0)
+    f = np.sin(np.pi * tt ** a) ** 0.9
+    # the inner edge is not a drawn circle: a slow, slight wave along it (a swept trail)
+    return SLASH_W * f * (1.0 + 0.05 * np.sin(2 * np.pi * 2.3 * tt + 0.7))
 
 
 @recipe('pk_fx_slash_arc', 'combatfx', 'fx', 'custom', ('effect', 'light', 'slash'), False)
 def slash_arc():
     theta = SLASH_LEN / SLASH_R
-    nu = 97
+    nu, nv = 161, 7
     t = np.linspace(0.0, 1.0, nu)
-    a = math.log(0.5) / math.log(SLASH_PEAK)
-    f = np.sin(np.pi * t ** a) ** 1.15
-    f[0] = f[-1] = 0.0
+    w = _slash_width(t)
+    w[0] = w[-1] = 0.0
     phi = theta * (t - 0.5)
-    w = SLASH_W * f
     out = polar(np.full(nu, SLASH_R), phi)
     inn = polar(SLASH_R - w, phi)
-    thick = 0.03 * f
-    s = np.linspace(0.0, 1.0, 9)
-    # very slightly curved in depth: the middle of the arc 6 cm nearer the camera than its tips, the inner edge 3 cm
-    # behind the cutting edge (a shallow cone: the swept surface of a swing)
-    bow = 0.06 * np.sin(np.pi * t)[:, None] - 0.03 * s[None, :]
-    P, v = lens_sheet(out, inn, thick, bow, nu, 9, power=0.75)
-    soup = closed(S.grid(P, t, v, wrap_v=True, smooth=55.0))
+    thick = 0.016 * w / SLASH_W
+    s = np.linspace(0.0, 1.0, nv)
+
+    def bow(tq, depth):
+        # very slightly curved in depth: the middle of the arc 6 cm nearer the camera than its tips, and 3 cm farther
+        # back for every 0.35 m in from the cutting edge (a shallow cone: the swept surface of a swing)
+        return 0.06 * np.sin(np.pi * np.clip(tq, 0.0, 1.0)) - 0.03 * depth / SLASH_W
+    P, v = lens_sheet(out, inn, thick, bow(t[:, None], w[:, None] * s[None, :]), nu, nv, power=0.75)
+    parts = [closed(S.grid(P, t, v, wrap_v=True, smooth=55.0))]
+    # the frayed tail: thin streaks along circles just inside the cutting edge, from past the tail's tip to where the
+    # body widens to them; their light is the body's (u 0.30 .. 0.45 of the picture)
+    tt = np.linspace(0.0, 1.0, 2001)
+    wt = _slash_width(tt)
+    for d, sw, ta in SLASH_STREAKS:
+        clear = np.nonzero(wt > d - sw / 2 - 0.012)[0]
+        tb = float(tt[clear[0]]) if len(clear) else 0.5
+        nk = 48
+        tk = np.linspace(ta, tb, nk)
+        g = np.sin(np.pi * np.linspace(0.0, 1.0, nk)) ** 0.7
+        r_mid = SLASH_R - d
+        o = polar(r_mid + 0.5 * sw * g, theta * (tk - 0.5))
+        i = polar(r_mid - 0.5 * sw * g, theta * (tk - 0.5))
+        sk = np.linspace(0.0, 1.0, 5)
+        depth = (d - 0.5 * sw + sw * (1.0 - sk))[None, :] + 0.0 * tk[:, None]
+        Pk, vk = lens_sheet(o, i, 0.004 * g, bow(tk[:, None], depth), nk, 5, power=0.8)
+        uk = 0.30 + 0.15 * np.linspace(0.0, 1.0, nk)
+        vk = d / SLASH_W + (vk - 0.5) * sw / SLASH_W
+        parts.append(closed(S.grid(Pk, uk, vk, wrap_v=True, smooth=55.0)))
+    soup = S.join(parts)
     images = [('pk_fx_slash_arc_light', 'image/png', png_bytes(glow_slash()))]
     mats = {'emit_slash': glow(STAFF_TINTS['1'], 8.0, tex=0)}
     extra = {'uv': 'u along the arc: 0 at the tail (%.0f deg, below +x) .. 1 at the head (+%.0f deg); v across: 0 at the '
-                   'outer cutting edge .. 1 at the inner edge, on both faces (a fade from the edge reads v; a sweep '
-                   'reads u)' % (-math.degrees(theta) / 2, math.degrees(theta) / 2),
+                   'cutting edge .. 1 at the inner edge, on both faces (a fade from the edge reads v; a sweep reads u); '
+                   'the tail\'s streaks take u 0.30 .. 0.45 (the body\'s light) and v by their depth'
+                   % (-math.degrees(theta) / 2, math.degrees(theta) / 2),
              'arc': {'centre': [0, 0, 0], 'radius': SLASH_R, 'degrees': round(math.degrees(theta), 2),
                      'length': SLASH_LEN, 'width': SLASH_W},
              'tints': dict(STAFF_TINTS), 'life_ms': 120}
-    notes = ('the slash: a thin crescent of light %.2f m along its outer edge (radius %.2f m about the origin, the '
-             'swing\'s centre: her grip), %.2f m at its widest (%.0f %% along, toward the head), sharp at both ends, '
-             'a lens 3 cm thick at most, bowed 6 cm toward the camera; lies in the x-y plane, its middle on +x. '
-             'emit_slash: the picture (white-hot line inside the cutting edge, a body falling off steeply, a dim tail, streaks along the '
-             'arc) x EmissiveFactor (the staff level\'s tint, "tints"; level 1 copper as authored) x EmissiveStrength '
-             '(8 nits as authored; the shell fades it over its 120 ms). The shell scales it by reach / %.2f and turns '
-             'it by the strike\'s angle; turned 180 degrees about x it sweeps the other way.'
-             % (SLASH_LEN, SLASH_R, SLASH_W, 100 * SLASH_PEAK, SLASH_R))
+    notes = ('the slash: a thin crescent of light %.2f m along its cutting edge (a clean circle of radius %.2f m about '
+             'the origin, the swing\'s centre: her grip), %.2f m at its widest (%.0f %% along, toward the head), sharp '
+             'at both ends, its tail fraying into four thin streaks that run on past the tip; a lens 1.6 cm thick at '
+             'most, bowed 6 cm toward the camera; it lies in the x-y plane, its middle on +x. emit_slash: the picture '
+             '(a white-hot line inside the cutting edge, a body that glows all through, dimmer toward the inner edge, '
+             'the tail fading, streaks along the arc) x EmissiveFactor (the staff level\'s tint, "tints"; level 1 '
+             'copper as authored) x EmissiveStrength (8 nits as authored; the shell fades it over its 120 ms). The '
+             'shell scales it by reach / %.2f and turns it by the strike\'s angle; turned 180 degrees about x it '
+             'sweeps the other way.' % (SLASH_LEN, SLASH_R, SLASH_W, 100 * SLASH_PEAK, SLASH_R))
     return dict(slots=[(soup, 'emit_slash')], mats=mats, images=images, extra=extra, notes=notes)
 
 
@@ -472,7 +522,7 @@ def sun_crescent():
     d_out, d_in = 0.62, 0.26    # sagittas: the outer edge bulges 0.62 m, the inner 0.26 m (0.36 m full at the middle)
     r_out = (h * h + d_out * d_out) / (2 * d_out)
     r_in = (h * h + d_in * d_in) / (2 * d_in)
-    nu = 81
+    nu, nv = 121, 7
     t = np.linspace(0.0, 1.0, nu)
     y = -h * np.cos(np.pi * t)
     # both edges are circles through the tips (0, -h) and (0, +h), bulging toward +x (the way it travels)
@@ -482,79 +532,112 @@ def sun_crescent():
     out = np.stack([x_out - x_c, y], -1)
     inn = np.stack([x_in - x_c, y], -1)
     width = x_out - x_in
-    thick = 0.30 * width
-    s = np.linspace(0.0, 1.0, 9)
+    thick = 0.14 * width
+    s = np.linspace(0.0, 1.0, nv)
     bow = 0.05 * np.sin(np.pi * t)[:, None] - 0.02 * s[None, :]
-    P, v = lens_sheet(out, inn, thick, bow, nu, 9, power=0.7)
+    P, v = lens_sheet(out, inn, thick, bow, nu, nv, power=0.7)
     soup = closed(S.grid(P, t, v, wrap_v=True, smooth=55.0))
     images = [('pk_fx_sun_crescent_light', 'image/png', png_bytes(glow_wave()))]
-    mats = {'emit_wave': glow('#ffb84a', 5.5, tex=0)}
+    mats = {'emit_wave': glow('#ffb84a', 4.0, tex=0)}
     extra = {'uv': 'u from the lower tip (0) to the upper tip (1); v from the leading (outer, +x) edge (0) to the '
-                   'trailing (inner) edge (1), on both faces'}
+                   'trailing edge (1), on both faces'}
     notes = ('her sun-crescent wave (REWORK §5.1): a full crescent of light %.2f m tall, %.2f m across at its middle, '
              'its convex edge toward +x (the way it travels at 16 m/s), sharp tips at x %.2f; a lens up to %.0f cm '
-             'thick, bowed 5 cm toward the camera. Origin: the middle of its width at mid-height. emit_wave: a bright '
-             'leading rim, a warm body, tongues trailing at the inner edge, dimmer tips; sun gold, 5.5 nits as authored.'
-             % (2 * h, d_out - d_in, -x_c, 100 * float(thick.max())))
+             'thick, bowed 5 cm toward the camera. Origin: the middle of its width at mid-height. emit_wave: a white-hot '
+             'leading rim, a warm body that glows all through and dims toward the trailing edge and the tips, streaks '
+             'along it; sun gold, 4 nits as authored.' % (2 * h, d_out - d_in, -x_c, 100 * float(thick.max())))
     return dict(slots=[(soup, 'emit_wave')], mats=mats, images=images, extra=extra, notes=notes)
+
+
+RING_GAPS = ((0.07, 0.030), (0.19, 0.022), (0.40, 0.034), (0.57, 0.026), (0.92, 0.030))   # (u centre, width) of
+# the breaks round the shock ring (u from behind); none near u 0.25 or 0.75, the ring's -x and +x sides, which are the
+# keeper's two waves along the floor seen from the side
 
 
 @recipe('pk_fx_shock_ring', 'combatfx', 'fx', 'ground', ('effect', 'light', 'shock'), False)
 def shock_ring():
     r_out, width, crest_h = 1.0, 0.12, 0.06
-    n = 13
-    s = np.linspace(0.0, 1.0, n)            # 0 inner .. 1 outer
-    sp = 0.78
-    yy = np.where(s <= sp, crest_h * np.sin(0.5 * np.pi * np.clip(s / sp, 0, 1)) ** 1.6,
-                  crest_h * np.clip(np.cos(0.5 * np.pi * np.clip((s - sp) / (1 - sp), 0, 1)), 0, 1) ** 0.8)
-    yy[0] = yy[-1] = 0.0
-    rr = r_out - width + width * s
-    # the top surface, outer -> inner (v 0 at the outer edge), u round from behind (as the picture's columns): the
-    # crest stands where the picture burns and sinks to a quarter where its light fails
-    segs = 144
-    u = np.arange(segs) / segs
-    m = ring_breaks()
-    lift = 0.25 + 0.75 * np.interp(u, (np.arange(len(m)) + 0.5) / len(m), m, period=1.0)
-    ang = np.radians(-180.0 + 360.0 * u)
-    prof_r, prof_y = rr[::-1], yy[::-1]
-    P = np.stack([prof_r[None, :] * np.sin(ang)[:, None], prof_y[None, :] * lift[:, None],
-                  prof_r[None, :] * np.cos(ang)[:, None]], -1)
-    top = S.grid(P, np.linspace(0.0, 1.0, segs + 1), np.linspace(0.0, 1.0, n), wrap_u=True, smooth=50.0)
-    bot = S.lathe([(r_out - width, 0.0), (r_out, 0.0)], segs, a0=-180.0, a1=180.0, smooth=10.0)
-    soup = closed(S.join([top, bot]))
+    ns = 7
+    s = np.linspace(0.0, 1.0, ns)            # across: 0 at the inner (trailing) edge .. 1 at the outer (leading) edge
+    sp = 0.80
+    prof = np.where(s <= sp, np.sin(0.5 * np.pi * np.clip(s / sp, 0, 1)) ** 1.4,
+                    np.clip(np.cos(0.5 * np.pi * np.clip((s - sp) / (1 - sp), 0, 1)), 0, 1) ** 0.7)
+    prof[0] = prof[-1] = 0.0
+    strength = ring_strength()
+    gaps = sorted(RING_GAPS)
+    arcs = []
+    for k in range(len(gaps)):
+        u0 = gaps[k][0] + gaps[k][1] / 2
+        u1 = gaps[(k + 1) % len(gaps)][0] - gaps[(k + 1) % len(gaps)][1] / 2
+        if u1 <= u0:
+            u1 += 1.0
+        arcs.append((u0, u1))
+    soups = []
+    for k, (u0, u1) in enumerate(arcs):
+        nt = max(24, int(round((u1 - u0) * 260)))
+        t = np.linspace(0.0, 1.0, nt)
+        uu = u0 + (u1 - u0) * t
+        taper = np.sin(np.pi * t) ** 0.35
+        w = width * taper * tongues(t * (u1 - u0) * 30.0, 1.0, 3101 + k, depth=0.22, tip=0.5)
+        lift = np.interp(uu % 1.0, (np.arange(len(strength)) + 0.5) / len(strength), strength, period=1.0)
+        ang = np.radians(-180.0 + 360.0 * uu)
+        rr = r_out - w[:, None] * (1.0 - s[None, :])
+        yy = crest_h * prof[None, :] * taper[:, None] * lift[:, None]
+        P = np.stack([rr * np.sin(ang)[:, None], yy, rr * np.cos(ang)[:, None]], -1)
+        P0 = P.copy()
+        P0[..., 1] = 0.0
+        vv = 1.0 - s                          # v 0 at the outer edge .. 1 at the inner
+        top = S.grid(P[:, ::-1], uu, vv[::-1], smooth=50.0)
+        bot = S.grid(P0[:, ::-1], uu, vv[::-1], smooth=10.0, flip=True)
+        soups.append(closed(S.join([top, bot])))
+    soup = S.join(soups)
     images = [('pk_fx_shock_ring_light', 'image/png', png_bytes(glow_ring()))]
-    mats = {'emit_ring': glow('#ffc477', 11.0, tex=0)}
-    extra = {'uv': 'u round the ring (0 .. 1 from behind, the seam at the back); v from the outer (leading) edge (0) to '
-                   'the inner edge (1)',
+    mats = {'emit_ring': glow('#ffc477', 5.0, tex=0)}
+    extra = {'uv': 'u round the ring (0 .. 1 from behind, the seam at the back; an arc that crosses it runs past 1); v '
+                   'from the outer (leading) edge (0) to the inner, flame-tongued edge (1)',
              'grow': 'scale x and z to spread it along the floor (radius 1 m as authored); scale y to raise the wave '
-                     '(x 17.5 for the keeper\'s 0.7 m shock)'}
-    notes = ('a shock wave\'s ring of light lying on the floor: outer radius %.2f m, %.2f m wide, a low crest %.0f cm '
-             'high near its outer edge where it burns, sinking where its light fails (a wave front: scaled up in y it '
-             'stands as a broken wall of light); origin at its '
-             'centre on the floor. emit_ring: the crest burns, the inside fades, the light breaks round the ring with '
-             'fine radial striations; warm gold, 11 nits as authored (the lamp\'s ring of light, a parry\'s ring, the '
-             'keeper\'s shock: the shell tints it).' % (r_out, width, 100 * crest_h))
+                     '(x 11.7 for the keeper\'s 0.7 m shock)',
+             'breaks': [[_rs(c - w_ / 2), _rs(c + w_ / 2)] for c, w_ in gaps]}
+    notes = ('a shock wave\'s ring of light lying on the floor: outer radius %.2f m, %.2f m wide, broken into %d arcs '
+             '(their ends sharp; no break at its +x and -x sides, which are the keeper\'s two waves along the floor seen '
+             'from the side); a clean leading edge with a crest %.0f cm high (its height wandering round the ring with '
+             'its light), the inner edge breaking into low tongues trailing toward the centre; origin at its centre on '
+             'the floor. emit_ring: a white-hot line along the crest, a body that glows all through, dimmer toward the '
+             'tongues, fine radial striations; warm gold, 5 nits as authored (the lamp\'s ring of light, a parry\'s '
+             'ring, the keeper\'s shock: the shell tints it).' % (r_out, width, len(arcs), 100 * crest_h))
     return dict(slots=[(soup, 'emit_ring')], mats=mats, images=images, extra=extra, notes=notes)
+
+
+def _rs(v):
+    return round(float(v) % 1.0, 4)
 
 
 @recipe('pk_fx_ember', 'combatfx', 'fx', 'custom', ('effect', 'light', 'projectile', 'ember'), False)
 def ember():
     rng = np.random.default_rng(1203)
-    seeds = rng.normal(size=(13, 3))
-    seeds /= np.linalg.norm(seeds, axis=1, keepdims=True)
-    bumps = rng.normal(size=(9, 3))
+    # an irregular coal: a lump cut flat on a few sides (a broken piece of char), lumpy between the cuts
+    cuts = rng.normal(size=(7, 3))
+    cuts /= np.linalg.norm(cuts, axis=1, keepdims=True)
+    cut_at = rng.uniform(0.80, 0.92, len(cuts))
+    bumps = rng.normal(size=(11, 3))
     bumps /= np.linalg.norm(bumps, axis=1, keepdims=True)
-    amp = rng.uniform(0.5, 1.0, len(bumps))
+    amp = rng.uniform(0.4, 1.0, len(bumps))
 
     def lump(d):
         f = np.zeros(len(d))
         for k in range(len(bumps)):
-            f += amp[k] * np.exp(-6.0 * (1.0 - d @ bumps[k]))
-        return 0.88 + 0.14 * f / 2.0
+            f += amp[k] * np.exp(-7.0 * (1.0 - d @ bumps[k]))
+        r = 0.90 + 0.12 * f / 2.0
+        for k in range(len(cuts)):             # no point stands farther along a cut's normal than the cut
+            along = d @ cuts[k]
+            r = np.minimum(r, np.where(along > 1e-6, cut_at[k] / np.maximum(along, 1e-6), np.inf))
+        return r
     R = 0.045
-    shell = S.sphere(R, rows=30, cols=48, smooth=45.0, displace=lump)
-    # every triangle belongs to the nearest of thirteen plates; each plate shrinks toward its own middle, so the
-    # seams between the plates open on the core
+    shell = S.sphere(R, rows=40, cols=72, smooth=40.0, displace=lump)
+    # every triangle belongs to the nearest of twenty-two plates of char; each plate shrinks toward its own middle
+    # and domes a little, so the cracks between them open on the glowing core
+    seeds = rng.normal(size=(22, 3))
+    seeds /= np.linalg.norm(seeds, axis=1, keepdims=True)
     c = shell.tris.mean(1)
     dirc = c / np.linalg.norm(c, axis=1, keepdims=True)
     cell = np.argmax(dirc @ seeds.T, 1)
@@ -568,18 +651,18 @@ def ember():
         d = pts / r
         mid = d.reshape(-1, 3).mean(0)
         mid /= np.linalg.norm(mid)
-        d2 = d + 0.16 * (mid - d)
+        d2 = d + rng.uniform(0.10, 0.17) * (mid - d)
         d2 /= np.linalg.norm(d2, axis=2, keepdims=True)
-        # a plate is a slightly domed scale of char: its middle stands a little proud
-        lift = 1.0 + 0.04 * np.clip(d2 @ mid, 0, 1)[..., None] ** 8
+        lift = 1.0 + 0.05 * np.clip(d2 @ mid, 0, 1)[..., None] ** 6
         tris[sel] = d2 * r * lift
-    coal = Soup(tris, shell.uvs, shell.smooth).scaled((1.35, 0.95, 1.05))
-    core = S.sphere(R * 0.86, rows=12, cols=20, smooth=80.0, displace=lump).scaled((1.35, 0.95, 1.05))
-    mats = {'opaque_coal': lit('#2b2624', 0.0, 0.95), 'emit_ember': glow('#ff6a1f', 5.0)}
-    notes = ('the moth\'s ember (REWORK §5.6): a small coal %.0f cm long, thirteen domed plates of char pulled a '
-             'little apart over a glowing core, so its light shows in the seams; origin at its middle. opaque_coal: lit '
-             'char; emit_ember: the core, deep orange, 5 nits as authored. The shell adds its glow quad (light) round it.'
-             % (100 * R * 2 * 1.35))
+    keep = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1) > 1e-12
+    coal = Soup(tris[keep], shell.uvs[keep], shell.smooth[keep]).scaled((1.30, 0.92, 1.05))
+    core = S.sphere(R * 0.88, rows=14, cols=24, smooth=80.0, displace=lump).scaled((1.30, 0.92, 1.05))
+    mats = {'opaque_coal': lit('#231f1d', 0.0, 0.95), 'emit_ember': glow('#ff7426', 6.0)}
+    notes = ('the moth\'s ember (REWORK §5.6): a small broken coal %.0f cm long, cut flat on a few sides, its crust '
+             'cracked into twenty-two domed plates of char pulled a little apart over a glowing core, so its light '
+             'shows in a web of cracks; origin at its middle. opaque_coal: lit char; emit_ember: the core, deep '
+             'orange, 6 nits as authored. The shell adds its glow quad (light) round it.' % (100 * R * 2 * 1.30))
     return dict(slots=[(coal, 'opaque_coal'), (core, 'emit_ember')], mats=mats, images=[], notes=notes)
 
 
@@ -589,25 +672,31 @@ def smoke_orb():
     bands, twist, gap = 5, 1.7, math.radians(14.0)
     hw = (2 * math.pi / bands - gap) / 2
     t0 = 0.16
-    nth, ncr = 30, 7
+    nth, ncr = 36, 8
     th = np.linspace(t0, math.pi - t0, nth)
     sc = np.linspace(0.0, 1.0, ncr)
+    rng = np.random.default_rng(5203)
 
     def at(theta, phi, r):
         return np.stack([r * np.sin(theta) * np.sin(phi), -r * np.cos(theta), r * np.sin(theta) * np.cos(phi)], -1)
     smoke = []
     for k in range(bands):
-        phc = 2 * math.pi * k / bands + twist * (th - math.pi / 2)
         TH = th[:, None]
-        PH = phc[:, None] + hw * (2 * sc[None, :] - 1)
-        # each band is a turned rope of smoke: its outside swells across it, its inside is flat
-        r_out = R * (0.95 + 0.07 * np.sin(np.pi * sc[None, :]) ** 0.8 * (0.85 + 0.15 * np.sin(3 * TH + k)))
+        # each band wanders in width along its length (the slits between them open and close) and billows: its
+        # outside swells in uneven lumps across and along it; its inside is flat
+        widen = 0.78 + 0.34 * stretch(noise1(nth, 3, 5300 + k, 2))[:, None]
+        drift = 0.10 * (noise1(nth, 2, 5310 + k, 2) - 0.5)[:, None]
+        phc = 2 * math.pi * k / bands + twist * (th - math.pi / 2)
+        PH = phc[:, None] + drift + np.minimum(hw * widen, 0.98 * math.pi / bands) * (2 * sc[None, :] - 1)
+        billow = (0.55 + 0.45 * stretch(noise1(nth, 5, 5320 + k, 3)))[:, None]
+        lumps = 0.5 + 0.5 * np.sin(np.pi * sc[None, :] * rng.uniform(1.6, 2.4) + rng.uniform(0, 6.28)) ** 2
+        r_out = R * (0.92 + 0.10 * np.sin(np.pi * sc[None, :]) ** 0.7 * billow * (0.7 + 0.3 * lumps))
         r_in = np.full_like(r_out, 0.80 * R)
         outer = at(TH, PH, r_out)
         inner = at(TH, PH, r_in)[:, ::-1]
         loop = np.concatenate([outer, inner], 1)
         v = np.concatenate([0.5 * sc, 0.5 + 0.5 * sc, [1.0]])
-        band = S.grid(loop, np.linspace(0.0, 1.0, nth), v, wrap_v=True, smooth=55.0)
+        band = S.grid(loop, np.linspace(0.0, 1.0, nth), v, wrap_v=True, smooth=65.0)
         # the outside must look outward
         c = band.tris.mean(1)
         n = np.cross(band.tris[:, 1] - band.tris[:, 0], band.tris[:, 2] - band.tris[:, 0])
@@ -630,15 +719,15 @@ def smoke_orb():
                 cap = cap.flipped()
             smoke.append(cap)
     smoke = S.join(smoke)
-    core = S.sphere(0.13, rows=10, cols=18, smooth=80.0,
-                    displace=lambda q: 1.0 + 0.06 * np.sin(5 * q[:, 0] + 1.0) * np.sin(4 * q[:, 1] - 0.5))
+    core = S.sphere(0.15, rows=12, cols=20, smooth=80.0,
+                    displace=lambda q: 1.0 + 0.08 * np.sin(5 * q[:, 0] + 1.0) * np.sin(4 * q[:, 1] - 0.5))
     images = [('pk_fx_smoke_orb_smoke', 'image/jpeg', jpg_bytes(paint_smoke(), 256))]
-    mats = {'opaque_smoke': lit('#ffffff', 0.0, 1.0, tex=0), 'emit_core': glow('#ff8a3d', 2.5)}
-    notes = ('the keeper\'s shadow orb (REWORK §5.7 move 4): a %.2f m ball of turned smoke, five bands twisted round '
-             'it like a rope (a wall 5 cm thick, gathered at two small caps), the slits between them open on a dim lit '
-             'core %.2f m across; origin at its middle; it spins about y in flight. opaque_smoke: lit slate smoke, wisps '
-             'painted along each band; emit_core: a dull ember, 2.5 nits as authored (smoke of a put-out lamp with its '
-             'last coal).' % (2 * R, 0.26))
+    mats = {'opaque_smoke': lit('#ffffff', 0.0, 1.0, tex=0), 'emit_core': glow('#ff7a32', 3.0)}
+    notes = ('the keeper\'s shadow orb (REWORK §5.7 move 4): a %.2f m ball of turned smoke, five billowing bands twisted '
+             'round it like a rope (a wall about 5 cm thick, gathered at two small caps), their widths wandering so the '
+             'slits between them open and close on a dim lit core %.2f m across; origin at its middle; it spins about y '
+             'in flight. opaque_smoke: lit charcoal smoke, paler wisps painted along each band; emit_core: a dull '
+             'ember, 3 nits as authored (smoke of a put-out lamp with its last coal).' % (2 * R, 0.30))
     return dict(slots=[(smoke, 'opaque_smoke'), (core, 'emit_core')], mats=mats, images=images, notes=notes)
 
 
@@ -650,35 +739,42 @@ def dust_puff():
     fullest and highest in the middle, smaller and lower toward its ends where it thins into wisps."""
     rng = np.random.default_rng(907)
     blobs = []
-    for k in range(17):
-        t = -1.0 + 2.0 * k / 16 + rng.uniform(-0.04, 0.04)          # -1 .. 1 along the bank
-        w = 1.0 - abs(t) ** 1.6                                      # fullness: 1 in the middle, 0 at the ends
-        r = 0.035 + 0.085 * w * rng.uniform(0.85, 1.1)
-        x = 0.34 * t
-        y = 0.6 * r + 0.035 * w + rng.uniform(0.0, 0.015)
-        z = rng.uniform(-0.07, 0.07) * (0.4 + 0.6 * w)
-        blobs.append(((x, y, z), r))
-    for k in range(5):
-        t = rng.uniform(-0.45, 0.45)
-        w = 1.0 - abs(t) ** 1.6
-        blobs.append(((0.34 * t, 0.13 + 0.05 * w, rng.uniform(-0.04, 0.04)), 0.05 + 0.03 * w))
+    for k in range(28):
+        t = -1.0 + 2.0 * k / 27 + rng.uniform(-0.03, 0.03)          # -1 .. 1 along the bank
+        w = 1.0 - abs(t) ** 1.4                                      # fullness: 1 in the middle, 0 at the ends
+        r = 0.022 + 0.072 * w * rng.uniform(0.8, 1.2)
+        x = 0.40 * t
+        y = 0.45 * r + 0.025 * w + rng.uniform(0.0, 0.012)
+        z = rng.uniform(-0.10, 0.10) * (0.35 + 0.65 * w)
+        blobs.append(((x, y, z), r, (1.35, 0.68, 1.1)))
+    for k in range(6):                                              # a few rolling up over the middle
+        t = rng.uniform(-0.4, 0.4)
+        w = 1.0 - abs(t) ** 1.4
+        blobs.append(((0.40 * t, 0.075 + 0.03 * w, rng.uniform(-0.05, 0.05)), 0.035 + 0.025 * w, (1.3, 0.75, 1.1)))
+    for k in range(7):                                              # grit thrown out at the ends, off the floor
+        side = 1.0 if k % 2 else -1.0
+        blobs.append(((side * rng.uniform(0.36, 0.47), rng.uniform(0.015, 0.07), rng.uniform(-0.08, 0.08)),
+                      rng.uniform(0.007, 0.014), (1.2, 0.9, 1.0)))
     parts = []
-    for c, r in blobs:
-        ph = rng.uniform(0, 2 * np.pi, 3)
+    for c, r, sq in blobs:
+        ph = rng.uniform(0, 2 * np.pi, 6)
 
         def disp(d, ph=ph):
-            return 1.0 + 0.07 * np.sin(5 * d[:, 0] + ph[0]) * np.sin(5 * d[:, 1] + ph[1]) * np.sin(5 * d[:, 2] + ph[2])
-        parts.append(S.sphere(r, rows=8, cols=12, smooth=180.0, displace=disp).scaled((1.15, 0.85, 1.0)).moved(c))
+            # a lumpy, cauliflowered surface: two scales of bumps, no smooth ball left
+            a = np.sin(5 * d[:, 0] + ph[0]) * np.sin(5 * d[:, 1] + ph[1]) * np.sin(5 * d[:, 2] + ph[2])
+            b = np.sin(11 * d[:, 0] + ph[3]) * np.sin(11 * d[:, 1] + ph[4]) * np.sin(11 * d[:, 2] + ph[5])
+            return 1.0 + 0.16 * a + 0.07 * b
+        parts.append(S.sphere(r, rows=9, cols=14, smooth=70.0, displace=disp).scaled(sq).moved(c))
     soup = S.join(parts)
     t = soup.tris.copy()
     t[..., 1] = np.maximum(t[..., 1], 0.0)            # on the floor: the lumps' bottoms flattened
-    soup = Soup(t, soup.uvs, np.full(len(t), 180.0))
-    mats = {'opaque_dust': lit('#a0968a', 0.0, 1.0)}
+    soup = Soup(t, soup.uvs, np.full(len(t), 70.0))
+    mats = {'opaque_dust': lit('#8a8174', 0.0, 1.0)}
     lo, hi = soup.bounds()
-    notes = ('dust kicked along the ground (take-off, landing, a slam, a beetle\'s hop): a low bank of %d soft lumps '
-             'spreading both ways along x, %.2f m long, %.2f m high in its middle, thinning to small low lumps at its '
-             'ends; smooth-shaded, flat underneath; origin on the floor at its middle. opaque_dust: lit, a pale dusty '
-             'grey; the shell scales it outward and sinks it as it fades.'
+    notes = ('dust kicked along the ground (take-off, landing, a slam, a beetle\'s hop): a low, flattened bank of %d '
+             'lumpy billows spreading both ways along x, %.2f m long, %.2f m high in its middle, thinning to small low '
+             'lumps at its ends, grit thrown out beyond them; flat underneath; origin on the floor at its middle. '
+             'opaque_dust: lit, a dusty grey-brown; the shell scales it outward and sinks it as it fades.'
              % (len(blobs), float(hi[0] - lo[0]), float(hi[1])))
     return dict(slots=[(soup, 'opaque_dust')], mats=mats, images=[], notes=notes)
 
@@ -686,7 +782,7 @@ def dust_puff():
 @recipe('pk_fx_feather', 'combatfx', 'kit', 'custom', ('projectile', 'feather', 'standin'), True)
 def feather():
     L = 0.45
-    nu = 61
+    nu = 181
     x = np.linspace(-L / 2, L / 2, nu)
     t = (x + L / 2) / L
     rng = np.random.default_rng(4501)
@@ -696,14 +792,16 @@ def feather():
     def width(side):
         base = np.where(t < 0.12, 0.0, np.sin(np.pi * np.clip((t - 0.12) / 0.88, 0, 1) ** 0.8) ** 0.7)
         w = (0.034 if side > 0 else 0.052) * base
-        # ragged: splits between barbs where the vane is torn back toward the shaft
+        # ragged: narrow splits between barbs, running in along the barbs toward the shaft (a feather that has been
+        # through smoke and wind), and a fringe of uneven barb tips
         notch = np.zeros(nu)
         for _ in range(7 if side > 0 else 9):
-            c = rng.uniform(0.2, 0.95)
-            depth = rng.uniform(0.25, 0.75)
-            wid = rng.uniform(0.015, 0.035)
-            notch = np.maximum(notch, depth * np.clip(1.0 - np.abs(t - c) / wid, 0, 1) ** 0.6)
-        return w * (1.0 - notch)
+            c = rng.uniform(0.22, 0.94)
+            depth = rng.uniform(0.45, 0.92)
+            wid = rng.uniform(0.006, 0.013)
+            notch = np.maximum(notch, depth * np.clip(1.0 - np.abs(t - c) / wid, 0, 1) ** 0.5)
+        fringe = 1.0 - 0.07 * stretch(noise1(nu, 40, 4502 + side, 2))
+        return w * (1.0 - notch) * fringe
     slant = math.tan(math.radians(32))
     nv = 7
     sv = np.linspace(0.0, 1.0, nv)

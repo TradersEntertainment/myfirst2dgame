@@ -29,6 +29,10 @@ SAMPLES = 64
 AZIMUTH = 35.0
 ELEVATION = 16.0
 FOV = 30.0
+# per asset (azimuth, elevation): what faces the camera in the game (the slash, the wave, the projectiles that fly
+# flat to it) is seen nearly as the game's camera sees it; the ring that lies on the floor from higher up
+VIEWS = {'pk_fx_slash_arc': (12.0, 6.0), 'pk_fx_sun_crescent': (18.0, 6.0), 'pk_fx_feather': (14.0, 12.0),
+         'pk_fx_spanner': (14.0, 10.0), 'pk_fx_saw_wheel': (16.0, 8.0), 'pk_fx_shock_ring': (28.0, 30.0)}
 
 
 def _reset():
@@ -263,7 +267,8 @@ def preview(aid, set_name, out_root=None):
     ob = _import(glb_path)
     lo, hi = _bounds([ob])
     _floor(lo.z - _floor_gap(sc, lo, hi))
-    cam, centre, dist = _camera(lo, hi)
+    az, el = VIEWS.get(aid, (AZIMUTH, ELEVATION))
+    cam, centre, dist = _camera(lo, hi, az, el)
     _rig(lo, hi, centre, dist)
     if not glows:
         for name, sk in sorted((sc.get('sockets') or {}).items()):

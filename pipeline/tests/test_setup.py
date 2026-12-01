@@ -1360,6 +1360,15 @@ class ReworkSetTests(SetupTestBase):
                             "%s.glb is not in the repository (python -m cozykit.fxprops)" % aid)
             shutil.copyfile(os.path.join(src, aid + ".glb"), os.path.join(dst, aid + ".glb"))
 
+    def _nits(self, set_name, aid, slot):
+        """The emissive strength (nits) an emit slot carries in the repository's GLB (KHR_materials_emissive_strength)."""
+        with open(os.path.join(self.MESHES, set_name, aid + ".glb"), "rb") as fh:
+            raw = fh.read()
+        n = struct.unpack_from("<I", raw, 12)[0]
+        js = json.loads(raw[20:20 + n].decode("utf-8"))
+        mat = [m for m in js["materials"] if m.get("name") == slot][0]
+        return float(mat["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"])
+
     def test_roots_by_set(self):
         cfg = self.cfg
         self.assertEqual(cfg.mesh_root_for("combatfx"), "/Game/Sunturn/Gen/CombatFx")
@@ -1407,19 +1416,25 @@ class ReworkSetTests(SetupTestBase):
         self.assertEqual(m["meshes"]["pk_fx_slash_arc"]["slots"], ["emit_slash"])
         self.assertEqual(m["meshes"]["pk_fx_smoke_orb"]["slots"], ["opaque_smoke", "emit_core"])
         self.assertEqual(m["meshes"]["pk_prop_crate"]["slots"], ["opaque_wood", "opaque_iron"])
-        self.assertRegex(log, r"combatfx pk_fx_slash_arc: 1 textures \(pk_fx_slash_arc_light\), materials emit_slash "
-                              r"\(parent \S+, emissive, EmissiveStrength \d+\.\d\)")
+        self.assertRegex(log, r"combatfx pk_fx_slash_arc: 1 textures \(pk_fx_slash_arc_light(\.pk_fx_slash_arc_light)?\), "
+                              r"materials emit_slash \(parent \S+, emissive, EmissiveStrength %s\)"
+                              % re.escape("%.1f" % self._nits("combatfx", "pk_fx_slash_arc", "emit_slash")))
         self.assertRegex(log, r"combatfx pk_fx_smoke_orb: .*materials opaque_smoke \(parent \S+\), emit_core "
-                              r"\(parent \S+, emissive, EmissiveStrength 2\.5\)")
-        self.assertRegex(log, r"props pk_prop_pogo_bulb: .*emit_bulb \(parent \S+, emissive, EmissiveStrength 5\.0\)")
+                              r"\(parent \S+, emissive, EmissiveStrength %s\)"
+                              % re.escape("%.1f" % self._nits("combatfx", "pk_fx_smoke_orb", "emit_core")))
+        self.assertRegex(log, r"props pk_prop_pogo_bulb: .*emit_bulb \(parent \S+, emissive, EmissiveStrength %s\)"
+                              % re.escape("%.1f" % self._nits("props", "pk_prop_pogo_bulb", "emit_bulb")))
         self.assertNotRegex(log, r"combatfx pk_fx_saw_wheel: .*emissive")
         # bounds: the saw wheel stands 1.4 m across the tooth tips, its axle at the origin (UE cm, x and z)
         b = m["meshes"]["pk_fx_saw_wheel"]["bounds_cm"]
         self.assertAlmostEqual(b[3] - b[0], 140.0, delta=1.0)
         self.assertAlmostEqual(b[5] - b[2], 140.0, delta=1.0)
-        # a second run imports nothing (incremental like every set)
-        self.run_setup()
-        self.assertEqual(self.summary(), (0, 0, 0))
+        # a second run imports nothing (incremental like every set) and keeps the routes
+        SIM.import_calls[:] = []
+        second = self.run_setup()
+        self.assertEqual(SIM.import_calls, [])
+        self.assertEqual(second["meshes"], m["meshes"])
+        self.assertIn("nothing to import", self.log_text())
 
     def test_blocking_run_routes_the_sets_too(self):
         self._add("combatfx", ("pk_fx_shock_ring",))
@@ -1448,9 +1463,10 @@ class ReworkSetTests(SetupTestBase):
         src = os.path.join(work, "synthetic_moth.glb")
         with open(src, "wb") as fh:
             fh.write(parts.synthetic_moth())
-        ids, errors = parts.split(src, parts.load_spec("moth"), None, work, {"wing_root": 0.115}, preview=False,
+        ids, errors = parts.split(src, parts.load_spec("moth"), None, work, {"wing_root": 0.12}, preview=False,
                                   catalog=False, log=lambda *_a: None)
         self.assertEqual(errors, [])
+        self.assertEqual(ids, ["pk_foe_moth_wing_l", "pk_foe_moth_wing_r", "pk_foe_moth_body"])
         dst = self.path("SourceAssets", "meshes", "foes")
         os.makedirs(dst)
         for aid in ids:
@@ -1460,8 +1476,11 @@ class ReworkSetTests(SetupTestBase):
         self.assertValidManifest(m)
         for aid in ids:
             self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Foes/%s/" % aid))
-            self.assertRegex(self.log_text(), r"foes %s: \d+ textures" % aid)
-        self.assertEqual(m["meshes"]["pk_foe_moth_body"]["slots"], ["opaque_body", "opaque_wing"])
+            self.assertRegex(self.log_text(), r"foes %s: 1 textures" % aid)
+            self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+        # the generator's material arrives as the contract's slot (cozykit.parts renames it into the vocabulary)
+        self.assertEqual(m["meshes"]["pk_foe_moth_body"]["slots"], ["opaque"])
+        self.assertEqual(m["meshes"]["pk_foe_moth_wing_l"]["slots"], ["opaque"])
 
     def test_manifest_check_knows_the_new_roots(self):
         man = importlib.import_module("sunturn_setup.manifest")
