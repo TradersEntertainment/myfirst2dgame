@@ -709,20 +709,40 @@ ST_TEST(combat_15_9_iron_in_the_capsule_is_the_plant_never_the_pogo) {
 }
 
 ST_TEST(combat_15_9_the_window_is_asked_every_step_and_ends_with_the_plants) {
-    stsandbox::CombatSandbox sb;   // the crate comes into the box only on a later step of the window
+    // REWORK 15.9: a down strike in the air checks every step of its window (st_strike's plant window: the press step and
+    // 31 more) for a pogo target, and ends with the window when it finds none. Builder 3/4 (2026-12-01): the crate's
+    // heights are taken from the body's own fall during the window (its apex hang and gravity are the movement pass's
+    // numbers and change with it; the fixed 3.2 m of the first version was out of reach for the whole window once the
+    // hang held her to a 0.6 m fall). The rule and its code were right; the test's height was not.
+    const CombatData d = combat_defaults();
+    const float reach_below = -move_tuning(d.moves, StrikeMove::Pogo).box.y0;                              // 1.4 m
+    const float crate_top = d.breakables.kinds[static_cast<std::size_t>(BreakableKind::Crate)].size.y;   // 0.8 m
+    auto fall_after = [](std::int32_t steps) {   // her feet's fall `steps` steps after a down strike's press, from rest
+        stsandbox::CombatSandbox probe;
+        probe.begin();
+        combat_test::lift(probe, 10.0f, 30.0f);
+        probe.step(combat_test::keys("DX", true));
+        combat_test::run(probe, steps);
+        return 30.0f - probe.body().pos.y;
+    };
+    // the crate comes into the box on the 24th step of the window: the bounce is on that step, not before
+    stsandbox::CombatSandbox sb;
     sb.add_breakable(combat_test::crate(10.0f));
     sb.begin();
-    combat_test::lift(sb, 10.0f, 3.2f);
+    combat_test::lift(sb, 10.0f, crate_top + reach_below + fall_after(24) - 0.002f);
     sb.step(combat_test::keys("DX", true));
     const std::int32_t k = combat_test::until(sb, CombatEventKind::Bounced, 40);
     ST_EXPECT(k > 20 && k < 32);
-    stsandbox::CombatSandbox late;   // out of reach for the whole window: nothing, she falls
+    ST_EXPECT_EQ(k, 24);
+    // it would come into the box four steps after the window: nothing, the window ended, she falls
+    stsandbox::CombatSandbox late;
     late.add_breakable(combat_test::crate(10.0f));
     late.begin();
-    combat_test::lift(late, 10.0f, 3.9f);
+    combat_test::lift(late, 10.0f, crate_top + reach_below + fall_after(35));
     late.step(combat_test::keys("DX", true));
     ST_EXPECT_EQ(combat_test::until(late, CombatEventKind::Bounced, 120), -1);
     ST_EXPECT(late.her().act == HerAct::Free);
+    ST_EXPECT(late.strike().phase == StrikePhase::Idle);
 }
 
 ST_TEST(combat_5_3_pogo_on_a_plain_lamp_head_lights_it_under_the_hour_rule) {

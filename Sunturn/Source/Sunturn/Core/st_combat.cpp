@@ -1568,10 +1568,12 @@ void step_combat(CombatWorld& w, LaleCombat& her, const CombatData& d, const Com
     BodyMotion& body = F.body;
     her.step = body.step;
     w.step = body.step;
-    // the forge may have changed her vessel since the last step
+    // the forge may have changed her vessel since the last step: a larger vessel comes with its new flames lit
+    // (builder 3's reading: a bought flame is had at once), a smaller one (a test, a replay's gear) keeps what fits
     if (her.max_flames != m.max_flames) {
+        const std::int32_t grown = max_of(0, m.max_flames - her.max_flames);
         her.max_flames = max_of(1, m.max_flames);
-        her.flames = min_of(her.flames, her.max_flames);
+        her.flames = min_of(her.flames + grown, her.max_flames);
     }
     // what happened before or right after the body moved
     constexpr CombatEventKind pendings[] = {CombatEventKind::FocusBroken, CombatEventKind::SlamBegan, CombatEventKind::DashBegan,
@@ -1777,7 +1779,9 @@ void step_combat(CombatWorld& w, LaleCombat& her, const CombatData& d, const Com
     const bool woke = out.respawn;
 
     // ---- 4. Lokum's springboard (9) ----
-    if (!woke && io.allies.present && io.allies.springboard_bounce && her.act != HerAct::Hurt && her.act != HerAct::LightOut) {
+    // (builder 4: not on a step her pogo already bounced her off his shell: one bounce a step)
+    if (!woke && !F.bounced && io.allies.present && io.allies.springboard_bounce && her.act != HerAct::Hurt &&
+        her.act != HerAct::LightOut) {
         if (her.act == HerAct::Slam) combat_detail::end_move_state(her);
         combat_detail::bounce(F, io.allies.springboard_apex, TargetKind::Shell, 0, false);
     }

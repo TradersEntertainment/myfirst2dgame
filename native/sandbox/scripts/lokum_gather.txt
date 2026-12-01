@@ -1,0 +1,15 @@
+# Builder 4 (REWORK 9, 8.1): she breaks a crate by him and walks away; the sparks that fly within 6 m of Lokum (no foe
+# within 3 m of him) are drawn to him and gathered into her wallet.
+seed 3
+arena 0 40
+start 12
+lokum 10
+crate 13.9
+run 1 X
+run 16 -
+run 1 X
+run 12 -
+run 60 l
+run 200 -
+expect lokum_sparks > 0
+expect sparks >= 2

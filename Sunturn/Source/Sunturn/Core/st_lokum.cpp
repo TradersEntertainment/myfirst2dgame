@@ -220,8 +220,8 @@ Box2 swept_shell_box(const LokumState& s, const LokumTuning& t) {
     return u;
 }
 
-// REWORK 15.13: a ground lamp the shell passes takes his candle's hour through the meeting rule (only a meeting in
-// which the lamp takes the candle's hour: his candle never takes another).
+// REWORK 15.13: an unlit ground lamp the shell passes takes his candle's hour through the meeting rule (a lamp that
+// refuses the hour stays dark; a lit lamp keeps its hour: the shell lights, it never overwrites; his candle never takes).
 void light_ground_lamps(LokumState& s, const LokumTuning& t, const LokumStepIn& in, const Box2& swept, LokumOut& out) {
     if (in.lamps == nullptr || !s.candle.lit) return;
     StrikeWorld& w = *in.lamps;
@@ -232,7 +232,7 @@ void light_ground_lamps(LokumState& s, const LokumTuning& t, const LokumStepIn& 
         const float up = pt.at.y - s.feet.y;
         if (up < 0.0f || up > t.ground_lamp_height) continue;
         StrikeLamp& lamp = w.lamps[idx(pt.lamp)];
-        if (lamp.lokum || preview_meeting(s.candle, lamp) != MeetingKind::PoleGives) continue;
+        if (lamp.lokum || lamp.lit || preview_meeting(s.candle, lamp) != MeetingKind::PoleGives) continue;
         PoleFlame candle = s.candle;   // a copy: his candle keeps its hour
         const MeetingResult r = apply_meeting(candle, lamp, s.step);
         if (!r.lamp_kindled) continue;

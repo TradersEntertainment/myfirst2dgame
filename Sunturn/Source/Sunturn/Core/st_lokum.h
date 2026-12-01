@@ -26,9 +26,9 @@
 //   for stop_steps) he is placed behind her on her floor: just out of view if a clear floor leads from there to her (he
 //   then hurries in: never seen appearing), else catch_up_offset behind her, else at her feet.
 // - The shell slides along its floor (it follows steps and drops off edges, still sliding); a wall or its 12 m end its
-//   slide. Its hit box is swept over each step. A ground lamp is lit only by the candle's own hour through the meeting
-//   rule (an unlit or older lamp takes 18:30; his candle never takes another hour). A shell passing a weight plate
-//   stops on its middle. Q while he holds a plate calls him back at any distance; Q in the withdraw, the slide or while
+//   slide. Its hit box is swept over each step. An unlit ground lamp it passes takes the candle's hour through the
+//   meeting rule (a lamp that refuses the hour stays dark); a lit lamp keeps its hour (the shell lights, it never
+//   overwrites) and his candle never takes another hour. A shell passing a weight plate stops on its middle. Q while he holds a plate calls him back at any distance; Q in the withdraw, the slide or while
 //   he comes out does nothing; Q while he is hidden or farther than 12 m does nothing.
 // - The golden shell works wherever he is (hidden too): it is his, not his presence.
 //

@@ -309,7 +309,7 @@ bool CombatSandbox::buy(std::string_view key) {
         ok = st::gear_buy_charm(gear_, gear_t_, c, &r);
     }
     refusal_ = r;
-    if (begun_) refresh_mods();
+    refresh_mods();
     return ok;
 }
 
@@ -323,14 +323,14 @@ bool CombatSandbox::wear_owned(std::string_view key) {
     st::GearRefusal r = st::GearRefusal::NotOwned;
     const bool ok = st::charm_from_key(key, c) && st::gear_wear_charm(gear_, gear_t_, c, &r);
     refusal_ = r;
-    if (begun_) refresh_mods();
+    refresh_mods();
     return ok;
 }
 
 bool CombatSandbox::take_off_charm(std::string_view key) {
     st::CharmId c = st::CharmId::QuickMainspring;
     const bool ok = st::charm_from_key(key, c) && st::gear_take_off_charm(gear_, c);
-    if (begun_) refresh_mods();
+    refresh_mods();
     return ok;
 }
 
@@ -344,7 +344,7 @@ st::ForgeAction CombatSandbox::press_forge(st::ForgeKey key) {
     if (forge_.open && static_cast<std::size_t>(forge_.selected) < forge_.rows.size()) {
         refusal_ = forge_.rows[static_cast<std::size_t>(forge_.selected)].refusal;
     }
-    if (begun_) refresh_mods();
+    refresh_mods();
     return forge_action_;
 }
 
