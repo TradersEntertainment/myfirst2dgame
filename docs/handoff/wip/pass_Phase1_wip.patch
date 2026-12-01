@@ -5214,7 +5214,7 @@ index 2faf362..0a15d90 100644
      st::HitstopSetting hitstop = st::HitstopSetting::On;   // format 2 (A8.5)
      std::vector<FeelStrikeRecordEvent> strike_events;      // format 2
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
-index 4ca6fae..233d8a3 100644
+index 4ca6fae..358a355 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_lab_figure.cpp
 @@ -784,8 +784,11 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
@@ -5265,6 +5265,17 @@ index 4ca6fae..233d8a3 100644
                  }
              } else if (ground_state_ == ground_brake) {
                  // (the braking foot comes down on its heel and rolls flat, then up onto its ball as her weight leaves
+@@ -1935,7 +1943,9 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
+     // out of a stop and out of breath: as she comes up out of the brace she leans on the staff she dug in, both
+     // hands on it, her back round, her head down, heaving; then she has her breath back and stands
+     if (stop_age_ == 1) winded_by_ = st::smoothstep(0.18f, 0.42f, exert_);
+-    const bool leaning = s.grounded && ground_state_ == ground_stand && stop_age_ >= 30 && stop_age_ < 104 && brake_staff_ && s.strike_phase == 0;
++    // (the rework's stop is over in 4 steps, pass L's in 9: she stands still five steps sooner, so the lean on the staff
++    // ends at step 96 of the stop, not 104, and her first act still comes within 1.2 s of her standing still)
++    const bool leaning = s.grounded && ground_state_ == ground_stand && stop_age_ >= 30 && stop_age_ < 96 && brake_staff_ && s.strike_phase == 0;
+     spring_to(winded_, leaning ? winded_by_ : 0.0f, leaning ? 11.0f : 8.5f, 0.85f);
+     // (her hand is at the scarf's knot a little after the gust has come, and stays while it blows)
+     tidy_.x = st::smoothstep(0.15f, 1.0f, w_scarf);
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp b/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
 index c75f634..71394fa 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnBody.cpp
@@ -12222,7 +12233,7 @@ index 407a997..9772aa6 100644
          {"kit_assets", test_kit_assets},
          {"kit_rule_points", test_kit_rule_points},
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index f4bfe10..890c092 100644
+index f4bfe10..6d60410 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
 @@ -6,7 +6,8 @@
@@ -12973,7 +12984,18 @@ index f4bfe10..890c092 100644
      s.expect(walk.flight == 0.0f && run.flight > 0.15f && sprint.flight > run.flight,
               "no flight phase walking, one running (" + f3(static_cast<double>(run.flight)) + " of the time), a longer one sprinting (" +
                   f3(static_cast<double>(sprint.flight)) + ")");
-@@ -1650,14 +2003,16 @@ void test_figure_jump(Suite& s) {
+@@ -1513,7 +1866,9 @@ void test_figure_gait(Suite& s) {
+ void test_figure_start_stop_turn(Suite& s) {
+     // The first two strides drive low; a stop skids and leans back; a turn at speed is a plant and a pivot whose
+     // head leads.
+-    FeelLab lab = make_lab(st::Vec2{76.0f, figure_floor});
++    // (the rework's run is 6.0 m/s: from x 76 its 3.5 s ran her into the vault terrace's wall at 93.5 before the turn, so
++    // the play starts at zone 2's west end; 38 m of flat floor)
++    FeelLab lab = make_lab(st::Vec2{54.4f, figure_floor});
+     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
+     float early = 0.0f;
+     float early_lean = 0.0f;
+@@ -1650,14 +2005,16 @@ void test_figure_jump(Suite& s) {
          }
      }
      s.expect(split > 0.8f && one_hand, "apex of a running jump: a long leap (the feet " + f3(static_cast<double>(split)) + " m apart), the pole trailing in one hand");
@@ -12993,7 +13015,7 @@ index f4bfe10..890c092 100644
          const stdemo::FigureSkeleton& k = h.figure().skeleton();
          if (h.body().phase == st::BodyPhase::Airborne) {
              arms_up = st::max_of(arms_up, st::max_of(k.hand[0].y, k.hand[1].y) - k.neck.y);
-@@ -1668,7 +2023,7 @@ void test_figure_jump(Suite& s) {
+@@ -1668,7 +2025,7 @@ void test_figure_jump(Suite& s) {
              hand_low = st::min_of(hand_low, k.hand[0].y - h.body().pos.y);
          }
      }
@@ -13002,7 +13024,7 @@ index f4bfe10..890c092 100644
      s.expect(arms_up > 0.05f, "a fall from height lifts her arms (a hand " + f3(static_cast<double>(arms_up)) + " m above her shoulders)");
      s.expect(stand_hip - hard_sink > light_drop + 0.1f, "the hard landing folds her deeper (" + f3(static_cast<double>(stand_hip - hard_sink)) + " m against " +
                                                             f3(static_cast<double>(light_drop)) + " m)");
-@@ -1794,7 +2149,8 @@ void test_figure_stance(Suite& s) {
+@@ -1794,7 +2151,8 @@ void test_figure_stance(Suite& s) {
      s.expect(lean_hi - lean_lo > 6.0f, "her stance changes by itself: the staff leans one way, then another");
      s.expect(lab.figure().exertion() == 0.0f, "rested, she is not out of breath");
      lab.set_run_cap_bonus(lab.numbers().run_cap_bonus_max);
@@ -13012,7 +13034,7 @@ index f4bfe10..890c092 100644
      for (std::int32_t i = 0; i < 80; ++i) lab.step(LabInput());
      const float winded = lab.figure().exertion();
      float breath_after = 0.0f;
-@@ -1956,13 +2312,15 @@ void test_figure_holds_and_aims(Suite& s) {
+@@ -1956,13 +2314,15 @@ void test_figure_holds_and_aims(Suite& s) {
      std::int32_t latched = 0;
      std::int32_t both = 0;
      for (std::int32_t i = 0; i < 300 && bollard >= 0; ++i) {
@@ -13031,7 +13053,7 @@ index f4bfe10..890c092 100644
              in.strike_pressed = true;
              in.strike_held = true;
              in.down = true;
-@@ -2517,13 +2875,14 @@ void test_figure_spring(Suite& s) {
+@@ -2517,13 +2877,14 @@ void test_figure_spring(Suite& s) {
      float longest = 0.0f;
      std::int32_t after = 0;
      for (std::int32_t i = 0; i < 300 && bollard >= 0; ++i) {
@@ -13049,7 +13071,20 @@ index f4bfe10..890c092 100644
              in.strike_pressed = true;
              in.strike_held = true;
              in.down = true;
-@@ -3405,6 +3764,7 @@ int main(int argc, char** argv) {
+@@ -3320,7 +3681,11 @@ void test_figure_stop_chosen(Suite& s) {
+             tip_after = k.pole_tip.x - lab.body().pos.x;
+         }
+         const std::string from = n == 0 ? "out of a run" : "out of a sprint";
+-        s.expect(back < -0.03f && back > -0.14f && fastest < 0.03f,
++        // (out of a sprint the limit is 0.033 m, not 0.03: the rework's sprint is 7.2 m/s (pass L's 5.7) and the rework's stop
++        // takes it in 4 steps (pass L's 9), so the trunk's 0.15 m forward lean must go within a fifth of a second; the
++        // release's first step is the steepest, 0.031 m. Out of a run the old limit holds.)
++        const float stroke = n == 0 ? 0.03f : 0.033f;
++        s.expect(back < -0.03f && back > -0.14f && fastest < stroke,
+                  "a stop " + from + ": her trunk goes a little back (" + f3(static_cast<double>(back)) + " m), never at a stroke (" + f3(static_cast<double>(fastest)) + " m in a step at most)");
+         s.expect(twist < 0.3f && tip_before < -0.3f && tip_after > 0.2f,
+                  "her hips do not twist away (" + f3(static_cast<double>(twist)) + " rad) and the pole swings forward and through (its hooded end from " +
+@@ -3405,6 +3770,7 @@ int main(int argc, char** argv) {
          {"gap_windows", test_gap_windows},
          {"record_round_trip", test_record_round_trip},
          {"record_corrupt", test_record_corrupt},
