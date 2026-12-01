@@ -5,7 +5,7 @@ setup script (`Sunturn/Content/Python/`) may use (TECH_SPEC §9.1). The machine-
 `docs/ue_api_facts.json`; the mock-compile stub headers are generated from it, so **a member that is not
 in the JSON does not exist** as far as the shell is concerned.
 
-Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory. The PC helper's **Round 3** (same day: run-time UFont text, instanced-mesh usage on imported material instances, tinted stand-ins, ray tracing pinned off) is folded in as §2c and marked `[real build 2026-11-27, round 3]`. **Round 7** (characters: skinned mesh import, code-posed bones with `UPoseableMeshComponent`, `PlayAnimation`, IK retargeting from Python) is folded in as §2d and marked `[real build 2026-11-27, round 7]`. Rounds 4-6 have no section here (no `real_builds` record either). **Rounds 9, 10 and 11** (KF1 in the engine; the whole core under MSVC; the core's motion on Lale's skinned mesh) are folded in as §2f and marked `[real build 2026-11-27, round 9]` / `[real build 2026-11-27, round 11]` (round 10 changed no source: `real_builds` only). Round 8 has no section here.
+Unreal cannot run on the development machine. On **2026-11-27** the shell was compiled for the first time against a real engine (UE 5.8.4, MSVC 14.44, on the owner's PC): it built with 0 errors, and the facts that build settled are recorded in §2b and marked `[real build 2026-11-27]` in the JSON. Everything not marked that way is still from the documentation or from memory. The PC helper's **Round 3** (same day: run-time UFont text, instanced-mesh usage on imported material instances, tinted stand-ins, ray tracing pinned off) is folded in as §2c and marked `[real build 2026-11-27, round 3]`. **Round 7** (characters: skinned mesh import, code-posed bones with `UPoseableMeshComponent`, `PlayAnimation`, IK retargeting from Python) is folded in as §2d and marked `[real build 2026-11-27, round 7]`. Rounds 4-6 have no section here (no `real_builds` record either). **Rounds 9, 10 and 11** (KF1 in the engine; the whole core under MSVC; the core's motion on Lale's skinned mesh) are folded in as §2f and marked `[real build 2026-11-27, round 9]` / `[real build 2026-11-27, round 11]` (round 10 changed no source: `real_builds` only). Round 8 has no section here. The **v1.0 sprint** (2026-12-01: written and built on the owner's PC, editor target and Shipping package, before the Linux gate saw it) is folded in as §2g and marked `[real build 2026-12-01, v1.0 sprint]`; most of it is VERIFIED call forms of commit `a7e4c95`.
 
 ## 0. How this was produced and what the labels mean
 
@@ -401,6 +401,82 @@ that was left out does not compile (`max3-doubles-not-in-facts`, `mid-count-not-
 `quat-getnormalized-tolerance-not-in-facts`). The self-test now also runs the unmodified sources first and counts a
 case only if its diagnostic is new, and one case (`facts-evidence-slipped-line`) mutates this file's JSON twin.
 
+## 2g. Facts from the v1.0 sprint (UE 5.8.4, 2026-12-01): settings, music, townspeople, Lale's clips
+
+The owner's v1.0 order was carried out in one session on his PC (HANDOFF.md, the entry of 1 Dec 2026; commit `a7e4c95`,
+whose message says the package was built from exactly that state): the editor target and a Shipping package
+(`Paketle.bat oyna` installed `0.1.0+2a77abe.dirty`; the Shipping exe ran the five countries hidden, exit 0). The Linux
+gate was not run there, so afterwards 44 mock-compile runs and 5 lint errors were red. The safety net repair of the same
+day (`docs/handoff/reports/safety_net__repair.md`) recorded the engine API the sprint's shell uses under the rule of
+§2f: a call the real build compiled, with no engine declaration quoted, is a **VERIFIED call form** (the note names
+commit `a7e4c95` and the shell file and line, checked against git history by the lint) and the stubs declare that form
+and nothing wider. No PC report was written for the sprint, the compiler version was not restated (the earlier rounds on
+the same PC: MSVC 14.44) and warnings were not recorded: a deprecation warning, had there been one, is unknown.
+
+Epic's C++ API pages (`dev.epicgames.com/documentation/en-us/unreal-engine/API/...`) could not be read from the
+development machine: the HTML is script-rendered and its JSON endpoint answers with a Cloudflare challenge (HTTP 403).
+The Python reference pages could still be read (2026-12-01) and settle the reflected names below. A web search index of
+the C++ pages could be read too (the second pass of the repair, after a review, 2026-12-01): it settles the return types
+of `FGenericPlatformMath::RoundToInt` (`int32` for `float`, `int64` for `double`), the header of `FAnimExtractContext`
+(`Animation/AnimationAsset.h`) and the plain `enum Type` of `EWindowMode` in ApplicationCore's
+`GenericPlatform/GenericWindow.h` (the 5.1 page); what it reads is a summary of the page, so each note says so.
+
+| API | the call form that compiled (commit `a7e4c95`) | shell file:line | label | not verified, so **not declared** |
+|---|---|---|---|---|
+| `FMath::RoundToInt` | `RoundToInt(float)`, the result stored in an `int32` or passed to `Clamp(..., 0, 255)`; the return type `int32` is from Epic's API reference (`FGenericPlatformMath::RoundToInt`, `GenericPlatform/GenericPlatformMath.h`), not from the build (the engine's `Clamp` also has an `int64` form with `int32` bounds, and `/wd4244` would hide an `int64` stored in an `int32`) | `SunturnUserSettings.cpp:42`, `SunturnProbeDemo.cpp:476`, `SunturnProbeFinale.cpp:181` | VERIFIED (call form) | a `double` argument: `RoundToInt(double)` → `int64`, KNOWN from the same reference |
+| `FMath::FInterpTo`, `FInterpConstantTo` | four `float` arguments, result stored in a `float` | `SunturnBody.cpp:827`, `:667`; `SunturnProbeDemo.cpp:2184`; `SunturnProbeNpcs.cpp:265` | VERIFIED (call form) | `double` or mixed arguments |
+| `FMath::VInterpTo` | `(FVector, FVector, float, float)`, result an `FVector` | `SunturnBody.cpp:1087` | VERIFIED (call form) | — |
+| `FMath::IsNearlyEqual` | two `float`, no tolerance | `SunturnAudio.cpp:119` | VERIFIED (call form) | the tolerance argument, `double` |
+| `FMath::Fmod` | two `double` (beside round 11's two `float`) | `SunturnBody.cpp:513` | VERIFIED (call form) | a mix of types |
+| `PI` | `std::sin(Phase * PI)` with a `float` | `SunturnProbeSeams.cpp:290`, `SunturnProbeFinale.cpp:321`, `SunturnProbeNpcs.cpp:279` | **KNOWN** (its type: from memory the float literal of `UE_PI`) | — |
+| `FVector` | `FVector()`, `IsNearlyZero()`, `CrossProduct`, `DotProduct` (result compared with `0.0`), `XAxisVector`, `0.5 * V` | `SunturnBody.cpp:205, 199, 227, 1149, 1158, 235` | VERIFIED (call form) | a tolerance for `IsNearlyZero`; a scale on the left other than `double` |
+| `FQuat` | `FindBetweenNormals(FVector, FVector)`, `ToAxisAndAngle(FVector&, float&)`, `FastLerp(FQuat, FQuat, double)`, `Inverse()` | `SunturnBody.cpp:204, 207, 310, 1095` | VERIFIED (call form) | the `double&` angle |
+| `FTransform` | `SetLocation(FVector)`, `NormalizeRotation()` | `SunturnBody.cpp:116, 535` | VERIFIED (call form) | — |
+| `FRotationMatrix::MakeFromZX`, `FMatrix::ToQuat` | `FRotationMatrix::MakeFromZX(Z, X).ToQuat()` | `SunturnBody.cpp:1159` | VERIFIED (call form); `FMatrix` header from the Python page, `FRotationMatrix` KNOWN | any constructor |
+| `FString` | `Text[Cut]` on a `const FString&`, `Text.Left(Cut)` | `SunturnProbeNpcs.cpp:178, 182` | VERIFIED (call form) | the non-const subscript |
+| `IFileManager::Move` | `Move(*Dest, *Src, true, true)` | `SunturnUserSettings.cpp:65` | VERIFIED (call form) | the fifth and sixth parameters and every default |
+| `EKeys::N`, `F6`, `B`, `V` | `WasInputKeyJustPressed(EKeys::N)` ... | `SunturnPlayerController.cpp:542, 543, 545` | VERIFIED (call form) | — |
+| `UE_BUILD_SHIPPING` | `#if !UE_BUILD_SHIPPING` (0 in the editor build, 1 in the Shipping package) | `SunturnPlayerController.cpp:549`, `SunturnDirector.cpp:158`, `SunturnProbeDemo.cpp:1518` | VERIFIED (call form) | the other configuration macros |
+| `UGameUserSettings` | `GetDesktopResolution`, `GetFullscreenMode`, `GetScreenResolution`, `SetFullscreenMode`, `SetScreenResolution`, `ApplyResolutionSettings(false)` | `SunturnDirector.cpp:745-750` | VERIFIED (Python names, compiled) | the getters' `const` (from memory) |
+| `EWindowMode` | `EWindowMode::Type`, `Fullscreen` 0 / `WindowedFullscreen` 1 / `Windowed` 2 | `SunturnDirector.cpp:743-744` | VERIFIED (Python `WindowMode`, compiled) | its own header (`GenericPlatform/GenericWindow.h`, ApplicationCore, by the 5.1 reference; reached through `GameUserSettings.h`); a fixed underlying type (the 5.1 reference shows a plain `enum Type`; 5.8.4 unquoted): the stubs model none |
+| `FIntPoint` | `FIntPoint(1600, 900)`, `X`, `Y`, `!=` | `SunturnDirector.cpp:745-746, 752` | VERIFIED (Python `IntPoint`, compiled) | a default constructor, `==` |
+| `USceneComponent::SetRelativeLocationAndRotation` | `(FVector, const FQuat&)` on a `UStaticMeshComponent*` | `SunturnBody.cpp:1160` | VERIFIED (Python name; the FQuat overload as call form) | the sweep / teleport parameters |
+| `UAnimationAsset::GetPlayLength` | on a `const UAnimSequence*`, result a `float` | `SunturnBody.cpp:509, 657` | VERIFIED (Python `get_play_length`, compiled) | — |
+| `UAnimSequence` (`Animation/AnimSequence.h`, new), `UAnimSequenceBase` (new) | `LoadObject<UAnimSequence>(...)`, `GetBoneTransform(FTransform&, FSkeletonPoseBoneIndex, const FAnimExtractContext&, bool) const` | `SunturnAssetLibrary.cpp:579`, `SunturnBody.cpp:534` | VERIFIED (Python classes; the method as call form) | other overloads |
+| `FAnimExtractContext` (new) | `FAnimExtractContext Ctx(SampleT, false); Ctx.bLooping = bLoop;` with a `double` time | `SunturnBody.cpp:523-524` | VERIFIED (call form; the stub takes exactly a `double` time); its header `Animation/AnimationAsset.h` from Epic's API reference | the further parameters (`FDeltaTimeRecord InDeltaTimeRecord`, `bool InbLooping`, by the reference); a float-time constructor (KNOWN: the older reference lists it, 5.8.4 unsettled) |
+| `FSkeletonPoseBoneIndex` (`BoneIndices.h`, new) | `FSkeletonPoseBoneIndex(Index)` | `SunturnBody.cpp:534` | VERIFIED (call form) | — |
+| `USkinnedAsset::GetSkeleton() const`, `USkeleton::GetReferenceSkeleton() const` | on const pointers, results bound to `const` pointers / references | `SunturnBody.cpp:440, 442` | VERIFIED (call form) | the non-const overload |
+
+**Shell findings, not missing stubs (README of the stubs, point 6).** Three kinds of line built on the PC and still broke
+the gate's own rules; they were fixed in the shell, the stubs model nothing for them: non-ASCII bytes in comments
+(`SunturnProbe.h` 433, 434, 496: now the `\u` escapes of the strings they quote; `SunturnProbeDemo.cpp`, fifteen comment
+lines from 323 on: plain ASCII letters; MSVC reads them correctly with `/utf-8`, the lint rejects them), and
+`TWeakObjectPtr<UAnimSequence>` in `SunturnBody.cpp` without `UObject/WeakObjectPtrTemplates.h` (the include was added,
+as for round 11's `SunturnSkelTest.cpp`). No implicit narrowing conversion was found in the sprint's shell code.
+
+**Stubs and self-test.** `_stub/math.h`, `_stub/string.h` and `_stub/base.h` gained exactly the forms above;
+`gen_stubs.py` maps the new entries (`Animation/AnimSequenceBase.h`, `Animation/AnimSequence.h`, `BoneIndices.h`, the
+enum `EWindowMode` in `GameFramework/GameUserSettings.h`; `Math/IntPoint.h`, `Math/Matrix.h`, `Math/RotationMatrix.h`
+and `Misc/Build.h` through `CoreMinimal.h`). 18 new self-test cases (one or more per family; `...-not-in-facts` for the
+forms left out). `check_evidence.py` reads a subscript's evidence line as the opening bracket of `X[i]`.
+
+**Second pass (after a review, the same day).** Five findings were repaired: (1) every function and constructor above
+now has its own self-test case (32 more for the sprint, and three for rounds 9 and 11 whose left-out forms had none:
+`Join` over another range, `FTransform * FQuat`, `FTransform *` a scalar), so the README of the stubs is true again: each
+of them has a case, and each left-out form a compile can tell apart has a `...-not-in-facts` case; (2) `RoundToInt`'s
+return type is from Epic's API reference, not from the build (the build compiled the call, but the engine's `Clamp` also
+has an `int64` form and `/wd4244` hides a narrowing store); (3) the sprint's ini line (`DirectoriesToNeverCook` for `/Game/Sunturn/Gen/Meshes`) is in the ini table
+(§4, KNOWN), so the lint no longer warns on the line the real Shipping cook used; (4) `FAnimExtractContext`'s
+constructor takes exactly a `double` time (`gen_stubs.py` `EXACT_MEMBERS`): a float-time constructor is KNOWN (older
+reference; one reading of the current one) and no build has used it; (5) `EWindowMode::Type` is declared with no fixed
+underlying type (the 5.1 reference's plain `enum Type`), so `EWindowMode::Type{int}` fails here as it may on the engine.
+**Questions for the next PC round** (quote the 5.8.4 headers): the type of `PI` and whether it is deprecated;
+`EWindowMode`'s `enum Type` in `GenericPlatform/GenericWindow.h` (a fixed `: int` or none); whether
+`FAnimExtractContext` still has a float-time constructor (and whether it is deprecated); the defaults of its last two
+parameters; `UAnimationAsset::GetPlayLength`'s `float` (a `double` would make `SunturnBody.cpp`'s `float StrikeLen = ... :
+1.0f` a narrowing that only `/wd4244` hides); whether the sprint's build printed any deprecation warning
+(`GetBoneTransform`, `PI`).
+
 ---
 
 ## 3. Build system and project templates
@@ -566,6 +642,7 @@ Ini lines (table generated from the JSON):
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysStageAsNonUFS=(Path="Sunturn/Data")` | KNOWN | Path relative to Content/. Files stay loose next to the pak and FPaths::ProjectContentDir() / "Sunturn/Data" works. |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysCook=(Path="/Game/Sunturn/Gen")` | KNOWN | Assets only referenced by string paths are NOT cooked otherwise. |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToNeverCook=(Path="/Game/Sunturn/Gen/Exp")` | VERIFIED | Seen working in a real cook (PC round M0-F2, commit 98632c1): 0 paths under Gen/Exp in the container listing, 46 without it. Wins over DirectoriesToAlwaysCook for the folder below it. |
+| DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToNeverCook=(Path="/Game/Sunturn/Gen/Meshes")` | KNOWN | The editor setup's default import folder; nothing in the game loads from it. Added by the v1.0 sprint (commit `a7e4c95`) and in force in its real Shipping cook (`0.1.0+2a77abe.dirty`: the cook check on the shipped `.utoc` found 0 of 501 string-loaded paths missing, HANDOFF 1 Dec); the ini's comment: the 2026-11-30 package cooked 0 of the folder's 349 assets. KNOWN: no container listing of the folder recorded, as M0-F2 did for Gen/Exp. [real build 2026-12-01, v1.0 sprint] |
 | DefaultEngine.ini | `[/Script/UnrealEd.CrashReportsPrivacySettings]` | `bSendUnattendedBugReports=False` | VERIFIED | Key read in 5.8.4 (`WindowsPlatformCrashContext.cpp:783`), but from the EDITOR settings ini: here it only states the intent (PC round M0-F §3b). |
 | DefaultEngine.ini | `[CrashReportClient]` | `bImplicitSend=False` | VERIFIED | Key read in 5.8.4 from GEngineIni (`WindowsPlatformCrashContext.cpp:790`); the engine default is false; no CrashReportClient.exe is staged without `-crashreporter` (PC round M0-F §3b). |
 | DefaultGame.ini | `[/Script/UnrealEd.ProjectPackagingSettings]` | `+DirectoriesToAlwaysCook=(Path="/Engine/EngineSky/VolumetricClouds")` | UNSURE | Only if the cloud default material is used; path UNSURE. |
@@ -1195,6 +1272,8 @@ kind **struct** · module `Core` · include `Containers/UnrealString.h` · class
 | `FString Mid(int32 Start) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnProbeKf1.cpp:85 - Id.Mid(Underscore + 1) on a const FString with one int32, the result returned as an FString (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). The PC report quotes no engine declaration or line for it, so only this call form is declared: the one-argument form (from Start to the end of the string, as the round-9 run shows). Not verified: a (Start, Count) form, the parameter name. [real build 2026-11-27, round 9] |
 | `static FString Join(const TArray<FString>& Range, const TCHAR* Separator)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 9, commit e4f322c, Shell/SunturnScenery.cpp:155 - FString::Join(Info.SlotNames, TEXT(", ")) with a TArray<FString> and a TEXT literal, the result dereferenced for a %s (0 errors / 0 warnings; round 10 rebuilt the whole module at that commit, again 0 / 0). Also compiled in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:175 - FString::Join(Ev, TEXT(" ")). The PC report quotes no engine declaration or line for it, so only this call form is declared: a TArray<FString> range and a const TCHAR* separator. Not verified: the engine's own declaration (believed, from memory, to be a template over the range type), any other range or element type, the parameter names. [real build 2026-11-27, round 9] |
 | `void Reset()` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:468 - OutCaptureName.Reset() on an FString, no argument, the result discarded (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared: no argument. Not verified: a reserve-size parameter (believed to exist with a default, from memory; not declared), that the allocation is kept. [real build 2026-11-27, round 11] |
+| `const TCHAR& operator[](int32 Index) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnProbeNpcs.cpp:178 - Text[Cut] on a const FString& with an int32 index, the character compared with TEXT(' '). No PC report quotes the engine declaration, so only this call form is declared: the const overload. Not verified: the return type (a const TCHAR reference, from memory; the call only compares it), a non-const overload, bounds checking (the shell keeps the index below Len()). [real build 2026-12-01, v1.0 sprint] |
+| `FString Left(int32 Count) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnProbeNpcs.cpp:182 - Text.Left(Cut) on a const FString& with one int32, the result assigned to an FString. No PC report quotes the engine declaration, so only this call form is declared. Not verified: an rvalue overload, a Count beyond Len(). [real build 2026-12-01, v1.0 sprint] |
 
 ### `FName`
 
@@ -1305,6 +1384,7 @@ kind **class** · module `Core` · include `HAL/FileManager.h` · class KNOWN ·
 | `bool DirectoryExists(const TCHAR* InDirectory)` | KNOWN |  |  |
 | `bool MakeDirectory(const TCHAR* Path, bool Tree = false)` | KNOWN |  | Tree=true creates parents. |
 | `virtual uint32 Copy(const TCHAR* Dest, const TCHAR* Src, bool Replace=1, bool EvenIfReadOnly=0, bool Attributes=0, FCopyProgress* Progress = nullptr, EFileRead ReadFlags=FILEREAD_None, EFileWrite WriteFlags=FILEWRITE_None) = 0` | VERIFIED |  | Real declaration (pure virtual) - Runtime/Core/Public/HAL/FileManager.h:110 (5.8.4); compiled with UE 5.8.4 / MSVC 14.44 on 2026-11-27 (REPORT.md section 13 (auto-capture code, commit 24c4f5a, built first try with 0 warnings)). Returns COPY_OK (0) on success. Call as IFileManager::Get().Copy(*Dest, *Src). [real build 2026-11-27, round 2] |
+| `bool Move(const TCHAR* Dest, const TCHAR* Src, bool Replace, bool EvenIfReadOnly)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnUserSettings.cpp:65 - IFileManager::Get().Move(*Path, *TempPath, true, true): the destination first, then the source (the settings file is written to a .tmp and moved over the old one), two bools, the result returned as a bool. No PC report quotes the engine declaration, so only this call form is declared: exactly four arguments. Not verified: the further parameters and their defaults (believed, from memory: Attributes and bDoNotRetryOrError, with Replace and EvenIfReadOnly also defaulted, the function pure virtual): not declared. [real build 2026-12-01, v1.0 sprint] |
 
 ### `IPlatformFile`
 
@@ -1346,6 +1426,16 @@ kind **namespace** · module `Core` · include `Misc/CoreMiscDefines.h` · class
 | member | conf | python | note |
 |---|---|---|---|
 | `INDEX_NONE` | KNOWN |  | enum { INDEX_NONE = -1 }; compared with FReferenceSkeleton::FindBoneIndex in SunturnSkelTest.cpp; compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+
+### `BuildMacros` (new)
+
+kind **namespace** · module `Core` · include `Misc/Build.h` · class KNOWN · side cpp
+
+> Build-configuration macros. UnrealBuildTool defines them for every translation unit (from memory: the target's configuration on the compiler's command line, Misc/Build.h gives 0 to the others), so no include is needed. Handwritten in the stubs (_stub/base.h, reached through every engine header; the generated wrapper Misc/Build.h). [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `UE_BUILD_SHIPPING` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint in both configurations (the editor build, where it is 0, and the Shipping package, where it is 1; 2026-12-01), commit a7e4c95, Shell/SunturnPlayerController.cpp:549 and Shell/SunturnDirector.cpp:158 and Shell/SunturnProbeDemo.cpp:1518 - #if !UE_BUILD_SHIPPING around the debug keys F1 / F2 / F5 / F9 (B-002) and the non-shipping still switches (the owner's rule for the sprint: test switches only inside #if !UE_BUILD_SHIPPING). The stubs define it as 0 unless the command line defines it: the mock compile checks the non-shipping branch, the Shipping branch is compiled only by the real Shipping build. Not verified: the other configuration macros (UE_BUILD_DEVELOPMENT, UE_BUILD_TEST, UE_BUILD_DEBUG, WITH_EDITOR): not declared, an #if on them fails here (-Wundef). [real build 2026-12-01, v1.0 sprint] |
 
 ### `FParse`
 
@@ -1414,6 +1504,13 @@ kind **struct** · module `Core` · include `Math/UnrealMathUtility.h` · class 
 | `static bool IsNaN(float A)` | KNOWN |  |  |
 | `static bool IsFinite(float A)` | KNOWN |  |  |
 | `UE_PI` | KNOWN |  | UE5 name. Plain PI still exists but is slated for deprecation; the core never uses either. |
+| `static int32 RoundToInt(float F)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnUserSettings.cpp:42 and :47 and Shell/SunturnProbeDemo.cpp:476 and :3226 and Shell/SunturnProbeFinale.cpp:181 - FMath::RoundToInt(X) with one float argument (a float variable, a float product, SunturnFiles::GetNumber's float), the result stored in an int32 or passed to FMath::Clamp(..., 0, 255). That build shows the call form, not the return type: the engine's Clamp is not the stubs' one-type template (Epic's API reference also lists static int64 Clamp(const int64 X, const int32 Min, const int32 Max) in Math/UnrealMathUtility.h), and the module's /wd4244 would hide an int64 stored in an int32. The return type is from Epic's API reference: FGenericPlatformMath::RoundToInt (GenericPlatform/GenericPlatformMath.h, a base of FMath through FPlatformMath) lists static int32 RoundToInt(float F) and static int64 RoundToInt(double F) (read through a web search index on 2026-12-01: the C++ pages themselves are script-rendered). Only the float form is declared: exactly one float argument (no implicit conversion). KNOWN from the same reference and not declared: RoundToInt(double) -> int64 (no build has called it, so a double argument fails here). Not verified: RoundToInt32 / RoundToInt64. [real build 2026-12-01, v1.0 sprint] |
+| `static float FInterpTo(float Current, float Target, float DeltaTime, float InterpSpeed)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:827 and :850 and Shell/SunturnProbeDemo.cpp:2184 and :4801 and Shell/SunturnProbeNpcs.cpp:265 - FMath::FInterpTo(Current, Target, Dt, Speed) with four float arguments (float members, a float conditional, the frame's float delta time, float literals), the result stored back in the float. No PC report quotes the engine declaration, so only this call form is declared: exactly four float arguments. Not verified: the engine's own declaration (believed, from memory, to be a template since UE 5.0 whose result type follows its argument types), double or mixed arguments, the behaviour for InterpSpeed <= 0 (believed: returns Target). [real build 2026-12-01, v1.0 sprint] |
+| `static float FInterpConstantTo(float Current, float Target, float DeltaTime, float InterpSpeed)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:667 - FMath::FInterpConstantTo(AP.StrikeWeight, TargetStrikeWeight, Dt, WeightRate) with four float arguments, the result stored back in the float. No PC report quotes the engine declaration, so only this call form is declared: exactly four float arguments. Not verified: the engine's own declaration (believed, from memory, to be a template like FInterpTo), double or mixed arguments. [real build 2026-12-01, v1.0 sprint] |
+| `static FVector VInterpTo(const FVector& Current, const FVector& Target, float DeltaTime, float InterpSpeed)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1087 - FMath::VInterpTo(SmoothedStaffZ, TargetZ, Dt, InterpRate) with two FVector and two float arguments, the result used as an FVector (.GetSafeNormal()). No PC report quotes the engine declaration, so only this call form is declared (the float delta time and speed: a double argument fails here as a narrowing). Not verified: the parameters' exact types (float, from memory), the behaviour for InterpSpeed <= 0. [real build 2026-12-01, v1.0 sprint] |
+| `static bool IsNearlyEqual(float A, float B)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnAudio.cpp:119 - FMath::IsNearlyEqual(InMaster, MasterBus) (three times) with two float arguments, the results used as a condition. No PC report quotes the engine declaration, so only this call form is declared: exactly two float arguments. Not verified: the tolerance parameter and its default (believed, from memory, UE_SMALL_NUMBER: not declared, a third argument fails here), a double overload, mixed types. [real build 2026-12-01, v1.0 sprint] |
+| `static double Fmod(double X, double Y)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:513 - FMath::Fmod(SampleT, Len) with two double arguments (a clip time and its length), the result stored in a double; the second form beside Fmod(float, float) of round 11. No PC report quotes the engine declaration, so only this call form is declared: exactly two double arguments (each of the two forms takes exactly its own type, so a mix such as float with double or int still fails). Not verified: mixed argument types (the engine is believed, from memory, to resolve them), the sign for negative arguments (the shell adds Len to a negative remainder itself). [real build 2026-12-01, v1.0 sprint] |
+| `PI` | KNOWN |  | Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnProbeSeams.cpp:290 and Shell/SunturnProbeFinale.cpp:321 and Shell/SunturnProbeNpcs.cpp:279 - std::sin(Phase * PI), std::sin(E * PI) and FMath::Sin(NpcBreathPhase * 2.0f * PI / 4.2f) with float operands, the results stored in floats. KNOWN, not VERIFIED: the build proves that PI exists on 5.8.4, not its type (MSVC's /wd4244 would hide a double); from memory Math/UnrealMathUtility.h keeps PI as the old name of UE_PI, a float literal (3.1415926535897932f), slated for deprecation. The stubs declare it as that float literal (UE_PI in the stubs is a double literal, the stricter model for the name new code should use). Whether the build warned about it was not recorded. [real build 2026-12-01, v1.0 sprint] |
 
 ### `TArray`
 
@@ -1473,7 +1570,7 @@ kind **class** · module `CoreUObject` · include `UObject/ObjectPtr.h` · class
 
 kind **struct** · module `CoreUObject` · include `UObject/WeakObjectPtrTemplates.h` · class KNOWN · side cpp
 
-> Compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:110 - TWeakObjectPtr<UPointLightComponent> FillLight; in a file that does not include UObject/WeakObjectPtrTemplates.h: on 5.8.4 the template is reachable through the engine headers the file does include (which one is not established). The stubs keep the stricter model (only this header provides it), as for Cast and TObjectPtr: a shell file that uses TWeakObjectPtr includes UObject/WeakObjectPtrTemplates.h itself, like SunturnDirector.h and SunturnPlayerController.h. [real build 2026-11-27, round 11]
+> Compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:110 - TWeakObjectPtr<UPointLightComponent> FillLight; in a file that does not include UObject/WeakObjectPtrTemplates.h: on 5.8.4 the template is reachable through the engine headers the file does include (which one is not established). The stubs keep the stricter model (only this header provides it), as for Cast and TObjectPtr: a shell file that uses TWeakObjectPtr includes UObject/WeakObjectPtrTemplates.h itself, like SunturnDirector.h and SunturnPlayerController.h. [real build 2026-11-27, round 11] The v1.0 sprint did it again: compiled by MSVC against UE 5.8.4 (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:318 - TWeakObjectPtr<UAnimSequence> Clips[...] without the header; the safety net repair of 2026-12-01 added the include to SunturnBody.cpp (a shell finding, the stubs unchanged). [real build 2026-12-01, v1.0 sprint]
 
 | member | conf | python | note |
 |---|---|---|---|
@@ -1501,6 +1598,12 @@ kind **struct** · module `Core` · include `Math/Vector.h` · python `unreal.Ve
 | `FVector GetSafeNormal(double Tolerance = UE_SMALL_NUMBER) const` | KNOWN |  |  |
 | `FString ToString() const` | KNOWN |  | For logging: *V.ToString(). |
 | `double Size() const` | KNOWN |  |  |
+| `FVector()` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:205 and :1115 - FVector Axis; and FVector CompLoc; (default-constructed locals: the first is filled by FQuat::ToAxisAndAngle's out-parameter, the second by both branches of an if before it is read). No PC report quotes the engine declaration, so only this call form is declared: the default constructor; the components count as uninitialised (from memory the engine's default constructor does not initialise them). Not verified: any initial value: assign before reading. [real build 2026-12-01, v1.0 sprint] |
+| `bool IsNearlyZero() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:199 and :202 and :1020 - IsNearlyZero() with no argument on a const FVector pointer, a const FVector and an FVector, the result used as a condition. No PC report quotes the engine declaration, so only this call form is declared: no argument. Not verified: the tolerance parameter and its default (the Python wrapper Vector.is_nearly_zero shows tolerance=0.0001; the C++ default is believed, from memory, to be UE_KINDA_SMALL_NUMBER): not declared, an argument fails here. [real build 2026-12-01, v1.0 sprint] |
+| `static FVector CrossProduct(const FVector& A, const FVector& B)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:227 and :233 and :277 - FVector::CrossProduct(FingerDir, KnuckleAxis) with two FVector, the result used as an FVector (.GetSafeNormal()); the Python wrapper Vector.cross documents the same product. No PC report quotes the engine declaration, so only this call form is declared. Not verified: the operator form A ^ B (not declared). [real build 2026-12-01, v1.0 sprint] |
+| `static double DotProduct(const FVector& A, const FVector& B)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1149 - FVector::DotProduct(StaffZ, DesiredZ) with two FVector, the result compared with 0.0. No PC report quotes the engine declaration, so only this call form is declared. Not verified: the return type double is from memory (FVector is TVector<double>; the Python wrapper Vector.dot returns double); the operator form A \| B (not declared). [real build 2026-12-01, v1.0 sprint] |
+| `static const FVector XAxisVector` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1158 - FVector::XAxisVector, (1, 0, 0), as one arm of a conditional with FVector::YAxisVector. No PC report quotes the engine declaration, so only this call form is declared. Not verified: nothing beyond the value. [real build 2026-12-01, v1.0 sprint] |
+| `FVector operator*(double Scale, const FVector& V)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:235 - 0.5 * (PIdx1 + PPnk1): a double on the left of an FVector, the result stored in a const FVector. No PC report quotes the engine declaration, so only this call form is declared: a double scale only (stub_detail::exactly<double>). Not verified: other scalar types on the left (the engine's is believed, from memory, to be a template over any arithmetic type). [real build 2026-12-01, v1.0 sprint] |
 
 ### `FVector2D`
 
@@ -1548,6 +1651,10 @@ kind **struct** · module `Core` · include `Math/Quat.h` · python `unreal.Quat
 | `FQuat operator*(const FQuat& Q) const` | KNOWN |  | Composition: A * B applies B first, then A. compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 | `FQuat GetNormalized() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:143 and :254 - FQuat(X, Y, Z, W).GetNormalized() on a temporary, no argument, the result stored in an FQuat (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared: no argument. Not verified: a tolerance parameter (not declared), the const qualifier (called on a temporary only), the result for a zero quaternion. [real build 2026-11-27, round 11] |
 | `FVector RotateVector(FVector V) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:263 - Dump.CoreRot[P].RotateVector(T) with one FVector, the result added to an FVector (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. Seen in the round-11 run: the chain pos_b = pos_p + q_p.RotateVector(t_b) puts every bone of the skinned mesh where the Blender strips have it (motion1/REPORT.md). Not verified: how the parameter is passed and its name, the const qualifier (called on a non-const element). [real build 2026-11-27, round 11] |
+| `static FQuat FindBetweenNormals(const FVector& Normal1, const FVector& Normal2)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:204 - FQuat::FindBetweenNormals(CurKnuckle, *TargetStaffZComp) with two unit FVector, the result stored in an FQuat. No PC report quotes the engine declaration, so only this call form is declared. Not verified: the result for opposite normals; FindBetweenVectors (not declared). [real build 2026-12-01, v1.0 sprint] |
+| `void ToAxisAndAngle(FVector& Axis, float& Angle) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:207 - AlignQ.ToAxisAndAngle(Axis, AngleRad) with an FVector and a float out-parameter (radians). No PC report quotes the engine declaration, so only this call form is declared: the float angle. Not verified: a double& overload (believed, from memory, to exist since UE 5.0: not declared), the axis returned for a zero rotation. [real build 2026-12-01, v1.0 sprint] |
+| `static FQuat FastLerp(const FQuat& A, const FQuat& B, const double Alpha)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:310 - FQuat::FastLerp(QA, QB, T) with two const FQuat and a const double, the result normalised by the caller (.GetNormalized()): FastLerp itself is believed, from memory, not to normalise. No PC report quotes the engine declaration, so only this call form is declared. Not verified: whether the result is normalised, the handling of opposite hemispheres. [real build 2026-12-01, v1.0 sprint] |
+| `FQuat Inverse() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1095 - ActiveYaw.Inverse().RotateVector(StaffZ) on an FQuat, the result used as an FQuat. No PC report quotes the engine declaration, so only this call form is declared. Not verified: the result for a quaternion that is not normalised. [real build 2026-12-01, v1.0 sprint] |
 
 ### `FTransform`
 
@@ -1569,6 +1676,8 @@ kind **struct** · module `Core` · include `Math/TransformNonVectorized.h` · p
 | `FTransform operator*(const FTransform& Other) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:194 - RefPose[Index] * Dump.RefComp[Parent], a const FTransform times an FTransform, the result stored in an FTransform (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. Order, as the round-11 report states and its run shows: component = Local * ParentComp (the left side is applied first); it carries the scale-100 armature bone correctly (motion1/REPORT.md section 6). Not verified: the parameter name. Products with an FQuat or a scalar are not declared. [real build 2026-11-27, round 11] |
 | `FVector GetScale3D() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:220 and :276 - T.GetScale3D() on a const FTransform, the result used as an FVector (0 errors / 0 warnings). The PC report quotes no engine declaration or line. [real build 2026-11-27, round 11] |
 | `FTransform GetRelativeTransform(const FTransform& Other) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in PC round 11, commit 19dccc9, Shell/SunturnSkelTest.cpp:282 - Dump.Comp[M].GetRelativeTransform(Dump.Comp[Parent]) with one FTransform, the result stored in an FTransform (0 errors / 0 warnings). The PC report quotes no engine declaration or line for it, so only this call form is declared. Meaning, as the round-11 report states and its run shows: local = Comp.GetRelativeTransform(ParentComp), the inverse of component = Local * ParentComp, also across the scale-100 armature bone (motion1/REPORT.md section 6). Not verified: the parameter name, the const qualifier (called on a non-const element). [real build 2026-11-27, round 11] |
+| `void SetLocation(const FVector& Origin)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:116 and :257 and :284 - Comp[B].SetLocation(Pivot + DeltaQ.RotateVector(Rel)) on an FTransform element with one FVector, nothing returned. No PC report quotes the engine declaration, so only this call form is declared. Not verified: the parameter name. [real build 2026-12-01, v1.0 sprint] |
+| `void NormalizeRotation()` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:535 - Atom.NormalizeRotation() on a sampled bone transform, no argument. No PC report quotes the engine declaration, so only this call form is declared. Not verified: nothing beyond the name. [real build 2026-12-01, v1.0 sprint] |
 
 ### `FLinearColor`
 
@@ -1603,6 +1712,39 @@ kind **struct** · module `Core` · include `Math/Color.h` · python `unreal.Col
 | `uint8 B` | VERIFIED | `b` |  |
 | `uint8 A` | VERIFIED | `a` |  |
 | `FColor(uint8 InR, uint8 InG, uint8 InB, uint8 InA = 255)` | KNOWN |  |  |
+
+### `FIntPoint` (new)
+
+kind **struct** · module `Core` · include `Math/IntPoint.h` · python `unreal.IntPoint` · class VERIFIED · side cpp
+
+> UE5: FIntPoint = UE::Math::TIntPoint<int32> (from memory). Python page unreal.IntPoint (5.8 reference, read 2026-12-01): 'Screen coordinates', 'The full C++ class is located here: Engine/Source/Runtime/Core/Public/Math/IntPoint.h', x and y int32. Reached through CoreMinimal.h: SunturnDirector.cpp includes no math header and compiled, compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:745 (the window resolution of the settings screen). [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `int32 X` | VERIFIED | `x` | Python IntPoint.x (int32). Read for a %d of the settings log line. [real build 2026-12-01, v1.0 sprint] |
+| `int32 Y` | VERIFIED | `y` | Python IntPoint.y (int32). Read for a %d of the settings log line. [real build 2026-12-01, v1.0 sprint] |
+| `FIntPoint(int32 InX, int32 InY)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:745 - FIntPoint(1600, 900) with two int literals, in a conditional with UGameUserSettings::GetDesktopResolution(); the Python constructor IntPoint(x=0, y=0). No PC report quotes the engine declaration, so only this call form is declared: two int32. Not verified: a default constructor, other constructors. [real build 2026-12-01, v1.0 sprint] |
+| `bool operator!=(const FIntPoint& Other) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:746 - UserSettings->GetScreenResolution() != Resolution, used as a condition (Python IntPoint.__ne__). No PC report quotes the engine declaration, so only this call form is declared. Not verified: operator== (not declared). [real build 2026-12-01, v1.0 sprint] |
+
+### `FMatrix` (new)
+
+kind **struct** · module `Core` · include `Math/Matrix.h` · python `unreal.Matrix` · class VERIFIED · side cpp
+
+> UE5: FMatrix = UE::Math::TMatrix<double> (from memory). Python page unreal.Matrix (5.8 reference, read 2026-12-01): 'A 4x4 matrix', 'The full C++ class is located here: Engine/Source/Runtime/Core/Public/Math/Matrix.h'. Reached through CoreMinimal.h (SunturnBody.cpp includes no math header and compiled). Only the member the shell calls is recorded; no constructor (the shell only takes the result of FRotationMatrix::MakeFromZX). [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FQuat ToQuat() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1159 - FRotationMatrix::MakeFromZX(StaffZ, RefFront).ToQuat() on the returned matrix, the result stored in a const FQuat (the Python wrapper Matrix.to_quat: 'the rotation part will need to be unit length'). No PC report quotes the engine declaration, so only this call form is declared. Not verified: the result for a matrix with scale. [real build 2026-12-01, v1.0 sprint] |
+
+### `FRotationMatrix` (new)
+
+kind **struct** · module `Core` · include `Math/RotationMatrix.h` · base `FMatrix` · class KNOWN · side cpp
+
+> UE5: FRotationMatrix = UE::Math::TRotationMatrix<double>, derived from FMatrix; header Math/RotationMatrix.h reached through CoreMinimal.h - all from memory (not reflected); SunturnBody.cpp includes no math header and compiled. [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `static FMatrix MakeFromZX(FVector const& ZAxis, FVector const& XAxis)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1159 - FRotationMatrix::MakeFromZX(StaffZ, RefFront) with two FVector, ToQuat() taken from the result: the staff's rotation whose Z is the staff axis and whose X lies toward the camera. No PC report quotes the engine declaration, so only this call form is declared. Not verified: which axis is kept exactly (believed, from memory: Z exactly, X only fixes the plane), the other MakeFrom* builders (not declared). [real build 2026-12-01, v1.0 sprint] |
 
 ### `FVector4`
 
@@ -1955,6 +2097,10 @@ kind **struct** · module `InputCore` · include `InputCoreTypes.h` · class KNO
 | `static const FKey R` | KNOWN |  | Feel lab: back to the start, held 0.33 s. Unverified until the keys_defaults PC round builds it. [keys_defaults, 2026-11-29] |
 | `static const FKey LeftControl` | KNOWN |  | Feel lab: the one-key vault (down + strike). Unverified until the keys_defaults PC round builds it. [keys_defaults, 2026-11-29] |
 | `static const FKey MiddleMouseButton` | KNOWN |  | Feel lab: the one-key vault, like Left Ctrl. Unverified until the keys_defaults PC round builds it. [keys_defaults, 2026-11-29] |
+| `static const FKey N` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnPlayerController.cpp:542 - WasInputKeyJustPressed(EKeys::N): the chapter switch, with F6 (live play only, never in a replay). Bound by letter, not by physical position (a Turkish F keyboard moves the letters). [real build 2026-12-01, v1.0 sprint] |
+| `static const FKey F6` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnPlayerController.cpp:542 - WasInputKeyJustPressed(EKeys::F6): the chapter switch, with N (live play only, never in a replay). Bound by letter, not by physical position (a Turkish F keyboard moves the letters). [real build 2026-12-01, v1.0 sprint] |
+| `static const FKey B` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnPlayerController.cpp:543 - WasInputKeyJustPressed(EKeys::B): the book, with Tab (live play only, never in a replay). Bound by letter, not by physical position (a Turkish F keyboard moves the letters). [real build 2026-12-01, v1.0 sprint] |
+| `static const FKey V` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnPlayerController.cpp:545 - WasInputKeyJustPressed(EKeys::V): the living diorama, with E (live play only, never in a replay). Bound by letter, not by physical position (a Turkish F keyboard moves the letters). [real build 2026-12-01, v1.0 sprint] |
 
 ### `FKeyBind`
 
@@ -2333,6 +2479,24 @@ kind **class** · module `Engine` · include `GameFramework/GameUserSettings.h` 
 | `void ApplySettings(bool bCheckForCommandLineOverrides)` | VERIFIED | `apply_settings` |  |
 | `void ApplyNonResolutionSettings()` | VERIFIED | `apply_non_resolution_settings` | Use this when only scalability changed (no window mode change). |
 | `void SaveSettings()` | VERIFIED | `save_settings` |  |
+| `FIntPoint GetDesktopResolution() const` | VERIFIED | `get_desktop_resolution` | Python get_desktop_resolution (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:745 - the desktop's size in pixels for the two fullscreen modes. The const qualifier of a getter is from memory. [real build 2026-12-01, v1.0 sprint] |
+| `EWindowMode::Type GetFullscreenMode() const` | VERIFIED | `get_fullscreen_mode` | Python get_fullscreen_mode (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:746 - compared with the wanted EWindowMode::Type. The const qualifier of a getter is from memory. [real build 2026-12-01, v1.0 sprint] |
+| `FIntPoint GetScreenResolution() const` | VERIFIED | `get_screen_resolution` | Python get_screen_resolution (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:746 - compared with the wanted FIntPoint (operator!=). The const qualifier of a getter is from memory. [real build 2026-12-01, v1.0 sprint] |
+| `void SetFullscreenMode(EWindowMode::Type InFullscreenMode)` | VERIFIED | `set_fullscreen_mode` | Python set_fullscreen_mode (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:748 - the settings screen's window mode. [real build 2026-12-01, v1.0 sprint] |
+| `void SetScreenResolution(FIntPoint Resolution)` | VERIFIED | `set_screen_resolution` | Python set_screen_resolution (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:749 - the desktop size, or 1600 x 900 for a window. [real build 2026-12-01, v1.0 sprint] |
+| `void ApplyResolutionSettings(bool bCheckForCommandLineOverrides)` | VERIFIED | `apply_resolution_settings` | Python apply_resolution_settings (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:750 - with false: the player's own choice is applied (a command-line override would undo it); SaveSettings follows. [real build 2026-12-01, v1.0 sprint] |
+
+### `EWindowMode` (new)
+
+kind **enum** · module `Engine` · include `GameFramework/GameUserSettings.h` · python `unreal.WindowMode` · class VERIFIED · side cpp
+
+> Python page unreal.WindowMode (5.8 reference, read 2026-12-01): 'Supported windowing modes (mirrored from GenericWindow.h)', C++ Source Module Engine, File GameUserSettings.h; FULLSCREEN 0, WINDOWED_FULLSCREEN 1, WINDOWED 2. The C++ names EWindowMode::Type, Fullscreen, WindowedFullscreen and Windowed compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnDirector.cpp:743 (const EWindowMode::Type Mode = ...). The enum the compiler sees is declared in ApplicationCore's GenericPlatform/GenericWindow.h (Epic's 5.1 API reference, read through a web search index on 2026-12-01: namespace EWindowMode { enum Type { Fullscreen, WindowedFullscreen, Windowed, NumWindowModes } }), which GameUserSettings.h includes; that header is not recorded here: reach the enum through GameFramework/GameUserSettings.h, as the shell does. Underlying type: the 5.1 reference shows none (UE 4.27's page neither); whether 5.8.4 writes ': int' (as it does for EBoneSpaces) is not settled, a question for the next PC round. The stubs model the plain 'enum Type', the stricter case: it cannot be list-initialised from an int (self-test window-mode-brace-from-int). [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `EWindowMode::Fullscreen` | VERIFIED | `FULLSCREEN` | value 0 (Python FULLSCREEN): true fullscreen. Written by the shell for the settings' window mode 0. [real build 2026-12-01, v1.0 sprint] |
+| `EWindowMode::WindowedFullscreen` | VERIFIED | `WINDOWED_FULLSCREEN` | value 1 (Python WINDOWED_FULLSCREEN): borderless, the whole screen. Settings' window mode 1. [real build 2026-12-01, v1.0 sprint] |
+| `EWindowMode::Windowed` | VERIFIED | `WINDOWED` | value 2 (Python WINDOWED): a window with a border (the shell gives it 1600 x 900). Settings' window mode 2. [real build 2026-12-01, v1.0 sprint] |
 
 ### `IConsoleManager`
 
@@ -2394,6 +2558,7 @@ kind **class** · module `Engine` · include `Components/SceneComponent.h` · ba
 | `FVector GetForwardVector() const` | VERIFIED | `get_forward_vector` |  |
 | `bool IsVisible() const` | KNOWN |  | Diagnostics in SunturnSkelTest.cpp (anim mode). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
 | `FBoxSphereBounds Bounds` | KNOWN |  | World-space bounds, read-only use (Origin / BoxExtent logged in SunturnSkelTest.cpp). compiled with UE 5.8.4 on 2026-11-27 in SunturnSkelTest.cpp (PC round 7), but the report quotes no declaration or line: KNOWN until a line is quoted. [real build 2026-11-27, round 7] |
+| `void SetRelativeLocationAndRotation(FVector NewLocation, const FQuat& NewRotation)` | VERIFIED | `set_relative_location_and_rotation` | The name on SceneComponent is in the Python reference (set_relative_location_and_rotation: the K2_ wrapper, with an FRotator). The native FQuat overload is a VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:1160 - StaffComponent->SetRelativeLocationAndRotation(AnchorLoc, StaffQuat) on a UStaticMeshComponent* with an FVector and a const FQuat. No PC report quotes the engine declaration, so only this call form is declared: two arguments. Not verified: bSweep, OutSweepHitResult and Teleport and their defaults (believed, from memory, the same as SetRelativeLocation's), the FRotator overload (not declared). [real build 2026-12-01, v1.0 sprint] |
 
 ### `FAttachmentTransformRules`
 
@@ -2596,6 +2761,7 @@ kind **class** · module `Engine` · include `Engine/SkinnedAsset.h` · base `US
 | member | conf | python | note |
 |---|---|---|---|
 | `virtual const FReferenceSkeleton& GetRefSkeleton() const` | VERIFIED |  | Engine/Classes/Engine/SkinnedAsset.h:57 (5.8.4); called on a USkeletalMesh* and on GetSkinnedAsset(); compiled with UE 5.8.4 on 2026-11-27 (PC round 7). Include ReferenceSkeleton.h to use the result. [real build 2026-11-27, round 7] |
+| `virtual const USkeleton* GetSkeleton() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:440 - SkinnedAsset->GetSkeleton() on a const USkinnedAsset*, the result kept in a const USkeleton* and dereferenced (SunturnBody.cpp includes Animation/Skeleton.h); the stubs forward-declare USkeleton in Engine/SkinnedAsset.h, like Animation/AnimationAsset.h, and the lint's result-include rule asks for Animation/Skeleton.h. No PC report quotes the engine declaration, so only this call form is declared: the const overload. Not verified: the non-const overload, 'virtual' (from memory), whether the engine's SkinnedAsset.h provides USkeleton. [real build 2026-12-01, v1.0 sprint] |
 
 ### `USkeletalMesh` (new)
 
@@ -2630,16 +2796,58 @@ kind **class** · module `Engine` · include `Animation/AnimationAsset.h` · bas
 | member | conf | python | note |
 |---|---|---|---|
 | `USkeleton* GetSkeleton() const` | VERIFIED |  | Animation/AnimationAsset.h:1187 (5.8.4); returns a type this header only forward-declares: include Animation/Skeleton.h before dereferencing it. compiled with UE 5.8.4 on 2026-11-27 (PC round 7) after the include fix. [real build 2026-11-27, round 7] |
+| `virtual float GetPlayLength() const` | VERIFIED | `get_play_length` | Python AnimationAsset.get_play_length() -> float (5.8 reference, read 2026-12-01). Compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:509 and :657 - Seq->GetPlayLength() on a const UAnimSequence*, the result widened to double (FMath::Max(1e-3, double(...))) and stored in a float. 'virtual' and the C++ float (Python shows float for double too) are from memory. [real build 2026-12-01, v1.0 sprint] |
+
+### `FAnimExtractContext` (new)
+
+kind **struct** · module `Engine` · include `Animation/AnimationAsset.h` · class KNOWN · side cpp
+
+> Utility struct for sampling an animation asset at a time. Not reflected. Header Animation/AnimationAsset.h, module Engine (/Engine/Source/Runtime/Engine/Classes/Animation/AnimationAsset.h), from Epic's API reference (FAnimExtractContext, read through a web search index on 2026-12-01: the page itself is script-rendered); the real build reached it through Animation/AnimSequence.h, the only animation header SunturnBody.cpp includes besides Animation/Skeleton.h. [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `FAnimExtractContext(double InCurrentTime, bool InbExtractRootMotion)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:523 - FAnimExtractContext Ctx(SampleT, false): the sample time in seconds (a double) and no root motion. No PC report quotes the engine declaration, so only this call form is declared: exactly these two arguments, the time exactly a double (the stub's constructor takes stub_detail::exactly<double>, gen_stubs.py EXACT_MEMBERS: a float or an int time does not convert). From Epic's API reference (read through a web search index on 2026-12-01): the double constructor has two further parameters, FDeltaTimeRecord InDeltaTimeRecord and bool InbLooping (defaults not shown; the two-argument call shows they have them): not declared. KNOWN and not declared: a float-time constructor, FAnimExtractContext(float InCurrentTime, ...). The older reference (UE4 / 5.0, when CurrentTime was a float) lists (float) and (float, bool); the review of the safety net repair (2026-12-01) read the current page as listing a float-time constructor beside the double one, while the search index used by the repair shows only the double one. Whether 5.8.4 still has it, or deprecates it, is a question for the next PC round; no build has used it, so a float time fails here (self-test anim-extract-float-time-not-in-facts). [real build 2026-12-01, v1.0 sprint] |
+| `bool bLooping` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:524 - Ctx.bLooping = bLoop: a public bool member written after construction. No PC report quotes the engine declaration, so only this call form is declared. Not verified: its effect on sampling past the end (the shell wraps the time itself). [real build 2026-12-01, v1.0 sprint] |
+
+### `UAnimSequenceBase` (new)
+
+kind **class** · module `Engine` · include `Animation/AnimSequenceBase.h` · base `UAnimationAsset` · python `unreal.AnimSequenceBase` · class VERIFIED · side cpp
+
+> Python page unreal.AnimSequenceBase (5.8 reference, read 2026-12-01): Bases AnimationAsset; C++ Source Module Engine, File AnimSequenceBase.h. Recorded only as the base of UAnimSequence: no member of its own (GetPlayLength is declared on UAnimationAsset here, as the Python reference lists it). [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| (no member recorded) | | | |
+
+### `UAnimSequence` (new)
+
+kind **class** · module `Engine` · include `Animation/AnimSequence.h` · base `UAnimSequenceBase` · python `unreal.AnimSequence` · class VERIFIED · side cpp
+
+> Python page unreal.AnimSequence (5.8 reference, read 2026-12-01): Bases AnimSequenceBase; C++ Source Module Engine, File AnimSequence.h. The header (#include "Animation/AnimSequence.h", SunturnBody.cpp line 8 and SunturnAssetLibrary.cpp line 5) and the class were compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnAssetLibrary.cpp:579 and Shell/SunturnBody.cpp:318 - LoadObject<UAnimSequence>(nullptr, Path, nullptr, LOAD_NoWarn \| LOAD_Quiet), kept in a UPROPERTY TMap<FString, TObjectPtr<UAnimSequence>> of the asset library, and TWeakObjectPtr<UAnimSequence> in the body's player. The clips are Lale's, imported on the PC under /Game/Sunturn/Gen/Body/<id>/Anims/Anim_Lale_<Clip>. [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `void GetBoneTransform(FTransform& OutAtom, FSkeletonPoseBoneIndex BoneIndex, const FAnimExtractContext& ExtractionContext, bool bUseRawData) const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:534 - Seq->GetBoneTransform(Atom, FSkeletonPoseBoneIndex(Index), Ctx, false) on a const UAnimSequence*: the out-transform (filled with the reference pose first), the bone's index in USkeleton order, the extract context, the compressed data. No PC report quotes the engine declaration, so only this call form is declared. Not verified: other overloads (a track-index form existed in earlier 5.x releases, from memory), what the out-transform holds for a bone the clip has no track for (the shell fills the reference pose first), whether the build warned about it. [real build 2026-12-01, v1.0 sprint] |
+
+### `FSkeletonPoseBoneIndex` (new)
+
+kind **struct** · module `Engine` · include `BoneIndices.h` · class VERIFIED · side cpp
+
+> A bone index in USkeleton order (not the mesh's). Not reflected. The header was compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:534 - FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]) passed to UAnimSequence::GetBoneTransform (the include is SunturnBody.cpp line 10). Module Engine (Runtime/Engine/Public/BoneIndices.h, from memory; Build.cs lists Engine and the build found the header). [real build 2026-12-01, v1.0 sprint]
+
+| member | conf | python | note |
+|---|---|---|---|
+| `explicit FSkeletonPoseBoneIndex(int32 InBoneIndex)` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:534 - FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]) with one int32 (from FReferenceSkeleton::FindBoneIndex on the USkeleton's reference skeleton), written as an explicit construction. No PC report quotes the engine declaration, so only this call form is declared ('explicit' is ours: it accepts nothing the shell's form needs). Not verified: the base class (believed, from memory, FBoneIndexBase), any other member. [real build 2026-12-01, v1.0 sprint] |
 
 ### `USkeleton` (new)
 
 kind **class** · module `Engine` · include `Animation/Skeleton.h` · base `UObject` · python `unreal.Skeleton` · class KNOWN · side cpp
 
-> Header Animation/Skeleton.h: the include fix of the first Round 7 build (C2027 without it); compiled with UE 5.8.4 on 2026-11-27. Base UObject KNOWN (the engine class also implements interfaces). No member of its own recorded (the shell only calls UObject::GetPathName on it). Python: Skeleton.compatible_skeletons is read/write (see unreal.Skeleton (python)). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
+> Header Animation/Skeleton.h: the include fix of the first Round 7 build (C2027 without it); compiled with UE 5.8.4 on 2026-11-27. Base UObject KNOWN (the engine class also implements interfaces). No member of its own recorded in round 7 (the shell only called UObject::GetPathName on it); the v1.0 sprint added GetReferenceSkeleton() const. Python: Skeleton.compatible_skeletons is read/write (see unreal.Skeleton (python)). docs/handoff/pc_runs/2026-11-27/REPORT.md, Round 7. [real build 2026-11-27, round 7]
 
 | member | conf | python | note |
 |---|---|---|---|
-| (no member recorded) | | | |
+| `const FReferenceSkeleton& GetReferenceSkeleton() const` | VERIFIED |  | VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnBody.cpp:442 - Skel->GetReferenceSkeleton() on a const USkeleton*, bound to a const FReferenceSkeleton&, then FindBoneIndex on it (the skeleton's bone order, which UAnimSequence sampling uses). No PC report quotes the engine declaration, so only this call form is declared; the stubs forward-declare FReferenceSkeleton in Animation/Skeleton.h (include ReferenceSkeleton.h, as SunturnBody.cpp does). Not verified: whether the engine's Skeleton.h provides FReferenceSkeleton itself. [real build 2026-12-01, v1.0 sprint] |
 
 ### `UMaterialInterface`
 
@@ -4605,15 +4813,46 @@ lines in §2f. Nothing existing was downgraded or removed; one member was promot
 | `TWeakObjectPtr`, `UActorComponent`, `UPoseableMeshComponent`, `unreal.AssetImportTask` | class notes: reachable without its header on 5.8.4 (stubs stay strict); `NewObject` ownership; 112 bones, mirror at X = −1; FBX armature root bone, glTF BLEND parent | unchanged | motion1/REPORT.md §6, kf1/REPORT.md §8 |
 | `real_builds` | records for rounds 9, 10 (with the compiler switches) and 11 | — | REPORT.md Rounds 9-11 |
 
+## 10i. Additions from the v1.0 sprint (2026-12-01)
+
+Marked `[real build 2026-12-01, v1.0 sprint]` in the JSON; evidence, call forms and lines in §2g. Nothing existing was
+downgraded or removed; the `TWeakObjectPtr` class note gained one sentence.
+
+| entry | member / change | label | evidence |
+|---|---|---|---|
+| `FMath` | `RoundToInt(float)`, `FInterpTo` / `FInterpConstantTo` (four floats), `VInterpTo`, `IsNearlyEqual(float, float)`, `Fmod(double, double)` (new) | VERIFIED (call form) | `a7e4c95` `SunturnUserSettings.cpp:42`, `SunturnBody.cpp:827, 667, 1087, 513`, `SunturnAudio.cpp:119` |
+| `FMath` | `PI` (new) | KNOWN (type from memory) | `a7e4c95` `SunturnProbeSeams.cpp:290` |
+| `FVector` | `FVector()`, `IsNearlyZero()`, `CrossProduct`, `DotProduct`, `XAxisVector`, `operator*(double, const FVector&)` (new) | VERIFIED (call form) | `a7e4c95` `SunturnBody.cpp:205, 199, 227, 1149, 1158, 235` |
+| `FQuat` | `FindBetweenNormals`, `ToAxisAndAngle(FVector&, float&)`, `FastLerp`, `Inverse` (new) | VERIFIED (call form) | `a7e4c95` `SunturnBody.cpp:204, 207, 310, 1095` |
+| `FTransform` | `SetLocation`, `NormalizeRotation` (new) | VERIFIED (call form) | `a7e4c95` `SunturnBody.cpp:116, 535` |
+| `FIntPoint`, `FMatrix`, `FRotationMatrix` (new, through `CoreMinimal.h`) | `FIntPoint(int32, int32)`, `X`, `Y`, `!=`; `ToQuat`; `MakeFromZX` | VERIFIED (Python + call form); `FRotationMatrix` class KNOWN | `a7e4c95` `SunturnDirector.cpp:745, 746`, `SunturnBody.cpp:1159` |
+| `FString` | `operator[](int32) const`, `Left(int32)` (new) | VERIFIED (call form) | `a7e4c95` `SunturnProbeNpcs.cpp:178, 182` |
+| `IFileManager` | `Move(Dest, Src, bool, bool)` (new) | VERIFIED (call form) | `a7e4c95` `SunturnUserSettings.cpp:65` |
+| `EKeys` | `N`, `F6`, `B`, `V` (new) | VERIFIED (call form) | `a7e4c95` `SunturnPlayerController.cpp:542, 543, 545` |
+| `BuildMacros` (new, `Misc/Build.h`) | `UE_BUILD_SHIPPING` | VERIFIED (call form) | `a7e4c95` `SunturnPlayerController.cpp:549` |
+| `UGameUserSettings` | `GetDesktopResolution`, `GetFullscreenMode`, `GetScreenResolution`, `SetFullscreenMode`, `SetScreenResolution`, `ApplyResolutionSettings` (new) | VERIFIED (Python, compiled) | `a7e4c95` `SunturnDirector.cpp:745-750` |
+| `EWindowMode` (new, `GameFramework/GameUserSettings.h`) | `Fullscreen`, `WindowedFullscreen`, `Windowed` | VERIFIED (Python, compiled) | `a7e4c95` `SunturnDirector.cpp:743` |
+| `USceneComponent` | `SetRelativeLocationAndRotation(FVector, const FQuat&)` (new) | VERIFIED (Python name, call form) | `a7e4c95` `SunturnBody.cpp:1160` |
+| `USkinnedAsset`, `USkeleton` | `GetSkeleton() const` (`result_include`), `GetReferenceSkeleton() const` (new) | VERIFIED (call form) | `a7e4c95` `SunturnBody.cpp:440, 442` |
+| `UAnimationAsset` | `GetPlayLength()` (new) | VERIFIED (Python, compiled) | `a7e4c95` `SunturnBody.cpp:509` |
+| `UAnimSequenceBase`, `UAnimSequence` (new, `Animation/AnimSequenceBase.h`, `Animation/AnimSequence.h`) | `GetBoneTransform(FTransform&, FSkeletonPoseBoneIndex, const FAnimExtractContext&, bool) const` | VERIFIED (Python classes, call form) | `a7e4c95` `SunturnAssetLibrary.cpp:579`, `SunturnBody.cpp:534` |
+| `FAnimExtractContext` (new, `Animation/AnimationAsset.h`: KNOWN), `FSkeletonPoseBoneIndex` (new, `BoneIndices.h`) | `FAnimExtractContext(double, bool)`, `bLooping`; `explicit FSkeletonPoseBoneIndex(int32)` | VERIFIED (call form) | `a7e4c95` `SunturnBody.cpp:523, 524, 534` |
+| `real_builds` | the v1.0 sprint's record | — | HANDOFF.md, commit `a7e4c95` |
+| *second pass (review, same day)* `FMath::RoundToInt` | note: the return type from Epic's API reference (`FGenericPlatformMath::RoundToInt`: `int32` for `float`, `int64` for `double`), no longer inferred from the build through `Clamp` (the engine's `Clamp` has an `int64` form); `RoundToInt(double)` → `int64` KNOWN, not declared | VERIFIED (call form, unchanged) | API reference (search index) |
+| *second pass* `FAnimExtractContext` | notes: the header from Epic's API reference; the two further parameters of the double constructor named; a float-time constructor KNOWN, not declared; the stub's constructor takes exactly a `double` time | VERIFIED (call form, unchanged) | API reference (search index) |
+| *second pass* `EWindowMode` | note: `enum Type` with no fixed underlying type by the 5.1 reference (ApplicationCore, `GenericPlatform/GenericWindow.h`); the stubs model none | VERIFIED (unchanged) | API reference (search index) |
+| *second pass* `UGameUserSettings` | `SetFullscreenMode`, `SetScreenResolution`, `ApplyResolutionSettings`: a sentence about "a getter's const" removed from their notes (copied there by mistake) | VERIFIED (unchanged) | — |
+| *second pass* ini lines | `DefaultGame.ini` `+DirectoriesToNeverCook=(Path="/Game/Sunturn/Gen/Meshes")` (new, §4) | KNOWN | commit `a7e4c95`; the Shipping cook of `0.1.0+2a77abe.dirty` |
+
 ## 11. Counts and spot-checks
 
 | item | VERIFIED | KNOWN | UNSURE | total |
 |---|---|---|---|---|
-| class/struct/enum members | 838 | 378 | 36 | 1252 |
+| class/struct/enum members | 898 | 383 | 27 | 1308 |
 | console variables | 3 | 34 | 3 | 40 |
-| ini lines | 33 | 23 | 4 | 60 |
+| ini lines | 36 | 24 | 4 | 64 |
 
-Types/groups documented: 234. Members marked deprecated: 6 (four `FSlateFontInfo`, since 5.6; `USkinnedMeshComponent::SetSkeletalMesh`, since 5.1; Python `IKRetargetBatchOperation.duplicate_and_retarget`, since 5.8). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 7 of the PC run (§2d, §10g), then for feel lab phase 0 (§2e: +5 VERIFIED, +7 KNOWN, +11 UNSURE of which all 11 are force-feedback / focus candidates; types 234 -> 239). Recounted from the JSON on 2026-11-28 for Rounds 9-11 (§2f, §10h): the JSON held 819 / 376 / 36 = 1231 members before this update (this row said 374 KNOWN / 1229 until then: two KNOWN members had not been counted), and holds 838 / 378 / 36 = 1252 after it (+18 new VERIFIED: 17 call forms and one quoted declaration; one promotion KNOWN -> VERIFIED; +3 new KNOWN); types unchanged at 239; `real_builds` 3 -> 6 records.
+Types/groups documented: 249 (the history below). Members marked deprecated: 6 (four `FSlateFontInfo`, since 5.6; `USkinnedMeshComponent::SetSkeletalMesh`, since 5.1; Python `IKRetargetBatchOperation.duplicate_and_retarget`, since 5.8). Python API pages downloaded and parsed: 283. Counts updated 2026-11-27 after Round 7 of the PC run (§2d, §10g), then for feel lab phase 0 (§2e: +5 VERIFIED, +7 KNOWN, +11 UNSURE of which all 11 are force-feedback / focus candidates; types 234 -> 239). Recounted from the JSON on 2026-11-28 for Rounds 9-11 (§2f, §10h): the JSON held 819 / 376 / 36 = 1231 members before this update (this row said 374 KNOWN / 1229 until then: two KNOWN members had not been counted), and holds 838 / 378 / 36 = 1252 after it (+18 new VERIFIED: 17 call forms and one quoted declaration; one promotion KNOWN -> VERIFIED; +3 new KNOWN); types unchanged at 239; `real_builds` 3 -> 6 records. Recounted from the JSON on 2026-12-01 for the v1.0 sprint (§2g, §10i): the JSON held 849 / 382 / 27 = 1258 members in 240 types before this update (the feel lab's promotions of its force-feedback candidates on 2026-11-28 and the keys round of 2026-11-29 had not been counted here), and holds 898 / 383 / 27 = 1308 in 249 types after it (+49 VERIFIED, +1 KNOWN; 9 new types); `real_builds` 6 -> 7 records. The ini row was recounted from the JSON on 2026-12-01 in the second pass of the safety net repair: it said 33 / 23 / 4 = 60 (its value since 2026-11-27, Round 3), while the JSON held 36 / 23 / 4 = 63 (the three VERIFIED lines of PC rounds M0-F and M0-F2 - `DirectoriesToNeverCook` for `Gen/Exp` and the two crash-report keys - had not been counted here); with the v1.0 sprint's `Gen/Meshes` line (KNOWN) it holds 36 / 24 / 4 = 64. Members and types are unchanged by that pass (notes only).
 
 ### 11.1 Spot-checks against the raw downloaded HTML
 

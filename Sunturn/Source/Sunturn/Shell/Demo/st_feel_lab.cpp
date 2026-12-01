@@ -4458,7 +4458,8 @@ void FeelLab::world_view(LabWorldView& v) const {
             for (std::int32_t layer = 0; layer < 5; ++layer) {
                 const float frac = static_cast<float>(layer) / 4.0f;
                 const float ly = top_edge - 0.45f - 0.48f * static_cast<float>(layer);
-                const float drift = 0.24f * std::sin(t_sec * (0.75f + 0.25f * layer) + mid_x + layer * 1.4f);
+                const float drift = 0.24f * std::sin(t_sec * (0.75f + 0.25f * static_cast<float>(layer)) + mid_x +
+                                                     static_cast<float>(layer) * 1.4f);
                 const float mr = st::lerp(0.62f, 0.26f, frac);
                 const float mg = st::lerp(0.76f, 0.64f, frac);
                 const float mb = st::lerp(0.95f, 1.00f, frac);
