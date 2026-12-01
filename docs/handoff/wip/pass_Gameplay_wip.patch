@@ -1,9 +1,9 @@
 diff --git a/Sunturn/Content/Sunturn/Data/combat.json b/Sunturn/Content/Sunturn/Data/combat.json
 new file mode 100644
-index 0000000..7bc01da
+index 0000000..a4aba0f
 --- /dev/null
 +++ b/Sunturn/Content/Sunturn/Data/combat.json
-@@ -0,0 +1,1582 @@
+@@ -0,0 +1,1583 @@
 +{
 +  "version": 1,
 +  "about": "Gundondu savasi (the fight): REWORK_2026_12.md 5, 7, 9, 10 - every number of the design; [arch] marks the architect's numbers where the design is silent (docs/handoff/reports/gameplay__architecture.md). Read by Core/st_combat parse_combat (each section by its module's parser: her / moves / hitstop / abilities st_combat, foes / projectiles / loot / sparks / breakables st_foes, keeper_framework / keepers / guardians st_boss) and Core/st_lokum parse_lokum (lokum). The compiled defaults equal this file (native tests). Every timer is steps at 120 Hz (seconds in the design x 120); lengths m, speeds m/s; boxes [x0, x1, y0, y1] in the owner's facing frame. A missing key keeps its compiled default (a warning); an unknown key or a value out of range refuses the whole file (the old values stay). Combat is a chapter's switch (REWORK 15.2: a chapter file's \"combat\": true); where it is off none of this is read.",
@@ -45,6 +45,7 @@ index 0000000..7bc01da
 +    "pogo_bounce_apex": 1.25,
 +    "armour_push_back": 0.6,
 +    "armour_push_steps": 8,
++    "parry_window_steps": 8,
 +    "reflect_speed_mult": 1.5,
 +    "lamp_flames": 2,
 +    "lamp_ring_radius": 4.0,
@@ -556,7 +557,7 @@ index 0000000..7bc01da
 +      "idea": "halberd",
 +      "chapter": 1,
 +      "name": ["05:17 Gölge Bekçisi", "05:17 Shadow Keeper"],
-+      "health": 300.0,
++      "health": 20.0,
 +      "poise": 10.0,
 +      "height": 3.7,
 +      "walk_speed": 1.6,
@@ -648,7 +649,7 @@ index 0000000..7bc01da
 +              "speed": 15.0,
 +              "distance": 10.0,
 +              "lunge": true,
-+              "parry_fills_poise": true
++              "parry_fills_poise": false
 +            },
 +            {"kind": "recovery", "steps": 144, "pose": "recover"}
 +          ]
@@ -1716,10 +1717,10 @@ index 0000000..6ec3b43
 +}
 diff --git a/Sunturn/Source/Sunturn/Core/st_boss.cpp b/Sunturn/Source/Sunturn/Core/st_boss.cpp
 new file mode 100644
-index 0000000..aad1eff
+index 0000000..5d15c6e
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_boss.cpp
-@@ -0,0 +1,2522 @@
+@@ -0,0 +1,2521 @@
 +// st_boss.cpp - the keepers and the memory guardians (see st_boss.h): the compiled data (equal to combat.json's
 +// "keeper_framework", "keepers" and "guardians": native/tests/test_boss.cpp proves it), the loaders, the fight (the
 +// framework of REWORK 5.7 and the ideas of the five keepers) and the view.
@@ -3082,10 +3083,9 @@ index 0000000..aad1eff
 +    // Generated from combat.json's "keepers" and "guardians" (keep the two equal: the native test says where they
 +    // differ).
 +    {
-+        // health 300, not the design's 20: the play check of 2026-12-01 (combat.json keeper_framework.about)
 +        KeeperDef d = identity("golge_bekcisi", KeeperKind::Keeper, KeeperIdea::Halberd, 1,
 +                               "05:17 G\xC3\xB6lge Bek\xC3\xA7isi", "05:17 Shadow Keeper",
-+                               300.0f, 10.0f, 3.7f);
++                               20.0f, 10.0f, 3.7f);
 +        d.walk_speed = 1.6f;
 +        d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.2f), box4(-0.45f, 0.45f, 3.2f, 3.8f)};
 +        d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
@@ -3110,7 +3110,7 @@ index 0000000..aad1eff
 +        d.attacks.push_back(attack("lunge", 2, 0, 99, 4.0f, 30.0f, 0, {
 +                BeatBuild(BeatKind::Tell, 84, "clock_spin").b,
 +                BeatBuild(BeatKind::Active, 80, "lunge").damage(1.0f).parryable(true).box(0.0f, 1.8f, 0.2f, 2.6f)
-+                        .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(true).b,
++                        .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(false).b,
 +                BeatBuild(BeatKind::Recovery, 144, "recover").b
 +        }));
 +        d.attacks.push_back(attack("shadow_orbs", 2, 1, 99, 0.0f, 100.0f, 0, {
@@ -4739,10 +4739,10 @@ index 0000000..7e8346b
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_combat.cpp b/Sunturn/Source/Sunturn/Core/st_combat.cpp
 new file mode 100644
-index 0000000..b8fc4bb
+index 0000000..f94ab3d
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_combat.cpp
-@@ -0,0 +1,2596 @@
+@@ -0,0 +1,2655 @@
 +// st_combat.cpp - her side of the fight and the CombatWorld (see st_combat.h).
 +// The architecture pass wrote the seam's pure pieces, the defaults, parse_combat's dispatch, combat_build, the names, the
 +// trace and the digest; builder 1 wrote the step (combat_before_body, hold_combat, combat_after_body, step_combat), the
@@ -5771,6 +5771,7 @@ index 0000000..b8fc4bb
 +    r.num("pogo_bounce_apex", o.pogo_bounce_apex, 0.0f, 10.0f);
 +    r.num("armour_push_back", o.armour_push_back, 0.0f, 10.0f);
 +    r.steps("armour_push_steps", o.armour_push_steps, 1, 600);
++    r.steps("parry_window_steps", o.parry_window_steps, 0, 600);
 +    r.num("reflect_speed_mult", o.reflect_speed_mult, 0.0f, 10.0f);
 +    r.steps("lamp_flames", o.lamp_flames, 0, 99);
 +    r.num("lamp_ring_radius", o.lamp_ring_radius, 0.0f, 50.0f);
@@ -6117,6 +6118,9 @@ index 0000000..b8fc4bb
 +    w.slow_left = 0;
 +    w.slow_acc = 0;
 +    w.engaged = false;
++    w.foe_blow_met = {};
++    w.keeper_blow_met = -1;
++    w.copy_blow_met = -1;
 +}
 +
 +void init_lale_combat(LaleCombat& her, const CombatData& d, const CombatMods& m, Vec2 checkpoint_feet) {
@@ -6603,37 +6607,84 @@ index 0000000..b8fc4bb
 +    }
 +
 +    // ---- 6. her strike: parries first (5.5), then hits (5.2), reflections (5.5) ----
++    // 5.5, timing (the balance pass of 2026-12-01): a blow is met only on the step it first reaches her body, by a strike
++    // whose box meets it there, still out, that became active at most parry_window_steps (+ Ayna Dislisi's) before.
++    // A blow that reached her unmet (it hurt her or found her invulnerable) cannot be met later; one that never reaches
++    // her body is not met at all (she was out of its reach).
 +    const bool sweeping = her.act == HerAct::Strike && combat_detail::sweep_move(her.move);
-+    if (sweeping && her_strike_parries(her)) {
++    {
++        const Box2 hb = combat_detail::hurt_of_her(F);
++        const std::int32_t age = her_parry_age(her);
++        const bool ready = sweeping && her_strike_parries(her) && age >= 0 &&
++                           age <= d.her.parry_window_steps + max_of(0, m.parry_window_add);
 +        const Box2 pbox = her_strike_box(her, body, true);
++        const bool gone = her.act == HerAct::LightOut || woke;
 +        for (std::int32_t i = 0; i < w.foe_count; ++i) {
 +            Foe& f = w.foes[idx(i)];
-+            for (std::int32_t b = 0; b < F.foe_box_count[idx(i)]; ++b) {
-+                const AttackBox& ab = F.foe_boxes[idx(i)][idx(b)];
-+                if (!ab.hit.parryable || !foe_alive(f) || !boxes_overlap(pbox, ab.box)) continue;
-+                const std::int32_t blow_age = f.attack_steps - 1;
-+                her.swing_foes |= slot_bit(i);
-+                HitInfo mine = combat_detail::staff_hit(F, combat_detail::strike_dir(her), ab.hit.at);
-+                const HitResult r = foe_parried(f, d.foes, mine, out.events, F.step);
-+                for (std::int32_t c = 0; c < F.foe_box_count[idx(i)]; ++c) F.foe_box_parried[idx(i * combat_max_attack_boxes + c)] = 1u;
-+                if (r.outcome == HitOutcome::Parried) combat_detail::parried(F, TargetKind::Foe, i, ab.hit.at, f.hour_min, blow_age, false);
-+                break;
++            const std::int32_t n = F.foe_box_count[idx(i)];
++            if (n <= 0 || !foe_alive(f) || gone) {
++                w.foe_blow_met[idx(i)] = 0u;
++                continue;
 +            }
++            const std::uint8_t key = static_cast<std::uint8_t>(1u + static_cast<std::uint32_t>(f.attack));
++            if (w.foe_blow_met[idx(i)] == key) continue;   // it reached her on an earlier step
++            bool contact = false;
++            for (std::int32_t b = 0; b < n && !contact; ++b) contact = boxes_overlap(F.foe_boxes[idx(i)][idx(b)].box, hb);
++            if (!contact) continue;
++            w.foe_blow_met[idx(i)] = key;   // it reaches her now: met now or never
++            std::int32_t met = -1;
++            for (std::int32_t b = 0; b < n && met < 0 && ready; ++b) {
++                const AttackBox& ab = F.foe_boxes[idx(i)][idx(b)];
++                if (ab.hit.parryable && boxes_overlap(pbox, ab.box)) met = b;
++            }
++            if (met < 0) continue;
++            const AttackBox& ab = F.foe_boxes[idx(i)][idx(met)];
++            const std::int32_t blow_age = f.attack_steps - 1;
++            her.swing_foes |= slot_bit(i);
++            HitInfo mine = combat_detail::staff_hit(F, combat_detail::strike_dir(her), ab.hit.at);
++            const HitResult r = foe_parried(f, d.foes, mine, out.events, F.step);
++            for (std::int32_t c = 0; c < n; ++c) F.foe_box_parried[idx(i * combat_max_attack_boxes + c)] = 1u;
++            if (r.outcome == HitOutcome::Parried) combat_detail::parried(F, TargetKind::Foe, i, ab.hit.at, f.hour_min, blow_age, false);
 +        }
-+        for (std::int32_t b = 0; b < F.keeper_box_count; ++b) {
-+            const AttackBox& ab = F.keeper_boxes[idx(b)];
-+            if (!ab.hit.parryable || F.keeper_box_parried[idx(b)] != 0u || !boxes_overlap(pbox, ab.box)) continue;
-+            const std::int32_t blow_age =
-+                ab.owner_kind == TargetKind::KeeperCopy ? w.keeper.copy.beat_steps - 1 : w.keeper.beat_steps - 1;
++        // the keeper's own blow and its copy's (III), each met on its own
++        const TargetKind owners[] = {TargetKind::Keeper, TargetKind::KeeperCopy};
++        for (const TargetKind owner : owners) {
++            std::int32_t& memo = owner == TargetKind::Keeper ? w.keeper_blow_met : w.copy_blow_met;
++            std::int32_t key = -1;
++            bool contact = false;
++            for (std::int32_t b = 0; b < F.keeper_box_count; ++b) {
++                const AttackBox& ab = F.keeper_boxes[idx(b)];
++                if (ab.owner_kind != owner) continue;
++                key = ab.attack * keeper_max_beats + ab.beat;
++                contact = contact || boxes_overlap(ab.box, hb);
++            }
++            if (key < 0 || gone) {
++                memo = -1;
++                continue;
++            }
++            if (memo == key || !contact) continue;
++            memo = key;   // it reaches her now: met now or never
++            std::int32_t met = -1;
++            for (std::int32_t b = 0; b < F.keeper_box_count && met < 0 && ready; ++b) {
++                const AttackBox& ab = F.keeper_boxes[idx(b)];
++                if (ab.owner_kind == owner && ab.hit.parryable && boxes_overlap(pbox, ab.box)) met = b;
++            }
++            if (met < 0) continue;
++            const AttackBox& ab = F.keeper_boxes[idx(met)];
++            const std::int32_t blow_age = owner == TargetKind::KeeperCopy ? w.keeper.copy.beat_steps - 1 : w.keeper.beat_steps - 1;
 +            HitInfo mine = combat_detail::staff_hit(F, combat_detail::strike_dir(her), ab.hit.at);
 +            const HitResult r = keeper_parried(w.keeper, combat_detail::keeper_def(F), d.keeper_framework, ab, mine, out.events, F.step);
-+            for (std::int32_t c = 0; c < F.keeper_box_count; ++c) F.keeper_box_parried[idx(c)] = 1u;
++            for (std::int32_t c = 0; c < F.keeper_box_count; ++c) {
++                if (F.keeper_boxes[idx(c)].owner_kind == owner) F.keeper_box_parried[idx(c)] = 1u;
++            }
 +            if (r.outcome == HitOutcome::Parried || r.outcome == HitOutcome::Hit) {
 +                her.swing_keeper = true;
-+                combat_detail::parried(F, ab.owner_kind, 0, ab.hit.at, -1, blow_age, r.staggered);
++                combat_detail::parried(F, owner, 0, ab.hit.at, -1, blow_age, r.staggered);
 +            }
-+            break;
 +        }
++    }
++    if (sweeping && her_strike_parries(her)) {
++        const Box2 pbox = her_strike_box(her, body, true);
 +        // projectiles struck by her active box go back toward their source at 1.5 x
 +        for (std::size_t i = 0; i < w.projectiles.size(); ++i) {
 +            Projectile& p = w.projectiles[i];
@@ -7051,6 +7102,11 @@ index 0000000..b8fc4bb
 +    return her_strike_active(her) || (her.act == HerAct::Strike && her.move != StrikeMove::None && her.parry_extra_left > 0);
 +}
 +
++std::int32_t her_parry_age(const LaleCombat& her) {
++    if (her.act != HerAct::Strike || !combat_detail::sweep_move(her.move) || her.act_steps <= her.move_t.startup) return -1;
++    return her.act_steps - (her.move_t.startup + 1);
++}
++
 +Box2 her_strike_box(const LaleCombat& her, const BodyMotion& body, bool for_parry) {
 +    const bool on = for_parry ? her_strike_parries(her) : her_strike_active(her);
 +    if (!on || her.move == StrikeMove::None) return Box2{Vec2{1.0f, 1.0f}, Vec2{0.0f, 0.0f}};   // invalid
@@ -7335,16 +7391,19 @@ index 0000000..b8fc4bb
 +        h.flag(g.solid);
 +    }
 +    h.flag(w.keeper_rewarded);
++    for (std::int32_t i = 0; i < w.foe_count; ++i) h.byte(w.foe_blow_met[static_cast<std::size_t>(i)]);
++    h.i32(w.keeper_blow_met);
++    h.i32(w.copy_blow_met);
 +    return h.h;
 +}
 +
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_combat.h b/Sunturn/Source/Sunturn/Core/st_combat.h
 new file mode 100644
-index 0000000..92beeb1
+index 0000000..2a6c251
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_combat.h
-@@ -0,0 +1,556 @@
+@@ -0,0 +1,570 @@
 +// st_combat.h - her side of the fight and the world it happens in (docs/design/REWORK_2026_12.md 5.1 - 5.5, 7, 10):
 +// her vessel of flames and her sun energy, her strikes (the three-hit combo, the air slash, the up-slash, the pogo,
 +// which a down strike's window tells from the plant), the dash's fight rules (the dash itself is st_body's, REWORK
@@ -7474,7 +7533,12 @@ index 0000000..92beeb1
 +    float pogo_bounce_apex = 1.25f;             // 5.3: a pogo bounces her as a 1.25 m jump
 +    float armour_push_back = 0.6f;              // 5.6: a blocked strike pushes her back 0.6 m ...
 +    std::int32_t armour_push_steps = 8;         // [arch] ... over 8 steps
-+    // 5.5 the parry
++    // 5.5 the parry: timing, not pressing often (the balance pass of 2026-12-01). A blow is met only on the step it
++    // first reaches her (its active box touches her body), by a strike whose box meets it there, that is still out
++    // (its active steps, or Ayna Dislisi's four more) and that became active at most parry_window_steps before (+4 with
++    // Ayna Dislisi: CombatMods::parry_window_add). A strike pressed too early (in its recovery, or out too long) or too
++    // late (after the blow reached her: it hurt her, or found her invulnerable) does not parry it.
++    std::int32_t parry_window_steps = 8;
 +    float reflect_speed_mult = 1.5f;            // projectiles struck by her active box go back at 1.5 x
 +    // 7 lamps are checkpoints (REWORK 15.15: only an unlit-to-lit lamp sets it; each lamp gives its flames once a life)
 +    std::int32_t lamp_flames = 2;               // lighting a lamp: +2 flames
@@ -7714,6 +7778,12 @@ index 0000000..92beeb1
 +    std::uint32_t keeper_shell_hit = 0;         // ... and the keeper
 +    std::array<GateView, 2> gates = {};         // the gates as the loop last built them (gates_changed compares)
 +    bool keeper_rewarded = false;               // the keeper's reward was given (once)
++    // 5.5 the parry's timing: the blow each attacker holds that has already reached her body (it can no longer be
++    // met). Foes: 1 + FoeAttackId of the blow, 0 none; the keeper and its copy: attack x keeper_max_beats + beat, -1
++    // none. Cleared on a step its owner holds no blow.
++    std::array<std::uint8_t, combat_max_foes> foe_blow_met = {};
++    std::int32_t keeper_blow_met = -1;
++    std::int32_t copy_blow_met = -1;
 +};
 +
 +// Places the layout (foes, breakables, hazards, bulbs, the arena and its keeper) and seeds the world's Rng.
@@ -7843,6 +7913,9 @@ index 0000000..92beeb1
 +Box2 her_strike_box(const LaleCombat& her, const BodyMotion& body, bool for_parry);
 +bool her_strike_active(const LaleCombat& her);
 +bool her_strike_parries(const LaleCombat& her);   // active, or within Ayna Dislisi's extra steps
++// Steps since her strike became active (0 on its first active step; the parry's timing, 5.5); -1 when no sweep move is
++// past its startup.
++std::int32_t her_parry_age(const LaleCombat& her);
 +// Her hurt box: the body's box (st_body body_box).
 +Box2 her_hurt_box(const BodyMotion& body, const BodyTuning& bt);
 +// The damage of her move now: the staff's damage x the move's x critical x Son Nefes Cani (at 1 - 2 flames).
@@ -18260,10 +18333,10 @@ index 0000000..f87ad84
 +}  // namespace stsandbox
 diff --git a/native/sandbox/combat_sandbox.h b/native/sandbox/combat_sandbox.h
 new file mode 100644
-index 0000000..98b4a0b
+index 0000000..8204696
 --- /dev/null
 +++ b/native/sandbox/combat_sandbox.h
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,316 @@
 +// combat_sandbox.h - a deterministic fight sandbox: the REAL body (Core/st_body), the real strike (st_strike), breath
 +// (st_breath) and hit-stop clock (st_feedback) coupled with a CombatWorld (st_combat), Lokum (st_lokum) and the gear's
 +// mods (st_gear) on a flat arena with walls, stepped at 120 Hz in exactly the order of the seam
@@ -18467,6 +18540,8 @@ index 0000000..98b4a0b
 +    float view_half() const { return view_half_; }
 +    bool lokum_on() const { return lokum_on_; }
 +    bool last_frozen() const { return frozen_; }
++    // the hit-stop clock (the balance pass's play check reads freeze_left: frozen steps still to come)
++    const st::FeedbackState& feedback() const { return fb_; }
 +    const st::Collision& collision() const { return col_; }
 +    bool dashing() const { return dash_left_ > 0; }
 +    std::int32_t dash_cooldown_left() const { return dash_cooldown_left_; }
