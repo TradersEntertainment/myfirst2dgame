@@ -1,0 +1,2991 @@
+Combat prototype found on the owner's PC on 2026-12-01, kept as text for the rebuild (never committed as code).
+
+It was made there between 11:55 and 12:33 local time (UTC+3) by a session or tool this repository has no record
+of, built into the installed game 0.1.0+75d53b1.dirty, and is being rebuilt in the portable core; this file only
+keeps its approach readable. It is the whole difference against 75d53b1: the eight tracked files it changed and
+its five untracked text files (Source/Sunturn/Shell/SunturnProbeCombat.cpp, SourceAssets/meshes/tripo_enemies/
+_tools/{fit_enemies,import_tripo_enemies,use_enemies}.py and tripo_enemies/manifest.json), with line endings
+normalised as git would store them (manifest.json was CRLF on the PC). No GLB, image or Tripo task record.
+The four creatures it draws (pk_enemy_moth, pk_enemy_crab, pk_enemy_crow, pk_boss_warden) are recorded in
+docs/legal/GENERATIONS.md section 9; their GLBs stay on the PC.
+
+To read it applied: copy this file out of a commit that has it, then apply it to a clean 75d53b1 tree, e.g.
+  git show HEAD:docs/handoff/wip/combat_prototype_pc.patch > /tmp/combat_prototype_pc.patch
+  git worktree add --detach ../combat_proto 75d53b1 && git -C ../combat_proto apply /tmp/combat_prototype_pc.patch
+(The file is kept byte-exact with LF line endings by .gitattributes; a CRLF copy does not apply cleanly.)
+
+diff --git a/Sunturn/Paketle.bat b/Sunturn/Paketle.bat
+index 928de3b..0ed210b 100644
+--- a/Sunturn/Paketle.bat
++++ b/Sunturn/Paketle.bat
+@@ -152,7 +152,9 @@ if not defined PY goto guards_done
+ if errorlevel 1 goto guard_failed
+ "%PY%" -I "%~dp0SourceAssets\meshes\tripo_npcs\_tools\use_npcs.py" --check >> "%LOG_FILE%" 2>&1
+ if errorlevel 1 goto guard_failed
+->> "%LOG_FILE%" echo guard: hero buildings and townspeople are in gen_manifest.json
++"%PY%" -I "%~dp0SourceAssets\meshes\tripo_enemies\_tools\use_enemies.py" --check >> "%LOG_FILE%" 2>&1
++if errorlevel 1 goto guard_failed
++>> "%LOG_FILE%" echo guard: hero buildings, townspeople, and combat creatures are in gen_manifest.json
+ goto guards_done
+ :guard_failed
+ echo  HATA: Kahraman binalar ya da kasabalilar oyunun listesinde yerinde degil (ayrinti gunlukte).
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index 6d3c8c6..69e7336 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -2155,6 +2155,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         } else {
+             st::step_body(body_, lab_detail::body_input(in), tuning_, strip_.collision, ev);
+             apply_updraft();
++            apply_combat_motion();
+         }
+         if (trace_ != nullptr) {
+             st::append_body_trace(*trace_, body_, lab_detail::body_input(in), ev);
+@@ -2223,6 +2224,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+                 st::strike_filter_input(strike_, fin);
+                 st::step_body(body_, fin, tuning_, strip_.collision, ev);
+                 apply_updraft();
++                apply_combat_motion();
+                 st::step_strike(strike_, body_, fin, tuning_, strike_p_, world_, ev, strike_events_, &strip_.collision);
+                 st::step_breath(breath_, body_, ev, strike_events_, strike_, tuning_.p, strike_p_, breath_events_);
+                 if (held_cap_bonus_ > 0.0f) body_.run_cap_bonus = st::max_of(held_cap_bonus_, body_.run_cap_bonus);
+@@ -3891,6 +3893,88 @@ void FeelLab::apply_updraft() {
+     }
+ }
+ 
++void FeelLab::set_combat_dash(bool on, float vx) {
++    combat_dash_on_ = on && std::isfinite(vx);
++    combat_dash_vx_ = combat_dash_on_ ? vx : 0.0f;
++}
++
++void FeelLab::set_arena_clamp(bool on, float x0, float x1) {
++    const bool sane = std::isfinite(x0) && std::isfinite(x1) && x1 > x0 + 2.0f;
++    arena_clamp_on_ = on && sane;
++    arena_x0_ = x0;
++    arena_x1_ = x1;
++}
++
++void FeelLab::apply_combat_impulse(float vx, float vy, bool reset_air_jump) {
++    if (!std::isfinite(vx) || !std::isfinite(vy)) {
++        return;
++    }
++    body_.vel.x = vx;
++    body_.vel.y = vy;
++    if (vy > 0.2f) {
++        body_.phase = st::BodyPhase::Airborne;
++        body_.support = -1;
++        body_.support_safe = false;
++        body_.takeoff_speed = st::max_of(body_.takeoff_speed, st::max_of(std::fabs(vx), tuning_.p.run_speed));
++        body_.cut_active = false;
++        body_.stretch_locked = true;
++    }
++    if (reset_air_jump) {
++        body_.air_jumps_left = 1;
++        body_.double_jump_steps = 14;
++    }
++}
++
++void FeelLab::place_combat_respawn(float x, float y) {
++    if (!std::isfinite(x) || !std::isfinite(y)) {
++        return;
++    }
++    st::place_body(body_, st::Vec2{x, y}, tuning_, strip_.collision);
++    strike_.phase = st::StrikePhase::Idle;
++    strike_.phase_steps = 0;
++    strike_.latched = -1;
++    strike_.latch_steps = 0;
++    strike_.cap_holding = false;
++    strike_.cap_hold_steps = 0;
++    strike_.cap_lamp = -1;
++    strike_.cap_after_meeting = false;
++    strike_.vault_vx = 0.0f;
++}
++
++std::int32_t FeelLab::add_dynamic_segment(const st::CollisionSegment& seg) {
++    const std::int32_t idx = static_cast<std::int32_t>(strip_.collision.segments.size());
++    strip_.collision.segments.push_back(seg);
++    return idx;
++}
++
++void FeelLab::update_dynamic_segment(std::int32_t index, const st::CollisionSegment& seg) {
++    if (index >= 0 && static_cast<std::size_t>(index) < strip_.collision.segments.size()) {
++        strip_.collision.segments[static_cast<std::size_t>(index)] = seg;
++    }
++}
++
++void FeelLab::apply_combat_motion() {
++    if (combat_dash_on_) {
++        body_.vel.x = combat_dash_vx_;
++        body_.takeoff_speed = st::max_of(body_.takeoff_speed, std::fabs(combat_dash_vx_));
++        if (body_.phase == st::BodyPhase::Airborne) {
++            body_.vel.y = st::clamp_of(body_.vel.y * 0.12f, -0.35f, 0.35f);
++        }
++        if (std::fabs(combat_dash_vx_) > 0.5f) {
++            body_.facing = (combat_dash_vx_ >= 0.0f) ? 1 : -1;
++        }
++    }
++    if (arena_clamp_on_) {
++        if (body_.pos.x < arena_x0_) {
++            body_.pos.x = arena_x0_;
++            if (body_.vel.x < 0.0f) body_.vel.x = 0.0f;
++        } else if (body_.pos.x > arena_x1_) {
++            body_.pos.x = arena_x1_;
++            if (body_.vel.x > 0.0f) body_.vel.x = 0.0f;
++        }
++    }
++}
++
+ void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
+     const std::size_t n = world_.points.size();
+     kit_at_point_.assign(n, -1);
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index 2faf362..81ef29b 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -985,6 +985,13 @@ public:
+     // the shell sets it every frame and never in a replay, so a recorded session steps exactly as before.
+     void set_updraft(bool on, float x0, float x1, float top_y, float up_speed, float accel);
+     bool updraft_on() const { return updraft_on_; }
++    // Combat & platforming hooks (live play only; off by default and never called in a replay).
++    void set_combat_dash(bool on, float vx);
++    void set_arena_clamp(bool on, float x0, float x1);
++    void apply_combat_impulse(float vx, float vy, bool reset_air_jump);
++    void place_combat_respawn(float x, float y);
++    std::int32_t add_dynamic_segment(const st::CollisionSegment& seg);
++    void update_dynamic_segment(std::int32_t index, const st::CollisionSegment& seg);
+     // The sky's hour for the shell: base_hour until a round ends, then slid to the goal's end hour over 3 s
+     // (lab_goal_dusk_hour; pass K: probe_feel.json "goal_end_hour" when a backdrop stands behind the strip).
+     float goal_sky_hour(float base_hour) const;
+@@ -1052,6 +1059,12 @@ private:
+     float updraft_up_speed_ = 0.0f;
+     float updraft_accel_ = 0.0f;
+     void apply_updraft();
++    bool combat_dash_on_ = false;
++    float combat_dash_vx_ = 0.0f;
++    bool arena_clamp_on_ = false;
++    float arena_x0_ = 0.0f;
++    float arena_x1_ = 0.0f;
++    void apply_combat_motion();
+     st::Vec2 start_;
+     st::Vec2 pole_tip_;               // presentation: the pole's tip this step (the pole's flame)
+     st::BodyTuning tuning_;
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp b/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
+index 4ba3c6e..3be47d0 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp
+@@ -235,6 +235,16 @@ void ASunturnDirector::BeginPlay()
+ 			bSkipTitle = true;
+ 			Probe.SetForcedSeamFx(true);
+ 		}
++		if (FParse::Param(FCommandLine::Get(), TEXT("SunturnCombatPreview")))
++		{
++			bSkipTitle = true;
++			Probe.SetForcedCombatPreview(true);
++		}
++		if (FParse::Param(FCommandLine::Get(), TEXT("SunturnBossPreview")))
++		{
++			bSkipTitle = true;
++			Probe.SetForcedBossPreview(true);
++		}
+ 		FString StartXText;
+ 		float StartX = 0.0f;
+ 		if (FParse::Value(FCommandLine::Get(), TEXT("SunturnStartX="), StartXText) && SunturnFiles::ParseFloat(StartXText, StartX))
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnFrame.h b/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
+index 16b26d5..9ce14d4 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
+@@ -60,6 +60,7 @@ struct FSunturnInput
+ 	bool bBookPressed = false;      // B / Tab (edge): toggle Book of Hours (Saat Defteri & World Atlas)
+ 	bool bLokumCallPressed = false; // Q / pad Y (edge): call Lokum for musical chime & guiding firefly hint
+ 	bool bDioramaPressed = false;   // E / V (edge): part Living Diorama building or step into Z-depth sanctuary!
++	bool bDashPressed = false;      // Shift tap / C / pad RB-RT (edge): crisp Hollow-Knight Flame Dash!
+ 	bool bMenuEscapePressed = false;// Esc (edge): routed to pause/menu overlay in live game (quits only on quit item)
+ 	int32 MenuChapterChoice = 0;    // 1..5 (edge): direct chapter jump while Title / Book / Pause menu is open
+ 	// The lab's move (ACTION 2.2): the raw stick (no per-axis deadzone; the lab's portable
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
+index db7f1a0..9afae7b 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
+@@ -543,6 +543,12 @@ void ASunturnPlayerController::PollInput()
+ 		if (WasInputKeyJustPressed(EKeys::B) || WasInputKeyJustPressed(EKeys::Tab)) { Pending.bBookPressed = true; }
+ 		if (WasInputKeyJustPressed(EKeys::Q) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)) { Pending.bLokumCallPressed = true; }
+ 		if (WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::V)) { Pending.bDioramaPressed = true; }
++		if (WasInputKeyJustPressed(EKeys::LeftShift) || WasInputKeyJustPressed(EKeys::RightShift) ||
++			WasInputKeyJustPressed(EKeys::C) || WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder) ||
++			WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger))
++		{
++			Pending.bDashPressed = true;
++		}
+ 	}
+ 
+ 	// ---- shell debug keys (non-shipping builds only: B-002) ----
+@@ -685,6 +691,7 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
+ 	Pending.bBookPressed = false;
+ 	Pending.bLokumCallPressed = false;
+ 	Pending.bDioramaPressed = false;
++	Pending.bDashPressed = false;
+ 	Pending.bMenuEscapePressed = false;
+ 	Pending.MenuChapterChoice = 0;
+ 	// The latch has been seen once; from now on the key's real level decides.
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
+index e09b4a6..f7d9d42 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbe.h
+@@ -196,6 +196,8 @@ public:
+ 	void SetForcedSeamFx(bool bForce) { bForcedSeamFx = bForce; }
+ 	void SetForcedFinaleTime(float Seconds) { ForcedFinaleTime = Seconds; }
+ 	void SetForcedStartX(float X) { ForcedStartX = X; }   // -SunturnStartX=<m>: where she starts (stills)
++	void SetForcedCombatPreview(bool bForce) { bForcedCombatPreview = bForce; }
++	void SetForcedBossPreview(bool bForce) { bForcedBossPreview = bForce; }
+ 	bool ConsumeQuitRequest();
+ 	// ---- the AYARLAR (settings) screen, FeelUiMode 4 (SunturnProbeDemo.cpp) ----
+ 	// The player's settings (Saved/SunturnSettings.json). The director applies the sound levels, the window mode
+@@ -299,6 +301,12 @@ private:
+ 	float FeelFinaleSkyHour() const;
+ 	void DrawFeelFinale(FSunturnFrame& Out);
+ 	void BuildFeelFinaleUi(TArray<FSunturnUiCmd>& Ui) const;
++	// ---- Hollow Knight x Ghibli combat, boss arena, moving platforms & sparks (SunturnProbeCombat.cpp) ----
++	void SetupFeelCombat();
++	void UpdateFeelCombat(float Dt, const FSunturnInput& Input);
++	void DrawFeelCombat(FSunturnFrame& Out);
++	void BuildFeelCombatUi(TArray<FSunturnUiCmd>& Ui) const;
++	void OnTimeSeamOpenedCombatBlast(float X, float Y);
+ 	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing, float Weight,
+ 		float Kneel, TArray<FSunturnDynamicState>& Out) const;
+ 
+@@ -588,4 +596,137 @@ private:
+ 	float FinaleMeetZ = 8.0f;
+ 	float ForcedFinaleTime = -1.0f;
+ 	float ForcedStartX = -1.0e9f;        // -SunturnStartX (non-shipping): her start x on this chapter's ground
++
++	// ---- Hollow Knight x Ghibli Combat, Arena Waves, Boss AI, Moving Platforms & Solar Sparks (SunturnProbeCombat.cpp) ----
++	enum class ESunturnEnemyKind : uint8
++	{
++		Moth = 0,
++		Crab = 1,
++		Crow = 2,
++		Warden = 3
++	};
++	enum class ESunturnEnemyState : uint8
++	{
++		Patrol = 0,
++		Windup = 1,
++		Attack = 2,
++		Stagger = 3,
++		Recover = 4,
++		Dead = 5
++	};
++	struct FSunturnEnemy
++	{
++		ESunturnEnemyKind Kind = ESunturnEnemyKind::Moth;
++		ESunturnEnemyState State = ESunturnEnemyState::Patrol;
++		bool bArenaBound = false;
++		bool bActive = true;
++		bool bArmored = false;
++		bool bParryable = false;
++		bool bHitThisSwing = false;
++		float X = 0.0f;
++		float Y = 0.0f;
++		float HomeX = 0.0f;
++		float HomeY = 0.0f;
++		float PatrolHalfSpan = 3.2f;
++		float Vx = 0.0f;
++		float Vy = 0.0f;
++		float Facing = -1.0f;
++		float AnimPhase = 0.0f;
++		float StateTimer = 0.0f;
++		float AttackCooldown = 1.4f;
++		float FlashTimer = 0.0f;
++		float DeathTimer = 0.0f;
++		int32 Hp = 2;
++		int32 MaxHp = 2;
++		int32 BossPhase = 1;
++		int32 BossPattern = 0;
++	};
++	struct FSunturnCombatProjectile
++	{
++		bool bFriendly = false;
++		float X = 0.0f;
++		float Y = 0.0f;
++		float Vx = 0.0f;
++		float Vy = 0.0f;
++		float Life = 0.0f;
++		float MaxLife = 1.6f;
++		float Radius = 0.42f;
++		FLinearColor Color = FLinearColor(0.65f, 0.25f, 1.0f);
++	};
++	struct FSunturnMovingPlatform
++	{
++		int32 SegmentIdx = -1;
++		float CenterX = 0.0f;
++		float CenterY = 0.0f;
++		float HalfWidth = 1.25f;
++		float AmpX = 0.0f;
++		float AmpY = 0.0f;
++		float Freq = 0.75f;
++		float Phase = 0.0f;
++		float CurX = 0.0f;
++		float CurY = 0.0f;
++		bool bCrumbling = false;
++		int32 CrumbleState = 0;
++		float CrumbleTimer = 0.0f;
++	};
++	struct FSunturnSolarSpark
++	{
++		float X = 0.0f;
++		float Y = 0.0f;
++		float Phase = 0.0f;
++		bool bCollected = false;
++		float CollectAnim = 0.0f;
++	};
++	struct FSunturnDashGhost
++	{
++		float X = 0.0f;
++		float Y = 0.0f;
++		float Age = 0.0f;
++		float MaxAge = 0.26f;
++		FLinearColor Color = FLinearColor(1.0f, 0.78f, 0.26f);
++	};
++	bool bFeelEnemyMothMesh = false;
++	bool bFeelEnemyCrabMesh = false;
++	bool bFeelEnemyCrowMesh = false;
++	bool bFeelBossWardenMesh = false;
++	bool bForcedCombatPreview = false;
++	bool bForcedBossPreview = false;
++	TArray<FSunturnEnemy> CombatEnemies;
++	TArray<FSunturnCombatProjectile> CombatProjectiles;
++	TArray<FSunturnMovingPlatform> CombatPlatforms;
++	TArray<FSunturnSolarSpark> CombatSparks;
++	TArray<FSunturnDashGhost> CombatDashGhosts;
++	int32 PlayerHearts = 3;
++	int32 PlayerMaxHearts = 3;
++	float PlayerInvulnTimer = 0.0f;
++	float PlayerHurtFlash = 0.0f;
++	float CombatDashTimer = 0.0f;
++	float CombatDashCooldown = 0.0f;
++	float CombatDashDir = 1.0f;
++	float CombatDashGhostAccum = 0.0f;
++	float CombatHitStopTimer = 0.0f;
++	float CombatShakeTimer = 0.0f;
++	float CombatShakeAmp = 0.0f;
++	float CombatShakeDirX = 1.0f;
++	float CombatSolarSurgeTimer = 0.0f;
++	int32 CombatCombo = 0;
++	float CombatComboTimer = 0.0f;
++	int32 CombatSparksCollected = 0;
++	int32 CombatEnemiesDefeated = 0;
++	bool bCombatStrikeWasActive = false;
++	bool bCombatPogoArmed = false;
++	float CombatPogoFlashTimer = 0.0f;
++	FSunturnVecS CombatPogoFlashPos;
++	float CombatParryFlashTimer = 0.0f;
++	FSunturnVecS CombatParryFlashPos;
++	FString CombatCalloutTr;
++	FString CombatCalloutEn;
++	FColor CombatCalloutColor = FColor(255, 224, 128, 255);
++	float CombatCalloutTimer = 0.0f;
++	int32 CombatArenaState = 0;
++	float CombatArenaX0 = 64.0f;
++	float CombatArenaX1 = 78.0f;
++	float CombatArenaGroundY = -0.46f;
++	float CombatArenaBannerTimer = 0.0f;
++	int32 CombatBossIdx = -1;
+ };
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp
+new file mode 100644
+index 0000000..9effff8
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp
+@@ -0,0 +1,1975 @@
++// SunturnProbeCombat.cpp - Hollow Knight x Studio Ghibli combat, 4 Tripo 2K PBR creatures,
++// Shadow Arena Lock-In Waves, 05:17 Shadow Warden Boss AI, Flame Dash, Air Pogo Bounce, Crisp Parry,
++// Solar Surge Waves, Moving Clockwork Platforms, Crumbling Ledges, Solar Sparks, and Bilingual HUD.
++//
++// Live play only: never active during deterministic replays, so every recorded digest stays bit-identical.
++#include "Shell/SunturnProbe.h"
++
++#include "CoreMinimal.h"
++
++#include "Shell/SunturnLoc.h"
++
++#include <cmath>
++
++namespace
++{
++	// Dynamic / Glow / Light ID ranges reserved exclusively for combat (zero collisions with kit/diorama/npc/seams)
++	const int32 DynEnemyBase = 1100;       // 1100..1139
++	const int32 DynPlatformBase = 1140;    // 1140..1159 (platform + spinning gear core)
++	const int32 DynArenaPillarBase = 1160; // 1160..1169
++	const int32 DynSparkBase = 1180;       // 1180..1199
++
++	const int32 GlowEnemyBase = 1500;      // 1500..1559 (eyes, windup telegraphs, armor sheen, boss aura)
++	const int32 GlowProjBase = 1560;       // 1560..1589 (solar surge waves & shadow orbs)
++	const int32 GlowDashBase = 1590;       // 1590..1619 (dash after-images, parry/pogo bursts)
++	const int32 GlowArenaBase = 1620;      // 1620..1639 (arena barrier beams & platform underglow)
++	const int32 GlowSparkBase = 1640;      // 1640..1669 (collectible solar sparks)
++
++	const int32 LightBoss = 5500;
++	const int32 LightCombatFx = 5501;
++	const int32 LightArenaL = 5502;
++	const int32 LightArenaR = 5503;
++
++	// UI helpers (local to this file, matching SunturnProbeNpcs.cpp)
++	void CbtRect(TArray<FSunturnUiCmd>& Ui, float X, float Y, float W, float H, FColor Color)
++	{
++		FSunturnUiCmd Cmd;
++		Cmd.Kind = ESunturnUiKind::Rect;
++		Cmd.X = X; Cmd.Y = Y; Cmd.W = W; Cmd.H = H;
++		Cmd.Color = Color;
++		Ui.Add(Cmd);
++	}
++
++	void CbtRoundRect(TArray<FSunturnUiCmd>& Ui, float X, float Y, float W, float H, float Radius, FColor Color)
++	{
++		FSunturnUiCmd Cmd;
++		Cmd.Kind = ESunturnUiKind::RoundRect;
++		Cmd.X = X; Cmd.Y = Y; Cmd.W = W; Cmd.H = H; Cmd.Radius = Radius;
++		Cmd.Color = Color;
++		Ui.Add(Cmd);
++	}
++
++	void CbtCircle(TArray<FSunturnUiCmd>& Ui, float X, float Y, float Radius, float Thickness, FColor Color)
++	{
++		FSunturnUiCmd Cmd;
++		Cmd.Kind = ESunturnUiKind::Circle;
++		Cmd.X = X; Cmd.Y = Y; Cmd.Radius = Radius; Cmd.Thickness = Thickness;
++		Cmd.Color = Color;
++		Ui.Add(Cmd);
++	}
++
++	void CbtLine(TArray<FSunturnUiCmd>& Ui, float X, float Y, float X2, float Y2, float Thickness, FColor Color)
++	{
++		FSunturnUiCmd Cmd;
++		Cmd.Kind = ESunturnUiKind::Line;
++		Cmd.X = X; Cmd.Y = Y; Cmd.X2 = X2; Cmd.Y2 = Y2; Cmd.Thickness = Thickness;
++		Cmd.Color = Color;
++		Ui.Add(Cmd);
++	}
++
++	void CbtText(TArray<FSunturnUiCmd>& Ui, const FString& Text, float X, float Y, ESunturnFont Font, float SizePx,
++		FColor Color, ESunturnAlign Align)
++	{
++		FSunturnUiCmd Cmd;
++		Cmd.Kind = ESunturnUiKind::Text;
++		Cmd.Text = Text;
++		Cmd.X = X; Cmd.Y = Y;
++		Cmd.Font = Font;
++		Cmd.SizePx = SizePx;
++		Cmd.Color = Color;
++		Cmd.Align = Align;
++		Ui.Add(Cmd);
++	}
++
++	void CbtShadowText(TArray<FSunturnUiCmd>& Ui, const FString& Text, float X, float Y, ESunturnFont Font, float SizePx,
++		FColor Color, ESunturnAlign Align)
++	{
++		CbtText(Ui, Text, X + 1.5f, Y + 1.5f, Font, SizePx, FColor(12, 10, 14, static_cast<uint8>(Color.A * 0.72f)), Align);
++		CbtText(Ui, Text, X, Y, Font, SizePx, Color, Align);
++	}
++
++	const TCHAR* SparkChimeId(int32 Count)
++	{
++		static const TCHAR* Scale[7] = {
++			TEXT("tun_chime_glass_a5"),
++			TEXT("tun_chime_glass_c6"),
++			TEXT("tun_chime_glass_d6"),
++			TEXT("tun_chime_glass_e6"),
++			TEXT("tun_chime_glass_g6"),
++			TEXT("tun_chime_glass_a6"),
++			TEXT("tun_chime_glass_c7")
++		};
++		return Scale[FMath::Abs(Count) % 7];
++	}
++
++	const TCHAR* BossSubtitleTr(int32 Chapter)
++	{
++		switch (Chapter)
++		{
++		case 1: return TEXT("Saatli Kulesi\u2019nin Duran N\u00F6bet\u00E7isi");
++		case 2: return TEXT("Vadi R\u00FCzg\u00E2r\u0131n\u0131n G\u00F6lge Bek\u00E7isi");
++		case 3: return TEXT("Kyoto \u00C7an\u0131n\u0131n K\u00FCl Muhaf\u0131z\u0131");
++		case 4: return TEXT("Prag \u00C7arklar\u0131n\u0131n Demir Bek\u00E7isi");
++		default: return TEXT("Zaman\u0131n Son N\u00F6bet\u00E7isi \u00B7 B\u00FCy\u00FCk K\u00FCr\u00FCk");
++		}
++	}
++
++	const TCHAR* BossSubtitleEn(int32 Chapter)
++	{
++		switch (Chapter)
++		{
++		case 1: return TEXT("Sentinel of the Halted Clocktower");
++		case 2: return TEXT("Shadow Warden of the Dawn Valley");
++		case 3: return TEXT("Ash Guardian of the Kyoto Bell");
++		case 4: return TEXT("Iron Keeper of the Prague Gears");
++		default: return TEXT("Final Warden of Frozen Time");
++		}
++	}
++}
++
++void FSunturnProbe::SetupFeelCombat()
++{
++	CombatEnemies.Reset();
++	CombatProjectiles.Reset();
++	CombatPlatforms.Reset();
++	CombatSparks.Reset();
++	CombatDashGhosts.Reset();
++
++	PlayerHearts = 3;
++	PlayerMaxHearts = 3;
++	PlayerInvulnTimer = 0.0f;
++	PlayerHurtFlash = 0.0f;
++	CombatDashTimer = 0.0f;
++	CombatDashCooldown = 0.0f;
++	CombatDashDir = 1.0f;
++	CombatDashGhostAccum = 0.0f;
++	CombatHitStopTimer = 0.0f;
++	CombatShakeTimer = 0.0f;
++	CombatShakeAmp = 0.0f;
++	CombatShakeDirX = 1.0f;
++	CombatSolarSurgeTimer = 0.0f;
++	CombatCombo = 0;
++	CombatComboTimer = 0.0f;
++	CombatSparksCollected = 0;
++	CombatEnemiesDefeated = 0;
++	bCombatStrikeWasActive = false;
++	bCombatPogoArmed = false;
++	CombatPogoFlashTimer = 0.0f;
++	CombatParryFlashTimer = 0.0f;
++	CombatCalloutTr.Reset();
++	CombatCalloutEn.Reset();
++	CombatCalloutTimer = 0.0f;
++	CombatArenaState = 0;
++	CombatArenaBannerTimer = 0.0f;
++	CombatBossIdx = -1;
++
++	FeelLab.set_combat_dash(false, 0.0f);
++	FeelLab.set_arena_clamp(false, 0.0f, 0.0f);
++
++	// Helper to spawn an enemy cleanly seated on ground (or hovering above it for flying types)
++	auto AddEnemy = [this](ESunturnEnemyKind Kind, float X, float HeightAboveGround, float Span, bool bArena, bool bActiveNow, int32 Hp) -> int32
++	{
++		float GroundY = -0.46f;
++		SampleFeelGroundY(X, GroundY);
++		FSunturnEnemy E;
++		E.Kind = Kind;
++		E.State = ESunturnEnemyState::Patrol;
++		E.bArenaBound = bArena;
++		E.bActive = bActiveNow;
++		E.bArmored = (Kind == ESunturnEnemyKind::Crab);
++		E.X = X;
++		E.Y = GroundY + HeightAboveGround;
++		E.HomeX = X;
++		E.HomeY = E.Y;
++		E.PatrolHalfSpan = Span;
++		E.Facing = -1.0f;
++		E.AnimPhase = float(CombatEnemies.Num()) * 1.37f;
++		E.AttackCooldown = 0.9f + 0.35f * float(CombatEnemies.Num() % 3);
++		E.Hp = Hp;
++		E.MaxHp = Hp;
++		E.BossPhase = 1;
++		CombatEnemies.Add(E);
++		return CombatEnemies.Num() - 1;
++	};
++
++	auto AddPlatform = [this](float Cx, float Cy, float HalfW, float AmpX, float AmpY, float Freq, float Phase, bool bCrumble)
++	{
++		FSunturnMovingPlatform P;
++		P.CenterX = Cx;
++		P.CenterY = Cy;
++		P.HalfWidth = HalfW;
++		P.AmpX = AmpX;
++		P.AmpY = AmpY;
++		P.Freq = Freq;
++		P.Phase = Phase;
++		P.CurX = Cx;
++		P.CurY = Cy;
++		P.bCrumbling = bCrumble;
++
++		st::CollisionSegment Seg;
++		Seg.a = st::Vec2{Cx - HalfW, Cy};
++		Seg.b = st::Vec2{Cx + HalfW, Cy};
++		Seg.kind = st::SegmentKind::OneWay;
++		Seg.safe = false;
++		Seg.velocity = st::Vec2{0.0f, 0.0f};
++		P.SegmentIdx = FeelLab.add_dynamic_segment(Seg);
++		CombatPlatforms.Add(P);
++	};
++
++	auto AddSparkArc = [this](float X0, float X1, float BaseY, float ArcH, int32 Count)
++	{
++		for (int32 I = 0; I < Count; ++I)
++		{
++			const float T = (Count <= 1) ? 0.5f : (float(I) / float(Count - 1));
++			FSunturnSolarSpark S;
++			S.X = FMath::Lerp(X0, X1, T);
++			S.Y = BaseY + FMath::Sin(T * PI) * ArcH;
++			S.Phase = float(CombatSparks.Num()) * 0.78f;
++			CombatSparks.Add(S);
++		}
++	};
++
++	// Chapter-specific Shadow Arena & roaming combat choreography (avoiding NPC & Diorama doors!)
++	if (FeelChapter == 1)
++	{
++		// I · Saatli (wide flat promenade 52.4..93.0, Rahmi Usta at 61.6, Dioramas at 55.4 & 94.0)
++		CombatArenaX0 = 74.5f;
++		CombatArenaX1 = 88.5f;
++		CombatArenaGroundY = -0.46f;
++
++		// Roaming street encounters (west of arena)
++		AddEnemy(ESunturnEnemyKind::Moth, 58.2f, 2.05f, 2.8f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 65.8f, 0.0f, 3.0f, false, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 70.6f, 2.95f, 3.2f, false, true, 2);
++
++		// Arena Wave 1 + Wave 2 Mini-Boss
++		AddEnemy(ESunturnEnemyKind::Moth, 80.5f, 2.15f, 3.6f, true, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 85.2f, 0.0f, 3.4f, true, true, 3);
++		CombatBossIdx = AddEnemy(ESunturnEnemyKind::Warden, 85.6f, 0.0f, 4.5f, true, false, 6);
++
++		// Moving Clockwork Platforms + Crumbling Arena Ledge (tucked to east edge so Boss center stage stays clear!)
++		AddPlatform(63.4f, 2.05f, 1.15f, 1.8f, 0.25f, 0.75f, 0.0f, false);
++		AddPlatform(70.5f, 2.35f, 1.10f, 0.4f, 0.75f, 0.90f, 1.4f, false);
++		AddPlatform(85.8f, 2.05f, 1.15f, 0.0f, 0.0f, 0.0f, 0.0f, true);
++
++		// 12 Solar Sparks teaching Jump, Pogo & Moving Platforms
++		AddSparkArc(56.6f, 60.0f, 1.65f, 1.15f, 4);
++		AddSparkArc(62.2f, 65.2f, 2.55f, 0.65f, 4);
++		AddSparkArc(69.2f, 72.2f, 2.85f, 0.85f, 4);
++	}
++	else if (FeelChapter == 2)
++	{
++		// II · Kapadokya (promenade 48.9..76.4, Hidir at 52.6, Updraft gully 76.4..79.0, East plateau 83.0..95.6)
++		CombatArenaX0 = 62.6f;
++		CombatArenaX1 = 75.4f;
++		CombatArenaGroundY = -0.46f;
++
++		AddEnemy(ESunturnEnemyKind::Moth, 56.4f, 2.10f, 2.6f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 59.8f, 0.0f, 2.4f, false, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 87.6f, 2.85f, 3.2f, false, true, 2);
++
++		AddEnemy(ESunturnEnemyKind::Moth, 67.8f, 2.15f, 3.2f, true, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crow, 72.8f, 2.85f, 3.4f, true, true, 2);
++		CombatBossIdx = AddEnemy(ESunturnEnemyKind::Warden, 73.0f, 0.0f, 4.2f, true, false, 7);
++
++		AddPlatform(57.2f, 2.05f, 1.15f, 1.6f, 0.30f, 0.80f, 0.5f, false);
++		AddPlatform(85.8f, 2.55f, 1.15f, 1.7f, 0.30f, 0.72f, 2.0f, false);
++		AddPlatform(72.6f, 2.05f, 1.15f, 0.0f, 0.0f, 0.0f, 0.0f, true);
++
++		AddSparkArc(54.8f, 58.6f, 1.80f, 1.10f, 4);
++		AddSparkArc(76.4f, 79.0f, 1.85f, 1.45f, 4); // Right up Kapadokya's thermal updraft!
++		AddSparkArc(84.4f, 88.2f, 2.70f, 0.85f, 4);
++	}
++	else if (FeelChapter == 3)
++	{
++		// III · Kyoto (promenade 49.1..78.6, East plateau 83.5..95.6)
++		CombatArenaX0 = 63.8f;
++		CombatArenaX1 = 77.6f;
++		CombatArenaGroundY = -0.46f;
++
++		AddEnemy(ESunturnEnemyKind::Crow, 57.2f, 2.90f, 2.9f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Moth, 60.8f, 2.05f, 2.5f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 87.8f, 0.0f, 3.0f, false, true, 3);
++
++		AddEnemy(ESunturnEnemyKind::Crab, 69.2f, 0.0f, 3.2f, true, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 74.5f, 2.95f, 3.4f, true, true, 2);
++		CombatBossIdx = AddEnemy(ESunturnEnemyKind::Warden, 75.0f, 0.0f, 4.4f, true, false, 8);
++
++		AddPlatform(58.0f, 2.08f, 1.15f, 1.7f, 0.30f, 0.85f, 0.2f, false);
++		AddPlatform(86.4f, 2.55f, 1.15f, 1.6f, 0.40f, 0.78f, 1.7f, false);
++		AddPlatform(74.8f, 2.05f, 1.15f, 0.0f, 0.0f, 0.0f, 0.0f, true);
++
++		AddSparkArc(55.4f, 59.6f, 1.85f, 1.15f, 4);
++		AddSparkArc(78.6f, 81.4f, 1.70f, 1.15f, 4);
++		AddSparkArc(84.6f, 88.8f, 2.65f, 0.80f, 4);
++	}
++	else if (FeelChapter == 4)
++	{
++		// IV · Prag (promenade 49.1..76.6, East plateau 83.2..95.6)
++		CombatArenaX0 = 62.6f;
++		CombatArenaX1 = 75.6f;
++		CombatArenaGroundY = -0.46f;
++
++		AddEnemy(ESunturnEnemyKind::Crab, 56.6f, 0.0f, 2.5f, false, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 60.2f, 2.95f, 2.6f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Moth, 86.2f, 2.35f, 3.0f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 89.2f, 0.0f, 2.8f, false, true, 3);
++
++		AddEnemy(ESunturnEnemyKind::Moth, 67.4f, 2.10f, 3.0f, true, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 70.6f, 0.0f, 3.0f, true, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 73.4f, 2.95f, 3.2f, true, true, 2);
++		CombatBossIdx = AddEnemy(ESunturnEnemyKind::Warden, 73.2f, 0.0f, 4.2f, true, false, 9);
++
++		AddPlatform(57.4f, 2.05f, 1.15f, 1.7f, 0.35f, 0.90f, 0.9f, false);
++		AddPlatform(85.8f, 2.55f, 1.15f, 1.6f, 0.40f, 0.88f, 2.2f, false);
++		AddPlatform(72.8f, 2.05f, 1.15f, 0.0f, 0.0f, 0.0f, 0.0f, true);
++
++		AddSparkArc(55.2f, 59.0f, 1.75f, 1.15f, 4);
++		AddSparkArc(76.6f, 79.4f, 1.70f, 1.25f, 4);
++		AddSparkArc(84.5f, 88.6f, 2.70f, 0.90f, 4);
++	}
++	else
++	{
++		// V · Kuzey — GRAND 3-PHASE BOSS SHOWDOWN (12 HP)!
++		CombatArenaX0 = 62.5f;
++		CombatArenaX1 = 75.8f;
++		CombatArenaGroundY = -0.46f;
++
++		AddEnemy(ESunturnEnemyKind::Moth, 56.6f, 2.10f, 2.6f, false, true, 2);
++		AddEnemy(ESunturnEnemyKind::Crab, 59.8f, 0.0f, 2.5f, false, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 87.2f, 2.95f, 3.2f, false, true, 2);
++
++		AddEnemy(ESunturnEnemyKind::Crab, 68.5f, 0.0f, 3.0f, true, true, 3);
++		AddEnemy(ESunturnEnemyKind::Crow, 73.2f, 2.95f, 3.4f, true, true, 2);
++		CombatBossIdx = AddEnemy(ESunturnEnemyKind::Warden, 73.2f, 0.0f, 4.4f, true, false, 12);
++
++		AddPlatform(57.6f, 2.10f, 1.15f, 1.7f, 0.40f, 0.92f, 0.3f, false);
++		AddPlatform(86.0f, 2.55f, 1.15f, 1.8f, 0.45f, 0.90f, 1.6f, false);
++		AddPlatform(73.2f, 2.20f, 1.15f, 0.0f, 0.0f, 0.0f, 0.0f, true);
++
++		AddSparkArc(55.0f, 59.2f, 1.80f, 1.15f, 4);
++		AddSparkArc(76.6f, 79.4f, 1.70f, 1.20f, 4);
++		AddSparkArc(84.4f, 88.5f, 2.75f, 0.85f, 4);
++	}
++
++#if !UE_BUILD_SHIPPING
++	// Verification still switch: -SunturnCombatPreview stages all 3 standard creatures + moving platform + sparks + combo right in front of Lale!
++	if (bForcedCombatPreview)
++	{
++		const float Px = FeelLab.body().pos.x;
++		float Py = -0.46f;
++		SampleFeelGroundY(Px, Py);
++		CombatEnemies.Reset();
++		CombatSparks.Reset();
++		CombatPlatforms.Reset();
++		CombatArenaState = 0;
++		CombatBossIdx = -1;
++
++		// Stage Kül Güvesi (flying), Pas Çarkı Böceği (ground), and Duman Kargası (diving telegraph!) in one crisp frame!
++		const int32 M = AddEnemy(ESunturnEnemyKind::Moth, Px + 2.35f, 1.85f, 0.6f, false, true, 2);
++		const int32 C = AddEnemy(ESunturnEnemyKind::Crab, Px + 3.95f, 0.0f, 0.4f, false, true, 3);
++		const int32 R = AddEnemy(ESunturnEnemyKind::Crow, Px + 5.75f, 2.15f, 0.5f, false, true, 2);
++		CombatEnemies[M].Facing = -1.0f;
++		CombatEnemies[C].Facing = -1.0f;
++		CombatEnemies[R].Facing = -1.0f;
++		CombatEnemies[R].State = ESunturnEnemyState::Windup;
++		CombatEnemies[R].StateTimer = 99.0f;
++		CombatEnemies[R].bParryable = true;
++
++		AddPlatform(Px + 3.4f, Py + 3.25f, 1.15f, 0.0f, 0.0f, 0.0f, 0.0f, false);
++		AddSparkArc(Px + 1.4f, Px + 5.3f, Py + 1.35f, 1.05f, 5);
++		CombatCombo = 3;
++		CombatComboTimer = 99.0f;
++		CombatSparksCollected = 5;
++		CombatSolarSurgeTimer = 99.0f;
++	}
++	// Verification still switch: -SunturnBossPreview places Lale inside the locked Shadow Arena facing the towering 05:17 Gölge Bekçisi!
++	else if (bForcedBossPreview && CombatBossIdx >= 0 && CombatBossIdx < CombatEnemies.Num())
++	{
++		const float ArenaMid = 0.5f * (CombatArenaX0 + CombatArenaX1);
++		const float LaleXPos = ArenaMid - 2.4f;
++		float LaleY = CombatArenaGroundY;
++		SampleFeelGroundY(LaleXPos, LaleY);
++		FeelLab.place_combat_respawn(LaleXPos, LaleY);
++		CombatArenaState = 2;
++		FeelLab.set_arena_clamp(true, CombatArenaX0 + 0.55f, CombatArenaX1 - 0.55f);
++		for (int32 I = 0; I < CombatEnemies.Num(); ++I)
++		{
++			if (CombatEnemies[I].bArenaBound && I != CombatBossIdx)
++			{
++				CombatEnemies[I].State = ESunturnEnemyState::Dead;
++				CombatEnemies[I].bActive = false;
++			}
++		}
++		FSunturnEnemy& Boss = CombatEnemies[CombatBossIdx];
++		Boss.bActive = true;
++		Boss.X = ArenaMid + 1.85f;
++		float BossY = CombatArenaGroundY;
++		SampleFeelGroundY(Boss.X, BossY);
++		Boss.Y = BossY;
++		Boss.HomeX = Boss.X;
++		Boss.HomeY = BossY;
++		Boss.Facing = -1.0f;
++		Boss.State = ESunturnEnemyState::Patrol;
++		Boss.bParryable = false;
++		Boss.Hp = FMath::Max(1, Boss.MaxHp - 2);
++		CombatCombo = 4;
++		CombatComboTimer = 99.0f;
++		CombatSparksCollected = 7;
++	}
++#endif
++}
++
++void FSunturnProbe::OnTimeSeamOpenedCombatBlast(float X, float Y)
++{
++	if (bReplayStarted || CombatEnemies.Num() == 0)
++	{
++		return;
++	}
++	int32 Affected = 0;
++	for (FSunturnEnemy& E : CombatEnemies)
++	{
++		if (!E.bActive || E.State == ESunturnEnemyState::Dead)
++		{
++			continue;
++		}
++		if (FMath::Abs(E.X - X) <= 10.5f)
++		{
++			const float Dir = (E.X >= X) ? 1.0f : -1.0f;
++			E.bArmored = false;
++			E.State = ESunturnEnemyState::Stagger;
++			E.StateTimer = 1.85f;
++			E.FlashTimer = 0.45f;
++			E.Vx = Dir * 5.2f;
++			E.Hp = FMath::Max(0, E.Hp - 2);
++			if (E.Hp <= 0)
++			{
++				E.State = ESunturnEnemyState::Dead;
++				E.DeathTimer = 0.55f;
++				++CombatEnemiesDefeated;
++			}
++			++Affected;
++		}
++	}
++	if (Affected > 0)
++	{
++		CombatShakeTimer = 0.24f;
++		CombatShakeAmp = 0.22f;
++		CombatCalloutTr = TEXT("ZAMAN D\u0130K\u0130\u015E\u0130 PATLAMASI \u00B7 ZIRHLAR PAR\u00C7ALANDI!");
++		CombatCalloutEn = TEXT("TIME SEAM SHOCKWAVE \u00B7 ARMOR SHATTERED!");
++		CombatCalloutColor = FColor(255, 224, 118, 255);
++		CombatCalloutTimer = 2.6f;
++		AddFeelUiCue(TEXT("tun_bell_town_strike"), 0.82f, 1.18f);
++	}
++}
++
++void FSunturnProbe::UpdateFeelCombat(float Dt, const FSunturnInput& Input)
++{
++	if (bReplayStarted || FeelUiMode != 0 || bFinaleActive)
++	{
++		FeelLab.set_combat_dash(false, 0.0f);
++		return;
++	}
++
++	const st::BodyMotion& BM = FeelLab.body();
++	const st::StrikeState& ST = FeelLab.strike();
++	const float Px = BM.pos.x;
++	const float Py = BM.pos.y;
++	const float PFace = (BM.facing < 0) ? -1.0f : 1.0f;
++	const bool bInFrontPlane = (FeelDepthLayer == 0);
++
++	// Decay combat timers
++	PlayerInvulnTimer = FMath::Max(0.0f, PlayerInvulnTimer - Dt);
++	PlayerHurtFlash = FMath::Max(0.0f, PlayerHurtFlash - Dt);
++	CombatDashCooldown = FMath::Max(0.0f, CombatDashCooldown - Dt);
++	CombatShakeTimer = FMath::Max(0.0f, CombatShakeTimer - Dt);
++	CombatSolarSurgeTimer = FMath::Max(0.0f, CombatSolarSurgeTimer - Dt);
++	CombatPogoFlashTimer = FMath::Max(0.0f, CombatPogoFlashTimer - Dt);
++	CombatParryFlashTimer = FMath::Max(0.0f, CombatParryFlashTimer - Dt);
++	CombatCalloutTimer = FMath::Max(0.0f, CombatCalloutTimer - Dt);
++	CombatArenaBannerTimer = FMath::Max(0.0f, CombatArenaBannerTimer - Dt);
++	if (CombatComboTimer > 0.0f)
++	{
++		CombatComboTimer -= Dt;
++		if (CombatComboTimer <= 0.0f)
++		{
++			CombatCombo = 0;
++		}
++	}
++
++	auto ShowCallout = [this](const TCHAR* Tr, const TCHAR* En, FColor Col, float Sec = 1.65f)
++	{
++		CombatCalloutTr = Tr;
++		CombatCalloutEn = En;
++		CombatCalloutColor = Col;
++		CombatCalloutTimer = Sec;
++	};
++
++	auto TriggerShake = [this](float Amp, float Dur, float DirX)
++	{
++		CombatShakeAmp = FMath::Max(CombatShakeAmp, Amp);
++		CombatShakeTimer = FMath::Max(CombatShakeTimer, Dur);
++		CombatShakeDirX = (DirX >= 0.0f) ? 1.0f : -1.0f;
++	};
++
++	auto HurtPlayer = [this, Px, Py, &ShowCallout, &TriggerShake](float SourceX)
++	{
++		if (PlayerInvulnTimer > 0.0f || CombatDashTimer > 0.0f || FeelDepthLayer != 0)
++		{
++			return;
++		}
++		--PlayerHearts;
++		PlayerInvulnTimer = 1.25f;
++		PlayerHurtFlash = 0.42f;
++		CombatCombo = 0;
++		CombatComboTimer = 0.0f;
++		CombatHitStopTimer = 0.065f;
++		const float Away = (Px >= SourceX) ? 1.0f : -1.0f;
++		TriggerShake(0.24f, 0.24f, Away);
++		AddFeelUiCue(TEXT("sfx_cmn_door_stone"), 0.85f, 0.72f);
++		AddFeelUiCue(TEXT("tun_bell_bronze_strike_2"), 0.78f, 0.62f);
++
++		if (PlayerHearts <= 0)
++		{
++			// Instant zero-frustration checkpoint respawn with full 3 Hearts!
++			PlayerHearts = PlayerMaxHearts;
++			PlayerInvulnTimer = 1.65f;
++			float SafeX = (CombatArenaState == 1 || CombatArenaState == 2) ? (CombatArenaX0 - 2.2f) : FeelLab.body().foothold.x;
++			float SafeY = -0.46f;
++			if (!SampleFeelGroundY(SafeX, SafeY))
++			{
++				SafeX = FeelLab.start_position().x;
++				SafeY = FeelLab.start_position().y;
++			}
++			FeelLab.set_combat_dash(false, 0.0f);
++			FeelLab.set_arena_clamp(false, 0.0f, 0.0f);
++			FeelLab.place_combat_respawn(SafeX, SafeY);
++
++			// Reset active arena cleanly so player can immediately retry the showdown!
++			if (CombatArenaState == 1 || CombatArenaState == 2)
++			{
++				CombatArenaState = 0;
++				CombatProjectiles.Reset();
++				for (int32 I = 0; I < CombatEnemies.Num(); ++I)
++				{
++					FSunturnEnemy& E = CombatEnemies[I];
++					if (E.bArenaBound)
++					{
++						E.State = ESunturnEnemyState::Patrol;
++						E.X = E.HomeX;
++						E.Y = E.HomeY;
++						E.Vx = 0.0f;
++						E.Vy = 0.0f;
++						E.Hp = E.MaxHp;
++						E.BossPhase = 1;
++						E.bArmored = (E.Kind == ESunturnEnemyKind::Crab);
++						E.bParryable = false;
++						E.bActive = (I != CombatBossIdx);
++					}
++				}
++			}
++			ShowCallout(TEXT("ATE\u015E YEN\u0130DEN YANDI \u00B7 3 CAN"), TEXT("FLAME REKINDLED \u00B7 3 HEARTS"), FColor(255, 206, 118, 255), 2.1f);
++			AddFeelUiCue(TEXT("tun_bell_lokum_3"), 0.80f, 0.92f);
++		}
++		else
++		{
++			FeelLab.apply_combat_impulse(Away * 5.8f, 4.6f, false);
++		}
++	};
++
++	// ---- 1. FLAME DASH (Shift tap / C / Pad RB-RT) ----
++	if (bInFrontPlane && Input.bDashPressed && CombatDashCooldown <= 0.0f && CombatDashTimer <= 0.0f)
++	{
++		float Dir = PFace;
++		if (FMath::Abs(Input.LabKeysX) > 0.2f) { Dir = (Input.LabKeysX > 0.0f) ? 1.0f : -1.0f; }
++		else if (FMath::Abs(Input.LabStickX) > 0.25f) { Dir = (Input.LabStickX > 0.0f) ? 1.0f : -1.0f; }
++		CombatDashDir = Dir;
++		CombatDashTimer = 0.17f;
++		CombatDashCooldown = 0.54f;
++		CombatDashGhostAccum = 0.0f;
++		PlayerInvulnTimer = FMath::Max(PlayerInvulnTimer, 0.21f);
++		FeelLab.set_combat_dash(true, CombatDashDir * 14.5f);
++		FeelLab.apply_combat_impulse(CombatDashDir * 14.5f, 0.0f, false);
++		AddFeelUiCue(TEXT("tun_wind_gust_1"), 0.85f, 1.26f);
++		AddFeelUiCue(TEXT("sfx_cmn_match_strike"), 0.62f, 1.18f);
++	}
++	if (CombatDashTimer > 0.0f)
++	{
++		CombatDashTimer = FMath::Max(0.0f, CombatDashTimer - Dt);
++		CombatDashGhostAccum += Dt;
++		if (CombatDashGhostAccum >= 0.032f && CombatDashGhosts.Num() < 12)
++		{
++			CombatDashGhostAccum = 0.0f;
++			FSunturnDashGhost G;
++			G.X = Px;
++			G.Y = Py + 0.85f;
++			G.Age = 0.0f;
++			G.MaxAge = 0.28f;
++			G.Color = (CombatSolarSurgeTimer > 0.0f) ? FLinearColor(1.0f, 0.92f, 0.32f) : FLinearColor(1.0f, 0.62f, 0.18f);
++			CombatDashGhosts.Add(G);
++		}
++		if (CombatDashTimer <= 0.0f)
++		{
++			FeelLab.set_combat_dash(false, 0.0f);
++		}
++	}
++	for (int32 I = CombatDashGhosts.Num() - 1; I >= 0; --I)
++	{
++		CombatDashGhosts[I].Age += Dt;
++		if (CombatDashGhosts[I].Age >= CombatDashGhosts[I].MaxAge)
++		{
++			CombatDashGhosts.RemoveAtSwap(I);
++		}
++	}
++
++	// ---- 2. MOVING CLOCKWORK PLATFORMS & CRUMBLING ARENA LEDGES ----
++	for (FSunturnMovingPlatform& P : CombatPlatforms)
++	{
++		P.Phase += Dt * P.Freq;
++		const float PrevX = P.CurX;
++		const float PrevY = P.CurY;
++		if (!P.bCrumbling)
++		{
++			P.CurX = P.CenterX + FMath::Sin(P.Phase) * P.AmpX;
++			P.CurY = P.CenterY + FMath::Cos(P.Phase * 1.15f) * P.AmpY;
++		}
++		else
++		{
++			// Check if Lale is standing on the crumbling ledge!
++			const bool bStandingOn = (BM.phase == st::BodyPhase::Grounded) &&
++				(Px >= P.CurX - P.HalfWidth - 0.15f && Px <= P.CurX + P.HalfWidth + 0.15f) &&
++				(FMath::Abs(Py - P.CurY) < 0.24f);
++			if (P.CrumbleState == 0 && bStandingOn)
++			{
++				P.CrumbleState = 1;
++				P.CrumbleTimer = 0.65f;
++				AddFeelUiCue(TEXT("sfx_cmn_step_stone_02"), 0.72f, 0.78f);
++			}
++			else if (P.CrumbleState == 1)
++			{
++				P.CrumbleTimer -= Dt;
++				if (P.CrumbleTimer <= 0.0f)
++				{
++					P.CrumbleState = 2;
++					P.CrumbleTimer = 3.0f;
++					AddFeelUiCue(TEXT("sfx_cmn_door_stone"), 0.75f, 1.15f);
++				}
++			}
++			else if (P.CrumbleState == 2)
++			{
++				P.CrumbleTimer -= Dt;
++				if (P.CrumbleTimer <= 0.0f)
++				{
++					P.CrumbleState = 0;
++					AddFeelUiCue(TEXT("tun_chime_glass_a5"), 0.45f, 1.0f);
++				}
++			}
++		}
++
++		st::CollisionSegment Seg;
++		Seg.kind = st::SegmentKind::OneWay;
++		Seg.safe = false;
++		if (P.bCrumbling && P.CrumbleState == 2)
++		{
++			// Park crumbled ledge far below ground until it reforms
++			Seg.a = st::Vec2{P.CenterX - P.HalfWidth, -30.0f};
++			Seg.b = st::Vec2{P.CenterX + P.HalfWidth, -30.0f};
++			Seg.velocity = st::Vec2{0.0f, 0.0f};
++		}
++		else
++		{
++			Seg.a = st::Vec2{P.CurX - P.HalfWidth, P.CurY};
++			Seg.b = st::Vec2{P.CurX + P.HalfWidth, P.CurY};
++			const float InvDt = (Dt > 1.0e-4f) ? (1.0f / Dt) : 0.0f;
++			Seg.velocity = st::Vec2{(P.CurX - PrevX) * InvDt, (P.CurY - PrevY) * InvDt};
++		}
++		FeelLab.update_dynamic_segment(P.SegmentIdx, Seg);
++	}
++
++	// ---- 3. COLLECTIBLE SOLAR SPARKS ----
++	for (FSunturnSolarSpark& S : CombatSparks)
++	{
++		S.Phase += Dt * 2.6f;
++		if (S.bCollected)
++		{
++			S.CollectAnim = FMath::Max(0.0f, S.CollectAnim - Dt * 2.4f);
++			continue;
++		}
++		if (bInFrontPlane)
++		{
++			const float Dx = S.X - Px;
++			const float Dy = S.Y - (Py + 0.92f);
++			if (Dx * Dx + Dy * Dy <= 0.95f * 0.95f)
++			{
++				S.bCollected = true;
++				S.CollectAnim = 1.0f;
++				++CombatSparksCollected;
++				AddFeelUiCue(SparkChimeId(CombatSparksCollected), 0.72f, 1.0f + 0.03f * float(CombatSparksCollected % 6));
++				if (CombatSparksCollected % 5 == 0)
++				{
++					CombatSolarSurgeTimer = FMath::Max(CombatSolarSurgeTimer, 6.5f);
++					if (PlayerHearts < PlayerMaxHearts)
++					{
++						++PlayerHearts;
++					}
++					ShowCallout(TEXT("G\u00DCNE\u015E DALGASI UYANDI!"), TEXT("SOLAR SURGE AWAKENED!"), FColor(255, 228, 120, 255), 1.9f);
++					AddFeelUiCue(TEXT("tun_lens_caught_short"), 0.80f, 1.15f);
++				}
++			}
++		}
++	}
++
++	// ---- 4. SHADOW ARENA LOCK-IN & WAVE PROGRESSION ----
++	if (CombatArenaState == 0 && bInFrontPlane && CombatBossIdx >= 0 && Px >= CombatArenaX0 + 1.8f && Px <= CombatArenaX1 - 1.2f)
++	{
++		CombatArenaState = 1;
++		CombatArenaBannerTimer = 2.6f;
++		FeelLab.set_arena_clamp(true, CombatArenaX0 + 0.55f, CombatArenaX1 - 0.55f);
++		ShowCallout(TEXT("G\u00D6LGE ARENASI K\u0130L\u0130TLEND\u0130 \u00B7 DALGA I"), TEXT("SHADOW ARENA LOCKED \u00B7 WAVE I"), FColor(218, 174, 255, 255), 2.3f);
++		AddFeelUiCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.85f, 0.90f);
++		AddFeelUiCue(TEXT("tun_bell_town_strike"), 0.78f, 0.82f);
++		TriggerShake(0.18f, 0.28f, 1.0f);
++	}
++	else if (CombatArenaState == 1)
++	{
++		int32 Wave1Alive = 0;
++		for (int32 I = 0; I < CombatEnemies.Num(); ++I)
++		{
++			if (CombatEnemies[I].bArenaBound && I != CombatBossIdx && CombatEnemies[I].bActive && CombatEnemies[I].State != ESunturnEnemyState::Dead)
++			{
++				++Wave1Alive;
++			}
++		}
++		if (Wave1Alive == 0 && CombatBossIdx >= 0 && CombatBossIdx < CombatEnemies.Num())
++		{
++			// WAVE 2: SUMMON 05:17 GÖLGE BEKÇİSİ!
++			CombatArenaState = 2;
++			CombatArenaBannerTimer = 3.0f;
++			FSunturnEnemy& Boss = CombatEnemies[CombatBossIdx];
++			Boss.bActive = true;
++			Boss.State = ESunturnEnemyState::Patrol;
++			Boss.X = (Px < 0.5f * (CombatArenaX0 + CombatArenaX1)) ? (CombatArenaX1 - 2.2f) : (CombatArenaX0 + 2.2f);
++			Boss.Y = CombatArenaGroundY;
++			Boss.Facing = (Px >= Boss.X) ? 1.0f : -1.0f;
++			Boss.AttackCooldown = 1.05f;
++			ShowCallout(TEXT("05:17 G\u00D6LGE BEK\u00C7\u0130S\u0130 GELD\u0130!"), TEXT("05:17 SHADOW WARDEN ARRIVES!"), FColor(255, 190, 124, 255), 2.6f);
++			AddFeelUiCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.95f, 0.78f);
++			AddFeelUiCue(TEXT("tun_bell_town_strike"), 0.92f, 0.72f);
++			TriggerShake(0.28f, 0.36f, -Boss.Facing);
++		}
++	}
++	else if (CombatArenaState == 2 && CombatBossIdx >= 0 && CombatBossIdx < CombatEnemies.Num())
++	{
++		if (CombatEnemies[CombatBossIdx].State == ESunturnEnemyState::Dead)
++		{
++			CombatArenaState = 3;
++			FeelLab.set_arena_clamp(false, 0.0f, 0.0f);
++			PlayerHearts = PlayerMaxHearts;
++			CombatSparksCollected += 5;
++			CombatSolarSurgeTimer = 8.0f;
++			// Clear any lingering enemy projectiles and minions
++			CombatProjectiles.Reset();
++			for (FSunturnEnemy& E : CombatEnemies)
++			{
++				if (E.bArenaBound && E.State != ESunturnEnemyState::Dead)
++				{
++					E.State = ESunturnEnemyState::Dead;
++					E.DeathTimer = 0.45f;
++				}
++			}
++			ShowCallout(TEXT("ARENA ARINDIRILDI! \u00B7 CANLAR DOLDU"), TEXT("ARENA PURIFIED! \u00B7 HEARTS RESTORED"), FColor(255, 232, 132, 255), 3.2f);
++			AddFeelUiCue(TEXT("tun_bell_town_quarter"), 0.95f, 1.0f);
++			AddFeelUiCue(TEXT("tun_lens_caught"), 0.90f, 1.05f);
++			TriggerShake(0.24f, 0.34f, 1.0f);
++		}
++	}
++
++	// ---- 5. DETECT PLAYER STAFF SWING, AIR POGO, PARRY & SOLAR SURGE WAVE ----
++	const bool bStrikeActiveNow = bInFrontPlane && (ST.phase == st::StrikePhase::Sweep || Input.bStrikePressed);
++	const bool bStrikeJustStarted = bInFrontPlane && (Input.bStrikePressed || (ST.phase == st::StrikePhase::Sweep && !bCombatStrikeWasActive));
++	const bool bParryInputNow = bInFrontPlane && (bStrikeJustStarted || Input.bCapPressed);
++	const bool bAirborneNow = (BM.phase == st::BodyPhase::Airborne);
++	const bool bDownAttackNow = bAirborneNow && Input.bDown;
++	bCombatStrikeWasActive = (ST.phase == st::StrikePhase::Sweep);
++
++	if (bStrikeJustStarted)
++	{
++		bCombatPogoArmed = true;
++		for (FSunturnEnemy& E : CombatEnemies)
++		{
++			E.bHitThisSwing = false;
++		}
++		// Fire a golden Solar Surge crescent wave when Solar Surge is active!
++		if (CombatSolarSurgeTimer > 0.0f && CombatProjectiles.Num() < 16)
++		{
++			FSunturnCombatProjectile Wave;
++			Wave.bFriendly = true;
++			Wave.X = Px + PFace * 0.95f;
++			Wave.Y = Py + 1.05f;
++			Wave.Vx = PFace * 13.8f;
++			Wave.Vy = 0.0f;
++			Wave.Life = 0.0f;
++			Wave.MaxLife = 0.85f;
++			Wave.Radius = 0.65f;
++			Wave.Color = FLinearColor(1.0f, 0.84f, 0.24f);
++			CombatProjectiles.Add(Wave);
++			AddFeelUiCue(TEXT("tun_wind_gust_2"), 0.65f, 1.38f);
++		}
++	}
++
++	const bool bStaffLit = ST.pole.lit || (CombatSolarSurgeTimer > 0.0f);
++	const float StrikeCenterX = bDownAttackNow ? Px : (Px + PFace * 1.42f);
++	const float StrikeCenterY = bDownAttackNow ? (Py - 0.15f) : (Py + 1.05f);
++	const float StrikeReachX = bDownAttackNow ? 1.35f : 1.78f;
++	const float StrikeReachY = bDownAttackNow ? 1.65f : 1.45f;
++
++	// ---- 6. UPDATE ALL ENEMIES & 05:17 SHADOW WARDEN BOSS AI ----
++#if !UE_BUILD_SHIPPING
++	// In non-shipping verification stills (-SunturnCombatPreview / -SunturnBossPreview), hold gentle breathing poses cleanly!
++	if (bForcedCombatPreview || bForcedBossPreview)
++	{
++		for (FSunturnEnemy& E : CombatEnemies)
++		{
++			if (!E.bActive || E.State == ESunturnEnemyState::Dead) { continue; }
++			E.AnimPhase += Dt * (E.Kind == ESunturnEnemyKind::Moth ? 5.2f : 2.6f);
++			if (E.Kind == ESunturnEnemyKind::Crab || E.Kind == ESunturnEnemyKind::Warden)
++			{
++				float Gy = E.Y;
++				if (SampleFeelGroundY(E.X, Gy)) { E.Y = Gy; }
++			}
++		}
++		return;
++	}
++#endif
++	bool bSpawnPhase2Moth = false;
++	for (int32 Idx = 0; Idx < CombatEnemies.Num(); ++Idx)
++	{
++		FSunturnEnemy& E = CombatEnemies[Idx];
++		if (!E.bActive)
++		{
++			continue;
++		}
++		if (E.State == ESunturnEnemyState::Dead)
++		{
++			E.DeathTimer = FMath::Max(0.0f, E.DeathTimer - Dt);
++			continue;
++		}
++
++		E.AnimPhase += Dt * (E.Kind == ESunturnEnemyKind::Moth ? 6.8f : (E.Kind == ESunturnEnemyKind::Crow ? 5.6f : 3.4f));
++		E.FlashTimer = FMath::Max(0.0f, E.FlashTimer - Dt);
++		E.AttackCooldown = FMath::Max(0.0f, E.AttackCooldown - Dt);
++
++		const float HalfH = (E.Kind == ESunturnEnemyKind::Warden) ? 1.35f : ((E.Kind == ESunturnEnemyKind::Crab) ? 0.52f : 0.48f);
++		const float HalfW = (E.Kind == ESunturnEnemyKind::Warden) ? 0.85f : 0.56f;
++		const float ECenterY = (E.Kind == ESunturnEnemyKind::Moth || E.Kind == ESunturnEnemyKind::Crow) ? E.Y : (E.Y + HalfH);
++		const float DistToPlayerX = Px - E.X;
++		const float AbsDistX = FMath::Abs(DistToPlayerX);
++		const float DistToPlayerY = (Py + 0.85f) - ECenterY;
++
++		// ---- 6A. CRISP PARRY CHECK (Strike OR Cap pressed during enemy Windup/Attack!) ----
++		if (bParryInputNow && E.bParryable && FMath::Abs(E.X - Px) <= 3.15f && FMath::Abs(ECenterY - (Py + 0.95f)) <= 2.15f)
++		{
++			E.bParryable = false;
++			E.bArmored = false;
++			E.bHitThisSwing = true;
++			E.State = ESunturnEnemyState::Stagger;
++			E.StateTimer = (E.Kind == ESunturnEnemyKind::Warden) ? 1.35f : 1.75f;
++			E.FlashTimer = 0.42f;
++			E.Vx = (E.X >= Px ? 1.0f : -1.0f) * 6.5f;
++			E.Hp = FMath::Max(0, E.Hp - 1);
++
++			CombatHitStopTimer = 0.090f;
++			TriggerShake(0.28f, 0.28f, (E.X >= Px ? 1.0f : -1.0f));
++			CombatParryFlashTimer = 0.45f;
++			CombatParryFlashPos = FSunturnVecS(0.5f * (Px + E.X), 0.5f * (Py + 1.05f + ECenterY), -0.35f);
++			CombatSolarSurgeTimer = FMath::Max(CombatSolarSurgeTimer, 7.0f);
++			++CombatCombo;
++			CombatComboTimer = 4.8f;
++			const bool bHealed = (PlayerHearts < PlayerMaxHearts);
++			if (bHealed) { ++PlayerHearts; }
++			PlayerInvulnTimer = FMath::Max(PlayerInvulnTimer, 0.55f);
++			FeelLab.apply_combat_impulse((Px >= E.X ? 1.0f : -1.0f) * 3.0f, 2.2f, true);
++			AddFeelUiCue(TEXT("tun_bell_town_strike"), 0.95f, 1.32f);
++			AddFeelUiCue(TEXT("tun_lens_caught_short"), 0.88f, 1.16f);
++			ShowCallout(
++				bHealed ? TEXT("KAR\u015EILAMA! \u00B7 +1 CAN \u00B7 G\u00DCNE\u015E DALGASI") : TEXT("M\u00DCKEMMEL KAR\u015EILAMA! \u00B7 G\u00DCNE\u015E DALGASI"),
++				bHealed ? TEXT("PARRY! \u00B7 +1 HEART \u00B7 SOLAR SURGE") : TEXT("PERFECT PARRY! \u00B7 SOLAR SURGE"),
++				FColor(255, 236, 138, 255), 1.95f);
++
++			if (E.Hp <= 0)
++			{
++				E.State = ESunturnEnemyState::Dead;
++				E.DeathTimer = 0.55f;
++				++CombatEnemiesDefeated;
++				AddFeelUiCue(TEXT("tun_chime_glass_c7"), 0.85f, 1.05f);
++			}
++			continue;
++		}
++
++		// ---- 6B. PLAYER STAFF HIT & AIR POGO BOUNCE CHECK ----
++		if (bStrikeActiveNow && !E.bHitThisSwing)
++		{
++			const bool bOverlapX = FMath::Abs(E.X - StrikeCenterX) <= (StrikeReachX + HalfW);
++			const bool bOverlapY = FMath::Abs(ECenterY - StrikeCenterY) <= (StrikeReachY + HalfH);
++			if (bOverlapX && bOverlapY)
++			{
++				E.bHitThisSwing = true;
++				const bool bIsPogo = bAirborneNow && (bDownAttackNow || (Py > ECenterY - 0.15f)) && bCombatPogoArmed;
++				const float KnockDir = (E.X >= Px) ? 1.0f : -1.0f;
++
++				// Check Crab Armor!
++				if (E.bArmored && !bStaffLit && !bIsPogo)
++				{
++					// Clang off brass shell!
++					E.FlashTimer = 0.18f;
++					E.Vx = KnockDir * 2.0f;
++					FeelLab.apply_combat_impulse(-KnockDir * 3.4f, 1.2f, false);
++					CombatHitStopTimer = 0.045f;
++					TriggerShake(0.11f, 0.14f, -KnockDir);
++					AddFeelUiCue(TEXT("sfx_cmn_gate_latch"), 0.90f, 1.45f);
++					AddFeelUiCue(TEXT("tun_bell_small_c6"), 0.72f, 1.25f);
++					ShowCallout(TEXT("ZIRHLI! Ate\u015Fli Asa, Sekme veya Kar\u015F\u0131lama kullan"), TEXT("ARMORED! Use Flame Staff, Pogo, or Parry"), FColor(246, 198, 128, 255), 1.75f);
++				}
++				else
++				{
++					bool bJustBrokeArmor = false;
++					if (E.bArmored)
++					{
++						E.bArmored = false;
++						bJustBrokeArmor = true;
++						AddFeelUiCue(TEXT("sfx_prg_clockwork_ratchet"), 0.88f, 1.12f);
++						AddFeelUiCue(TEXT("tun_bell_bronze_strike_3"), 0.82f, 0.92f);
++					}
++					const int32 Dmg = (CombatSolarSurgeTimer > 0.0f && E.Kind != ESunturnEnemyKind::Warden) ? 2 : 1;
++					E.Hp = FMath::Max(0, E.Hp - Dmg);
++					E.FlashTimer = 0.24f;
++					E.Vx = KnockDir * ((E.Kind == ESunturnEnemyKind::Warden) ? 2.4f : 5.4f);
++					if (E.Kind != ESunturnEnemyKind::Warden || bJustBrokeArmor)
++					{
++						E.State = ESunturnEnemyState::Stagger;
++						E.StateTimer = bJustBrokeArmor ? 1.10f : 0.34f;
++						E.bParryable = false;
++					}
++					++CombatCombo;
++					CombatComboTimer = 4.6f;
++					if (CombatCombo >= 4 && CombatSolarSurgeTimer <= 0.0f)
++					{
++						CombatSolarSurgeTimer = 5.5f;
++					}
++
++					CombatHitStopTimer = (E.Hp <= 0) ? 0.085f : 0.058f;
++					TriggerShake((E.Hp <= 0) ? 0.22f : 0.14f, 0.18f, KnockDir);
++					AddFeelUiCue(TEXT("tun_bell_bronze_strike_1"), 0.82f, 1.12f + 0.04f * float(FMath::Min(CombatCombo, 6)));
++					AddFeelUiCue(TEXT("sfx_cmn_door_wood"), 0.60f, 1.35f);
++
++					if (bIsPogo)
++					{
++						bCombatPogoArmed = false;
++						FeelLab.apply_combat_impulse(BM.vel.x * 0.65f, 10.4f, true);
++						CombatPogoFlashTimer = 0.34f;
++						CombatPogoFlashPos = FSunturnVecS(E.X, ECenterY + 0.35f, -0.25f);
++						AddFeelUiCue(TEXT("tun_bell_small_e6"), 0.85f, 1.15f);
++						AddFeelUiCue(TEXT("tun_wind_gust_2"), 0.65f, 1.38f);
++						if (bJustBrokeArmor)
++						{
++							ShowCallout(TEXT("SEKME! \u00B7 ZIRH KIRILDI!"), TEXT("POGO! \u00B7 ARMOR SHATTERED!"), FColor(255, 226, 128, 255), 1.5f);
++						}
++						else
++						{
++							ShowCallout(TEXT("SEKME!"), TEXT("POGO!"), FColor(255, 224, 134, 255), 0.95f);
++						}
++					}
++					else if (bJustBrokeArmor)
++					{
++						ShowCallout(TEXT("ZIRH KIRILDI!"), TEXT("ARMOR SHATTERED!"), FColor(255, 214, 118, 255), 1.55f);
++					}
++
++					// Check Boss Phase Escalation!
++					if (E.Kind == ESunturnEnemyKind::Warden && E.Hp > 0)
++					{
++						const int32 WantPhase = (FeelChapter == 5 && E.Hp <= E.MaxHp / 3) ? 3 : ((E.Hp <= (E.MaxHp * 2) / 3) ? 2 : 1);
++						if (WantPhase > E.BossPhase)
++						{
++							E.BossPhase = WantPhase;
++							E.State = ESunturnEnemyState::Stagger;
++							E.StateTimer = 0.85f;
++							E.bParryable = false;
++							TriggerShake(0.28f, 0.32f, KnockDir);
++							AddFeelUiCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.92f, 0.96f);
++							AddFeelUiCue(TEXT("tun_bell_town_strike"), 0.88f, 0.86f);
++							if (WantPhase == 2)
++							{
++								ShowCallout(TEXT("FAZ II \u00B7 G\u00D6LGE \u00C7ARKLARI HIZLANDI!"), TEXT("PHASE II \u00B7 SHADOW GEARS ACCELERATE!"), FColor(228, 170, 255, 255), 2.1f);
++								// In Chapter V Grand Boss, summon a Moth helper after the loop (never mutate TArray mid-loop!)
++								if (FeelChapter == 5 && CombatEnemies.Num() < 24)
++								{
++									bSpawnPhase2Moth = true;
++								}
++							}
++							else
++							{
++								ShowCallout(TEXT("FAZ III \u00B7 SON N\u00D6BET!"), TEXT("PHASE III \u00B7 FINAL VIGIL!"), FColor(255, 138, 138, 255), 2.3f);
++							}
++						}
++					}
++
++					if (E.Hp <= 0)
++					{
++						E.State = ESunturnEnemyState::Dead;
++						E.DeathTimer = 0.55f;
++						++CombatEnemiesDefeated;
++						AddFeelUiCue(TEXT("tun_chime_glass_c7"), 0.85f, 1.0f);
++						AddFeelUiCue(TEXT("sfx_cmn_match_strike"), 0.65f, 0.85f);
++					}
++				}
++			}
++		}
++
++		// ---- 6C. AI STATE MACHINE PER CREATURE ARCHETYPE ----
++		const bool bInAggroRange = bInFrontPlane && (AbsDistX < (E.bArenaBound ? 18.0f : 9.2f));
++		if (E.State == ESunturnEnemyState::Stagger)
++		{
++			E.StateTimer -= Dt;
++			E.X += E.Vx * Dt;
++			E.Vx = FMath::FInterpTo(E.Vx, 0.0f, Dt, 7.5f);
++			if (E.StateTimer <= 0.0f)
++			{
++				E.State = ESunturnEnemyState::Patrol;
++				E.AttackCooldown = 0.75f;
++			}
++		}
++		else if (E.State == ESunturnEnemyState::Recover)
++		{
++			E.StateTimer -= Dt;
++			E.Vx = FMath::FInterpTo(E.Vx, 0.0f, Dt, 6.0f);
++			E.X += E.Vx * Dt;
++			if (E.Kind == ESunturnEnemyKind::Moth || E.Kind == ESunturnEnemyKind::Crow)
++			{
++				E.Y = FMath::FInterpTo(E.Y, E.HomeY, Dt, 2.8f);
++			}
++			if (E.StateTimer <= 0.0f)
++			{
++				E.State = ESunturnEnemyState::Patrol;
++			}
++		}
++		else if (E.Kind == ESunturnEnemyKind::Moth)
++		{
++			// KÜL GÜVESİ: Figure-8 hovering patrol -> glowing Windup -> darting snuffer swoop!
++			if (E.State == ESunturnEnemyState::Patrol)
++			{
++				E.bParryable = false;
++				const float TargetX = E.HomeX + FMath::Sin(E.AnimPhase * 0.24f) * E.PatrolHalfSpan;
++				const float TargetY = E.HomeY + FMath::Sin(E.AnimPhase * 0.55f) * 0.42f;
++				E.Vx = (TargetX - E.X) * 2.6f;
++				E.Vy = (TargetY - E.Y) * 2.8f;
++				E.X += E.Vx * Dt;
++				E.Y += E.Vy * Dt;
++				E.Facing = bInAggroRange ? ((DistToPlayerX >= 0.0f) ? 1.0f : -1.0f) : ((E.Vx >= 0.0f) ? 1.0f : -1.0f);
++				if (bInAggroRange && AbsDistX < 6.8f && E.AttackCooldown <= 0.0f)
++				{
++					E.State = ESunturnEnemyState::Windup;
++					E.StateTimer = 0.44f;
++					E.bParryable = true;
++					AddFeelUiCue(TEXT("tun_bell_small_a6"), 0.48f, 1.35f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Windup)
++			{
++				E.Facing = (DistToPlayerX >= 0.0f) ? 1.0f : -1.0f;
++				E.Y += FMath::Sin(TimeSeconds * 34.0f) * 0.008f;
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.State = ESunturnEnemyState::Attack;
++					E.StateTimer = 0.48f;
++					const float Len = FMath::Max(0.5f, FMath::Sqrt(DistToPlayerX * DistToPlayerX + DistToPlayerY * DistToPlayerY));
++					E.Vx = (DistToPlayerX / Len) * 7.6f;
++					E.Vy = (DistToPlayerY / Len) * 5.2f;
++					AddFeelUiCue(TEXT("tun_wind_gust_3"), 0.55f, 1.45f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Attack)
++			{
++				E.X += E.Vx * Dt;
++				E.Y += E.Vy * Dt;
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.bParryable = false;
++					E.State = ESunturnEnemyState::Recover;
++					E.StateTimer = 0.65f;
++					E.AttackCooldown = 1.55f;
++				}
++			}
++		}
++		else if (E.Kind == ESunturnEnemyKind::Crab)
++		{
++			// PAS ÇARKI BÖCEĞİ: Grounded armored patrol -> amber Windup -> scuttling charge!
++			if (E.State == ESunturnEnemyState::Patrol)
++			{
++				E.bParryable = false;
++				const float Speed = 1.85f;
++				E.X += E.Facing * Speed * Dt;
++				if (E.X < E.HomeX - E.PatrolHalfSpan) { E.X = E.HomeX - E.PatrolHalfSpan; E.Facing = 1.0f; }
++				if (E.X > E.HomeX + E.PatrolHalfSpan) { E.X = E.HomeX + E.PatrolHalfSpan; E.Facing = -1.0f; }
++				if (bInAggroRange && AbsDistX < 5.6f && E.AttackCooldown <= 0.0f)
++				{
++					E.Facing = (DistToPlayerX >= 0.0f) ? 1.0f : -1.0f;
++					E.State = ESunturnEnemyState::Windup;
++					E.StateTimer = 0.50f;
++					E.bParryable = true;
++					AddFeelUiCue(TEXT("sfx_prg_clockwork_ratchet"), 0.52f, 1.30f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Windup)
++			{
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.State = ESunturnEnemyState::Attack;
++					E.StateTimer = 0.52f;
++					E.Vx = E.Facing * 6.9f;
++					AddFeelUiCue(TEXT("sfx_cmn_gate_latch"), 0.55f, 0.90f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Attack)
++			{
++				const float NextX = E.X + E.Vx * Dt;
++				float Gy = E.Y;
++				if (SampleFeelGroundY(NextX, Gy))
++				{
++					E.X = NextX;
++					E.Y = Gy;
++				}
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.bParryable = false;
++					E.State = ESunturnEnemyState::Recover;
++					E.StateTimer = 0.72f;
++					E.AttackCooldown = 1.65f;
++				}
++			}
++		}
++		else if (E.Kind == ESunturnEnemyKind::Crow)
++		{
++			// DUMAN KARGASI: High aerial circling -> bright cyan/gold Windup -> fast diagonal swoop dive!
++			if (E.State == ESunturnEnemyState::Patrol)
++			{
++				E.bParryable = false;
++				const float TargetX = E.HomeX + FMath::Cos(E.AnimPhase * 0.28f) * E.PatrolHalfSpan;
++				const float TargetY = E.HomeY + FMath::Sin(E.AnimPhase * 0.62f) * 0.35f;
++				E.Vx = (TargetX - E.X) * 2.8f;
++				E.Vy = (TargetY - E.Y) * 2.8f;
++				E.X += E.Vx * Dt;
++				E.Y += E.Vy * Dt;
++				E.Facing = bInAggroRange ? ((DistToPlayerX >= 0.0f) ? 1.0f : -1.0f) : ((E.Vx >= 0.0f) ? 1.0f : -1.0f);
++				if (bInAggroRange && AbsDistX < 8.4f && E.AttackCooldown <= 0.0f)
++				{
++					E.State = ESunturnEnemyState::Windup;
++					E.StateTimer = 0.48f;
++					E.bParryable = true;
++					AddFeelUiCue(TEXT("tun_chime_glass_e6"), 0.58f, 1.38f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Windup)
++			{
++				E.Facing = (DistToPlayerX >= 0.0f) ? 1.0f : -1.0f;
++				E.Y = FMath::FInterpTo(E.Y, E.HomeY + 0.35f, Dt, 5.0f);
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.State = ESunturnEnemyState::Attack;
++					E.StateTimer = 0.56f;
++					const float Len = FMath::Max(0.5f, FMath::Sqrt(DistToPlayerX * DistToPlayerX + DistToPlayerY * DistToPlayerY));
++					E.Vx = (DistToPlayerX / Len) * 9.6f;
++					E.Vy = (DistToPlayerY / Len) * 7.2f;
++					AddFeelUiCue(TEXT("tun_wind_gust_4"), 0.72f, 1.32f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Attack)
++			{
++				E.X += E.Vx * Dt;
++				E.Y += E.Vy * Dt;
++				// Swoop back upward after passing player height
++				E.Vy += 10.5f * Dt;
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.bParryable = false;
++					E.State = ESunturnEnemyState::Recover;
++					E.StateTimer = 0.78f;
++					E.AttackCooldown = 1.75f;
++				}
++			}
++		}
++		else if (E.Kind == ESunturnEnemyKind::Warden)
++		{
++			// 05:17 GÖLGE BEKÇİSİ — 3-Pattern Escalating Boss AI!
++			const float SpeedMul = (E.BossPhase == 3) ? 1.28f : ((E.BossPhase == 2) ? 1.14f : 1.0f);
++			if (E.State == ESunturnEnemyState::Patrol)
++			{
++				E.bParryable = false;
++				E.Facing = (DistToPlayerX >= 0.0f) ? 1.0f : -1.0f;
++				// Stalk deliberately to a majestic dueling distance (never stack inside Lale's sprite!)
++				const float DesiredDist = 4.2f;
++				if (AbsDistX > DesiredDist)
++				{
++					E.X += E.Facing * 2.4f * SpeedMul * Dt;
++				}
++				else if (AbsDistX < 2.6f)
++				{
++					E.X -= E.Facing * 2.0f * Dt;
++				}
++				float FloorY = CombatArenaGroundY;
++				SampleFeelGroundY(E.X, FloorY);
++				E.Y = FMath::FInterpTo(E.Y, FloorY, Dt, 10.0f);
++				if (E.AttackCooldown <= 0.0f)
++				{
++					// Choose next pattern cleanly!
++					if (E.BossPhase == 1)
++					{
++						E.BossPattern = (E.BossPattern + 1) % 2; // Dash-Slash & Leap Slam
++					}
++					else
++					{
++						E.BossPattern = (E.BossPattern + 1) % 3; // Adds Deflectable Shadow Orb Volley!
++					}
++					E.State = ESunturnEnemyState::Windup;
++					E.StateTimer = (E.BossPattern == 0) ? (0.58f / SpeedMul) : ((E.BossPattern == 1) ? 0.48f : 0.62f);
++					E.bParryable = (E.BossPattern == 0); // Halberd Dash-Slash is cleanly parryable!
++					AddFeelUiCue(TEXT("tun_bell_bronze_strike_2"), 0.72f, (E.BossPattern == 2) ? 1.25f : 0.78f);
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Windup)
++			{
++				E.Facing = (DistToPlayerX >= 0.0f) ? 1.0f : -1.0f;
++				E.StateTimer -= Dt;
++				if (E.StateTimer <= 0.0f)
++				{
++					E.State = ESunturnEnemyState::Attack;
++					if (E.BossPattern == 0)
++					{
++						// Pattern 0: Halberd Dash-Slash across arena!
++						E.StateTimer = 0.50f;
++						E.Vx = E.Facing * 10.2f * SpeedMul;
++						E.Vy = 0.0f;
++						AddFeelUiCue(TEXT("tun_wind_gust_1"), 0.90f, 0.82f);
++					}
++					else if (E.BossPattern == 1)
++					{
++						// Pattern 1: Snuffer Leap Slam!
++						E.StateTimer = 0.92f;
++						E.Vx = FMath::Clamp(DistToPlayerX * 1.15f, -7.2f, 7.2f);
++						E.Vy = 11.4f;
++						AddFeelUiCue(TEXT("tun_wind_gust_2"), 0.85f, 0.76f);
++					}
++					else
++					{
++						// Pattern 2: Shadow Orb Volley (deflectable back at the Boss!)
++						E.StateTimer = 0.42f;
++						const int32 Orbs = (E.BossPhase >= 3) ? 3 : 2;
++						for (int32 O = 0; O < Orbs; ++O)
++						{
++							if (CombatProjectiles.Num() < 20)
++							{
++								FSunturnCombatProjectile Orb;
++								Orb.bFriendly = false;
++								Orb.X = E.X + E.Facing * 0.95f;
++								Orb.Y = E.Y + 1.15f + 0.55f * float(O);
++								Orb.Vx = E.Facing * (6.2f + 1.1f * float(O)) * SpeedMul;
++								Orb.Vy = -0.35f * float(O);
++								Orb.Life = 0.0f;
++								Orb.MaxLife = 2.6f;
++								Orb.Radius = 0.45f;
++								Orb.Color = FLinearColor(0.66f, 0.24f, 1.0f);
++								CombatProjectiles.Add(Orb);
++							}
++						}
++						AddFeelUiCue(TEXT("tun_chime_glass_g5"), 0.80f, 0.75f);
++					}
++				}
++			}
++			else if (E.State == ESunturnEnemyState::Attack)
++			{
++				E.StateTimer -= Dt;
++				if (E.BossPattern == 0)
++				{
++					E.X += E.Vx * Dt;
++					if (E.StateTimer <= 0.0f)
++					{
++						E.bParryable = false;
++						E.State = ESunturnEnemyState::Recover;
++						E.StateTimer = 0.65f / SpeedMul;
++						E.AttackCooldown = 1.25f / SpeedMul;
++					}
++				}
++				else if (E.BossPattern == 1)
++				{
++					E.X += E.Vx * Dt;
++					E.Vy -= 26.5f * Dt;
++					E.Y += E.Vy * Dt;
++					float SlamFloorY = CombatArenaGroundY;
++					SampleFeelGroundY(E.X, SlamFloorY);
++					if (E.Y <= SlamFloorY && E.Vy < 0.0f)
++					{
++						E.Y = SlamFloorY;
++						E.Vy = 0.0f;
++						// SLAM SHOCKWAVE — fires two low ground shadow waves outward!
++						TriggerShake(0.28f, 0.30f, E.Facing);
++						AddFeelUiCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.92f, 0.84f);
++						AddFeelUiCue(TEXT("sfx_cmn_door_stone"), 0.85f, 0.72f);
++						for (int32 DirSign = -1; DirSign <= 1; DirSign += 2)
++						{
++							if (CombatProjectiles.Num() < 20)
++							{
++								FSunturnCombatProjectile Wave;
++								Wave.bFriendly = false;
++								Wave.X = E.X + float(DirSign) * 0.75f;
++								Wave.Y = SlamFloorY + 0.48f;
++								Wave.Vx = float(DirSign) * 7.4f * SpeedMul;
++								Wave.Vy = 0.0f;
++								Wave.Life = 0.0f;
++								Wave.MaxLife = 1.65f;
++								Wave.Radius = 0.48f;
++								Wave.Color = FLinearColor(0.82f, 0.22f, 0.92f);
++								CombatProjectiles.Add(Wave);
++							}
++						}
++						E.State = ESunturnEnemyState::Recover;
++						E.StateTimer = 0.82f / SpeedMul;
++						E.AttackCooldown = 1.35f / SpeedMul;
++					}
++				}
++				else
++				{
++					if (E.StateTimer <= 0.0f)
++					{
++						E.State = ESunturnEnemyState::Recover;
++						E.StateTimer = 0.65f / SpeedMul;
++						E.AttackCooldown = 1.45f / SpeedMul;
++					}
++				}
++			}
++		}
++
++		// Keep arena enemies inside the locked arena bounds; keep ground enemies seated on safe ground
++		if (E.bArenaBound)
++		{
++			E.X = FMath::Clamp(E.X, CombatArenaX0 + 0.85f, CombatArenaX1 - 0.85f);
++		}
++		if (E.Kind == ESunturnEnemyKind::Crab || (E.Kind == ESunturnEnemyKind::Warden && E.State != ESunturnEnemyState::Attack))
++		{
++			float Gy = E.Y;
++			if (SampleFeelGroundY(E.X, Gy))
++			{
++				E.Y = Gy;
++			}
++		}
++
++		// ---- 6D. ENEMY CONTACT DAMAGE CHECK ----
++		if (bInFrontPlane && E.State != ESunturnEnemyState::Stagger && E.State != ESunturnEnemyState::Dead)
++		{
++			const float ContactW = (E.Kind == ESunturnEnemyKind::Warden) ? 0.78f : 0.56f;
++			const float ContactH = (E.Kind == ESunturnEnemyKind::Warden) ? 1.25f : 0.55f;
++			if (FMath::Abs(Px - E.X) <= ContactW && FMath::Abs((Py + 0.80f) - ECenterY) <= ContactH)
++			{
++				HurtPlayer(E.X);
++			}
++		}
++	}
++
++	if (bSpawnPhase2Moth && CombatEnemies.Num() < 24)
++	{
++		FSunturnEnemy Helper;
++		Helper.Kind = ESunturnEnemyKind::Moth;
++		Helper.bArenaBound = true;
++		Helper.bActive = true;
++		Helper.X = 0.5f * (CombatArenaX0 + CombatArenaX1);
++		Helper.Y = CombatArenaGroundY + 2.35f;
++		Helper.HomeX = Helper.X;
++		Helper.HomeY = Helper.Y;
++		Helper.PatrolHalfSpan = 3.8f;
++		Helper.Hp = 2;
++		Helper.MaxHp = 2;
++		CombatEnemies.Add(Helper);
++	}
++
++	// ---- 7. UPDATE PROJECTILES (SOLAR SURGE WAVES & DEFLECTABLE SHADOW ORBS) ----
++	for (int32 I = CombatProjectiles.Num() - 1; I >= 0; --I)
++	{
++		FSunturnCombatProjectile& Pr = CombatProjectiles[I];
++		Pr.Life += Dt;
++		Pr.X += Pr.Vx * Dt;
++		Pr.Y += Pr.Vy * Dt;
++		if (Pr.Life >= Pr.MaxLife)
++		{
++			CombatProjectiles.RemoveAtSwap(I);
++			continue;
++		}
++
++		if (!Pr.bFriendly)
++		{
++			// Can Lale DEFLECT this Shadow Orb back at the Boss with a timed strike?! YES!!
++			if (bStrikeActiveNow && FMath::Abs(Pr.X - StrikeCenterX) <= (StrikeReachX + Pr.Radius) &&
++				FMath::Abs(Pr.Y - StrikeCenterY) <= (StrikeReachY + Pr.Radius))
++			{
++				Pr.bFriendly = true;
++				Pr.Vx = -Pr.Vx * 1.45f;
++				Pr.Vy = 0.0f;
++				Pr.Life = 0.0f;
++				Pr.MaxLife = 1.4f;
++				Pr.Color = FLinearColor(1.0f, 0.88f, 0.28f);
++				CombatHitStopTimer = 0.065f;
++				TriggerShake(0.16f, 0.18f, (Pr.Vx >= 0.0f ? 1.0f : -1.0f));
++				AddFeelUiCue(TEXT("tun_bell_town_strike"), 0.88f, 1.42f);
++				ShowCallout(TEXT("G\u00D6LGE K\u00DCRES\u0130 YANSITILDI!"), TEXT("SHADOW ORB DEFLECTED!"), FColor(255, 232, 128, 255), 1.45f);
++				continue;
++			}
++			// Check hit against Lale
++			if (bInFrontPlane && FMath::Abs(Pr.X - Px) <= (0.45f + Pr.Radius) && FMath::Abs(Pr.Y - (Py + 0.85f)) <= (0.72f + Pr.Radius))
++			{
++				HurtPlayer(Pr.X);
++				CombatProjectiles.RemoveAtSwap(I);
++				continue;
++			}
++		}
++		else
++		{
++			// Friendly Solar Surge wave / deflected Shadow Orb hitting enemies!
++			bool bHitAny = false;
++			for (FSunturnEnemy& E : CombatEnemies)
++			{
++				if (!E.bActive || E.State == ESunturnEnemyState::Dead)
++				{
++					continue;
++				}
++				const float Ey = (E.Kind == ESunturnEnemyKind::Warden) ? (E.Y + 1.3f) : ((E.Kind == ESunturnEnemyKind::Crab) ? (E.Y + 0.5f) : E.Y);
++				if (FMath::Abs(Pr.X - E.X) <= (0.85f + Pr.Radius) && FMath::Abs(Pr.Y - Ey) <= (1.25f + Pr.Radius))
++				{
++					E.bArmored = false;
++					E.Hp = FMath::Max(0, E.Hp - 2);
++					E.FlashTimer = 0.30f;
++					E.State = ESunturnEnemyState::Stagger;
++					E.StateTimer = 0.55f;
++					++CombatCombo;
++					CombatComboTimer = 4.6f;
++					CombatHitStopTimer = 0.065f;
++					TriggerShake(0.18f, 0.20f, (Pr.Vx >= 0.0f ? 1.0f : -1.0f));
++					AddFeelUiCue(TEXT("tun_bell_bronze_strike_3"), 0.85f, 1.15f);
++					if (E.Hp <= 0)
++					{
++						E.State = ESunturnEnemyState::Dead;
++						E.DeathTimer = 0.55f;
++						++CombatEnemiesDefeated;
++						AddFeelUiCue(TEXT("tun_chime_glass_c7"), 0.85f, 1.0f);
++					}
++					bHitAny = true;
++					break;
++				}
++			}
++			if (bHitAny)
++			{
++				CombatProjectiles.RemoveAtSwap(I);
++			}
++		}
++	}
++}
++
++void FSunturnProbe::DrawFeelCombat(FSunturnFrame& Out)
++{
++	if (bReplayStarted || bFinaleActive)
++	{
++		return;
++	}
++	const float PlaneZ = FeelLab.strip().collision.plane_z;
++
++	// ---- 1. DRAW ALL ENEMIES + 05:17 SHADOW WARDEN BOSS ----
++	int32 EnemyGlowSlot = 0;
++	for (int32 I = 0; I < CombatEnemies.Num() && I < 38; ++I)
++	{
++		const FSunturnEnemy& E = CombatEnemies[I];
++		if (!E.bActive)
++		{
++			continue;
++		}
++		if (E.State == ESunturnEnemyState::Dead && E.DeathTimer <= 0.001f)
++		{
++			continue;
++		}
++
++		const bool bHasMesh =
++			(E.Kind == ESunturnEnemyKind::Moth && bFeelEnemyMothMesh) ||
++			(E.Kind == ESunturnEnemyKind::Crab && bFeelEnemyCrabMesh) ||
++			(E.Kind == ESunturnEnemyKind::Crow && bFeelEnemyCrowMesh) ||
++			(E.Kind == ESunturnEnemyKind::Warden && bFeelBossWardenMesh);
++
++		// Dying shrink-pop dissolve
++		float ScaleMul = 1.0f;
++		if (E.State == ESunturnEnemyState::Dead)
++		{
++			ScaleMul = FMath::Clamp(E.DeathTimer / 0.55f, 0.05f, 1.0f);
++		}
++		const float HitSquash = (E.FlashTimer > 0.0f) ? (1.0f + 0.14f * FMath::Sin(E.FlashTimer * 35.0f)) : 1.0f;
++
++		// Dramatic 3/4 facing angle toward Lale AND camera (meshes fitted facing -Y at Yaw=0)
++		const float BaseYaw = (E.Facing >= 0.0f) ? 60.0f : -60.0f;
++		float PitchDeg = 0.0f;
++		float RollDeg = 0.0f;
++		float BobY = 0.0f;
++		if (E.Kind == ESunturnEnemyKind::Moth)
++		{
++			BobY = 0.12f * FMath::Sin(E.AnimPhase);
++			RollDeg = 9.0f * FMath::Sin(E.AnimPhase * 1.4f);
++			if (E.State == ESunturnEnemyState::Attack) { RollDeg = -E.Facing * 24.0f; }
++		}
++		else if (E.Kind == ESunturnEnemyKind::Crab)
++		{
++			RollDeg = 5.5f * FMath::Sin(E.AnimPhase * 2.0f);
++			if (E.State == ESunturnEnemyState::Windup) { RollDeg = E.Facing * 14.0f; }
++		}
++		else if (E.Kind == ESunturnEnemyKind::Crow)
++		{
++			BobY = 0.14f * FMath::Sin(E.AnimPhase * 0.9f);
++			RollDeg = (E.State == ESunturnEnemyState::Attack) ? (-E.Facing * 34.0f) : (8.0f * FMath::Sin(E.AnimPhase));
++		}
++		else
++		{
++			// 05:17 Gölge Bekçisi — regal hovering cloak sway & aggressive windup lean!
++			BobY = 0.05f * FMath::Sin(E.AnimPhase * 0.7f);
++			if (E.State == ESunturnEnemyState::Windup) { RollDeg = E.Facing * 11.0f; }
++			else if (E.State == ESunturnEnemyState::Attack && E.BossPattern == 0) { RollDeg = -E.Facing * 18.0f; }
++		}
++
++		FSunturnDynamicState Dyn;
++		Dyn.Id = DynEnemyBase + I;
++		Dyn.AssetId = bHasMesh
++			? ((E.Kind == ESunturnEnemyKind::Moth) ? TEXT("pk_enemy_moth")
++				: (E.Kind == ESunturnEnemyKind::Crab) ? TEXT("pk_enemy_crab")
++				: (E.Kind == ESunturnEnemyKind::Crow) ? TEXT("pk_enemy_crow")
++				: TEXT("pk_boss_warden"))
++			: TEXT("shape_sphere");
++		Dyn.Xform.Pos = FSunturnVecS(E.X, E.Y + BobY, PlaneZ + (E.Kind == ESunturnEnemyKind::Warden ? 0.10f : 0.0f));
++		Dyn.Xform.Rot = MakeRotation(BaseYaw, PitchDeg, RollDeg);
++		Dyn.Xform.Scale = FSunturnVecS(ScaleMul * HitSquash, ScaleMul / FMath::Max(0.75f, HitSquash), ScaleMul);
++		Dyn.Emissive = (E.FlashTimer > 0.0f) ? 3.5f : (E.State == ESunturnEnemyState::Windup ? 1.9f : 1.0f);
++		Dyn.bCastShadows = true;
++		Out.Dynamics.Add(Dyn);
++
++		// Visual clarity glows: Windup PARRY Telegraph halo, Hit flash, Boss eerie lantern light!
++		const float EyeY = (E.Kind == ESunturnEnemyKind::Warden) ? (E.Y + 1.95f) : ((E.Kind == ESunturnEnemyKind::Crab) ? (E.Y + 0.55f) : (E.Y + BobY));
++		if (E.State == ESunturnEnemyState::Windup && EnemyGlowSlot < 55)
++		{
++			// Blazing bright amber/gold telegraph ring telling the player "STRIKE NOW TO PARRY!"
++			const float Pulse = 0.85f + 0.35f * FMath::Sin(TimeSeconds * 36.0f);
++			FSunturnGlowState Tel;
++			Tel.Id = GlowEnemyBase + EnemyGlowSlot++;
++			Tel.Pos = FSunturnVecS(E.X + E.Facing * 0.35f, EyeY, PlaneZ - 0.42f);
++			Tel.SizeX = (E.Kind == ESunturnEnemyKind::Warden ? 2.15f : 1.15f) * Pulse;
++			Tel.SizeY = Tel.SizeX;
++			Tel.Color = E.bParryable ? FLinearColor(1.0f, 0.88f, 0.24f) : FLinearColor(0.86f, 0.28f, 1.0f);
++			Tel.Intensity = E.bParryable ? 12.5f : 8.5f;
++			DemoGlows.Add(Tel);
++		}
++		else if (E.FlashTimer > 0.0f && EnemyGlowSlot < 55)
++		{
++			FSunturnGlowState Hit;
++			Hit.Id = GlowEnemyBase + EnemyGlowSlot++;
++			Hit.Pos = FSunturnVecS(E.X, EyeY, PlaneZ - 0.38f);
++			Hit.SizeX = (E.Kind == ESunturnEnemyKind::Warden ? 2.4f : 1.35f);
++			Hit.SizeY = Hit.SizeX;
++			Hit.Color = FLinearColor(1.0f, 0.94f, 0.72f);
++			Hit.Intensity = 14.0f * (E.FlashTimer / 0.30f);
++			DemoGlows.Add(Hit);
++		}
++		else if (E.Kind == ESunturnEnemyKind::Warden && EnemyGlowSlot < 55)
++		{
++			// Dramatic violet-gold clockwork aura behind the Shadow Warden Boss!
++			FSunturnGlowState Aura;
++			Aura.Id = GlowEnemyBase + EnemyGlowSlot++;
++			Aura.Pos = FSunturnVecS(E.X, E.Y + 1.45f, PlaneZ + 0.45f);
++			Aura.SizeX = 2.65f + 0.25f * FMath::Sin(TimeSeconds * 3.8f);
++			Aura.SizeY = 3.25f;
++			Aura.Color = (E.BossPhase >= 3) ? FLinearColor(1.0f, 0.24f, 0.38f)
++				: (E.BossPhase == 2) ? FLinearColor(0.72f, 0.22f, 1.0f)
++				: FLinearColor(0.45f, 0.28f, 0.95f);
++			Aura.Intensity = 1.65f;
++			DemoGlows.Add(Aura);
++
++			// Dedicated Boss key/rim light so the 2K brass pocket-watch head & velvet cloak POP under Lumen!
++			FSunturnLightState BossLt;
++			BossLt.Id = LightBoss;
++			BossLt.Pos = FSunturnVecS(E.X - 0.5f, E.Y + 2.05f, PlaneZ - 1.55f);
++			BossLt.Color = (E.State == ESunturnEnemyState::Windup) ? FLinearColor(1.0f, 0.82f, 0.30f) : FLinearColor(0.86f, 0.68f, 1.0f);
++			BossLt.IntensityCd = (E.State == ESunturnEnemyState::Windup) ? 16.0f : 10.5f;
++			BossLt.RadiusM = 6.5f;
++			BossLt.SourceRadiusM = 0.55f;
++			BossLt.bShadows = false;
++			Out.Lights.Add(BossLt);
++		}
++		else if (E.bArmored && E.Kind == ESunturnEnemyKind::Crab && EnemyGlowSlot < 55)
++		{
++			// Subtle warm bronze shimmer indicating intact clockwork armor
++			FSunturnGlowState Sh;
++			Sh.Id = GlowEnemyBase + EnemyGlowSlot++;
++			Sh.Pos = FSunturnVecS(E.X, E.Y + 0.72f, PlaneZ - 0.35f);
++			Sh.SizeX = 0.62f;
++			Sh.SizeY = 0.45f;
++			Sh.Color = FLinearColor(1.0f, 0.76f, 0.32f);
++			Sh.Intensity = 1.35f + 0.55f * FMath::Sin(TimeSeconds * 4.5f + E.AnimPhase);
++			DemoGlows.Add(Sh);
++		}
++	}
++
++	// ---- 2. DRAW MOVING CLOCKWORK PLATFORMS & CRUMBLING ARENA LEDGES ----
++	for (int32 I = 0; I < CombatPlatforms.Num() && I < 8; ++I)
++	{
++		const FSunturnMovingPlatform& P = CombatPlatforms[I];
++		if (P.bCrumbling && P.CrumbleState == 2)
++		{
++			continue;
++		}
++		const float ShakeX = (P.bCrumbling && P.CrumbleState == 1) ? (0.065f * FMath::Sin(TimeSeconds * 58.0f)) : 0.0f;
++		FSunturnDynamicState Plat;
++		Plat.Id = DynPlatformBase + I * 2;
++		Plat.AssetId = TEXT("shape_cube");
++		Plat.Xform.Pos = FSunturnVecS(P.CurX + ShakeX, P.CurY - 0.11f, PlaneZ);
++		Plat.Xform.Scale = FSunturnVecS(P.HalfWidth * 2.0f, 0.16f, 0.72f);
++		Plat.TintHex = P.bCrumbling ? TEXT("#7C7066") : TEXT("#9E7740");
++		Plat.Emissive = P.bCrumbling ? 0.35f : 0.65f;
++		Plat.bCastShadows = true;
++		Out.Dynamics.Add(Plat);
++
++		if (bFeelGearMesh && !P.bCrumbling)
++		{
++			FSunturnDynamicState Gear;
++			Gear.Id = DynPlatformBase + I * 2 + 1;
++			Gear.AssetId = TEXT("pk_dio_gear");
++			Gear.Xform.Pos = FSunturnVecS(P.CurX, P.CurY - 0.28f, PlaneZ + 0.18f);
++			Gear.Xform.Rot = MakeRotation(0.0f, 0.0f, TimeSeconds * 65.0f * (I % 2 == 0 ? 1.0f : -1.0f));
++			Gear.Xform.Scale = FSunturnVecS(0.36f, 0.36f, 0.36f);
++			Gear.bCastShadows = false;
++			Out.Dynamics.Add(Gear);
++		}
++
++		FSunturnGlowState Pg;
++		Pg.Id = GlowArenaBase + 6 + I;
++		Pg.Pos = FSunturnVecS(P.CurX + ShakeX, P.CurY - 0.06f, PlaneZ - 0.18f);
++		Pg.SizeX = P.HalfWidth * 2.05f;
++		Pg.SizeY = 0.24f;
++		Pg.Color = P.bCrumbling ? FLinearColor(0.95f, 0.56f, 0.30f) : FLinearColor(1.0f, 0.80f, 0.34f);
++		Pg.Intensity = (P.bCrumbling && P.CrumbleState == 1) ? 4.2f : 0.95f;
++		DemoGlows.Add(Pg);
++	}
++
++	// ---- 3. DRAW SHADOW ARENA BARRIER PILLARS WHEN LOCKED ----
++	if (CombatArenaState == 1 || CombatArenaState == 2)
++	{
++		const float Edges[2] = { CombatArenaX0, CombatArenaX1 };
++		const int32 LightIds[2] = { LightArenaL, LightArenaR };
++		for (int32 Side = 0; Side < 2; ++Side)
++		{
++			const float Pulse = 0.88f + 0.18f * FMath::Sin(TimeSeconds * 5.2f + float(Side) * 1.5f);
++			FSunturnGlowState Beam;
++			Beam.Id = GlowArenaBase + Side * 2;
++			Beam.Pos = FSunturnVecS(Edges[Side], CombatArenaGroundY + 2.4f, PlaneZ - 0.15f);
++			Beam.SizeX = 0.72f * Pulse;
++			Beam.SizeY = 5.4f;
++			Beam.Color = FLinearColor(0.68f, 0.26f, 1.0f);
++			Beam.Intensity = 4.2f;
++			DemoGlows.Add(Beam);
++
++			FSunturnGlowState Core;
++			Core.Id = GlowArenaBase + Side * 2 + 1;
++			Core.Pos = FSunturnVecS(Edges[Side], CombatArenaGroundY + 2.4f, PlaneZ - 0.22f);
++			Core.SizeX = 0.20f;
++			Core.SizeY = 5.2f;
++			Core.Color = FLinearColor(1.0f, 0.82f, 0.42f);
++			Core.Intensity = 7.5f;
++			DemoGlows.Add(Core);
++
++			FSunturnLightState Bl;
++			Bl.Id = LightIds[Side];
++			Bl.Pos = FSunturnVecS(Edges[Side], CombatArenaGroundY + 1.8f, PlaneZ - 0.9f);
++			Bl.Color = FLinearColor(0.76f, 0.38f, 1.0f);
++			Bl.IntensityCd = 9.0f * Pulse;
++			Bl.RadiusM = 5.2f;
++			Bl.SourceRadiusM = 0.35f;
++			Bl.bShadows = false;
++			Out.Lights.Add(Bl);
++		}
++	}
++
++	// ---- 4. DRAW COLLECTIBLE SOLAR SPARKS ----
++	for (int32 I = 0; I < CombatSparks.Num() && I < 20; ++I)
++	{
++		const FSunturnSolarSpark& S = CombatSparks[I];
++		if (S.bCollected && S.CollectAnim <= 0.01f)
++		{
++			continue;
++		}
++		const float Bob = 0.14f * FMath::Sin(S.Phase);
++		const float Scale = S.bCollected ? (1.0f + (1.0f - S.CollectAnim) * 1.8f) : (0.92f + 0.16f * FMath::Sin(S.Phase * 2.2f));
++		const float Alpha = S.bCollected ? S.CollectAnim : 1.0f;
++
++		FSunturnGlowState Sg;
++		Sg.Id = GlowSparkBase + I;
++		Sg.Pos = FSunturnVecS(S.X, S.Y + Bob, PlaneZ - 0.12f);
++		Sg.SizeX = 0.56f * Scale;
++		Sg.SizeY = 0.56f * Scale;
++		Sg.Color = FLinearColor(1.0f, 0.86f, 0.28f);
++		Sg.Intensity = 7.2f * Alpha;
++		DemoGlows.Add(Sg);
++
++		if (bFeelShardMesh && !S.bCollected)
++		{
++			FSunturnDynamicState Sh;
++			Sh.Id = DynSparkBase + I;
++			Sh.AssetId = TEXT("pk_memory_shard");
++			Sh.Xform.Pos = FSunturnVecS(S.X, S.Y + Bob, PlaneZ);
++			Sh.Xform.Rot = MakeRotation(TimeSeconds * 110.0f + float(I) * 40.0f, 0.0f, 12.0f);
++			Sh.Xform.Scale = FSunturnVecS(0.32f, 0.32f, 0.32f);
++			Sh.Emissive = 3.2f;
++			Sh.bCastShadows = false;
++			Out.Dynamics.Add(Sh);
++		}
++	}
++
++	// ---- 5. DRAW PROJECTILES, DASH AFTER-IMAGES, POGO & PARRY BURSTS ----
++	for (int32 I = 0; I < CombatProjectiles.Num() && I < 24; ++I)
++	{
++		const FSunturnCombatProjectile& Pr = CombatProjectiles[I];
++		FSunturnGlowState Pg;
++		Pg.Id = GlowProjBase + I;
++		Pg.Pos = FSunturnVecS(Pr.X, Pr.Y, PlaneZ - 0.25f);
++		Pg.SizeX = Pr.bFriendly ? 1.55f : 0.92f;
++		Pg.SizeY = Pr.bFriendly ? 0.88f : 0.92f;
++		Pg.Color = Pr.Color;
++		Pg.Intensity = Pr.bFriendly ? 13.5f : 11.0f;
++		Pg.AngleDeg = Pr.bFriendly ? ((Pr.Vx >= 0.0f) ? 8.0f : -8.0f) : (TimeSeconds * 220.0f);
++		DemoGlows.Add(Pg);
++	}
++
++	int32 FxSlot = 0;
++	for (const FSunturnDashGhost& G : CombatDashGhosts)
++	{
++		if (FxSlot >= 16) { break; }
++		const float Fade = 1.0f - FMath::Clamp(G.Age / G.MaxAge, 0.0f, 1.0f);
++		FSunturnGlowState Dg;
++		Dg.Id = GlowDashBase + FxSlot++;
++		Dg.Pos = FSunturnVecS(G.X, G.Y, PlaneZ - 0.15f);
++		Dg.SizeX = 0.85f * Fade;
++		Dg.SizeY = 1.55f * Fade;
++		Dg.Color = G.Color;
++		Dg.Intensity = 6.5f * Fade;
++		DemoGlows.Add(Dg);
++	}
++	if (CombatParryFlashTimer > 0.0f && FxSlot < 26)
++	{
++		const float A = FMath::Clamp(CombatParryFlashTimer / 0.45f, 0.0f, 1.0f);
++		FSunturnGlowState Pf;
++		Pf.Id = GlowDashBase + FxSlot++;
++		Pf.Pos = CombatParryFlashPos;
++		Pf.SizeX = 2.8f * (1.25f - 0.45f * A);
++		Pf.SizeY = Pf.SizeX;
++		Pf.Color = FLinearColor(1.0f, 0.95f, 0.58f);
++		Pf.Intensity = 22.0f * A;
++		DemoGlows.Add(Pf);
++
++		FSunturnLightState Fl;
++		Fl.Id = LightCombatFx;
++		Fl.Pos = CombatParryFlashPos;
++		Fl.Color = FLinearColor(1.0f, 0.90f, 0.42f);
++		Fl.IntensityCd = 28.0f * A;
++		Fl.RadiusM = 8.0f;
++		Fl.SourceRadiusM = 0.4f;
++		Fl.bShadows = false;
++		Out.Lights.Add(Fl);
++	}
++	else if (CombatPogoFlashTimer > 0.0f && FxSlot < 26)
++	{
++		const float A = FMath::Clamp(CombatPogoFlashTimer / 0.34f, 0.0f, 1.0f);
++		FSunturnGlowState Pg;
++		Pg.Id = GlowDashBase + FxSlot++;
++		Pg.Pos = CombatPogoFlashPos;
++		Pg.SizeX = 1.65f * (1.2f - 0.3f * A);
++		Pg.SizeY = 0.55f;
++		Pg.Color = FLinearColor(1.0f, 0.86f, 0.34f);
++		Pg.Intensity = 15.0f * A;
++		DemoGlows.Add(Pg);
++	}
++	else if (CombatSolarSurgeTimer > 0.0f)
++	{
++		// Golden Solar Surge aura around Lale's staff/body!
++		FSunturnLightState Sl;
++		Sl.Id = LightCombatFx;
++		Sl.Pos = FSunturnVecS(FeelLab.body().pos.x, FeelLab.body().pos.y + 1.1f, PlaneZ - 0.85f);
++		Sl.Color = FLinearColor(1.0f, 0.82f, 0.24f);
++		Sl.IntensityCd = 11.0f + 2.5f * FMath::Sin(TimeSeconds * 9.0f);
++		Sl.RadiusM = 5.4f;
++		Sl.SourceRadiusM = 0.4f;
++		Sl.bShadows = false;
++		Out.Lights.Add(Sl);
++	}
++}
++
++void FSunturnProbe::BuildFeelCombatUi(TArray<FSunturnUiCmd>& Ui) const
++{
++	if (bReplayStarted || FeelUiMode != 0 || bFinaleActive)
++	{
++		return;
++	}
++	const bool bEn = SunturnLoc::IsEnglish();
++	const FColor Brass(228, 190, 114, 240);
++	const FColor Cream(248, 240, 220, 255);
++	const FColor CreamSoft(240, 230, 206, 215);
++
++	// ---- 1. TOP-LEFT FLAME HEARTS, DASH PIP, SPARKS & COMBO BAR (cleanly below chapter plate y=156!) ----
++	{
++		const float BarX = 26.0f;
++		const float BarY = 156.0f;
++		const bool bShowCombo = (CombatCombo >= 2 || CombatSolarSurgeTimer > 0.0f);
++		const float BarW = bShowCombo ? 545.0f : 386.0f;
++		CbtRoundRect(Ui, BarX, BarY, BarW, 46.0f, 14.0f, FColor(16, 15, 22, 162));
++
++		// 3 Flame Hearts (glowing crimson-gold lanterns vs hollow smoked embers)
++		for (int32 H = 0; H < PlayerMaxHearts; ++H)
++		{
++			const float Hx = BarX + 26.0f + float(H) * 34.0f;
++			const float Hy = BarY + 23.0f;
++			const bool bFull = (H < PlayerHearts);
++			if (bFull)
++			{
++				CbtCircle(Ui, Hx, Hy, 12.5f, 0.0f, FColor(255, 116, 48, 92));
++				CbtCircle(Ui, Hx, Hy, 8.8f, 0.0f, FColor(246, 88, 56, 255));
++				CbtCircle(Ui, Hx, Hy - 1.0f, 4.2f, 0.0f, FColor(255, 226, 128, 250));
++				CbtCircle(Ui, Hx, Hy, 10.5f, 1.5f, Brass);
++			}
++			else
++			{
++				CbtCircle(Ui, Hx, Hy, 9.5f, 1.8f, FColor(140, 128, 118, 140));
++				CbtCircle(Ui, Hx, Hy, 4.0f, 0.0f, FColor(52, 46, 56, 150));
++			}
++		}
++
++		// Flame Dash Readiness Meter
++		const float DashX = BarX + 132.0f;
++		const float DashY = BarY + 14.0f;
++		const float DashReady = 1.0f - FMath::Clamp(CombatDashCooldown / 0.54f, 0.0f, 1.0f);
++		CbtText(Ui, bEn ? TEXT("DASH") : TEXT("ATIL"), DashX, BarY + 6.0f, ESunturnFont::Ui, 11.5f, CreamSoft, ESunturnAlign::Left);
++		CbtRoundRect(Ui, DashX, DashY + 11.0f, 82.0f, 8.0f, 4.0f, FColor(38, 36, 48, 200));
++		if (DashReady > 0.02f)
++		{
++			const FColor FillCol = (DashReady >= 0.99f) ? FColor(255, 206, 92, 250) : FColor(138, 198, 255, 220);
++			CbtRoundRect(Ui, DashX, DashY + 11.0f, 82.0f * DashReady, 8.0f, 4.0f, FillCol);
++		}
++
++		// Solar Sparks Counter
++		const float SpX = DashX + 102.0f;
++		CbtCircle(Ui, SpX, BarY + 23.0f, 7.5f, 0.0f, FColor(255, 214, 78, 95));
++		CbtCircle(Ui, SpX, BarY + 23.0f, 4.2f, 0.0f, FColor(255, 232, 116, 255));
++		const FString SparkLabel = bEn
++			? FString::Printf(TEXT("%d Sparks"), CombatSparksCollected)
++			: FString::Printf(TEXT("%d K\u0131v\u0131lc\u0131m"), CombatSparksCollected);
++		CbtShadowText(Ui, SparkLabel, SpX + 14.0f, BarY + 13.0f, ESunturnFont::Ui, 15.0f, Cream, ESunturnAlign::Left);
++
++		// Combo & Solar Surge Pill
++		if (bShowCombo)
++		{
++			const float Cx = BarX + 382.0f;
++			const FColor TagCol = (CombatSolarSurgeTimer > 0.0f) ? FColor(255, 228, 108, 255) : FColor(255, 178, 112, 255);
++			const FString TagStr = (CombatSolarSurgeTimer > 0.0f)
++				? (bEn ? FString::Printf(TEXT("x%d  SOLAR SURGE"), FMath::Max(1, CombatCombo))
++					   : FString::Printf(TEXT("x%d  G\u00DCNE\u015E DALGASI"), FMath::Max(1, CombatCombo)))
++				: (bEn ? FString::Printf(TEXT("x%d COMBO"), CombatCombo)
++					   : FString::Printf(TEXT("x%d KOMBO"), CombatCombo));
++			CbtShadowText(Ui, TagStr, Cx, BarY + 13.0f, ESunturnFont::Ui, 15.0f, TagCol, ESunturnAlign::Left);
++		}
++	}
++
++	// ---- 2. SUBTLE CRIMSON SCREEN EDGE PULSE ON DAMAGE ----
++	if (PlayerHurtFlash > 0.02f)
++	{
++		const uint8 A = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt((PlayerHurtFlash / 0.42f) * 95.0f), 0, 120));
++		CbtRect(Ui, 0.0f, 0.0f, 1920.0f, 24.0f, FColor(220, 42, 42, A));
++		CbtRect(Ui, 0.0f, 1056.0f, 1920.0f, 24.0f, FColor(220, 42, 42, A));
++		CbtRect(Ui, 0.0f, 24.0f, 22.0f, 1032.0f, FColor(220, 42, 42, A));
++		CbtRect(Ui, 1898.0f, 24.0f, 22.0f, 1032.0f, FColor(220, 42, 42, A));
++	}
++
++	// ---- 3. DRAMATIC CENTER-TOP COMBAT CALLOUT (PARRY / POGO / ARMOR SHATTER / ARENA) ----
++	if (CombatCalloutTimer > 0.02f && !CombatCalloutTr.IsEmpty())
++	{
++		const float Alpha = FMath::Clamp(CombatCalloutTimer / 0.38f, 0.0f, 1.0f);
++		const FString Text = SunturnLoc::Pick(CombatCalloutTr, CombatCalloutEn);
++		const float Pw = FMath::Clamp(float(Text.Len()) * 11.2f + 56.0f, 220.0f, 680.0f);
++		const float Y = 210.0f;
++		CbtRoundRect(Ui, 960.0f - 0.5f * Pw, Y, Pw, 44.0f, 16.0f, FColor(18, 14, 24, static_cast<uint8>(185.0f * Alpha)));
++		const FColor TxtCol(CombatCalloutColor.R, CombatCalloutColor.G, CombatCalloutColor.B, static_cast<uint8>(255.0f * Alpha));
++		CbtShadowText(Ui, Text, 960.0f, Y + 10.0f, ESunturnFont::Title, 21.0f, TxtCol, ESunturnAlign::Center);
++	}
++
++	// ---- 4. ORNATE BOTTOM-CENTER BOSS HEALTH & PHASE BAR (05:17 GÖLGE BEKÇİSİ) ----
++	if (CombatArenaState == 2 && CombatBossIdx >= 0 && CombatBossIdx < CombatEnemies.Num())
++	{
++		const FSunturnEnemy& Boss = CombatEnemies[CombatBossIdx];
++		if (Boss.bActive && Boss.State != ESunturnEnemyState::Dead)
++		{
++			const float W = 780.0f;
++			const float X = 960.0f - 0.5f * W;
++			const float Y = 928.0f;
++			CbtRoundRect(Ui, X, Y, W, 76.0f, 16.0f, FColor(14, 12, 22, 214));
++			CbtLine(Ui, X + 22.0f, Y + 40.0f, X + W - 22.0f, Y + 40.0f, 1.2f, FColor(228, 190, 114, 120));
++
++			const FString PhaseTag = (Boss.BossPhase == 3)
++				? (bEn ? TEXT("PHASE III") : TEXT("FAZ III"))
++				: ((Boss.BossPhase == 2) ? (bEn ? TEXT("PHASE II") : TEXT("FAZ II"))
++										 : (bEn ? TEXT("PHASE I") : TEXT("FAZ I")));
++			const FString BossTitle = bEn
++				? FString::Printf(TEXT("05:17 SHADOW WARDEN  \u00B7  %s"), BossSubtitleEn(FeelChapter))
++				: FString::Printf(TEXT("05:17 G\u00D6LGE BEK\u00C7\u0130S\u0130  \u00B7  %s"), BossSubtitleTr(FeelChapter));
++			CbtShadowText(Ui, BossTitle, X + 24.0f, Y + 11.0f, ESunturnFont::Title, 20.0f, Cream, ESunturnAlign::Left);
++			CbtShadowText(Ui, PhaseTag, X + W - 24.0f, Y + 13.0f, ESunturnFont::Ui, 15.0f, Brass, ESunturnAlign::Right);
++
++			// Health bar track + glowing crimson-gold fill + phase notches
++			const float TrackX = X + 24.0f;
++			const float TrackY = Y + 48.0f;
++			const float TrackW = W - 48.0f;
++			const float TrackH = 16.0f;
++			const float Ratio = FMath::Clamp(float(Boss.Hp) / float(FMath::Max(1, Boss.MaxHp)), 0.0f, 1.0f);
++			CbtRoundRect(Ui, TrackX, TrackY, TrackW, TrackH, 7.0f, FColor(34, 24, 42, 230));
++			if (Ratio > 0.001f)
++			{
++				const FColor BarCol = (Boss.FlashTimer > 0.0f) ? FColor(255, 244, 188, 255)
++					: ((Boss.BossPhase >= 3) ? FColor(242, 66, 94, 255)
++					: ((Boss.BossPhase == 2) ? FColor(214, 82, 242, 255)
++					: FColor(232, 112, 68, 255)));
++				CbtRoundRect(Ui, TrackX + 2.0f, TrackY + 2.0f, (TrackW - 4.0f) * Ratio, TrackH - 4.0f, 5.0f, BarCol);
++			}
++			// Phase divider notches
++			const int32 TotalPhases = (FeelChapter == 5) ? 3 : 2;
++			for (int32 P = 1; P < TotalPhases; ++P)
++			{
++				const float Nx = TrackX + TrackW * (float(P) / float(TotalPhases));
++				CbtLine(Ui, Nx, TrackY - 2.0f, Nx, TrackY + TrackH + 2.0f, 2.2f, Brass);
++			}
++		}
++	}
++	else if (CombatArenaState == 1)
++	{
++		// Wave 1 counter pill at bottom-center!
++		int32 Alive = 0;
++		for (int32 I = 0; I < CombatEnemies.Num(); ++I)
++		{
++			if (CombatEnemies[I].bArenaBound && I != CombatBossIdx && CombatEnemies[I].bActive && CombatEnemies[I].State != ESunturnEnemyState::Dead)
++			{
++				++Alive;
++			}
++		}
++		const FString WaveText = bEn
++			? FString::Printf(TEXT("SHADOW ARENA  \u00B7  WAVE I  \u00B7  %d REMAINING"), Alive)
++			: FString::Printf(TEXT("G\u00D6LGE ARENASI  \u00B7  DALGA I  \u00B7  %d KALAN"), Alive);
++		CbtRoundRect(Ui, 720.0f, 954.0f, 480.0f, 40.0f, 14.0f, FColor(16, 12, 26, 200));
++		CbtShadowText(Ui, WaveText, 960.0f, 964.0f, ESunturnFont::Ui, 16.0f, FColor(224, 184, 255, 255), ESunturnAlign::Center);
++	}
++}
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+index 095f379..32b5565 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
+@@ -1557,6 +1557,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+ 		// v1.0: the townsperson, each country's Time Seam moment, and the Saatli morning when the gate led here
+ 		SetupFeelNpc();
+ 		SetupFeelSeams();
++		SetupFeelCombat();
+ 		bFinaleActive = false;
+ 		bFinaleLeaving = false;
+ 		if (bFinalePending || (ForcedFinaleTime >= 0.0f && FeelChapter == 1))
+@@ -1778,13 +1779,18 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
+ 	bFeelBalloonMesh = Library.HasManifestMesh(TEXT("pk_kap_balloon"));
+ 	bFeelSwanMesh = Library.HasManifestMesh(TEXT("pk_prg_swan"));
+ 	bFeelBoatMesh = Library.HasManifestMesh(TEXT("pk_prg_boat"));
+-	Diag.Info(FString::Printf(TEXT("feel lab: 3D clock staff %s, Lokum %s, Cat %s, LightBridge %s, InteriorProps %d, LivingScenery %d"),
++	bFeelEnemyMothMesh = Library.HasManifestMesh(TEXT("pk_enemy_moth"));
++	bFeelEnemyCrabMesh = Library.HasManifestMesh(TEXT("pk_enemy_crab"));
++	bFeelEnemyCrowMesh = Library.HasManifestMesh(TEXT("pk_enemy_crow"));
++	bFeelBossWardenMesh = Library.HasManifestMesh(TEXT("pk_boss_warden"));
++	Diag.Info(FString::Printf(TEXT("feel lab: 3D clock staff %s, Lokum %s, Cat %s, LightBridge %s, InteriorProps %d, LivingScenery %d, CombatMeshes %d/4"),
+ 		bFeelStaffMesh ? TEXT("ready") : TEXT("missing"),
+ 		bFeelLokumMesh ? TEXT("ready") : TEXT("missing"),
+ 		bFeelCatMesh ? TEXT("ready") : TEXT("missing"),
+ 		bFeelLightBridgeMesh ? TEXT("ready") : TEXT("missing"),
+ 		(bFeelGearMesh ? 1 : 0) + (bFeelBellMesh ? 1 : 0) + (bFeelShardMesh ? 1 : 0),
+-		(bFeelSeagullMesh ? 1 : 0) + (bFeelBalloonMesh ? 1 : 0) + (bFeelSwanMesh ? 1 : 0) + (bFeelBoatMesh ? 1 : 0)));
++		(bFeelSeagullMesh ? 1 : 0) + (bFeelBalloonMesh ? 1 : 0) + (bFeelSwanMesh ? 1 : 0) + (bFeelBoatMesh ? 1 : 0),
++		(bFeelEnemyMothMesh ? 1 : 0) + (bFeelEnemyCrabMesh ? 1 : 0) + (bFeelEnemyCrowMesh ? 1 : 0) + (bFeelBossWardenMesh ? 1 : 0)));
+ 	if (FeelCards.empty())
+ 	{
+ 		return;
+@@ -2128,6 +2134,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+ 	{
+ 		// Keep the world alive and breathing gently behind Title / Book / Pause (idle input only)
+ 		const FSunturnInput Idle;
++		FeelLab.set_combat_dash(false, 0.0f);
+ 		UpdateFeelSeams(Dt);   // first: it switches the warm column off before the lab steps
+ 		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, false), FeelToLabKeys(Idle));
+ 		TimeSeconds += Dt;
+@@ -2141,6 +2148,19 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+ 		return;
+ 	}
+ 
++	// Hollow Knight impact freeze (60-90 ms crisp hit-stop on strike / parry / kill!)
++	if (!bReplayStarted && CombatHitStopTimer > 0.0f)
++	{
++		CombatHitStopTimer = FMath::Max(0.0f, CombatHitStopTimer - Dt);
++		CombatShakeTimer = FMath::Max(0.0f, CombatShakeTimer - Dt);
++		CombatParryFlashTimer = FMath::Max(0.0f, CombatParryFlashTimer - Dt);
++		CombatPogoFlashTimer = FMath::Max(0.0f, CombatPogoFlashTimer - Dt);
++		DrawFeelLab(Out);
++		Out.Rumble.Low = FMath::Max(FeelLab.rumble().low, 0.45f);
++		Out.Rumble.High = FMath::Max(FeelLab.rumble().high, 0.72f);
++		return;
++	}
++
+ 	// Update Living Diorama parting, Golden Light-Bridges, and Z-Depth Sanctuary stepping!
+ 	UpdateFeelDioramas(Dt, Input);
+ 	UpdateFeelSeams(Dt);   // v1.0: before the lab steps (Kapadokya's warm column is set here)
+@@ -2152,6 +2172,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+ 	{
+ 		// While exploring inside a parted 3D background house, hold front-plane physics safely idle!
+ 		const FSunturnInput Idle;
++		FeelLab.set_combat_dash(false, 0.0f);
+ 		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, false), FeelToLabKeys(Idle));
+ 	}
+ 	else
+@@ -2161,6 +2182,10 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+ 	TimeSeconds += Dt;
+ 	ChapterPlayTimer += Dt;
+ 	FeelChapterBannerTime = FMath::Max(0.0f, FeelChapterBannerTime - Dt);
++	if (!bReplayStarted)
++	{
++		UpdateFeelCombat(Dt, Input);
++	}
+ 
+ 	// Track chapter completion & save progress permanently to Saved/SunturnProgress.json (5 countries)!
+ 	if (!bReplayStarted && !bChapterCompletedThisRun && FeelLab.goal().stage == stdemo::GoalStage::Done)
+@@ -2556,6 +2581,17 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 	Out.Camera.Pos = ToS(Cam.pos);
+ 	Out.Camera.Target = ToS(Cam.target);
+ 	Out.Camera.FovVDeg = Cam.fov_v;
++	if (CombatShakeTimer > 0.001f && CombatShakeAmp > 0.001f)
++	{
++		const float Decay = FMath::Clamp(CombatShakeTimer / 0.24f, 0.0f, 1.0f);
++		const float WaveX = FMath::Sin(TimeSeconds * 78.0f) * CombatShakeAmp * Decay;
++		const float WaveY = FMath::Cos(TimeSeconds * 94.0f) * CombatShakeAmp * 0.68f * Decay;
++		const float KickX = CombatShakeDirX * CombatShakeAmp * 0.45f * Decay;
++		Out.Camera.Pos.X += WaveX + KickX;
++		Out.Camera.Pos.Y += WaveY;
++		Out.Camera.Target.X += (WaveX + KickX) * 0.72f;
++		Out.Camera.Target.Y += WaveY * 0.72f;
++	}
+ 	if (FeelDepthZ > 0.02f && FeelDepthDioramaIdx >= 0 && FeelDepthDioramaIdx < FeelDioramas.Num())
+ 	{
+ 		const FSunturnDioramaSlot& Dio = FeelDioramas[FeelDepthDioramaIdx];
+@@ -2771,6 +2807,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+ 	DrawFeelNpc(Out);      // v1.0: the townsperson
+ 	DrawFeelSeams(Out);    // v1.0: each country's Time Seam moment (also sets up the lab's mote groups)
+ 	DrawFeelFinale(Out);   // v1.0: the Saatli morning
++	DrawFeelCombat(Out);   // Hollow Knight x Ghibli enemies, Boss Arena, Moving Platforms & Solar Sparks
+ 
+ 	// ---- body stage 2: her pose for the director's SunturnBody (with smooth Z-depth stepping into parted houses!) ----
+ 	Out.Body.bShown = bBodyShown;
+@@ -3283,7 +3320,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+ 			UiCircle(Ui, 960.0f - 0.5f * W + 22.0f, 923.0f, 5.5f, 0.0f, FColor(255, 212, 118, TxA));
+ 			UiText(Ui, LokumHint, 960.0f + 8.0f, 913.0f, ESunturnFont::Ui, 17.0f, FColor(255, 238, 198, TxA), ESunturnAlign::Center);
+ 		}
+-		else if (FeelWhisperTimer > 0.05f && !Whisper.IsEmpty())
++		else if (FeelWhisperTimer > 0.05f && !Whisper.IsEmpty() && CombatArenaState != 1 && CombatArenaState != 2)
+ 		{
+ 			const float ElapsedW = FeelWhisperMax - FeelWhisperTimer;
+ 			const float Alpha = FMath::Clamp(FMath::Min(ElapsedW / 0.65f, FeelWhisperTimer / 1.15f), 0.0f, 1.0f);
+@@ -3375,23 +3412,24 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+ 		}
+ 	}
+ 
+-	// ---- 6. Compact Whisper-Thin Controls Strip (bottom right, 1 clean line including E Zaman Dikisi!) ----
++	// ---- 6. Compact Whisper-Thin Controls Strip (bottom right, 1 clean line including Dash, Pogo & Parry!) ----
+ 	if (FeelUiMode == 0)
+ 	{
+ 		const FString CompactControls = SunturnLoc::Tx(
+-			TEXT("A/D Ko\u015F  \u00B7  Bo\u015Fluk/W Z\u0131pla  \u00B7  E Zaman Diki\u015Fi / An\u0131 Odas\u0131  \u00B7  Sol T\u0131k Vur  \u00B7  Sa\u011F T\u0131k Kapa  \u00B7  Q Lokum  \u00B7  B Defter  \u00B7  N \u00DClke"),
+-			TEXT("A/D Run  \u00B7  Space/W Jump  \u00B7  E Time Seam / Memory Room  \u00B7  Left-Click Strike  \u00B7  Right-Click Snuff  \u00B7  Q Lokum  \u00B7  B Book  \u00B7  N Country"));
+-		const float W = 1360.0f;
++			TEXT("A/D Ko\u015F  \u00B7  Bo\u015Fluk Z\u0131pla  \u00B7  Shift/C At\u0131l  \u00B7  Sol T\u0131k Vur/Kar\u015F\u0131la  \u00B7  S+T\u0131k Sek  \u00B7  E An\u0131  \u00B7  Q Lokum  \u00B7  B Defter  \u00B7  N \u00DClke"),
++			TEXT("A/D Run  \u00B7  Space Jump  \u00B7  Shift/C Dash  \u00B7  LMB Strike/Parry  \u00B7  S+LMB Pogo  \u00B7  E Seam  \u00B7  Q Lokum  \u00B7  B Book  \u00B7  N Country"));
++		const float W = 1480.0f;
+ 		const float X = 1920.0f - 28.0f - W;
+ 		const float Y = 1080.0f - 54.0f;
+-		UiRoundRect(Ui, X, Y, W, 34.0f, 12.0f, FColor(16, 16, 22, 126));
+-		UiText(Ui, CompactControls, X + 0.5f * W, Y + 8.0f, ESunturnFont::Ui, 14.5f, CreamSoft, ESunturnAlign::Center);
++		UiRoundRect(Ui, X, Y, W, 34.0f, 12.0f, FColor(16, 16, 22, 134));
++		UiText(Ui, CompactControls, X + 0.5f * W, Y + 8.0f, ESunturnFont::Ui, 14.0f, CreamSoft, ESunturnAlign::Center);
+ 	}
+ 
+ 	// ---- v1.0: the townsperson's "[E] Talk" pill and the talk box (over the strip, under the menus) ----
+ 	if (FeelUiMode == 0)
+ 	{
+ 		BuildFeelNpcUi(Ui);
++		BuildFeelCombatUi(Ui);
+ 	}
+ 
+ 	// ---- 7. Modal Overlays (Book of Hours / Pause Menu) & Golden Transition Curtain ----
+@@ -4908,6 +4946,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+ 				FeelWhisperTextEn = Dio.SecretWhisperEn;
+ 				FeelWhisperMax = 6.2f;
+ 				FeelWhisperTimer = 6.2f;
++				OnTimeSeamOpenedCombatBlast(Dio.X, Dio.Y);
+ 			}
+ 			else if (Dio.OpenProgress > 0.72f)
+ 			{
+diff --git a/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/fit_enemies.py b/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/fit_enemies.py
+new file mode 100644
+index 0000000..367375e
+--- /dev/null
++++ b/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/fit_enemies.py
+@@ -0,0 +1,132 @@
++"""Fits the 4 Tripo combat creatures (pk_enemy_moth, pk_enemy_crab, pk_enemy_crow, pk_boss_warden)
++to Sunturn scene scale using Blender 5.0 Python, preserving 2K PBR textures & generator normals.
++
++Sunturn / Blender coords: +X right, +Y away from camera, +Z up; facing camera = -Y, facing right = +X.
++For ground creatures (crab, boss), feet sit cleanly on Z = 0.
++For flying creatures (moth, crow), origin sits at geometric center (0, 0, 0) so pitch/bank rotate naturally!
++"""
++import json
++import math
++import os
++import sys
++
++import bpy
++import numpy as np
++from mathutils import Matrix, Vector
++
++RAW_ROOT = r"C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_enemies\_raw"
++OUT_ROOT = r"C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_enemies"
++
++# Exact specs: (id, target_size_m, size_axis, center_z, yaw_deg)
++# Tripo v3.1 outputs raw GLBs facing +X in Blender (matching tripo_npcs); yaw_deg=-90.0 turns every creature's
++# front to -Y (facing the camera at YawDeg=0 in C++). In C++, YawDeg=+62 faces right (+X, 3/4 view) and -62 faces left (-X)!
++SPECS = [
++    ("pk_enemy_moth",  1.05, "max_xy", True,  -90.0, 55000),   # 1.05m wingspan, centered pivot
++    ("pk_enemy_crab",  0.95, "z",      False, -90.0, 60000),   # 0.95m tall armored beetle-crab, feet on Z=0
++    ("pk_enemy_crow",  1.22, "max_xy", True,  -90.0, 55000),   # 1.22m wingspan diving crow, centered pivot
++    ("pk_boss_warden", 2.65, "z",      False, -90.0, 85000),   # towering 2.65m Clocktower Shadow Warden, feet on Z=0
++]
++
++
++def corner_normals(mesh):
++    n = np.empty(len(mesh.loops) * 3, dtype=np.float32)
++    mesh.corner_normals.foreach_get("vector", n)
++    return n.reshape(-1, 3).astype(np.float64)
++
++
++def fit_one(aid, target_m, size_axis, center_z, yaw_deg, max_tris):
++    src = os.path.join(RAW_ROOT, aid, "model.glb")
++    out = os.path.join(OUT_ROOT, f"{aid}.glb")
++    bpy.ops.wm.read_factory_settings(use_empty=True)
++    bpy.ops.import_scene.gltf(filepath=src)
++    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
++    if not meshes:
++        raise RuntimeError(f"No mesh in {src}")
++    for o in bpy.data.objects:
++        o.select_set(o.type == "MESH")
++    bpy.context.view_layer.objects.active = meshes[0]
++    if len(meshes) > 1:
++        bpy.ops.object.join()
++    obj = bpy.context.view_layer.objects.active
++    mesh = obj.data
++
++    world = obj.matrix_world.copy()
++    mesh.transform(world)
++    obj.matrix_world = Matrix.Identity(4)
++    for o in list(bpy.data.objects):
++        if o is not obj:
++            bpy.data.objects.remove(o, do_unlink=True)
++
++    cur_tris = int(sum(len(p.vertices) - 2 for p in mesh.polygons))
++    decimated = False
++    if cur_tris > max_tris:
++        mod = obj.modifiers.new(name="GameDecimate", type="DECIMATE")
++        mod.decimate_type = "COLLAPSE"
++        mod.ratio = max(0.015, float(max_tris) / float(cur_tris))
++        mod.use_collapse_triangulate = True
++        bpy.context.view_layer.objects.active = obj
++        bpy.ops.object.modifier_apply(modifier=mod.name)
++        mesh = obj.data
++        decimated = True
++
++    co = np.array([v.co[:] for v in mesh.vertices])
++    lo = co.min(axis=0)
++    hi = co.max(axis=0)
++    ext = hi - lo
++    raw_measure = float(max(ext[0], ext[1])) if size_axis == "max_xy" else float(ext[2])
++    s = target_m / max(raw_measure, 1e-4)
++
++    cx = 0.5 * float(lo[0] + hi[0])
++    cy = 0.5 * float(lo[1] + hi[1])
++    cz = 0.5 * float(lo[2] + hi[2]) if center_z else float(lo[2])
++
++    rot = Matrix.Rotation(math.radians(yaw_deg), 4, "Z")
++    m = Matrix.Diagonal(Vector((s, s, s, 1.0))) @ rot @ Matrix.Translation(Vector((-cx, -cy, -cz)))
++    mesh.transform(m)
++    mesh.update()
++
++    for p in mesh.polygons:
++        p.use_smooth = True
++    mesh.update()
++
++    for i, mat in enumerate(mesh.materials):
++        if mat is not None:
++            mat.name = f"M_{aid}_tripo" if i == 0 else f"M_{aid}_tripo{i + 1}"
++
++    co2 = np.array([v.co[:] for v in mesh.vertices])
++    lo2 = co2.min(axis=0)
++    hi2 = co2.max(axis=0)
++
++    os.makedirs(os.path.dirname(out), exist_ok=True)
++    for o in bpy.data.objects:
++        o.select_set(o is obj)
++    obj.name = aid
++    bpy.ops.export_scene.gltf(
++        filepath=out, export_format="GLB", use_selection=True, export_yup=True,
++        export_apply=True, export_texcoords=True, export_normals=True, export_tangents=False,
++        export_materials="EXPORT", export_image_format="AUTO", export_image_quality=95,
++        export_cameras=False, export_lights=False, export_animations=False, export_extras=False,
++    )
++    info = {
++        "id": aid,
++        "fitted": f"{aid}.glb",
++        "bounds_min_m": [round(float(x), 3) for x in lo2],
++        "bounds_max_m": [round(float(x), 3) for x in hi2],
++        "triangles": int(sum(len(p.vertices) - 2 for p in mesh.polygons)),
++        "bytes": os.path.getsize(out),
++    }
++    print("[fit_enemies]", json.dumps(info))
++    return info
++
++
++def main():
++    manifest = {"round": "tripo_enemies", "enemies": {}}
++    for aid, target_m, size_axis, center_z, yaw_deg, max_tris in SPECS:
++        manifest["enemies"][aid] = fit_one(aid, target_m, size_axis, center_z, yaw_deg, max_tris)
++    with open(os.path.join(OUT_ROOT, "manifest.json"), "w", encoding="utf-8") as fh:
++        json.dump(manifest, fh, indent=2)
++    print("[fit_enemies] ALL 4 FITTED OK!")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/import_tripo_enemies.py b/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/import_tripo_enemies.py
+new file mode 100644
+index 0000000..7241069
+--- /dev/null
++++ b/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/import_tripo_enemies.py
+@@ -0,0 +1,125 @@
++"""Silent Unreal Editor import of the 4 fitted Tripo combat creatures into /Game/Sunturn/Gen/TripoEnemies/."""
++import json
++import math
++import os
++import traceback
++import unreal
++
++ROUND_DIR = r"C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_enemies"
++ROUND_MANIFEST = os.path.join(ROUND_DIR, "manifest.json")
++CONTENT_DIR = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
++GEN_MANIFEST = os.path.join(CONTENT_DIR, "Sunturn", "Data", "gen_manifest.json")
++DEST_ROOT = "/Game/Sunturn/Gen/TripoEnemies"
++eal = unreal.EditorAssetLibrary
++
++
++def fix_mesh(mesh):
++    sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
++    if sub is None:
++        return
++    try:
++        sub.remove_collisions(mesh)
++    except Exception:
++        pass
++    nanite = sub.get_nanite_settings(mesh)
++    if bool(nanite.get_editor_property("enabled")):
++        nanite.set_editor_property("enabled", False)
++        sub.set_nanite_settings(mesh, nanite, True)
++
++
++def fix_textures(folder):
++    for path in eal.list_assets(folder, recursive=True, include_folder=False):
++        data = eal.find_asset_data(path)
++        if str(data.get_editor_property("asset_class_path").get_editor_property("asset_name")) != "Texture2D":
++            continue
++        name = str(data.get_editor_property("asset_name"))
++        tex = unreal.load_asset(path)
++        changed = False
++        if name.startswith("NormalGL_"):
++            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
++            tex.set_editor_property("srgb", False)
++            tex.set_editor_property("flip_green_channel", True)
++            changed = True
++        elif name.startswith("ORM_") or name.endswith("_ORM"):
++            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
++            tex.set_editor_property("srgb", False)
++            changed = True
++        if changed:
++            eal.save_loaded_asset(tex, False)
++
++
++def describe(mesh):
++    b = mesh.get_bounds()
++    o = b.get_editor_property("origin")
++    e = b.get_editor_property("box_extent")
++    bounds = [
++        round(o.x - e.x, 1), round(o.y - e.y, 1), round(o.z - e.z, 1),
++        round(o.x + e.x, 1), round(o.y + e.y, 1), round(o.z + e.z, 1),
++    ]
++    slots = []
++    for i, sm in enumerate(mesh.get_editor_property("static_materials") or []):
++        name = str(sm.get_editor_property("material_slot_name"))
++        slots.append(name if name and name != "None" else f"slot{i}")
++    return {"path": mesh.get_path_name(), "slots": slots, "bounds_cm": bounds}
++
++
++def main():
++    try:
++        try:
++            unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.GLTF 1")
++        except Exception:
++            pass
++        with open(ROUND_MANIFEST, "r", encoding="utf-8") as fh:
++            man = json.load(fh)
++        with open(GEN_MANIFEST, "rb") as fh:
++            raw = fh.read()
++        crlf = b"\r\n" in raw
++        gen = json.loads(raw.decode("utf-8-sig"))
++
++        for aid, info in sorted((man.get("enemies") or {}).items()):
++            glb = os.path.join(ROUND_DIR, info["fitted"])
++            dest = f"{DEST_ROOT}/{aid}"
++            if eal.does_directory_exist(dest):
++                eal.delete_directory(dest)
++            task = unreal.AssetImportTask()
++            task.set_editor_property("filename", glb)
++            task.set_editor_property("destination_path", dest)
++            task.set_editor_property("automated", True)
++            task.set_editor_property("replace_existing", True)
++            task.set_editor_property("replace_existing_settings", True)
++            task.set_editor_property("save", True)
++            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
++
++            mesh = None
++            for p in eal.list_assets(dest, recursive=True, include_folder=False):
++                obj = unreal.load_asset(p)
++                if isinstance(obj, unreal.StaticMesh):
++                    mesh = obj
++                    break
++            if mesh is None:
++                raise RuntimeError(f"No StaticMesh imported for {aid}")
++            fix_mesh(mesh)
++            eal.save_loaded_asset(mesh, False)
++            fix_textures(dest)
++            entry = describe(mesh)
++            gen.setdefault("meshes", {})[aid] = entry
++            man["enemies"][aid]["ue_entry"] = entry
++            unreal.log(f"[tripo_enemies] OK {aid} -> {entry['path']} bounds={entry['bounds_cm']}")
++
++        text = json.dumps(gen, indent=2, ensure_ascii=False) + "\n"
++        if crlf:
++            text = text.replace("\n", "\r\n")
++        tmp = GEN_MANIFEST + ".tmp"
++        with open(tmp, "w", encoding="utf-8", newline="") as fh:
++            fh.write(text)
++        os.replace(tmp, GEN_MANIFEST)
++
++        with open(ROUND_MANIFEST, "w", encoding="utf-8") as fh:
++            json.dump(man, fh, indent=2, ensure_ascii=False)
++        unreal.log("[tripo_enemies] ALL 4 ENEMIES IMPORTED OK!")
++    except Exception as exc:
++        unreal.log_error(f"[tripo_enemies] FAILED: {exc}\n{traceback.format_exc()}")
++        raise
++
++
++main()
+diff --git a/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/use_enemies.py b/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/use_enemies.py
+new file mode 100644
+index 0000000..64ed0b7
+--- /dev/null
++++ b/Sunturn/SourceAssets/meshes/tripo_enemies/_tools/use_enemies.py
+@@ -0,0 +1,56 @@
++"""Checks or restores the 4 Tripo combat creature entries in Content/Sunturn/Data/gen_manifest.json."""
++import json
++import os
++import sys
++
++ROUND_MANIFEST = r"C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_enemies\manifest.json"
++GEN_MANIFEST = r"C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json"
++IDS = ["pk_enemy_moth", "pk_enemy_crab", "pk_enemy_crow", "pk_boss_warden"]
++
++
++def main():
++    check_only = "--check" in sys.argv
++    with open(ROUND_MANIFEST, "r", encoding="utf-8") as fh:
++        man = json.load(fh)
++    with open(GEN_MANIFEST, "rb") as fh:
++        raw = fh.read()
++    crlf = b"\r\n" in raw
++    gen = json.loads(raw.decode("utf-8-sig"))
++    meshes = gen.setdefault("meshes", {})
++
++    bad = []
++    fixed = 0
++    for aid in IDS:
++        cur = meshes.get(aid) or {}
++        path = cur.get("path", "")
++        if path.startswith("/Game/Sunturn/Gen/TripoEnemies/"):
++            print(f"{aid}: OK -> {path}")
++        else:
++            if check_only:
++                print(f"{aid}: MISSING/WRONG ({path})")
++                bad.append(aid)
++            else:
++                want = (man.get("enemies") or {}).get(aid, {}).get("ue_entry")
++                if not want:
++                    print(f"{aid}: no ue_entry in manifest.json")
++                    bad.append(aid)
++                else:
++                    meshes[aid] = want
++                    fixed += 1
++                    print(f"{aid}: RESTORED -> {want['path']}")
++
++    if fixed and not check_only:
++        text = json.dumps(gen, indent=2, ensure_ascii=False) + "\n"
++        if crlf:
++            text = text.replace("\n", "\r\n")
++        tmp = GEN_MANIFEST + ".tmp"
++        with open(tmp, "w", encoding="utf-8", newline="") as fh:
++            fh.write(text)
++        os.replace(tmp, GEN_MANIFEST)
++
++    if bad:
++        sys.exit(1)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/Sunturn/SourceAssets/meshes/tripo_enemies/manifest.json b/Sunturn/SourceAssets/meshes/tripo_enemies/manifest.json
+new file mode 100644
+index 0000000..e8ab1d2
+--- /dev/null
++++ b/Sunturn/SourceAssets/meshes/tripo_enemies/manifest.json
+@@ -0,0 +1,125 @@
++{
++  "round": "tripo_enemies",
++  "enemies": {
++    "pk_enemy_moth": {
++      "id": "pk_enemy_moth",
++      "fitted": "pk_enemy_moth.glb",
++      "bounds_min_m": [
++        -0.525,
++        -0.176,
++        -0.193
++      ],
++      "bounds_max_m": [
++        0.525,
++        0.176,
++        0.193
++      ],
++      "triangles": 55000,
++      "bytes": 5366140,
++      "ue_entry": {
++        "path": "/Game/Sunturn/Gen/TripoEnemies/pk_enemy_moth/pk_enemy_moth/StaticMeshes/pk_enemy_moth.pk_enemy_moth",
++        "slots": [
++          "M_pk_enemy_moth_tripo"
++        ],
++        "bounds_cm": [
++          -52.5,
++          -17.6,
++          -19.3,
++          52.5,
++          17.6,
++          19.3
++        ]
++      }
++    },
++    "pk_enemy_crab": {
++      "id": "pk_enemy_crab",
++      "fitted": "pk_enemy_crab.glb",
++      "bounds_min_m": [
++        -0.376,
++        -0.424,
++        0.0
++      ],
++      "bounds_max_m": [
++        0.376,
++        0.424,
++        0.95
++      ],
++      "triangles": 60000,
++      "bytes": 6092812,
++      "ue_entry": {
++        "path": "/Game/Sunturn/Gen/TripoEnemies/pk_enemy_crab/pk_enemy_crab/StaticMeshes/pk_enemy_crab.pk_enemy_crab",
++        "slots": [
++          "M_pk_enemy_crab_tripo"
++        ],
++        "bounds_cm": [
++          -37.6,
++          -42.4,
++          0.0,
++          37.6,
++          42.4,
++          95.0
++        ]
++      }
++    },
++    "pk_enemy_crow": {
++      "id": "pk_enemy_crow",
++      "fitted": "pk_enemy_crow.glb",
++      "bounds_min_m": [
++        -0.605,
++        -0.61,
++        -0.69
++      ],
++      "bounds_max_m": [
++        0.605,
++        0.61,
++        0.69
++      ],
++      "triangles": 54999,
++      "bytes": 3892128,
++      "ue_entry": {
++        "path": "/Game/Sunturn/Gen/TripoEnemies/pk_enemy_crow/pk_enemy_crow/StaticMeshes/pk_enemy_crow.pk_enemy_crow",
++        "slots": [
++          "M_pk_enemy_crow_tripo"
++        ],
++        "bounds_cm": [
++          -60.5,
++          -61.0,
++          -69.0,
++          60.5,
++          61.0,
++          69.0
++        ]
++      }
++    },
++    "pk_boss_warden": {
++      "id": "pk_boss_warden",
++      "fitted": "pk_boss_warden.glb",
++      "bounds_min_m": [
++        -1.218,
++        -0.795,
++        0.0
++      ],
++      "bounds_max_m": [
++        1.218,
++        0.795,
++        2.65
++      ],
++      "triangles": 84999,
++      "bytes": 5915600,
++      "ue_entry": {
++        "path": "/Game/Sunturn/Gen/TripoEnemies/pk_boss_warden/pk_boss_warden/StaticMeshes/pk_boss_warden.pk_boss_warden",
++        "slots": [
++          "M_pk_boss_warden_tripo"
++        ],
++        "bounds_cm": [
++          -121.8,
++          -79.5,
++          0.0,
++          121.8,
++          79.5,
++          265.0
++        ]
++      }
++    }
++  }
++}
+\ No newline at end of file
