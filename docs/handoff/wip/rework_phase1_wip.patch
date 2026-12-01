@@ -471,6 +471,171 @@ index 8e5cab0dbd58fc45e9b0f2ffa37c76d0f0b32ad4..16b7a4294d24ff636b410b8541985277
        }
      }
    }
+diff --git a/Sunturn/Content/Sunturn/Data/probe_chapter2.json b/Sunturn/Content/Sunturn/Data/probe_chapter2.json
+index 1211701880c1dac93c740760aa9b8b67214a7962..d89a2d8c2c7f489671c0027afe8d9676537a30c3 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_chapter2.json
++++ b/Sunturn/Content/Sunturn/Data/probe_chapter2.json
+@@ -17,9 +17,9 @@
+     "not_game_en": "A test rig, not the look of the game.",
+     "help": [
+       "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
++      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
+     ],
+-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
++    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
+@@ -2135,10 +2135,12 @@
+       ]
+     },
+     "camera": {
+-      "distance": 15.8,
+-      "zone_distance": 12.6,
+-      "height": 2.3,
+-      "target_height": 1.82,
++      "distance": 19.0,
++      "zone_distance": 21.0,
++      "dead_up": 2.3,
++      "dead_down": 0.4,
++      "height": 2.59,
++      "target_height": 2.11,
+       "fov_v": 25.0,
+       "look_walk": 1.2,
+       "look_run": 2.4,
+diff --git a/Sunturn/Content/Sunturn/Data/probe_chapter3.json b/Sunturn/Content/Sunturn/Data/probe_chapter3.json
+index ad78bfcda5fb4bca6604e881c0d89d3c4e50982d..17d7111fd5ac12ffba1616260f307217559a2db3 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_chapter3.json
++++ b/Sunturn/Content/Sunturn/Data/probe_chapter3.json
+@@ -2253,10 +2253,12 @@
+       ]
+     },
+     "camera": {
+-      "distance": 16.0,
+-      "zone_distance": 12.8,
+-      "height": 2.38,
+-      "target_height": 1.92,
++      "distance": 19.0,
++      "zone_distance": 21.0,
++      "dead_up": 2.3,
++      "dead_down": 0.4,
++      "height": 2.63,
++      "target_height": 2.15,
+       "fov_v": 25.4,
+       "look_walk": 1.2,
+       "look_run": 2.4,
+@@ -2272,9 +2274,9 @@
+     "not_game_en": "A test rig, not the look of the game.",
+     "help": [
+       "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
++      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
+     ],
+-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
++    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
+diff --git a/Sunturn/Content/Sunturn/Data/probe_chapter4.json b/Sunturn/Content/Sunturn/Data/probe_chapter4.json
+index 25b8360156b3e4ee12b9ceb988b51268804ac172..bd0362d3a84a2e834dc938ca1717068da170e34b 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_chapter4.json
++++ b/Sunturn/Content/Sunturn/Data/probe_chapter4.json
+@@ -2032,10 +2032,12 @@
+       ]
+     },
+     "camera": {
+-      "distance": 16.0,
+-      "zone_distance": 12.8,
+-      "height": 2.38,
+-      "target_height": 1.92,
++      "distance": 19.0,
++      "zone_distance": 21.0,
++      "dead_up": 2.3,
++      "dead_down": 0.4,
++      "height": 2.63,
++      "target_height": 2.15,
+       "fov_v": 25.4,
+       "look_walk": 1.2,
+       "look_run": 2.4,
+@@ -2051,9 +2053,9 @@
+     "not_game_en": "A test rig, not the look of the game.",
+     "help": [
+       "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
++      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
+     ],
+-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
++    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
+diff --git a/Sunturn/Content/Sunturn/Data/probe_chapter5.json b/Sunturn/Content/Sunturn/Data/probe_chapter5.json
+index 88df1683c9c68b65ae2c0161ccf6221abbe4c109..db6780b89a47f138ee8f14917f966bde60db83df 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_chapter5.json
++++ b/Sunturn/Content/Sunturn/Data/probe_chapter5.json
+@@ -2048,10 +2048,12 @@
+       ]
+     },
+     "camera": {
+-      "distance": 16.0,
+-      "zone_distance": 12.8,
+-      "height": 2.38,
+-      "target_height": 1.92,
++      "distance": 19.0,
++      "zone_distance": 21.0,
++      "dead_up": 2.3,
++      "dead_down": 0.4,
++      "height": 2.63,
++      "target_height": 2.15,
+       "fov_v": 25.4,
+       "look_walk": 1.2,
+       "look_run": 2.4,
+@@ -2067,9 +2069,9 @@
+     "not_game_en": "A test rig, not the look of the game.",
+     "help": [
+       "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
++      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
+     ],
+-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
++    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
+diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
+index d0ee93840adbf879bc465c420c6b46fe041da346..a68ed691b5cc290bff2745a6aa844374902c1c78 100644
+--- a/Sunturn/Content/Sunturn/Data/probe_feel.json
++++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
+@@ -11,9 +11,9 @@
+     "not_game_en": "A test rig, not the look of the game.",
+     "help": [
+       "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
++      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
+     ],
+-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
++    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
+     "preset_changed": "ayar seçildi",
+     "preset_changed_en": "setting chosen",
+     "zone2": "Bölge 2",
+@@ -3120,10 +3120,12 @@
+       ]
+     },
+     "camera": {
+-      "distance": 15.8,
+-      "zone_distance": 12.6,
+-      "height": 2.3,
+-      "target_height": 1.82,
++      "distance": 19.0,
++      "zone_distance": 21.0,
++      "dead_up": 2.3,
++      "dead_down": 0.4,
++      "height": 2.59,
++      "target_height": 2.11,
+       "fov_v": 25.0,
+       "look_walk": 1.2,
+       "look_run": 2.4,
 diff --git a/Sunturn/Source/Sunturn/Core/st_body.cpp b/Sunturn/Source/Sunturn/Core/st_body.cpp
 index c8d6a68637918de91273496bc1416320017985bc..3d83bf0e073af44ef14cfd5ccec67a12caa84b2e 100644
 --- a/Sunturn/Source/Sunturn/Core/st_body.cpp
@@ -1537,7 +1702,7 @@ index 170b81d444acce5b54e601fee31f05a4ee23c8b7..b93a0f64daad6514431b4ceb30956e0f
          }
      }
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
-index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474d1c9e6c4 100644
+index 43dfbe19b124af4cd337f9a10e191105ada54079..2b17780be539afc71cc87cba8caac5f6b9b9e7da 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
 @@ -310,6 +310,12 @@ float land_envelope(std::int32_t age) {
@@ -1646,7 +1811,16 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      return true;
  }
  
-@@ -1130,6 +1161,7 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
+@@ -1120,6 +1151,8 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
+             st::json::Fields f(*cv, diag, "lab.camera");
+             cam.distance = f.num("distance", cam.distance);
+             cam.zone_distance = f.num("zone_distance", cam.zone_distance);
++            cam.dead_up = f.num("dead_up", cam.dead_up);
++            cam.dead_down = f.num("dead_down", cam.dead_down);
+             cam.height = f.num("height", cam.height);
+             cam.target_height = f.num("target_height", cam.target_height);
+             cam.fov_v = f.num("fov_v", cam.fov_v);
+@@ -1130,6 +1163,7 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
              cam.sensor_mm = f.num("sensor_mm", cam.sensor_mm);
              f.finish();
          }
@@ -1654,7 +1828,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
          lf.opt("about");
          lf.finish();
      }
-@@ -1874,6 +1906,7 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
+@@ -1874,6 +1908,7 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
      preset_ = std::string(preset);
      lab_detail::choices_of(preset_, runup_choice_, length_choice_);
      body_ = st::BodyMotion();
@@ -1662,7 +1836,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      held_cap_bonus_ = 0.0f;
      start_ = start;
      st::place_body(body_, start, tuning_, strip_.collision);
-@@ -1883,6 +1916,8 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
+@@ -1883,6 +1918,8 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
      pending_strike_ = false;
      pending_cap_ = false;
      pending_hands_ = false;
@@ -1671,7 +1845,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      pending_jump_age_ = -1;
      air_start_x_ = body_.pos.x;
      air_start_y_ = body_.pos.y;
-@@ -1943,6 +1978,12 @@ void FeelLab::reset_world() {
+@@ -1943,6 +1980,12 @@ void FeelLab::reset_world() {
  
  void FeelLab::set_strip(const Strip& strip) {
      strip_ = strip;
@@ -1684,6 +1858,18 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
  }
  
  void FeelLab::reset_presentation() {
+@@ -2073,10 +2116,8 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+         pk.play = keys.confirm || in.jump_pressed;
+         pk.play_all = keys.nav_up;
+         pk.floor = keys.nav_down;
+-    } else if (keys.nav_up) {
+-        zone_cam_ = !zone_cam_;
+-        camera_switched_ = true;
+     }
++    // rework 15.4: no key changes the camera (the old nav-up toggle cut between two distances on every W jump)
+     const float frame_dt = std::isfinite(dt) ? st::clamp_of(dt, 0.0f, 0.25f) : 0.0f;
+     rumble_ = page_.update(frame_dt, pk);
+     if (page_.is_playing() && (page_.current_item() != page_last_item_ || !page_last_playing_)) {
 @@ -2095,6 +2136,8 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
      }
      if (body_in.cap_pressed) pending_cap_ = true;
@@ -1754,7 +1940,51 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
          case st::BodyPhase::Airborne: {
              grounded_feet = false;
              const float vy = b.vel.y;
-@@ -4820,6 +4872,79 @@ StickEdgeCount count_stick_edge(const std::vector<FeelStickPress>& sticks) {
+@@ -3442,17 +3494,19 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+         frame_y = b.pos.y;
+     } else if (b.phase == st::BodyPhase::VoidCut) {
+         frame_y = st::max_of(b.pos.y + 0.5f, -2.0f);
+-    } else if (b.phase == st::BodyPhase::Airborne) {
+-        if (b.pos.y > cam_y_ + 0.85f) {
+-            frame_y = b.pos.y - 0.85f;
+-        } else if (b.pos.y < cam_y_ - 0.35f) {
+-            frame_y = st::max_of(b.pos.y + 0.35f, -2.0f);
++    } else if (b.phase != st::BodyPhase::Grounded) {
++        // rework 15.4: airborne (and dashing), the frame holds while her feet stay within the dead zone above and below
++        // the ground she left, so a normal jump moves the camera not at all and the ground stays in view
++        if (b.pos.y > cam_y_ + cp.dead_up) {
++            frame_y = b.pos.y - cp.dead_up;
++        } else if (b.pos.y < cam_y_ - cp.dead_down) {
++            frame_y = st::max_of(b.pos.y + cp.dead_down, -2.0f);
+         }
+     }
+     // pass M-2 (6.3): in a breath of three links or more the frame rises to hold her apex (switchable off)
+     const bool breath_cam = strike_on_ && breath_style_ == LabBreathStyle::On && breath_camera_;
+     if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
+-        frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - 0.6f), st::clamp01(show_.camera_rise() / 0.55f));
++        frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - cp.dead_up), st::clamp01(show_.camera_rise() / 0.55f));
+     }
+     const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
+     if (snap) {
+@@ -3468,7 +3522,7 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+         lab_detail::smooth_damp(cam_y_, cam_vy_, frame_y, cp.smooth_s, lab_step_s);
+     }
+     // pass M-2 (A7.9, 6.3): the breath dolly, 2 % a link from link 3, 4 % at most (switchable off)
+-    const float dist = (zone_cam_ ? cp.zone_distance : cp.distance) * (breath_cam ? show_.camera_dolly() : 1.0f);
++    const float dist = cp.distance * (breath_cam ? show_.camera_dolly() : 1.0f);
+     LabCameraView& v = camera_;
+     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
+     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
+@@ -4667,7 +4721,7 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
+     state.push_back(s);
+     s = "kamera / camera ";
+     put_fixed(s, camera_.distance, 0);
+-    s += " m (yukar\xC4\xB1 ok: 21 / 15 m)   pelvis drop ";
++    s += " m (tek geni\xC5\x9F kamera)   pelvis drop ";
+     put_fixed(s, pose_.pelvis_drop, 3);
+     state.push_back(s);
+     s = "z\xC4\xB1pla / jumps ";
+@@ -4820,6 +4874,79 @@ StickEdgeCount count_stick_edge(const std::vector<FeelStickPress>& sticks) {
      return c;
  }
  
@@ -1834,7 +2064,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
  std::uint64_t lab_digest(const FeelLab& lab) {
      lab_detail::Fnv d;
      const st::BodyMotion& b = lab.body();
-@@ -4848,10 +4973,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
+@@ -4848,10 +4975,26 @@ std::uint64_t lab_digest(const FeelLab& lab) {
      d.put(b.safe_steps);
      d.put(static_cast<std::int64_t>(b.last_landing));
      d.milli(b.last_landing_speed);
@@ -1865,7 +2095,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      const LabMeasures& m = lab.measures();
      d.put(m.jumps);
      d.put(m.coyote_jumps);
-@@ -5658,6 +5799,15 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
+@@ -5658,6 +5801,15 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
      using replay_detail::put_int;
      using replay_detail::put_uint;
      std::string s;
@@ -1881,7 +2111,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      if (format_ >= 3) {
          s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).\n";
          s += "#\n";
-@@ -5702,6 +5852,12 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
+@@ -5702,6 +5854,12 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
      s += "#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,\n";
      s += "#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,\n";
      s += "#                                  P the press came from the pad, '-' none (in this order)\n";
@@ -1894,7 +2124,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      s += "#   ev <step> <kind> <detail> <speed> <x> <y> <segment>\n";
      s += "#                                  a body event of that step, in order (st::BodyEvents)\n";
      s += "#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become\n";
-@@ -5928,8 +6084,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -5928,8 +6086,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
                  return fail(err, line_no, "not a feel lab record (the first line must be 'sunturn_feel_replay 1')");
              }
              if (!read_i32(tk.t[1], version) ||
@@ -1906,7 +2136,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
              }
              out.format = version;
              have_header = true;
-@@ -5975,7 +6132,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -5975,7 +6134,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
          }
          if (key == "hitstop") {
              if (out.format < 2 || tk.n != 2 || !lab_detail::hitstop_from(tk.t[1], out.hitstop) || have_hitstop) {
@@ -1915,7 +2145,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
              }
              have_hitstop = true;
              continue;
-@@ -6045,7 +6202,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -6045,7 +6204,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
              continue;
          }
          if (out.format >= 2 && !have_hitstop) {
@@ -1924,7 +2154,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
          }
          if (!have_counts || out.strip.empty() || out.session.empty() || !have_feel || out.preset.empty() || !have_start ||
              !have_tunes) {
-@@ -6060,6 +6217,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -6060,6 +6219,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
              if (!std::isfinite(r.in.move) || r.in.move < -1.0f || r.in.move > 1.0f) {
                  return fail(err, line_no, "'in' move out of range (-1..1)");
              }
@@ -1934,7 +2164,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
              r.first = out.step_count;
              if (static_cast<std::uint64_t>(out.step_count) + r.count > want_steps) {
                  return fail(err, line_no, "more steps than 'counts' says");
-@@ -6118,7 +6278,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -6118,7 +6280,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
              const bool kind_ok = tk.n == 6 && (tk.t[2] == "done" || tk.t[2] == "left");
              if (out.format < 3 || !kind_ok || !read_u32(tk.t[1], e.step) || !read_u32(tk.t[3], e.clock_steps) || !read_u32(tk.t[4], lit) ||
                  !read_u32(tk.t[5], total) || lit > total || total > 1024u) {
@@ -1943,7 +2173,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
              }
              e.done = tk.t[2] == "done";
              e.lit = static_cast<std::int32_t>(lit);
-@@ -6137,7 +6297,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+@@ -6137,7 +6299,7 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
              if (out.format < 3 || tk.n != 6 || !read_u32(tk.t[1], p.step) || !read_float(tk.t[2], p.x) || !read_float(tk.t[3], p.y) ||
                  !read_float(tk.t[4], p.angle_deg) || !read_float(tk.t[5], p.magnitude) || !std::isfinite(p.x) || !std::isfinite(p.y) ||
                  !std::isfinite(p.angle_deg) || !std::isfinite(p.magnitude) || p.x < -1.5f || p.x > 1.5f || p.y < -1.5f || p.y > 1.5f) {
@@ -1952,7 +2182,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
              }
              if (p.step >= out.step_count) {
                  return fail(err, line_no, "'stick' for a step that no 'in' line above has given");
-@@ -6250,6 +6410,7 @@ bool FeelReplay::begin(const FeelRecord& record, FeelLab& lab, float tolerance,
+@@ -6250,6 +6412,7 @@ bool FeelReplay::begin(const FeelRecord& record, FeelLab& lab, float tolerance,
      }
      lab.set_strike_layer(record.format >= 2);
      lab.set_hitstop(record.hitstop);
@@ -1961,7 +2191,7 @@ index 43dfbe19b124af4cd337f9a10e191105ada54079..88d67ad440a815a49511bb30d1ffd474
      if (record.format >= 2) {
          lab.restart(record.start_body(), record.start_strike(), record.start_feedback(), preset, record.start);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
-index 2faf362514576c10c019a10b147ba95fd8a54b1b..db728810b2e17a185e0078e5f7c7339007094fd9 100644
+index 2faf362514576c10c019a10b147ba95fd8a54b1b..42003ecaf48f34aeb88f6d30bee7bc812481364c 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
 @@ -61,10 +61,11 @@ constexpr std::int32_t lab_max_steps_per_update = 30;        // a frame longer t
@@ -1988,7 +2218,25 @@ index 2faf362514576c10c019a10b147ba95fd8a54b1b..db728810b2e17a185e0078e5f7c73390
  };
  
  // The phase A strip (the numbers in the comment block of st_feel_lab.cpp).
-@@ -444,8 +448,16 @@ struct LabInput {
+@@ -162,10 +166,13 @@ constexpr float zone2_z = 0.35f;     // the iron stands just behind her plane (s
+ 
+ // Presentation numbers (probe_feel.json "lab"; never part of a digest, F5 reloads them).
+ struct LabCameraParams {
+-    float distance = 15.5f;        // closer, more readable side-scroller framing
+-    float zone_distance = 12.5f;   // action zone camera (Up / d-pad up switch)
+-    float height = 2.0f;           // camera above the framed path
+-    float target_height = 1.45f;   // the point it looks at, above the framed path
++    float distance = 19.0f;        // rework 2026-12 (REWORK_2026_12.md 3, 15.4): one wide camera, always; her 0.78 figure
++                                   // (1.295 m) covers about 15 % of the screen height at fov_v 25
++    float zone_distance = 21.0f;   // the arena distance (17.20); no key changes the camera any more (15.4): read, not used yet
++    float height = 2.59f;          // camera above the framed path (aim + 0.48: today's tilt)
++    float target_height = 2.11f;   // the point it looks at: puts her feet 25 % from the bottom on the ground (V / 4)
++    float dead_up = 2.3f;          // 15.4: airborne, the frame holds until her feet are this far above the framed ground ...
++    float dead_down = 0.4f;        // ... or this far below it (then it follows at that offset)
+     float fov_v = 25.0f;
+     float look_walk = 1.2f;        // look-ahead walking / running (m)
+     float look_run = 2.4f;
+@@ -444,8 +451,16 @@ struct LabInput {
      // it (down is the rule's input); a format-3 record keeps it at every strike and plant press.
      float stick_x = 0.0f;
      float stick_y = 0.0f;
@@ -2005,7 +2253,7 @@ index 2faf362514576c10c019a10b147ba95fd8a54b1b..db728810b2e17a185e0078e5f7c73390
  // R5: the stick at a press. The angle in degrees (st::det_atan2_deg(y, x): 0 right, 90 up, -90 straight
  // down) and the magnitude; the angle from straight down (0..180, either side); the plant cone's edge
  // (ACTION 2.2: |x| <= 0.7 |y|, i.e. atan(0.7) = 34.99 deg from straight down). The confusion measure counts
-@@ -859,6 +871,11 @@ public:
+@@ -859,6 +874,11 @@ public:
      // (phase A) turns it off for its replay. Takes effect at the next restart (init restarts).
      void set_strike_layer(bool on) { strike_on_ = on; }
      bool strike_layer() const { return strike_on_; }
@@ -2017,7 +2265,7 @@ index 2faf362514576c10c019a10b147ba95fd8a54b1b..db728810b2e17a185e0078e5f7c73390
      // 6.6 Vurus donmasi (A8.5: recorded in a record's header; changes only which steps are frozen).
      void set_hitstop(st::HitstopSetting h) { fb_options_.hitstop = h; }
      st::HitstopSetting hitstop() const { return fb_options_.hitstop; }
-@@ -1115,6 +1132,8 @@ private:
+@@ -1115,6 +1135,8 @@ private:
      bool pending_strike_ = false;
      bool pending_cap_ = false;
      bool pending_hands_ = false;
@@ -2026,7 +2274,7 @@ index 2faf362514576c10c019a10b147ba95fd8a54b1b..db728810b2e17a185e0078e5f7c73390
      float pending_stick_x_ = 0.0f;   // R5: the stick of the frame a strike press came in (latched with it)
      float pending_stick_y_ = 0.0f;
      std::int32_t pending_jump_age_ = -1;   // steps since an unanswered jump press (latency measure)
-@@ -1175,7 +1194,15 @@ private:
+@@ -1175,7 +1197,15 @@ private:
  // The digest of a lab state for records: integers only (positions in mm, speeds in mm/s, the
  // numbers in 1/10000), so a compiler that rounds a float differently does not break an engine replay
  // unless the body really went elsewhere. FNV-1a 64.
@@ -2042,7 +2290,7 @@ index 2faf362514576c10c019a10b147ba95fd8a54b1b..db728810b2e17a185e0078e5f7c73390
  // The exact digest (st::body_digest of the body, bit for bit): native checks only.
  std::uint64_t lab_exact_digest(const FeelLab& lab);
  
-@@ -1257,7 +1284,10 @@ struct FeelRecordEvent {
+@@ -1257,7 +1287,10 @@ struct FeelRecordEvent {
  };
  
  struct FeelRecord {
@@ -3759,8 +4007,44 @@ index 4ba3c6e17a45dafb9668a8321402c7e2964cc93a..13b1ca8b7e7ab40a449a999e1e0691b2
  #endif
  	CameraRig->Apply(Frame.Camera, Controller);
  	if (SunturnController != nullptr)
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnFrame.h b/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
+index 16b26d511b8dbcb6a6aaa73d86f8a9241f60518b..a51d0f5d374446b7e9c82fdc7d39d2aae907df14 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
++++ b/Sunturn/Source/Sunturn/Shell/SunturnFrame.h
+@@ -21,6 +21,8 @@ struct FSunturnInput
+ 	float MoveX = 0.0f;        // -1..1 (A/D, arrows, left stick X)
+ 	float MoveY = 0.0f;        // -1..1 (W/S, arrows, left stick Y), +1 = up
+ 	bool bHurry = false;       // Shift / right trigger
++	bool bPadWalk = false;     // right trigger only: the feel lab's walk (rework 15.6: the keyboard's Shift is the dash there)
++	bool bDashPressed = false; // edge: Left Shift went down (rework 15.6: the feel lab's dash; kept until consumed)
+ 	bool bAstrolabe = false;   // Tab held / left trigger held
+ 	float TurnAxis = 0.0f;     // -1..1 continuous hour turning (LB/RB, or A/D while Tab is held)
+ 	float TurnNotches = 0.0f;  // mouse wheel notches since the last frame (+ = forward in time)
+diff --git a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
+index db7f1a06a67b45a57de3792cbdcca052b4b74cdf..a8f9631866e1fa76e0efb95b5114d9857de5182e 100644
+--- a/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
++++ b/Sunturn/Source/Sunturn/Shell/SunturnPlayerController.cpp
+@@ -416,6 +416,10 @@ void ASunturnPlayerController::PollInput()
+ 	Pending.MoveX = FMath::Clamp(KeyboardX + StickX, -1.0f, 1.0f);
+ 	Pending.MoveY = FMath::Clamp(KeyboardY + StickY, -1.0f, 1.0f);
+ 	Pending.bHurry = bShiftDown || RightTrigger > 0.5f;
++	// rework 15.6: in the feel lab the keyboard's Shift is the dash and only the right trigger walks; a replay of keys
++	// gives its recorded walk level here (the records store the lab's inputs, so they never see a key).
++	Pending.bPadWalk = bReplayKeys ? ReplayKeys.bHurry : (RightTrigger > 0.5f);
++	if (!bReplayKeys && WasInputKeyJustPressed(EKeys::LeftShift)) { Pending.bDashPressed = true; }
+ 
+ 	// ---- astrolabe: hold Tab or the left trigger; then A/D or the stick turns the hour ----
+ 	Pending.bAstrolabe = bTabDown || LeftTrigger > 0.5f;
+@@ -686,6 +690,7 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
+ 	Pending.bLokumCallPressed = false;
+ 	Pending.bDioramaPressed = false;
+ 	Pending.bMenuEscapePressed = false;
++	Pending.bDashPressed = false;
+ 	Pending.MenuChapterChoice = 0;
+ 	// The latch has been seen once; from now on the key's real level decides.
+ 	bInteractLatch = false;
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
-index 75b44aa66ce808c7b7dc312f57ad53cfee9d4651..fcf65165755b9c1877a8f3a63da6b7c9c2f5bc68 100644
+index 75b44aa66ce808c7b7dc312f57ad53cfee9d4651..750b0ed3bf74feb92c7c6c64f529fa993e1c1162 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
 @@ -22,6 +22,7 @@
@@ -3771,7 +4055,17 @@ index 75b44aa66ce808c7b7dc312f57ad53cfee9d4651..fcf65165755b9c1877a8f3a63da6b7c9
  #include "Shell/SunturnDiagnostics.h"
  #include "Shell/SunturnFiles.h"
  #include "Shell/SunturnLoc.h"
-@@ -2722,15 +2723,19 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -221,7 +222,8 @@ namespace
+ 	{
+ 		stdemo::LabInput In;
+ 		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
+-		In.walk = Input.bHurry;   // Left Shift (the garden's hurry key) walks; the pad walks below 0.6 deflection
++		In.walk = Input.bPadWalk;   // rework 15.6: the right trigger walks (and the pad below 0.6 deflection); Shift dashes
++		In.dash_pressed = Input.bDashPressed;
+ 		In.down = Input.bDown;
+ 		In.jump_held = Input.bJumpHeld;
+ 		In.jump_pressed = Input.bJumpPressed;
+@@ -2722,15 +2724,19 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  		Out.Lights.Add(Light);
  	}
  	// Dedicated soft front/rim key light following Lale so her teal coat, face, and brass pauldrons gleam naturally in dusk.
@@ -3794,7 +4088,7 @@ index 75b44aa66ce808c7b7dc312f57ad53cfee9d4651..fcf65165755b9c1877a8f3a63da6b7c9
  		HeroLight.Color = FLinearColor(0.98f, 0.92f, 0.84f);
  		HeroLight.IntensityCd = 3.2f;
  		HeroLight.RadiusM = 3.6f;
-@@ -2744,7 +2749,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -2744,7 +2750,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  		PathLight.Id = 5192;
  		PathLight.Pos = FSunturnVecS(
  			FeelLab.body().pos.x + FaceSign * 1.45f,
@@ -3803,7 +4097,7 @@ index 75b44aa66ce808c7b7dc312f57ad53cfee9d4651..fcf65165755b9c1877a8f3a63da6b7c9
  			FeelLab.strip().collision.plane_z - 1.15f);
  		PathLight.Color = (FeelChapter == 2)
  			? FLinearColor(1.00f, 0.78f, 0.60f)
-@@ -2813,7 +2818,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -2813,7 +2819,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  			{
  				if (Lt.Id == 5190)
  				{
@@ -5855,7 +6149,7 @@ index 407a99701a773207bca12a7fcac68bb290adf9d7..b9b0c406200bc33917cc50a71f5e5666
      std::size_t pos = 0;
      while (pos < f2.size()) {
 diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
-index f4bfe1000d0ce82b2963b2f45c21ad613560ee6b..3bc93661150c1ef02b4ad61045d06cf8d170e734 100644
+index f4bfe1000d0ce82b2963b2f45c21ad613560ee6b..8e1113caffde1f85cbfdd7f5522bbc959c620a63 100644
 --- a/native/demo/test_feel_lab.cpp
 +++ b/native/demo/test_feel_lab.cpp
 @@ -6,7 +6,8 @@
@@ -5868,7 +6162,90 @@ index f4bfe1000d0ce82b2963b2f45c21ad613560ee6b..3bc93661150c1ef02b4ad61045d06cf8
  //
  //   feel_tests [--data <Content/Sunturn/Data>] [filter]
  #include <array>
-@@ -939,6 +940,215 @@ void test_record_corrupt(Suite& s) {
+@@ -520,31 +521,46 @@ void test_rumble_page_mode(Suite& s) {
+ }
+ 
+ void test_camera(Suite& s) {
++    // rework 2026-12 (REWORK_2026_12.md 3, 15.4): one wide camera, always; feet a quarter from the bottom; a dead zone
+     FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
+-    s.expect(lab.camera().distance == 21.0f && lab.camera().fov_v == 24.7f, "the real game camera: 21 m, FOV 24.7");
+-    s.expect(std::fabs(lab.camera().pos.y - (0.54f + 2.6f)) < 1.0e-4f && std::fabs(lab.camera().target.y - (0.54f + 1.9f)) < 1.0e-4f,
+-             "2.6 m above the path, aimed 1.9 m above it (TECH_SPEC 8)");
++    const stdemo::LabCameraParams cp;
++    s.expect(lab.camera().distance == 19.0f && lab.camera().fov_v == 25.0f, "the one wide camera: 19 m, FOV 25");
++    s.expect(std::fabs(lab.camera().pos.y - (0.54f + cp.height)) < 1.0e-4f &&
++                 std::fabs(lab.camera().target.y - (0.54f + cp.target_height)) < 1.0e-4f,
++             "2.59 m above the path, aimed 2.11 m above it (her feet a quarter from the bottom)");
+     LabFrameKeys up;
+     up.nav_up = true;
+     lab.update(1.0f / 60.0f, LabInput(), up);
+-    s.expect(lab.camera_switched() && lab.camera().distance == 15.0f && lab.camera().zone, "Up: the 14-16 m action zone (15 m)");
+-    lab.update(1.0f / 60.0f, LabInput(), up);
+-    s.expect(lab.camera().distance == 21.0f, "Up again: back to 21 m");
+-    // never follow the arc: a jump on the terrace keeps the frame's height
++    s.expect(!lab.camera_switched() && lab.camera().distance == 19.0f && !lab.camera().zone, "W / Up never change the camera");
++    // a tap jump stays inside the dead zone: the frame does not move at all
+     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
+-    const float y0 = lab.camera().target.y;
++    float y0 = lab.camera().target.y;
+     LabInput j;
+     j.jump_pressed = true;
+     j.jump_held = true;
+     lab.step(j);
+     j.jump_pressed = false;
++    j.jump_held = false;
+     float drift = 0.0f;
+     while (lab.body().phase == st::BodyPhase::Airborne) {
+         lab.step(j);
+         drift = st::max_of(drift, std::fabs(lab.camera().target.y - y0));
+     }
+-    s.expect(drift < 1.0e-4f, "during a jump the frame does not follow the arc (" + f3(static_cast<double>(drift)) + ")");
+-    // re-centre on landing: after the mantle onto P the frame rises toward 1.74
++    s.expect(drift < 1.0e-4f, "a tap jump: the frame does not move (" + f3(static_cast<double>(drift)) + ")");
++    // a full jump (2.4 m) passes the 2.3 m dead zone by a hand: the frame moves at most a little
++    for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
++    y0 = lab.camera().target.y;
++    j.jump_pressed = true;
++    j.jump_held = true;
++    lab.step(j);
++    j.jump_pressed = false;
++    drift = 0.0f;
++    while (lab.body().phase == st::BodyPhase::Airborne) {
++        lab.step(j);
++        drift = st::max_of(drift, std::fabs(lab.camera().target.y - y0));
++    }
++    s.expect(drift < 0.12f, "a full jump: the frame moves at most 0.12 m (" + f3(static_cast<double>(drift)) + ")");
++    // re-centre on the ground she stands on after a run and a jump
+     FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});
+     for (std::int32_t i = 0; i < 300; ++i) {
+         LabInput in = mv(i < 120 ? 1.0f : 0.0f);
+@@ -552,20 +568,22 @@ void test_camera(Suite& s) {
+         in.jump_held = i >= 25 && i < 80;
+         m.step(in);
+     }
+-    s.expect(std::fabs(m.camera().target.y - (1.74f + 1.9f)) < 0.05f, "after landing higher the frame re-centres on her new ground");
++    s.expect(m.body().phase == st::BodyPhase::Grounded &&
++                 std::fabs(m.camera().target.y - (m.body().pos.y + cp.target_height)) < 0.05f,
++             "on the ground the frame re-centres on her ground");
+     float sx = 0.0f;
+     float sy = 0.0f;
+     s.expect(m.project(st::Vec3{m.camera().target.x, m.camera().target.y, 0.0f}, sx, sy) && std::fabs(sx - 960.0f) < 0.5f &&
+                  std::fabs(sy - 540.0f) < 0.5f,
+              "the aim point projects to the centre of the 1920 x 1080 canvas");
+     s.expect(!m.project(st::Vec3{0.0f, 0.0f, -40.0f}, sx, sy), "a point behind the camera does not project");
+-    // 117 px per metre at 21 m (TECH_SPEC 8): one metre across the play plane
++    // about 128 px per metre at 19 m and FOV 25: her 1.295 m figure is about 15 % of the 1080 px height
+     float ax = 0.0f;
+     float bx = 0.0f;
+     float ay = 0.0f;
+     m.project(st::Vec3{m.camera().target.x, m.camera().target.y, 0.0f}, ax, ay);
+     m.project(st::Vec3{m.camera().target.x + 1.0f, m.camera().target.y, 0.0f}, bx, ay);
+-    s.expect(std::fabs((bx - ax) - 117.0f) < 2.0f, "about 117 px per metre at 21 m (" + f3(static_cast<double>(bx - ax)) + ")");
++    s.expect(std::fabs((bx - ax) - 128.2f) < 2.0f, "about 128 px per metre at 19 m (" + f3(static_cast<double>(bx - ax)) + ")");
+ }
+ 
+ // The director's decision 2 (2026-11-27): keys 1 / 2 switch the run-up only, keys 3 / 4 / 5 the
+@@ -939,6 +957,215 @@ void test_record_corrupt(Suite& s) {
      s.expect(!stdemo::parse_feel_record(huge, r, err), "a counts line claiming 1e8 events is refused (" + err.message + ")");
  }
  
@@ -6084,7 +6461,7 @@ index f4bfe1000d0ce82b2963b2f45c21ad613560ee6b..3bc93661150c1ef02b4ad61045d06cf8
  // The director's decision 6 (2026-11-27): a ten-second session leaves a complete record. The shell
  // writes FeelRecorder::text at every 10 s autosave and once more when the lab quits (Esc, window
  // close, -SunturnShotQuit: ASunturnDirector::QuitThroughEngine and EndPlay call FlushFeelSession);
-@@ -1956,13 +2166,15 @@ void test_figure_holds_and_aims(Suite& s) {
+@@ -1956,13 +2183,15 @@ void test_figure_holds_and_aims(Suite& s) {
      std::int32_t latched = 0;
      std::int32_t both = 0;
      for (std::int32_t i = 0; i < 300 && bollard >= 0; ++i) {
@@ -6103,7 +6480,7 @@ index f4bfe1000d0ce82b2963b2f45c21ad613560ee6b..3bc93661150c1ef02b4ad61045d06cf8
              in.strike_pressed = true;
              in.strike_held = true;
              in.down = true;
-@@ -2517,13 +2729,14 @@ void test_figure_spring(Suite& s) {
+@@ -2517,13 +2746,14 @@ void test_figure_spring(Suite& s) {
      float longest = 0.0f;
      std::int32_t after = 0;
      for (std::int32_t i = 0; i < 300 && bollard >= 0; ++i) {
@@ -6121,7 +6498,7 @@ index f4bfe1000d0ce82b2963b2f45c21ad613560ee6b..3bc93661150c1ef02b4ad61045d06cf8
              in.strike_pressed = true;
              in.strike_held = true;
              in.down = true;
-@@ -3405,6 +3618,7 @@ int main(int argc, char** argv) {
+@@ -3405,6 +3635,7 @@ int main(int argc, char** argv) {
          {"gap_windows", test_gap_windows},
          {"record_round_trip", test_record_round_trip},
          {"record_corrupt", test_record_corrupt},

@@ -925,8 +925,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     the movement (every §4 target measured and met, the dash as a body phase, coyote 13, buffer 14, W as up, the
     combat switch, the frozen digest list; core suite 410/410 in six configurations) and the body and grip (0.78
     picture, the grip from the fist in both body paths, the staff through the pipeline as `pk_staff_r3` with a sidecar,
-    MacroHand facing-aware). **Not done:** the camera and input engineer (no toggle, 19.0 / 21.0 m, dead zone, cards,
-    the controller), the records stage (the four lab records re-authored and re-pinned), the reviews, the repair.
+    MacroHand facing-aware). **The camera, done by the director by hand after the limit** (in the same patch): one
+    wide camera at 19 m in all five chapters (her 0.78 figure ≈ 15 % of the screen), no key changes it (the nav-up
+    toggle is gone), the dead zone +2.3 / −0.4 m, her feet a quarter from the bottom; Left Shift sends the dash, the
+    trigger walks; the lab's camera test rewritten (passes); the mock compile passes. **Not done:** the backdrop
+    cards' scale for the wider camera (chapter I's middle row may show its bottom edge at 19 m: the PC must look), the
+    W-as-up mapping (W still jumps, as the owner is used to), the records stage (the four lab records re-authored and
+    re-pinned), the lab figure for the crisper movement, the reviews, the repair.
     `docs/handoff/wip/rework_gameplay_core_wip.patch` (base `6085ee7`): the architecture of combat, foes, keepers, the
     forge and Lokum (headers, `combat.json`, `gear.json`, the sandbox, 36 tests green) and whatever the four builders
     wrote before the limit (unreviewed, possibly half-written). `docs/handoff/wip/rework_fx_props_wip.patch` (base
