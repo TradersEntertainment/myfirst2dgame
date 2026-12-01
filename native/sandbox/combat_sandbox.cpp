@@ -209,8 +209,10 @@ bool CombatSandbox::set_keeper(std::string_view id, float x0, float x1, float ho
 void CombatSandbox::add_lokum(float x, bool candle_lit, std::int32_t candle_hour) {
     lokum_on_ = true;
     lokum_x_ = x;
-    candle_.lit = candle_lit;
-    candle_.hour_min = candle_lit ? candle_hour : -1;
+    // REWORK 15.13: his candle carries the chapter's lokum_hour, the tuning's candle_hour (18:30) unless given
+    candle_default_ = candle_lit && candle_hour < 0;
+    candle_.lit = candle_lit && candle_hour >= 0;
+    candle_.hour_min = candle_.lit ? candle_hour : -1;
     candle_.kindled = 0;
 }
 
@@ -219,6 +221,131 @@ void CombatSandbox::add_plate(std::string_view id, float x0, float x1) {
     p.id = std::string(id);
     p.box = st::make_box(x0, 0.0f, x1, 0.1f);
     lokum_world_.plates.push_back(p);
+}
+
+bool CombatSandbox::add_door(std::string_view plate_id, float x, float height) {
+    PlateGate g;
+    g.plate = std::string(plate_id);
+    g.bridge = false;
+    g.shape = sandbox_detail::segment(st::Vec2{x, 0.0f}, st::Vec2{x, height}, st::SegmentKind::Ground, false);
+    plate_gates_.push_back(g);
+    return height > 0.0f;
+}
+
+bool CombatSandbox::add_bridge(std::string_view plate_id, float x0, float x1, float y) {
+    PlateGate g;
+    g.plate = std::string(plate_id);
+    g.bridge = true;
+    g.shape = sandbox_detail::segment(st::Vec2{st::min_of(x0, x1), y}, st::Vec2{st::max_of(x0, x1), y}, st::SegmentKind::Ground, true);
+    plate_gates_.push_back(g);
+    return x0 != x1;
+}
+
+void CombatSandbox::add_button(std::string_view id, float x0, float x1) {
+    st::LokumButton b;
+    b.id = std::string(id);
+    b.box = st::make_box(x0, 0.0f, x1, 0.1f);
+    lokum_world_.buttons.push_back(b);
+}
+
+std::int32_t CombatSandbox::add_ground_lamp(float x, bool lit, std::int32_t hour_min, std::int32_t takes_from, std::int32_t takes_to) {
+    st::StrikeLamp lamp;
+    lamp.id = st::cat({"ground_", st::fmt_int(static_cast<std::int64_t>(sw_.lamps.size()))});
+    lamp.lit = lit;
+    lamp.hour_min = lit ? hour_min : -1;
+    lamp.kindled = lit ? static_cast<std::uint32_t>(sw_.lamps.size()) : 0u;
+    lamp.takes_from_min = takes_from;
+    lamp.takes_to_min = takes_to;
+    return st::add_ground_lamp(sw_, lamp.id, x, 0.0f, lamp);
+}
+
+std::int32_t CombatSandbox::door_open(std::int32_t i) const {
+    if (i < 0 || static_cast<std::size_t>(i) >= plate_gates_.size()) return -1;
+    const PlateGate& g = plate_gates_[static_cast<std::size_t>(i)];
+    if (g.seg < 0 || static_cast<std::size_t>(g.seg) >= col_.segments.size()) return -1;
+    const st::CollisionSegment& s = col_.segments[static_cast<std::size_t>(g.seg)];
+    const bool collapsed = s.a.x == s.b.x && s.a.y == s.b.y;
+    return (g.bridge ? !collapsed : collapsed) ? 1 : 0;
+}
+
+void CombatSandbox::apply_plates() {
+    for (const PlateGate& g : plate_gates_) {
+        bool held = false;
+        for (const st::LokumPlate& p : lokum_world_.plates) held = held || (p.held && p.id == g.plate);
+        const bool there = g.bridge ? held : !held;
+        st::CollisionSegment s = g.shape;
+        if (!there) s.b = s.a;   // REWORK 15.25: collapsed to zero length (st_body ignores it), never erased
+        if (g.seg < 0) continue;
+        const std::size_t k = static_cast<std::size_t>(g.seg);
+        if (k < base_col_.segments.size()) base_col_.segments[k] = s;
+        if (k < col_.segments.size()) col_.segments[k] = s;
+    }
+}
+
+// ---- the gear (builder 3) ----
+
+void CombatSandbox::set_wallet(std::int32_t sparks, std::int32_t cores, std::int32_t fragments) {
+    gear_.wallet.sparks = st::max_of(0, sparks);
+    gear_.wallet.cores = st::max_of(0, cores);
+    gear_.wallet.fragments = st::max_of(0, fragments);
+}
+
+void CombatSandbox::add_loot(std::int32_t sparks, std::int32_t cores, std::int32_t fragments) {
+    st::gear_add_loot(gear_, gear_t_, sparks, cores, fragments);
+}
+
+bool CombatSandbox::buy(std::string_view key) {
+    st::GearRefusal r = st::GearRefusal::None;
+    bool ok = false;
+    if (key == "staff" || key == "vessel" || key == "shell") {
+        const st::UpgradeLine l = key == "staff" ? st::UpgradeLine::Staff : (key == "vessel" ? st::UpgradeLine::Vessel : st::UpgradeLine::Shell);
+        ok = st::gear_buy_upgrade(gear_, gear_t_, l, &r);
+    } else {
+        st::CharmId c = st::CharmId::QuickMainspring;
+        if (!st::charm_from_key(key, c)) {
+            refusal_ = st::GearRefusal::NotOwned;
+            return false;
+        }
+        ok = st::gear_buy_charm(gear_, gear_t_, c, &r);
+    }
+    refusal_ = r;
+    if (begun_) refresh_mods();
+    return ok;
+}
+
+bool CombatSandbox::find_charm(std::string_view key) {
+    st::CharmId c = st::CharmId::QuickMainspring;
+    return st::charm_from_key(key, c) && st::gear_find_charm(gear_, c);
+}
+
+bool CombatSandbox::wear_owned(std::string_view key) {
+    st::CharmId c = st::CharmId::QuickMainspring;
+    st::GearRefusal r = st::GearRefusal::NotOwned;
+    const bool ok = st::charm_from_key(key, c) && st::gear_wear_charm(gear_, gear_t_, c, &r);
+    refusal_ = r;
+    if (begun_) refresh_mods();
+    return ok;
+}
+
+bool CombatSandbox::take_off_charm(std::string_view key) {
+    st::CharmId c = st::CharmId::QuickMainspring;
+    const bool ok = st::charm_from_key(key, c) && st::gear_take_off_charm(gear_, c);
+    if (begun_) refresh_mods();
+    return ok;
+}
+
+void CombatSandbox::open_forge(st::ForgePlace place, st::ForgeLanguage language) {
+    st::forge_open(forge_, gear_, gear_t_, place, language);
+    forge_action_ = st::ForgeAction::None;
+}
+
+st::ForgeAction CombatSandbox::press_forge(st::ForgeKey key) {
+    forge_action_ = st::forge_key(forge_, gear_, gear_t_, key);
+    if (forge_.open && static_cast<std::size_t>(forge_.selected) < forge_.rows.size()) {
+        refusal_ = forge_.rows[static_cast<std::size_t>(forge_.selected)].refusal;
+    }
+    if (begun_) refresh_mods();
+    return forge_action_;
 }
 
 void CombatSandbox::set_gear_levels(std::int32_t staff, std::int32_t vessel, std::int32_t shell) {
@@ -232,17 +359,11 @@ bool CombatSandbox::wear_charm(std::string_view key) {
     st::CharmId c = st::CharmId::QuickMainspring;
     if (!st::charm_from_key(key, c)) return false;
     gear_.charms_owned |= st::charm_bit(c);
-    for (std::int32_t& w : gear_.worn) {
-        if (w == static_cast<std::int32_t>(c)) return true;
-    }
-    for (std::int32_t& w : gear_.worn) {
-        if (w < 0) {
-            w = static_cast<std::int32_t>(c);
-            if (begun_) refresh_mods();
-            return true;
-        }
-    }
-    return false;   // three worn already
+    st::GearRefusal r = st::GearRefusal::None;
+    const bool ok = st::gear_wear_charm(gear_, gear_t_, c, &r);   // st_gear's rule (three slots)
+    refusal_ = r;
+    if (begun_) refresh_mods();
+    return ok;
 }
 
 bool CombatSandbox::grant_ability(std::string_view key) {
@@ -281,7 +402,13 @@ void CombatSandbox::rebuild_collision() {
     base_col_.segments.push_back(segment(st::Vec2{arena_x0_, 0.0f}, st::Vec2{arena_x0_, 10.0f}, st::SegmentKind::Ground, false));
     base_col_.segments.push_back(segment(st::Vec2{arena_x1_, 0.0f}, st::Vec2{arena_x1_, 10.0f}, st::SegmentKind::Ground, false));
     for (const st::CollisionSegment& s : extra_) base_col_.segments.push_back(s);
+    // the plates' doors and bridges keep their indices (collapsed while not there: apply_plates)
+    for (PlateGate& g : plate_gates_) {
+        g.seg = static_cast<std::int32_t>(base_col_.segments.size());
+        base_col_.segments.push_back(g.shape);
+    }
     col_ = base_col_;
+    apply_plates();
     // the keeper's iron gates: real geometry while solid (st_boss GateView)
     for (const st::GateView& g : gates_) {
         if (!g.solid || g.height <= 0.0f) continue;
@@ -303,7 +430,9 @@ void CombatSandbox::begin() {
     st::init_lale_combat(her_, data_, mods_, body_.pos);
     if (pending_energy_ >= 0.0f) her_.energy = pending_energy_;
     if (pending_flames_ >= 0) her_.flames = pending_flames_;
+    if (candle_default_) candle_ = st::lokum_candle(lokum_t_);
     if (lokum_on_) st::init_lokum(lokum_, st::Vec2{lokum_x_, 0.0f}, candle_);
+    apply_plates();
 }
 
 void CombatSandbox::step(const SandboxKeys& k) {
@@ -398,10 +527,11 @@ void CombatSandbox::step(const SandboxKeys& k) {
             lin.combat = &world_;
             lin.lamps = &sw_;
             lin.strike_events = &sev;
-            lin.view_x0 = body_.pos.x - 11.0f;   // the sandbox's "camera": 22 m wide about her
-            lin.view_x1 = body_.pos.x + 11.0f;
+            lin.view_x0 = body_.pos.x - view_half_;   // the sandbox's "camera": 22 m wide about her
+            lin.view_x1 = body_.pos.x + view_half_;
             lin.input = li;
             st::step_lokum(lokum_, lokum_world_, lokum_t_, shell_, lin, lokum_out_);
+            if (lokum_out_.plates_changed) apply_plates();   // the loop's doors and bridges (collision is the loop's)
         }
         st::CombatStepIo io;
         io.body = &body_;
@@ -427,6 +557,7 @@ void CombatSandbox::step(const SandboxKeys& k) {
         if (out_.hitstop > 0) st::feedback_request_hitstop(fb_, out_.hitstop, out_.hitstop_vertical, -1, out_.hitstop_at);
         // the loop's side of the fight's outputs
         st::gear_add_loot(gear_, gear_t_, out_.sparks + out_.sparks_by_lokum, out_.cores, out_.fragments);
+        lokum_sparks_ += out_.sparks_by_lokum;
         if (out_.checkpoint_lamp >= 0 && static_cast<std::size_t>(out_.checkpoint_lamp) < sw_.lamps.size()) {
             st::gear_set_checkpoint(gear_, 1, sw_.lamps[static_cast<std::size_t>(out_.checkpoint_lamp)].id);
         }
@@ -450,7 +581,10 @@ void CombatSandbox::step(const SandboxKeys& k) {
             st::place_body(body_, out_.respawn_feet, bt_, col_);
             body_.step = keep_step;
             st::combat_interrupt_strike(strike_);
-            if (lokum_on_) st::place_lokum(lokum_, lokum_world_, st::Vec2{out_.respawn_feet.x - 2.0f, out_.respawn_feet.y});
+            if (lokum_on_) {
+                st::place_lokum(lokum_, lokum_world_, st::Vec2{out_.respawn_feet.x - 2.0f, out_.respawn_feet.y});
+                apply_plates();   // the plates he held are left
+            }
         }
         engaged_ = out_.engaged;
         // the stand-in's air dash comes back on a landing or a bounce
@@ -508,6 +642,15 @@ std::uint64_t CombatSandbox::digest() const {
                                    (static_cast<std::uint64_t>(static_cast<std::uint32_t>(dash_cooldown_left_)) << 16u) |
                                    (static_cast<std::uint64_t>(static_cast<std::uint32_t>(air_dashes_)) << 32u) |
                                    (static_cast<std::uint64_t>(dash_dir_ < 0 ? 1u : 0u) << 48u));
+    // builder 4: Lokum's plates and buttons (the loop's world), what he gathered
+    if (lokum_on_ || !lokum_world_.plates.empty() || !lokum_world_.buttons.empty()) {
+        std::uint64_t bits = 0;
+        std::uint64_t k = 0;
+        for (const st::LokumPlate& p : lokum_world_.plates) bits |= static_cast<std::uint64_t>(p.held ? 1u : 0u) << (k++ & 63u);
+        for (const st::LokumButton& b : lokum_world_.buttons) bits |= static_cast<std::uint64_t>(b.pressed ? 1u : 0u) << (k++ & 63u);
+        h = sandbox_detail::mix(h, bits);
+        h = sandbox_detail::mix(h, static_cast<std::uint64_t>(static_cast<std::uint32_t>(lokum_sparks_)));
+    }
     return h;
 }
 
@@ -548,10 +691,64 @@ bool subject_value(const CombatSandbox& sb, std::string_view what, double& value
     const st::CombatWorld& w = sb.world();
     std::int32_t index = -1;
     std::string_view base = what;
+    std::string_view suffix;
     const std::size_t colon = what.find(':');
     if (colon != std::string_view::npos) {
         base = what.substr(0, colon);
-        if (!st::parse_int32(what.substr(colon + 1), index)) return false;
+        suffix = what.substr(colon + 1);
+        // builder 3: a word after the colon (level:staff, owned:<charm>, worn:<charm>)
+        if (base == "level") {
+            for (std::size_t l = 0; l < st::upgrade_line_count; ++l) {
+                if (suffix == st::upgrade_line_key(static_cast<st::UpgradeLine>(l))) {
+                    value = sb.gear().levels[l];
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (base == "owned" || base == "worn") {
+            st::CharmId c = st::CharmId::QuickMainspring;
+            if (!st::charm_from_key(suffix, c)) return false;
+            value = (base == "owned" ? st::gear_owns(sb.gear(), c) : st::gear_wears(sb.gear(), c)) ? 1.0 : 0.0;
+            return true;
+        }
+        if (!st::parse_int32(suffix, index)) return false;
+    }
+    // builder 3 and 4
+    if (base == "fragments") { value = sb.gear().wallet.fragments; return true; }
+    if (base == "refusal") { is_num = false; name = std::string(st::gear_refusal_name(sb.last_refusal())); return true; }
+    if (base == "forge_open") { value = sb.forge().open ? 1.0 : 0.0; return true; }
+    if (base == "forge_selected") { value = sb.forge().selected; return true; }
+    if (base == "forge_action") { is_num = false; name = std::string(st::forge_action_name(sb.last_forge_action())); return true; }
+    if (base == "reach_add") { value = static_cast<double>(sb.mods().reach_add); return true; }
+    if (base == "focus_steps") { value = sb.mods().focus_steps; return true; }
+    if (base == "parry_window") { value = sb.mods().parry_window_add; return true; }
+    if (base == "spark_mult") { value = static_cast<double>(sb.mods().spark_mult); return true; }
+    if (base == "poise_mult") { value = static_cast<double>(sb.mods().poise_mult); return true; }
+    if (base == "dash_cooldown") { value = static_cast<double>(sb.mods().dash_cooldown_mult); return true; }
+    if (base == "lokum_y") { value = static_cast<double>(sb.lokum().feet.y); return true; }
+    if (base == "lokum_visible") { value = sb.lokum().mode != st::LokumMode::Hidden ? 1.0 : 0.0; return true; }
+    if (base == "lokum_cooldown") { value = sb.lokum().cooldown_left; return true; }
+    if (base == "lokum_golden") { value = sb.lokum().golden_left; return true; }
+    if (base == "lokum_sparks") { value = sb.lokum_sparks(); return true; }
+    if (base == "plate_held" || base == "button") {
+        const std::size_t n = base == "plate_held" ? sb.lokum_world().plates.size() : sb.lokum_world().buttons.size();
+        if (index < 0 || static_cast<std::size_t>(index) >= n) return false;
+        const std::size_t i = static_cast<std::size_t>(index);
+        value = (base == "plate_held" ? sb.lokum_world().plates[i].held : sb.lokum_world().buttons[i].pressed) ? 1.0 : 0.0;
+        return true;
+    }
+    if (base == "door_open") {
+        const std::int32_t d = sb.door_open(index);
+        if (d < 0) return false;
+        value = d;
+        return true;
+    }
+    if (base == "lamp_hour") {
+        if (index < 0 || static_cast<std::size_t>(index) >= sb.strike_world().lamps.size()) return false;
+        const st::StrikeLamp& l = sb.strike_world().lamps[static_cast<std::size_t>(index)];
+        value = l.lit ? l.hour_min : -1;
+        return true;
     }
     if (base == "flames") { value = her.flames; return true; }
     if (base == "energy") { value = static_cast<double>(her.energy); return true; }
@@ -651,7 +848,10 @@ bool run_sandbox_script(std::string_view script, const SandboxOptions& options, 
         sandbox_detail::words_of(line, w);
         if (w.empty()) continue;
         const std::string_view cmd = w[0];
-        const bool setup = cmd != "run" && cmd != "mark" && cmd != "expect" && cmd != "energy" && cmd != "flames";
+        // the gear's commands (builder 3) may come at any time: a purchase between two fights
+        const bool gear_cmd = cmd == "wallet" || cmd == "loot" || cmd == "buy" || cmd == "find" || cmd == "wear" ||
+                              cmd == "takeoff" || cmd == "forge" || cmd == "forgekey";
+        const bool setup = cmd != "run" && cmd != "mark" && cmd != "expect" && cmd != "energy" && cmd != "flames" && !gear_cmd;
         if (setup && sb.begun()) {
             fail(li, "setup after the first run");
             break;
@@ -740,14 +940,108 @@ bool run_sandbox_script(std::string_view script, const SandboxOptions& options, 
                 break;
             }
         } else if (cmd == "lokum" && (w.size() == 2 || (w.size() == 4 && w[2] == "candle")) && sandbox_detail::num(w[1], a)) {
-            const bool lit = w.size() == 4;
-            if (lit && !st::parse_hour_min(w[3], hour)) {
-                fail(li, "lokum: bad candle hour");
-                break;
+            // REWORK 15.13: his candle carries the chapter's hour (the tuning's 18:30) unless given; "candle off": unlit
+            if (w.size() == 4 && w[3] == "off") {
+                sb.add_lokum(a, false, -1);
+            } else if (w.size() == 4) {
+                if (!st::parse_hour_min(w[3], hour)) {
+                    fail(li, "lokum: bad candle hour");
+                    break;
+                }
+                sb.add_lokum(a, true, hour);
+            } else {
+                sb.add_lokum(a, true, -1);
             }
-            sb.add_lokum(a, lit, hour);
         } else if (cmd == "plate" && w.size() == 4 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b)) {
             sb.add_plate(w[1], a, b);
+        } else if (cmd == "door" && w.size() == 4 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b)) {
+            if (!sb.add_door(w[1], a, b)) fail(li, "door <plate_id> <x> <h>: h > 0");
+        } else if (cmd == "bridge" && w.size() == 5 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b) &&
+                   sandbox_detail::num(w[4], c)) {
+            if (!sb.add_bridge(w[1], a, b, c)) fail(li, "bridge <plate_id> <x0> <x1> <y>: x0 != x1");
+        } else if (cmd == "button" && w.size() == 4 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b)) {
+            sb.add_button(w[1], a, b);
+        } else if (cmd == "groundlamp" && w.size() >= 2 && sandbox_detail::num(w[1], a)) {
+            bool lit = false;
+            std::int32_t from = -1;
+            std::int32_t to = -1;
+            for (std::size_t k = 2; k < w.size() && out.ok; ++k) {
+                if (w[k] == "lit" && k + 1 < w.size() && st::parse_hour_min(w[k + 1], hour)) {
+                    lit = true;
+                    ++k;
+                } else if (w[k] == "takes" && k + 2 < w.size() && st::parse_hour_min(w[k + 1], from) && st::parse_hour_min(w[k + 2], to)) {
+                    k += 2;
+                } else {
+                    fail(li, "groundlamp <x> [lit <HH:MM>] [takes <HH:MM> <HH:MM>]");
+                }
+            }
+            sb.add_ground_lamp(a, lit, lit ? hour : -1, from, to);
+        } else if (cmd == "view" && w.size() == 2 && sandbox_detail::num(w[1], a) && a > 0.0f) {
+            sb.set_view_half(a);
+        } else if (cmd == "wallet" && w.size() == 4) {
+            std::int32_t s1 = 0;
+            std::int32_t s2 = 0;
+            std::int32_t s3 = 0;
+            if (!sandbox_detail::int32(w[1], s1) || !sandbox_detail::int32(w[2], s2) || !sandbox_detail::int32(w[3], s3)) {
+                fail(li, "wallet <sparks> <cores> <fragments>");
+                break;
+            }
+            sb.set_wallet(s1, s2, s3);
+        } else if (cmd == "loot" && w.size() == 4) {
+            std::int32_t s1 = 0;
+            std::int32_t s2 = 0;
+            std::int32_t s3 = 0;
+            if (!sandbox_detail::int32(w[1], s1) || !sandbox_detail::int32(w[2], s2) || !sandbox_detail::int32(w[3], s3)) {
+                fail(li, "loot <sparks> <cores> <fragments>");
+                break;
+            }
+            sb.add_loot(s1, s2, s3);
+        } else if (cmd == "buy" && w.size() == 2) {
+            sb.buy(w[1]);   // a refusal is kept (expect refusal ...)
+        } else if (cmd == "find" && w.size() == 2) {
+            st::CharmId cid = st::CharmId::QuickMainspring;
+            if (!st::charm_from_key(w[1], cid)) {
+                fail(li, st::cat({"find: unknown charm '", w[1], "'"}));
+                break;
+            }
+            sb.find_charm(w[1]);
+        } else if ((cmd == "wear" || cmd == "takeoff") && w.size() == 2) {
+            st::CharmId cid = st::CharmId::QuickMainspring;
+            if (!st::charm_from_key(w[1], cid)) {
+                fail(li, st::cat({cmd, ": unknown charm '", w[1], "'"}));
+                break;
+            }
+            if (cmd == "wear") {
+                sb.wear_owned(w[1]);   // through st_gear only: a charm she does not own is refused (`charm` gives and wears)
+            } else {
+                sb.take_off_charm(w[1]);
+            }
+        } else if (cmd == "forge" && (w.size() == 2 || (w.size() == 3 && w[2] == "en"))) {
+            st::ForgePlace place = st::ForgePlace::Townsperson;
+            if (w[1] == "lamp") {
+                place = st::ForgePlace::Lamp;
+            } else if (w[1] == "book") {
+                place = st::ForgePlace::Book;
+            } else if (w[1] != "townsperson") {
+                fail(li, "forge <townsperson|lamp|book> [en]");
+                break;
+            }
+            sb.open_forge(place, w.size() == 3 ? st::ForgeLanguage::English : st::ForgeLanguage::TurkishFirst);
+        } else if (cmd == "forgekey" && w.size() == 2) {
+            st::ForgeKey key = st::ForgeKey::None;
+            if (w[1] == "up") {
+                key = st::ForgeKey::Up;
+            } else if (w[1] == "down") {
+                key = st::ForgeKey::Down;
+            } else if (w[1] == "confirm") {
+                key = st::ForgeKey::Confirm;
+            } else if (w[1] == "close") {
+                key = st::ForgeKey::Close;
+            } else {
+                fail(li, "forgekey <up|down|confirm|close>");
+                break;
+            }
+            sb.press_forge(key);
         } else if (cmd == "gear" && w.size() == 7 && w[1] == "staff" && w[3] == "vessel" && w[5] == "shell") {
             std::int32_t s1 = 1;
             std::int32_t s2 = 1;

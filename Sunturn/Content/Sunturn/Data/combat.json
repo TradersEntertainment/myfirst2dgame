@@ -1548,7 +1548,7 @@
     }
   ],
   "lokum": {
-    "about": "Lokum (9) at 0.80 x: he follows 2 - 6 m behind at a tortoise's walk (MECHANIC 5's 1.1 m/s), hurries up to 5 m/s, and out of view more than 16 m behind he is there at her next stop; his shell is a springboard (falling faster than 2 m/s onto it: a 2.6 m bounce); Q within 12 m: he withdraws 0.2 s = 24 steps and she sends the shell at 12.5 m/s up to 12 m or a wall; he gathers sparks within 6 m when no foe is within 3 m of him (the magnet: 14 m, gear.json). The shell's damage, poise, cooldown and golden shield come from the forge (gear.json upgrades.shell). Read by Core/st_lokum parse_lokum (st_combat's loader skips this section). REWORK 15.13: he is never a living target (no check-swing, his shell a springboard and a pogo target); his candle carries the chapter's lokum_hour, candle_hour 18:30 unless the chapter says (it fills candle_hour_min); ground lamps have their port at 0.45 m (ground_lamp_height 0.6 finds them). [arch]: body and shell_box ([x0, x1, y0, y1] from his feet), hurry_from, stop_steps, stop_speed, catch_up_offset, view_margin, come_out_steps, golden_flash_steps.",
+    "about": "Lokum (9) at 0.80 x: he follows 2 - 6 m behind at a tortoise's walk (MECHANIC 5's 1.1 m/s), hurries up to 5 m/s, and out of view more than 16 m behind he is there at her next stop; his shell is a springboard (falling faster than 2 m/s onto it: a 2.6 m bounce); Q within 12 m: he withdraws 0.2 s = 24 steps and she sends the shell at 12.5 m/s up to 12 m or a wall; he gathers sparks within 6 m when no foe is within 3 m of him (the magnet: 14 m, gear.json). The shell's damage, poise, cooldown and golden shield come from the forge (gear.json upgrades.shell). Read by Core/st_lokum parse_lokum (st_combat's loader skips this section). REWORK 15.13: he is never a living target (no check-swing, his shell a springboard and a pogo target); his candle carries the chapter's lokum_hour, candle_hour 18:30 unless the chapter says (it fills candle_hour_min); ground lamps have their port at 0.45 m (ground_lamp_height 0.6 finds them). [arch]: body and shell_box ([x0, x1, y0, y1] from his feet), hurry_from, step_up (the body's 0.20 m: he steps up and down this much), gravity (he and his shell fall off an edge), lost_fall_speed (falling faster than this, 2 s of falling, he is lost: there at her next stop), walk_stride (presentation), stop_steps, stop_speed, catch_up_offset (where he is placed when no clear floor leads in from out of view), view_margin (m beyond the view's edge his shell must be to count as out of view), come_out_steps, golden_flash_steps. Builder 4's readings (st_lokum.h): he waits within follow_far of her, walks to follow_near beyond it, hurries beyond hurry_from until within follow_far; the catch-up places him just out of view behind her when a clear floor leads in (then he hurries in), else catch_up_offset behind her.",
     "scale": 0.8,
     "body": [-0.45, 0.45, 0.0, 0.55],
     "follow_near": 2.0,
@@ -1556,6 +1556,10 @@
     "walk_speed": 1.1,
     "hurry_from": 9.0,
     "hurry_speed": 5.0,
+    "step_up": 0.2,
+    "gravity": 30.0,
+    "lost_fall_speed": 60.0,
+    "walk_stride": 0.36,
     "catch_up_behind": 16.0,
     "stop_steps": 30,
     "stop_speed": 0.5,

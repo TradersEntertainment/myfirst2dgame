@@ -20,8 +20,15 @@
 //   hazard <x0> <x1> <h>              spikes on the floor
 //   bulb <x> <y>                      a hanging pogo bulb
 //   keeper <id> <x0> <x1> <home_x>    the arena (gates at x0 and x1, entered past x0 + 1 m) and its keeper / guardian
-//   lokum <x> [candle <HH:MM>]        Lokum on the floor (his candle unlit unless given)
+//   lokum <x> [candle <HH:MM>|candle off]  Lokum on the floor; his candle lit with combat.json's candle_hour (18:30,
+//                                     REWORK 15.13) unless given (builder 4: it was unlit by default before)
 //   plate <id> <x0> <x1>              a weight plate on the floor (Lokum's)
+//   door <plate_id> <x> <h>           a wall at x from the floor to h, open while Lokum holds that plate (REWORK 15.25:
+//                                     collapsed to zero length, never erased)
+//   bridge <plate_id> <x0> <x1> <y>   a floor from x0 to x1 at y, there only while Lokum holds that plate
+//   button <id> <x0> <x1>             a button on the floor (his sliding shell presses it)
+//   groundlamp <x> [lit <HH:MM>] [takes <HH:MM> <HH:MM>]   a ground lamp (port at 0.45 m, REWORK 15.13)
+//   view <half_width>                 the camera's half width about her (default 11 m: Lokum's catch-up)
 //   gear staff <1-5> vessel <1-4> shell <1-4>
 //   charm <key> [<key> ...]           owned and worn (st_combat_types.h charm keys)
 //   ability <key> [<key> ...]         owned (ember_dash, sun_slam, echo_cut, slow_parry, seal)
@@ -34,12 +41,23 @@
 //                                             a stand-in until st_body has its dash, see SandboxDash)
 //                                       R     wave pressed (first step)  Q   Lokum's Q pressed (first step)
 //                                       C     cap pressed (first step), held after
+//   the gear at any time (builder 3; st_gear: the wallet, purchases and charms change the mods at once):
+//   wallet <sparks> <cores> <fragments>   set the wallet
+//   loot <sparks> <cores> <fragments>     gear_add_loot (three fragments make a core)
+//   buy <staff|vessel|shell|charm key>    a purchase (refused purchases leave the reason in `refusal`)
+//   find <charm key> | wear <charm key> | takeoff <charm key>
+//   forge <townsperson|lamp|book> [en]    open the forge's page (Turkish first unless en)
+//   forgekey <up|down|confirm|close>      one key on the page (the result in `forge_action`)
 //   mark <name>                       prints "mark <name> <digest>"
 //   expect <what> <op> <value>        op: == != < <= > >=. what: flames energy sparks cores x y vx vy act move foes_alive
 //                                     foe_health:<i> foe_mode:<i> keeper_health keeper_stage lokum_x lokum_mode
 //                                     lamp_lit:<i> max_flames staff_damage strike_speed invulnerable frozen
 //                                     foe_x:<i> foe_y:<i> foe_armour:<i> projectiles sparks_live combo checkpoint
 //                                     pole_lit pole_hour dashing slow air_jumps
+//                                     builder 3 and 4: fragments level:<staff|vessel|shell> owned:<charm> worn:<charm>
+//                                     refusal forge_open forge_selected forge_action reach_add focus_steps parry_window
+//                                     spark_mult poise_mult dash_cooldown lokum_y lokum_visible lokum_cooldown
+//                                     lokum_golden plate_held:<i> button:<i> door_open:<i> lamp_hour:<i> lokum_sparks
 //                                     (act / move / modes / stages compare their names with == or !=; numbers as numbers)
 // Setup commands come first; the first `run` builds the world (combat_build) and later setup lines are refused.
 //
@@ -117,13 +135,37 @@ public:
     void add_hazard(const st::HazardSpawn& s) { layout_.hazards.push_back(s); }
     void add_bulb(const st::BulbSpawn& s) { layout_.bulbs.push_back(s); }
     bool set_keeper(std::string_view id, float x0, float x1, float home_x);
+    // Lokum with his candle: candle_hour < 0 and lit = the tuning's candle_hour (REWORK 15.13); not lit = unlit.
     void add_lokum(float x, bool candle_lit, std::int32_t candle_hour);
     void add_plate(std::string_view id, float x0, float x1);
+    // builder 4: what a plate holds (REWORK 15.25: an id -> segment table; a segment is collapsed, never erased), buttons,
+    // ground lamps (REWORK 15.13) and the camera's half width (Lokum's catch-up)
+    bool add_door(std::string_view plate_id, float x, float height);
+    bool add_bridge(std::string_view plate_id, float x0, float x1, float y);
+    void add_button(std::string_view id, float x0, float x1);
+    std::int32_t add_ground_lamp(float x, bool lit, std::int32_t hour_min, std::int32_t takes_from = -1, std::int32_t takes_to = -1);
+    void set_view_half(float half) { view_half_ = half; }
     void set_gear_levels(std::int32_t staff, std::int32_t vessel, std::int32_t shell);
     bool wear_charm(std::string_view key);
     bool grant_ability(std::string_view key);
     void set_energy(float e);
     void set_flames(std::int32_t f);
+
+    // ---- the gear, at any time (builder 3): every change refreshes the mods and Lokum's shell at once ----
+    void set_wallet(std::int32_t sparks, std::int32_t cores, std::int32_t fragments);
+    void add_loot(std::int32_t sparks, std::int32_t cores, std::int32_t fragments);
+    // a purchase by key ("staff", "vessel", "shell" or a charm's key); the reason is kept (last_refusal)
+    bool buy(std::string_view key);
+    bool find_charm(std::string_view key);
+    bool wear_owned(std::string_view key);   // st_gear's wear: refused unless owned, three slots
+    bool take_off_charm(std::string_view key);
+    void open_forge(st::ForgePlace place, st::ForgeLanguage language);
+    st::ForgeAction press_forge(st::ForgeKey key);
+    const st::ForgePage& forge() const { return forge_; }
+    st::ForgeAction last_forge_action() const { return forge_action_; }
+    st::GearRefusal last_refusal() const { return refusal_; }
+    const st::GearTuning& gear_tuning() const { return gear_t_; }
+    st::Gear& gear_mut() { return gear_; }
 
     // Builds the world (combat_build, place_body, init_lale_combat ...). Called by the first step if not before.
     void begin();
@@ -149,6 +191,14 @@ public:
     const st::CombatOut& last_out() const { return out_; }
     const st::Gear& gear() const { return gear_; }
     const st::LokumState& lokum() const { return lokum_; }
+    const st::LokumWorld& lokum_world() const { return lokum_world_; }
+    const st::LokumOut& lokum_out() const { return lokum_out_; }
+    const st::LokumTuning& lokum_tuning() const { return lokum_t_; }
+    const st::ShellStats& shell() const { return shell_; }
+    // a door (or a bridge) is open: its segment collapsed (door) or there (bridge); -1 when no such door
+    std::int32_t door_open(std::int32_t i) const;
+    std::int32_t lokum_sparks() const { return lokum_sparks_; }   // sparks Lokum gathered so far
+    float view_half() const { return view_half_; }
     bool lokum_on() const { return lokum_on_; }
     bool last_frozen() const { return frozen_; }
     const st::Collision& collision() const { return col_; }
@@ -167,10 +217,21 @@ public:
     st::CombatData& data_mut() { return data_; }
     void force_allies(const st::CombatAllies& a) { allies_forced_ = true; allies_ = a; }
     void clear_allies() { allies_forced_ = false; }
+    st::LokumState& lokum_mut() { return lokum_; }
+    st::LokumTuning& lokum_tuning_mut() { return lokum_t_; }
 
 private:
     void rebuild_collision();
     void refresh_mods();
+    void apply_plates();   // the doors and bridges of the plates Lokum holds (collision segments collapsed or set)
+
+    // a plate's door or bridge (REWORK 15.25): segment `seg` of col_ is `open_seg` while the plate is held, else `shut_seg`
+    struct PlateGate {
+        std::string plate;
+        bool bridge = false;             // a bridge is there while held; a door is open (collapsed) while held
+        st::CollisionSegment shape;      // the segment when it is there
+        std::int32_t seg = -1;           // its index in col_ (stable: collapsed, never erased)
+    };
 
     // data
     st::Feel feel_;
@@ -224,6 +285,14 @@ private:
     bool mods_fixed_ = false;
     bool allies_forced_ = false;
     st::CombatAllies allies_;
+    // builder 3 and 4
+    std::vector<PlateGate> plate_gates_;
+    float view_half_ = 11.0f;            // the sandbox's "camera": 22 m wide about her
+    bool candle_default_ = false;        // add_lokum asked for the tuning's candle hour (resolved at begin, after data)
+    std::int32_t lokum_sparks_ = 0;
+    st::ForgePage forge_;
+    st::ForgeAction forge_action_ = st::ForgeAction::None;
+    st::GearRefusal refusal_ = st::GearRefusal::None;
 };
 
 struct SandboxResult {

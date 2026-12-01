@@ -80,7 +80,9 @@ bool chapter_valid(std::int32_t chapter) { return chapter >= 1 && chapter <= com
 
 // Her level of a line now (clamped: a hand-edited Gear never indexes past the table).
 std::int32_t level_of(const Gear& g, UpgradeLine l) {
-    return clamp_level(g.levels[static_cast<std::size_t>(l)], gear_line_levels(l));
+    const std::size_t i = static_cast<std::size_t>(l);
+    if (i >= g.levels.size()) return 1;
+    return clamp_level(g.levels[i], gear_line_levels(l));
 }
 
 // The price of reaching `level` (2 .. levels) of a line.
@@ -863,11 +865,13 @@ bool gear_buy_upgrade(Gear& g, const GearTuning& t, UpgradeLine line, GearRefusa
     const GearRefusal r = gear_upgrade_refusal(g, t, line);
     if (why != nullptr) *why = r;
     if (r != GearRefusal::None) return false;
+    const std::size_t i = static_cast<std::size_t>(line);
+    if (i >= g.levels.size()) return false;
     const std::int32_t level = gear_detail::level_of(g, line);
     const Price p = gear_detail::price_of(t, line, level + 1);
     g.wallet.sparks -= p.sparks;
     g.wallet.cores -= p.cores;
-    g.levels[static_cast<std::size_t>(line)] = level + 1;
+    g.levels[i] = level + 1;
     return true;
 }
 
@@ -970,7 +974,7 @@ namespace gear_detail {
 
 ForgeRow upgrade_row(const ForgePage& page, const Gear& g, const GearTuning& t, UpgradeLine l) {
     const ForgeLanguage lang = page.language;
-    const std::size_t i = static_cast<std::size_t>(l);
+    const std::size_t i = min_of(static_cast<std::size_t>(l), upgrade_line_count - 1);
     const std::int32_t level = level_of(g, l);
     const std::int32_t levels = gear_line_levels(l);
     ForgeRow row;
