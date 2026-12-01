@@ -30,6 +30,8 @@ TINT = {
     'tower': '#8F8577', 'tower_top': '#7A6E62', 'arcade': '#857868', 'arena': '#7C7064',
     'dungeon_wall': '#3E3222', 'dungeon_floor': '#5A4628', 'dungeon_gear': '#8A6A2E', 'dungeon_gallery': '#6B5230',
     'niche': '#6F6458', 'channel': '#5F6A70',
+    # stage 2a
+    'backing': '#8C7A68', 'rock': '#A88A78', 'tunnel': '#4A3B30', 'gallery': '#5E4632', 'gate': '#7A2E22',
 }
 
 
@@ -60,11 +62,17 @@ class Piece:
     SINGLE = ('arena', 'guardian', 'townsperson', 'tower_lamp', 'gate', 'start', 'lokum', 'bell', 'pigeon', 'time_bridge',
               'dungeon_entry', 'dungeon_door')
 
-    def __init__(self, name='', x0=0.0, x1=0.0):
+    def __init__(self, name='', x0=0.0, x1=0.0, vocab=None, tints=None):
         self.name = name
         self.x0 = x0
         self.x1 = x1
         self.exit_y = STREET
+        # the chapter's names for what a stand-in stands for (the description's "vocab": key -> the generated piece it
+        # needs); a key it does not name keeps chapter I's words (stage 2a: each country names its own pieces)
+        self.vocab = vocab or {}
+        # and its colours for them (the description's "tints": key -> '#RRGGBB'; chapter I's TINT otherwise): a stand-in
+        # is what the engine shows until the generated piece comes, so it wears the country's stone and wood
+        self.tints = tints or {}
         # arena: the keeper's (dict as st_combat parses "arena"); guardian: the dungeon's (the same shape);
         # townsperson: x and the texts; gate, start, lokum: [x, y]; bell: the Memory Bell (integration B's
         # regions[].bell, written only when the lab reads it); pigeon: [x0, x1, y]; time_bridge: its geometry row;
@@ -73,6 +81,9 @@ class Piece:
             setattr(self, k, None)
         for k in Piece.LISTS:
             setattr(self, k, [])
+
+    def t(self, key):
+        return self.tints.get(key, TINT[key])
 
     def add(self, other):
         for k in Piece.LISTS:
@@ -84,6 +95,10 @@ class Piece:
                     raise ValueError('two modules set %s (%s)' % (k, other.name))
                 setattr(self, k, v)
         return self
+
+    def needs(self, key, default):
+        """The generated piece a stand-in needs, in the chapter's words (vocab), else chapter I's (default)."""
+        return self.vocab.get(key, default)
 
     # ---- collision ----
     def floor(self, x0, x1, y, safe=True, sid=None):

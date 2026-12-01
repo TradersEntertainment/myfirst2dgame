@@ -34,6 +34,7 @@
 #                                     description builds; the Python tests: the modules, the builder, reach.py's model and
 #                                     chapter I's reachability), needs the venv
 #   make -C native/demo chapter_record regenerate chapter I's bot record (chapter_bot.cpp, gcc20) and the variant it is made on
+#   make -C native/demo chapter_records regenerate chapters II and III's routes and bot records (stage 2a; gcc20)
 #   make -C native/demo clean
 #
 # Configurations: gcc17 gcc20 clang17 clang20 (TECH_SPEC 4.1 warning flags) and asan
@@ -104,6 +105,14 @@ DIGEST_CHAPTER1 := 6b356f0139d8d0dc
 CH1_RECORD := chapter1_record.txt
 CH1_DATA := $(DATA)
 CH1_STEM := probe_feel
+# The content pass's stage 2a (2026-12-01): chapters II (Kapadokya) and III (Kyoto), written by tools/levels/build.py; their
+# bot records (make chapter_records) start owning the abilities and the forge levels each chapter assumes (the route's
+# header: II Kor Atilmasi, staff 2, vessel 2; III and Gunes Cakilmasi, staff 3, vessel 3) and play from the start lamp
+# through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
+DIGEST_CHAPTER2 := 3e63f0578093cfd9
+DIGEST_CHAPTER3 := 9f9510c9dfcfcf56
+CH2_RECORD := chapter2_record.txt
+CH3_RECORD := chapter3_record.txt
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -135,7 +144,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record chapter_records $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -387,11 +396,18 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	  (echo "*** Content/Sunturn/Data/probe_combat_lab.json differs from what native/demo/make_probe_combat_lab.py writes (make -C native/demo probe_combat_lab)"; exit 1)
 	@$(BUILD)/$(1)/chapter_tests --data $(DATA) --demo . > $(BUILD)/$(1)/chapter_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/chapter_test.log; echo "*** the chapters' tests (the content pass) FAILED in configuration $(1)"; exit 1)
-	@grep "chapter I record" $(BUILD)/$(1)/chapter_test.log | sed 's/^  /        [$(1)] /'
+	@grep "chapter I record\|chapter II\|chapter III" $(BUILD)/$(1)/chapter_test.log | sed 's/^  /        [$(1)] /'
 	@$(BUILD)/$(1)/feel_tool replay $(CH1_RECORD) --data $(CH1_DATA) > $(BUILD)/$(1)/chapter1_replay.log 2>&1 && \
 	 grep -q "end digest $(DIGEST_CHAPTER1) expected $(DIGEST_CHAPTER1) OK" $(BUILD)/$(1)/chapter1_replay.log || \
 	  (tail -n 5 $(BUILD)/$(1)/chapter1_replay.log; echo "*** chapter I's record does not replay to $(DIGEST_CHAPTER1) in configuration $(1) (make -C native/demo chapter_record)"; exit 1)
 	@echo "        [$(1)] chapter I's record (the content pass): feel_tool loads its probe and replays it byte for byte to $(DIGEST_CHAPTER1)"
+	@$(BUILD)/$(1)/feel_tool replay $(CH2_RECORD) --data $(DATA) > $(BUILD)/$(1)/chapter2_replay.log 2>&1 && \
+	 grep -q "end digest $(DIGEST_CHAPTER2) expected $(DIGEST_CHAPTER2) OK" $(BUILD)/$(1)/chapter2_replay.log || \
+	  (tail -n 5 $(BUILD)/$(1)/chapter2_replay.log; echo "*** chapter II's record does not replay to $(DIGEST_CHAPTER2) in configuration $(1) (make -C native/demo chapter_records)"; exit 1)
+	@$(BUILD)/$(1)/feel_tool replay $(CH3_RECORD) --data $(DATA) > $(BUILD)/$(1)/chapter3_replay.log 2>&1 && \
+	 grep -q "end digest $(DIGEST_CHAPTER3) expected $(DIGEST_CHAPTER3) OK" $(BUILD)/$(1)/chapter3_replay.log || \
+	  (tail -n 5 $(BUILD)/$(1)/chapter3_replay.log; echo "*** chapter III's record does not replay to $(DIGEST_CHAPTER3) in configuration $(1) (make -C native/demo chapter_records)"; exit 1)
+	@echo "        [$(1)] chapters II and III's records (stage 2a): feel_tool loads their probes and replays them byte for byte to $(DIGEST_CHAPTER2), $(DIGEST_CHAPTER3)"
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
@@ -441,6 +457,8 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 
 levels:
 	@$(PY) $(REPO)/tools/levels/build.py 1 --check
+	@$(PY) $(REPO)/tools/levels/build.py 2 --check
+	@$(PY) $(REPO)/tools/levels/build.py 3 --check
 	@$(PY) -m unittest discover -s $(REPO)/tools/levels/tests > $(BUILD)/levels_test.log 2>&1 || \
 	  (cat $(BUILD)/levels_test.log; echo "*** tools/levels' tests FAILED (python -m unittest discover -s tools/levels/tests -v)"; exit 1)
 	@tail -n 3 $(BUILD)/levels_test.log | sed 's/^/        [levels] /'
@@ -450,6 +468,15 @@ chapter_record: $(BUILD)/gcc20/chapter_bot
 	@$(PY) $(REPO)/tools/levels/build.py 1 --no-bell --out probe_chapter1_stage1.json
 	@$(BUILD)/gcc20/chapter_bot --data $(CH1_DATA) --probe $(CH1_STEM) --route chapter1_route.txt --record $(CH1_RECORD)
 	@echo "wrote native/demo/$(CH1_RECORD) on $(CH1_DATA)/$(CH1_STEM).json (pin its digest: DIGEST_CHAPTER1 here, chapter1_digest in test_chapters.cpp)"
+
+# stage 2a: chapters II and III's routes and bot records (gcc20); pin the printed digests (DIGEST_CHAPTER2 / 3 here,
+# chapter2_digest / chapter3_digest in test_chapters.cpp)
+chapter_records: $(BUILD)/gcc20/chapter_bot
+	@$(PY) $(REPO)/tools/levels/build.py 2 --route chapter2_route.txt
+	@$(PY) $(REPO)/tools/levels/build.py 3 --route chapter3_route.txt
+	@$(BUILD)/gcc20/chapter_bot --data $(DATA) --probe probe_chapter2 --route chapter2_route.txt --record $(CH2_RECORD) | tail -n 1
+	@$(BUILD)/gcc20/chapter_bot --data $(DATA) --probe probe_chapter3 --route chapter3_route.txt --record $(CH3_RECORD) | tail -n 1
+	@echo "wrote native/demo/$(CH2_RECORD) and $(CH3_RECORD) (pin their digests: DIGEST_CHAPTER2 / 3 here, chapter2_digest / chapter3_digest in test_chapters.cpp)"
 
 play_record: $(BUILD)/gcc20/play_tests
 	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record

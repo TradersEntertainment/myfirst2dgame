@@ -1,0 +1,48 @@
+# Chapter II (Kapadokya): the critical path (tools/levels/build.py 2 --route): x y note label; written by the builder from the same modules reach.py proves
+# gear staff 2 vessel 2 shell 1
+# abilities ember_dash
+2.8 0 - start
+3.5 0 - lamp lamp_start
+22.7 0 - lamp lamp_1
+36 0 lokum_plate:stonedoor_plate send the shell (Q) at the plate
+42.8 0 door_open:stonedoor_door through the door
+49.7 3 - lamp lamp_2
+62.8 4.6 - the last balcony
+67.1 0 - lamp lamp_gully
+76.15 5.6 updraft roof 1 (on the warm column)
+81.7 5.2 - roof 2
+80.5 5.2 - lamp lamp_chimney
+88.3 5.6 - roof 3
+96 5.2 - roof 4
+99.7 2.6 - down by the awning 1
+100.5 0 - lamp lamp_3 (the forge)
+105 0 - the townsperson
+116.2 0 enter:seam_1 the seam house (E: the memory dungeon)
+303 0 in_dungeon the dungeon's entry
+304 0 - lamp dg_lamp_1 (the dungeon's entry lamp)
+305.2 0 lokum_plate:hall_a_plate send the shell (Q) at the plate
+311 0 door_open:hall_a_door through the door
+314.5 0 - the first fight
+318 5 gear up the gears
+307 5 pogo over the bulbs
+301.4 10 gear on the turning gear
+310 10 - the second fight (an elder)
+320.5 10 - lamp dg_lamp_2 (before the guardian)
+335 10 guardian the guardian beaten
+347 10 bell the Memory Bell (rung)
+354 10 leave the exit door (E: back to the house)
+129.9 0 bridge:time_bridge over the Time Bridge
+129.8 0 - lamp lamp_4
+134.2 0 slam:rock_slab slam through the cracked slab (Gunes Cakilmasi)
+139.9 -3.3 - the underground passage
+144.3 -3.3 ember across the hot vents (Kor Atilmasi)
+149.1 0 - up the old stair
+149.4 0 - lamp lamp_5 (before the keeper)
+159.3 0 keeper the keeper beaten
+167.9 0 gates_down through the east gate
+169.8 2.2 - tower ledge 1
+173.9 4.2 - tower ledge 2
+170 6.2 - tower ledge 3
+173.9 8.2 - tower ledge 4
+170 10.2 - tower ledge 5
+174.3 12 end the summit lamp (the end)

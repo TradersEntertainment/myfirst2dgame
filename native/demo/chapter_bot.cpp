@@ -1,8 +1,13 @@
-// chapter_bot.cpp - the scripted player of chapter I (the rework's content pass: docs/handoff/briefs/rework_content.md
-// item 5): it plays Content/Sunturn/Data/probe_feel.json through the real lab (stdemo::FeelLab with the loop of
+// chapter_bot.cpp - the scripted player of the chapters the content pass builds (docs/handoff/briefs/rework_content.md
+// item 5; chapter I at stage 1, chapters II and III at stage 2a): it plays a chapter file (Content/Sunturn/Data/
+// probe_feel.json, probe_chapter2.json, probe_chapter3.json) through the real lab (stdemo::FeelLab with the loop of
 // st_play: the body, the strike, the fight, Lokum) from the start lamp to the summit lamp, entering and finishing the
-// memory dungeon on the way, and writes its record (format 5): native/demo/chapter1_record.txt, replayed in every
+// memory dungeon on the way, and writes its record (format 5): native/demo/chapter<n>_record.txt, replayed in every
 // configuration by the lab suite and pinned by its final digest (the chapter's regression test).
+//
+// The route file's header may name the gear and the abilities the chapter assumes (stage 2a: a chapter starts owning the
+// abilities of the chapters before it, and the forge's levels the balance pass assumed there): "# gear staff 2 vessel 2
+// shell 1" and "# abilities ember_dash sun_slam"; the bot then starts with them (the record names them: format 5).
 //
 //   chapter_bot --data <dir> [--probe <stem>] --route <file> --record <file> [--until <milestone>] [--log]
 //     <dir>/<stem>.json is the chapter (default probe_feel); combat.json and gear.json are read from the same folder when
@@ -95,6 +100,9 @@ struct Plan {
     std::int32_t focus_from = -1;
     std::int32_t focus_to = -1;
     std::int32_t wave_at = -1;
+    std::int32_t slam_at = -1;   // stage 2a: S + Space in the air (Gunes Cakilmasi), S held a few steps around it
+    float move_after = 0.0f;     // stage 2a: the stick from move_after_from on (a ride: in, still while it lifts, on)
+    std::int32_t move_after_from = -1;
     std::int32_t len = 60;
     bool auto_pogo = false;      // falling over a bulb (or a foe) below: a pogo (S + strike), at most every 16 steps
 };
@@ -103,6 +111,14 @@ struct Plan {
 LabInput plan_keys(const Plan& p, std::int32_t k, const FeelLab& lab, std::int32_t& last_pogo) {
     LabInput in;
     if (k >= p.move_from && k < p.move_to) in.move = p.move;
+    if (p.move_after_from >= 0 && k >= p.move_after_from) in.move = p.move_after;
+    if (p.slam_at >= 0 && k >= p.slam_at - 2 && k < p.slam_at + 6) {
+        in.down = true;
+        if (k == p.slam_at) {
+            in.jump_pressed = true;
+            in.jump_held = true;
+        }
+    }
     if (p.jump_at >= 0 && k >= p.jump_at && k < p.jump_at + p.jump_hold) {
         in.jump_held = true;
         in.jump_pressed = k == p.jump_at;
@@ -268,9 +284,10 @@ struct Bot {
     bool over_budget() const { return steps > 120000; }
 
     void play(const Plan& p, std::int32_t tail) {
+        const bool out_before = lab.play().her().act == st::HerAct::LightOut;
         const Outcome o = play_plan(lab, p, tail, true);
         steps += o.steps;
-        if (o.light_out) ++deaths;
+        if (o.light_out && !out_before) ++deaths;   // a death once (the kneel and the fade span several plans)
         if (g_log) {
             out("    play " + std::string(p.name) + " -> x " + f2(o.at.x) + " y " + f2(o.at.y) + (o.hurts ? " HURT" : "") +
                 (o.light_out ? " LIGHT OUT" : "") + " (step " + st::fmt_int(steps) + ")\n");
@@ -361,6 +378,32 @@ struct Bot {
         }
     }
 
+    // Stage 2a: rides on a warm column (chapter II): in toward it, the stick let go while it lifts her, then on (the jump
+    // held through, so no release cut). Tried only where the chapter has a column near her.
+    static void add_rides(std::vector<Plan>& c, float dir) {
+        for (const std::int32_t in_steps : {10, 18, 26, 36}) {
+            for (const std::int32_t up_steps : {50, 80, 110, 150}) {
+                c.emplace_back();
+                Plan& p = c.back();
+                p.name = "ride the warm column";
+                p.move = dir;
+                p.move_to = in_steps;
+                p.move_after = dir;
+                p.move_after_from = in_steps + up_steps;
+                p.jump_at = 0;
+                p.jump_hold = in_steps + up_steps;
+                p.len = in_steps + up_steps + 50;
+            }
+        }
+    }
+
+    bool column_near(float x) const {
+        for (const st::ArenaUpdraft& u : lab.play().chapter().updrafts) {
+            if (x > u.x0 - 8.0f && x < u.x1 + 8.0f) return true;
+        }
+        return false;
+    }
+
     float dist(st::Vec2 a, float tx, float ty) const {
         const float dx = std::fabs(a.x - tx);
         const float dy = a.y - ty;
@@ -380,6 +423,7 @@ struct Bot {
             std::vector<Plan> cand;
             add_moves(cand, b.pos.x < tx ? 1.0f : -1.0f);
             if (std::fabs(b.pos.x - tx) < 2.5f) add_moves(cand, b.pos.x < tx ? -1.0f : 1.0f);
+            if (column_near(b.pos.x)) add_rides(cand, b.pos.x < tx ? 1.0f : -1.0f);
             {
                 Plan w;
                 w.name = "wait 20";
@@ -445,6 +489,10 @@ struct Bot {
             if (!st::foe_alive(f)) continue;
             const float dy = f.pos.y - lab.body().pos.y;
             if (dy < -1.5f || dy > 4.0f) continue;   // another storey
+            // stage 2a: a walking foe stands on its own floor: another storey when it is not the floor she last stood on
+            // (chapter III's crown puts an elder beetle over the pogo chain she bounces up)
+            const float ground = lab.body().phase == st::BodyPhase::Grounded ? lab.body().pos.y : lab.body().ground_ref_y;
+            if (f.kind == st::FoeKind::Beetle && std::fabs(f.pos.y - ground) > 1.0f) continue;
             const float d = std::fabs(f.pos.x - lab.body().pos.x) + 0.5f * std::fabs(dy);
             if (d < bd) {
                 bd = d;
@@ -720,7 +768,7 @@ struct Bot {
     }
 
     // ---- the ember run: a dash across each strip of rusted teeth (Kor Atilmasi: no harm) ----
-    bool ember_run(float end_x) {
+    bool ember_run(float end_x, float end_y = 0.0f) {
         const st::CombatWorld& w = lab.play().world();
         std::vector<st::Box2> strips;
         for (std::int32_t i = 0; i < w.hazard_count; ++i) {
@@ -742,7 +790,168 @@ struct Bot {
             play(d, 0);
             if (lab.play().her().flames < flames) out("  the teeth hurt her (no Kor Atilmasi?)\n");
         }
-        return go_to(end_x, 0.0f, 0.3f, "out of the arcade");
+        return go_to(end_x, end_y, 0.3f, "out of the arcade");
+    }
+
+    // ---- stage 2a: the slam through a cracked floor (Gunes Cakilmasi) ----
+    // Stands on it, jumps, and presses S + Space at the top of the jump: she slams down, its shock breaks the floor and she
+    // drops through. True when the floor is gone and she stands lower than it was.
+    bool slam_through(std::string_view id, float x, float y) {
+        if (!go_to(x, y, 0.3f, "the cracked floor")) return false;
+        const float top = lab.body().pos.y;
+        for (std::int32_t attempt = 0; attempt < 4; ++attempt) {
+            Plan p;
+            p.name = "jump and slam";
+            p.jump_at = 0;
+            p.jump_hold = 30;
+            p.slam_at = 24 + 4 * attempt;
+            p.len = 100;
+            play(p, 60);
+            idle(30);
+            bool broken = false;
+            const std::int32_t gi = lab.play().geometry_index(std::string("floor.") + std::string(id));
+            if (gi >= 0) broken = !lab.play().geometry(gi).there;
+            if (broken && lab.body().pos.y < top - 1.0f) return true;
+            if (broken) return lab.body().pos.y < top - 1.0f;
+        }
+        return false;
+    }
+
+    // ---- stage 2a: a turning gear platform (integration B's circle and arc paths) ----
+    // The platform nearest (x, y) of the chapter's platforms: its geometry row (-1 none).
+    std::int32_t platform_near(float x, float y, float r) const {
+        std::int32_t best = -1;
+        float bd = r;
+        for (std::int32_t i = 0; i < lab.play().geometry_count(); ++i) {
+            const stdemo::PlayGeometry& g = lab.play().geometry(i);
+            if (g.kind != stdemo::PlayGeometryKind::Platform) continue;
+            const stdemo::PlayGeometryDef& d = lab.play().chapter().geometry[static_cast<std::size_t>(g.def)];
+            // its path's middle: a circle's or an arc's centre, a line's middle
+            const st::Vec2 mid = d.path == stdemo::PlayPath::Line ? (d.shape.a + d.shape.b) * 0.5f + d.travel * 0.5f : d.centre;
+            const float dd = std::fabs(mid.x - x) + 0.5f * std::fabs(mid.y - y);
+            if (dd < bd) {
+                bd = dd;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    bool on_platform(std::int32_t gi) const {
+        return gi >= 0 && lab.body().phase == st::BodyPhase::Grounded && lab.body().support == lab.play().geometry(gi).segment;
+    }
+
+    // Rides a turning gear to (tx, ty): boards it (wait, then a jump or a walk onto it, tried on copies over its whole
+    // period), stays on while it carries her, and steps off when a short plan lands her at the target.
+    bool ride_gear(float tx, float ty, const char* what) {
+        const std::int32_t gi = platform_near(tx, ty, 12.0f);
+        if (gi < 0) return go_to(tx, ty, 0.35f, what);
+        const stdemo::PlayGeometryDef& d = lab.play().chapter().geometry[static_cast<std::size_t>(lab.play().geometry(gi).def)];
+        const std::int32_t period = st::max_of(60, d.period_steps);
+        for (std::int32_t round = 0; round < 40 && !over_budget(); ++round) {
+            if (std::fabs(lab.body().pos.x - tx) <= 0.4f && std::fabs(lab.body().pos.y - ty) < 0.3f &&
+                lab.body().phase == st::BodyPhase::Grounded && !on_platform(gi)) {
+                return true;
+            }
+            if (fight_if_needed(5.0f)) continue;
+            if (!on_platform(gi)) {
+                // land first (a fight may leave her in the air), then stand on the floor beside the lowest point of its path
+                for (std::int32_t k = 0; k < 10 && lab.body().phase != st::BodyPhase::Grounded; ++k) idle(8);
+                {
+                    st::Vec2 low{0.0f, 1e9f};
+                    for (std::int32_t t = 0; t < period; t += 4) {
+                        const st::Vec2 o = stdemo::play_platform_offset(d, static_cast<std::uint32_t>(t));
+                        const st::Vec2 m = (d.shape.a + d.shape.b) * 0.5f + o;
+                        if (m.y < low.y) low = m;
+                    }
+                    const float side = low.x > lab.body().pos.x ? 1.0f : -1.0f;
+                    if (std::fabs(low.x - lab.body().pos.x) > 2.6f && lab.body().phase == st::BodyPhase::Grounded &&
+                        low.y - lab.body().pos.y < 3.0f) {
+                        go_to(low.x - 1.6f * side, lab.body().pos.y, 0.5f, "beside the gear's lowest point", 40);
+                    }
+                }
+                // board: after w steps of waiting, a jump (held h) or a walk toward where the platform is then
+                std::int32_t best_w = -1;
+                Plan best_p;
+                float best_score = -1e9f;
+                // the stick held only while she flies to it (m steps), then let go so the platform carries her
+                static const std::int32_t kinds[][3] = {{0, 0, 8}, {0, 0, 14}, {12, 0, 8}, {12, 0, 14}, {40, 0, 10}, {40, 0, 18},
+                                                       {40, 0, 26}, {40, 20, 18}, {40, 20, 30}, {40, 0, 0}, {40, 0, 36},
+                                                       {40, 24, 40}};
+                for (std::int32_t w = 0; w < period && best_w < 0; w += 6) {
+                    FeelLab base = copy_of(lab);
+                    if (w > 0) {
+                        Plan wait;
+                        wait.name = "wait for the gear";
+                        wait.len = w;
+                        play_plan(base, wait, 0);
+                    }
+                    for (std::size_t kind = 0; kind < sizeof kinds / sizeof kinds[0]; ++kind) {
+                        FeelLab c = copy_of(base);
+                        const stdemo::PlayGeometry& g = c.play().geometry(gi);
+                        const float px = 0.5f * (g.shape.a.x + g.shape.b.x);
+                        const float dir = px > c.body().pos.x ? 1.0f : -1.0f;
+                        Plan p;
+                        p.name = "board the gear";
+                        p.move = dir;
+                        p.move_to = kinds[kind][2];
+                        p.len = 50;
+                        if (kinds[kind][0] > 0) {
+                            p.jump_at = 0;
+                            p.jump_hold = kinds[kind][0];
+                        }
+                        if (kinds[kind][1] > 0) p.double_at = kinds[kind][1];
+                        const Outcome o = play_plan(c, p, 20);
+                        if (g_log2 && kind == 4) {
+                            const stdemo::PlayGeometry& g2 = c.play().geometry(gi);
+                            out("      board w " + st::fmt_int(w) + ": her x " + f2(c.body().pos.x) + " y " + f2(c.body().pos.y) + " support " +
+                                st::fmt_int(c.body().support) + " phase " + st::fmt_int(static_cast<std::int32_t>(c.body().phase)) + "; gear seg " +
+                                st::fmt_int(g2.segment) + " at " + f2(g2.shape.a.x) + ".." + f2(g2.shape.b.x) + " y " + f2(g2.shape.a.y) + "\n");
+                        }
+                        if (o.hurts || o.void_cut) continue;
+                        const bool on = c.body().phase == st::BodyPhase::Grounded && c.body().support == c.play().geometry(gi).segment;
+                        if (!on) continue;
+                        const float score = -0.3f * static_cast<float>(kind);
+                        if (score > best_score) {
+                            best_score = score;
+                            best_w = w;
+                            best_p = p;
+                        }
+                    }
+                }
+                if (best_w < 0) {
+                    out("  no way onto the turning gear from x " + f2(lab.body().pos.x) + " y " + f2(lab.body().pos.y) + "\n");
+                    return false;
+                }
+                if (best_w > 0) idle(best_w);
+                play(best_p, 20);
+                continue;
+            }
+            // on it: step off now if a short plan lands her at the target, else ride on
+            std::vector<Plan> cand;
+            add_moves(cand, lab.body().pos.x < tx ? 1.0f : -1.0f);
+            double best = -1e18;
+            std::size_t bi = 0;
+            bool lands = false;
+            for (std::size_t i = 0; i < cand.size(); ++i) {
+                FeelLab c = copy_of(lab);
+                const Outcome o = play_plan(c, cand[i], 60);
+                const bool at = std::fabs(o.at.x - tx) <= 0.8f && std::fabs(o.at.y - ty) < 0.3f && o.grounded && !o.hurts && !o.void_cut;
+                double s = -static_cast<double>(dist(o.at, tx, ty)) - 0.002 * o.steps;
+                if (at) s += 10.0;
+                if (s > best) {
+                    best = s;
+                    bi = i;
+                    lands = at;
+                }
+            }
+            if (lands) {
+                play(cand[bi], 60);
+                continue;
+            }
+            idle(6);
+        }
+        return go_to(tx, ty, 0.35f, what);
     }
 };
 
@@ -752,6 +961,40 @@ struct Waypoint {
     std::string note;
     std::string label;
 };
+
+// The route's header (stage 2a): "# gear staff <n> vessel <n> shell <n>" and "# abilities <key> ...".
+void read_route_gear(const std::string& text, st::Gear& g, bool& any) {
+    std::size_t at = 0;
+    while (at < text.size()) {
+        std::size_t e = text.find('\n', at);
+        if (e == std::string::npos) e = text.size();
+        const std::string line = text.substr(at, e - at);
+        at = e + 1;
+        if (line.rfind("# gear ", 0) == 0) {
+            const char* names[3] = {"staff ", "vessel ", "shell "};
+            for (std::size_t k = 0; k < 3; ++k) {
+                const std::size_t p = line.find(names[k]);
+                if (p != std::string::npos) {
+                    g.levels[k] = static_cast<std::int32_t>(std::strtol(line.c_str() + p + std::strlen(names[k]), nullptr, 10));
+                    any = true;
+                }
+            }
+        } else if (line.rfind("# abilities ", 0) == 0) {
+            std::size_t p = 12;
+            while (p < line.size()) {
+                std::size_t q = line.find(' ', p);
+                if (q == std::string::npos) q = line.size();
+                const std::string key = line.substr(p, q - p);
+                st::AbilityId a = st::AbilityId::EmberDash;
+                if (!key.empty() && st::ability_from_key(key, a)) {
+                    g.abilities |= st::ability_bit(a);
+                    any = true;
+                }
+                p = q + 1;
+            }
+        }
+    }
+}
 
 std::vector<Waypoint> read_route(const std::string& text) {
     std::vector<Waypoint> out_w;
@@ -825,7 +1068,9 @@ std::string play_route(Bot& bot, const std::vector<Waypoint>& route, const std::
             e.len = 2;
             bot.play(e, 0);
             bot.idle(30);
-            bool owns = st::gear_has_ability(bot.lab.play().gear(), st::AbilityId::EmberDash);
+            // the ability this dungeon's bell gives (I Kor Atilmasi, II Gunes Cakilmasi, III Yanki Kesmesi)
+            const st::AbilityId gift = bot.lab.play().region_def(bot.lab.play().region()).bell.ability;
+            bool owns = st::gear_has_ability(bot.lab.play().gear(), gift);
             if (!owns) {
                 // strike it too (her strike meeting the bell point rings it as well)
                 bot.face(1);
@@ -835,9 +1080,9 @@ std::string play_route(Bot& bot, const std::vector<Waypoint>& route, const std::
                 s.strike_dir = 'u';
                 s.len = 30;
                 bot.play(s, 0);
-                owns = st::gear_has_ability(bot.lab.play().gear(), st::AbilityId::EmberDash);
+                owns = st::gear_has_ability(bot.lab.play().gear(), gift);
             }
-            if (!owns) return "the Memory Bell gave no Kor Atilmasi (its reward is integration B's: not in this lab yet)";
+            if (!owns) return std::string("the Memory Bell gave no ") + std::string(st::ability_key(gift));
             bot.mark("the Memory Bell rung");
         } else if (w.note == "leave") {
             if (!bot.go_to(w.x, w.y, 0.4f, "the exit door")) return "could not reach the exit door";
@@ -850,8 +1095,17 @@ std::string play_route(Bot& bot, const std::vector<Waypoint>& route, const std::
             if (bot.lab.play().region() != 0) return "the exit door did not take her out";
             bot.mark("back on the street");
         } else if (w.note == "ember") {
-            if (!bot.ember_run(w.x)) return "the ember run failed";
+            if (!bot.ember_run(w.x, w.y)) return "the ember run failed";
             bot.mark("through the teeth");
+        } else if (starts(w.note, "slam:")) {
+            if (!bot.slam_through(w.note.substr(5), w.x, w.y)) return "the slam did not break " + w.note.substr(5);
+            bot.mark("slam " + w.note.substr(5));
+        } else if (w.note == "gear" && bot.platform_near(w.x, w.y, 12.0f) >= 0 &&
+                   bot.lab.play().chapter().geometry[static_cast<std::size_t>(
+                       bot.lab.play().geometry(bot.platform_near(w.x, w.y, 12.0f)).def)].path != stdemo::PlayPath::Line) {
+            if (!bot.ride_gear(w.x, w.y, w.label.c_str())) return "could not ride the turning gear to '" + w.label + "'";
+            bot.fight_if_needed(7.0f);
+            bot.mark("off the turning gear");
         } else if (w.note == "end") {
             if (!bot.light("lamp_tower")) return "could not light the summit lamp";
             if (!bot.lab.play().chapter_end(bot.lab.world())) return "the summit lamp is lit but the chapter did not end";
@@ -917,23 +1171,29 @@ int main(int argc, char** argv) {
         return 2;
     }
     bot.lab.init(strip, st::feel_defaults(), "");
-    if (from) {
-        st::Gear g;
-        g.abilities |= st::ability_bit(st::AbilityId::EmberDash);
-        bot.lab.set_gear(g);
-        bot.lab.restart(st::feel_defaults().body, "", st::Vec2{from_x, from_y});
-    }
-    bot.lab.set_recorder(&bot.rec, false);
-    bot.rec.begin(bot.lab, "script");
     std::string route_text;
     if (!read_file(route_path, route_text)) {
         out("chapter_bot: cannot read the route " + route_path + "\n");
         return 2;
     }
+    st::Gear start_gear;
+    bool has_gear = false;
+    read_route_gear(route_text, start_gear, has_gear);
+    if (from) {
+        start_gear.abilities |= st::ability_bit(st::AbilityId::EmberDash);
+        bot.lab.set_gear(start_gear);
+        bot.lab.restart(st::feel_defaults().body, "", st::Vec2{from_x, from_y});
+    } else if (has_gear) {
+        // the gear the chapter assumes (stage 2a), set as a replay sets a record's: the gear, then a restart at the start
+        bot.lab.set_gear(start_gear);
+        bot.lab.restart(st::feel_defaults().body, "", strip.start);
+    }
+    bot.lab.set_recorder(&bot.rec, false);
+    bot.rec.begin(bot.lab, "script");
     const std::vector<Waypoint> route = read_route(route_text);
     const auto t0 = std::chrono::steady_clock::now();
     bot.mark("start");
-    out("chapter_bot: playing chapter I (" + st::fmt_int(static_cast<std::int64_t>(route.size())) + " waypoints)\n");
+    out("chapter_bot: playing " + probe + " (" + st::fmt_int(static_cast<std::int64_t>(route.size())) + " waypoints)\n");
     bot.stopped = play_route(bot, route, until, from ? std::string("over the Time Bridge") : std::string());
     bot.mark(bot.stopped.empty() ? "end" : "stopped");
     const std::uint64_t digest = stdemo::lab_digest(bot.lab);

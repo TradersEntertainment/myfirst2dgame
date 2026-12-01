@@ -645,6 +645,13 @@
     "platforms": [
       {"id": "hall_a_gear", "a": [300, 1.9], "b": [301.6, 1.9], "travel": [0, 3.1], "period_steps": 300, "phase_steps": 0}
     ],
-    "tower_lamp": "lamp_tower"
+    "tower_lamp": "lamp_tower",
+    "teach": [
+      {"verb": "parry", "x": [11, 29]},
+      {"verb": "dash", "x": [29, 38]},
+      {"verb": "parry", "x": [80, 89]},
+      {"verb": "dash", "x": [89, 100]},
+      {"verb": "parry", "x": [150, 168]}
+    ]
   }
 }

@@ -1,0 +1,45 @@
+# Chapter III (Kyoto): the critical path (tools/levels/build.py 3 --route): x y note label; written by the builder from the same modules reach.py proves
+# gear staff 3 vessel 3 shell 1
+# abilities ember_dash sun_slam
+2.8 0 - start
+3.5 0 - lamp lamp_start
+35.5 0 - lamp lamp_1
+40 0 lokum_plate:gate_plate send the shell (Q) at the plate
+46.8 0 door_open:gate_door through the door
+53.7 3 - lamp lamp_2
+66.8 4.6 - the last balcony
+72.6 5.2 - roof 1
+78.8 5.6 - roof 2
+77.9 5.6 - lamp lamp_roofs
+86 5.2 - roof 3
+94.4 5.2 - roof 4
+97.7 2.6 - down by the awning 1
+99.9 0 - lamp lamp_3 (the forge)
+103.6 0 - the townsperson
+120.2 0 enter:seam_2 the seam house (E: the memory dungeon)
+303 0 in_dungeon the dungeon's entry
+304 0 - lamp dg_lamp_1 (the dungeon's entry lamp)
+305.2 0 lokum_plate:hall_a_plate send the shell (Q) at the plate
+311 0 door_open:hall_a_door through the door
+313 0 - the first fight
+318 5 gear up the gears
+306 5 pogo over the bulbs
+301.4 10 gear on the turning gear
+312 10 - the second fight (an elder)
+320.5 10 - lamp dg_lamp_2 (before the guardian)
+334 10 guardian the guardian beaten
+346 10 bell the Memory Bell (rung)
+352.5 10 leave the exit door (E: back to the house)
+133.9 0 bridge:time_bridge over the Time Bridge
+133.2 0 - lamp lamp_4
+142 0 - down the gallery
+147.9 0 door_open:gallery_gate through the gate (it answers Yanki Kesmesi)
+149.4 0 - lamp lamp_5 (before the keeper)
+159.3 0 keeper the keeper beaten
+167.9 0 gates_down through the east gate
+169.8 2.2 - tower ledge 1
+173.9 4.2 - tower ledge 2
+170 6.2 - tower ledge 3
+173.9 8.2 - tower ledge 4
+170 10.2 - tower ledge 5
+174.3 12 end the summit lamp (the end)

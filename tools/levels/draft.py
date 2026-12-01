@@ -147,11 +147,27 @@ def draw_schematic(cv, root, chapter, x0, x1, reach=None, waypoints=None):
             cv.text(0.5 * (g['a'][0] + g['b'][0]), g['a'][1] + 0.6, g['id'], fill=(30, 120, 70), small=True)
     for p in cb.get('platforms', []):
         a, b = p['a'], p['b']
-        t = p['travel']
         cv.line(a, b, (160, 110, 20), 4)
-        cv.dashed((a[0] + t[0], a[1] + t[1]), (b[0] + t[0], b[1] + t[1]), (160, 110, 20), 3)
-        cv.line((0.5 * (a[0] + b[0]), a[1]), (0.5 * (a[0] + b[0]) + t[0], a[1] + t[1]), (160, 110, 20), 1)
-        cv.text(0.5 * (a[0] + b[0]), a[1] - 0.5, 'gear (moves)', fill=(130, 90, 10), small=True)
+        if 'travel' in p:
+            t = p['travel']
+            cv.dashed((a[0] + t[0], a[1] + t[1]), (b[0] + t[0], b[1] + t[1]), (160, 110, 20), 3)
+            cv.line((0.5 * (a[0] + b[0]), a[1]), (0.5 * (a[0] + b[0]) + t[0], a[1] + t[1]), (160, 110, 20), 1)
+            cv.text(0.5 * (a[0] + b[0]), a[1] - 0.5, 'gear (moves)', fill=(130, 90, 10), small=True)
+        else:
+            # stage 2a: a turning gear: the path its middle follows (a circle, or an arc there and back)
+            for (px, py) in turning_path(p):
+                cv.circle(px, py, 2, fill=(160, 110, 20))
+            cv.circle(p['centre'][0], p['centre'][1], 3, outline=(160, 110, 20), width=1)
+            cv.text(0.5 * (a[0] + b[0]), a[1] - 0.5, 'turning gear (%s)' % p['path'], fill=(130, 90, 10), small=True)
+    # stage 2a: the warm columns (the chapter's, and the keeper's arena's while its fight is on) and cracked floors
+    for u in root.get('updrafts', []) + (cb.get('arena') or {}).get('updrafts', []):
+        cv.rect(u['x0'], -2.0, u['x1'], u['top_y'], outline=(230, 120, 40), width=2)
+        cv.text(0.5 * (u['x0'] + u['x1']), u['top_y'] + 0.3, 'warm column %.1f m/s' % u['up_speed'], fill=(190, 90, 20), small=True)
+    for bk in cb.get('breakables', []):
+        if bk['kind'] == 'cracked_floor':
+            w, h = bk.get('size', [2.0, 0.3])
+            x, y = bk['at']
+            cv.rect(x - 0.5 * w, y, x + 0.5 * w, y + h, fill=(200, 150, 110), outline=(150, 60, 30), width=2)
     for p in cb.get('plates', []):
         cv.rect(p['min'][0], p['min'][1], p['max'][0], p['max'][1] + 0.12, fill=(60, 170, 80))
         cv.text(0.5 * (p['min'][0] + p['max'][0]), p['max'][1] + 0.55, 'plate', fill=(30, 120, 50), small=True)
@@ -244,6 +260,18 @@ def draw_schematic(cv, root, chapter, x0, x1, reach=None, waypoints=None):
             cv.text(n['x'], n['y'], n['text'], fill=(60, 60, 60), small=True)
 
 
+def turning_path(p, n=24):
+    """The middle of a turning platform along its path (a circle, or an arc), n points."""
+    cx, cy = p['centre']
+    mx = 0.5 * (p['a'][0] + p['b'][0])
+    my = 0.5 * (p['a'][1] + p['b'][1])
+    r = math.hypot(mx - cx, my - cy)
+    a0 = math.degrees(math.atan2(my - cy, mx - cx))
+    sweep = float(p['sweep_deg']) if p.get('path') == 'arc' else (-360.0 if p.get('clockwise') else 360.0)
+    return [(cx + r * math.cos(math.radians(a0 + sweep * k / n)), cy + r * math.sin(math.radians(a0 + sweep * k / n)))
+            for k in range(n + 1)]
+
+
 def schematic(cid, out_dir, path=None, reach_rows=None, tag=''):
     desc, root, street, dungeon, chapter = load_chapter(cid, path=path)
     wps = chapter.waypoints
@@ -268,8 +296,8 @@ def schematic(cid, out_dir, path=None, reach_rows=None, tag=''):
     sheet.save(p)
     files.append(p)
     if dungeon.x1 > dungeon.x0:
-        cv = Canvas(dungeon.x0 - 1.0, dungeon.x1 + 1.0, -3.0, 16.5, 26, '%s - the memory dungeon (grandfather\'s workshop), x %.0f - %.0f m%s'
-                    % (desc['title'], dungeon.x0, dungeon.x1, tag))
+        cv = Canvas(dungeon.x0 - 1.0, dungeon.x1 + 1.0, -3.0, 16.5, 26, '%s - the memory dungeon (%s), x %.0f - %.0f m%s'
+                    % (desc['title'], desc.get('dungeon_name', 'grandfather\'s workshop'), dungeon.x0, dungeon.x1, tag))
         draw_schematic(cv, root, chapter, dungeon.x0 - 1.0, dungeon.x1 + 1.0, reach_rows,
                        [w for w in wps if dungeon.x0 - 1 <= w['x'] <= dungeon.x1 + 1])
         sheet = Image.new('RGB', (cv.im.width, cv.im.height + legend_h), (248, 246, 240))
@@ -311,6 +339,15 @@ SCENERY_BOX = {
     'terrace_4m': (4.0, -3.6, 0.0, -0.9, 1.5, '#C9A77C'), 'bridge_arch': (4.4, -3.6, 0.0, -0.9, 1.5, '#C2A074'),
     'cliff_end': (2.2, -5.0, 0.0, -0.9, 1.5, '#B8976C'), 'stairs_low': (2.4, -0.6, 0.6, -0.9, 1.5, '#BFA078'),
     'parapet': (1.6, 0.0, 0.95, -0.1, 0.1, '#7E5F42'), 'planter': (0.7, 0.0, 0.85, -0.3, 0.3, '#B5603A'),
+    # stage 2a (guesses from the old files' placements; the meshes live on the PC): Kapadokya and Kyoto
+    'arch_bridge': (4.4, -3.6, 0.0, -0.9, 1.5, '#C99A8A'), 'chimney_edge': (2.2, -5.0, 0.0, -0.9, 1.5, '#B88A7C'),
+    'ramp_4m': (4.0, -0.6, 0.6, -0.9, 1.5, '#C29C8C'), 'balustrade': (1.8, 0.0, 0.9, -0.1, 0.1, '#A07C6C'),
+    'amphora': (0.6, 0.0, 0.9, -0.3, 0.3, '#B06A48'),
+    'stone_lantern': (0.7, 0.0, 1.6, -0.3, 0.3, '#9A9488'), 'fern_cluster': (1.2, 0.0, 0.7, -0.5, 0.5, '#5E7A48'),
+    'fox_statue': (0.6, 0.0, 1.2, -0.3, 0.3, '#C8C0B0'), 'torii_gate': (3.4, 0.0, 4.2, -0.2, 0.2, '#B8402E'),
+    'torii_corridor': (8.0, 0.0, 3.6, -0.6, 0.6, '#B04A36'), 'maple_tree': (4.2, 0.0, 6.5, -1.6, 1.6, '#A8452E'),
+    'cedar_tree': (3.4, 0.0, 9.0, -1.4, 1.4, '#3E5A3E'), 'bamboo_grove': (5.0, 0.0, 11.0, -1.5, 1.5, '#6E8A4A'),
+    'temple_pavilion': (8.0, 0.0, 7.0, -2.5, 2.5, '#7A4A36'), 'waterfall': (6.0, -2.0, 14.0, -0.5, 0.5, '#9EB8C8'),
 }
 
 
@@ -391,6 +428,11 @@ def frame_items(root, chapter):
         items.append((p['min'][0], p['max'][0], p['min'][1], p['max'][1] + 0.05, -0.4, 0.4, (90, 110, 80), 'plate'))
     for p in cb.get('platforms', []):
         items.append((p['a'][0], p['b'][0], p['a'][1] - 0.3, p['a'][1], -0.6, 0.6, (150, 120, 50), 'gear'))
+    for b in cb.get('breakables', []):
+        if b['kind'] == 'cracked_floor':
+            w, h = b.get('size', [2.0, 0.3])
+            x, y = b['at']
+            items.append((x - 0.5 * w, x + 0.5 * w, y, y + h, -0.9, 1.5, (176, 140, 112), 'cracked'))
     for g in cb.get('geometry', []):
         if g['kind'] == 'bridge' and 'a' in g:
             items.append((g['a'][0], g['b'][0], g['a'][1] - 0.25, g['a'][1], -0.6, 0.8, (236, 214, 150), 'bridge'))
@@ -473,6 +515,14 @@ def draw_frame(root, chapter, her, ground, region, W=1600, H=900, distance=None,
             top = [cam.project((x0, y1, z1)), cam.project((x1, y1, z1)), cam.project((x1, y1, z0)), cam.project((x0, y1, z0))]
             d.polygon(top, fill=tuple(min(255, int(c * 1.12)) for c in col))
         d.polygon(quad, fill=col, outline=tuple(int(c * 0.7) for c in col))
+    # stage 2a: the warm columns (presentation in the game: the shell's shimmer and embers), outlined so a reader sees
+    # where the air lifts her; the keeper's only while its fight is on
+    for u in root.get('updrafts', []) + (root.get('combat', {}).get('arena') or {}).get('updrafts', []):
+        q = [cam.project((u['x0'], u['top_y'], 0.0)), cam.project((u['x1'], u['top_y'], 0.0)),
+             cam.project((u['x1'], u['top_y'] - 12.0, 0.0)), cam.project((u['x0'], u['top_y'] - 12.0, 0.0))]
+        for a, b in zip(q, q[1:] + q[:1]):
+            d.line([a, b], fill=(240, 150, 60), width=3)
+        d.text((q[0][0] + 6, q[0][1] + 6), 'warm column', fill=(240, 150, 60), font=font(16))
     # glows, bulbs, foes, Lokum, her
     for x, y, r, lit in glows:
         c = cam.project((x, y, 0.35))
