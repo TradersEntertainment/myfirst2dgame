@@ -212,6 +212,7 @@ struct PlayStepIo {
 struct PlayStepReport {
     bool held = false;                            // a screen or the forge's page held the fight
     bool frozen = false;                          // a hit-stop step
+    bool world_step = false;                      // the fight stepped (LabPlay::out() holds this step's events)
     PlayInteract interact = PlayInteract::None;   // what an E press did
     std::int32_t interact_subject = -1;           // the seam / region it did it with
     bool talk = false;                            // E asked the shell to open the townsperson's talk
@@ -267,9 +268,11 @@ public:
     void set_language(int language) { language_ = language == 1 ? 1 : 0; }
 
     // ---- the lab's calls ----
-    // A fresh start of the chapter's fight at the lab's restart (the body already placed at `start`): the geometry put
-    // into the lab's collision, every region's world built, her vessel full, Lokum at his start, the forge closed.
-    void begin(const PlayChapter& chapter, st::Collision& collision, const st::StrikeWorld& lamps, const st::BodyMotion& body);
+    // A fresh start of the chapter's fight at the lab's restart, before her body is placed at `start` (her checkpoint
+    // until she lights a lamp): the geometry put into the lab's collision (rows found again by their names when it holds
+    // them already: indices stay), every region's world built, her vessel full, Lokum at his start, the forge closed.
+    // The gear is kept (set_gear).
+    void begin(const PlayChapter& chapter, st::Collision& collision, st::Vec2 start);
     // The lab's collision was replaced (F5, the shell's set_strip): the geometry is put back into it as it stands.
     void adopt_collision(st::Collision& collision);
     // Whether this step's keys hold the fight (a screen, or the forge's page open). Never while her light is out (her
@@ -328,7 +331,6 @@ private:
     void move_platforms(st::Collision& collision);
     void place_her(PlayStepIo& io, st::Vec2 feet);
     std::int32_t region_at(float x) const;
-    void forge_keys(const PlayKeys& keys, bool down_edge);
 
     // data
     st::CombatData data_;

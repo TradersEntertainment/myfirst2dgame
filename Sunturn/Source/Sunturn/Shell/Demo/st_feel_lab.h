@@ -52,6 +52,7 @@
 #include "st_demo_replay.h"
 #include "st_lab_body.h"
 #include "st_lab_figure.h"
+#include "st_play.h"
 #include "st_rumble_page.h"
 
 namespace stdemo {
@@ -63,6 +64,10 @@ constexpr std::int64_t lab_ticks_per_step = 1000;            // the frame-time a
 constexpr std::int64_t lab_ticks_per_second = 120 * lab_ticks_per_step;
 constexpr std::int32_t feel_record_format = 4;               // written (the rework: + the up and dash letters U u A);
                                                              // formats 1 (phase A), 2 (phase B) and 3 (B.1) are still read
+// The integration (ruling 33): a record of a combat chapter names its probe (and that strip's hash), the fight's seed,
+// the gear (st_gear gear_record_text) and the abilities; its replay loads that probe's strip. Letters F R Q G M L
+// appended to the buttons (focus, wave, Lokum, forge, a screen open, back to the last lamp).
+constexpr std::int32_t feel_record_format_combat = 5;
 constexpr std::int32_t feel_record_format_a = 1;
 constexpr std::int32_t feel_record_format_b = 2;             // phase B before B.1 (no stick lines)
 constexpr std::int32_t feel_record_format_b1 = 3;            // B.1 (+ the stick at every strike press), before the rework
@@ -152,7 +157,19 @@ struct Strip {
     // Ruling 2 (2026-12-01): the chapter's combat switch, probe "lab" "combat": true. Off by default (the default strip
     // and the four records). The lab hands it to the body (st::BodyMotion::combat: ruling 7's arc lock reads it).
     bool combat = false;
+    // The integration (st_play.h): the probe's play data - the "combat" block, regions, seams, the townsperson, the
+    // updrafts (ruling 28: any chapter), the gate - read by read_probe_feel_value (empty on the default strip).
+    PlayChapter play;
+    // The probe's stem ("probe_chapter2"), set by whoever loads it (the shell, feel_tool): a combat record names it and
+    // its replay loads that probe's strip (ruling 33). "" unknown.
+    std::string probe;
+    // play_strip_hash of the strip as read_probe_feel_value read it (before the fight's geometry went into its
+    // collision): a combat record carries it and its replay checks it. 0: not read from a probe.
+    std::uint64_t probe_hash = 0;
 };
+
+// A combat record's strip check (ruling 33): FNV-1a 64 over the collision, the strike world and the play data.
+std::uint64_t play_strip_hash(const Strip& s);
 
 // The phase A strip (the numbers in the comment block of st_feel_lab.cpp).
 Strip default_strip();
@@ -470,6 +487,15 @@ struct LabInput {
     bool up_pressed = false;      // the lab reads it yet; W no longer jumps
     bool dash_pressed = false;    // ruling 6: the dash (Left Shift in a combat chapter; the walk key elsewhere): the
                                   // body's dash (st::BodyInput::dash_pressed)
+    // The integration (format-5 records; letters F R Q G M L appended). Read only in a combat chapter (st_play.h):
+    bool focus_held = false;      // F / pad Y held: focus, the heal (5.1)
+    bool wave_pressed = false;    // R / pad B: the sun-crescent wave (5.1)
+    bool lokum_pressed = false;   // Q / pad LT: Lokum's shell sent, or him called back (9)
+    bool forge_pressed = false;   // U (Tab's forge page): the forge at a lit lamp or the townsperson (8.2); on the open
+                                  // page it closes it
+    bool screen = false;          // a screen is open (title, book, pause, settings, talk, finale, a memory room): the
+                                  // fight holds (ruling 23). FeelLab::set_screen sets it on every step of a frame
+    bool back_pressed = false;    // the pause screen's "Son fenere don": back to the last lamp she lit (REWORK 2)
 };
 
 // The record letters of a LabInput's buttons, in their written order (format 4 appended U u A).
@@ -894,6 +920,28 @@ public:
     // where it is); a record replays with it off (no record format carries it yet: FeelReplay::begin).
     bool combat() const { return strip_.combat; }
     void set_combat(bool on);
+    // ---- the integration: the fight of a combat chapter (st_play.h; nothing of it runs with the switch off) ----
+    const LabPlay& play() const { return play_; }
+    // combat.json and gear.json (parsed); the compiled defaults until then. Takes effect at the next restart.
+    void set_play_data(const st::CombatData& data, const st::LokumTuning& lokum, const st::GearTuning& gear) {
+        play_.set_data(data, lokum, gear);
+    }
+    bool set_play_texts(std::string_view combat_json, std::string_view gear_json, std::vector<std::string>& messages) {
+        return play_.set_data_texts(combat_json, gear_json, messages);
+    }
+    // What she owns (the progress file's "gear"; a record's): the fight's numbers follow at once.
+    void set_gear(const st::Gear& g) { play_.set_gear(g); }
+    // The fight's seed (0: the chapter's); a record's replay sets its own. Takes effect at the next restart.
+    void set_play_seed(std::uint64_t seed) { play_.set_seed_override(seed); }
+    // Ruling 23: every screen (title, book, pause, settings, the townsperson's talk, the finale, a small memory room) stops
+    // the fight: while set, each step of update() carries LabInput::screen (recorded), and in a combat chapter nothing of
+    // the fight, her body or the strike advances (a hit-stop's hold, uncounted). The forge's page holds the fight by
+    // itself. Her light going out is the fight's own curtain (CombatOut::fade): the hold is ignored then, so she wakes.
+    void set_screen(bool open) { screen_open_ = open; }
+    bool screen() const { return screen_open_; }
+    // The east gate (the portal) as the strip lays it (st_play play_gate_point: lab.strip.gate, else the rightmost low
+    // safe floor of the street; no x limit). False: none.
+    bool gate_point(st::Vec2& out) const { return play_gate_point(strip_.play, strip_.collision, out); }
     // 6.6 Vurus donmasi (A8.5: recorded in a record's header; changes only which steps are frozen).
     void set_hitstop(st::HitstopSetting h) { fb_options_.hitstop = h; }
     st::HitstopSetting hitstop() const { return fb_options_.hitstop; }
@@ -1013,7 +1061,10 @@ public:
     bool goal_hint(std::string& text, st::Vec3& at) const;
     // The words of goal_lines and goal_hint: 0 Turkish (the default: the lines as they always were), 1 English. Presentation
     // only: no step, digest, record or rule reads it; the shell sets it every frame from the player's language.
-    void set_language(int language) { language_ = (language == 1) ? 1 : 0; }
+    void set_language(int language) {
+        language_ = (language == 1) ? 1 : 0;
+        play_.set_language(language_);   // the forge's page (presentation)
+    }
     int language() const { return language_; }
     // v1.0, Kapadokya's warm column: while on, and she is airborne inside [x0, x1] with her feet below top_y, each body
     // step ends by pushing her upward speed toward up_speed at accel m/s^2 (a slow sink, a soft rise). Off by default;
@@ -1075,6 +1126,9 @@ private:
     void count_goal();
     // frozen: a hit-stop step: the follow holds (only the kick and shake move it, A8.2).
     void step_camera(bool snap, bool frozen = false);
+    // The camera's x clamp: the strip's, or in a combat chapter the region she is in (presentation only).
+    float camera_lo() const { return strip_.combat ? play_.camera_x_lo(strip_.camera_x_lo) : strip_.camera_x_lo; }
+    float camera_hi() const { return strip_.combat ? play_.camera_x_hi(strip_.camera_x_hi) : strip_.camera_x_hi; }
     void reset_presentation();
 
     Strip strip_;
@@ -1152,6 +1206,15 @@ private:
     bool pending_hands_ = false;
     bool pending_up_ = false;        // the rework: the up and dash presses of a frame go to its first step
     bool pending_dash_ = false;
+    bool pending_wave_ = false;      // the integration: the wave, Lokum, forge and back presses of a frame (its first step)
+    bool pending_lokum_ = false;
+    bool pending_forge_ = false;
+    bool pending_back_ = false;
+    bool screen_open_ = false;       // set_screen (ruling 23): every step of a frame carries LabInput::screen
+    LabPlay play_;                   // the integration: the fight of a combat chapter (st_play.h)
+    // the fight's step in place of the body / strike / breath block of FeelLab::step (held: a screen or the forge's
+    // page holds it; frozen: a hit-stop step). returned: she was placed (a door, the last lamp, her wake)
+    void step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned);
     float pending_stick_x_ = 0.0f;   // R5: the stick of the frame a strike press came in (latched with it)
     float pending_stick_y_ = 0.0f;
     std::int32_t pending_jump_age_ = -1;   // steps since an unanswered jump press (latency measure)
@@ -1320,6 +1383,13 @@ struct FeelRecord {
     std::vector<FeelRecordEvent> events;
     std::vector<FeelStickPress> sticks;  // format 3 (R5): in order of step
     std::vector<LabGoalEvent> rounds;    // J5: the goal's rounds ("round" lines), in order of step
+    // format 5 (a combat chapter, ruling 33): "strip probe", "probe <stem> <hash>", "combat <seed>", "gear <json>",
+    // "abilities <key> ...". The replay loads that probe's strip and plays with that gear (never the progress file).
+    std::string probe;                   // the probe's stem
+    std::uint64_t probe_hash = 0;        // Strip::probe_hash of the strip it was made on
+    std::uint64_t seed = 0;              // the fight's seed
+    std::string gear;                    // st_gear gear_record_text (one-line JSON)
+    std::vector<std::string> abilities;  // the abilities it was played with (their keys; also in the gear)
     std::uint32_t step_count = 0;
     std::uint64_t final_digest = 0;
 
@@ -1378,6 +1448,11 @@ private:
     std::vector<FeelRecordEvent> events_;
     std::vector<FeelStickPress> sticks_;   // format 3 (R5)
     std::vector<LabGoalEvent> rounds_;     // J5
+    std::string probe_;                    // format 5 (a combat chapter)
+    std::uint64_t probe_hash_ = 0;
+    std::uint64_t seed_ = 0;
+    std::string gear_;
+    std::vector<std::string> abilities_;
     std::uint32_t steps_ = 0;
 };
 

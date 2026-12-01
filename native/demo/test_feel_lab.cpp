@@ -1073,7 +1073,9 @@ std::int32_t count_runs(const stdemo::FeelRecord& r, bool (*has)(const LabInput&
 // (probe "lab" "combat", off by default, carried by the body, forced off by a replay); and lab_digest's frozen list of
 // body keys (a later body field folded only while it differs from its default).
 void test_rework_input(Suite& s) {
-    s.expect(stdemo::lab_buttons_order() == "wdJjSsCcHhPUuA", "the letters: the eleven of formats 1-3 in place, then U, u, A");
+    // the integration (format 5) appended F R Q G M L after them: every older letter keeps its place
+    s.expect(stdemo::lab_buttons_order().substr(0, 14) == "wdJjSsCcHhPUuA" && stdemo::lab_buttons_order() == "wdJjSsCcHhPUuAFRQGML",
+             "the letters: the eleven of formats 1-3 in place, then U, u, A (then the integration's F R Q G M L)");
     s.expect(stdemo::feel_record_format == 4 && stdemo::feel_record_format_b1 == 3, "a session record is format 4; format 3 still reads");
     const LabFrameKeys none;
 

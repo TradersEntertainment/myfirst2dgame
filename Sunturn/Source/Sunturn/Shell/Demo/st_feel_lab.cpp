@@ -321,9 +321,11 @@ std::string_view arc_name(st::ArcKind a) {
 }
 
 // The record's letters in their written order; the rework (format 4) appended U (up pressed), u (up held) and A
-// (the dash pressed), so every older 'in' line reads as it always did.
+// (the dash pressed), so every older 'in' line reads as it always did; the integration (format 5) appended F (focus
+// held), R (the wave pressed), Q (Lokum pressed), G (the forge pressed: the U key), M (a screen is open) and L (back to
+// the last lamp pressed).
 std::string_view buttons_order() {
-    return "wdJjSsCcHhPUuA";
+    return "wdJjSsCcHhPUuAFRQGML";
 }
 
 std::string buttons_text(const LabInput& in) {
@@ -342,6 +344,12 @@ std::string buttons_text(const LabInput& in) {
     if (in.up_pressed) b += 'U';
     if (in.up_held) b += 'u';
     if (in.dash_pressed) b += 'A';
+    if (in.focus_held) b += 'F';
+    if (in.wave_pressed) b += 'R';
+    if (in.lokum_pressed) b += 'Q';
+    if (in.forge_pressed) b += 'G';
+    if (in.screen) b += 'M';
+    if (in.back_pressed) b += 'L';
     return b.empty() ? std::string("-") : b;
 }
 
@@ -349,6 +357,11 @@ std::string buttons_text(const LabInput& in) {
 // session recorded since the rework); formats 2 and 3 never do.
 bool format4_buttons(const LabInput& in) {
     return in.up_pressed || in.up_held || in.dash_pressed;
+}
+
+// A letter the integration added: only a format-5 record (a combat chapter) holds one.
+bool format5_buttons(const LabInput& in) {
+    return in.focus_held || in.wave_pressed || in.lokum_pressed || in.forge_pressed || in.screen || in.back_pressed;
 }
 
 bool read_buttons(std::string_view s, LabInput& in) {
@@ -366,6 +379,12 @@ bool read_buttons(std::string_view s, LabInput& in) {
     in.up_pressed = false;
     in.up_held = false;
     in.dash_pressed = false;
+    in.focus_held = false;
+    in.wave_pressed = false;
+    in.lokum_pressed = false;
+    in.forge_pressed = false;
+    in.screen = false;
+    in.back_pressed = false;
     if (s == "-") {
         return true;
     }
@@ -396,6 +415,12 @@ bool read_buttons(std::string_view s, LabInput& in) {
             case 'U': in.up_pressed = true; break;
             case 'u': in.up_held = true; break;
             case 'A': in.dash_pressed = true; break;
+            case 'F': in.focus_held = true; break;
+            case 'R': in.wave_pressed = true; break;
+            case 'Q': in.lokum_pressed = true; break;
+            case 'G': in.forge_pressed = true; break;
+            case 'M': in.screen = true; break;
+            case 'L': in.back_pressed = true; break;
             default: return false;
         }
     }
@@ -407,7 +432,24 @@ bool same_input(const LabInput& a, const LabInput& b) {
            a.jump_pressed == b.jump_pressed && a.strike_held == b.strike_held &&
            a.strike_pressed == b.strike_pressed && a.cap_held == b.cap_held && a.cap_pressed == b.cap_pressed &&
            a.hands_held == b.hands_held && a.hands_pressed == b.hands_pressed && a.pad == b.pad &&
-           a.up_held == b.up_held && a.up_pressed == b.up_pressed && a.dash_pressed == b.dash_pressed;
+           a.up_held == b.up_held && a.up_pressed == b.up_pressed && a.dash_pressed == b.dash_pressed &&
+           a.focus_held == b.focus_held && a.wave_pressed == b.wave_pressed && a.lokum_pressed == b.lokum_pressed &&
+           a.forge_pressed == b.forge_pressed && a.screen == b.screen && a.back_pressed == b.back_pressed;
+}
+
+// The integration: the keys a combat chapter reads beyond the body's.
+PlayKeys play_keys(const LabInput& in) {
+    PlayKeys k;
+    k.up = in.up_held;
+    k.up_pressed = in.up_pressed;
+    k.focus = in.focus_held;
+    k.wave = in.wave_pressed;
+    k.lokum = in.lokum_pressed;
+    k.forge = in.forge_pressed;
+    k.interact = in.hands_pressed;   // E (the lab's hands): in a combat chapter it interacts (talk, a seam house, a door)
+    k.back = in.back_pressed;
+    k.screen = in.screen;
+    return k;
 }
 
 // "up" (ruling 5) is not the body's: no rule reads it yet (the up-slash's aim is the combat layer's, later).
@@ -1110,6 +1152,9 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
         }
         s.world = w;
     }
+    // the integration (st_play.h): the fight's data, regions, seams, the townsperson, the updrafts (ground lamps join the
+    // strike world, named segments are found in the collision)
+    read_probe_play(root, s.collision, s.world, s.play, diag);
     LabCameraParams cam;
     if (const st::json::Value* lab = root.find("lab")) {
         st::json::Fields lf(*lab, diag, "lab");
@@ -1118,6 +1163,11 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
             float v2[2] = {s.start.x, s.start.y};
             if (f.floats("start", v2, 2, false)) {
                 s.start = st::Vec2{v2[0], v2[1]};
+            }
+            float gate[2] = {0.0f, 0.0f};
+            if (f.floats("gate", gate, 2, false)) {
+                s.play.has_gate = true;   // the east gate (the portal): data, not the old x < 160 m search
+                s.play.gate = st::Vec2{gate[0], gate[1]};
             }
             float z1[2] = {s.zone1_x0, s.zone1_x1};
             if (f.floats("zone1", z1, 2, false)) {
@@ -1180,9 +1230,21 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
     if (!diag.ok()) {
         return false;
     }
+    s.probe_hash = play_strip_hash(s);   // ruling 33: a combat record names the strip it was made on
     strip = s;
     camera = cam;
     return true;
+}
+
+std::uint64_t play_strip_hash(const Strip& s) {
+    lab_detail::Fnv d;
+    d.put(static_cast<std::int64_t>(collision_hash(s.collision)));
+    d.put(static_cast<std::int64_t>(strike_world_hash(s.world)));
+    d.put(static_cast<std::int64_t>(play_chapter_hash(s.play)));
+    d.put(s.combat ? 1 : 0);
+    d.bits(s.start.x);
+    d.bits(s.start.y);
+    return d.h;
 }
 
 // ---- pass K: the backdrop cards ----
@@ -1929,6 +1991,9 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
     body_.combat = strip_.combat;   // ruling 2 (place_body keeps it)
     held_cap_bonus_ = 0.0f;
     start_ = start;
+    if (strip_.combat) {
+        play_.begin(strip_.play, strip_.collision, start);   // the integration: the fight's world and its geometry
+    }
     st::place_body(body_, start, tuning_, strip_.collision);
     steps_ = 0;
     carry_ticks_ = 0;
@@ -1938,6 +2003,10 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
     pending_hands_ = false;
     pending_up_ = false;
     pending_dash_ = false;
+    pending_wave_ = false;
+    pending_lokum_ = false;
+    pending_forge_ = false;
+    pending_back_ = false;
     pending_jump_age_ = -1;
     air_start_x_ = body_.pos.x;
     air_start_y_ = body_.pos.y;
@@ -1999,11 +2068,21 @@ void FeelLab::reset_world() {
 void FeelLab::set_strip(const Strip& strip) {
     strip_ = strip;
     body_.combat = strip_.combat;
+    if (strip_.combat) {
+        // the integration: the fight's changing geometry is put back into the new collision as it stands (its rows found
+        // again by their names: an F5 reload or the shell's added Time Bridge keeps every index)
+        if (play_.begun()) {
+            play_.adopt_collision(strip_.collision);
+        } else {
+            play_.begin(strip_.play, strip_.collision, body_.pos);
+        }
+    }
 }
 
 void FeelLab::set_combat(bool on) {
     strip_.combat = on;
     body_.combat = on;
+    if (on && !play_.begun()) play_.begin(strip_.play, strip_.collision, body_.pos);   // switched on mid-session
 }
 
 void FeelLab::reset_presentation() {
@@ -2013,7 +2092,7 @@ void FeelLab::reset_presentation() {
     look_v_ = 0.0f;
     cam_vx_ = 0.0f;
     cam_vy_ = 0.0f;
-    cam_x_ = st::clamp_of(body_.pos.x, strip_.camera_x_lo, strip_.camera_x_hi);
+    cam_x_ = st::clamp_of(body_.pos.x, camera_lo(), camera_hi());
     cam_y_ = body_.pos.y;
     motion_ = LabMotion();
     advance_motion(st::BodyEvents());
@@ -2156,6 +2235,10 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     if (body_in.hands_pressed) pending_hands_ = true;
     if (body_in.up_pressed) pending_up_ = true;
     if (body_in.dash_pressed) pending_dash_ = true;
+    if (body_in.wave_pressed) pending_wave_ = true;
+    if (body_in.lokum_pressed) pending_lokum_ = true;
+    if (body_in.forge_pressed) pending_forge_ = true;
+    if (body_in.back_pressed) pending_back_ = true;
 
     // Integer time (lab_ticks_per_step ticks per 1/120 s step): no float drift decides a step count.
     carry_ticks_ += static_cast<std::int64_t>(std::round(frame_dt * static_cast<float>(lab_ticks_per_second)));   // <= 30000: exact in float
@@ -2179,12 +2262,21 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
         si.hands_pressed = pending_hands_;
         si.up_pressed = pending_up_;
         si.dash_pressed = pending_dash_;
+        si.wave_pressed = pending_wave_;
+        si.lokum_pressed = pending_lokum_;
+        si.forge_pressed = pending_forge_;
+        si.back_pressed = pending_back_;
+        si.screen = screen_open_;   // ruling 23: a screen open holds the fight on every step of the frame (recorded)
         pending_jump_ = false;
         pending_strike_ = false;
         pending_cap_ = false;
         pending_hands_ = false;
         pending_up_ = false;
         pending_dash_ = false;
+        pending_wave_ = false;
+        pending_lokum_ = false;
+        pending_forge_ = false;
+        pending_back_ = false;
         step(si, true);
     }
     // Phase B: the two motor levels of this frame (6.1, the per-motor maximum over its steps) go to the
@@ -2200,6 +2292,18 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
 }
 
 void FeelLab::step(const LabInput& in, bool keep_events) {
+    if (!strip_.combat && lab_detail::format5_buttons(in)) {
+        // the integration's keys mean nothing outside a combat chapter: dropped (a format-4 record never holds them)
+        LabInput plain = in;
+        plain.focus_held = false;
+        plain.wave_pressed = false;
+        plain.lokum_pressed = false;
+        plain.forge_pressed = false;
+        plain.screen = false;
+        plain.back_pressed = false;
+        step(plain, keep_events);
+        return;
+    }
     if (!keep_events) {
         event_count_ = 0;
         events_dropped_ = 0;
@@ -2233,7 +2337,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         breath_events_.clear();
         if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
                                in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed || in.up_held ||
-                               in.up_pressed || in.dash_pressed)) {
+                               in.up_pressed || in.dash_pressed || in.focus_held || in.wave_pressed || in.lokum_pressed ||
+                               in.forge_pressed || in.back_pressed)) {
             // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
             // so its glint would be spent while the game loads; the first input re-arms it (finding 28).
             glints_armed_ = true;
@@ -2249,8 +2354,14 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 }
             }
         }
-        const bool frozen = st::feedback_begin_step(fb_);
-        if (frozen) {
+        // the integration: a combat chapter's fight (st_play.h) in place of the block below; a screen open or the forge's
+        // page holds it whole (ruling 23: uncounted, the feedback's clock does not run)
+        const bool fight = strip_.combat;
+        const bool screen = fight && play_.holds(lab_detail::play_keys(in));
+        const bool frozen = screen || st::feedback_begin_step(fb_);
+        if (fight) {
+            step_play(in, ev, frozen, screen, returned);
+        } else if (frozen) {
             // A8.1: nothing moves, no gameplay timer runs; presses are buffered for after the freeze.
             // A4.2: a jump pressed during a vault is held by the strike even in a freeze (it never reaches the body)
             st::BodyInput held = bin;
@@ -2341,14 +2452,20 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         }
         step_pigeon(frozen);
         st::FeedbackStepInput fin;
-        st::feedback_end_step(fb_, feedback_p_, fb_options_, fin, fb_out_);
+        if (screen) {
+            fb_out_ = st::FeedbackOut();
+            fb_out_.frozen = true;   // the drawing holds as in a hit-stop; no freeze is counted (measures below)
+        } else {
+            st::feedback_end_step(fb_, fight ? play_.feedback_numbers(feedback_p_) : feedback_p_, fb_options_, fin, fb_out_);
+        }
         if (trace_ != nullptr) {
             st::append_body_trace(*trace_, body_, bin, ev);
             st::append_strike_trace(*trace_, strike_, strike_events_);
             st::append_breath_trace(*trace_, breath_, breath_events_);
             st::append_feedback_trace(*trace_, fb_out_);
+            if (fight) play_.append_trace(*trace_);
         }
-        measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
+        if (!screen) measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
         for (std::int32_t i = 0; i < fb_out_.cue_count; ++i) {
             const st::FeedbackCue& c = fb_out_.cues[static_cast<std::size_t>(i)];
             if (c.kind == st::FeedbackCueKind::Flash && c.point >= 0 && static_cast<std::size_t>(c.point) < flash_left_.size()) {
@@ -2391,7 +2508,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         measures_.frame_low_max = st::max_of(measures_.frame_low_max, fb_out_.low);     // what a frame of this step sends
         measures_.frame_high_max = st::max_of(measures_.frame_high_max, fb_out_.high);
         if (fb_out_.freeze_started > 0) ++measures_.freezes;
-        if (fb_out_.frozen) ++measures_.frozen_steps;
+        if (fb_out_.frozen && !screen) ++measures_.frozen_steps;
         // after feedback_end_step the step just run is recorded: the last 120 steps include it (counting
         // its frozen flag again on top of a 119-step window counted it twice)
         measures_.max_frozen_in_120 = st::max_of(measures_.max_frozen_in_120, st::feedback_frozen_in_window(fb_, 120));
@@ -2406,7 +2523,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
     }
     goal_event_now_ = false;
     if (strike_on_) {
-        step_goal(in, returned, fb_out_.frozen);   // J5
+        // J5 (a combat chapter's placements are a door or her wake, never "again": its lamps are never laid out anew)
+        step_goal(in, returned && !strip_.combat, fb_out_.frozen);
     }
     if (preset_flash_steps_ > 0) {
         --preset_flash_steps_;
@@ -3534,11 +3652,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
         frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - cp.dead_up), st::clamp01(show_.camera_rise() / 0.55f));
     }
-    const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
+    const float x_target = st::clamp_of(b.pos.x + look_target, camera_lo(), camera_hi());
     if (snap) {
         look_ = look_target;
         look_v_ = 0.0f;
-        cam_x_ = st::clamp_of(b.pos.x + look_, strip_.camera_x_lo, strip_.camera_x_hi);
+        cam_x_ = st::clamp_of(b.pos.x + look_, camera_lo(), camera_hi());
         cam_vx_ = 0.0f;
         cam_y_ = frame_y;
         cam_vy_ = 0.0f;
@@ -3552,6 +3670,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     LabCameraView& v = camera_;
     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
+    if (strike_on_ && strip_.combat && play_.begun()) {
+        // the fight's own kick (5.2: 0.08 m along the strike, gone in 0.12 s; it holds in a freeze), grown with the
+        // distance so its size on the screen stays (ruling 4: x D / 15.8)
+        kick = kick + play_.out().camera_kick * (cp.distance / 15.8f);
+    }
     // J4: phase A has no feedback layer: the hard landing's nudge of ACTION 6.3 (3 cm down, the same number as
     // st_feedback's kick_hard_landing, back over 10 steps) is the lab's own here
     if (!strike_on_ && motion_.nudge_age < lab_detail::nudge_steps) {
@@ -3960,7 +4083,10 @@ void FeelLab::set_updraft(bool on, float x0, float x1, float top_y, float up_spe
 }
 
 void FeelLab::apply_updraft() {
-    if (!updraft_on_ || body_.phase != st::BodyPhase::Airborne) {
+    // ruling 28: the chapter's warm columns are its data (probe "updrafts"), stepped by the lab in live play and in its
+    // records alike; the shell's live column (set_updraft) only acts where the chapter has none
+    for (const st::ArenaUpdraft& u : strip_.play.updrafts) apply_play_updraft(body_, u);
+    if (!strip_.play.updrafts.empty() || !updraft_on_ || body_.phase != st::BodyPhase::Airborne) {
         return;
     }
     if (body_.pos.x < updraft_x0_ || body_.pos.x > updraft_x1_ || body_.pos.y > updraft_top_y_) {
@@ -3969,6 +4095,42 @@ void FeelLab::apply_updraft() {
     if (body_.vel.y < updraft_up_speed_) {
         body_.vel.y = st::min_of(updraft_up_speed_, body_.vel.y + updraft_accel_ * st::body_step_dt);
     }
+}
+
+// The integration (st_play.h): a combat chapter's step - the seam's order around the lab's body, strike, breath and
+// feedback - or its hold behind a screen or the forge's page.
+void FeelLab::step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned) {
+    PlayStepIo io;
+    io.body = &body_;
+    io.tuning = &tuning_;
+    io.collision = &strip_.collision;
+    io.strike = &strike_;
+    io.strike_world = &world_;
+    io.strike_numbers = &strike_p_;
+    io.fb = &fb_;
+    io.feedback_numbers = &feedback_p_;
+    io.breath = &breath_;
+    io.breath_events = &breath_events_;
+    io.strike_events = &strike_events_;
+    io.body_events = &ev;
+    st::ArenaUpdraft live;
+    if (updraft_on_) {
+        live.x0 = updraft_x0_;
+        live.x1 = updraft_x1_;
+        live.top_y = updraft_top_y_;
+        live.up_speed = updraft_up_speed_;
+        live.accel = updraft_accel_;
+        io.live_updraft = &live;
+    }
+    io.held_cap_bonus = held_cap_bonus_;
+    io.body_in = lab_detail::body_input(in);
+    io.keys = lab_detail::play_keys(in);
+    if (held) {
+        play_.hold(io);
+    } else {
+        play_.step(io, frozen);
+    }
+    returned = io.placed;
 }
 
 void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
@@ -4573,20 +4735,14 @@ void FeelLab::world_view(LabWorldView& v) const {
     // ---- Radiant East Chapter Portal Gate (blooms once all chapter lamps are lit!) ----
     if (goal_.stage == GoalStage::Done) {
         const float t_sec = static_cast<float>(steps_) * lab_step_s;
-        float portal_x = -1.0e9f;
-        float portal_y = 0.15f;
-        for (const st::CollisionSegment& seg : strip_.collision.segments) {
-            if (seg.kind == st::SegmentKind::Ground && seg.safe && seg.a.y < 3.5f && std::fabs(seg.a.y - seg.b.y) < 0.08f) {
-                const float mx = st::max_of(seg.a.x, seg.b.x);
-                if (mx > portal_x && mx < 160.0f) {
-                    portal_x = mx - 0.85f;
-                    portal_y = seg.a.y;
-                }
-            }
+        // the east gate: the chapter's data (lab.strip.gate) or the rightmost low safe floor of its street, with no x
+        // limit (the integration: the old x < 160 m search went; chapters are 150 - 180 m long)
+        st::Vec2 gate{101.8f, 0.15f};
+        if (!gate_point(gate)) {
+            gate = st::Vec2{101.8f, 0.15f};
         }
-        if (portal_x < -1.0e8f) {
-            portal_x = 101.8f;
-        }
+        const float portal_x = gate.x;
+        const float portal_y = gate.y;
         const float pulse = 0.85f + 0.15f * std::sin(t_sec * 4.2f);
         add_glow(LabGlowKind::Ribbon, st::Vec3{portal_x, portal_y + 1.35f, strip_.collision.plane_z - 0.15f},
                  0.95f, 1.0f, 0.84f, 0.35f, 12.0f * pulse, 2.5f);
@@ -5111,6 +5267,13 @@ std::uint64_t lab_digest(const FeelLab& lab) {
             d.milli(ss.vault_ground_y);
             d.put(ss.vault_jump);
         }
+        // the integration: a combat chapter's fight (st_play.h; integers only, as above), its Rng state included
+        // (ruling 27). Never folded with the switch off: the four records keep their digests.
+        if (lab.strip().combat && lab.play().begun()) {
+            std::uint64_t h = d.h;
+            lab.play().fold_digest(h);
+            d.h = h;
+        }
     }
     return d.h;
 }
@@ -5129,6 +5292,9 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
         d.put(lab.pigeon_wait());
         d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
         d.put(lab.hands_carried() ? 1 : 0);
+        if (lab.strip().combat && lab.play().begun()) {
+            d.put(static_cast<std::int64_t>(lab.play().exact_digest()));   // the integration: the core's own digests
+        }
     }
     return d.h;
 }
@@ -5740,6 +5906,26 @@ void FeelRecorder::begin(const FeelLab& lab, std::string_view session) {
     hitstop_ = lab.hitstop();
     const bool same_world = format_ < 2 || strike_world_hash(lab.strip().world) == strike_world_hash(default_strip().world);
     strip_ = (collision_equal(lab.strip().collision, default_strip().collision, why) && same_world) ? "defaults" : "custom";
+    probe_.clear();
+    probe_hash_ = 0;
+    seed_ = 0;
+    gear_.clear();
+    abilities_.clear();
+    if (lab.strike_layer() && lab.strip().combat) {
+        // ruling 33: a combat chapter's record names its probe (and that strip's hash), the fight's seed, the gear and the
+        // abilities; its replay loads that probe's strip and plays with that gear
+        format_ = feel_record_format_combat;
+        strip_ = "probe";
+        probe_ = lab_detail::valid_word(lab.strip().probe) ? lab.strip().probe : std::string("unnamed");
+        probe_hash_ = lab.strip().probe_hash;
+        seed_ = lab.play().seed();
+        gear_ = st::gear_record_text(lab.play().gear());
+        for (std::size_t a = 0; a < st::ability_count; ++a) {
+            if ((lab.play().gear().abilities & st::ability_bit(static_cast<st::AbilityId>(a))) != 0u) {
+                abilities_.push_back(std::string(st::ability_key(static_cast<st::AbilityId>(a))));
+            }
+        }
+    }
     session_ = lab_detail::valid_word(session) ? std::string(session) : std::string("session");
     feel_hash_ = lab.feel_hash();
     preset_ = lab.preset().empty() ? std::string("-") : lab.preset();
@@ -5764,6 +5950,11 @@ void FeelRecorder::begin_like(const FeelRecord& record) {
     hitstop_ = record.hitstop;
     strike_events_.clear();
     strip_ = record.strip;
+    probe_ = record.probe;
+    probe_hash_ = record.probe_hash;
+    seed_ = record.seed;
+    gear_ = record.gear;
+    abilities_ = record.abilities;
     session_ = record.session;
     feel_hash_ = record.feel_hash;
     preset_ = record.preset;
@@ -5838,6 +6029,23 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     using replay_detail::put_int;
     using replay_detail::put_uint;
     std::string s;
+    if (format_ >= 5) {
+        s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 5 (a combat chapter: the integration).\n";
+        s += "#\n";
+        s += "# Format 4 as written below, with (ruling 33):\n";
+        s += "#   strip probe                    the record was made on a probe's strip, not the default one\n";
+        s += "#   probe <stem> <hash>            the probe (Content/Sunturn/Data/<stem>.json) and stdemo::play_strip_hash of\n";
+        s += "#                                  its strip: the replay loads that probe and checks the hash\n";
+        s += "#   combat <seed>                  the fight's seed (the regions' worlds' Rng, ruling 27)\n";
+        s += "#   gear <json>                    what she owned (st::gear_record_text): the replay plays with it, never\n";
+        s += "#                                  with the progress file\n";
+        s += "#   abilities <key> ...            the abilities she had ('-' none; they are in the gear too)\n";
+        s += "# and six button letters after A, in this order:\n";
+        s += "#   F focus held, R the wave pressed, Q Lokum pressed, G the forge pressed (the U key), M a screen is open\n";
+        s += "#   (the fight holds: ruling 23), L back to the last lamp pressed (the pause screen's 'Son fenere don')\n";
+        s += "# H (E) interacts in a combat chapter: talk, a seam house's door, a dungeon's exit (nearest first).\n";
+        s += "#\n";
+    }
     if (format_ >= 4) {
         s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).\n";
         s += "#\n";
@@ -5917,6 +6125,16 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
     if (format_ >= 2) {
         s += "hitstop ";
         s += std::string(st::hitstop_setting_name(hitstop_));
+        s += "\n";
+    }
+    if (format_ >= feel_record_format_combat) {
+        s += "probe " + probe_ + " ";
+        put_hex64(s, probe_hash_);
+        s += "\ncombat ";
+        put_hex64(s, seed_);
+        s += "\ngear " + gear_ + "\nabilities";
+        if (abilities_.empty()) s += " -";
+        for (const std::string& a : abilities_) s += " " + a;
         s += "\n";
     }
     s += "session " + session_ + "\n";
@@ -6087,6 +6305,8 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
     std::uint32_t want_sevs = 0;
     std::uint32_t want_sticks = 0;
     bool have_hitstop = false;
+    bool have_combat_seed = false;   // format 5
+    bool have_abilities = false;
     std::uint32_t tunes_left = 0;
     std::vector<FeelTune>* tune_target = nullptr;
     std::int32_t line_no = 0;
@@ -6123,9 +6343,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
                 return fail(err, line_no, "not a feel lab record (the first line must be 'sunturn_feel_replay 1')");
             }
             if (!read_i32(tk.t[1], version) ||
-                (version != feel_record_format && version != feel_record_format_b1 && version != feel_record_format_b &&
-                 version != feel_record_format_a)) {
-                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2, 3 and 4)");
+                (version != feel_record_format_combat && version != feel_record_format && version != feel_record_format_b1 &&
+                 version != feel_record_format_b && version != feel_record_format_a)) {
+                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2, 3, 4 and 5)");
             }
             out.format = version;
             have_header = true;
@@ -6163,10 +6383,54 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             return fail(err, line_no, "'tune' line without a 'tunes' or 'retune' count above it");
         }
         if (key == "strip") {
-            if (tk.n != 2 || tk.t[1] != "defaults") {
-                return fail(err, line_no, "'strip' must be 'strip defaults' (records are made on the default strip)");
+            const bool combat = out.format >= feel_record_format_combat;
+            if (tk.n != 2 || tk.t[1] != (combat ? "probe" : "defaults")) {
+                return fail(err, line_no,
+                            combat ? "'strip' must be 'strip probe' in a format-5 record (a combat chapter's probe)"
+                                   : "'strip' must be 'strip defaults' (records are made on the default strip)");
             }
             out.strip = std::string(tk.t[1]);
+            continue;
+        }
+        if (key == "probe") {
+            if (out.format < feel_record_format_combat || tk.n != 3 || !lab_detail::valid_word(tk.t[1]) ||
+                !read_hex64(tk.t[2], out.probe_hash) || !out.probe.empty()) {
+                return fail(err, line_no, "'probe' must be 'probe <stem> <16 hex digits>' (once, format 5)");
+            }
+            out.probe = std::string(tk.t[1]);
+            continue;
+        }
+        if (key == "combat") {
+            if (out.format < feel_record_format_combat || tk.n != 2 || !read_hex64(tk.t[1], out.seed) || have_combat_seed) {
+                return fail(err, line_no, "'combat' must be 'combat <16 hex digits>' (the fight's seed; once, format 5)");
+            }
+            have_combat_seed = true;
+            continue;
+        }
+        if (key == "gear") {
+            // the rest of the line is st::gear_record_text's one-line JSON (read back with gear_from_record_text)
+            const std::size_t at = line.find("gear");
+            const std::string_view rest = at == std::string_view::npos ? std::string_view() : st::trim(line.substr(at + 4));
+            st::Gear g;
+            std::vector<std::string> warnings;
+            if (out.format < feel_record_format_combat || rest.empty() || !out.gear.empty() ||
+                !st::gear_from_record_text(rest, g, warnings)) {
+                return fail(err, line_no, "'gear' must be 'gear <st::gear_record_text>' (once, format 5)");
+            }
+            out.gear = std::string(rest);
+            continue;
+        }
+        if (key == "abilities") {
+            if (out.format < feel_record_format_combat || tk.n < 2 || have_abilities) {
+                return fail(err, line_no, "'abilities' must be 'abilities <key> ...' or 'abilities -' (once, format 5)");
+            }
+            for (std::size_t i = 1; i < tk.n; ++i) {
+                st::AbilityId a = st::AbilityId::EmberDash;
+                if (tk.n == 2 && tk.t[1] == "-") break;
+                if (!st::ability_from_key(tk.t[i], a)) return fail(err, line_no, "'abilities': an unknown ability");
+                out.abilities.push_back(std::string(tk.t[i]));
+            }
+            have_abilities = true;
             continue;
         }
         if (key == "hitstop") {
@@ -6247,6 +6511,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             !have_tunes) {
             return fail(err, line_no, "'strip', 'session', 'feel', 'preset', 'start', 'tunes' and 'counts' must come before the data");
         }
+        if (out.format >= feel_record_format_combat && (out.probe.empty() || !have_combat_seed || out.gear.empty() || !have_abilities)) {
+            return fail(err, line_no, "a format-5 record names its 'probe', 'combat' seed, 'gear' and 'abilities' before the data");
+        }
         if (key == "in") {
             FeelRun r;
             if (tk.n != 4 || !read_u32(tk.t[1], r.count) || r.count == 0 || !read_float(tk.t[2], r.in.move) ||
@@ -6258,6 +6525,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
             }
             if ((out.format == 2 || out.format == 3) && lab_detail::format4_buttons(r.in)) {
                 return fail(err, line_no, "the button letters U, u and A belong to format 4 records (and phase A's format 1)");
+            }
+            if (out.format < feel_record_format_combat && lab_detail::format5_buttons(r.in)) {
+                return fail(err, line_no, "the button letters F, R, Q, G, M and L belong to format 5 records (a combat chapter)");
             }
             r.first = out.step_count;
             if (static_cast<std::uint64_t>(out.step_count) + r.count > want_steps) {
@@ -6433,6 +6703,31 @@ bool FeelReplay::begin(const FeelRecord& record, FeelLab& lab, float tolerance, 
     event_mismatches_ = 0;
     mismatch_count_ = 0;
     final_ok_ = false;
+    if (record.format >= feel_record_format_combat) {
+        // ruling 33: a combat chapter's record replays on its probe's strip (the caller loads it: the shell by
+        // -SunturnProbeFile, feel_tool from the data folder), with its gear and seed, never the progress file
+        if (!lab.strip().combat || lab.strip().probe_hash != record.probe_hash) {
+            why = "this record was made on " + record.probe + " (strip " + replay_hex(record.probe_hash) +
+                  "); load that probe first (this strip is " + replay_hex(lab.strip().probe_hash) +
+                  (lab.strip().combat ? ")" : ", and not a combat chapter)");
+            record_ = nullptr;
+            return false;
+        }
+        st::Gear gear;
+        std::vector<std::string> warnings;
+        st::gear_from_record_text(record.gear, gear, warnings);
+        lab.set_strike_layer(true);
+        lab.set_hitstop(record.hitstop);
+        lab.set_gear(gear);
+        lab.set_play_seed(record.seed);
+        const std::string_view preset = record.preset == "-" ? std::string_view("") : std::string_view(record.preset);
+        lab.restart(record.start_body(), record.start_strike(), record.start_feedback(), preset, record.start);
+        check_marks(lab);
+        while (next_retune_ < record.retunes.size() && record.retunes[next_retune_].at == 0u) {
+            apply_retune(lab, record.retunes[next_retune_++]);
+        }
+        return true;
+    }
     if (record.strip != "defaults" || !collision_equal(lab.strip().collision, default_strip().collision, why)) {
         if (why.empty()) {
             why = "the record was not made on the default strip";
