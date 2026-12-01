@@ -9,7 +9,10 @@ normalised as git would store them (manifest.json was CRLF on the PC). No GLB, i
 The four creatures it draws (pk_enemy_moth, pk_enemy_crab, pk_enemy_crow, pk_boss_warden) are recorded in
 docs/legal/GENERATIONS.md section 9; their GLBs stay on the PC.
 
-To read it applied, on a clean checkout of 75d53b1:  git apply docs/handoff/wip/combat_prototype_pc.patch
+To read it applied: copy this file out of a commit that has it, then apply it to a clean 75d53b1 tree, e.g.
+  git show HEAD:docs/handoff/wip/combat_prototype_pc.patch > /tmp/combat_prototype_pc.patch
+  git worktree add --detach ../combat_proto 75d53b1 && git -C ../combat_proto apply /tmp/combat_prototype_pc.patch
+(The file is kept byte-exact with LF line endings by .gitattributes; a CRLF copy does not apply cleanly.)
 
 diff --git a/Sunturn/Paketle.bat b/Sunturn/Paketle.bat
 index 928de3b..0ed210b 100644
