@@ -293,8 +293,10 @@ void test_probe_feel_json(Suite& s) {
     stdemo::LabCameraParams cc1;
     std::vector<std::string> mc1;
     s.expect(stdemo::read_probe_feel(ch1, c1, cc1, mc1) && mc1.empty(), "chapter I reads without error or message" + (mc1.empty() ? std::string() : ": " + mc1[0]));
-    s.expect(stdemo::strike_world_hash(c1.world) == stdemo::strike_world_hash(stdemo::default_strip().world),
-             "chapter I's zone 2 (\"strike\") is the compiled one (the generator owns it)");
+    // the content pass (2026-12-01): chapter I's strike world is its own (tools/levels builds it; its tests:
+    // native/demo/test_chapters.cpp); the lab's zone 2 is probe_lab.json's
+    s.expect(c1.world.lamps.size() >= 6 && stdemo::strike_world_hash(c1.world) != stdemo::strike_world_hash(stdemo::default_strip().world),
+             "chapter I's \"strike\" is the chapter's own (its lamps), not the lab's zone 2");
     s.expect(cc1.distance == d.distance && cc1.dead_up == d.dead_up && cc1.dead_down == d.dead_down,
              "chapter I frames at the rework's 19 m with the 2.3 / 0.4 m dead zone");
 }
@@ -1073,7 +1075,9 @@ std::int32_t count_runs(const stdemo::FeelRecord& r, bool (*has)(const LabInput&
 // (probe "lab" "combat", off by default, carried by the body, forced off by a replay); and lab_digest's frozen list of
 // body keys (a later body field folded only while it differs from its default).
 void test_rework_input(Suite& s) {
-    s.expect(stdemo::lab_buttons_order() == "wdJjSsCcHhPUuA", "the letters: the eleven of formats 1-3 in place, then U, u, A");
+    // the integration (format 5) appended F R Q G M L after them: every older letter keeps its place
+    s.expect(stdemo::lab_buttons_order().substr(0, 14) == "wdJjSsCcHhPUuA" && stdemo::lab_buttons_order() == "wdJjSsCcHhPUuAFRQGML",
+             "the letters: the eleven of formats 1-3 in place, then U, u, A (then the integration's F R Q G M L)");
     s.expect(stdemo::feel_record_format == 4 && stdemo::feel_record_format_b1 == 3, "a session record is format 4; format 3 still reads");
     const LabFrameKeys none;
 
@@ -1191,16 +1195,18 @@ void test_rework_input(Suite& s) {
         s.expect(false, "--data <Content/Sunturn/Data> is needed");
         return;
     }
+    // (the content pass, 2026-12-01: chapter I's probe_feel.json is a combat chapter now; the lab's own probe_lab.json
+    // is the strip without the switch)
     std::string probe;
-    s.expect(read_file(g_data_dir + "/probe_feel.json", probe), "probe_feel.json is readable");
+    s.expect(read_file(g_data_dir + "/probe_lab.json", probe), "probe_lab.json is readable");
     stdemo::Strip plain;
     stdemo::LabCameraParams cam;
     std::vector<std::string> msgs;
     s.expect(stdemo::read_probe_feel(probe, plain, cam, msgs) && !plain.combat && !stdemo::default_strip().combat,
-             "combat is off by default (the default strip, probe_feel.json)");
+             "combat is off by default (the default strip, probe_lab.json)");
     std::string with = probe;
     const std::size_t lp = with.find("\"lab\": {");
-    s.expect(lp != std::string::npos, "probe_feel.json has its \"lab\" section");
+    s.expect(lp != std::string::npos, "probe_lab.json has its \"lab\" section");
     if (lp == std::string::npos) return;
     with.insert(lp + 8, "\n    \"combat\": true,");
     stdemo::Strip fight;

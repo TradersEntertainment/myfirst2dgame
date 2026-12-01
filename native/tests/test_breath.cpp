@@ -821,3 +821,36 @@ ST_TEST(vault_A4_1_running_off_a_lip_during_the_pivot_leaves_at_once) {
     ST_EXPECT(launched);
     ST_EXPECT(lowest > -0.01f);
 }
+
+// The integration (REWORK 15.11): an airborne hit on a foe and a pogo bounce are links of the breath (st_combat marks
+// them; the loop hands them to breath_link_external after step_breath): a different thing links, the same thing again is
+// a repeat (A7.3), a grounded hit never links, a dead breath takes nothing, the fourth link is an answer (A7.7) and the
+// run cap grows with the count (A7.6).
+ST_TEST(breath_15_11_the_fights_links) {
+    const Feel f = feel_defaults();
+    BreathState s;
+    init_breath(s);
+    BodyMotion body;
+    BreathEvents out;
+    breath_link_external(s, body, -1000, Vec2{1.0f, 2.0f}, true, f.body, f.strike, out);
+    ST_EXPECT_EQ(s.links, 0);   // no breath alive: nothing
+    ST_EXPECT_EQ(out.count, 0);
+    s.alive = true;
+    breath_link_external(s, body, -1000, Vec2{1.0f, 2.0f}, false, f.body, f.strike, out);
+    ST_EXPECT_EQ(s.links, 0);   // grounded: never a link
+    breath_link_external(s, body, -1000, Vec2{1.0f, 2.0f}, true, f.body, f.strike, out);
+    ST_EXPECT_EQ(s.links, 1);
+    ST_EXPECT(out.count == 1 && out.items[0].kind == BreathEventKind::Link && out.items[0].point == -1000);
+    ST_EXPECT(s.stretch_linked);
+    breath_link_external(s, body, -1000, Vec2{1.0f, 2.0f}, true, f.body, f.strike, out);
+    ST_EXPECT_EQ(s.links, 1);   // A7.3: the same thing again
+    ST_EXPECT(out.items[1].kind == BreathEventKind::Repeat);
+    breath_link_external(s, body, -1001, Vec2{1.0f, 2.0f}, true, f.body, f.strike, out);
+    breath_link_external(s, body, 5, Vec2{1.0f, 2.0f}, true, f.body, f.strike, out);   // a strike point's key is its own
+    out.clear();
+    breath_link_external(s, body, -2000, Vec2{1.0f, 2.0f}, true, f.body, f.strike, out);
+    ST_EXPECT_EQ(s.links, 4);
+    ST_EXPECT(out.count == 2 && out.items[1].kind == BreathEventKind::Answer && out.items[1].links == 4);
+    ST_EXPECT(body.run_cap_bonus == run_cap_bonus_for_links(f.body, 4) && s.cap_bonus == body.run_cap_bonus);
+    ST_EXPECT(s.ribbon == breath_ribbon_length(f.strike, 4));
+}

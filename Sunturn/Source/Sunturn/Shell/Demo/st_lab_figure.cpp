@@ -2469,6 +2469,70 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
         at(ch_hand2) = 0.0f;
     }
 
+    // the rework (ruling 31): the fight's acts that are not sweeps, procedural first poses (presentation only; the
+    // animation pass with the blind jury polishes them): the hurt throws her back, arms up; focus kneels on one knee with
+    // the staff planted upright before her in both hands; her light out kneels on both knees, head bowed, the staff
+    // leaning from her hand; the wave thrusts the staff ahead in both hands from a lunge
+    if (f.kind == PoseKind::Hurt) {
+        at(ch_hip_h) = 0.92f;
+        at(ch_hip_x) = -0.04f;
+        at(ch_pitch) = -16.0f * deg;
+        at(ch_bend_lo) = -6.0f * deg;
+        at(ch_bend_hi) = -8.0f * deg;
+        at(ch_twist) = 0.0f;
+        at(ch_ctwist) = 0.0f;
+        at(ch_neck) = 6.0f * deg;
+        at(ch_head_p) = -20.0f * deg;
+        leg(lead_, 30.0f, 40.0f, 0.0f);
+        leg(1 - lead_, -12.0f, 30.0f, -10.0f);
+        arm(0, 120.0f, 30.0f, 40.0f);
+        arm(1, 70.0f, 20.0f, 50.0f);
+        at(ch_pole) = 60.0f * deg;
+        at(ch_hand2) = 0.0f;
+    } else if (f.kind == PoseKind::Focus || f.kind == PoseKind::LightOut) {
+        const bool out = f.kind == PoseKind::LightOut;
+        at(ch_hip_h) = out ? 0.42f : 0.55f;
+        at(ch_hip_x) = 0.04f;
+        at(ch_pitch) = (out ? 30.0f : 8.0f) * deg;
+        at(ch_bend_lo) = (out ? 14.0f : 4.0f) * deg;
+        at(ch_bend_hi) = (out ? 18.0f : 6.0f) * deg;
+        at(ch_twist) = 0.0f;
+        at(ch_ctwist) = 0.0f;
+        at(ch_neck) = (out ? 12.0f : 2.0f) * deg;
+        at(ch_head_p) = (out ? 40.0f : 12.0f) * deg;
+        if (out) {
+            leg(lead_, 95.0f, 125.0f, 0.0f);
+            leg(1 - lead_, 88.0f, 125.0f, 0.0f);
+            arm(0, 10.0f, 10.0f, 10.0f);
+            arm(1, 15.0f, 12.0f, 15.0f);
+            at(ch_pole) = 150.0f * deg;
+            at(ch_hand2) = 0.0f;
+        } else {
+            leg(lead_, 80.0f, 95.0f, -5.0f);
+            leg(1 - lead_, -15.0f, 115.0f, -40.0f);
+            arm(0, 55.0f, 10.0f, 60.0f);
+            arm(1, 50.0f, 12.0f, 55.0f);
+            at(ch_pole) = 95.0f * deg;
+            at(ch_hand2) = 1.0f;
+        }
+    } else if (f.kind == PoseKind::Wave) {
+        at(ch_hip_h) = 0.86f;
+        at(ch_hip_x) = 0.06f;
+        at(ch_pitch) = 16.0f * deg;
+        at(ch_bend_lo) = 4.0f * deg;
+        at(ch_bend_hi) = 6.0f * deg;
+        at(ch_twist) = -8.0f * deg;
+        at(ch_ctwist) = 6.0f * deg;
+        at(ch_neck) = -4.0f * deg;
+        at(ch_head_p) = -6.0f * deg;
+        leg(lead_, 55.0f, 50.0f, 0.0f);
+        leg(1 - lead_, -30.0f, 25.0f, -20.0f);
+        arm(0, 88.0f, 6.0f, 12.0f);
+        arm(1, 86.0f, 8.0f, 10.0f);
+        at(ch_pole) = 8.0f * deg;
+        at(ch_hand2) = 1.0f;
+    }
+
     // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
     // lifts her head toward what she lit (and the pole comes round, its foot to the stone: the idle's wheel, below)
     if (f.exhale_size == 1 && f.exhale_links >= 1 && f.exhale_age < 170 && s.grounded) {
@@ -5501,7 +5565,18 @@ void LabFigure::apply_move(const FigureFrame& f, const Situation& s) {
     float snap_up = 1.0f;
     switch (mv_phase_) {
         case figure_move_snap: {
+            // (the rework, ruling 31: a sweep that meets no strike point - a foe's, the air's - goes where its move goes:
+            // the up-slash overhead, the pogo under her feet, combo 2 back low, combo 3 long and down; else ahead and up)
             st::Vec2 at{feet.x + fx * 1.0f, feet.y + 1.9f};
+            if (f.kind == PoseKind::UpSlash) {
+                at = st::Vec2{feet.x + fx * 0.3f, feet.y + 2.9f};
+            } else if (f.kind == PoseKind::Pogo) {
+                at = st::Vec2{feet.x + fx * 0.2f, feet.y - 1.0f};
+            } else if (f.kind == PoseKind::Combo2) {
+                at = st::Vec2{feet.x + fx * 1.5f, feet.y + 0.7f};
+            } else if (f.kind == PoseKind::Combo3) {
+                at = st::Vec2{feet.x + fx * 2.0f, feet.y + 1.1f};
+            }
             if (ss != nullptr && f.world != nullptr && sn != nullptr) {
                 const st::SweepArc arc = st::make_sweep_arc(b.pos, ss->sweep_facing, ss->sweep_air, b.vel.y, *sn);
                 const st::SweepChoice c = st::choose_sweep_target(arc, *f.world, ss->pole, st::motion_of(b, *sn), *sn);

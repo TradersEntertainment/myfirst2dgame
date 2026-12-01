@@ -2106,5 +2106,105 @@
     "pigeon": "#8E8C8F",
     "dark": "#4A423A",
     "scarf": "#922B2F"
+  },
+  "seams": [
+    {
+      "id": "seam_1",
+      "at": [
+        43.6,
+        -0.46
+      ],
+      "z": 4.6,
+      "depth_offset": 1.52,
+      "bridge": [
+        46.8,
+        49.1,
+        -0.46
+      ],
+      "asset": "pk_dio_prg",
+      "title": [
+        "Dört Komşunun Odası",
+        "Four Neighbours’ Room"
+      ],
+      "hour_tag": [
+        "Kış Akşamı · Anı",
+        "Winter Evening · Memory"
+      ],
+      "memory_title": [
+        "Tek Masada Dört Fincan",
+        "Four Cups at One Table"
+      ],
+      "secret": [
+        "“Kanal palazzosunun Zaman Dikişi açıldı — dört komşunun kış akşamı Vltava’ya köprü oldu!”",
+        "“The palazzo’s Time Seam opens — four neighbours’ winter evening bridges to the Vltava.”"
+      ],
+      "reach": 4.1
+    },
+    {
+      "id": "seam_2",
+      "at": [
+        92.2,
+        0.14
+      ],
+      "z": 4.6,
+      "depth_offset": 1.52,
+      "bridge": [
+        95.6,
+        98.6,
+        0.14
+      ],
+      "asset": "pk_dio_prg",
+      "title": [
+        "Saatçi Konağı",
+        "Clockmaker’s House"
+      ],
+      "hour_tag": [
+        "20:00 · Bahar Sözü",
+        "20:00 · Spring Promise"
+      ],
+      "memory_title": [
+        "Astronomik Dişli",
+        "Astronomical Gear"
+      ],
+      "secret": [
+        "“‘Baharda dönerim’ yazan defter sayfası parladı — dönen çarklar Saat Kulesi’ne köprü kurdu!”",
+        "“A page reading ‘I’ll be back in spring’ glows — turning gears bridge to the Clock Tower.”"
+      ],
+      "reach": 4.1
+    }
+  ],
+  "townsperson": {
+    "asset": "pk_npc_prg",
+    "x": 55,
+    "z": 0.85,
+    "name": [
+      "Marenka · Komşu",
+      "Marenka · the neighbour"
+    ],
+    "before": [
+      [
+        "Bir kış boyunca dördümüz aynı masada oturduk. Deden beşinciydi.",
+        "For one winter the four of us sat at the same table. Your grandfather made five."
+      ],
+      [
+        "“Baharda gelirim” dedi. Düğüne yetişecekti.",
+        "“I’ll come in the spring,” he said. He meant to be at the wedding."
+      ],
+      [
+        "Fincanını hâlâ saklarım. Kimse içinden içmedi.",
+        "I still keep his cup. No one has drunk from it."
+      ]
+    ],
+    "after": [
+      [
+        "Eski saat yine doğru vuruyor. Dördümüz de duyduk.",
+        "The old clock strikes true again. All four of us heard it."
+      ],
+      [
+        "Fincanı doldurayım mı? Bu sefer biri içsin.",
+        "Shall I fill the cup? This time someone should drink."
+      ]
+    ],
+    "talk_range": 2.2
   }
 }

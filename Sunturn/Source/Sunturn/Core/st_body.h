@@ -70,12 +70,23 @@ struct CollisionBox {
     Vec2 hi;    // max corner ("max" in JSON)
 };
 
+// A segment named in the data ("id"). The rework's changing geometry (REWORK 15.25: gates, plate doors and bridges)
+// finds a segment by its name, so barrier ids survive the parser. The body never reads it.
+struct CollisionName {
+    std::int32_t segment = -1;                // index into Collision::segments
+    std::string id;
+};
+
 struct Collision {
     float plane_z = 0.0f;
     std::vector<CollisionSegment> segments;   // ground (floors, walls, ceilings), one-way ledges, barriers
     std::vector<CollisionBox> voids;          // water, chasms: entering one cuts back (A14.2)
     std::vector<CollisionBox> no_vault;       // read by the vault (A4.1): BodyMotion::in_no_vault
+    std::vector<CollisionName> names;         // the named segments, in the order they were read or added
 };
+
+// The index of the segment named `id`, or -1.
+std::int32_t collision_named(const Collision& c, std::string_view id);
 
 // A segment is used only if its ends are finite and its length > 1e-4 m; a box only if finite and
 // min <= max. Anything else is ignored by step_body (never a crash). check_collision lists them.
@@ -87,13 +98,14 @@ std::int32_t check_collision(const Collision& c, std::vector<std::string>& messa
 // Reads the "collision" object of CORE_DELTA 10.2:
 //   {"plane_z": 0,
 //    "segments": [{"a": [x, y], "b": [x, y], "kind": "ground"|"wall"|"ceiling", "safe": bool,
-//                  "velocity": [vx, vy]}],            kind, safe, velocity optional
-//    "one_way":  [{"a": [..], "b": [..], "safe": bool}],
+//                  "velocity": [vx, vy], "id": "gate_1"}],   kind, safe, velocity, id optional
+//    "one_way":  [{"a": [..], "b": [..], "safe": bool, "id": ".."}],
 //    "voids":    [{"min": [x, y], "max": [x, y]}],
 //    "no_vault": [{"min": [..], "max": [..]}],
 //    "barriers": [{"id": "stair_gate", "a": [..], "b": [..], "lokum_only": bool}]}
 // Every key is optional; unknown keys are errors. Zero-length segments and inverted boxes are
-// warnings and are skipped. Appends to out (segments in the order segments, one_way, barriers).
+// warnings and are skipped. Appends to out (segments in the order segments, one_way, barriers); a
+// segment's non-empty id (the rework 15.25: barrier ids survive the parser) goes to out.names.
 bool parse_collision(const json::Value& v, Collision& out, json::Diag& diag);
 
 // ---------------------------------------------------------------------------------------------
@@ -313,7 +325,10 @@ struct BodyEvents {
 
 // Puts the body at feet position `feet` (a teleport, a respawn, M3's `goto <stand point>`): clears
 // every timer, velocity and buffer; if ground lies within 0.5 m below (or 0.05 m above) she stands
-// on it, else she is airborne. The foothold becomes this position. step restarts at 0.
+// on it, else she is airborne. The foothold becomes this position. step restarts at 0 - except in a
+// combat chapter (BodyMotion::combat, ruling 15): there step is the monotonic clock the strike kindles
+// with (R1.4: a flame lit after a respawn is younger than every flame lit before it), so a placement
+// keeps it.
 void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& c);
 
 // One fixed step (1/120 s). Clears `out` and appends this step's events.

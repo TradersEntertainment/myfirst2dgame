@@ -1,0 +1,19 @@
+# Builder 4 (REWORK 15.13, 7): his sent shell lights the unlit ground lamp it passes with his candle's hour (18:30,
+# grandfather's evening), through the lamp rule: a ground lamp that takes only morning hours stays dark, a lit one keeps
+# its hour, a lamp post's high port is not his. The fight makes the lamp he lit her checkpoint.
+seed 1
+arena 0 40
+start 8
+lokum 6
+groundlamp 12
+groundlamp 13 takes 05:00 07:00
+groundlamp 14 lit 05:17
+lamp 15
+run 1 Q
+run 130 -
+expect lamp_lit:0 == 1
+expect lamp_hour:0 == 1110
+expect lamp_lit:1 == 0
+expect lamp_hour:2 == 317
+expect lamp_lit:3 == 0
+expect checkpoint == 0

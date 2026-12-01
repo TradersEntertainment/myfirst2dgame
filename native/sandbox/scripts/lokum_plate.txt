@@ -1,0 +1,23 @@
+# Builder 4 (REWORK 9, 15.25): Q sends the shell; on its way it presses a button, then stops on a weight plate where he
+# stays, holding its door open (the door's segment collapsed, never erased) however far she goes, until Q calls him back.
+seed 1
+arena 0 40
+start 8
+lokum 6
+plate p1 15 16
+door p1 20 3
+button b1 11 11.5
+run 1 Q
+run 130 -
+expect lokum_mode == on_plate
+expect lokum_x == 15.5
+expect plate_held:0 == 1
+expect door_open:0 == 1
+expect button:0 == 1
+run 300 r
+expect x > 21
+expect lokum_mode == on_plate
+run 1 Q
+expect plate_held:0 == 0
+expect door_open:0 == 0
+expect lokum_mode != on_plate

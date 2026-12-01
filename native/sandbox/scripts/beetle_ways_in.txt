@@ -1,0 +1,15 @@
+# Builder 1's target (5.6): the rust gear beetle's front armour blocks a strike from the side it faces (a clank, she
+# is pushed back 0.6 m); foes never block bodies, so she walks through it; a strike on its back hurts.
+seed 5
+arena 0 30
+start 4
+foe beetle 9 0
+run 50 r          # builder 1: near enough that the strike meets its front (blocked: a clank, pushed back)
+run 1 X
+run 40 -
+expect foe_health:0 == 8
+run 50 r
+run 1 l
+run 1 X
+run 40 -
+expect foe_health:0 < 8

@@ -94,9 +94,15 @@ constexpr std::int32_t lab_coat_links = 4;                   // the coat's back 
 
 // (the rework, ruling 31: Dash, the body's dash phase as a pose of its own - neither the run nor the air, nor the void
 // cut's key it fell into before; appended, so the earlier kinds keep their numbers)
+// The rework (ruling 31): her poses for the new verbs of a combat chapter are appended (the earlier kinds keep their
+// numbers): the hurt, focus's kneel, her light out (the kneel), the up-slash, the pogo, combo 2 and 3, the wave, the
+// parry. The lab reads them from the fight (FeelLab::read_pose_kind); presentation only.
 enum class PoseKind : std::uint8_t {
-    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut, Dash
+    Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut, Dash,
+    Hurt, Focus, LightOut, UpSlash, Pogo, Combo2, Combo3, Wave, Parry
 };
+// Whether a kind is one of the fight's (ruling 31).
+bool pose_kind_combat(PoseKind k);
 
 enum class LabShape : std::uint8_t { Box, Cylinder, Sphere };
 // Dark (hair, boots) and Scarf (her madder-red scarf) came with pass L, at the end: the earlier values keep

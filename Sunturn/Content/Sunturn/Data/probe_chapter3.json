@@ -3,9 +3,9 @@
   "demo": "feel_lab",
   "chapter": 3,
   "chapter_title": "III · KYOTO — BİN KAPI",
-  "chapter_subtitle": "Japonya · Zaman dikişlerini arala, Shōkei’nin tapınağını ve bin kapıyı uyandır",
+  "chapter_subtitle": "Japonya · Zaman dikişlerini arala, Shokei’nin tapınağını ve bin kapıyı uyandır",
   "chapter_title_en": "III · KYOTO — A THOUSAND GATES",
-  "chapter_subtitle_en": "Japan · Open the time seams, wake Shōkei’s temple and the thousand gates",
+  "chapter_subtitle_en": "Japan · Open the time seams, wake Shokei’s temple and the thousand gates",
   "next_chapter": "probe_chapter4",
   "start_hour": 16.85,
   "goal_end_hour": 18.25,
@@ -2303,5 +2303,105 @@
     "pigeon": "#8E8C8F",
     "dark": "#4A423A",
     "scarf": "#922B2F"
+  },
+  "seams": [
+    {
+      "id": "seam_1",
+      "at": [
+        43.8,
+        -0.46
+      ],
+      "z": 4.6,
+      "depth_offset": 1.32,
+      "bridge": [
+        46.8,
+        49.1,
+        -0.46
+      ],
+      "asset": "pk_dio_jpn",
+      "title": [
+        "Tütsü Tapınağı",
+        "Incense Temple"
+      ],
+      "hour_tag": [
+        "Dolunay · Anı Odası",
+        "Full Moon · Memory"
+      ],
+      "memory_title": [
+        "Tütsü Saati Külü",
+        "Ash of the Incense Clock"
+      ],
+      "secret": [
+        "“Tapınak kapısındaki Zaman Dikişi aralandı — kırk yıl önceki dolunay tütsüsü şelaleye köprü oldu!”",
+        "“The temple gate’s Time Seam opens — full-moon incense from forty years ago bridges to the falls.”"
+      ],
+      "reach": 4.1
+    },
+    {
+      "id": "seam_2",
+      "at": [
+        92.2,
+        0.14
+      ],
+      "z": 4.6,
+      "depth_offset": 1.32,
+      "bridge": [
+        95.6,
+        98.5,
+        0.14
+      ],
+      "asset": "pk_dio_jpn",
+      "title": [
+        "Shokei’nin Çan Odası",
+        "Shokei’s Bell Room"
+      ],
+      "hour_tag": [
+        "Beş Dakika Erken",
+        "Five Minutes Early"
+      ],
+      "memory_title": [
+        "Erken Çalan Bronz Çan",
+        "The Early Bronze Bell"
+      ],
+      "secret": [
+        "“Dedemin ‘gelecek kış düzeltirim’ dediği çan odası — zirveye Zaman Köprüsü uzandı!”",
+        "“Grandfather’s ‘I’ll fix it next winter’ bell room — a Time Bridge to the summit.”"
+      ],
+      "reach": 4.1
+    }
+  ],
+  "townsperson": {
+    "asset": "pk_npc_jpn",
+    "x": 55.4,
+    "z": 0.85,
+    "name": [
+      "Shokei · Rahibe",
+      "Shokei · the nun"
+    ],
+    "before": [
+      [
+        "Çan beş dakika erken çalar. Ay pencereye varmadan.",
+        "The bell rings five minutes early. Before the moon reaches the window."
+      ],
+      [
+        "Deden “gelecek kış düzeltirim” dedi. Kırk kış geçti.",
+        "Your grandfather said he would fix it next winter. Forty winters have gone."
+      ],
+      [
+        "Ben hiç düzeltmedim. Beş dakika bana yetti.",
+        "I never fixed it. Five minutes were enough for me."
+      ]
+    ],
+    "after": [
+      [
+        "Ay pencerede, çan susuyor. Tam vaktinde.",
+        "The moon is in the window and the bell is quiet. Right on time."
+      ],
+      [
+        "Ona söyle… yok, söyleme. O zaten bilirdi.",
+        "Tell him… no, don’t. He always knew."
+      ]
+    ],
+    "talk_range": 2.2
   }
 }
