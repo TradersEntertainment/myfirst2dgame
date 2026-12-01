@@ -110,27 +110,37 @@ struct CharmDef {
 };
 
 // Every word of the forge's page. Patterns: {sparks} {cores} {fragments} {per_core} {n} {max} {price} {need} {have}
-// {chapter} are replaced (gear_format).
+// {need_cores} {have_cores} {chapter} {damage} {reach} {flames} {focus} {cooldown} {shield} are replaced (gear_format);
+// {chapter} is the chapter's Roman numeral; decimals are written with a comma in Turkish and a point in English.
+// Inside one language a line separates its parts with commas or semicolons: " · " joins the two languages.
 struct GearTexts {
     Bilingual title;          // "Atolye" / "The Forge"
-    Bilingual wallet;         // "{sparks} kivilcim · {cores} cekirdek · {fragments}/{per_core} parca"
+    Bilingual wallet;         // "{sparks} kivilcim, {cores} cekirdek, {fragments}/{per_core} parca"
     Bilingual level;          // "Sv. {n} / {max}"
     Bilingual price_sparks;   // "{price} kivilcim"
-    Bilingual price_both;     // "{price} kivilcim + {cores} cekirdek"
+    Bilingual price_both;     // "{price} kivilcim + {cores} cekirdek" (two cores or more)
+    Bilingual price_one_core; // the same with exactly one core (English: "core")
     Bilingual max_level;      // the price column at the last level
     Bilingual worn;           // a charm's state
     Bilingual owned;
     Bilingual found_in;       // "{chapter}. bolumde bulunur"
     Bilingual slots;          // "Yuvalar {n} / {max}"
     Bilingual close;          // the last line: close
-    Bilingual help;           // "W/S sec · Enter al ya da tak · Esc kapat"
+    Bilingual help;           // the keys line
+    // what the next level of a line brings (an upgrade row's `next`)
+    Bilingual next_staff;     // "{damage}", "{reach}"
+    Bilingual next_vessel;    // "{flames}", "{focus}"
+    Bilingual next_shell;     // "{damage}", "{cooldown}", "{shield}"
     // the one-line reasons a purchase or a change cannot be made
     Bilingual why_max_level;
     Bilingual why_need_sparks;   // "Kivilcim yetmiyor: {need} gerekli, {have} var"
-    Bilingual why_need_cores;    // "Zemberek cekirdegi gerekli: {need} gerekli, {have} var"
+    Bilingual why_need_cores;    // "Zemberek cekirdegi yetmiyor: {need} gerekli, {have} var"
+    Bilingual why_need_both;     // both short: {need} {need_cores} {have} {have_cores}
     Bilingual why_found_only;    // "Bu tilsim satilmaz: {chapter}. bolumde bulunur"
-    Bilingual why_slots_full;    // "Uc yuva da dolu: once birini cikar"
+    Bilingual why_owned;         // buying a charm she owns
+    Bilingual why_slots_full;    // every slot is full: take one off first
     Bilingual why_not_owned;
+    Bilingual why_not_at_forge;  // the book's gear page away from a forge: look, do not change
 };
 
 struct GearTuning {
@@ -150,8 +160,15 @@ struct GearTuning {
 // The compiled defaults (every number and word of gear.json).
 GearTuning gear_defaults();
 // Parses gear.json: starts from the defaults; a missing key warns; an unknown key, a wrong type or a value out of range
-// is an error and nothing is applied.
+// is an error and nothing is applied. A charm's effect keys are optional: one the file leaves out keeps its compiled
+// value (a warning when that value is not the neutral one). Level 1 of each line is had from the start (price [0, 0]);
+// each line has exactly its levels (staff 5, vessel 4, shell 4).
 bool parse_gear(std::string_view text, GearTuning& out, CombatReport& report, std::string_view file_name = "gear.json");
+// Every field (by its gear.json name) where two tunings differ, "" when equal (tests: the compiled defaults equal the
+// file; words compared byte for byte).
+std::string gear_tuning_diff(const GearTuning& a, const GearTuning& b);
+// The number of levels of a line (5, 4, 4).
+std::int32_t gear_line_levels(UpgradeLine line);
 
 // =============================================================================================
 // What she owns (kept between sittings)
@@ -198,6 +215,8 @@ enum class GearRefusal : std::uint8_t {
     Owned,         // a charm already owned (buying again)
     NotOwned,      // wearing a charm she does not own
     SlotsFull,     // three charms worn already
+    NeedBoth,      // neither the sparks nor the cores suffice
+    NotAtForge,    // the book's gear page away from a forge (8.3: charms change only at the forge)
 };
 
 GearRefusal gear_upgrade_refusal(const Gear& g, const GearTuning& t, UpgradeLine line);
@@ -225,7 +244,9 @@ bool gear_mark_niche(Gear& g, std::int32_t chapter, std::string_view niche_id); 
 // =============================================================================================
 
 enum class ForgeLanguage : std::uint8_t { TurkishFirst, English };   // "TR · EN" on each line, or English only
-enum class ForgePlace : std::uint8_t { Townsperson, Lamp, Book };    // E at a townsperson, U at a lit lamp, Tab's page
+// E at a townsperson, U at a lit lamp (or Tab's forge page there): the forge. Book: the book's gear page away from a
+// forge, to look only (8.3: charms are taken off and put on at the forge; every change is refused with a reason).
+enum class ForgePlace : std::uint8_t { Townsperson, Lamp, Book };
 enum class ForgeRowKind : std::uint8_t { Upgrade, Charm, Close };
 enum class ForgeKey : std::uint8_t { None, Up, Down, Confirm, Close };    // W / S or arrows; Enter or left click; Esc or right click
 enum class ForgeAction : std::uint8_t { None, Moved, Bought, Wore, TookOff, Refused, Closed };
@@ -237,7 +258,8 @@ struct ForgeRow {
     std::string sentence;                 // one sentence
     std::string level;                    // "Sv. 2 / 5" (upgrades); "" for charms
     std::string price;                    // "140 kivilcim + 1 cekirdek", "" when nothing is to pay
-    std::string state;                    // charms: "takili" / "sende" / "2. bolumde bulunur"
+    std::string next;                     // upgrades: what the next level brings ("" at the last level)
+    std::string state;                    // charms: "takili" / "sende" / "II. bolumde bulunur"
     bool can_act = false;                 // Enter would do something now
     GearRefusal refusal = GearRefusal::None;
     std::string reason;                   // the one line saying what is missing ("" when can_act)
@@ -259,15 +281,25 @@ struct ForgePage {
 void forge_open(ForgePage& page, const Gear& g, const GearTuning& t, ForgePlace place, ForgeLanguage language);
 // Rebuilds the rows and lines from the gear (after a change made elsewhere); keeps the selection.
 void forge_refresh(ForgePage& page, const Gear& g, const GearTuning& t);
-// One key: Up / Down move (wrapping), Confirm buys an upgrade, buys a charm, wears or takes it off, or closes on the
-// Close row; Close closes. Returns what happened (Refused: the page's reason line says why).
+// One key: Up / Down move (wrapping), Confirm buys an upgrade, buys a charm (and wears it when a slot is free), wears or
+// takes it off, or closes on the Close row; Close closes. Returns what happened (Refused: the page's reason line says
+// why). A closed page does nothing (None).
 ForgeAction forge_key(ForgePage& page, Gear& g, const GearTuning& t, ForgeKey key);
+// The one-line reason for a refusal in the page's language(s) ("" for None); kind and index name what was asked.
+std::string gear_refusal_text(const Gear& g, const GearTuning& t, GearRefusal r, ForgeRowKind kind, std::int32_t index,
+                              ForgeLanguage language);
 // A bilingual text in the page's language ("TR · EN" with a middle dot, or "EN").
 std::string gear_text(const Bilingual& b, ForgeLanguage language);
 // Replaces "{name}" in pattern by value, for each pair (the patterns of GearTexts).
 std::string gear_format(std::string_view pattern, const std::vector<std::pair<std::string_view, std::string>>& values);
+// A number for a page line: up to `decimals` decimals, trailing zeros dropped, a comma in Turkish ("1,9") and a point in
+// English ("1.9"). Locale-free.
+std::string gear_number(double v, std::int32_t decimals, bool turkish);
+// The chapter's Roman numeral (1 -> "I" .. 5 -> "V"; anything else as digits).
+std::string gear_roman(std::int32_t chapter);
 std::string_view gear_refusal_name(GearRefusal r);
 std::string_view upgrade_line_key(UpgradeLine l);   // "staff", "vessel", "shell"
+std::string_view forge_action_name(ForgeAction a);
 
 // =============================================================================================
 // Kept between sittings (8.4): the "gear" section of Saved/SunturnProgress.json
@@ -286,6 +318,13 @@ bool gear_from_progress_text(std::string_view text, Gear& out, std::vector<std::
 // The progress file's text with "gear" set to the gear and every other member kept as it was (a missing or broken old
 // text: just {"gear": ...}). Pretty JSON, '.' decimals, UTF-8.
 std::string gear_progress_text(std::string_view old_text, const Gear& g);
+// A replay never reads or writes the progress file (8.4): a combat record names the gear it was played with (REWORK 1.3,
+// 15.33) in one line, and its replay takes the gear from that line. One-line JSON of gear_to_json; read back with
+// gear_from_json's tolerance (false and warnings when something had to be defaulted).
+std::string gear_record_text(const Gear& g);
+bool gear_from_record_text(std::string_view text, Gear& out, std::vector<std::string>& warnings);
+// Whether two gears are the same (every field the save keeps).
+bool gear_equal(const Gear& a, const Gear& b);
 
 std::uint64_t gear_digest(const Gear& g);
 
