@@ -14,26 +14,26 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_fx_ember.glb",
-  "fileBytes": 108348,
-  "glb_sha1": "0c3f6e7133f1d55aa5f5082ff3e067bab4865ba9",
+  "fileBytes": 333572,
+  "glb_sha1": "f87f1d9fc5cdf710d6ad16d06c980f6d97118f1f",
   "bounds": {
     "min": [
-      -0.0558,
-      -0.0417,
-      -0.0444
+      -0.0547,
+      -0.0386,
+      -0.0423
     ],
     "max": [
-      0.0548,
-      0.0411,
-      0.0435
+      0.0516,
+      0.0369,
+      0.0444
     ],
     "space": "S",
     "units": "m"
   },
   "size": [
-    0.1107,
-    0.0829,
-    0.0879
+    0.1063,
+    0.0755,
+    0.0867
   ],
   "origin": "custom",
   "front": [
@@ -41,7 +41,7 @@
     0,
     -1
   ],
-  "triangles": 3224,
+  "triangles": 7296,
   "budget": 8000,
   "materials": [
     "opaque_coal",
@@ -51,8 +51,8 @@
   "sockets": {},
   "preview": "previews/assets/combatfx/pk_fx_ember.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "044685fe480aaefede67119c00f8ac1b09bba7f5",
+  "source_hash": "0e9da2cbe0f7a488b5e6c354643efda7020cfe28",
   "kit_version": "1.0",
-  "notes": "the moth's ember (REWORK §5.6): a small coal 12 cm long, thirteen domed plates of char pulled a little apart over a glowing core, so its light shows in the seams; origin at its middle. opaque_coal: lit char; emit_ember: the core, deep orange, 5 nits as authored. The shell adds its glow quad (light) round it.",
+  "notes": "the moth's ember (REWORK §5.6): a small broken coal 12 cm long, cut flat on a few sides, its crust of char sunk along the borders of thirty-four domed plates below a glowing core, so its light shows in a web of cracks; origin at its middle. opaque_coal: lit char; emit_ember: the core, deep orange, 6 nits as authored. The shell adds its glow quad (light) round it.",
   "standin": false
 }

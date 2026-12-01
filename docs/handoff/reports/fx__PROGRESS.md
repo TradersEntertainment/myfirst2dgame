@@ -9,7 +9,7 @@ Working copy `/home/user/wt/fx` (base `2618594`). No git command that changes st
 2. [x] `pipeline/cozykit/fxprops.py`: set `combatfx` (9 `pk_fx_*`) and set `props` (8 `pk_prop_*`); profile
    `profiles/fx.json` (emissive) for what glows, profile `kit` (lit) for solid things; sidecars, validation, the
    assets.json entries (merged for `pk_fx_` / `pk_prop_` only).
-3. [~] Previews: `pipeline/cozykit/fxstudio.py` (Blender Cycles, nice 10, 2 threads, one at a time; linear EXR, a numpy
+3. [x] Previews: `pipeline/cozykit/fxstudio.py` (Blender Cycles, nice 10, 2 threads, one at a time; linear EXR, a numpy
    bloom for what glows, AgX on save). Two rounds looked at and fixed (below); the final round renders into the repo.
 4. [x] Editor setup: `combatfx` -> `/Game/Sunturn/Gen/CombatFx`, `props` -> `/Game/Sunturn/Gen/Props` (and `foes` ->
    `/Game/Sunturn/Gen/Foes` for the splitter's parts), `config.SET_ROOTS`; `cards.after_rework_import` logs each
@@ -39,3 +39,10 @@ Working copy `/home/user/wt/fx` (base `2618594`). No git command that changes st
   The owner's break of 29 Nov was ended by his order of 1 Dec (HANDOFF §6); this step is part of the rework.
 - 15:10 UTC: all 17 assets build and validate (0 errors) into a scratch root in 7 s; tests: test_fxprops 7 OK,
   test_parts 10 OK; previews rounds 1-2 looked at, fixes above.
+- 19:20-20:30 UTC (second engineer, after the usage limit): finished and proved the pass; the final report is
+  `docs/handoff/reports/fx__final.md`. The light effects were remade again after looking (the slash a tapered band with
+  a frayed tail, the wave a clean crescent, the ring broken into arcs, the ember with smooth cracks, the dust and the
+  smoke softened), the build no longer imports bpy, the setup treats the foes' normal and ORM maps as data, and the
+  splitter learned to turn, size and ground a fitted creature, to rename its materials into the vocabulary, to draw
+  its picture without Pillow (cozykit/raster.py) and to run inside Blender 5.0 (cozykit/tools/blender_run.py), proved
+  on four code-built creatures (test_parts 16 green).

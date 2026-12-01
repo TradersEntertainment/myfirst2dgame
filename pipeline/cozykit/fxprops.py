@@ -149,50 +149,55 @@ def _streaks(size, seed, cells=46):
 
 
 def glow_slash(size=256, seed=11):
-    """The slash's light: columns = u along the arc (tail 0 .. head 1), rows = v across (the cutting edge 0 .. the
-    flame-tongued inner edge 1). A white-hot line just inside the cutting edge, a glowing body that never falls to
-    black (the mesh is opaque: a dark band would read as a solid blade), dimmer toward the tongues; the tail fades
-    (the oldest part of the sweep); fine streaks along the arc."""
+    """The slash's light: columns = u along the arc (tail 0 .. head 1), rows = v across (the cutting edge 0 .. the inner
+    edge 1). A white-hot line just inside the cutting edge, a hot zone behind it, then a body that glows all through but
+    much dimmer (the mesh is opaque: it must never fall to black, or it reads as a solid blade), dimmest at the inner
+    edge; the tail fades (the oldest part of the sweep); slow flicker and fine streaks along the arc."""
     u = (np.arange(size) + 0.5) / size
     v = (np.arange(size) + 0.5) / size
     U, V = np.meshgrid(u, v)
-    core = np.exp(-((V - 0.035) / 0.032) ** 2)
-    body = 0.30 + 0.34 * np.exp(-((V - 0.16) / 0.20) ** 2)
-    inner = 1.0 - 0.38 * smoothstep(0.55, 1.0, V)
-    along = 0.14 + 0.86 * smoothstep(0.0, 0.90, U) ** 1.3
-    val = (0.70 * core + body * inner) * along * (0.82 + 0.18 * _streaks(size, seed))
+    core = np.exp(-((V - 0.03) / 0.030) ** 2)
+    hot = 0.45 * np.exp(-((V - 0.10) / 0.10) ** 2)
+    body = 0.17 + 0.17 * np.exp(-((V - 0.30) / 0.30) ** 2)
+    inner = 1.0 - 0.40 * smoothstep(0.55, 1.0, V)
+    along = 0.34 + 0.66 * smoothstep(0.0, 0.90, U) ** 1.3
+    flicker = 0.80 + 0.20 * stretch(noise2(size, size, 3, seed + 2, 2))
+    val = (0.80 * core + hot + body * inner) * along * flicker * (0.80 + 0.20 * _streaks(size, seed))
     return srgb(np.clip(val, 0.0, 1.0))
 
 
 def glow_wave(size=256, seed=21):
     """The sun-crescent's light: columns = u from the lower tip (0) to the upper tip (1), rows = v from the leading
-    (outer) edge (0) to the flame-tongued trailing edge (1). A white-hot leading rim, a warm full body, the tongues
-    dimmer, both tips dimmer; streaks along its length."""
+    (outer) edge (0) to the trailing edge (1). A white-hot leading line, a hot zone behind it, a body that glows all
+    through but dimmer, dimmest at the trailing edge and the tips; slow flicker and streaks along it."""
     u = (np.arange(size) + 0.5) / size
     v = (np.arange(size) + 0.5) / size
     U, V = np.meshgrid(u, v)
-    rim = np.exp(-((V - 0.04) / 0.045) ** 2)
-    body = 0.38 + 0.30 * np.exp(-((V - 0.22) / 0.26) ** 2)
-    inner = 1.0 - 0.42 * smoothstep(0.50, 1.0, V)
-    tips = 0.30 + 0.70 * np.sin(np.pi * U) ** 0.7
-    val = (0.65 * rim + body * inner) * tips * (0.84 + 0.16 * _streaks(size, seed, 34))
+    rim = np.exp(-((V - 0.03) / 0.035) ** 2)
+    hot = 0.60 * np.exp(-((V - 0.11) / 0.11) ** 2)
+    body = 0.13 + 0.17 * np.exp(-((V - 0.32) / 0.28) ** 2)
+    trail = 1.0 - 0.50 * smoothstep(0.50, 1.0, V)
+    tips = 0.35 + 0.65 * np.sin(np.pi * U) ** 0.8
+    flicker = 0.70 + 0.30 * stretch(noise2(size, size, 3, seed + 2, 2))
+    val = (0.80 * rim + hot + body * trail) * tips * flicker * (0.62 + 0.38 * _streaks(size, seed, 34))
     return srgb(np.clip(val, 0.0, 1.0))
 
 
 def glow_ring(size=256, seed=31):
-    """The shock ring's light: columns = u round the ring (from behind), rows = v from the outer (leading) edge (0) to
-    the flame-tongued inner edge (1). A white-hot line along the crest, a body that fades inward but never to black,
-    its strength wandering round the ring (never out: the gaps are in the mesh), fine radial striations (it moves
-    outward)."""
+    """The shock ring's light: columns = u round the ring (from behind), rows = v from the outer (leading) edge (0) to the
+    inner edge (1). A white-hot line along the crest, a hot zone at the leading face, a body that glows all through but
+    dimmer, dimmest at the inner edge; its strength wandering round the ring (never out: the breaks are in the mesh),
+    fine radial striations (it moves outward)."""
     u = (np.arange(size) + 0.5) / size
     v = (np.arange(size) + 0.5) / size
     U, V = np.meshgrid(u, v)
-    crest = np.exp(-((V - 0.16) / 0.07) ** 2)
-    body = 0.30 + 0.28 * np.exp(-((V - 0.28) / 0.24) ** 2)
-    inner = 1.0 - 0.45 * smoothstep(0.50, 1.0, V)
+    crest = np.exp(-((V - 0.16) / 0.045) ** 2)
+    hot = 0.45 * np.exp(-((V - 0.12) / 0.12) ** 2)
+    body = 0.28 + 0.18 * np.exp(-((V - 0.35) / 0.25) ** 2)
+    inner = 1.0 - 0.35 * smoothstep(0.50, 1.0, V)
     round_ = ring_strength(size, seed)[None, :]
-    stria = 0.80 + 0.20 * stretch(noise1(size, 150, seed + 1, 2))[None, :]
-    val = (0.70 * crest + body * inner) * round_ * stria
+    stria = 0.78 + 0.22 * stretch(noise1(size, 150, seed + 1, 2))[None, :]
+    val = (0.75 * crest + hot + body * inner) * round_ * stria
     return srgb(np.clip(val, 0.0, 1.0))
 
 
@@ -257,7 +262,7 @@ def paint_iron(size=256, seed=51, base='#363432', rust=('#4d3b2f', '#5f4634'), l
     return np.clip(img, 0, 1)
 
 
-def paint_brass(size=256, seed=61, base='#7f6b48', polish='#a8925f', tarnish='#54452e', patina='#5d7262'):
+def paint_brass(size=256, seed=61, base='#7a6338', polish='#a68a52', tarnish='#504024', patina='#5a6e5c'):
     from . import paint
     rng = np.random.default_rng(seed)
     img = np.empty((size, size, 3), np.float32)
@@ -442,18 +447,21 @@ def recipe(aid, set_name, profile, origin, tags, standin):
 SLASH_R = 1.75          # the outer edge's radius: the sweep's reach (REWORK §15.3: 1.75 / 1.90 m)
 SLASH_LEN = 2.2         # along the outer edge
 SLASH_W = 0.35          # at its widest
-SLASH_PEAK = 0.60       # where along the arc it is widest (the head a little fuller than the tail)
+SLASH_FULL = (0.56, 0.72)   # where along the arc (tail 0 .. head 1) it runs at its full width: a curved band whose
+# inner edge is concentric with the cutting edge (a crescent ribbon, not a leaf: a width of 0.35 m bulging in the
+# middle of a 72-degree arc would bow the inner edge the wrong way), tapering slowly to the tail, quickly to the head
 # the tail frays into thin trailing streaks: (depth inside the cutting edge, width, where it starts along the arc
-# (t < 0: past the tail's tip)), each running along its circle until the crescent's body would meet it
-SLASH_STREAKS = ((0.010, 0.012, -0.26), (0.045, 0.016, -0.19), (0.086, 0.018, -0.13), (0.130, 0.014, -0.08))
+# (t < 0: past the tail's tip)), each running along its circle until the band would meet it
+SLASH_STREAKS = ((0.010, 0.012, -0.17), (0.045, 0.016, -0.13), (0.086, 0.018, -0.09), (0.130, 0.014, -0.06))
 
 
 def _slash_width(t):
-    a = math.log(0.5) / math.log(SLASH_PEAK)
     tt = np.clip(t, 0.0, 1.0)
-    f = np.sin(np.pi * tt ** a) ** 0.9
+    a, b = SLASH_FULL
+    rise = np.sin(0.5 * np.pi * np.clip(tt / a, 0.0, 1.0)) ** 1.5
+    fall = np.sin(0.5 * np.pi * np.clip((1.0 - tt) / (1.0 - b), 0.0, 1.0)) ** 1.1
     # the inner edge is not a drawn circle: a slow, slight wave along it (a swept trail)
-    return SLASH_W * f * (1.0 + 0.05 * np.sin(2 * np.pi * 2.3 * tt + 0.7))
+    return SLASH_W * rise * fall * (0.97 + 0.03 * np.sin(2 * np.pi * 2.3 * tt + 0.7))
 
 
 @recipe('pk_fx_slash_arc', 'combatfx', 'fx', 'custom', ('effect', 'light', 'slash'), False)
@@ -476,7 +484,7 @@ def slash_arc():
     P, v = lens_sheet(out, inn, thick, bow(t[:, None], w[:, None] * s[None, :]), nu, nv, power=0.75)
     parts = [closed(S.grid(P, t, v, wrap_v=True, smooth=55.0))]
     # the frayed tail: thin streaks along circles just inside the cutting edge, from past the tail's tip to where the
-    # body widens to them; their light is the body's (u 0.30 .. 0.45 of the picture)
+    # body widens to them; they take the tail's end of the picture (u 0 .. 0.03: the oldest, dimmest light)
     tt = np.linspace(0.0, 1.0, 2001)
     wt = _slash_width(tt)
     for d, sw, ta in SLASH_STREAKS:
@@ -491,7 +499,7 @@ def slash_arc():
         sk = np.linspace(0.0, 1.0, 5)
         depth = (d - 0.5 * sw + sw * (1.0 - sk))[None, :] + 0.0 * tk[:, None]
         Pk, vk = lens_sheet(o, i, 0.004 * g, bow(tk[:, None], depth), nk, 5, power=0.8)
-        uk = 0.30 + 0.15 * np.linspace(0.0, 1.0, nk)
+        uk = 0.03 * np.linspace(0.0, 1.0, nk)
         vk = d / SLASH_W + (vk - 0.5) * sw / SLASH_W
         parts.append(closed(S.grid(Pk, uk, vk, wrap_v=True, smooth=55.0)))
     soup = S.join(parts)
@@ -499,20 +507,23 @@ def slash_arc():
     mats = {'emit_slash': glow(STAFF_TINTS['1'], 8.0, tex=0)}
     extra = {'uv': 'u along the arc: 0 at the tail (%.0f deg, below +x) .. 1 at the head (+%.0f deg); v across: 0 at the '
                    'cutting edge .. 1 at the inner edge, on both faces (a fade from the edge reads v; a sweep reads u); '
-                   'the tail\'s streaks take u 0.30 .. 0.45 (the body\'s light) and v by their depth'
+                   'the tail\'s streaks, past the tip, take u 0 .. 0.03 (the oldest light) and v by their depth'
                    % (-math.degrees(theta) / 2, math.degrees(theta) / 2),
              'arc': {'centre': [0, 0, 0], 'radius': SLASH_R, 'degrees': round(math.degrees(theta), 2),
                      'length': SLASH_LEN, 'width': SLASH_W},
              'tints': dict(STAFF_TINTS), 'life_ms': 120}
     notes = ('the slash: a thin crescent of light %.2f m along its cutting edge (a clean circle of radius %.2f m about '
-             'the origin, the swing\'s centre: her grip), %.2f m at its widest (%.0f %% along, toward the head), sharp '
-             'at both ends, its tail fraying into four thin streaks that run on past the tip; a lens 1.6 cm thick at '
+             'the origin, the swing\'s centre: her grip), %.2f m at its widest: a curved band whose inner edge runs '
+             'concentric with the cutting edge from %.0f to %.0f %% along the arc, tapering slowly to the tail and '
+             'quickly to the head, sharp at both ends, its tail fraying into four thin streaks that run on past the '
+             'tip; a lens 1.6 cm thick at '
              'most, bowed 6 cm toward the camera; it lies in the x-y plane, its middle on +x. emit_slash: the picture '
              '(a white-hot line inside the cutting edge, a body that glows all through, dimmer toward the inner edge, '
              'the tail fading, streaks along the arc) x EmissiveFactor (the staff level\'s tint, "tints"; level 1 '
              'copper as authored) x EmissiveStrength (8 nits as authored; the shell fades it over its 120 ms). The '
              'shell scales it by reach / %.2f and turns it by the strike\'s angle; turned 180 degrees about x it '
-             'sweeps the other way.' % (SLASH_LEN, SLASH_R, SLASH_W, 100 * SLASH_PEAK, SLASH_R))
+             'sweeps the other way.' % (SLASH_LEN, SLASH_R, SLASH_W, 100 * SLASH_FULL[0], 100 * SLASH_FULL[1],
+                                        SLASH_R))
     return dict(slots=[(soup, 'emit_slash')], mats=mats, images=images, extra=extra, notes=notes)
 
 
@@ -633,35 +644,23 @@ def ember():
             r = np.minimum(r, np.where(along > 1e-6, cut_at[k] / np.maximum(along, 1e-6), np.inf))
         return r
     R = 0.045
-    shell = S.sphere(R, rows=40, cols=72, smooth=40.0, displace=lump)
-    # every triangle belongs to the nearest of twenty-two plates of char; each plate shrinks toward its own middle
-    # and domes a little, so the cracks between them open on the glowing core
-    seeds = rng.normal(size=(22, 3))
+    # the crust: plates of char round thirty-four seeds, each domed a little; along every border between two plates
+    # the crust sinks below the glowing core, so the light shows in a web of cracks with smooth edges
+    seeds = rng.normal(size=(34, 3))
     seeds /= np.linalg.norm(seeds, axis=1, keepdims=True)
-    c = shell.tris.mean(1)
-    dirc = c / np.linalg.norm(c, axis=1, keepdims=True)
-    cell = np.argmax(dirc @ seeds.T, 1)
-    tris = shell.tris.copy()
-    for k in range(len(seeds)):
-        sel = cell == k
-        if not sel.any():
-            continue
-        pts = tris[sel]
-        r = np.linalg.norm(pts, axis=2, keepdims=True)
-        d = pts / r
-        mid = d.reshape(-1, 3).mean(0)
-        mid /= np.linalg.norm(mid)
-        d2 = d + rng.uniform(0.10, 0.17) * (mid - d)
-        d2 /= np.linalg.norm(d2, axis=2, keepdims=True)
-        lift = 1.0 + 0.05 * np.clip(d2 @ mid, 0, 1)[..., None] ** 6
-        tris[sel] = d2 * r * lift
-    keep = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1) > 1e-12
-    coal = Soup(tris[keep], shell.uvs[keep], shell.smooth[keep]).scaled((1.30, 0.92, 1.05))
-    core = S.sphere(R * 0.88, rows=14, cols=24, smooth=80.0, displace=lump).scaled((1.30, 0.92, 1.05))
+
+    def crust(d):
+        dots = d @ seeds.T
+        top = np.sort(dots, axis=1)
+        b = top[:, -1] - top[:, -2]                  # 0 on a border between two plates
+        return 1.0 - 0.20 * np.exp(-(b / 0.040) ** 2) + 0.03 * smoothstep(0.05, 0.35, b)
+    shell = S.sphere(R, rows=40, cols=76, smooth=40.0, displace=lambda d: lump(d) * crust(d))
+    coal = shell.scaled((1.30, 0.92, 1.05))
+    core = S.sphere(R * 0.92, rows=20, cols=36, smooth=80.0, displace=lump).scaled((1.30, 0.92, 1.05))
     mats = {'opaque_coal': lit('#231f1d', 0.0, 0.95), 'emit_ember': glow('#ff7426', 6.0)}
     notes = ('the moth\'s ember (REWORK §5.6): a small broken coal %.0f cm long, cut flat on a few sides, its crust '
-             'cracked into twenty-two domed plates of char pulled a little apart over a glowing core, so its light '
-             'shows in a web of cracks; origin at its middle. opaque_coal: lit char; emit_ember: the core, deep '
+             'of char sunk along the borders of thirty-four domed plates below a glowing core, so its light shows '
+             'in a web of cracks; origin at its middle. opaque_coal: lit char; emit_ember: the core, deep '
              'orange, 6 nits as authored. The shell adds its glow quad (light) round it.' % (100 * R * 2 * 1.30))
     return dict(slots=[(coal, 'opaque_coal'), (core, 'emit_ember')], mats=mats, images=[], notes=notes)
 
@@ -688,15 +687,22 @@ def smoke_orb():
         drift = 0.10 * (noise1(nth, 2, 5310 + k, 2) - 0.5)[:, None]
         phc = 2 * math.pi * k / bands + twist * (th - math.pi / 2)
         PH = phc[:, None] + drift + np.minimum(hw * widen, 0.98 * math.pi / bands) * (2 * sc[None, :] - 1)
-        billow = (0.55 + 0.45 * stretch(noise1(nth, 5, 5320 + k, 3)))[:, None]
-        lumps = 0.5 + 0.5 * np.sin(np.pi * sc[None, :] * rng.uniform(1.6, 2.4) + rng.uniform(0, 6.28)) ** 2
-        r_out = R * (0.92 + 0.10 * np.sin(np.pi * sc[None, :]) ** 0.7 * billow * (0.7 + 0.3 * lumps))
+        # billows: a few swellings of different sizes along the band, rounded across it
+        nb = 7
+        cen = rng.uniform(t0, math.pi - t0, nb)
+        wid = rng.uniform(0.14, 0.32, nb)
+        hgt = rng.uniform(0.45, 1.0, nb)
+        bump = (hgt[None, :] * np.exp(-((th[:, None] - cen[None, :]) / wid[None, :]) ** 2)).max(1)
+        bump = (0.20 + 0.80 * bump)[:, None]
+        across = np.sin(np.pi * sc[None, :]) ** 0.6 * (0.85 + 0.15 * np.sin(2 * np.pi * 1.5 * sc[None, :] +
+                                                                              rng.uniform(0, 6.28)))
+        r_out = R * (0.86 + 0.18 * bump * across)
         r_in = np.full_like(r_out, 0.80 * R)
         outer = at(TH, PH, r_out)
         inner = at(TH, PH, r_in)[:, ::-1]
         loop = np.concatenate([outer, inner], 1)
         v = np.concatenate([0.5 * sc, 0.5 + 0.5 * sc, [1.0]])
-        band = S.grid(loop, np.linspace(0.0, 1.0, nth), v, wrap_v=True, smooth=65.0)
+        band = S.grid(loop, np.linspace(0.0, 1.0, nth), v, wrap_v=True, smooth=80.0)
         # the outside must look outward
         c = band.tris.mean(1)
         n = np.cross(band.tris[:, 1] - band.tris[:, 0], band.tris[:, 2] - band.tris[:, 0])
@@ -722,12 +728,12 @@ def smoke_orb():
     core = S.sphere(0.15, rows=12, cols=20, smooth=80.0,
                     displace=lambda q: 1.0 + 0.08 * np.sin(5 * q[:, 0] + 1.0) * np.sin(4 * q[:, 1] - 0.5))
     images = [('pk_fx_smoke_orb_smoke', 'image/jpeg', jpg_bytes(paint_smoke(), 256))]
-    mats = {'opaque_smoke': lit('#ffffff', 0.0, 1.0, tex=0), 'emit_core': glow('#ff7a32', 3.0)}
+    mats = {'opaque_smoke': lit('#ffffff', 0.0, 1.0, tex=0), 'emit_core': glow('#ff6a20', 2.0)}
     notes = ('the keeper\'s shadow orb (REWORK §5.7 move 4): a %.2f m ball of turned smoke, five billowing bands twisted '
              'round it like a rope (a wall about 5 cm thick, gathered at two small caps), their widths wandering so the '
              'slits between them open and close on a dim lit core %.2f m across; origin at its middle; it spins about y '
-             'in flight. opaque_smoke: lit charcoal smoke, paler wisps painted along each band; emit_core: a dull '
-             'ember, 3 nits as authored (smoke of a put-out lamp with its last coal).' % (2 * R, 0.30))
+             'in flight. opaque_smoke: lit charcoal smoke, soft paler billows painted over it; emit_core: a dull '
+             'ember, 2 nits as authored (smoke of a put-out lamp with its last coal).' % (2 * R, 0.30))
     return dict(slots=[(smoke, 'opaque_smoke'), (core, 'emit_core')], mats=mats, images=images, notes=notes)
 
 
@@ -739,18 +745,19 @@ def dust_puff():
     fullest and highest in the middle, smaller and lower toward its ends where it thins into wisps."""
     rng = np.random.default_rng(907)
     blobs = []
-    for k in range(28):
-        t = -1.0 + 2.0 * k / 27 + rng.uniform(-0.03, 0.03)          # -1 .. 1 along the bank
+    for k in range(26):
+        t = -1.0 + 2.0 * k / 25 + rng.uniform(-0.03, 0.03)          # -1 .. 1 along the bank
         w = 1.0 - abs(t) ** 1.4                                      # fullness: 1 in the middle, 0 at the ends
-        r = 0.022 + 0.072 * w * rng.uniform(0.8, 1.2)
-        x = 0.40 * t
-        y = 0.45 * r + 0.025 * w + rng.uniform(0.0, 0.012)
-        z = rng.uniform(-0.10, 0.10) * (0.35 + 0.65 * w)
-        blobs.append(((x, y, z), r, (1.35, 0.68, 1.1)))
-    for k in range(6):                                              # a few rolling up over the middle
-        t = rng.uniform(-0.4, 0.4)
+        r = 0.026 + 0.080 * w * rng.uniform(0.75, 1.25)
+        x = 0.38 * t
+        y = 0.55 * r + 0.03 * w + rng.uniform(0.0, 0.015)
+        z = rng.uniform(-0.09, 0.09) * (0.35 + 0.65 * w)
+        blobs.append(((x, y, z), r, (1.25, 0.85, 1.1)))
+    for k in range(9):                                              # billows rolling up over the middle
+        t = rng.uniform(-0.45, 0.45)
         w = 1.0 - abs(t) ** 1.4
-        blobs.append(((0.40 * t, 0.075 + 0.03 * w, rng.uniform(-0.05, 0.05)), 0.035 + 0.025 * w, (1.3, 0.75, 1.1)))
+        blobs.append(((0.38 * t, 0.09 + 0.06 * w * rng.uniform(0.6, 1.0), rng.uniform(-0.05, 0.05)),
+                      0.030 + 0.034 * w * rng.uniform(0.7, 1.2), (1.2, 0.9, 1.1)))
     for k in range(7):                                              # grit thrown out at the ends, off the floor
         side = 1.0 if k % 2 else -1.0
         blobs.append(((side * rng.uniform(0.36, 0.47), rng.uniform(0.015, 0.07), rng.uniform(-0.08, 0.08)),
@@ -763,16 +770,16 @@ def dust_puff():
             # a lumpy, cauliflowered surface: two scales of bumps, no smooth ball left
             a = np.sin(5 * d[:, 0] + ph[0]) * np.sin(5 * d[:, 1] + ph[1]) * np.sin(5 * d[:, 2] + ph[2])
             b = np.sin(11 * d[:, 0] + ph[3]) * np.sin(11 * d[:, 1] + ph[4]) * np.sin(11 * d[:, 2] + ph[5])
-            return 1.0 + 0.16 * a + 0.07 * b
-        parts.append(S.sphere(r, rows=9, cols=14, smooth=70.0, displace=disp).scaled(sq).moved(c))
+            return 1.0 + 0.11 * a + 0.04 * b
+        parts.append(S.sphere(r, rows=9, cols=14, smooth=180.0, displace=disp).scaled(sq).moved(c))
     soup = S.join(parts)
     t = soup.tris.copy()
     t[..., 1] = np.maximum(t[..., 1], 0.0)            # on the floor: the lumps' bottoms flattened
-    soup = Soup(t, soup.uvs, np.full(len(t), 70.0))
-    mats = {'opaque_dust': lit('#8a8174', 0.0, 1.0)}
+    soup = Soup(t, soup.uvs, np.full(len(t), 180.0))
+    mats = {'opaque_dust': lit('#958b7e', 0.0, 1.0)}
     lo, hi = soup.bounds()
-    notes = ('dust kicked along the ground (take-off, landing, a slam, a beetle\'s hop): a low, flattened bank of %d '
-             'lumpy billows spreading both ways along x, %.2f m long, %.2f m high in its middle, thinning to small low '
+    notes = ('dust kicked along the ground (take-off, landing, a slam, a beetle\'s hop): a low bank of %d '
+             'soft, uneven billows spreading both ways along x, %.2f m long, %.2f m high in its middle, thinning to small low '
              'lumps at its ends, grit thrown out beyond them; flat underneath; origin on the floor at its middle. '
              'opaque_dust: lit, a dusty grey-brown; the shell scales it outward and sinks it as it fades.'
              % (len(blobs), float(hi[0] - lo[0]), float(hi[1])))
@@ -1089,8 +1096,8 @@ def plate_door():
         rings.append(rg.moved((sx * (T / 2 + 0.03), L - 0.22, 0.0)))
     plate = S.boxmap(leaf, 0.7)
     iron = S.boxmap(S.join(straps + rivets + hinge + rings), 1.5)
-    images = [('pk_prop_plate_door_plate', 'image/jpeg', jpg_bytes(paint_iron(512, 56, base='#34312e'), 512)),
-              ('pk_prop_plate_door_bands', 'image/jpeg', jpg_bytes(paint_iron(256, 57, base='#2a2826', light=1.0), 256))]
+    images = [('pk_prop_plate_door_plate', 'image/jpeg', jpg_bytes(paint_iron(512, 56, base='#46423e'), 512)),
+              ('pk_prop_plate_door_bands', 'image/jpeg', jpg_bytes(paint_iron(256, 57, base='#34312e', light=1.0), 256))]
     mats = {'opaque_iron': lit('#ffffff', 0.5, 0.66, tex=0), 'opaque_strap': lit('#ffffff', 0.65, 0.5, tex=1)}
     extra = {'hinge': {'pos': [0, 0.07, 0], 'axis': [0, 0, 1],
                        'note': 'standing it is a door (it sinks or rises along y); turned 90 degrees about this axis it '
@@ -1334,6 +1341,23 @@ def assemble(aid, out):
     return raw
 
 
+def write_if_changed(path, data):
+    """Write bytes only when they differ from what is on disk (cozykit.export's rule, without importing bpy: the build
+    needs numpy and Pillow only). Returns True when written."""
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            if f.read() == data:
+                return False
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + '.tmp%d' % os.getpid()
+    with open(tmp, 'wb') as f:
+        f.write(data)
+    os.replace(tmp, path)
+    return True
+
+
 def source_hash(aid):
     h = hashlib.sha1(aid.encode() + b'\0')
     for f in ('fxprops.py', 'solid.py', 'paint.py', 'glb.py', 'sidecar.py'):
@@ -1344,7 +1368,6 @@ def source_hash(aid):
 
 def build_one(aid, out_root=None, log=print):
     """Build one asset: GLB, sidecar (validated). Returns (glb path, errors)."""
-    from .export import write_if_changed
     from .validate import check_file
     r = RECIPES[aid]
     out = r['fn']()
@@ -1383,7 +1406,6 @@ def merge_catalog(own, out_root=None, log=print):
     them, whether or not its sidecars are on disk). The kit's own merge (cozykit.kit) rebuilds all pk_* entries from
     the sidecars on disk, these included, so the two agree."""
     from . import catalog as cat
-    from .export import write_if_changed
     target = os.path.join(paths.out_root(out_root), 'Sunturn', 'Content', 'Sunturn', 'Data', 'assets.json')
     if not os.path.exists(target):
         log('assets.json: %s not found, not merged' % target)

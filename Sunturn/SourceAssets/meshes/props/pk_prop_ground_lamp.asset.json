@@ -14,8 +14,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_prop_ground_lamp.glb",
-  "fileBytes": 90080,
-  "glb_sha1": "b147d837665cb85afe865f06958101479d78c83c",
+  "fileBytes": 90044,
+  "glb_sha1": "1567f9833ffa954af9e1d662dddb61d991dd3464",
   "bounds": {
     "min": [
       -0.17,
@@ -64,7 +64,7 @@
         256,
         256
       ],
-      "bytes": 5654
+      "bytes": 5619
     }
   ],
   "sockets": {
@@ -81,7 +81,7 @@
   },
   "preview": "previews/assets/props/pk_prop_ground_lamp.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "9922e1f68c35b5a697b44b36327bae7a4041fb47",
+  "source_hash": "a214b746f7194ea64fc8e4e8c322d0b36e433ee9",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). A ground lamp (REWORK §15.13: a lamp kind of the combat chapters, lit by a strike, a pogo or Lokum's shell): an iron foot and post, a brass burner cup whose PORT (the flame's place, the strike point) is 0.45 m above the floor, a cage of six iron ribs round it under a cap with a brass ring; origin on the floor at its middle. No flame in the mesh: the shell draws it (a glow quad and its light) at the light_port socket, which lights the cage.",
   "standin": true

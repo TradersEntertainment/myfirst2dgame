@@ -14,8 +14,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_prop_pogo_bulb.glb",
-  "fileBytes": 221700,
-  "glb_sha1": "6b5ed9a3ee102360bff7427a7259165dded7dcd3",
+  "fileBytes": 221664,
+  "glb_sha1": "84d8ea2828d88ca106c5b372d8f4745c1c8f9d3c",
   "bounds": {
     "min": [
       -0.1104,
@@ -55,7 +55,7 @@
         256,
         256
       ],
-      "bytes": 5717
+      "bytes": 5683
     },
     {
       "name": "pk_prop_pogo_bulb_light",
@@ -88,7 +88,7 @@
   },
   "preview": "previews/assets/props/pk_prop_pogo_bulb.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "ed8cc426bbe746ff484bf2490090bfd73dbf3b91",
+  "source_hash": "d9822aff7c5a79dba7edd9cbcb3e45aa8de073b8",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). A hanging lamp bulb to pogo on (REWORK §5.3, §10): a pear of glowing glass in a six-ribbed brass cage under a cap and over a finial, on a 1 m brass chain of 16 links from a hang ring; origin at the hang point (y 0, the chain hangs down; the bulb's middle at y -1.20). opaque_brass: lit; emit_bulb: warm amber, 4 nits as authored (its glass brightest across the middle); light socket at the bulb.",
   "standin": true,

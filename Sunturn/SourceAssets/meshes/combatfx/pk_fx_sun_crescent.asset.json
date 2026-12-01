@@ -13,18 +13,18 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_fx_sun_crescent.glb",
-  "fileBytes": 95832,
-  "glb_sha1": "57d70297a80e7b0dee5b616f46025ef0cbcede8a",
+  "fileBytes": 104008,
+  "glb_sha1": "222159ba3a24ed59a5a573e431d73db3c8dbd187",
   "bounds": {
     "min": [
       -0.44,
       -0.6,
-      -0.094
+      -0.0661
     ],
     "max": [
       0.18,
       0.6,
-      0.0225
+      0.02
     ],
     "space": "S",
     "units": "m"
@@ -32,7 +32,7 @@
   "size": [
     0.62,
     1.2,
-    0.1165
+    0.0861
   ],
   "origin": "custom",
   "front": [
@@ -40,7 +40,7 @@
     0,
     -1
   ],
-  "triangles": 2560,
+  "triangles": 2880,
   "budget": 8000,
   "materials": [
     "emit_wave"
@@ -53,15 +53,15 @@
         256,
         256
       ],
-      "bytes": 15902
+      "bytes": 10320
     }
   ],
   "sockets": {},
   "preview": "previews/assets/combatfx/pk_fx_sun_crescent.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "b9af36059694759941736d3eeeaff90f26dab7e4",
+  "source_hash": "598dcb6d4796a27d1a32cb077770265525f17113",
   "kit_version": "1.0",
-  "notes": "her sun-crescent wave (REWORK §5.1): a full crescent of light 1.20 m tall, 0.36 m across at its middle, its convex edge toward +x (the way it travels at 16 m/s), sharp tips at x -0.44; a lens up to 11 cm thick, bowed 5 cm toward the camera. Origin: the middle of its width at mid-height. emit_wave: a bright leading rim, a warm body, tongues trailing at the inner edge, dimmer tips; sun gold, 5.5 nits as authored.",
+  "notes": "her sun-crescent wave (REWORK §5.1): a full crescent of light 1.20 m tall, 0.36 m across at its middle, its convex edge toward +x (the way it travels at 16 m/s), sharp tips at x -0.44; a lens up to 5 cm thick, bowed 5 cm toward the camera. Origin: the middle of its width at mid-height. emit_wave: a white-hot leading rim, a warm body that glows all through and dims toward the trailing edge and the tips, streaks along it; sun gold, 4 nits as authored.",
   "standin": false,
-  "uv": "u from the lower tip (0) to the upper tip (1); v from the leading (outer, +x) edge (0) to the trailing (inner) edge (1), on both faces"
+  "uv": "u from the lower tip (0) to the upper tip (1); v from the leading (outer, +x) edge (0) to the trailing edge (1), on both faces"
 }

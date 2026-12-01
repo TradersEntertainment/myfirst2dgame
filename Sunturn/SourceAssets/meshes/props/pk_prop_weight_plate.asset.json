@@ -14,8 +14,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_prop_weight_plate.glb",
-  "fileBytes": 183200,
-  "glb_sha1": "f24d22ba341a1f6116b3580db500ed5c5ae703b4",
+  "fileBytes": 182724,
+  "glb_sha1": "80d90a4b8d2eb5dbaad0cb7d3bd74f14829efdf2",
   "bounds": {
     "min": [
       -0.6,
@@ -55,7 +55,7 @@
         512,
         512
       ],
-      "bytes": 19516
+      "bytes": 19040
     },
     {
       "name": "pk_prop_weight_plate_iron",
@@ -70,7 +70,7 @@
   "sockets": {},
   "preview": "previews/assets/props/pk_prop_weight_plate.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "682c2ba74cff7f93d7633b9b34d0389e16b8e260",
+  "source_hash": "32f7a77368c57c1185b40774625e75d560029585",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). Lokum's weight plate (REWORK §9): a round brass plate 1.03 m across engraved like a dial (two rings, twelve hour ticks, a boss), recessed 1.5 cm in an iron frame 1.2 m across and 7 cm high with eight bolts; origin on the floor at its middle.",
   "standin": true,

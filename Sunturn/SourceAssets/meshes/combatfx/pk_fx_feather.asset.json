@@ -13,17 +13,17 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_fx_feather.glb",
-  "fileBytes": 124204,
-  "glb_sha1": "804d283f7f812930601a7051a9813b7561c500c6",
+  "fileBytes": 348728,
+  "glb_sha1": "329e3b5cf73d269a7d80fcf8ca9615215d3e4562",
   "bounds": {
     "min": [
       -0.2259,
-      -0.034,
+      -0.0333,
       -0.0112
     ],
     "max": [
       0.2252,
-      0.052,
+      0.0517,
       0.0182
     ],
     "space": "S",
@@ -31,7 +31,7 @@
   },
   "size": [
     0.4511,
-    0.086,
+    0.085,
     0.0294
   ],
   "origin": "custom",
@@ -40,7 +40,7 @@
     0,
     -1
   ],
-  "triangles": 3612,
+  "triangles": 10812,
   "budget": 15000,
   "materials": [
     "opaque_soot",
@@ -60,7 +60,7 @@
   "sockets": {},
   "preview": "previews/assets/combatfx/pk_fx_feather.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "96d5d4241cd9b7f94b1dfc6e1eca80ea78c529d9",
+  "source_hash": "8011909e839880e4abc531c4a04f480758fc8949",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). The smoke crow's feather (REWORK §5.6): 0.45 m from quill (-x) to tip (+x), a ragged soot vane (wider behind, torn back to the shaft in places, barbs slanting toward the tip), the shaft tapering; a thin two-faced sheet curled 1 cm toward the camera, bowed 2 cm; origin at its middle; it flies tip first.",
   "standin": true

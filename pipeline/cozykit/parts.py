@@ -521,10 +521,32 @@ def contract_material(mat, slot, notes):
 # writing the parts
 # ------------------------------------------------------------------------------------------------
 
-def pack_part(pid, g, prims, pivot_g, slots, notes):
+ROLE_PREFIX = (('normalTexture', 'NormalGL'), ('occlusionTexture', 'ORM'), ('metallicRoughnessTexture', 'ORM'),
+               ('emissiveTexture', 'Emissive'), ('baseColorTexture', 'BaseColor'))
+
+
+def picture_names(js, stem):
+    """{source image index: name} by the role the picture plays (the kit's convention, which the editor setup reads:
+    NormalGL_* and ORM_* are data, their sRGB cleared at import), e.g. NormalGL_moth_2; one name per picture, shared by
+    every part that carries it."""
+    roles = {}
+    for mat in js.get('materials') or []:
+        pbr = mat.get('pbrMetallicRoughness', {})
+        for key, prefix in ROLE_PREFIX:
+            info = pbr.get(key) if key in ('metallicRoughnessTexture', 'baseColorTexture') else mat.get(key)
+            if not info or info.get('index') is None:
+                continue
+            src = js['textures'][info['index']].get('source')
+            if src is not None and src not in roles:
+                roles[src] = prefix
+    return {src: '%s_%s_%d' % (prefix, stem, src) for src, prefix in roles.items()}
+
+
+def pack_part(pid, g, prims, pivot_g, slots, notes, names=None):
     """GLB bytes of one part: its triangles per source primitive, moved so its pivot is at the origin; the source's
-    materials (as contract slots) and the pictures they use (bytes unchanged)."""
+    materials (as contract slots) and the pictures they use (bytes unchanged, named by their role)."""
     js = g.json
+    names = names or {}
     used_mats = sorted(set(m for _, _, _, _, m in prims))
     mat_index = {m: i for i, m in enumerate(used_mats)}
     tex_used = []
@@ -556,7 +578,8 @@ def pack_part(pid, g, prims, pivot_g, slots, notes):
             raise PartsError('%s: texture %d has no source picture a contract asset can carry (WebP or KTX2?): '
                              'fit the model with cozykit.ingest first' % (pid, t))
         im = js['images'][src]
-        images.append((im.get('name') or '%s_%d' % (pid, len(images)), im['mimeType'], g.image_bytes(src)))
+        images.append((names.get(src) or im.get('name') or '%s_%d' % (pid, len(images)), im['mimeType'],
+                       g.image_bytes(src)))
     plist = []
     for pos, nrm, uv, idx, m in prims:
         n = np.linalg.norm(nrm, axis=1, keepdims=True)
@@ -720,6 +743,7 @@ def split(creature_glb, spec, set_name=None, out_root=None, overrides=None, prev
     spec_bytes = json.dumps({k: v for k, v in spec.items() if not k.startswith('_')}, sort_keys=True).encode()
     frame_rec = placed.record()
     slots = slot_names(g.json)
+    pic_names = picture_names(g.json, spec['kind'])
     pa = pivots_axes(spec, frame, params)
     P = profmod.get(prof)
     ids, errors, written = [], [], []
@@ -729,7 +753,7 @@ def split(creature_glb, spec, set_name=None, out_root=None, overrides=None, prev
         pivot_s, axis = pa[k]
         pivot_g = pivot_s * np.array([1.0, 1.0, -1.0])
         mat_notes = []
-        raw = pack_part(pid, g, sub, pivot_g, slots, mat_notes)
+        raw = pack_part(pid, g, sub, pivot_g, slots, mat_notes, pic_names)
         glb_path = os.path.join(mesh_dir, pid + '.glb')
         wrote = _write_if_changed(glb_path, raw)
         an = sidecar.analyse(glbmod.read_glb(raw))
@@ -973,11 +997,11 @@ def synthetic_parts(kind):
     return {k: v.apply(MIRROR) for k, v in sorted(out.items())}
 
 
-def synthetic(kind, front='+x', up='+y'):
+def synthetic(kind, front='+x', up='+y', normal=False):
     """(GLB bytes, labels) of the code-built creature of `kind`, turned so that IN THE FILE its head looks along
     `front` and its back points `up` (the splitter must turn it back); labels: the true part of every triangle, in the
     file's order. One material with a Tripo-like name, double-sided, and a small picture (so the cut carries UVs and
-    a picture and renames the material into the vocabulary)."""
+    a picture and renames the material into the vocabulary); normal=True adds a flat normal map, as a generator's."""
     from . import solid as S
     from .raster import png_bytes
     soups = synthetic_parts(kind)
@@ -1003,13 +1027,18 @@ def synthetic(kind, front='+x', up='+y'):
     a8[..., 2] = np.linspace(170, 80, 32)[:, None].astype(np.uint8)
     mats = [{'name': 'tripo_material_0', 'doubleSided': True,
              'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0.0, 'roughnessFactor': 0.8}}]
+    images = [('synthetic_picture', 'image/png', png_bytes(a8))]
+    if normal:
+        flat = np.zeros((16, 16, 3), np.uint8)
+        flat[:] = (128, 128, 255)
+        mats[0]['normalTexture'] = {'index': 1}
+        images.append(('synthetic_normal', 'image/png', png_bytes(flat)))
     # one primitive, one vertex per corner, so the labels follow the file's triangle order exactly
     prim = {'pos': [float(v) for v in p.astype(np.float32).ravel()],
             'nrm': [float(v) for v in nrm.astype(np.float32).ravel()],
             'uv': [float(v) for v in uv.astype(np.float32).ravel()],
             'idx': list(range(len(p))), 'material': 0}
-    raw = glbmod.write_glb('synthetic_%s' % kind, [prim], mats,
-                           images=[('synthetic_picture', 'image/png', png_bytes(a8))],
+    raw = glbmod.write_glb('synthetic_%s' % kind, [prim], mats, images=images,
                            generator='cozykit parts (synthetic %s)' % kind)
     return raw, labels
 

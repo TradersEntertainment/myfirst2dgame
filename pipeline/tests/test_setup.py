@@ -1462,9 +1462,9 @@ class ReworkSetTests(SetupTestBase):
         os.makedirs(work)
         src = os.path.join(work, "synthetic_moth.glb")
         with open(src, "wb") as fh:
-            fh.write(parts.synthetic_moth())
+            fh.write(parts.synthetic("moth", "-z", "+y", normal=True)[0])     # facing the camera, with a normal map
         ids, errors = parts.split(src, parts.load_spec("moth"), None, work, {"wing_root": 0.12}, preview=False,
-                                  catalog=False, log=lambda *_a: None)
+                                  catalog=False, log=lambda *_a: None, front="-z", up="+y")
         self.assertEqual(errors, [])
         self.assertEqual(ids, ["pk_foe_moth_wing_l", "pk_foe_moth_wing_r", "pk_foe_moth_body"])
         dst = self.path("SourceAssets", "meshes", "foes")
@@ -1474,10 +1474,14 @@ class ReworkSetTests(SetupTestBase):
                             os.path.join(dst, aid + ".glb"))
         m = self.run_setup()
         self.assertValidManifest(m)
+        log = self.log_text()
         for aid in ids:
             self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Foes/%s/" % aid))
-            self.assertRegex(self.log_text(), r"foes %s: 1 textures" % aid)
+            self.assertRegex(log, r"foes %s: 2 textures" % aid)
             self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+            # the generator's normal map is data, as the kit's: named NormalGL_* by the splitter, its sRGB cleared
+            self.assertRegex(log, r"foes textures %s: NormalGL_moth_1 \(compression \S+, srgb False, flip_green \S+ "
+                                  r"\(srgb set False\); wanted TC_NORMALMAP, srgb False, flip_green True\)" % aid)
         # the generator's material arrives as the contract's slot (cozykit.parts renames it into the vocabulary)
         self.assertEqual(m["meshes"]["pk_foe_moth_body"]["slots"], ["opaque"])
         self.assertEqual(m["meshes"]["pk_foe_moth_wing_l"]["slots"], ["opaque"])

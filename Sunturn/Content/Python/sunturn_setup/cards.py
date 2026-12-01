@@ -131,6 +131,10 @@ def after_rework_import(asset_id, folder, set_name):
     LOG.info("%s %s: %d textures (%s), materials %s"
              % (set_name, asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none",
                 ", ".join(mats) or "?"))
+    if set_name in config.FOES_SETS:
+        # the generated creatures' parts carry their normal and ORM maps (cozykit.parts names them NormalGL_* and
+        # ORM_* like the kit's): data, not colour
+        _kit_data_textures(asset_id, tex, "foes")
 
 
 def _short(value):
@@ -140,7 +144,7 @@ def _short(value):
     return text.rsplit(".", 1)[-1] if text else "?"
 
 
-def _kit_data_textures(asset_id, tex):
+def _kit_data_textures(asset_id, tex, label="kit"):
     """Stage 2: the normal and ORM pictures are data, not colour. Clears their sRGB (saved at once) and logs, per
     texture, the compression, sRGB and green flip as read back, beside the wanted values (the PC helper confirms):
 
@@ -174,7 +178,7 @@ def _kit_data_textures(asset_id, tex):
             name, _short(getp(t, "compression_settings", default=None, quiet=True)),
             _short(getp(t, "srgb", default=None, quiet=True)),
             _short(getp(t, "flip_green_channel", default=None, quiet=True)), changed, want[0], want[1]))
-    LOG.info("kit textures %s: %s" % (asset_id, ", ".join(parts) or "no normal or ORM texture"))
+    LOG.info("%s textures %s: %s" % (label, asset_id, ", ".join(parts) or "no normal or ORM texture"))
 
 
 def set_kit_normal_flip(flip):

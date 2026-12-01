@@ -347,9 +347,10 @@ def sheet(ids, out_root=None, cols=6, cell=300):
         font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 16)
     except OSError:
         font = ImageFont.load_default()
-    n_fx = sum(1 for s, _ in files if s == 'combatfx')
-    d.text((10, 9), 'Savaş efektleri ve eşyalar / combat effects (%d) and props (%d): cozykit/fxprops.py, rendered from '
-                    'the exported GLB' % (n_fx, len(files) - n_fx), fill=(236, 226, 208), font=font)
+    n_fx = sum(1 for aid in ids if RECIPES[aid]['set'] == 'combatfx')
+    d.text((10, 9), 'Savaş efektleri ve eşyalar / combat effects (%d, the slash also at the five staff levels) and props '
+                    '(%d): cozykit/fxprops.py, rendered from the exported GLB' % (n_fx, len(ids) - n_fx),
+           fill=(236, 226, 208), font=font)
     for i, (_, p) in enumerate(files):
         im = Image.open(p).convert('RGB').resize((cell, cell), Image.LANCZOS)
         out.paste(im, ((i % cols) * cell, head + (i // cols) * cell))

@@ -60,7 +60,7 @@
   "sockets": {},
   "preview": "previews/assets/props/pk_prop_arena_gate.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "1cb48a635eee6dd3bb07eeeaa173d828279ae5ea",
+  "source_hash": "ba08d534a4bc842140470ab31b26b6ae3e16712e",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until the generated arena gates replace it, REWORK §13). One module of the keeper's arena gate: five round iron bars (7 cm) 4.5 m tall with spear points (collars below them), pointed feet, three cross straps clamping them front and back, bolted at every crossing, and a sill 0.25 m deep at the foot; 1.2 m wide (modules repeat at 1.2 m), 0.25 m deep; origin on the floor at its middle: it rises out of the floor (the shell moves it up 4.5 m) and sinks when the fight ends.",
   "standin": true

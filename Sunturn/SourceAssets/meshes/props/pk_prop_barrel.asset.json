@@ -70,7 +70,7 @@
   "sockets": {},
   "preview": "previews/assets/props/pk_prop_barrel.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "94e05b4e32743e3bca3fb2ede0ebb2f2d59d9198",
+  "source_hash": "dd6ab59cd62f1164e85c11fd622fc090f6378df9",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). A breakable barrel (REWORK §8.1, §11): 0.86 m high, 0.58 m across its belly, 20 weathered staves (flat across, curved along), four iron hoops, a head sunk 3 cm inside its chime; origin on the floor at its middle.",
   "standin": true

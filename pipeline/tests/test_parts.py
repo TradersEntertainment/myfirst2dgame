@@ -193,6 +193,20 @@ class EveryKind(Base):
         for (a, b), (c, d, e) in zip(uv, nrm):
             self.assertIn((round(a, 4), round(b, 4), round(c, 3), round(d, 3), round(e, 3)), have)
 
+    def test_pictures_named_by_role(self):
+        """A generator's normal map travels too, named NormalGL_<kind>_<n> (and the colour BaseColor_...), the kit's
+        convention by which the editor setup clears a data picture's sRGB."""
+        raw, _ = parts.synthetic('moth', '-z', '+y', normal=True)
+        src = os.path.join(self.tmp, 'with_normal.glb')
+        with open(src, 'wb') as f:
+            f.write(raw)
+        self.split('moth', src, preview=False)
+        for name in DESIGN['moth'][1]:
+            path, g, sc = self.part('moth', name)
+            self.assertEqual(sorted(im['name'] for im in g.json['images']), ['BaseColor_moth_0', 'NormalGL_moth_1'])
+            self.assertEqual(check_file(path, expect_set='pk').errors, [], name)
+            self.assertIn('normalTexture', g.json['materials'][0])
+
     def test_byte_stable(self):
         src, _ = self.creature('beetle')
         a = os.path.join(self.tmp, 'a')

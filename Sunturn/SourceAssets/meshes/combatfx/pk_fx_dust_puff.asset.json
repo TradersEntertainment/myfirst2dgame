@@ -12,26 +12,26 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_fx_dust_puff.glb",
-  "fileBytes": 126496,
-  "glb_sha1": "7b9f249c6c5df551595f276eea3f93cf52b66ea7",
+  "fileBytes": 313000,
+  "glb_sha1": "31191131d1d83323d14ed57bcc49817a755cb3c6",
   "bounds": {
     "min": [
-      -0.3779,
+      -0.4733,
       0,
-      -0.1527
+      -0.1579
     ],
     "max": [
-      0.3776,
-      0.2474,
-      0.1538
+      0.4615,
+      0.2161,
+      0.1682
     ],
     "space": "S",
     "units": "m"
   },
   "size": [
-    0.7555,
-    0.2474,
-    0.3066
+    0.9348,
+    0.2161,
+    0.3262
   ],
   "origin": "ground",
   "front": [
@@ -39,7 +39,7 @@
     0,
     -1
   ],
-  "triangles": 3696,
+  "triangles": 9408,
   "budget": 15000,
   "materials": [
     "opaque_dust"
@@ -48,8 +48,8 @@
   "sockets": {},
   "preview": "previews/assets/combatfx/pk_fx_dust_puff.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "d5496761838efdfdafd57e5269540a7464291978",
+  "source_hash": "586f8f4386d6f04749f896710463d265d9693bf6",
   "kit_version": "1.0",
-  "notes": "dust kicked along the ground (take-off, landing, a slam, a beetle's hop): a low bank of 22 soft lumps spreading both ways along x, 0.76 m long, 0.25 m high in its middle, thinning to small low lumps at its ends; smooth-shaded, flat underneath; origin on the floor at its middle. opaque_dust: lit, a pale dusty grey; the shell scales it outward and sinks it as it fades.",
+  "notes": "dust kicked along the ground (take-off, landing, a slam, a beetle's hop): a low bank of 42 soft, uneven billows spreading both ways along x, 0.93 m long, 0.22 m high in its middle, thinning to small low lumps at its ends, grit thrown out beyond them; flat underneath; origin on the floor at its middle. opaque_dust: lit, a dusty grey-brown; the shell scales it outward and sinks it as it fades.",
   "standin": false
 }

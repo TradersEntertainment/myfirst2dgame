@@ -59,7 +59,7 @@
   "sockets": {},
   "preview": "previews/assets/combatfx/pk_fx_spanner.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "b8cbdd2601600e61f2c19da5d99ad5d763458de5",
+  "source_hash": "1cca6d667b21fb733e7b269925480055b744838f",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). The gear master's spanner (REWORK §5.7, IV): a double open-ended spanner 0.5 m long lying in the x-y plane (it faces the camera), its jaws turned 12 degrees, a handle flaring into them with a ridge down each face, worn steel; origin at its middle (it spins about z in flight).",
   "standin": true

@@ -14,8 +14,8 @@
   "default_layer": "play",
   "sway": "none",
   "file": "pk_fx_saw_wheel.glb",
-  "fileBytes": 179712,
-  "glb_sha1": "c649f952f7c79d420721aed8cd0b49933aa5dd15",
+  "fileBytes": 179256,
+  "glb_sha1": "33e55b26bc1dde33dc94e5d2cd3f41e296046267",
   "bounds": {
     "min": [
       -0.696,
@@ -55,7 +55,7 @@
         512,
         512
       ],
-      "bytes": 19762
+      "bytes": 19307
     },
     {
       "name": "pk_fx_saw_wheel_iron",
@@ -70,7 +70,7 @@
   "sockets": {},
   "preview": "previews/assets/combatfx/pk_fx_saw_wheel.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "ce902220be0b35da56cd4157f8e9f9be901ff1a5",
+  "source_hash": "fa3fbc87589a25eaaf09a5b3fcb12ff9662baa9d",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). The gear master's saw wheel (REWORK §5.7, IV): brass, 1.4 m across the tooth tips (36 hooked teeth), a blade 2.8 cm thick on six spokes, an iron hub with six bolts; it stands in the x-y plane facing the camera; origin at the axle (z): the shell sets it at y 0.70 on the floor and turns it by distance / 0.70.",
   "standin": true,

@@ -155,11 +155,17 @@ class Built(unittest.TestCase):
         self.assertAlmostEqual(float(uv[:, 0].min()), 0.0, places=5)
         self.assertAlmostEqual(float(uv[:, 0].max()), 1.0, places=5)
         ang = np.degrees(np.arctan2(pos[:, 1], pos[:, 0]))
-        # u grows with the angle (the tail below +x, the head above)
-        self.assertGreater(np.corrcoef(uv[:, 0], ang)[0, 1], 0.99)
+        half = np.degrees(fxprops.SLASH_LEN / fxprops.SLASH_R) / 2
+        body = ang >= -half - 1e-3
+        # u grows with the angle along the crescent (the tail below +x, the head above); the streaks that fray past
+        # the tail's tip take its first few hundredths of u (the oldest light)
+        self.assertGreater(np.corrcoef(uv[body, 0], ang[body])[0, 1], 0.99)
+        self.assertTrue(np.all(uv[~body, 0] <= 0.03 + 1e-6))
+        self.assertGreater(int((~body).sum()), 0)
         r = np.hypot(pos[:, 0], pos[:, 1])
         edge = uv[:, 1] < 0.01
         self.assertTrue(np.allclose(r[edge], fxprops.SLASH_R, atol=1e-3))     # v 0 lies on the cutting edge
+        self.assertGreaterEqual(float(r.min()), fxprops.SLASH_R - fxprops.SLASH_W - 1e-3)
 
     def test_catalogue_merged(self):
         with open(os.path.join(self.a, 'Sunturn', 'Content', 'Sunturn', 'Data', 'assets.json'), encoding='utf-8') as f:

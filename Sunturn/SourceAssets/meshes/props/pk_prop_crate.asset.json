@@ -70,7 +70,7 @@
   "sockets": {},
   "preview": "previews/assets/props/pk_prop_crate.jpg",
   "generator": "pipeline/cozykit/fxprops.py",
-  "source_hash": "eb62a529bbb53bc92ec0f9590986df627fa08298",
+  "source_hash": "116b638ce374bae4f5c14b47d515a30fc6dbf1fa",
   "kit_version": "1.0",
   "notes": "STAND-IN (code-built until a generated piece replaces it). A breakable crate (REWORK §8.1, §11): 0.75 m, weathered silvered planks, battens on its twelve edges, a diagonal brace on each side, folded iron brackets nailed over its eight corners; origin on the floor at its middle.",
   "standin": true
