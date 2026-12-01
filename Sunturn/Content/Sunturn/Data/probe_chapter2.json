@@ -16,10 +16,10 @@
     "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
     "not_game_en": "A test rig, not the look of the game.",
     "help": [
-      "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
+      "A / D koş · Boşluk / W zıpla (havada bir kez daha) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+      "Shift atıl · R uzun bas: baştan · Esc çıkış · T titreşim · F1 sayılar · F5 yenile"
     ],
-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
+    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
     "preset_changed": "ayar seçildi",
     "preset_changed_en": "setting chosen",
     "zone2": "Bölge 2",
@@ -98,7 +98,15 @@
       "z": 82.0,
       "width": 170.0,
       "height": 96.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.11,
+        1.11
+      ],
+      "offset": [
+        0.0,
+        0.0
+      ]
     },
     {
       "asset": "bkd_ch2_west",
@@ -107,7 +115,15 @@
       "z": 17.8,
       "width": 34.0,
       "height": 19.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.28,
+        1.28
+      ],
+      "offset": [
+        -9.52,
+        -2.69
+      ]
     },
     {
       "asset": "bkd_ch2_mid",
@@ -116,7 +132,15 @@
       "z": 17.8,
       "width": 34.0,
       "height": 19.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.28,
+        1.28
+      ],
+      "offset": [
+        0.0,
+        -2.69
+      ]
     },
     {
       "asset": "bkd_ch2_east",
@@ -125,7 +149,15 @@
       "z": 17.8,
       "width": 34.0,
       "height": 19.0,
-      "nits": 0.96
+      "nits": 0.96,
+      "scale": [
+        1.28,
+        1.28
+      ],
+      "offset": [
+        9.52,
+        -2.69
+      ]
     }
   ],
   "statics": [
@@ -2135,10 +2167,12 @@
       ]
     },
     "camera": {
-      "distance": 15.8,
-      "zone_distance": 12.6,
-      "height": 2.3,
-      "target_height": 1.82,
+      "distance": 19.0,
+      "zone_distance": 21.0,
+      "dead_up": 2.3,
+      "dead_down": 0.4,
+      "height": 2.59,
+      "target_height": 2.11,
       "fov_v": 25.0,
       "look_walk": 1.2,
       "look_run": 2.4,

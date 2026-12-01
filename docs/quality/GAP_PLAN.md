@@ -377,3 +377,11 @@ technology-production §5, with the household count from Q12).
 | A book that is the only screen, in her grandfather's hand | designed; in I1 a plain page of text | I2 |
 | What she owns is kept between sittings | no saving in the lab | I3 |
 | The chapters' keys under the one-hand rule | the lab takes Tab (the book), Q (the wick) and E (the match); in the chapters those are the astrolabe, Lokum's call and the hands (`ACTION.md` §2.2) | when the chapters take the layout: the book on Tab everywhere, the astrolabe and Lokum's call re-homed under the left hand |
+
+## The rework's phase 1: what the lab's figure does not do yet at the new speeds (2026-12-01; `docs/handoff/reports/phase1__final.md`)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| A turn at 6 m/s that reads as a turn: the body is round in 4 steps and crosses 0.6 m in what was pass L2's square beat | the brake and the drive are drawn; the post (the pole dug in at her side) is switched off, both feet are down wide only as she comes round | the animation pass: a turn about a pole planted where she will be, or a skid-turn, judged by the blind jury |
+| No single-step pops in the new records | A 28 / 5, B 37 / 8, the goal 4 / 0, the showpiece 17 / 9 (body / cloth); worst: a chained plant's latch throws her right hand 1.10 m (B 3290), the tap's mantle her right foot 0.40 m (A 2697) | taken out one by one; `pops_ceiling.awk` only comes down |
+| The new verbs posed with care (ruling 31): dash, hurt, focus kneel, light-out kneel, up-slash, pogo, combos, wave, parry | the dash has a first procedural pose (low and long, the pole trailing); the others have none in the lab yet | each verb's pose kind as it is built; the animation pass with the blind jury polishes them |

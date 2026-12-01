@@ -68,6 +68,7 @@ constexpr FieldDesc body_fields[] = {
     id("max_air_jumps", 0.0f, 4.0f, &FeelBody::max_air_jumps),
     fd("double_jump_apex", 0.05f, 5.0f, &FeelBody::double_jump_apex),
     id("momentum_store_steps", 0.0f, 600.0f, &FeelBody::momentum_store_steps),
+    fd("jump_near_ground", 0.0f, 2.0f, &FeelBody::jump_near_ground),
     id("coyote_steps", 0.0f, 600.0f, &FeelBody::coyote_steps),
     id("coyote_gravity_steps", 0.0f, 600.0f, &FeelBody::coyote_gravity_steps),
     fd("coyote_gravity_mult", 0.0f, 2.0f, &FeelBody::coyote_gravity_mult),
@@ -82,6 +83,7 @@ constexpr FieldDesc body_fields[] = {
     id("mantle_steps", 2.0f, 600.0f, &FeelBody::mantle_steps),
     id("mantle_cancel_steps", 1.0f, 600.0f, &FeelBody::mantle_cancel_steps),
     fd("hard_landing_speed", 0.0f, 100.0f, &FeelBody::hard_landing_speed),
+    fd("hard_landing_drop", 0.0f, 100.0f, &FeelBody::hard_landing_drop),
     id("light_recovery_steps", 0.0f, 600.0f, &FeelBody::light_recovery_steps),
     id("hard_recovery_steps", 0.0f, 600.0f, &FeelBody::hard_recovery_steps),
     fd("roll_min_ground_speed", 0.0f, 20.0f, &FeelBody::roll_min_ground_speed),
@@ -98,6 +100,11 @@ constexpr FieldDesc body_fields[] = {
     fd("foothold_setback", 0.0f, 10.0f, &FeelBody::foothold_setback),
     fd("footstep_walk_stride", 0.05f, 10.0f, &FeelBody::footstep_walk_stride),
     fd("footstep_run_stride", 0.05f, 10.0f, &FeelBody::footstep_run_stride),
+    id("dash_steps", 1.0f, 120.0f, &FeelBody::dash_steps),
+    fd("dash_speed", 0.0f, 60.0f, &FeelBody::dash_speed),
+    id("dash_cooldown_steps", 0.0f, 600.0f, &FeelBody::dash_cooldown_steps),
+    id("max_air_dashes", 0.0f, 4.0f, &FeelBody::max_air_dashes),
+    id("dash_buffer_steps", 0.0f, 600.0f, &FeelBody::dash_buffer_steps),
 };
 
 constexpr std::size_t body_field_count = sizeof(body_fields) / sizeof(body_fields[0]);

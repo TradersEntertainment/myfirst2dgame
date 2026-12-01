@@ -5,14 +5,19 @@
 #                                     play-through and its replay record (both must equal the committed files),
 #                                     the feel lab's rumble test page (rumble_tests, test_rumble_page.cpp),
 #                                     the feel lab strip (feel_tests, test_feel_lab.cpp; the play-through of
-#                                     phase A and its record must equal the committed files; probe_feel.json
-#                                     must equal what feel_tool writes; the committed record must replay),
+#                                     phase A and its record must equal the committed files; probe_lab.json
+#                                     must equal what feel_tool writes, and chapter I's hand-edited
+#                                     probe_feel.json must carry the lab's own version, demo, looks and strike;
+#                                     the committed record must replay),
 #                                     phase B (feel_b_tests, test_feel_b.cpp; feel_playthrough_B.txt and its
-#                                     format-2 record must equal the committed files and replay; --trace feel twice)
+#                                     format-2 record must equal the committed files and replay; --trace feel twice),
+#                                     the rework's movement targets (feel_tool feel-targets: every target of
+#                                     docs/design/REWORK_2026_12.md section 4 measured through the lab, all met)
 #   make -C native/demo feel_playthrough   regenerate feel_playthrough_A.txt, _B.txt, _goal.txt (J5), _breath.txt (pass M)
 #                                     and their records (gcc20)
-#   make -C native/demo probe_feel    regenerate Sunturn/Content/Sunturn/Data/probe_feel.json (gcc20; pass K: with the
-#                                     backdrop cards of pipeline/backdrop/gurup/backdrop.json)
+#   make -C native/demo probe_lab     regenerate Sunturn/Content/Sunturn/Data/probe_lab.json, the lab's own strip that the
+#                                     records replay on (gcc20; pass K: with the backdrop cards of
+#                                     pipeline/backdrop/gurup/backdrop.json); "probe_feel" is its old name
 #   make -C native/demo feel_previews regenerate previews/feel_lab/*.png (draw_feel.py, needs the venv)
 #   make -C native/demo street_previews  pass K: previews/feel_lab/street_behind_<x>.jpg, the engine camera's view with the
 #                                     backdrop cards (draw_street.py, needs the venv): the PC helper's reference
@@ -40,7 +45,10 @@ PY       ?= /opt/sunturn/venv/bin/python
 DATA     := $(REPO)/Sunturn/Content/Sunturn/Data
 REPLAY   := $(DATA)/probe_demo_replay.txt
 FEEL_REPLAY := $(DATA)/feel_playthrough_A_replay.txt
-FEEL_PROBE  := $(DATA)/probe_feel.json
+# the lab's own probe (the generator's whole file; probe_feel.json until the v1.0 sprint made that chapter I's own data)
+FEEL_PROBE  := $(DATA)/probe_lab.json
+# chapter I's hand-edited probe: of it the generator owns only version, demo, looks and strike (feel_tool probe-owned)
+FEEL_CHAPTER1 := $(DATA)/probe_feel.json
 FEEL_REPLAY_B := $(DATA)/feel_playthrough_B_replay.txt
 FEEL_REPLAY_GOAL := $(DATA)/feel_playthrough_goal_replay.txt
 FEEL_REPLAY_BREATH := $(DATA)/feel_playthrough_breath_replay.txt
@@ -55,6 +63,18 @@ KIT := $(REPO)/pipeline/playkit/out/lab_kit.json
 # stage 2: the game's figure is named by Data/body.json; wear_tests keeps h1 for the springs, it has a skirt)
 BODY_REST := $(REPO)/pipeline/body/rest_h1.json
 BODY_POSES := $(REPO)/pipeline/body/test_poses.json
+
+# The four feel-lab records' final digests (A, B, the goal, the showpiece), pinned here and in test_wear.cpp. Re-pinned ONCE
+# by the rework of 2026-12-01 (docs/design/REWORK_2026_12.md 1.2 and ruling 1): the v1.0 sprint's ungated body change (32
+# body defaults, two body fields, the double jump, the void cut that falls, the ledge pop, air control, and the strip's
+# two chasms) and the rework's movement pass (section 4: run-up 4-5 steps, the 2.4 m jump, the 0.9 m tap, the fall,
+# coyote 13, buffer 14, the dash) left pass J's records unplayable; the four scripts were re-authored for the new numbers
+# on today's strip (feel_script.cpp, feel_script_b.cpp) and the records written again (make feel_playthrough).
+# Pass J's digests were 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753.
+DIGEST_A := d7c27cca8c3a693b
+DIGEST_B := 49e19c47460284cd
+DIGEST_GOAL := 3b3a1a6e86e4e6de
+DIGEST_SHOWPIECE := a497135f402f0e0f
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -82,7 +102,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -136,7 +156,7 @@ $(BUILD)/$(1)/wear_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_wear.o
 	@echo "  LD  [$(1)] wear_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
-$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+$(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
@@ -162,6 +182,9 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	  (diff $(REPLAY) $(BUILD)/$(1)/probe_demo_replay.txt | head -n 20; \
 	   echo "*** the replay record of $(1) differs from Content/Sunturn/Data/probe_demo_replay.txt (make -C native/demo replay)"; exit 1)
 	@echo "        [$(1)] replay record: identical to Content/Sunturn/Data/probe_demo_replay.txt"
+	@$(BUILD)/$(1)/feel_tool feel-targets --data $(DATA) > $(BUILD)/$(1)/feel_targets.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/feel_targets.txt; echo "*** a movement target of the rework (section 4) is OFF in configuration $(1)"; exit 1)
+	@tail -n 1 $(BUILD)/$(1)/feel_targets.txt | sed 's/^/        [$(1)] feel-targets: /'
 	@$(BUILD)/$(1)/feel_tests --data $(DATA) > $(BUILD)/$(1)/feel_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/feel_test.log; echo "*** feel lab tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/feel_test.log | sed 's/^/        [$(1)] /'
@@ -186,12 +209,14 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@cmp -s $(BUILD)/$(1)/feel_trace_1.txt $(BUILD)/$(1)/feel_trace_r.txt || \
 	  (echo "*** --trace feel: the committed record replayed traces differently from the play-through in configuration $(1)"; exit 1)
 	@echo "        [$(1)] --trace feel: the play-through twice and its record replayed give byte-equal body traces"
-	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(BUILD)/$(1)/probe_feel.json 2>&1 || \
-	  (cat $(BUILD)/$(1)/probe_feel.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
-	@cmp -s $(BUILD)/$(1)/probe_feel.json $(FEEL_PROBE) || \
-	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_feel.json | head -n 20; \
-	   echo "*** Content/Sunturn/Data/probe_feel.json differs from what feel_tool writes (make -C native/demo probe_feel)"; exit 1)
-	@echo "        [$(1)] probe_feel.json: identical to what feel_tool writes"
+	@$(BUILD)/$(1)/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(BUILD)/$(1)/probe_lab.json 2>&1 || \
+	  (cat $(BUILD)/$(1)/probe_lab.json; echo "*** feel_tool probe-json FAILED in configuration $(1)"; exit 1)
+	@cmp -s $(BUILD)/$(1)/probe_lab.json $(FEEL_PROBE) || \
+	  (diff $(FEEL_PROBE) $(BUILD)/$(1)/probe_lab.json | head -n 20; \
+	   echo "*** Content/Sunturn/Data/probe_lab.json differs from what feel_tool writes (make -C native/demo probe_lab)"; exit 1)
+	@$(BUILD)/$(1)/feel_tool probe-owned $(BUILD)/$(1)/probe_lab.json $(FEEL_CHAPTER1) > $(BUILD)/$(1)/probe_owned.txt 2>&1 || \
+	  (cat $(BUILD)/$(1)/probe_owned.txt; echo "*** chapter I's probe_feel.json differs from the generator in what the generator owns (version, demo, looks, strike)"; exit 1)
+	@echo "        [$(1)] probe_lab.json: identical to what feel_tool writes; chapter I's probe_feel.json carries the lab's own version, demo, looks and strike"
 	@$(BUILD)/$(1)/feel_b_tests --data $(DATA) > $(BUILD)/$(1)/feel_b_test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/feel_b_test.log; echo "*** feel lab phase B tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/feel_b_test.log | sed 's/^/        [$(1)] /'
@@ -236,7 +261,7 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	   echo "*** the showpiece record of $(1) differs from Content/Sunturn/Data/feel_playthrough_breath_replay.txt (make -C native/demo feel_playthrough)"; exit 1)
 	@$(BUILD)/$(1)/feel_tool replay $(FEEL_REPLAY_BREATH) > $(BUILD)/$(1)/feel_replay_breath.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/feel_replay_breath.log; echo "*** the committed showpiece record does not replay in configuration $(1)"; exit 1)
-	@echo "        [$(1)] showpiece (pass M): the vault, the upper route, sixteen links in one breath, the gap; identical to feel_playthrough_breath.txt; its record replays byte for byte"
+	@echo "        [$(1)] showpiece (pass M): the vault, the upper route, the long line in one breath, the gap; identical to feel_playthrough_breath.txt; its record replays byte for byte"
 	@for hs in on reduced off; do \
 	  $(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --hitstop $$$$hs --trace feel $(BUILD)/$(1)/feel_m_trace_$$$$hs-1.txt > /dev/null 2>&1 ; \
 	  $(BUILD)/$(1)/feel_tool play-breath --data $(DATA) --hitstop $$$$hs --trace feel $(BUILD)/$(1)/feel_m_trace_$$$$hs-2.txt > /dev/null 2>&1 ; \
@@ -249,10 +274,10 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@echo "        [$(1)] --trace feel (pass M): the showpiece twice per hit-stop setting (on, reduced, off) and its record replayed give byte-equal body, strike, breath and feedback traces"
 	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) > $(BUILD)/$(1)/figure_measures.txt 2>&1 || \
 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** the living body's measures FAILED in configuration $(1) (a record did not replay under it)"; exit 1)
-	@grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures.txt && \
-	 grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures.txt || \
+	@grep -q "$(DIGEST_A)" $(BUILD)/$(1)/figure_measures.txt && grep -q "$(DIGEST_B)" $(BUILD)/$(1)/figure_measures.txt && \
+	 grep -q "$(DIGEST_GOAL)" $(BUILD)/$(1)/figure_measures.txt && grep -q "$(DIGEST_SHOWPIECE)" $(BUILD)/$(1)/figure_measures.txt || \
 	  (cat $(BUILD)/$(1)/figure_measures.txt; echo "*** pass L: a record's final digest moved under the living body in configuration $(1)"; exit 1)
-	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B, goal and the showpiece (pass M) replay to 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753; /'
+	@tail -n 1 $(BUILD)/$(1)/figure_measures.txt | sed 's/^/        [$(1)] the living body (pass L): A, B, goal and the showpiece (pass M) replay to $(DIGEST_A), $(DIGEST_B), $(DIGEST_GOAL), $(DIGEST_SHOWPIECE); /'
 	@$(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) --breath-style off > $(BUILD)/$(1)/figure_measures_off.txt 2>&1 || \
 	  (cat $(BUILD)/$(1)/figure_measures_off.txt; echo "*** the living body's measures (breath style off) FAILED in configuration $(1)"; exit 1)
 	@cat $(BUILD)/$(1)/figure_measures.txt $(BUILD)/$(1)/figure_measures_off.txt | awk -f pops_ceiling.awk || \
@@ -265,7 +290,7 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	  $(BUILD)/$(1)/feel_tool figure-measures --data $(DATA) $(FEEL_REPLAY) $(FEEL_REPLAY_B) $(FEEL_REPLAY_GOAL) $(FEEL_REPLAY_BREATH) --breath-style $$$$bs \
 	    --body $(BODY_REST) > $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt 2>&1 || \
 	    { cat $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt; echo "*** body stage 1: a record did not replay with her measures (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
-	  grep -q "687493cdf1204f21" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "e8476e68a6db4556" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "34c1bfed92fb8254" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "8425b391d40eb753" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt || \
+	  grep -q "$(DIGEST_A)" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "$(DIGEST_B)" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "$(DIGEST_GOAL)" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt && grep -q "$(DIGEST_SHOWPIECE)" $(BUILD)/$(1)/figure_measures_body_$$$$bs.txt || \
 	    { echo "*** body stage 1: a record's digest moved with her measures in the lab (breath style $$$$bs) in configuration $(1)"; exit 1; }; \
 	done
 	@echo "        [$(1)] body stage 1: with her measures in the lab (pipeline/body/rest_h1.json) the four records replay to the same four digests, breath style on and off"
@@ -277,7 +302,8 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
-         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d
+         $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
+         $(BUILD)/$(1)/tools/feel_tool_feel.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
@@ -316,9 +342,12 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool play-breath --data $(DATA) --record $(FEEL_REPLAY_BREATH) > feel_playthrough_breath.txt
 	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
 
-probe_feel: $(BUILD)/gcc20/feel_tool
+probe_lab: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(FEEL_PROBE)
-	@echo "wrote Sunturn/Content/Sunturn/Data/probe_feel.json"
+	@echo "wrote Sunturn/Content/Sunturn/Data/probe_lab.json (chapter I's probe_feel.json is hand-edited: copy a changed \"strike\" or \"looks\" into it by hand)"
+
+# the old name: probe_feel.json was the generator's file until the v1.0 sprint made it chapter I's own
+probe_feel: probe_lab
 
 street_previews: $(BUILD)/gcc20/feel_tool
 	@$(PY) draw_street.py

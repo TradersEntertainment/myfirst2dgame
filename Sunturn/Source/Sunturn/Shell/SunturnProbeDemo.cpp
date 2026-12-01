@@ -22,6 +22,7 @@
 #include "Misc/Paths.h"
 
 #include "Shell/SunturnAssetLibrary.h"
+#include "Shell/SunturnBody.h"
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
 #include "Shell/SunturnLoc.h"
@@ -221,7 +222,8 @@ namespace
 	{
 		stdemo::LabInput In;
 		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
-		In.walk = Input.bHurry;   // Left Shift (the garden's hurry key) walks; the pad walks below 0.6 deflection
+		In.walk = Input.bPadWalk;   // rework 15.6: the right trigger walks (and the pad below 0.6 deflection); Shift dashes
+		In.dash_pressed = Input.bDashPressed;
 		In.down = Input.bDown;
 		In.jump_held = Input.bJumpHeld;
 		In.jump_pressed = Input.bJumpPressed;
@@ -1814,6 +1816,7 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 		FSunturnPlacement Placement;
 		Placement.AssetId = SunturnFiles::Utf8ToString(Card.asset);
 		Placement.Xform.Pos = ToS(Card.pos);
+		Placement.Xform.Scale = ToS(Card.scale);   // the rework (ruling 4): a card's scale for the wider camera, as the kit's pieces do
 		Placement.bCastShadows = Card.shadows;
 		Statics.Add(Placement);
 		FSunturnSlotEmission Emission;
@@ -2722,15 +2725,19 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Out.Lights.Add(Light);
 	}
 	// Dedicated soft front/rim key light following Lale so her teal coat, face, and brass pauldrons gleam naturally in dusk.
+	// The rework draws her at her picture scale (SunturnBody::PictureScale, 0.78): the lights that follow her are lowered
+	// with her, measured from her feet (the lab's figure may still stand at her full size): the key 0.55 m above her
+	// pelvis (0.86 m at her full size), 0.35 ahead and 1.40 toward the camera, all x the scale; the path light's height.
+	const float HerScale = SunturnBody::PictureScale();
 	if (bBodyShown)
 	{
 		FSunturnLightState HeroLight;
 		HeroLight.Id = 5190;
 		const float FaceSign = FeelLab.body().facing < 0 ? -1.0f : 1.0f;
 		HeroLight.Pos = FSunturnVecS(
-			FeelWorld.body.pelvis.x + FaceSign * 0.35f,
-			FeelWorld.body.pelvis.y + 0.55f,
-			FeelWorld.body.pelvis.z - 1.40f);
+			FeelWorld.body.pelvis.x + FaceSign * 0.35f * HerScale,
+			FeelLab.body().pos.y + (0.86f + 0.55f) * HerScale,
+			FeelWorld.body.pelvis.z - 1.40f * HerScale);
 		HeroLight.Color = FLinearColor(0.98f, 0.92f, 0.84f);
 		HeroLight.IntensityCd = 3.2f;
 		HeroLight.RadiusM = 3.6f;
@@ -2744,7 +2751,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		PathLight.Id = 5192;
 		PathLight.Pos = FSunturnVecS(
 			FeelLab.body().pos.x + FaceSign * 1.45f,
-			FeelLab.body().pos.y + 1.15f,
+			FeelLab.body().pos.y + 1.15f * HerScale,
 			FeelLab.strip().collision.plane_z - 1.15f);
 		PathLight.Color = (FeelChapter == 2)
 			? FLinearColor(1.00f, 0.78f, 0.60f)
@@ -2813,7 +2820,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 			{
 				if (Lt.Id == 5190)
 				{
-					Lt.Pos = FSunturnVecS(BodyX, BodyY + 1.35f, FeelLab.strip().collision.plane_z + FeelDepthZ - 1.35f);
+					Lt.Pos = FSunturnVecS(BodyX, BodyY + 1.35f * HerScale, FeelLab.strip().collision.plane_z + FeelDepthZ - 1.35f * HerScale);
 					Lt.IntensityCd = 5.2f;
 				}
 			}

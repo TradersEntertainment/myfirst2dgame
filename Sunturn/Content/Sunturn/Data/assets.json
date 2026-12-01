@@ -154,6 +154,7 @@
     "pk_wall_garden_mxy": {"bounds": [[-4.8894, -1.2545, -0.3282], [4.8075, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mxy.jpg"},
     "pk_wall_garden_my": {"bounds": [[-4.8075, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 12000, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my.jpg"},
     "pk_wall_garden_my_wn462": {"bounds": [[-4.62, -1.2545, -0.3282], [4.8894, 1.2039, 0.5079]], "category": "kit", "layer": "play", "tris": 11968, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_my_wn462.jpg"},
-    "pk_wall_garden_mx_w122": {"bounds": [[1.22, -1.1977, 0.0178], [4.8075, 1.2545, 0.4914]], "category": "kit", "layer": "play", "tris": 4346, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_w122.jpg"}
+    "pk_wall_garden_mx_w122": {"bounds": [[1.22, -1.1977, 0.0178], [4.8075, 1.2545, 0.4914]], "category": "kit", "layer": "play", "tris": 4346, "materials": ["opaque_stone"], "sway": "none", "preview": "previews/assets/kit/pk_wall_garden_mx_w122.jpg"},
+    "pk_staff_r3": {"bounds": [[-0.1586, -0.8, -0.138], [0.165, 1, 0.1408]], "category": "hero_prop", "layer": "play", "tris": 19844, "materials": ["opaque_staff"], "sway": "none", "sockets": {"light_lantern": {"pos": [0.0, 0.802, 0.0], "color": "#FFB76B", "cd": 6.0, "radius": 2.5}}, "preview": "previews/assets/kit/pk_staff_r3.jpg"}
   }
 }

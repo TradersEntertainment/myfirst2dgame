@@ -77,6 +77,13 @@ void Playthrough::report_events() {
         if (e.e.kind == st::BodyEventKind::Footstep) {
             continue;
         }
+        if (e.e.kind == st::BodyEventKind::TookOff && e.e.detail == static_cast<std::uint8_t>(st::TakeoffKind::DoubleJump)) {
+            ++double_jumps_;
+        }
+        if (e.e.kind == st::BodyEventKind::Dashed) {
+            ++dashes_;
+            air_dashes_ += e.e.detail == 1 ? 1 : 0;
+        }
         line("  " + fixed(static_cast<double>(e.step) / 120.0, 3) + " s  " + stdemo::lab_event_text(e));
     }
 }
@@ -181,6 +188,28 @@ void Playthrough::jump(float hold_seconds, float move) {
     }
 }
 
+void Playthrough::tap(float move) {
+    stdemo::LabInput in = move_in(move);
+    in.jump_pressed = true;   // the lab latches the press; the key is up again before the frame ends
+    frame(in);
+}
+
+void Playthrough::land_on(float x0, float x1) {
+    const float mid = 0.5f * (x0 + x1);
+    for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
+        const float vx = lab_.body().vel.x;
+        float move = 0.0f;
+        if (x() < x0 + 0.25f) {
+            move = 1.0f;
+        } else if (x() > x1 - 0.25f) {
+            move = -1.0f;
+        } else if ((x() - mid) * vx > 0.0f && std::fabs(vx) > 0.5f) {
+            move = vx > 0.0f ? -1.0f : 1.0f;   // past the middle and still moving away from it: brake
+        }
+        frame(move_in(move));
+    }
+}
+
 std::int32_t Playthrough::play() {
     const st::FeelBody& p0 = lab_.numbers();
     line("Sunturn - the feel lab strip (his laboratuvari), phase A: the scripted play-through of zone 1");
@@ -190,11 +219,16 @@ std::int32_t Playthrough::play() {
          fixed(static_cast<double>(p0.jump_apex_run), 2) + " m at step " + st::fmt_int(p0.jump_apex_steps) + ").");
 
     // ---------------------------------------------------------------------------------------------
+    // The rework of 2026-12-01 (REWORK_2026_12.md section 4, rulings 1, 6, 8) re-authored this play for its numbers
+    // on today's strip (default_strip(): the v1.0 chasms): a tap is 0.9 m and clears the 0.6 m blocks, so the mantles
+    // are short hops at the 1.2 m ledge and at block H; a drop is hard only deeper than 2.5 m below the ground she left
+    // (no drop on this strip is: the roll and the hard landing are shown in the chapters' storeys and by the tests'
+    // own strips); the double jump and the dash have a section of their own.
     heading("0. start: feet at x 27.40 on floor A (y 0.00)", "sec0_start");
     idle(0.5f);
 
     // ---------------------------------------------------------------------------------------------
-    heading("1. run, stop, turn, walk (2.3)", "sec1_run_stop_turn");
+    heading("1. run, stop, turn, walk (the rework's section 4)", "sec1_run_stop_turn");
     {
         std::int32_t frames = 0;
         while (std::fabs(lab_.body().vel.x) < p0.run_speed - 0.001f && frames < 60) {
@@ -202,7 +236,7 @@ std::int32_t Playthrough::play() {
             ++frames;
         }
         line("  0 -> " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s in " + st::fmt_int(frames * 2) +
-             " steps (2.3: 11 +- 1; counted in whole frames of 2 steps)");
+             " steps (section 4: 4-5 steps; counted here in whole frames of 2 steps)");
         hold(move_in(1.0f), 0.2f);
         const float x0 = x();
         const std::uint32_t s0 = lab_.steps();
@@ -212,42 +246,46 @@ std::int32_t Playthrough::play() {
             ++guard;
         }
         line("  stop from " + fixed(static_cast<double>(p0.run_speed), 2) + " m/s: " + st::fmt_int(static_cast<std::int64_t>(lab_.steps() - s0)) +
-             " steps, skid " + fixed(static_cast<double>(x() - x0), 3) + " m (2.3: 9 +- 1, 0.10 +- 0.02)");
+             " steps, skid " + fixed(static_cast<double>(x() - x0), 3) + " m (section 4: at most 4 steps and 0.05 m)");
         hold(move_in(-1.0f), 0.35f);
-        hold(move_in(1.0f), 0.3f);   // the turn: input against her velocity (the turn skid pose)
+        // the turn at full speed: input against her velocity (the skid pose shows only at full speed)
+        const std::uint32_t t0 = lab_.steps();
+        std::int32_t turn_frames = 0;
+        while (lab_.body().vel.x < p0.run_speed - 0.001f && turn_frames < 18) {
+            frame(move_in(1.0f));
+            ++turn_frames;
+        }
+        line("  the turn at full speed: -" + fixed(static_cast<double>(p0.run_speed), 2) + " -> +" + fixed(static_cast<double>(lab_.body().vel.x), 2) +
+             " m/s in " + st::fmt_int(static_cast<std::int64_t>(lab_.steps() - t0)) + " steps (section 4: at most 6; whole frames of 2 steps)");
+        hold(move_in(1.0f), 0.3f - static_cast<float>(turn_frames) / 60.0f);
         stop_and_settle();
         const float wx = x();
         hold(move_in(1.0f, true), 0.5f);
-        line("  walk (Left Shift): " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s, " +
-             fixed(static_cast<double>(x() - wx), 2) + " m in 0.5 s");
+        line("  walk (the pad's right trigger; the keyboard's Shift is the dash now): " + fixed(static_cast<double>(lab_.body().vel.x), 2) +
+             " m/s, " + fixed(static_cast<double>(x() - wx), 2) + " m in 0.5 s");
         stop_and_settle();
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("2. jumps on the floor: a tap, a standing jump, the standstill assist, held down (A1.4, A1.6)", "sec2_jumps");
+    heading("2. jumps on the floor: a tap, a held jump, the standstill assist, held down (section 4, A1.6)", "sec2_jumps");
     {
         go_to(28.0f, true);
         track();
-        jump(1.0f / 60.0f, 0.0f);   // a tap: released after 2 steps; the cut acts from step 4 (A1.4, pass J)
+        tap(0.0f);
         wait_grounded(2.0f);
-        line("  tap: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.40 +- 0.02)");
+        line("  tap (pressed and released inside one frame): apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) +
+             " m (section 4: a tap ~ 0.9 m)");
         stop_and_settle();
         track();
         jump(0.6f, 0.0f);
         wait_grounded(2.0f);
-        line("  standing jump held: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (2.3: 0.90 +- 0.01)");
+        line("  a held standing jump: apex " + fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (section 4: a full hold ~ 2.4 m)");
         stop_and_settle();
         go_to(27.6f, true);
-        stdemo::LabInput in = move_in(1.0f);
-        in.jump_pressed = true;
-        in.jump_held = true;
-        frame(in);
-        line("  standstill assist: a standing jump with the stick held leaves at vx " +
-             fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s (2.3: 3.3)");
-        in.jump_pressed = false;
-        while (!grounded()) {
-            frame(in);
-        }
+        tap(1.0f);
+        line("  standstill assist: a standing jump with the stick held leaves at " + fixed(static_cast<double>(lab_.body().takeoff_speed), 2) +
+             " m/s (2.3: " + fixed(static_cast<double>(p0.standstill_assist_speed), 1) + "; the stick let go at once, she drifts down)");
+        wait_grounded(2.0f);
         stop_and_settle();
         // A1.6: held down on the ground never brakes: her velocity is kept 16 steps after down is taken.
         go_to(27.2f, true);
@@ -268,38 +306,39 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // pass J: a held standing jump (0.90 m) now clears the 0.6 m wall; a tap (0.40 m, 0.20 m under the lip)
-    // is what mantles it, so the mark still proves "onto the wall by a mantle"
-    heading("3. the 0.6 m wall (a tap toward it mantles it; a held standing jump clears it) and the garden steps (3 x 0.18 m)",
-            "sec3_wall_steps");
+    // the rework: a tap (0.9 m) clears the 0.6 m wall; the old 0.40 m tap mantled it
+    heading("3. the 0.6 m wall (a tap toward it clears it) and the garden steps (3 x 0.18 m)", "sec3_wall_steps");
     {
         go_to(30.30f, true);
-        stdemo::LabInput in = move_in(1.0f);
-        in.jump_pressed = true;
-        in.jump_held = true;
-        frame(in);
-        in.jump_pressed = false;
-        in.jump_held = false;
+        tap(1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
-            frame(in);
+            frame(move_in(1.0f));
         }
-        line("  on the wall top: feet y " + fixed(static_cast<double>(y()), 2));
         stop_and_settle();
+        line("  over the wall: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
         go_to(33.0f, true);
-        line("  walked down onto floor A and up the steps: feet x " + fixed(static_cast<double>(x()), 2) + " y " +
+        line("  walked up the steps: feet x " + fixed(static_cast<double>(x()), 2) + " y " +
              fixed(static_cast<double>(y()), 2) + " (the terrace is 0.54)");
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("4. the 1.2 m ledge: a running jump from the terrace misses it by 0.10 m and mantles (2.3)", "sec4_ledge_mantle");
+    // the rework: a running jump (2.4 m) clears P; a hop (the press held one frame: about 1.0 m) peaks 0.2 m under its lip
+    heading("4. the 1.2 m ledge: a hop from the terrace comes up short of it and mantles (2.3)", "sec4_ledge_mantle");
     {
-        go_to(32.8f, true);
-        run_until(33.25f, 1.0f);
-        jump(0.5f, 1.0f);
+        go_to(33.55f, true);
+        jump(1.0f / 60.0f, 1.0f);
+        float rose = y();
+        for (std::int32_t i = 0; i < 60 && lab_.body().phase == st::BodyPhase::Airborne; ++i) {
+            rose = st::max_of(rose, y());
+            frame(move_in(1.0f));
+        }
+        rose = st::max_of(rose, y());
+        const bool mantled = lab_.body().phase == st::BodyPhase::Mantle;
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
         }
-        line("  on platform P: feet y " + fixed(static_cast<double>(y()), 2));
+        line("  the hop's feet rose to " + fixed(static_cast<double>(rose), 2) + " under P's lip at 1.74: " + (mantled ? "a mantle" : "NO mantle") +
+             "; on platform P: feet y " + fixed(static_cast<double>(y()), 2));
         stop_and_settle();
     }
 
@@ -313,8 +352,10 @@ std::int32_t Playthrough::play() {
                 break;
             }
         }
+        line("  on the lower path: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + ", the landing " +
+             std::string(st::landing_class_name(lab_.body().last_landing)) + " at " + fixed(static_cast<double>(lab_.body().last_landing_speed), 2) +
+             " m/s (2.2 m: a drop is hard only deeper than " + fixed(static_cast<double>(p0.hard_landing_drop), 1) + " m)");
         stop_and_settle();
-        line("  on the lower path: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -331,7 +372,7 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("7. E: back to the start; the second pass runs it: over the wall, up the steps, the ledge", "sec7_second_pass");
+    heading("7. E: back to the start; the second pass runs it: a short jump over the wall, up the steps, a jump onto P", "sec7_second_pass");
     {
         stdemo::LabInput e;
         e.hands_pressed = true;
@@ -340,15 +381,14 @@ std::int32_t Playthrough::play() {
         idle(0.3f);
         line("  back at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
         run_until(29.6f, 1.0f);
-        jump(0.45f, 1.0f);
+        jump(0.1f, 1.0f);   // a short jump at a run clears the wall and comes down on floor A before the steps
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
         }
-        run_until(33.3f, 1.0f);   // up the steps at a run, onto the terrace
-        jump(0.5f, 1.0f);
-        for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
-            frame(move_in(1.0f));
-        }
+        line("  over the wall: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
+        run_until(33.0f, 1.0f);   // up the steps at a run, onto the terrace
+        jump(0.3f, 1.0f);
+        land_on(34.0f, 35.6f);
         stop_and_settle();
         line("  on platform P again: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
     }
@@ -361,9 +401,7 @@ std::int32_t Playthrough::play() {
         run_until(35.5f, 1.0f);
         float x0 = x();
         jump(0.5f, 1.0f);
-        for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
-            frame(move_in(1.0f));
-        }
+        land_on(37.5f, 38.9f);
         line("  first gap: took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
              " y " + fixed(static_cast<double>(y()), 2) + " (F is x 37.5 - 38.9 at y 1.74)");
         stop_and_settle();
@@ -371,65 +409,66 @@ std::int32_t Playthrough::play() {
         run_until(38.8f, 1.0f);
         x0 = x();
         jump(0.5f, 1.0f);
-        for (std::int32_t i = 0; i < 120 && !grounded(); ++i) {
-            frame(move_in(1.0f));
-        }
+        land_on(41.2f, 42.2f);
         line("  the reach: took off at x " + fixed(static_cast<double>(x0), 2) + ", stands at x " + fixed(static_cast<double>(x()), 2) +
              " y " + fixed(static_cast<double>(y()), 2) + " (R is x 41.2 - 42.2 at y 1.74)");
         stop_and_settle();
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("9. off R's far edge at a run, the stick held forward: the 2.2 m drop becomes a roll", "sec9_drop_roll");
+    // the rework: the speed alone no longer makes a landing hard (a fall reaches 15 m/s after 1.05 m); the depth below
+    // the ground she left does (hard_landing_drop 2.5 m, deeper than her own 2.4 m jump), so this 2.2 m drop is light
+    heading("9. off R's far edge at a run: the 2.2 m drop lands light (hard only deeper than 2.5 m below the ground she left)",
+            "sec9_drop_light");
     {
         go_to(41.3f, true);
         for (std::int32_t i = 0; i < 240; ++i) {
             frame(move_in(1.0f));
-            if (lab_.body().phase == st::BodyPhase::Roll || (grounded() && y() < -0.4f && lab_.body().recovery_left == 0)) {
+            if (grounded() && y() < -0.4f) {
                 break;
             }
         }
-        for (std::int32_t i = 0; i < 40 && lab_.body().phase == st::BodyPhase::Roll; ++i) {
-            frame(move_in(1.0f));
-        }
+        line("  landed " + std::string(st::landing_class_name(lab_.body().last_landing)) + " at " +
+             fixed(static_cast<double>(lab_.body().last_landing_speed), 2) + " m/s, feet x " + fixed(static_cast<double>(x()), 2) + " y " +
+             fixed(static_cast<double>(y()), 2) + "; she runs on");
+        hold(move_in(1.0f), 0.1f);
         stop_and_settle();
-        line("  after the roll: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
     }
 
     // ---------------------------------------------------------------------------------------------
-    // pass J: a held standing jump (0.90 m) now clears the 0.6 m block; a tap toward it mantles it
-    heading("10. the step block S: a tap toward it mantles 0.6 m; the mantle cancelled by a jump from step 24", "sec10_mantle_cancel");
+    heading("10. the step block S, then block H: a tap from S toward H mantles 1.0 m; the mantle cancelled by a jump from step 8",
+            "sec10_mantle_cancel");
     {
-        go_to(45.50f, true);
-        stdemo::LabInput in = move_in(1.0f);
-        in.jump_pressed = true;
-        in.jump_held = true;
-        frame(in);
-        in.jump_pressed = false;
-        in.jump_held = false;
-        for (std::int32_t i = 0; i < 30 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
-            frame(in);
+        go_to(45.40f, true);
+        tap(1.0f);   // a tap clears the 0.6 m block S
+        for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
+            frame(move_in(1.0f));
         }
-        while (lab_.body().phase == st::BodyPhase::Mantle && lab_.body().phase_steps < 24) {
+        stop_and_settle();
+        line("  onto S with a tap: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
+        go_to(46.40f, true);
+        // a tap (0.9 m) peaks 0.10 m under H's lip: deeper than the ledge pop (0.06 m), inside the mantle's 0.30 m
+        tap(1.0f);
+        for (std::int32_t i = 0; i < 30 && lab_.body().phase != st::BodyPhase::Mantle; ++i) {
+            frame(move_in(1.0f));
+        }
+        while (lab_.body().phase == st::BodyPhase::Mantle && lab_.body().phase_steps < p0.mantle_cancel_steps) {
             frame(move_in(1.0f));
         }
         if (lab_.body().phase == st::BodyPhase::Mantle) {
-            // from mantle step 24 a jump cancels it (2.3); pass J: straight up (no stick), since a 0.90 m jump
-            // with the stick held now carries her on to block H's wall
+            // from mantle step 8 a jump cancels it (the rework's mantle_cancel_steps); straight up, no stick
             jump(0.3f, 0.0f);
         }
         wait_grounded(2.0f);
         stop_and_settle();
-        line("  stands at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + " (S is x 45.8 - 47.0 at y 0.14)");
+        line("  after the cancel: stands at x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
     }
 
     // ---------------------------------------------------------------------------------------------
-    // pass J: a running jump (1.10 m) now clears the 1.0 m block; a standing jump (0.90 m, 0.10 m under the lip,
-    // the standstill assist carrying her to the wall) mantles it
-    heading("11. block H: a standing jump from S mantles 1.0 m; the 1.6 m drop at walking speed is hard (no roll)", "sec11_drop_hard");
+    heading("11. block H: a tap from S mantles 1.0 m; the 1.6 m drop at walking speed lands light", "sec11_mantle_drop");
     {
         go_to(46.40f, true);
-        jump(0.4f, 1.0f);
+        tap(1.0f);
         for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
             frame(move_in(1.0f));
         }
@@ -438,21 +477,26 @@ std::int32_t Playthrough::play() {
         for (std::int32_t i = 0; i < 240 && !(grounded() && y() < -0.4f); ++i) {
             frame(move_in(1.0f, true));
         }
+        line("  off H: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + ", the landing " +
+             std::string(st::landing_class_name(lab_.body().last_landing)));
         stop_and_settle();
-        line("  feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("12. the void: walking into the dark channel cuts back to the safe foothold (A14.2)", "sec12_void_cut");
+    heading("12. the void: walking into the dark chasm (2.6 m) cuts back to the safe foothold (A14.2)", "sec12_void_cut");
     {
-        go_to(50.8f, true);
+        go_to(49.2f, true);
         idle(0.2f);
         std::uint32_t cut_at = 0;
         std::uint32_t back_at = 0;
+        bool cut = false;
         for (std::int32_t i = 0; i < 240; ++i) {
             frame(move_in(1.0f, true));
             for (std::int32_t k = 0; k < lab_.event_count(); ++k) {
-                if (lab_.event_at(k).e.kind == st::BodyEventKind::VoidCut && cut_at == 0) cut_at = lab_.event_at(k).step;
+                if (lab_.event_at(k).e.kind == st::BodyEventKind::VoidCut && !cut) {
+                    cut_at = lab_.event_at(k).step;
+                    cut = true;
+                }
                 if (lab_.event_at(k).e.kind == st::BodyEventKind::Respawned) back_at = lab_.event_at(k).step;
             }
             if (back_at != 0) break;
@@ -464,21 +508,21 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("13. over the void with a coyote jump: running off the edge, jump 8 steps later (2.3)", "sec13_coyote");
+    heading("13. over the chasm with a coyote jump: running off the edge, jump 8 steps later (2.3; coyote time 13)", "sec13_coyote");
     {
-        go_to(50.5f, true);
+        go_to(48.6f, true);
         for (std::int32_t i = 0; i < 120 && grounded(); ++i) {
             frame(move_in(1.0f));
         }
-        hold(move_in(1.0f), 3.0f / 60.0f);   // 4 more steps in the air (coyote time is 14)
+        hold(move_in(1.0f), 3.0f / 60.0f);   // 6 more steps in the air (coyote time is 13)
         jump(0.4f, 1.0f);
         wait_grounded(2.0f);
         stop_and_settle();
-        line("  across: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2));
+        line("  across: feet x " + fixed(static_cast<double>(x()), 2) + " y " + fixed(static_cast<double>(y()), 2) + " (the chasm is x 49.8 - 52.4)");
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("14. the jump buffer: pressed again just before landing, the jump fires on landing (2.3)", "sec14_buffer");
+    heading("14. the jump buffer: pressed again just before landing, the jump fires on landing (2.3; ruling 8)", "sec14_buffer");
     {
         go_to(53.6f, true);
         run_until(54.6f, 1.0f);
@@ -490,28 +534,83 @@ std::int32_t Playthrough::play() {
             }
             frame(move_in(1.0f));
         }
-        jump(0.4f, 1.0f);   // in the air: buffered (13 steps), fires on the landing step
+        // ruling 8: her air jump unspent, a press this near the ground (under 0.35 m) is a buffered ground jump, not
+        // the double jump; it fires on the landing step
+        const float pressed_at = y() - ground;
+        jump(0.4f, 1.0f);
+        line("  pressed " + fixed(static_cast<double>(pressed_at), 2) + " m above the ground (ruling 8: under " +
+             fixed(static_cast<double>(p0.jump_near_ground), 2) + " m, a ground jump in the buffer, not the double jump)");
         wait_grounded(2.0f);
         stop_and_settle();
-        // A1.4 as decided (2026-11-27): a RUNNING tap also stays at the minimum jump.
+        // A1.4 as decided (2026-11-27) and the rework: a RUNNING tap stays at the tap's height too.
         go_to(54.8f, true);
         run_until(56.0f, 1.0f);
         track();
-        jump(1.0f / 60.0f, 1.0f);   // released after 2 steps; the cut acts from step 4 (pass J)
+        tap(1.0f);
         while (!grounded()) {
             frame(move_in(1.0f));
         }
         line("  running tap at " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s: apex " +
-             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (A1.4: minimum 0.40 +- 0.02)");
+             fixed(static_cast<double>(track_top_ - track_ground_), 3) + " m (section 4: a tap ~ 0.9 m, running or standing)");
         stop_and_settle();
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("15. the two blind choices (keys 1-2 run-up, 3-5 jump length; never named on screen)", "sec15_choices");
+    heading("15. the rework's new verbs: one double jump (1.6 m above its press) and the dash (15 steps at 18 m/s; one in the air)",
+            "sec15_double_dash");
+    {
+        go_to(57.6f, true);
+        run_until(58.2f, 1.0f);
+        jump(0.4f, 1.0f);
+        for (std::int32_t i = 0; i < 60 && lab_.body().vel.y > 0.0f; ++i) {
+            frame(move_in(1.0f));
+        }
+        const float from = y();
+        track();
+        jump(0.3f, 1.0f);   // at her apex, far above the ground: the double jump
+        for (std::int32_t i = 0; i < 60 && lab_.body().vel.y > 0.0f; ++i) {
+            frame(move_in(1.0f));
+        }
+        line("  the double jump from feet " + fixed(static_cast<double>(from), 2) + ": " + fixed(static_cast<double>(track_top_ - from), 2) +
+             " m more (section 4: ~ " + fixed(static_cast<double>(p0.double_jump_apex), 1) + " m)");
+        wait_grounded(2.0f);
+        stop_and_settle();
+        // the dash along the floor, from a standstill: 15 steps at 18 m/s, it ends at her run speed
+        stdemo::LabInput d = move_in(1.0f);
+        d.dash_pressed = true;
+        const float dx0 = x();
+        const std::uint32_t ds0 = lab_.steps();
+        frame(d);
+        for (std::int32_t i = 0; i < 20 && lab_.body().phase == st::BodyPhase::Dash; ++i) {
+            frame(move_in(1.0f));
+        }
+        line("  the dash on the floor: " + fixed(static_cast<double>(x() - dx0), 2) + " m in " + st::fmt_int(static_cast<std::int64_t>(lab_.steps() - ds0)) +
+             " steps (2.25 m in 15 at 18 m/s, counted in frames), then " + fixed(static_cast<double>(lab_.body().vel.x), 2) + " m/s");
+        stop_and_settle();
+        // and in the air, at a jump's apex: flat, no gravity; one until she lands
+        idle(0.5f);   // the cooldown (50 steps) is long over
+        jump(0.4f, 1.0f);
+        for (std::int32_t i = 0; i < 60 && lab_.body().vel.y > 0.0f; ++i) {
+            frame(move_in(1.0f));
+        }
+        const float ay = y();
+        frame(d);
+        for (std::int32_t i = 0; i < 20 && lab_.body().phase == st::BodyPhase::Dash; ++i) {
+            frame(move_in(1.0f));
+        }
+        line("  the dash in the air at the apex: flat (feet " + fixed(static_cast<double>(ay), 2) + " -> " + fixed(static_cast<double>(y()), 2) +
+             "), one until she lands");
+        wait_grounded(2.0f);
+        stop_and_settle();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // ruling 18: the blind choices are retired from the game (keys 1-5 pick chapters there); the lab keeps them
+    heading("16. the two blind choices (the lab's keys 1-2 run-up, 3-5 jump length; never named on screen)", "sec16_choices");
     {
         // key 2 then 1: the run-up alone changes; then 3, 5, 4: the length alone changes.
         const std::int32_t order[5] = {2, 1, 3, 5, 4};
-        float start_x = 57.6f;
+        float start_x = 64.0f;
         for (std::int32_t k = 0; k < 5; ++k) {
             go_to(start_x, true);
             frame(stdemo::LabInput(), order[k]);
@@ -524,9 +623,9 @@ std::int32_t Playthrough::play() {
             hold(move_in(1.0f), 0.2f);
             const float x0 = x();
             track();
-            // pass J: held 0.34 s (40 steps): through the slowest rise (key 5, apex on step 38) and released before
-            // the quickest landing (key 3, 52 steps of air), so the landing x is the jump's own (0.6 s ran on)
-            jump(0.34f, 1.0f);
+            // the rework: held 0.36 s (44 steps): through the slowest rise (key 5, apex on step 40) and released before
+            // the quickest landing (key 3, about 52 steps of air), so the landing x is the jump's own
+            jump(0.36f, 1.0f);
             while (!grounded()) {
                 frame(move_in(1.0f));
             }
@@ -535,7 +634,7 @@ std::int32_t Playthrough::play() {
             const std::uint32_t top_step = track_top_step_;
             line("  key " + st::fmt_int(order[k]) + " (choices now " + lab_.preset() + "): run-up to " +
                  fixed(static_cast<double>(pb.run_speed), 1) + " m/s in " + st::fmt_int(steps * 2) + " steps (accel time " +
-                 fixed(static_cast<double>(pb.run_accel_time), 2) + " s); jump length " + fixed(static_cast<double>(land_x - x0), 2) +
+                 fixed(static_cast<double>(pb.run_accel_time), 3) + " s); jump length " + fixed(static_cast<double>(land_x - x0), 2) +
                  " m, apex " + fixed(static_cast<double>(top), 2) + " m at step " + st::fmt_int(static_cast<std::int64_t>(top_step)) +
                  " (+-1: sampled every frame of 2 steps)");
             stop_and_settle();
@@ -544,7 +643,7 @@ std::int32_t Playthrough::play() {
     }
 
     // ---------------------------------------------------------------------------------------------
-    heading("16. the end: she walks on into zone 2 (white set dressing only: phases B-D)", "sec16_end");
+    heading("17. the end: she walks on east (white set dressing only: phases B-D)", "sec17_end");
     hold(move_in(1.0f, true), 1.0f);
     stop_and_settle();
 
@@ -559,10 +658,15 @@ std::int32_t Playthrough::play() {
         }
     }
     const stdemo::LabMeasures& r = lab_.measures();
-    const bool all = r.jumps > 0 && r.coyote_jumps > 0 && r.landings[0] > 0 && r.landings[1] > 0 && r.landings[2] > 0 &&
-                     r.mantles >= 3 && r.mantle_cancels > 0 && r.rolls > 0 && r.head_bumps > 0 && r.corner_corrections > 0 &&
-                     r.turn_skids > 0 && r.void_cuts > 0 && r.gap_falls == 1 && r.gap_crossings >= 1 && r.returns == 1 &&
-                     r.retunes == 5 && r.max_takeoff_latency >= 0 && r.max_takeoff_latency <= 1;
+    line("the rework's verbs: double jumps " + st::fmt_int(double_jumps_) + ", dashes " + st::fmt_int(dashes_) + " (in the air " +
+         st::fmt_int(air_dashes_) + "); hard landings and rolls " + st::fmt_int(r.landings[1] + r.landings[2]) +
+         " (no drop on this strip is deeper than 2.5 m)");
+    // the rework: the hard landing and the roll left this list (no drop on today's strip is deep enough); the double
+    // jump and the dash on the ground and in the air joined it
+    const bool all = r.jumps > 0 && r.coyote_jumps > 0 && r.landings[0] > 0 && r.mantles >= 3 && r.mantle_cancels > 0 &&
+                     r.head_bumps > 0 && r.corner_corrections > 0 && r.turn_skids > 0 && r.void_cuts > 0 && r.gap_falls == 1 &&
+                     r.gap_crossings >= 1 && r.returns == 1 && r.retunes == 5 && r.max_takeoff_latency >= 0 &&
+                     r.max_takeoff_latency <= 1 && double_jumps_ >= 1 && dashes_ >= 2 && air_dashes_ >= 1;
     line(std::string("every phase A verb seen: ") + (all ? "yes" : "NO"));
     line("lab digest at the end: " + stdemo::replay_hex(stdemo::lab_digest(lab_)) + " (exact " +
          stdemo::replay_hex(stdemo::lab_exact_digest(lab_)) + ")");

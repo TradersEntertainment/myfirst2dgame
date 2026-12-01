@@ -17,17 +17,17 @@ post 5 takes only 05:00-09:00, so the morning flame has to be carried from post 
   HUD: Lambalar 2 / 6 · Lamps 2 / 6 · 0:00
 
 == 2. post 2 from the ground: the pole gives 18:30   [mark g2_post2]
-  2.942 s  contact port flame_gives (post_2.port) hour 18:30 at x 57.30 y 1.74
-  2.942 s  kindle port (post_2.port) hour 18:30 at x 57.30 y 1.74
+  2.608 s  contact port flame_gives (post_2.port) hour 18:30 at x 57.30 y 1.74
+  2.608 s  kindle port (post_2.port) hour 18:30 at x 57.30 y 1.74
              pattern flame_gives low 0.18 high 0.30
              flash post_2.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.30
   HUD: Lambalar 3 / 6 · Lamps 3 / 6 · 0:02
 
-== 3. post 3 from the ground   [mark g3_post3]
-  5.658 s  contact port flame_gives (post_3.port) hour 18:30 at x 60.60 y 1.74
-  5.658 s  kindle port (post_3.port) hour 18:30 at x 60.60 y 1.74
+== 3. post 3 from the ground (when the pigeon has walked out of her arc)   [mark g3_post3]
+  5.858 s  contact port flame_gives (post_3.port) hour 18:30 at x 60.60 y 1.74
+  5.858 s  kindle port (post_3.port) hour 18:30 at x 60.60 y 1.74
              pattern flame_gives low 0.18 high 0.30
              flash post_3.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
@@ -35,20 +35,20 @@ post 5 takes only 05:00-09:00, so the morning flame has to be carried from post 
   HUD: Lambalar 4 / 6 · Lamps 4 / 6 · 0:05
 
 == 4. past post 4 (left alone: its morning flame is the only one) to post 6   [mark g4_post6]
-  12.775 s  contact port flame_gives (post_6.port) hour 18:30 at x 70.50 y 1.74
-  12.775 s  kindle port (post_6.port) hour 18:30 at x 70.50 y 1.74
+  11.908 s  contact port flame_gives (post_6.port) hour 18:30 at x 70.50 y 1.74
+  11.908 s  kindle port (post_6.port) hour 18:30 at x 70.50 y 1.74
              pattern flame_gives low 0.18 high 0.30
              flash post_6.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.30
-  HUD: Lambalar 5 / 6 · Lamps 5 / 6 · 0:12
+  HUD: Lambalar 5 / 6 · Lamps 5 / 6 · 0:11
   lamps: post_1 18:30 post_2 18:30 post_3 18:30 post_4 7:10 post_5 - post_6 18:30; pole 18:30
 
 == 5. the cap (K) away from the lamps, then post 4 with the capped pole: it takes 07:10 (a copy)   [mark g5_cap_copy]
-  15.117 s  cap pole at x 66.58 y 0.92
+  13.917 s  cap pole at x 66.59 y 0.62
              pattern cap low 0.00 high 0.15
-  18.208 s  contact port pole_takes_copy (post_4.port) hour 7:10 at x 63.90 y 1.74
-  18.208 s  kindle pole hour 7:10 at x 63.90 y 1.74
+  16.558 s  contact port pole_takes_copy (post_4.port) hour 7:10 at x 63.90 y 1.74
+  16.558 s  kindle pole hour 7:10 at x 63.90 y 1.74
              pattern pole_takes_copy low 0.22 high 0.25
              flash post_4.port 2 frames after 8 steps
              hit-stop granted (1): the world holds, the flame moves on
@@ -56,22 +56,22 @@ post 5 takes only 05:00-09:00, so the morning flame has to be carried from post 
   lamps: post_1 18:30 post_2 18:30 post_3 18:30 post_4 7:10 post_5 - post_6 18:30; pole 7:10
 
 == 6. post 5 takes the morning hour: every lamp burns; the sky slides to dusk, the bells ring   [mark g6_all_lit]
-  20.725 s  contact port flame_gives (post_5.port) hour 7:10 at x 67.20 y 1.74
-  20.725 s  kindle port (post_5.port) hour 7:10 at x 67.20 y 1.74
+  19.058 s  contact port flame_gives (post_5.port) hour 7:10 at x 67.20 y 1.74
+  19.058 s  kindle port (post_5.port) hour 7:10 at x 67.20 y 1.74
              pattern flame_gives low 0.18 high 0.30
              flash post_5.port 2 frames
              hit-stop granted (1): the world holds, the flame moves on
              frozen 6 steps; the motors' highest frame from the contact to the end of the freeze: low 0.00 high 0.30
-  HUD: Hepsi yandı · 0:20
-  HUD: En iyi · Best 0:20
-  HUD: E: yeniden · E: again
+  HUD: Hepsi yandı · 0:18
+  HUD: En iyi · Best 0:18
+  HUD: R (basılı tut): yeniden · Hold R: again
   lamps: post_1 18:30 post_2 18:30 post_3 18:30 post_4 7:10 post_5 7:10 post_6 18:30; pole 7:10
-  round: done in 2428 steps (0:20), the sky at 19.25 h from a 9.00 h start
+  round: done in 2228 steps (0:18), the sky at 19.25 h from a 9.00 h start
 
 == 7. E: the round starts again (the lamps as the strip lays them, the pole capped, back at the start)   [mark g7_again]
   HUD: Lambalar 2 / 6 · Lamps 2 / 6
-  HUD: En iyi · Best 0:20
+  HUD: En iyi · Best 0:18
   lamps: post_1 18:30 post_2 - post_3 - post_4 7:10 post_5 - post_6 -; pole capped
 
 goal: every lamp lit, the round recorded, E started it again
-lab digest at the end: 34c1bfed92fb8254 (exact df91e5731091e8a9)
+lab digest at the end: 3b3a1a6e86e4e6de (exact 7c4e44f49357e05a)

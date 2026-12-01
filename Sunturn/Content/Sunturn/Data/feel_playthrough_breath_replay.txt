@@ -1,3 +1,10 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).
+#
+# Format 3 as written below, plus three button letters after P, in this order:
+#   U / u                          up pressed / held (W, the stick up: ruling 5; no rule reads it yet)
+#   A                              the dash pressed (Left Shift in a combat chapter: ruling 6)
+# A record is made with the chapter's combat switch off (ruling 2) and replays so.
+#
 # Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
 #
 # Format 2 as written below, plus (R5, the designer 2026-11-28):
@@ -51,348 +58,336 @@
 # natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
 # -SunturnDemoReplay=<file>.
 
-sunturn_feel_replay 3
+sunturn_feel_replay 4
 strip defaults
 hitstop on
 session script
-feel 8ad66e329df63af0
+feel c43753aa807b04bc
 preset 1+4
 start x42553333 xbeeb851f
 tunes 0
-counts 3726 29 75 0 53 31
-mark 0 s0_start 18954420f9e03c3d
+counts 3102 25 85 0 46 29
+mark 0 s0_start 620de018fc093fcc
 in 60 0 -
-mark 60 s1_beginner f379f3fb2ab24a2d
-in 16 -1 w
-in 18 0 -
+mark 60 s1_beginner 849ffe2a3172f7d8
+in 14 -1 w
+in 16 0 -
 in 2 1 w
 in 16 0 -
 in 1 0 Jj
-ev 112 took_off 0 x40f67d8f x425475d2 xbeeb851f -1
+ev 108 took_off 0 x4186dc57 x42547ae3 xbeeb851f -1
 in 1 0 j
-in 8 0 -
-mark 122 s1_struck 27766332fe63120b
+in 10 0 -
+mark 120 s1_struck 116d80526665b9c9
 in 1 0 Ss
-stick 122 0 0 0 0
+stick 120 0 0 0 0
 in 1 0 s
-in 76 0 -
-sev 125 contact port pole_takes_copy 1 0 54 x3fdeb852
-sev 125 kindle pole none -1 0 54 x3fdeb852
-sev 125 hitch port none 1 0 54 x3fdeb852
-mark 128 s1_contact_2 6ed342aa2dba6277
-mark 134 s1_contact_8 4a138abab7effb39
-mark 142 s1_contact_16 c919e4538994939d
-ev 161 landed 0 x40e84a6d x425475d2 xbeeb851f 37
-mark 188 s1_exhale 374515be59079dfa
-mark 200 s2_vault b3bb5ed408dce287
-in 18 -1 w
-ev 207 footstep 0 x3fc00000 x42541f0f xbeeb851f 37
-in 18 0 -
+in 74 0 -
+sev 123 contact port pole_takes_copy 1 0 54 x3fdeb852
+sev 123 kindle pole none -1 0 54 x3fdeb852
+sev 123 hitch port none 1 0 54 x3fdeb852
+mark 126 s1_contact_2 373a4857373e5f7c
+mark 132 s1_contact_8 2d61dd2c7c6357f2
+mark 140 s1_contact_16 bb0262d6654bac0a
+ev 157 landed 0 x41790ebb x42547ae3 xbeeb851f 37
+mark 184 s1_exhale 48bb1d6bd8bbaf15
+mark 196 s2_vault 05fe39dc57e3e2f7
+in 14 -1 w
+ev 200 footstep 0 x3fe66666 x425432c8 xbeeb851f 37
+in 16 0 -
 in 2 1 w
 in 16 0 -
-in 40 1 -
-ev 285 footstep 1 x4099999a x4257f493 xbeeb851f 37
+in 12 1 -
 in 1 1 dSsP
-sev 294 vault_plant none none -1 0 x425cfed3 xbeeb851f
-stick 294 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+sev 256 vault_plant none none -1 0 x42599424 xbeeb851f
+stick 256 x3eaf1d42 xbf708fb2 -70 x3f7fffff
 in 1 1 dsP
-mark 296 s2_vault_plant 239740eba4d5713a
-in 76 1 -
-mark 314 s2_vault_bow 7a5b4bc251f22d6a
-sev 317 vault_tick none none -1 0 x425c6f7b xbeeb851f
-ev 321 footstep 0 x4099999a x425d1353 xbeeb851f 37
-ev 329 took_off 3 x4123e2ab x425e5b03 xbeeb851f -1
-sev 329 vault_release none none -1 0 x4261f49d xbeeb851f
-mark 330 s2_vault_release e133d70ab6374e4b
+mark 258 s2_vault_plant f17f09c07c317bb4
+in 52 1 -
+ev 265 footstep 1 6 x4256fa89 xbeeb851f 37
+mark 276 s2_vault_bow 6aea78e00891d9ba
+sev 279 vault_tick none none -1 0 x4259c753 xbeeb851f
+ev 285 footstep 0 6 x425afa85 xbeeb851f 37
+ev 291 took_off 3 x417b3747 x425c2db7 xbeeb851f -1
+sev 291 vault_release none none -1 0 x425fc751 xbeeb851f
+mark 292 s2_vault_release 09c8e8e9b297baac
 in 1 1 dSsP
-sev 372 plant_latch iron none 5 0 x42653333 x3f70a3d7
-stick 372 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+stick 310 x3eaf1d42 xbf708fb2 -70 x3f7fffff
 in 1 1 dsP
-in 2 1 -
-ev 375 took_off 3 x410eb062 x4265b737 x3f8a5d16 -1
-sev 375 plant_resolve iron plant_perfect 5 1 x42653333 x3f70a3d7
-mark 376 s2_bar 16239a080ae1342b
-in 22 -1 -
-in 22 0 -
+in 28 1 -
+sev 327 plant_latch iron none 5 0 x42653333 x3f70a3d7
+ev 338 took_off 3 x41289403 x42659414 x3f81d3d4 -1
+sev 338 plant_resolve iron plant_ordinary 5 0 x42653333 x3f70a3d7
+mark 340 s2_bar 0cc08c55c2f2a74b
+in 14 0 -
 in 1 0 dSsP
-ev 420 took_off 3 x410ea1a8 x4266a749 x40120c0b -1
-sev 420 plant_latch iron none 7 0 x42653333 x4008f5c3
-sev 420 plant_resolve iron plant_perfect 7 1 x42653333 x4008f5c3
-stick 420 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+sev 354 plant_latch iron none 8 0 x42670000 x3fd1eb85
+stick 354 x3eaf1d42 xbf708fb2 -70 x3f7fffff
 in 1 0 dsP
-mark 422 s2_crown 5e4998e8379d2f1c
-in 116 0 -
-mark 464 s2_upper_apex ddc116561be55355
-ev 513 landed 1 15 x4267c97b xbeeb851f 37
-mark 538 s3_long_line 8a6df42dffed12c2
-in 428 -1 w
-ev 545 footstep 1 x3fc00000 x42677461 xbeeb851f 37
-ev 601 footstep 0 x3fc00000 x4264a789 xbeeb851f 37
-ev 657 footstep 1 x3fc00000 x4261dab1 xbeeb851f 37
-ev 713 footstep 0 x3fc00000 x425f0dd9 xbeeb851f 37
-ev 769 footstep 1 x3fc00000 x425c4101 xbeeb851f 37
-ev 825 footstep 0 x3fc00000 x42597429 xbeeb851f 37
-ev 881 footstep 1 x3fc00000 x4256a751 xbeeb851f 37
-ev 937 footstep 0 x3fc00000 x4253da79 xbeeb851f 37
-in 18 0 -
+in 92 0 -
+ev 375 took_off 3 x4124f006 x42670b6e x3fe0d9dc -1
+sev 375 plant_resolve iron plant_ordinary 8 0 x42670000 x3fd1eb85
+mark 376 s2_bracket 5f530e7aae9f27b9
+mark 406 s2_upper_apex 78bbff1fb71e6a65
+ev 435 landed 0 18 x42670b6e xbeeb851f 37
+mark 448 s3_long_line f94c98e8a792f5ba
+in 344 -1 w
+ev 452 footstep 1 x3fe66666 x4266c353 xbeeb851f 37
+ev 488 footstep 0 x3fe66666 x42649a63 xbeeb851f 37
+ev 525 footstep 1 x3fe66666 x42626217 xbeeb851f 37
+ev 561 footstep 0 x3fe66666 x42603927 xbeeb851f 37
+ev 597 footstep 1 x3fe66666 x425e1037 xbeeb851f 37
+ev 634 footstep 0 x3fe66666 x425bd7eb xbeeb851f 37
+ev 670 footstep 1 x3fe66666 x4259aefb xbeeb851f 37
+ev 707 footstep 0 x3fe66666 x425776af xbeeb851f 37
+ev 743 footstep 1 x3fe66666 x42554dbf xbeeb851f 37
+ev 779 footstep 0 x3fe66666 x425324cf xbeeb851f 37
+in 16 0 -
 in 2 1 w
 in 16 0 -
 in 20 1 -
+ev 842 footstep 1 6 x42558ac8 xbeeb851f 37
 in 1 1 Jj
-ev 1022 took_off 0 x41081768 x4254de0b xbeeb851f -1
-in 1 1 j
-in 1 1 jSs
-stick 1024 0 0 0 0
-in 1 1 js
-in 34 1 j
-sev 1027 contact port flame_gives 1 0 54 x3fdeb852
-sev 1027 kindle port none 1 0 54 x3fdeb852
-sev 1027 hitch port none 1 0 54 x3fdeb852
-in 6 1 -
-in 1 1 dSs
-stick 1066 0 0 0 0
-in 1 1 ds
+ev 846 took_off 0 x4186dc57 x42562461 xbeeb851f -1
+in 29 1 j
+in 1 1 djSs
+stick 876 0 0 0 0
+in 1 1 djs
+in 6 1 j
 in 20 1 -
-ev 1087 landed 0 x412bdaac x425e77b3 xbeeb851f 37
+sev 895 plant_latch iron none 4 0 x4260999a x3e0f5c29
+ev 903 took_off 3 x412af337 x4261bdef x3e433c8e -1
+sev 903 plant_resolve iron plant_ordinary 4 0 x4260999a x3e0f5c29
+in 1 1 Ss
+stick 904 0 0 0 0
+in 1 1 s
+mark 906 s3_bollard_hit_2 c92fd9b71588bea9
+in 1 1 Ss
+stick 906 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 908 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 910 0 0 0 0
+in 1 1 s
+in 66 1 -
+sev 913 contact port flame_gives 6 0 x42653333 x3fdeb852
+sev 913 kindle port none 6 0 x42653333 x3fdeb852
+sev 913 hitch port none 6 0 x42653333 x3fdeb852
+ev 958 landed 0 18 x426b2c16 xbeeb851f 37
+ev 968 footstep 0 x40c9999a x426d45b4 xbeeb851f 37
 in 1 1 Jj
-ev 1088 took_off 0 x41081768 x425e77b3 xbeeb851f -1
-in 25 1 j
+ev 978 took_off 0 x4186dc57 x426f298f xbeeb851f -1
+in 7 1 j
 in 1 1 jSs
-stick 1114 0 0 0 0
+stick 986 0 0 0 0
 in 1 1 js
-in 10 1 j
-sev 1117 contact port flame_gives 6 0 x42653333 x3fdeb852
-sev 1117 kindle port none 6 0 x42653333 x3fdeb852
-sev 1117 hitch port none 6 0 x42653333 x3fdeb852
-in 38 1 -
-ev 1162 landed 0 x413195d7 x42698201 xbeeb851f 37
+in 28 1 j
+sev 989 contact port flame_gives 11 0 x42726666 x3fdeb852
+sev 989 kindle port none 11 0 x42726666 x3fdeb852
+sev 989 hitch port none 11 0 x42726666 x3fdeb852
+in 2 1 -
+in 1 1 Ss
+stick 1018 0 0 0 0
+in 1 1 s
+in 24 1 -
+sev 1021 contact bell bell 14 0 x42793333 x40028f5c
+sev 1021 hitch bell none 14 0 x42793333 x40028f5c
+mark 1026 s3_answer_4 fda15ad8b47e1570
+in 1 1 Ss
+stick 1044 0 0 0 0
+in 1 1 s
+in 56 1 -
+sev 1047 contact port flame_gives 16 0 x427f999a x3fdeb852
+sev 1047 kindle port none 16 0 x427f999a x3fdeb852
+sev 1047 hitch port none 16 0 x427f999a x3fdeb852
+ev 1083 landed 0 18 x42820e65 xbeeb851f 37
+ev 1092 footstep 1 x40d5999a x42830eb8 xbeeb851f 37
 in 1 1 Jj
-ev 1164 took_off 0 x41081768 x4269ad86 xbeeb851f -1
+ev 1102 took_off 0 x4186dc57 x42840f0b xbeeb851f -1
 in 37 1 j
+in 2 1 -
+in 1 1 dSs
+stick 1142 0 0 0 0
+in 1 1 ds
+in 16 1 -
+sev 1151 plant_latch iron none 22 0 x428ab333 x3e0f5c29
+ev 1159 took_off 3 x412af337 x428a82e9 x3e433c8e -1
+sev 1159 plant_resolve iron plant_ordinary 22 0 x428ab333 x3e0f5c29
+in 1 1 Ss
+stick 1160 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 1162 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 1164 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 1166 0 0 0 0
+in 1 1 s
+in 28 1 -
+sev 1169 contact port flame_gives 24 0 x428d0000 x3fdeb852
+sev 1169 kindle port none 24 0 x428d0000 x3fdeb852
+sev 1169 hitch port none 24 0 x428d0000 x3fdeb852
+in 1 1 dSs
+sev 1196 plant_latch iron none 23 0 x428d0000 x3f70a3d7
+stick 1196 0 0 0 0
+in 1 1 ds
+ev 1197 took_off 3 x4140e412 x428db105 x3f89b979 -1
+sev 1197 plant_resolve iron plant_perfect 23 1 x428d0000 x3f70a3d7
+in 1 1 Ss
+stick 1198 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 1200 0 0 0 0
+in 1 1 s
 in 1 1 Ss
 stick 1202 0 0 0 0
 in 1 1 s
-in 30 1 -
-sev 1205 contact port flame_gives 11 0 x42726666 x3fdeb852
-sev 1205 kindle port none 11 0 x42726666 x3fdeb852
-sev 1205 hitch port none 11 0 x42726666 x3fdeb852
+in 24 1 -
+sev 1205 contact sign sign 26 0 x42906666 x3fd851ec
+sev 1205 hitch sign none 26 0 x42906666 x3fd851ec
+mark 1206 s3_answer_8 0e0570f81024fa5d
 in 1 1 Ss
-stick 1234 0 0 0 0
-in 1 1 s
-in 32 1 -
-sev 1237 contact bell bell 14 0 x42793333 x40028f5c
-sev 1237 hitch bell none 14 0 x42793333 x40028f5c
-mark 1242 s3_answer_4 aa7afda8a83ef613
-in 1 1 Ss
-stick 1268 0 0 0 0
-in 1 1 s
-in 36 1 -
-sev 1271 contact port flame_gives 16 0 x427f999a x3fdeb852
-sev 1271 kindle port none 16 0 x427f999a x3fdeb852
-sev 1271 hitch port none 16 0 x427f999a x3fdeb852
-ev 1303 landed 0 x4101cc77 x427f18fc xbeeb851f 37
-in 1 1 Jj
-ev 1306 took_off 0 x41081768 x427f766c xbeeb851f -1
-in 37 1 j
-in 2 1 -
-in 1 1 dSs
-sev 1346 plant_latch iron none 19 0 x4284199a x3e0f5c29
-stick 1346 0 0 0 0
-in 1 1 ds
-in 8 1 -
-mark 1350 s3_bollard_hit_2 4d35b7ede1858726
-ev 1354 took_off 3 x4110402a x428433d2 x3e8176b8 -1
-sev 1354 plant_resolve iron plant_perfect 19 1 x4284199a x3e0f5c29
-in 1 1 Ss
-stick 1356 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1358 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1360 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1362 0 0 0 0
-in 1 1 s
-in 50 1 -
-sev 1366 refuse port refused 21 0 x42866666 x3fdeb852
-sev 1366 hitch port none 21 0 x42866666 x3fdeb852
-in 1 1 dSs
-stick 1414 0 0 0 0
-in 1 1 ds
-in 14 1 -
-sev 1426 plant_latch iron none 22 0 x428ab333 x3e0f5c29
-ev 1429 took_off 3 x40fa0d05 x4289f376 x3e5c7688 -1
-sev 1429 plant_resolve iron plant_ordinary 22 0 x428ab333 x3e0f5c29
-in 1 1 Ss
-stick 1430 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1432 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1434 0 0 0 0
-in 1 1 s
-in 32 1 -
-sev 1437 contact port flame_gives 24 0 x428d0000 x3fdeb852
-sev 1437 kindle port none 24 0 x428d0000 x3fdeb852
-sev 1437 hitch port none 24 0 x428d0000 x3fdeb852
-mark 1442 s3_answer_8 48151d09ca40e047
-in 1 1 dSs
-sev 1468 plant_latch iron none 23 0 x428d0000 x3f70a3d7
-stick 1468 0 0 0 0
-in 1 1 ds
-in 2 1 -
-ev 1470 took_off 3 x410ec854 x428cfd54 x3f8a26d0 -1
-sev 1470 plant_resolve iron plant_perfect 23 1 x428d0000 x3f70a3d7
-in 1 1 Ss
-stick 1472 0 0 0 0
-in 1 1 s
-in 48 1 -
-sev 1475 contact sign sign 26 0 x42906666 x3fd851ec
-sev 1475 hitch sign none 26 0 x42906666 x3fd851ec
-in 1 1 Ss
-stick 1522 0 0 0 0
-in 1 1 s
-in 96 1 -
-sev 1527 contact sign sign 27 0 x42936666 x3fbeb852
-sev 1527 hitch sign none 27 0 x42936666 x3fbeb852
-mark 1542 s3_answer_12 2c640e401b38503b
-ev 1580 landed 2 15 x42960bd6 xbeeb851f 37
-ev 1580 rolled 0 x40996e98 x42960bd6 xbeeb851f 37
-ev 1618 roll_ended 0 x40996e98 x42991534 xbeeb851f 37
-in 1 1 Jj
-ev 1620 took_off 0 x41081768 x42992b8f xbeeb851f -1
-in 17 1 j
-in 1 1 jSs
-stick 1638 0 0 0 0
-in 1 1 js
-in 18 1 j
-sev 1641 contact sign sign 29 0 x429bcccd x3fb1eb85
-sev 1641 hitch sign none 29 0 x429bcccd x3fb1eb85
-in 10 1 -
-in 1 1 dSs
-sev 1668 plant_latch iron none 30 0 x429dcccd x3e0f5c29
-stick 1668 0 0 0 0
-in 1 1 ds
-in 4 1 -
-ev 1672 took_off 3 x410f1946 x429d72fa x3e8c23be -1
-sev 1672 plant_resolve iron plant_perfect 30 1 x429dcccd x3e0f5c29
-in 1 1 Ss
-stick 1674 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1676 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1678 0 0 0 0
-in 1 1 s
-in 1 1 Ss
-stick 1680 0 0 0 0
-in 1 1 s
-in 28 1 -
-sev 1684 contact bell bell 31 0 80 x3ffeb852
-sev 1684 hitch bell none 31 0 80 x3ffeb852
-in 1 1 Ss
-stick 1710 0 0 0 0
+stick 1228 0 0 0 0
 in 1 1 s
 in 44 1 -
-sev 1713 contact sign sign 32 0 x42a1999a x3fcb851f
-sev 1713 hitch sign none 32 0 x42a1999a x3fcb851f
-mark 1722 s3_answer_16 a4433580edcbd653
-in 42 0 -
-ev 1760 landed 1 x416832d7 x42a497ba xbeeb851f 37
-mark 1764 s3_landing_2 8302bef12245b6d9
-mark 1772 s3_landing_10 d7378b79a3427e0d
-mark 1786 s3_exhale fdfbc875af8dd857
-mark 1792 s3_landing_30 c3e6255ee84ec031
-mark 1798 s4_vault_gap 54ba64ae3349de7a
-in 768 1 w
-ev 1805 footstep 1 x3fc00000 x42a501de xbeeb851f 37
-ev 1861 footstep 0 x3fc00000 x42a6682e xbeeb851f 37
-ev 1917 footstep 1 x3fc00000 x42a7ce7e xbeeb851f 37
-ev 1973 footstep 0 x3fc00000 x42a934ce xbeeb851f 37
-ev 2029 footstep 1 x3fc00000 x42aa9b1e xbeeb851f 37
-ev 2085 footstep 0 x3fc00000 x42ac016e xbeeb851f 37
-ev 2141 footstep 1 x3fc00000 x42ad67be xbeeb851f 37
-ev 2197 footstep 0 x3fc00000 x42aece0e xbeeb851f 37
-ev 2253 footstep 1 x3fc00000 x42b0345e xbeeb851f 37
-ev 2309 footstep 0 x3fc00000 x42b19aae xbeeb851f 37
-ev 2365 footstep 1 x3fc00000 x42b300fe xbeeb851f 37
-ev 2421 footstep 0 x3fc00000 x42b4674e xbeeb851f 37
-ev 2477 footstep 1 x3fc00000 x42b5cd9e xbeeb851f 37
-ev 2533 footstep 0 x3fc00000 x42b733ee xbeeb851f 37
-in 18 0 -
-in 20 1 -
+sev 1235 contact sign sign 27 0 x42936666 x3fbeb852
+sev 1235 hitch sign none 27 0 x42936666 x3fbeb852
+ev 1273 landed 0 18 x4295f8cd xbeeb851f 37
 in 1 1 Jj
-ev 2604 took_off 0 x41081768 x42b93fd0 xbeeb851f -1
-in 35 1 j
+ev 1274 took_off 0 x4186dc57 x4295f8cd xbeeb851f -1
+in 7 1 j
+in 8 1 -
+in 1 1 dSs
+stick 1290 0 0 0 0
+in 1 1 ds
+in 20 1 -
+sev 1295 plant_latch iron none 28 0 x4299999a x3e0f5c29
+ev 1310 took_off 3 x4128bf8a x429a3a22 x3e595585 -1
+sev 1310 plant_resolve iron plant_ordinary 28 0 x4299999a x3e0f5c29
+in 1 1 Ss
+stick 1312 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 1314 0 0 0 0
+in 1 1 s
+in 1 1 Ss
+stick 1316 0 0 0 0
+in 1 1 s
+in 28 1 -
+sev 1320 contact sign sign 29 0 x429bcccd x3fb1eb85
+sev 1320 hitch sign none 29 0 x429bcccd x3fb1eb85
+mark 1326 s3_answer_12 0967e3f45b120792
+in 1 1 dSs
+sev 1346 plant_latch iron none 30 0 x429dcccd x3e0f5c29
+stick 1346 0 0 0 0
+in 1 1 ds
+in 62 1 -
+ev 1360 took_off 3 x412ab702 x429ed3ca x3e461f1f -1
+sev 1360 plant_resolve iron plant_ordinary 30 0 x429dcccd x3e0f5c29
+ev 1409 landed 0 18 x42a400a7 xbeeb851f 37
+in 38 0 -
+mark 1436 s3_exhale 2a240c48d7574644
+mark 1448 s4_vault_gap c577311745793790
+in 662 1 w
+ev 1448 footstep 0 x3fa00001 x42a421fe xbeeb851f 37
+ev 1484 footstep 1 x3fe66666 x42a53676 xbeeb851f 37
+ev 1521 footstep 0 x3fe66666 x42a6529c xbeeb851f 37
+ev 1557 footstep 1 x3fe66666 x42a76714 xbeeb851f 37
+ev 1594 footstep 0 x3fe66666 x42a8833a xbeeb851f 37
+ev 1630 footstep 1 x3fe66666 x42a997b2 xbeeb851f 37
+ev 1666 footstep 0 x3fe66666 x42aaac2a xbeeb851f 37
+ev 1703 footstep 1 x3fe66666 x42abc850 xbeeb851f 37
+ev 1739 footstep 0 x3fe66666 x42acdcc8 xbeeb851f 37
+ev 1776 footstep 1 x3fe66666 x42adf8ee xbeeb851f 37
+ev 1812 footstep 0 x3fe66666 x42af0d66 xbeeb851f 37
+ev 1848 footstep 1 x3fe66666 x42b021de xbeeb851f 37
+ev 1885 footstep 0 x3fe66666 x42b13e04 xbeeb851f 37
+ev 1921 footstep 1 x3fe66666 x42b2527c xbeeb851f 37
+ev 1958 footstep 0 x3fe66666 x42b36ea2 xbeeb851f 37
+ev 1994 footstep 1 x3fe66666 x42b4831a xbeeb851f 37
+ev 2030 footstep 0 x3fe66666 x42b59792 xbeeb851f 37
+ev 2067 footstep 1 x3fe66666 x42b6b3b8 xbeeb851f 37
+ev 2103 footstep 0 x3fe66666 x42b7c830 xbeeb851f 37
 in 16 0 -
-ev 2655 landed 0 x40ea7b57 x42bd68cc x3e0f5c29 44
-in 38 1 -
-ev 2671 footstep 1 x4099999a x42beb07c x3e0f5c29 44
+in 16 1 -
+in 1 1 Jj
+ev 2142 took_off 0 x4186dc57 x42b9623c xbeeb851f -1
+in 35 1 j
+in 24 0 -
+ev 2200 landed 0 18 x42bde4f6 x3e0f5c29 48
+in 22 1 -
+ev 2213 footstep 1 6 x42bee71b x3e0f5c29 48
 in 1 1 dSsP
-sev 2694 vault_plant none none -1 0 x42c25456 x3e0f5c29
-stick 2694 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+sev 2224 vault_plant none none -1 0 x42c1cd86 x3e0f5c29
+stick 2224 x3eaf1d42 xbf708fb2 -70 x3f7fffff
 in 1 1 dsP
-mark 2696 s4_ordinary_plant 83f5ad93b0c9ea7e
-in 34 1 -
-ev 2706 footstep 0 x4099999a x42c12b61 x3e0f5c29 44
-sev 2717 vault_tick none none -1 0 x42c20caa x3e0f5c29
-ev 2729 took_off 3 x4123e2ab x42c3026e x3e0f5c29 -1
-sev 2729 vault_release none none -1 0 x42c4cf3b x3e0f5c29
-in 98 0 -
-ev 2803 landed 1 x4161c557 x42c8edfc xbe570a3d 47
-in 94 -1 w
-ev 2835 footstep 1 x3fc00000 x42c8f5d1 xbe570a3d 47
-ev 2852 took_off 2 0 x42c8890b xbe570a3d -1
-ev 2870 landed 0 x40962fca x42c815df xbeeb851f 43
-ev 2877 footstep 0 x3fc00000 x42c7e915 xbeeb851f 43
-in 18 0 -
-in 30 -1 -
-ev 2961 footstep 1 x4099999a x42c56775 xbeeb851f 43
+mark 2226 s4_ordinary_plant f3146c4759fb5811
+in 96 1 -
+ev 2237 footstep 0 6 x42c0e723 x3e0f5c29 48
+sev 2247 vault_tick none none -1 0 x42c1e727 x3e0f5c29
+ev 2256 footstep 1 6 x42c2cd91 x3e0f5c29 48
+ev 2259 took_off 3 x417b3747 x42c31a5f x3e0f5c29 -1
+sev 2259 vault_release none none -1 0 x42c4e72c x3e0f5c29
+ev 2320 landed 0 18 x42c93411 xbe570a3d 51
+in 16 0 -
+ev 2323 footstep 0 x3fc9fc3c x42c96231 xbe570a3d 51
+in 10 1 w
+in 16 0 -
+in 2 -1 w
+in 16 0 -
+in 10 -1 -
 in 1 -1 Jj
-ev 2970 took_off 0 x41081768 x42c4c39d xbeeb851f -1
+ev 2392 took_off 0 x4186dc57 x42c8d335 xbe570a3d -1
 in 37 -1 j
-in 36 0 -
-ev 3021 landed 0 x40ea7b57 x42c09aa1 x3e0f5c29 44
-ev 3025 footstep 0 x3fb86913 x42c070d1 x3e0f5c29 44
-in 336 -1 w
-ev 3099 footstep 1 x3fc00000 x42bf08f0 x3e0f5c29 44
-ev 3155 footstep 0 x3fc00000 x42bda2a0 x3e0f5c29 44
-ev 3211 footstep 1 x3fc00000 x42bc3c50 x3e0f5c29 44
-ev 3267 footstep 0 x3fc00000 x42bad600 x3e0f5c29 44
-ev 3279 took_off 2 0 x42ba8938 x3e0f5c29 -1
-ev 3304 landed 0 x40f5c291 x42b9e942 xbeeb851f 37
-ev 3311 footstep 1 x3fc00000 x42b9bc78 xbeeb851f 37
-ev 3367 footstep 0 x3fc00000 x42b85628 xbeeb851f 37
-in 18 0 -
+in 24 -1 -
+ev 2452 landed 0 18 x42c2b983 x3e0f5c29 48
+in 16 0 -
+ev 2455 footstep 1 x3fc9fc3c x42c28b63 x3e0f5c29 48
+in 322 -1 w
+ev 2504 footstep 0 x3fe66666 x42c17e6d x3e0f5c29 48
+ev 2540 footstep 1 x3fe66666 x42c069f5 x3e0f5c29 48
+ev 2577 footstep 0 x3fe66666 x42bf4dcf x3e0f5c29 48
+ev 2613 footstep 1 x3fe66666 x42be3957 x3e0f5c29 48
+ev 2649 footstep 0 x3fe66666 x42bd24df x3e0f5c29 48
+ev 2686 footstep 1 x3fe66666 x42bc08b9 x3e0f5c29 48
+ev 2722 footstep 0 x3fe66666 x42baf441 x3e0f5c29 48
+ev 2733 took_off 2 0 x42ba9fc7 x3e0f5c29 -1
+ev 2746 landed 0 x41352fca x42b968b9 xbeeb851f 37
+ev 2750 footstep 1 x3fe66666 x42b943e5 xbeeb851f 37
+ev 2786 footstep 0 x3fe66666 x42b82f6d xbeeb851f 37
+in 16 0 -
 in 2 1 w
 in 16 0 -
-in 20 1 -
+in 14 1 -
 in 1 1 Jj
-ev 3436 took_off 0 x41081768 x42b93e5f xbeeb851f -1
+ev 2840 took_off 0 x4186dc57 x42b94b63 xbeeb851f -1
 in 35 1 j
-in 16 0 -
-ev 3487 landed 0 x40ea7b57 x42bd675b x3e0f5c29 44
-in 42 1 -
-ev 3503 footstep 1 x4099999a x42beaf0b x3e0f5c29 44
+in 24 0 -
+ev 2898 landed 0 18 x42bdce1d x3e0f5c29 48
+in 26 1 -
+ev 2911 footstep 1 6 x42bed042 x3e0f5c29 48
 in 1 1 dSsP
-sev 3530 vault_plant none none -1 0 x42c2a4d1 x3e0f5c29
-stick 3530 x3eaf1d42 xbf708fb2 -70 x3f7fffff
+sev 2926 vault_plant none none -1 0 x42c21d15 x3e0f5c29
+stick 2926 x3eaf1d42 xbf708fb2 -70 x3f7fffff
 in 1 1 dsP
-mark 3532 s4_perfect_plant 158ed6cb150cd1cd
+mark 2928 s4_perfect_plant edcb55d07723d532
 in 16 1 -
-ev 3538 footstep 0 x4099999a x42c129f0 x3e0f5c29 44
+ev 2935 footstep 0 6 x42c0d04a x3e0f5c29 48
 in 1 1 Jj
 in 1 1 j
-in 16 1 -
-sev 3553 vault_tick none none -1 0 x42c25d25 x3e0f5c29
-ev 3565 took_off 3 x41301ae1 x42c352e9 x3e0f5c29 -1
-sev 3565 vault_release none none -1 1 x42c51fb6 x3e0f5c29
-in 160 0 -
-ev 3641 landed 1 x415b86cb x42c9c8cd x3e0f5c29 49
-mark 3666 s4_upper_landing 10e6f8778af9ae8d
-mark 3666 s9_end 10e6f8778af9ae8d
-end 3726 8425b391d40eb753
+in 80 1 -
+sev 2949 vault_tick none none -1 0 x42c236b6 x3e0f5c29
+ev 2954 footstep 1 6 x42c2b6b8 x3e0f5c29 48
+ev 2961 took_off 2 0 x42c369ee x3e0f5c29 -1
+ev 2961 took_off 3 x4186dc57 x42c369ee x3e0f5c29 -1
+sev 2961 vault_release none none -1 1 x42c536bb x3e0f5c29
+ev 3024 landed 0 18 x42ca074d x3e0f5c29 53
+in 76 0 -
+ev 3027 footstep 0 x3fc9fc3c x42ca356d x3e0f5c29 53
+mark 3042 s4_upper_landing c124544aaccc7f65
+mark 3042 s9_end c124544aaccc7f65
+end 3102 a497135f402f0e0f

@@ -153,10 +153,12 @@ struct BodyInput {
     bool down = false;           // the stick in the down cone, or S (A1.6; plant / vault read it later)
     bool jump_pressed = false;   // pressed on this step (an edge)
     bool jump_held = false;      // held on this step (A1.4 release cut)
-    bool strike_pressed = false; // carried for st_strike; a press locks the arc at full height (A1.4)
+    bool strike_pressed = false; // carried for st_strike; a press locks the arc at full height (A1.4; in a combat
+                                 // chapter only with down: the plant, the pogo - ruling 7)
     bool strike_held = false;
-    bool cap_pressed = false;    // the cap also locks the arc (A1.4)
+    bool cap_pressed = false;    // the cap also locks the arc (A1.4; not in a combat chapter, ruling 7)
     bool cap_held = false;
+    bool dash_pressed = false;   // the rework 5.4 / ruling 6: the dash (Left Shift in a combat chapter), an edge
 };
 
 enum class BodyPhase : std::uint8_t {
@@ -165,6 +167,8 @@ enum class BodyPhase : std::uint8_t {
     Mantle,    // scripted climb onto a lip (2.3), steps 1 .. mantle_steps
     Roll,      // roll landing (2.3), steps 1 .. roll_steps
     VoidCut,   // cut back to the last safe foothold (A14.2), steps 1 .. void_cut_steps
+    Dash,      // the rework 5.4 / ruling 6: steps 1 .. dash_steps at dash_speed, no gravity; on the ground while
+               // support >= 0 (she follows the floor as a run does), straight on in the air off an edge
 };
 
 enum class ArcKind : std::uint8_t {
@@ -182,13 +186,18 @@ struct BodyMotion {
     Vec2 vel;                          // m/s; while grounded vel.x is relative to the support
     BodyPhase phase = BodyPhase::Airborne;
     std::int32_t facing = 1;           // +1 right, -1 left
-    std::int32_t support = -1;         // index into Collision::segments while grounded, else -1
+    std::int32_t support = -1;         // index into Collision::segments while grounded (or dashing along the ground),
+                                       // else -1
     bool support_safe = false;
     bool in_no_vault = false;          // feet inside a no-vault box (A4.1)
     std::uint32_t step = 0;            // step_body calls since place_body
 
     // --- written by the caller ---
     float run_cap_bonus = 0.0f;        // m/s added to run_speed (st_breath, A7.6)
+    bool combat = false;               // ruling 2: the chapter's combat switch (the lab writes it; place_body keeps it).
+                                       // Ruling 7: A1.4's arc lock then comes only from a down strike in the air
+                                       // (the plant, the pogo); an air slash, an up-slash and the cap keep her
+                                       // variable jump
 
     // --- the airborne stretch ---
     ArcKind arc = ArcKind::None;
@@ -196,7 +205,7 @@ struct BodyMotion {
     std::int32_t air_jumps_left = 0;   // double jump charges left in this airborne stretch
     std::int32_t double_jump_steps = 0; // countdown for double-jump presentation
     float takeoff_speed = 0.0f;        // |vx| at take-off: the air speed cap (2.3)
-    std::int32_t takeoff_dir = 0;      // sign of vx at take-off: air control never reverses it
+    std::int32_t takeoff_dir = 0;      // sign of vx at take-off (v1.0's air control may reverse it)
     bool stretch_locked = false;       // strike or cap pressed in this stretch: no release cut (A1.4)
     bool cut_active = false;           // the release cut acted on this step
     float cut_gravity = 0.0f;          // this jump's release-cut gravity (jump_cut_gravity at take-off)
@@ -241,6 +250,21 @@ struct BodyMotion {
     // --- footsteps ---
     float stride_acc = 0.0f;
     std::int32_t next_foot = 0;          // 0 left, 1 right
+
+    // --- the rework of 2026-12-01 (folded by body_digest only when not at rest) ---
+    std::int32_t turn_dir = 0;           // a turn under way toward this side: the turn bonus acts until she runs at
+                                         // the new target, after the sign flip too (2.3, the rework section 4)
+    bool jump_buffer_ground = false;     // ruling 8: the buffered press came near the ground: it waits for the
+                                         // landing (a ground jump) and never becomes the double jump
+    std::int32_t dash_dir = 0;           // the dash under way (+1 / -1; 0 none)
+    std::int32_t dash_cooldown_left = 0; // steps until a dash may begin again (from a dash's start)
+    std::int32_t air_dashes_used = 0;    // dashes begun in this airborne stretch (0 again on a landing or a bounce)
+    std::int32_t dash_buffer_age = -1;   // steps since an unconsumed dash press, -1 none
+    std::int32_t control_lock_left = 0;  // combat: steps of the control lock still to come (lock_body_control)
+    bool control_locked = false;         // this step is locked (set as each step begins; st_strike reads it through
+                                         // strike_buffered after the body's step)
+    std::int32_t push_carry_left = 0;    // combat: steps an impulse still carries her (impulse_body): her own
+                                         // steering, the ground's acceleration and the stop curve wait
 };
 
 enum class BodyEventKind : std::uint8_t {
@@ -256,9 +280,12 @@ enum class BodyEventKind : std::uint8_t {
     Footstep,         // detail: 0 left / 1 right; speed = |vx|; segment = the ground under her
     VoidCut,          // at = where she entered; the cut-back follows after void_cut_steps
     Respawned,        // at = the foothold she stands on again
+    Dashed,           // the rework 5.4: a dash began; detail 0 on the ground / 1 in the air; speed = its speed
+    DashEnded,        // detail 0 its time ran out / 1 a wall stopped it / 2 something else ended it (a shove)
 };
 
-enum class TakeoffKind : std::uint8_t { Jump, CoyoteJump, WalkOff, Launch, DoubleJump };
+// Push: an impulse lifted her off the ground (impulse_body: a knockback).
+enum class TakeoffKind : std::uint8_t { Jump, CoyoteJump, WalkOff, Launch, DoubleJump, Push };
 
 struct BodyEvent {
     BodyEventKind kind = BodyEventKind::TookOff;
@@ -297,8 +324,37 @@ void step_body(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Co
 void hold_body(BodyMotion& s, const BodyInput& in, const BodyTuning& t);
 
 // A fixed arc (A1.5, A3.4): she leaves at vx with the vy whose integrated apex is `apex_rise` metres
-// above her feet now; never cut. Used by plants, vaults and hitches (st_strike). Emits TookOff(Launch).
+// above her feet now; never cut. Used by plants, vaults and hitches (st_strike), and by every bounce of the
+// rework (the pogo 1.25 m, Lokum's shell 2.6 m: 5.3, 9). Every launch gives her double jump and her air dash back
+// (the rework: "reset by ground, pogo, plant, vault, Lokum's shell"; "one in the air until she lands or bounces"),
+// ends a dash or an impulse's carry under way, and emits TookOff(Launch).
 void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, BodyEvents& out);
+
+// ---- the rework's combat seam (REWORK 5.1 - 5.4; the integration pass calls these; no data of their own) ----
+
+// 5.4 / ruling 6: may a dash begin now? Not while locked, during a mantle, a void cut or a dash, nor before
+// dash_cooldown_steps have passed since the last one began; in the air only while her air dashes last
+// (max_air_dashes per stretch). A landing recovery and a roll may be dashed out of from their first step.
+bool body_can_dash(const BodyMotion& s, const BodyTuning& t);
+// Begins a dash toward dir (+1 / -1; 0 = her facing) when body_can_dash; returns whether it began. The dash runs
+// dash_steps at dash_speed with no gravity (along the floor on the ground, straight on off an edge or in the air),
+// then ends at run speed (Grounded or Airborne); a wall ends it at once. The step_body that follows moves it; a
+// press through BodyInput::dash_pressed begins it inside step_body and moves it on that very step (as a jump).
+// Emits Dashed; DashEnded when it ends.
+bool dash_body(BodyMotion& s, const BodyTuning& t, std::int32_t dir, BodyEvents& out);
+bool body_dashing(const BodyMotion& s);
+bool dash_buffered(const BodyMotion& s, const BodyTuning& t);   // a dash press within dash_buffer_steps (not locked)
+// 5.1 / 5.2: a velocity impulse (a knockback, a recoil, a lunge): dv is added to her velocity, and for carry_steps
+// steps her horizontal velocity is kept against her own steering (no ground acceleration, stop curve or air
+// control: the shove carries her; 0 = only the instant change). dv.y > 0 lifts her off the ground on a fixed arc
+// (never cut: TookOff(Push)); her double jump and air dash are not given back. A dash or a mantle under way ends;
+// nothing shoves her during a void cut.
+void impulse_body(BodyMotion& s, const BodyTuning& t, Vec2 dv, std::int32_t carry_steps, BodyEvents& out);
+// 5.1: the control lock (a hurt's 30 steps): for the next `steps` world steps (or longer, if a longer lock runs) the
+// stick, walk and down are ignored and no jump, dash or strike begins; presses wait in their buffers and act when
+// the lock ends if they are still young enough. A hit-stop step (hold_body) does not run it down.
+void lock_body_control(BodyMotion& s, std::int32_t steps);
+bool body_control_locked(const BodyMotion& s);   // this step is locked, or a lock waits to begin
 
 // R2 (the designer, 2026-11-28; DIRECTOR_NOTES 22): "a bounce never ends in a punishment". Called by the
 // plant right after its launch_body: the landing that ends this airborne stretch is LIGHT when it comes at
@@ -311,10 +367,10 @@ void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, 
 constexpr float spring_fall_tolerance = 0.01f;
 void mark_body_spring(BodyMotion& s, bool perfect, float light_fall, float extra);
 
-bool body_grounded(const BodyMotion& s);              // Grounded or Roll
+bool body_grounded(const BodyMotion& s);              // Grounded or Roll, or dashing along the ground
 bool body_recovering(const BodyMotion& s);            // in landing recovery (Grounded) or rolling
-bool jump_buffered(const BodyMotion& s, const BodyTuning& t);
-bool strike_buffered(const BodyMotion& s, const BodyTuning& t);  // pressed within strike_buffer_steps
+bool jump_buffered(const BodyMotion& s, const BodyTuning& t);    // pressed within jump_buffer_steps (not locked)
+bool strike_buffered(const BodyMotion& s, const BodyTuning& t);  // pressed within strike_buffer_steps (not locked)
 void consume_strike_buffer(BodyMotion& s);
 // The body box (min corner, max corner) at the current position.
 void body_box(const BodyMotion& s, const BodyTuning& t, Vec2& lo, Vec2& hi);
@@ -331,9 +387,9 @@ std::string_view takeoff_kind_name(TakeoffKind k);
 // One line per step, floats as IEEE-754 bit patterns (byte-equal means bit-equal):
 //   <step> <move> <buttons> <phase> <x> <y> <vx> <vy> <support> <arc> <air_steps> <jump_buf>
 //   <recovery> <phase_steps> [<event>:<detail>:<speed> ...]
-// buttons: w walk, d down, J/j jump pressed/held, S/s strike, C/c cap, '-' none.
+// buttons: w walk, d down, J/j jump pressed/held, S/s strike, C/c cap, A dash pressed, '-' none.
 void append_body_trace(std::string& out, const BodyMotion& s, const BodyInput& in, const BodyEvents& ev);
-// FNV-1a 64 over the bit patterns of the whole state (every field above).
+// FNV-1a 64 over the bit patterns of the whole state (every field above; R2's and the rework's only when not at rest).
 std::uint64_t body_digest(const BodyMotion& s);
 
 }  // namespace st

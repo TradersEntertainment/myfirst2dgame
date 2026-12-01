@@ -3,11 +3,16 @@
 # `feel_tool figure-measures` (both styles, one after the other). The goal of pass N is 0 everywhere; each ceiling
 # comes down as the pops are taken out, never up (docs/handoff/reports/feel_lab__N_PROGRESS.md).
 # Before pass N (pass M as it stood): A 18 / 0, B 34 / 3, goal 2 / 0, the showpiece 99 / 14.
+# Pass N's ceilings were A 14 / 0, B 26 / 3, goal 0 / 0, the showpiece 49 / 14. The rework of 2026-12-01 (REWORK_2026_12.md
+# ruling 1) re-authored all four records for its movement on today's strip (new verbs: the tap's mantles, the double
+# jump, the dash, the plants chained at the 2.4 m jump's pace), so their pops were counted again on the new records,
+# breath style on and off, the larger of the two kept: A 28 / 5, B 37 / 8, goal 4 / 0, the showpiece 17 / 9. The worst
+# are listed in docs/handoff/reports/phase1__final.md for the animation pass; from here they only come down.
 BEGIN {
-    body["feel_playthrough_A_replay.txt"] = 14;      cloth["feel_playthrough_A_replay.txt"] = 0
-    body["feel_playthrough_B_replay.txt"] = 26;      cloth["feel_playthrough_B_replay.txt"] = 3
-    body["feel_playthrough_goal_replay.txt"] = 0;    cloth["feel_playthrough_goal_replay.txt"] = 0
-    body["feel_playthrough_breath_replay.txt"] = 49; cloth["feel_playthrough_breath_replay.txt"] = 14
+    body["feel_playthrough_A_replay.txt"] = 28;      cloth["feel_playthrough_A_replay.txt"] = 5
+    body["feel_playthrough_B_replay.txt"] = 37;      cloth["feel_playthrough_B_replay.txt"] = 8
+    body["feel_playthrough_goal_replay.txt"] = 4;    cloth["feel_playthrough_goal_replay.txt"] = 0
+    body["feel_playthrough_breath_replay.txt"] = 17; cloth["feel_playthrough_breath_replay.txt"] = 9
     bad = 0
     seen = 0
 }

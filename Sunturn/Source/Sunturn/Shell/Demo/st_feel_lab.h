@@ -61,10 +61,11 @@ constexpr std::int32_t lab_max_steps_per_update = 30;        // a frame longer t
 constexpr std::int32_t lab_max_update_events = 32;           // body events kept per frame (for the log)
 constexpr std::int64_t lab_ticks_per_step = 1000;            // the frame-time accumulator's integer unit
 constexpr std::int64_t lab_ticks_per_second = 120 * lab_ticks_per_step;
-constexpr std::int32_t feel_record_format = 3;               // written (B.1: + the stick at every strike press);
-                                                             // formats 1 (phase A) and 2 (phase B) are still read
+constexpr std::int32_t feel_record_format = 4;               // written (the rework: + the up and dash letters U u A);
+                                                             // formats 1 (phase A), 2 (phase B) and 3 (B.1) are still read
 constexpr std::int32_t feel_record_format_a = 1;
 constexpr std::int32_t feel_record_format_b = 2;             // phase B before B.1 (no stick lines)
+constexpr std::int32_t feel_record_format_b1 = 3;            // B.1 (+ the stick at every strike press), before the rework
 constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: events compared in the engine
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
 constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
@@ -75,12 +76,18 @@ constexpr std::int32_t lab_max_glows = 448;                  // flames, glints, 
 // level): one gain on every glow the lab hands the shell. At 0.12 the ribbon's core is a warm cream that still reads at a
 // glance; the lamps' white glass is not a glow (the lantern box lit by its own point light) and does not change.
 constexpr float lab_glow_gain = 0.12f;
+// The highest level a glow is handed to the shell at, under the gain (pass O round 2's ceiling, which feel_tool
+// figure-measures holds every record to). The v1.0 sprint raised the lamps' flames to 3.12 under the gain, their marks
+// to 1.80, the pole's flame and the ribbon to 1.68, past it; the rework keeps it (REWORK_2026_12.md 12: no cheap
+// lights): add_glow hands no level above it.
+constexpr float lab_glow_top = 1.5f;
 constexpr std::int32_t lab_max_lights = 24;                  // point lights of lit lamps, pole, and chasm depth (shadows off)
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
-// group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
-// slower (group "length": apex on step 29 / 33 / 38, about 2.1 / 2.4 / 2.7 m long). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
-// base values). Every switch is a record retune with its step.
+// group "runup", 0.04 / 0.065 s since the rework of 2026-12-01); keys 3 / 4 / 5: the same 2.4 m jump quicker or
+// slower (group "length": apex on step 32 / 36 / 40). The active pair is the preset string "<runup>+<length>"; the lab
+// starts on 1 + 4 (the base values). Every switch is a record retune with its step. Ruling 18: retired from the game (its
+// keys 1-5 pick chapters); the lab and its tools keep them.
 constexpr std::string_view lab_start_choices = "1+4";
 constexpr std::int32_t lab_choice_keys = 5;
 
@@ -142,6 +149,9 @@ struct Strip {
     float pigeon_x1 = 0.0f;
     float pigeon_speed = 0.0f;   // m/s while walking
     std::int32_t pigeon_pause = 0;   // steps it stands at each end
+    // Ruling 2 (2026-12-01): the chapter's combat switch, probe "lab" "combat": true. Off by default (the default strip
+    // and the four records). The lab hands it to the body (st::BodyMotion::combat: ruling 7's arc lock reads it).
+    bool combat = false;
 };
 
 // The phase A strip (the numbers in the comment block of st_feel_lab.cpp).
@@ -162,10 +172,13 @@ constexpr float zone2_z = 0.35f;     // the iron stands just behind her plane (s
 
 // Presentation numbers (probe_feel.json "lab"; never part of a digest, F5 reloads them).
 struct LabCameraParams {
-    float distance = 15.5f;        // closer, more readable side-scroller framing
-    float zone_distance = 12.5f;   // action zone camera (Up / d-pad up switch)
-    float height = 2.0f;           // camera above the framed path
-    float target_height = 1.45f;   // the point it looks at, above the framed path
+    float distance = 19.0f;        // rework 2026-12 (REWORK_2026_12.md 3, 15.4): one wide camera, always; her 0.78 figure
+                                   // (1.295 m) covers about 15 % of the screen height at fov_v 25
+    float zone_distance = 21.0f;   // the arena distance (17.20); no key changes the camera any more (15.4): read, not used yet
+    float height = 2.59f;          // camera above the framed path (aim + 0.48: today's tilt)
+    float target_height = 2.11f;   // the point it looks at: puts her feet 25 % from the bottom on the ground (V / 4)
+    float dead_up = 2.3f;          // 15.4: airborne, the frame holds until her feet are this far above the framed ground ...
+    float dead_down = 0.4f;        // ... or this far below it (then it follows at that offset)
     float fov_v = 25.0f;
     float look_walk = 1.2f;        // look-ahead walking / running (m)
     float look_run = 2.4f;
@@ -201,6 +214,14 @@ struct LabCard {
     //       height = its depth along +z). "west" / "east": upright side-on, facing -x / +x (a flank: x = its
     //       plane, y = its foot, z = its near edge; width = its depth along +z, height along y).
     std::string facing = "front";
+    // The rework (REWORK_2026_12.md 3.5, ruling 4): the wider camera sees past the cards' edges, so a card is drawn scaled
+    // about its origin (scale x along its width, y along its height; 1 = the mesh as built, whose size the probe's width
+    // and height name) and its origin moved by an offset (scene metres along x and y). Probe "scale": [x, y] and
+    // "offset": [x, y], both optional. Presentation only.
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
+    float offset_x = 0.0f;
+    float offset_y = 0.0f;
 };
 
 // One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).
@@ -444,7 +465,15 @@ struct LabInput {
     // it (down is the rule's input); a format-3 record keeps it at every strike and plant press.
     float stick_x = 0.0f;
     float stick_y = 0.0f;
+    // The rework of 2026-12-01 (format-4 records; letters appended to the buttons):
+    bool up_held = false;         // ruling 5: W / the stick up: "up" (the up-slash's aim, the menus' cursor). No rule of
+    bool up_pressed = false;      // the lab reads it yet; W no longer jumps
+    bool dash_pressed = false;    // ruling 6: the dash (Left Shift in a combat chapter; the walk key elsewhere): the
+                                  // body's dash (st::BodyInput::dash_pressed)
 };
+
+// The record letters of a LabInput's buttons, in their written order (format 4 appended U u A).
+std::string_view lab_buttons_order();
 
 // R5: the stick at a press. The angle in degrees (st::det_atan2_deg(y, x): 0 right, 90 up, -90 straight
 // down) and the magnitude; the angle from straight down (0..180, either side); the plant cone's edge
@@ -507,8 +536,8 @@ private:
 struct LabFrameKeys {
     std::int32_t preset = 0;      // 1 / 2: the run-up choice; 3 / 4 / 5: the jump-length choice
     bool page_toggle = false;     // T / pad View: the rumble test page
-    bool nav_left = false;        // arrows / d-pad: the page's previous / next / play all / floor;
-    bool nav_right = false;       //   up also switches the camera 21 m <-> 15 m while the page is closed
+    bool nav_left = false;        // arrows / d-pad: the page's previous / next / play all / floor (the rework 15.4: no key
+    bool nav_right = false;       //   changes the camera any more)
     bool nav_up = false;
     bool nav_down = false;
     bool confirm = false;         // Enter: the page plays the current item (so does jump)
@@ -773,7 +802,8 @@ struct LabMeasures {
 // the cap or the copy, or its hour is gone) shows one short line beside it after she has stood within 2 m of
 // it for 60 s; it goes when she moves on. Presentation and records only: no rule of the body or the strike
 // reads it; the world reset of "again" is the lab's (like E's teleport).
-constexpr std::int32_t lab_goal_hint_steps = 60 * 120;   // 60 s near the same lamp
+constexpr std::int32_t lab_goal_hint_steps = 60 * 120;   // pass J's 60 s near the same lamp; since the v1.0 sprint the hint
+                                                         // comes after 360 steps (180 at a dead end; a refusal at once)
 constexpr float lab_goal_hint_reach = 2.0f;               // m from her feet to the lamp (x)
 constexpr std::int32_t lab_goal_dusk_steps = 3 * 120;     // the sky's slide to dusk (and back on "again")
 constexpr float lab_goal_dusk_hour = 19.25f;
@@ -803,7 +833,7 @@ struct LabGoal {
     bool dead_end = false;        // a counted lamp can no longer be lit
     std::int32_t near_lamp = -1;  // the lamp she stands near that her pole cannot light now
     std::int32_t near_steps = 0;
-    GoalHint hint = GoalHint::None;   // shown once near_steps reaches lab_goal_hint_steps
+    GoalHint hint = GoalHint::None;   // shown once near_steps reaches 360 (180 at a dead end: the v1.0 sprint)
     std::int32_t dusk = 0;        // 0 .. lab_goal_dusk_steps: the sky's slide (presentation)
     std::int32_t ring_left = 0;   // the bells' own ring (presentation)
 };
@@ -859,6 +889,11 @@ public:
     // (phase A) turns it off for its replay. Takes effect at the next restart (init restarts).
     void set_strike_layer(bool on) { strike_on_ = on; }
     bool strike_layer() const { return strike_on_; }
+    // Ruling 2: the chapter's combat switch (the strip's: probe "lab" "combat"); the body carries it (ruling 7). The
+    // shell's dash key (Left Shift) and "up" (W) are combat chapters' keys. set_combat changes it at once (the body
+    // where it is); a record replays with it off (no record format carries it yet: FeelReplay::begin).
+    bool combat() const { return strip_.combat; }
+    void set_combat(bool on);
     // 6.6 Vurus donmasi (A8.5: recorded in a record's header; changes only which steps are frozen).
     void set_hitstop(st::HitstopSetting h) { fb_options_.hitstop = h; }
     st::HitstopSetting hitstop() const { return fb_options_.hitstop; }
@@ -1115,6 +1150,8 @@ private:
     bool pending_strike_ = false;
     bool pending_cap_ = false;
     bool pending_hands_ = false;
+    bool pending_up_ = false;        // the rework: the up and dash presses of a frame go to its first step
+    bool pending_dash_ = false;
     float pending_stick_x_ = 0.0f;   // R5: the stick of the frame a strike press came in (latched with it)
     float pending_stick_y_ = 0.0f;
     std::int32_t pending_jump_age_ = -1;   // steps since an unanswered jump press (latency measure)
@@ -1175,7 +1212,15 @@ private:
 // The digest of a lab state for records: integers only (positions in mm, speeds in mm/s, the
 // numbers in 1/10000), so a compiler that rounds a float differently does not break an engine replay
 // unless the body really went elsewhere. FNV-1a 64.
+// Ruling 1 (2026-12-01): the body's numbers it folds are a FROZEN list - the st::FeelBody keys as they stood after the
+// rework's movement pass, in that order (lab_digest_body_key) - plus any later body field only while it differs from its
+// compiled default (its rest value), so a later pass may add body numbers without moving an old record's digests.
 std::uint64_t lab_digest(const FeelLab& lab);
+std::size_t lab_digest_body_key_count();
+std::string_view lab_digest_body_key(std::size_t i);   // "" past the end
+// The body numbers' part of the rule alone (FNV-1a 64 of what lab_digest folds for them), as if the frozen list held only
+// its first `frozen` keys: native checks of the rule for a field added later (lab_digest uses the whole list).
+std::uint64_t lab_digest_body_numbers(const st::FeelBody& p, std::size_t frozen);
 // The exact digest (st::body_digest of the body, bit for bit): native checks only.
 std::uint64_t lab_exact_digest(const FeelLab& lab);
 
@@ -1257,7 +1302,10 @@ struct FeelRecordEvent {
 };
 
 struct FeelRecord {
-    std::int32_t format = feel_record_format;   // 1: phase A (the strike layer off); 2: phase B; 3: B.1 (+ sticks)
+    std::int32_t format = feel_record_format;   // 1: phase A (the strike layer off); 2: phase B; 3: B.1 (+ sticks);
+                                                // 4: the rework (+ the up and dash letters U u A, which a phase A
+                                                // record written since the rework may hold too: phase A has no
+                                                // later format)
     std::string strip;            // "defaults": recorded on default_strip()
     st::HitstopSetting hitstop = st::HitstopSetting::On;   // format 2 (A8.5)
     std::vector<FeelStrikeRecordEvent> strike_events;      // format 2

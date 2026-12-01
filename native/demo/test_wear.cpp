@@ -89,7 +89,10 @@ void init_lab(stdemo::FeelLab& lab) {
 
 const char* const records[4] = {"feel_playthrough_A_replay.txt", "feel_playthrough_B_replay.txt", "feel_playthrough_goal_replay.txt",
                                 "feel_playthrough_breath_replay.txt"};
-const char* const record_digests[4] = {"687493cdf1204f21", "e8476e68a6db4556", "34c1bfed92fb8254", "8425b391d40eb753"};
+// Re-pinned once by the rework of 2026-12-01 (REWORK_2026_12.md 1.2, ruling 1: the v1.0 sprint's ungated body change and
+// the rework's movement pass; the scripts re-authored, the records written again; the reasons beside the pins in
+// native/demo/Makefile). Pass J's: 687493cdf1204f21, e8476e68a6db4556, 34c1bfed92fb8254, 8425b391d40eb753.
+const char* const record_digests[4] = {"d7c27cca8c3a693b", "49e19c47460284cd", "3b3a1a6e86e4e6de", "a497135f402f0e0f"};
 
 bool load_record(const std::string& name, stdemo::FeelRecord& record) {
     std::string text;

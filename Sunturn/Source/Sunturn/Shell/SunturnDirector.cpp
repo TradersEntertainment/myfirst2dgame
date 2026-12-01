@@ -48,6 +48,75 @@ namespace
 		{0, false, TEXT("Low, Lumen off")},
 	};
 	const int32 NumQualityPresets = int32(sizeof(QualityPresets) / sizeof(QualityPresets[0]));
+
+#if !UE_BUILD_SHIPPING
+	// -SunturnMacroHand (not in Shipping): the camera at hand's length from her right fist (the grip of her staff), on
+	// the fist's own side of her body: when she faces left her right fist is on the far side, and the camera goes round
+	// to it. Every length is scaled with her picture (SunturnBody::PictureScale). -SunturnMacroHandPose=idle,run,jump,strike
+	// (any of them, in that order or another) takes one still per named moment, macro_hand_<moment>.png beside the
+	// screenshots, the first time her state shows it, then ends the game: the PC's stills of the grip (REWORK_2026_12.md
+	// section 14, verify_hand_grip_macro.png), whoever drives her (a replay, or the hands).
+	struct FMacroHandStills
+	{
+		TArray<FString> Poses;
+		int32 Next = 0;
+		float HeldSeconds = 0.0f;
+		float WaitedSeconds = 0.0f;
+		bool bDone = false;
+	};
+	FMacroHandStills MacroHandStills;
+
+	struct FMacroHandView
+	{
+		FSunturnVecS Grip;
+		FSunturnVecS Eye;
+		float Distance = 0.86f;
+		bool bFarSide = false;
+	};
+
+	FMacroHandView MacroHandViewOf(const UStaticMeshComponent& Staff, const FSunturnBodyState& Body)
+	{
+		FMacroHandView View;
+		const FVector GripUE = Staff.GetRelativeLocation();
+		View.Grip = FSunturnVecS(float(GripUE.X / 100.0), float(GripUE.Z / 100.0), float(-GripUE.Y / 100.0));
+		const float Scale = SunturnBody::PictureScale();
+		const float Face = (Body.Facing < 0) ? -1.0f : 1.0f;
+		// her fist's depth from her body's line (S: +Z away from the camera); level with it, her facing decides
+		const float Depth = View.Grip.Z - Body.FeetPos.Z;
+		View.bFarSide = Depth > 0.01f || (Depth >= -0.01f && Face < 0.0f);
+		View.Distance = 0.86f * Scale;
+		View.Eye = FSunturnVecS(View.Grip.X + Face * 0.14f * Scale, View.Grip.Y + 0.05f * Scale,
+			View.Grip.Z + (View.bFarSide ? View.Distance : -View.Distance));
+		return View;
+	}
+
+	// The moment a still waits for: idle (standing, not striking, for 0.6 s), run (at 85 % of her run speed or more for
+	// 0.3 s), jump (rising faster than 2 m/s, no plant or strike), strike (the core's sweep from its fifth step).
+	bool MacroHandMoment(const FString& Pose, const FSunturnBodyState& Body, float& OutHoldSeconds)
+	{
+		const float Scale = SunturnBody::PictureScale();
+		OutHoldSeconds = 0.0f;
+		if (Pose == TEXT("idle"))
+		{
+			OutHoldSeconds = 0.6f;
+			return Body.bGrounded && !Body.bStriking && !Body.bPlantOrVault && Body.SpeedX < 0.2f * Scale;
+		}
+		if (Pose == TEXT("run"))
+		{
+			OutHoldSeconds = 0.3f;
+			return Body.bGrounded && !Body.bStriking && Body.SpeedX >= 0.85f * Body.RunSpeed;
+		}
+		if (Pose == TEXT("jump"))
+		{
+			return !Body.bGrounded && !Body.bStriking && !Body.bPlantOrVault && Body.VelY > 2.0f;
+		}
+		if (Pose == TEXT("strike"))
+		{
+			return Body.bStriking && Body.StrikeStep >= 5;
+		}
+		return false;
+	}
+#endif
 }
 
 ASunturnDirector::ASunturnDirector()
@@ -157,6 +226,28 @@ void ASunturnDirector::BeginPlay()
 	bNoHud = FParse::Param(FCommandLine::Get(), TEXT("SunturnNoHud"));
 #if !UE_BUILD_SHIPPING
 	bMacroHandCam = FParse::Param(FCommandLine::Get(), TEXT("SunturnMacroHand"));
+	// -SunturnMacroHandPose=idle,run,jump,strike: the macro camera (implied) and one still per named moment, then the end.
+	FString MacroPoseText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnMacroHandPose="), MacroPoseText))
+	{
+		TArray<FString> MacroParts;
+		MacroPoseText.ToLower().ParseIntoArray(MacroParts, TEXT(","), true);
+		for (const FString& Part : MacroParts)
+		{
+			const FString Pose = Part.TrimStartAndEnd();
+			if (Pose == TEXT("idle") || Pose == TEXT("run") || Pose == TEXT("jump") || Pose == TEXT("strike"))
+			{
+				MacroHandStills.Poses.Add(Pose);
+			}
+			else
+			{
+				Diagnostics.Warn(FString::Printf(TEXT("-SunturnMacroHandPose: %s is not a moment (idle, run, jump, strike)"), *Pose));
+			}
+		}
+		bMacroHandCam = true;
+		Diagnostics.Info(FString::Printf(TEXT("-SunturnMacroHandPose=%s: %d still(s) of her grip, then the game ends"), *MacroPoseText,
+			MacroHandStills.Poses.Num()));
+	}
 	FString ViewXText;
 	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnViewX="), ViewXText) && SunturnFiles::ParseFloat(ViewXText, ViewXOverrideM))
 	{
@@ -479,6 +570,23 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);
 		ApplyBody(DeltaSeconds);
+#if !UE_BUILD_SHIPPING
+		if (bMacroHandCam && BodyStaff != nullptr && BodyStaff->IsVisible())
+		{
+			// -SunturnMacroHand: a soft fill from the camera's side, so that a fist on the far side of her is not black.
+			const FMacroHandView View = MacroHandViewOf(*BodyStaff.Get(), Frame.Body);
+			FSunturnLightState Fill;
+			Fill.Id = 5199;
+			Fill.Pos = View.Eye;
+			Fill.Color = FLinearColor(1.0f, 0.95f, 0.88f);
+			Fill.IntensityCd = 0.6f;
+			Fill.RadiusM = 2.0f * View.Distance;
+			Fill.SourceRadiusM = 0.1f;
+			Fill.bShadows = false;
+			Fill.VolumetricScattering = 0.0f;
+			Frame.Lights.Add(Fill);
+		}
+#endif
 		Scenery->ApplyLights(Frame.Lights);
 		ApplyDemoVisuals();
 		Audio->ApplyAmbience(Frame.Ambience);
@@ -520,15 +628,61 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		Frame.Camera.Pos.X = ViewXOverrideM;
 		Frame.Camera.Target.X = ViewXOverrideM;
 	}
-	if (bMacroHandCam && BodyStaff != nullptr && BodyStaff->IsVisible())
+	const bool bMacroFramed = bMacroHandCam && BodyStaff != nullptr && BodyStaff->IsVisible();
+	FMacroHandView MacroView;
+	if (bMacroFramed)
 	{
-		const FVector GripUE = BodyStaff->GetRelativeLocation();
-		const FSunturnVecS GripS(float(GripUE.X / 100.0), float(GripUE.Z / 100.0), float(-GripUE.Y / 100.0));
-		Frame.Camera.Pos = FSunturnVecS(GripS.X + 0.14f, GripS.Y + 0.05f, GripS.Z - 0.86f);
-		Frame.Camera.Target = FSunturnVecS(GripS.X, GripS.Y + 0.01f, GripS.Z);
+		// facing-aware: on her fist's own side of her body, a little ahead of her, at hand's length scaled with her
+		MacroView = MacroHandViewOf(*BodyStaff.Get(), Frame.Body);
+		const float Scale = SunturnBody::PictureScale();
+		Frame.Camera.Pos = MacroView.Eye;
+		Frame.Camera.Target = FSunturnVecS(MacroView.Grip.X, MacroView.Grip.Y + 0.01f * Scale, MacroView.Grip.Z);
 		Frame.Camera.FovVDeg = 22.0f;
-		Frame.Camera.FocusDistanceM = 0.86f;
+		Frame.Camera.FocusDistanceM = MacroView.Distance;
 		Frame.Camera.ApertureFstop = 5.6f;
+	}
+	// -SunturnMacroHandPose: one still per moment while the grip is framed, through the replay's capture (free when no
+	// capture waits and no replay picture is held), the first time her state shows it; a moment not taken in 120 s is
+	// given up (no staff, or never that state), so the run always ends.
+	FMacroHandStills& Stills = MacroHandStills;
+	if (Stills.Poses.Num() > 0 && !Stills.bDone)
+	{
+		if (!Probe.HasDemoReplay())
+		{
+			UpdateReplayCapture();   // the replay calls it itself
+		}
+		const bool bCaptureFree = ReplayCaptureNames.Num() == 0 && !(Probe.HasDemoReplay() && IsReplayHolding());
+		if (Stills.Next < Stills.Poses.Num())
+		{
+			const FString& Pose = Stills.Poses[Stills.Next];
+			float HoldSeconds = 0.0f;
+			const bool bShown = bMacroFramed && MacroHandMoment(Pose, Frame.Body, HoldSeconds);
+			Stills.HeldSeconds = bShown ? Stills.HeldSeconds + DeltaSeconds : 0.0f;
+			Stills.WaitedSeconds += DeltaSeconds;
+			if (bShown && Stills.HeldSeconds >= HoldSeconds && bCaptureFree)
+			{
+				RequestReplayCapture(TArray<FString>{ FString::Printf(TEXT("macro_hand_%s.png"), *Pose) });
+				Diagnostics.Info(FString::Printf(TEXT("macro hand: %s (facing %s, her fist on the %s side, grip at %.2f, %.2f, %.2f m, camera %.2f m from it)"),
+					*Pose, (Frame.Body.Facing < 0) ? TEXT("left") : TEXT("right"), MacroView.bFarSide ? TEXT("far") : TEXT("near"),
+					double(MacroView.Grip.X), double(MacroView.Grip.Y), double(MacroView.Grip.Z), double(MacroView.Distance)));
+				++Stills.Next;
+				Stills.HeldSeconds = 0.0f;
+				Stills.WaitedSeconds = 0.0f;
+			}
+			else if (Stills.WaitedSeconds > 120.0f)
+			{
+				Diagnostics.Warn(FString::Printf(TEXT("macro hand: no %s framed in 120 s: that still is not taken"), *Pose));
+				++Stills.Next;
+				Stills.HeldSeconds = 0.0f;
+				Stills.WaitedSeconds = 0.0f;
+			}
+		}
+		else if (ReplayCaptureNames.Num() == 0)
+		{
+			Stills.bDone = true;
+			QuitReason = TEXT("-SunturnMacroHandPose: every still taken, ending the game");
+			QuitAtSeconds = ElapsedSeconds + 2.0f;
+		}
 	}
 #endif
 	CameraRig->Apply(Frame.Camera, Controller);

@@ -496,10 +496,10 @@ ST_TEST(breath_A7_6_the_body_runs_at_the_grown_cap) {
     Rig r;
     r.place(0.0f, 0.0f);
     r.run_up(90);
-    ST_EXPECT_NEAR(r.b.vel.x, 4.8f, 1e-3);
+    ST_EXPECT_NEAR(r.b.vel.x, r.bt.p.run_speed, 1e-3);
     r.b.run_cap_bonus = run_cap_bonus_for_links(r.bt.p, 8);
     for (std::int32_t n = 0; n < 30; ++n) step_body(r.b, breath_test::run(), r.bt, r.c, r.bev);
-    ST_EXPECT_NEAR(r.b.vel.x, 5.7f, 1e-3);
+    ST_EXPECT_NEAR(r.b.vel.x, r.bt.p.run_speed + 0.9f, 1e-3);
 }
 
 ST_TEST(breath_A7_6_ribbon_length_per_link_and_cap) {
@@ -573,7 +573,7 @@ ST_TEST(vault_A4_1_running_down_x_vaults_and_leaves_on_step_32) {
     ST_EXPECT(v.tick_on == 20);      // the vertical: pivot step 12
     ST_EXPECT(v.grounded_until_release);
     ST_EXPECT(!v.perfect);
-    ST_EXPECT_NEAR(v.apex, 1.60f, 0.01);           // 2.5: apex 1.60 m (feet), never cut (A1.5)
+    ST_EXPECT_NEAR(v.apex, FeelStrike{}.vault_apex, 0.01);   // 2.5: the vault's apex (2.08 m since the rework), never cut
     ST_EXPECT_NEAR(v.vx, v.plant_vx, 1e-4);        // forward speed kept
 }
 
@@ -594,7 +594,7 @@ ST_TEST(vault_A4_2_perfect_window_pm5_at_the_vertical) {
         ST_EXPECT(v.released && v.left_on == 32);
         ST_EXPECT(v.perfect == want[i]);
         if (v.perfect != want[i]) ::st_test::fail(__FILE__, __LINE__, cat({"jump on vault step ", fmt_int(at[i])}));
-        ST_EXPECT_NEAR(v.apex, want[i] ? 1.85f : 1.60f, 0.01);
+        ST_EXPECT_NEAR(v.apex, want[i] ? FeelStrike{}.vault_apex_perfect : FeelStrike{}.vault_apex, 0.01);
         ST_EXPECT_NEAR(v.vx, v.plant_vx + (want[i] ? 0.3f : 0.0f), 1e-4);
     }
 }
@@ -682,12 +682,14 @@ ST_TEST(vault_A4_5_a_living_thing_near_the_path_makes_a_plain_jump) {
     ST_EXPECT(r.had_strike(StrikeEventKind::VaultPlainJump));
     ST_EXPECT(!r.had_strike(StrikeEventKind::VaultPlant));
     ST_EXPECT(r.b.phase == BodyPhase::Airborne);
-    ST_EXPECT_NEAR(r.apex_after(breath_test::run()), 1.10f, 0.01);   // the running jump's apex
+    ST_EXPECT_NEAR(r.apex_after(breath_test::run()), r.bt.p.jump_apex_run, 0.01);   // the running jump's apex
     // farther than 1.0 m beyond the path: a vault
     Rig q;
     q.place(0.0f, 0.0f);
     q.run_up();
-    bird.at = Vec2{q.b.pos.x + 1.28f + 3.3f + 1.3f, 0.12f};
+    // beyond the path (the plant and the pivot at her speed, then vault_path_clear) and vault_living_clear past it
+    const float ground = q.b.vel.x * static_cast<float>(q.p.vault_plant_steps + q.p.vault_pivot_steps) / 120.0f;
+    bird.at = Vec2{q.b.pos.x + ground + q.p.vault_path_clear + q.p.vault_living_clear + 0.3f, 0.12f};
     q.w.living.push_back(bird);
     init_strike(q.s, q.w);
     q.step(breath_test::strike(1.0f, true));
@@ -779,9 +781,10 @@ bool vault_clears_somewhere(float w, bool perfect, float bonus) {
 }  // namespace breath_test
 
 ST_TEST(vault_2_5_clears_lip_to_lip_3_0_ordinary_3_6_only_perfect) {
-    // measured (pass M-1): at the 4.8 m/s run the ordinary vault clears 3.32 m lip to lip, the perfect 3.71 m;
-    // at the grown cap (+0.9, 5.7 m/s) 3.86 and 4.29 m. The original plan's gap: 3.0 m by an ordinary vault, the
-    // landing 3.6 m out only by a perfect one.
+    // measured (the rework, 2026-12-01: the 6.0 m/s run, the fall of 107 m/s^2, the vault's apexes re-derived to 2.08 /
+    // 2.40 m): the ordinary vault clears 3.34 m lip to lip, the perfect 3.70 m; at the grown cap (+0.9, 6.9 m/s) 3.78 and
+    // 4.18 m. Pass M-1 measured 3.32 / 3.71 (4.8 m/s, apexes 1.60 / 1.85). The original plan's gap: 3.0 m by an ordinary
+    // vault, the landing 3.6 m out only by a perfect one.
     ST_EXPECT(breath_test::vault_clears_somewhere(3.0f, false, 0.0f));
     ST_EXPECT(breath_test::vault_clears_somewhere(3.30f, false, 0.0f));
     ST_EXPECT(!breath_test::vault_clears_somewhere(3.36f, false, 0.0f));
@@ -789,8 +792,8 @@ ST_TEST(vault_2_5_clears_lip_to_lip_3_0_ordinary_3_6_only_perfect) {
     ST_EXPECT(breath_test::vault_clears_somewhere(3.6f, true, 0.0f));
     ST_EXPECT(breath_test::vault_clears_somewhere(3.69f, true, 0.0f));
     ST_EXPECT(!breath_test::vault_clears_somewhere(3.75f, true, 0.0f));
-    ST_EXPECT(breath_test::vault_clears_somewhere(3.84f, false, 0.9f));
-    ST_EXPECT(breath_test::vault_clears_somewhere(4.27f, true, 0.9f));
+    ST_EXPECT(breath_test::vault_clears_somewhere(3.76f, false, 0.9f));
+    ST_EXPECT(breath_test::vault_clears_somewhere(4.16f, true, 0.9f));
 }
 
 ST_TEST(vault_A4_1_running_off_a_lip_during_the_pivot_leaves_at_once) {
