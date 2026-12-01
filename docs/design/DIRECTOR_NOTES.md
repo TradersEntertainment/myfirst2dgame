@@ -2170,3 +2170,18 @@ one or two at a time, and push each finished stage at once, so that a stop costs
 The owner answered "devam et" to my questions (may I push; the Tripo round). I took it as the go-ahead for this
 session's branch: the design, the safety net and three text patches of the unfinished work were pushed so that the
 cloud machine's end cannot lose them; nothing half-built entered the game's code.
+
+## 69. The gameplay core is whole; the first balance check, and why the owner's health numbers stay (2026-12-01)
+
+After the owner renewed the quota, one engineer finished the forge and Lokum (`gameplay__PROGRESS.md`): the
+combat tests 144/144 in six configurations, 24 sandbox scripts deterministic. Its play check with a reactive bot
+found that keeper I with the owner's 20 health falls in 9–11 s to a competent player **and in 7–8 s to one who only
+spams the strike**: pressing often meets most halberd slashes (an accidental parry), a parried lunge filled the poise at
+once, and 85 % of the damage landed in the 2.4 s kneel. It raised the keeper's health to 300.
+
+**Ruling: the owner's health numbers stay (20 / 26 / 32 / 38 / 50); the causes are fixed instead.** A parry is a
+matter of timing (the strike must become active within a short window before the blow meets her; a strike in its
+recovery or pressed long before does not parry), a parried lunge gives a large poise reward but not a full bar, and the
+kneel's window is tuned by what can be poured into it. Targets: a competent player 60–120 s on keeper I at staff
+level 1 with 1–3 flames lost; a naive spammer loses; later keepers 60–150 s at the staff level the chapters will have
+given by then; guardians 30–60 s. A balance engineer measures it with the bot (`/tmp/play_check/`).
