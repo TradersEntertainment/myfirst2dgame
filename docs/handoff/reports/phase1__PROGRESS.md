@@ -259,3 +259,7 @@ the five chapter files, `Shell/SunturnProbeDemo.cpp` (the cards only), the playk
   `add_glow` now hands no level above `lab_glow_top` 1.5 (REWORK 12, no cheap lights). The pops' ceilings counted again on
   the new records (`pops_ceiling.awk`, reason inside): A 28 / 5, B 37 / 8, goal 4 / 0, the showpiece 17 / 9. The motion
   sheets' strip 4 plant re-timed (a part-held jump, pressed in the capsule); it resolves again.
+- [18:55 UTC] **finished.** `make -C native/demo test JOBS=2` green in all five configurations; `lint_core.py` 0 findings;
+  the gate (working-tree mode, HEAD f5667a7) green on every step (core 6 configurations x 410 tests, mock all passed,
+  mock self-test 70 / 70). Final report: `docs/handoff/reports/phase1__final.md`; the figure's open gaps logged in
+  `docs/quality/GAP_PLAN.md`.

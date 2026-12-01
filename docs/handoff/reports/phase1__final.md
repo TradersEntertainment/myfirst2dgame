@@ -166,6 +166,19 @@ the pattern of the kit's pieces two blocks above (`Placement.Xform.Scale = ToS(P
   `street_previews`); `draw_street.py` does not draw the cards' scale and offset yet. The five chapter files still
   carry the unread "camera_zone" text ("15 m").
 
-## 8. The checks
+## 8. The checks (2026-12-01, all under `nice -n 10`, two jobs)
 
-(filled in below from the runs)
+- `make -C native/demo test JOBS=2`: green in all five configurations (gcc17, gcc20, clang17, clang20, asan). Each:
+  demo 30 tests / 525 checks, replay 7 / 275, rumble page 14 / 18 800, feel-targets every target met, feel lab 55 /
+  1010, phase B 25 / 278, the four records and texts identical to the committed files and replaying byte for byte,
+  `--trace feel` byte-equal (A, B, and the showpiece under each hit-stop setting), probe_lab.json identical to the
+  generator's and probe_feel.json's owned keys equal, the living body's measures replaying to the four digests (breath
+  style on and off, with her measures too), pops under their ceilings, body 8 / 135, wear 6 / 86; and phase B's trace
+  byte-equal across the five configurations.
+- `/opt/sunturn/venv/bin/python native/lint_core.py`: 84 files, 0 findings (self-test 59 / 59); the demo's lint 17 files,
+  0 findings.
+- `GATE_JOBS=2 GATE_TMP=/tmp/feel1_gate_175322 bash tools/ci/gate.sh` (working-tree mode, HEAD f5667a7, the backup
+  loop's snapshot 10 holding every Source and native change): **green**, every step: tree, snapshot, core (lint + six
+  configurations, 410 tests each: this is `make -C native test` with the gate's build folder), mock (`mock_compile.sh`:
+  all passed), mock-selftest (70 / 70 injected errors caught), setup, data, sim-check, sim-clips, solve, assets,
+  toolchain. Logs: `/tmp/feel1_gate_175322/sunturn-gate-run.prLUqg/gate-logs`.
