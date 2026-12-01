@@ -85,8 +85,11 @@ class Move:
         if v0 <= hv:
             v0 = 2.0 * q
         self.g_up = (v0 + a) / tt if v0 > hv else 2.0 * h / (tt * tt)
-        self.jump_apex = h - 0.2 if cons else h + 0.1
-        self.double_apex = body['double_jump_apex'] + (-0.15 if cons else 0.1)
+        # optimistic: + 0.1 m, and the mantle's reach (mantle_reach_below: a ledge up to 0.3 m above her feet at the
+        # top of a flight is climbed) added to the jump and to the double jump (stage 2a: a flight's last launch takes it)
+        mantle = 0.0 if cons else float(body.get('mantle_reach_below', 0.3))
+        self.jump_apex = h - 0.2 if cons else h + 0.1 + mantle
+        self.double_apex = body['double_jump_apex'] + (-0.15 if cons else 0.1 + mantle)
         self.pogo_apex = combat['her']['pogo_bounce_apex'] + (-0.1 if cons else 0.1)
         self.spring_apex = combat['lokum']['springboard_apex'] + (-0.2 if cons else 0.1)
         self.v_jump = self.launch(self.jump_apex)
@@ -137,23 +140,35 @@ class Move:
 class Strategy:
     """One flight: its launch ('jump', 'walk', 'pogo', 'spring') and her choices in the air."""
 
-    def __init__(self, launch, vx_profile, double_at=None, dash_at=None, label=''):
+    def __init__(self, launch, vx_profile, double_at=None, dash_at=None, label='', segs=None):
         self.launch = launch
         self.vx_profile = vx_profile    # (vx0, vx1, k): vx0 for the first k steps, then vx1 (fractions of her speed)
+        self.segs = segs                # stage 2a: [(vx, until_step), ...] then vx_profile's vx1 (a ride on a column)
         self.double_at = double_at
         self.dash_at = dash_at
         self.label = label
-        self.key = (launch, tuple(vx_profile), double_at, dash_at)
+        self.key = (launch, tuple(vx_profile), double_at, dash_at, tuple(segs) if segs else None)
 
-    def path(self, mv, direction, max_steps=150):
-        """Relative feet positions per step (x, y), each step's vy, and which steps dash."""
+    def vx_at(self, n):
+        if self.segs:
+            for vx, until in self.segs:
+                if n <= until:
+                    return vx
+            return self.vx_profile[1]
+        v0, v1, k = self.vx_profile
+        return v0 if n <= k else v1
+
+    def path(self, mv, direction, max_steps=150, x0=0.0, y0=0.0, columns=None):
+        """Relative feet positions per step (x, y), each step's vy, and which steps dash. With `columns` (stage 2a: the
+        warm columns, ruling 28) the flight starts at (x0, y0) and each column lifts her as st_play's
+        apply_play_updraft does: after the body's step, airborne inside it and below its top, vy is pushed toward
+        up_speed by accel (never during a dash: the body's dash phase is not airborne)."""
         xs, ys, vys, dm = [0.0], [0.0], [0.0], [False]
         x = y = 0.0
         vy = {'jump': mv.v_jump, 'pogo': mv.v_pogo, 'spring': mv.v_spring}.get(self.launch, 0.0)
         dj = True
         dash_left = 0
         dashed = False
-        v0, v1, k = self.vx_profile
         for n in range(1, max_steps + 1):
             if self.double_at is not None and dj and n == self.double_at:
                 vy = mv.v_double
@@ -168,9 +183,15 @@ class Strategy:
                 dm.append(True)
             else:
                 vy = mv.gstep(vy)
-                x += direction * (v0 if n <= k else v1) * mv.run * DT
+                x += direction * self.vx_at(n) * mv.run * DT
                 y += vy * DT
                 dm.append(False)
+                if columns:
+                    ax = x0 + x
+                    ay = y0 + y
+                    for (cx0, cx1, top, up, acc) in columns:
+                        if cx0 <= ax <= cx1 and ay <= top and vy < up:
+                            vy = min(up, vy + acc * DT)
             xs.append(x)
             ys.append(y)
             vys.append(vy)
@@ -193,6 +214,21 @@ def strategies():
         dl = '' if d is None else ' + double jump'
         out.append(Strategy('walk', (1.0, 1.0, 0), d, None, 'walk off%s' % dl))
         out.append(Strategy('walk', (1.0, 1.0, 0), d, (d or 0) + 8, 'walk off%s + dash' % dl))
+    return out
+
+
+def ride_strategies():
+    """Stage 2a: flights that ride a warm column: in toward it, still inside it while it lifts her, then on (or back),
+    with or without the double jump at the top."""
+    out = []
+    for launch in ('jump', 'walk'):
+        for k0 in (6, 12, 20, 30):
+            for k1 in (40, 70, 100, 140, 180):
+                for after in (1.0, -1.0, 0.5):
+                    for d in (None, k1 + 6):
+                        segs = ((1.0, k0), (0.0, k0 + k1))
+                        out.append(Strategy(launch, (1.0, after, 0), d, None, 'ride the warm column (%s in, %d up%s)' % (
+                            launch, k1, ', double jump' if d else ''), segs=segs))
     return out
 
 
@@ -220,28 +256,80 @@ class World:
         self.mv = mv
         col = root['collision']
         cb = root.get('combat', {})
+        owned = set(state.get('abilities', set()))
+        by_ability = {g['id']: g['ability'] for g in cb.get('geometry', []) if g['kind'] == 'door' and g.get('ability')}
         segs = []
+        ceilings = set()
         for s in col['segments']:
+            if s.get('kind') == 'ceiling':
+                ceilings.add(len(segs))
             segs.append((s['a'], s['b'], 0))
         for s in col.get('one_way', []):
             segs.append((s['a'], s['b'], 1))
         for s in col.get('barriers', []):
             if s.get('lokum_only') or s.get('id') in state.get('doors_open', set()):
                 continue
+            if s.get('id') in by_ability and by_ability[s['id']] in owned:
+                continue                  # a door that stands until she owns its ability (integration B), open for good
             segs.append((s['a'], s['b'], 0))
         for g in cb.get('geometry', []):
             if g['kind'] == 'bridge' and 'a' in g and state.get('bridge') and not g.get('plate') and not g.get('button'):
                 segs.append((g['a'], g['b'], 1 if g.get('one_way') else 0))
+        # stage 2a: cracked floors (the loop's "floor.<id>" from the breakable's box: a solid floor until the slam breaks it)
+        self.cracked = []
+        for b in cb.get('breakables', []):
+            if b['kind'] != 'cracked_floor' or b['id'] in state.get('broken', set()):
+                continue
+            w = b.get('size', [2.0, 0.3])
+            top = b['at'][1] + w[1]
+            a, bb = [b['at'][0] - 0.5 * w[0], top], [b['at'][0] + 0.5 * w[0], top]
+            segs.append((a, bb, 0))
+            self.cracked.append((b['id'], a[0], bb[0], top))
+        self.slam = 'sun_slam' in owned
         self.platform_ends = []
+        self.platform_rings = []          # stage 2a: a turning platform's sampled places, in order (cyclic for a circle)
         for p in cb.get('platforms', []):
-            t = p['travel']
-            ends = []
-            for f in (0.0, 1.0):
-                a = [p['a'][0] + t[0] * f, p['a'][1] + t[1] * f]
-                b = [p['b'][0] + t[0] * f, p['b'][1] + t[1] * f]
+            path = p.get('path', 'line')
+            if path == 'line':
+                t = p['travel']
+                ends = []
+                for f in (0.0, 1.0):
+                    a = [p['a'][0] + t[0] * f, p['a'][1] + t[1] * f]
+                    b = [p['b'][0] + t[0] * f, p['b'][1] + t[1] * f]
+                    segs.append((a, b, 1))
+                    ends.append((a, b))
+                self.platform_ends.append((ends[0], ends[1], p['id']))
+                continue
+            cx, cy = p['centre']
+            mx = 0.5 * (p['a'][0] + p['b'][0])
+            my = 0.5 * (p['a'][1] + p['b'][1])
+            hw = 0.5 * (p['b'][0] - p['a'][0])
+            r = math.hypot(mx - cx, my - cy)
+            a0 = math.degrees(math.atan2(my - cy, mx - cx))
+            if path == 'circle':
+                sweep = -360.0 if p.get('clockwise') else 360.0
+                n = 16
+                angles = [a0 + sweep * k / n for k in range(n)]
+            else:
+                sweep = float(p['sweep_deg'])
+                n = max(4, int(abs(sweep) / 22.5) + 1)
+                angles = [a0 + sweep * k / (n - 1) for k in range(n)]
+            ring = []
+            for ang in angles:
+                px = cx + r * math.cos(math.radians(ang))
+                py = cy + r * math.sin(math.radians(ang))
+                a, b = [round(px - hw, 4), round(py, 4)], [round(px + hw, 4), round(py, 4)]
                 segs.append((a, b, 1))
-                ends.append((a, b))
-            self.platform_ends.append((ends[0], ends[1], p['id']))
+                ring.append((a, b))
+            self.platform_rings.append((ring, path == 'circle', p['id']))
+        # stage 2a: the warm columns (ruling 28: the probe's root "updrafts"); the conservative model's column is weaker
+        self.columns = []
+        if state.get('columns', True):
+            cons = mv.kind == 'conservative'
+            for u in root.get('updrafts', []):
+                self.columns.append((u['x0'] + (0.15 if cons else 0.0), u['x1'] - (0.15 if cons else 0.0),
+                                     u['top_y'] - (0.1 if cons else 0.0), u['up_speed'] * (0.9 if cons else 1.0),
+                                     u['accel'] * (0.85 if cons else 1.0)))
         A = np.array([s[0] for s in segs], dtype=float)
         B = np.array([s[1] for s in segs], dtype=float)
         self.ax, self.ay, self.bx, self.by = A[:, 0], A[:, 1], B[:, 0], B[:, 1]
@@ -249,6 +337,9 @@ class World:
         dx = self.bx - self.ax
         dy = self.by - self.ay
         self.floor = np.array([abs(dx[i]) > 1e-6 and abs(dy[i]) <= abs(dx[i]) + 1e-6 for i in range(len(segs))])
+        # stage 2a: a ceiling (the underside of a slab, a low roof) stops her head but is never landed on (nothing reaches
+        # its top: the slab's own floor lies over it)
+        self.ceil = np.array([i in ceilings for i in range(len(segs))])
         self.xlo = np.minimum(self.ax, self.bx)
         self.xhi = np.maximum(self.ax, self.bx)
         self.ylo = np.minimum(self.ay, self.by)
@@ -281,7 +372,7 @@ class World:
         pieces = []
         walls = [k for k in range(self.n) if self.kind[k] == 0 and not self.floor[k]]
         for i in range(self.n):
-            if not self.floor[i] or self.xhi[i] - self.xlo[i] < 0.15:
+            if not self.floor[i] or self.ceil[i] or self.xhi[i] - self.xlo[i] < 0.15:
                 continue
             cuts = []
             for k in walls:
@@ -331,6 +422,26 @@ class World:
                                                                 if abs(self.ax[k] - xm) < 0.07):
                     parent[find(a)] = find(b)
         self.area = [find(a) for a in range(len(pieces))]
+
+    def floor_under(self, x, y, exclude=None):
+        """The walking area under (x, y) she lands on dropping straight down (none: a void under it): (node, its y)."""
+        best = None
+        for k, p in enumerate(self.pieces):
+            if not (p['x0'] - 0.05 <= x <= p['x1'] + 0.05):
+                continue
+            i = p['seg']
+            if exclude is not None and (round(float(self.ax[i]), 4), round(float(self.ay[i]), 4), round(float(self.bx[i]), 4),
+                                        round(float(self.by[i]), 4)) == tuple(round(v, 4) for v in exclude):
+                continue
+            fy = self.floor_y(i, min(max(x, p['x0']), p['x1']))
+            if fy < y and (best is None or fy > best[1]):
+                best = (('S', self.area[k]), fy)
+        if best is None:
+            return None
+        for (mn, mx) in self.voids:
+            if mn[0] <= x <= mx[0] and best[1] < mx[1] <= y:
+                return None
+        return best
 
     def seg_key(self, i):
         return (round(float(self.ax[i]), 4), round(float(self.ay[i]), 4), round(float(self.bx[i]), 4), round(float(self.by[i]), 4))
@@ -404,7 +515,7 @@ class World:
             fy = ay + (by - ay) * (xc - ax) / (bx - ax)
             over = (R[:, None] > xlo + 1e-6) & (L[:, None] < xhi - 1e-6)
             Yc = Y[:, None]
-            cross = over & (vys[:, None] <= 0.0) & (Yc <= fy + 1e-4) & (prevY >= fy - 1e-4) & (steps > 0)
+            cross = over & (vys[:, None] <= 0.0) & (Yc <= fy + 1e-4) & (prevY >= fy - 1e-4) & (steps > 0) & ~self.ceil[F][None, :]
             if src is not None:
                 cross &= ~((F[None, :] == src) & (steps <= 2))
             rows = np.nonzero(cross.any(axis=1))[0]
@@ -492,10 +603,12 @@ class World:
 # =================================================================================================
 
 class Graph:
-    def __init__(self, world, allow_spring=True, cache=None):
+    def __init__(self, world, allow_spring=True, cache=None, window=None):
         self.w = world
         self.mv = world.mv
+        self.window = window          # (x0, x1): build flights only from floors inside it (the shut checks)
         self.strats = strategies()
+        self.ride = ride_strategies() if world.columns else []
         self.pogo = bounce_strategies('pogo')
         self.spring = bounce_strategies('spring') if allow_spring else []
         self.edges = {}
@@ -509,7 +622,20 @@ class Graph:
         if old is None:
             self.cache['segs'] = world.seg_set
 
+    def near_column(self, x):
+        return any(c[0] - 9.0 <= x <= c[1] + 9.0 for c in self.w.columns)
+
     def flight(self, key, x0, y0, s, direction, src):
+        if self.w.columns and self.near_column(x0):
+            # through a warm column: the flight depends on where it starts (never cached across worlds)
+            X, Y, V, D = s.path(self.mv, direction, 320, x0, y0, self.w.columns)
+            raw, ha, hf, bb = self.w.fly(x0, y0, X, Y, V, D, src=src)
+            res, hurts = self.w.resolve(raw, ha, hf)
+            X0, Y0, _, _ = self.path(s, direction)
+            n = min(len(Y), len(Y0))
+            if n and float(np.max(np.abs(Y[:n] - Y0[:n]))) > 0.05:
+                self.lifted = True
+            return res, hurts
         X, Y, V, D = self.path(s, direction)
         hit = self.cache['flights'].get(key)
         if hit is not None and self.cache['segs'] is not None:
@@ -551,6 +677,8 @@ class Graph:
         w = self.w
         mv = self.mv
         for k, p in enumerate(w.pieces):
+            if self.window is not None and (p['x1'] < self.window[0] or p['x0'] > self.window[1]):
+                continue
             a = ('S', w.area[k])
             i = p['seg']
             sk = w.seg_key(i)
@@ -564,13 +692,16 @@ class Graph:
                     ends[direction] = edge
             for x in xs:
                 y = w.floor_y(i, x)
+                near = bool(self.ride) and self.near_column(x)
                 for direction in (-1, 1):
-                    for s in self.strats:
+                    for s in (self.strats + self.ride) if near else self.strats:
                         if s.launch == 'walk':
                             edge = ends.get(direction)
                             if edge is None or abs(x - edge) > 0.06:
                                 continue
                             x0 = edge + direction * (hw + 0.02 + mv.coyote)
+                            if not w.box_clear(x0, y):
+                                continue          # stage 2a: never begin a flight with her box inside a wall
                         else:
                             x0 = x
                         X, Y, V, D = self.path(s, direction)
@@ -606,6 +737,26 @@ class Graph:
             if na is not None and nb is not None:
                 self.add(na, nb, 'ride the gear ' + pid, [])
                 self.add(nb, na, 'ride the gear ' + pid, [])
+        # stage 2a: a turning platform carries her from each of its places to the next (a circle round, an arc back)
+        for (ring, cyclic, pid) in w.platform_rings:
+            nodes = [w.node_at(0.5 * (a[0] + b[0]), a[1], tol=0.05) for (a, b) in ring]
+            m = len(nodes)
+            for k in range(m if cyclic else m - 1):
+                na, nb = nodes[k], nodes[(k + 1) % m]
+                if na is not None and nb is not None:
+                    self.add(na, nb, 'ride the turning gear ' + pid, [])
+                    self.add(nb, na, 'ride the turning gear ' + pid, [])
+        # stage 2a: the slam (Gunes Cakilmasi, owned) breaks a cracked floor: she drops to what lies under it
+        if w.slam:
+            for (cid, cx0, cx1, top) in w.cracked:
+                xm = 0.5 * (cx0 + cx1)
+                above = w.node_at(xm, top, tol=0.05)
+                below = w.floor_under(xm, top - 0.05, exclude=(cx0, top, cx1, top))
+                if above is not None and below is not None and top - below[1] <= self.mv.drop_max:
+                    self.add(above, below[0], 'slam through ' + cid, [])
+                    # and back up through the hole it leaves, where a jump and the double jump clear its lip
+                    if top - below[1] + 0.3 <= self.mv.jump_apex + self.mv.double_apex:
+                        self.add(below[0], above, 'jump out through the broken ' + cid, [])
         for b, (at, r, bid) in enumerate(w.bulbs):
             node = ('B', b)
             for direction in (-1, 1):
@@ -625,6 +776,9 @@ class Graph:
         return xe - hw >= c1 + 0.01 and xe + hw + 0.05 <= east['x1']
 
     def _take(self, a, res, hurts, how):
+        if getattr(self, 'lifted', False):
+            how = how + ' (lifted by the warm column)'
+            self.lifted = False
         if res[0] == 'land':
             self.add(a, ('S', self.w.area[res[1]]), how, hurts)
         elif res[0] == 'bulb':
@@ -680,7 +834,8 @@ def route_text(seen, node):
         return 'walk'
     kinds = []
     for key, name in (('double', 'double jump'), ('dash', 'dash'), ('pogo', 'pogo'), ('springboard', 'Lokum\'s springboard'),
-                      ('walk off', 'walk off'), ('jump', 'jump'), ('through', 'across the teeth')):
+                      ('walk off', 'walk off'), ('jump', 'jump'), ('through', 'across the teeth'),
+                      ('warm column', 'the warm column'), ('slam through', 'the slam'), ('turning gear', 'a turning gear')):
         if any(key in h for h in hows):
             kinds.append(name)
     return '%s (%d flights)' % (', '.join(kinds), len(hows))
@@ -733,14 +888,20 @@ def check(cid, probe_path=None, data=build.DATA):
     cache = {'flights': {}, 'segs': None}
 
     def graph_for(st):
-        key = (tuple(sorted(st['doors_open'])), st['bridge'], st['ember'])
+        key = (tuple(sorted(st['doors_open'])), st['bridge'], st['ember'], tuple(sorted(st['abilities'])),
+               tuple(sorted(st['broken'])))
         if key not in graphs:
             g = Graph(World(root, mv, st), cache=cache)
             g.build()
             graphs[key] = g
         return graphs[key]
 
-    state = {'doors_open': set(), 'bridge': False, 'ember': False}
+    # stage 2a: a chapter starts owning the abilities of the chapters before it (II: Kor Atilmasi; III: and Gunes
+    # Cakilmasi); its Memory Bell gives its own
+    assumes = list(desc.get('assumes', []))
+    bell_ability = chapter.bell['ability'] if chapter.bell else None
+    state = {'doors_open': set(), 'bridge': False, 'ember': 'ember_dash' in assumes, 'abilities': set(assumes),
+             'broken': set()}
     prev = None          # where she stood at the last waypoint (x, y): its node is found again in each state's world
     for wp in chapter.waypoints:
         g = graph_for(state)
@@ -779,10 +940,28 @@ def check(cid, probe_path=None, data=build.DATA):
                 state['doors_open'] = set(state['doors_open']) | set(doors_of.get(pid, []))
         elif note == 'bell':
             state = dict(state)
-            state['ember'] = True
+            state['abilities'] = set(state['abilities']) | ({bell_ability} if bell_ability else set())
+            state['ember'] = 'ember_dash' in state['abilities']
             state['bridge'] = has_bridge
             res.row('the Memory Bell', 'the Time Bridge row in the file', wp['x'], wp['y'], has_bridge,
                     'there (it wakes with the bell)' if has_bridge else 'missing: built with --no-bell? act 3 cannot be reached')
+            res.row('the Memory Bell', 'its gift: %s' % bell_ability, wp['x'], wp['y'], bool(bell_ability),
+                    'owned from the ring on' if bell_ability else 'no ability in the bell\'s data')
+        elif note.startswith('slam:'):
+            sid = note.split(':', 1)[1]
+            owns = 'sun_slam' in state['abilities']
+            has = any(c[0] == sid for c in w.cracked)
+            res.row('the slam', sid, wp['x'], wp['y'], owns and has and ok,
+                    'she lands on it and the slam (owned) breaks it' if owns and has else
+                    ('Gunes Cakilmasi is not hers here' if not owns else 'no cracked floor of that id'))
+            state = dict(state)
+            state['broken'] = set(state['broken']) | {sid}
+            g2 = graph_for(state)
+            below = g2.w.floor_under(wp['x'], wp['y'] - 0.05)
+            prev = (wp['x'], below[1]) if below is not None else (wp['x'], wp['y'])
+            if below is None:
+                res.row('the slam', sid + ': what lies under it', wp['x'], wp['y'], False, 'nothing (a void, or deeper than the void cut)')
+            continue
         if note == 'leave':
             seam = [s for s in root['seams'] if s.get('dungeon')][0]
             prev = (seam['at'][0], seam['at'][1])
@@ -830,7 +1009,35 @@ def check(cid, probe_path=None, data=build.DATA):
     for gate in shut_gates(root):
         ok, how = gate_shut(root, feel, combat, gate)
         res.row('shut before the bell', gate['label'], gate['x'], gate['y'], ok, how)
+    # stage 2a: what must need what (the description's "shut": the warm column, the slam, the echo's gate), proved with the
+    # optimistic model and the springboard in a world without it
+    for sh in desc.get('shut', []):
+        ok, how = shut_without(root, feel, combat, sh)
+        res.row('needs it', sh['label'], sh['to'][0], sh['to'][1], ok, how)
     return res
+
+
+def shut_without(root, feel, combat, sh):
+    """No way from `from` to `to` in the optimistic model in the world `sh['state']` describes (abilities owned, the
+    bridge, the warm columns), flights built from floors in `window` only."""
+    mv = Move(feel, combat, 'optimistic')
+    st = sh.get('state', {})
+    state = {'doors_open': set(st.get('doors_open', [])), 'bridge': bool(st.get('bridge', False)),
+             'ember': 'ember_dash' in st.get('abilities', []), 'abilities': set(st.get('abilities', [])),
+             'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True))}
+    w = World(root, mv, state)
+    a = w.node_at(sh['from'][0], sh['from'][1])
+    b = w.node_at(sh['to'][0], sh['to'][1])
+    if a is None or b is None:
+        return False, 'no floor at %s' % ('its start' if a is None else 'its end')
+    g = Graph(w, window=tuple(sh['window']))
+    g.build()
+    seen = g.reach(a, avoid_hurt=False)
+    if b in seen:
+        return False, 'the optimistic model gets there without it: %s' % route_text(seen, b)
+    what = ', '.join(k for k, v in (('no warm column', not state['columns']), ('no Time Bridge', not state['bridge'])) if v)
+    return True, 'nothing gets there (optimistic: jump %.2f, double %.2f incl. the mantle, dash %.2f m, the springboard; %s; owned: %s)' % (
+        mv.jump_apex, mv.double_apex, mv.dash_len, what or 'the world after the bell', ', '.join(sorted(state['abilities'])) or 'none')
 
 
 def node_text(w, node):
@@ -850,8 +1057,12 @@ def stage_text(st):
         parts.append('doors open: ' + ', '.join(sorted(st['doors_open'])))
     if st['bridge']:
         parts.append('the Time Bridge')
-    if st['ember']:
+    if st.get('abilities'):
+        parts.append('owned: ' + ', '.join(sorted(st['abilities'])))
+    elif st['ember']:
         parts.append('Kor Atilmasi')
+    if st.get('broken'):
+        parts.append('broken: ' + ', '.join(sorted(st['broken'])))
     return '; '.join(parts) or 'the start'
 
 
@@ -868,7 +1079,7 @@ def shut_gates(root):
 def gate_shut(root, feel, combat, gate):
     """The optimistic model before the bell (no bridge): no flight from the west lip lands on the east side."""
     mv = Move(feel, combat, 'optimistic')
-    w = World(root, mv, {'doors_open': set(), 'bridge': False, 'ember': False})
+    w = World(root, mv, {'doors_open': set(), 'bridge': False, 'ember': False, 'abilities': set(), 'broken': set()})
     west = w.node_at(gate['x0'] - 0.5, gate['y'])
     east = w.node_at(gate['x1'] + 0.5, gate['y'])
     if west is None or east is None:

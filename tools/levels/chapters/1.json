@@ -21,7 +21,9 @@
     {"asset": "bkd_ch1_mid", "x": 65.0, "y": -6.9, "z": 17.8, "width": 32.0, "height": 18.0, "nits": 0.94},
     {"asset": "bkd_ch1_east", "x": 97.0, "y": -6.9, "z": 17.8, "width": 32.0, "height": 18.0, "nits": 0.94}
   ],
-  "combat": {"seed": 11, "view_half": 7.5, "lokum_hour": "18:30"},
+  "combat": {"seed": 11, "view_half": 7.5, "lokum_hour": "18:30",
+             "teach": [{"verb": "parry", "x": [11.0, 29.0]}, {"verb": "dash", "x": [29.0, 38.0]}, {"verb": "parry", "x": [80.0, 89.0]},
+                       {"verb": "dash", "x": [89.0, 100.0]}, {"verb": "parry", "x": [150.0, 168.0]}]},
   "street": {
     "x0": 0.0,
     "modules": [

@@ -99,3 +99,52 @@ the old chapter and could not stay as they were.
 4. **After B's merge into this copy:** in `native/demo/Makefile` set `CH1_DATA := $(DATA)` and `CH1_STEM := probe_feel`,
    run `make -C native/demo chapter_record`, pin the printed digest (`DIGEST_CHAPTER1` there, `chapter1_digest` in
    `test_chapters.cpp`); `probe_chapter1_stage1.json` and the stage-1 record can then go.
+
+---
+
+# Stage 2a — chapters II (Kapadokya) and III (Kyoto) and their memory dungeons (started 2026-12-01, 22:50)
+
+Brief: the director's prompt of 2026-12-01 (stage 2a). Working copy `/home/user/wt/content` (base `b9d5611`: phase 1, the
+gameplay core, the effects and props, integrations A and B, content stage 1 merged). The director commits. Scratch:
+the session's `scratchpad/content2a/` only.
+
+**Sahip için (Türkçe):** (yazılacak: bölümler bitince)
+
+## Plan (22:50)
+
+1. The builder: per-chapter names for the stand-ins (`vocab`), a far scenery layer and module `props` (the chapter's own
+   ids placed again), `updrafts` owned (Kapadokya's column, retuned), `combat.teach` rows, turning gear platforms
+   (`path: circle | arc`), cracked floors (Güneş Çakılması), doors opened by an ability, arena updrafts, a backing
+   stand-in under roof runs; new modules: the warm gully (II), the slam descent into the underground city (II act 3),
+   the echo gallery and its gate (III act 3); chapter I's output unchanged but for its teach rows.
+2. reach.py: the column as a lift, turning platforms, cracked floors broken by the slam, the abilities a chapter starts
+   with, doors by ability, the mantle in the optimistic model; shut checks for the column crossing and act 3.
+3. `chapters/2.json`, `chapters/3.json`: 150 - 180 m, three storeys, three acts; dungeons 50 - 65 m.
+4. The bot generalized (the chapter's gear and abilities at the start, the bell's ability, the column, the slam, turning
+   platforms); records pinned; `test_chapters.cpp`; the Makefile's chapter targets.
+5. Drafts (schematics, four frames each, contact sheets), looked at and fixed; the bare places; the report.
+
+## Log
+- **22:50 - 23:05** Read the brief, the reports and the code (the loop's data format: updrafts, cracked floors as breakables
+  whose segment the loop owns, doors by ability, turning platforms, arena updrafts, teach rows; what the echo can hit:
+  foes, keepers, breakables only). The gcc20 lab tools built in `native/demo/build` (2 jobs, nice).
+- **23:05 - 23:15** The builder: `vocab` (each country names the generated piece a stand-in needs; chapter I keeps its
+  words), the far scenery layer, module `props` and extra `foes`, `updrafts` owned, `combat.teach`, the street's frame
+  range down to a passage under it; modules: the roof run from a lip with a warm column, several crows and a backing
+  wall under the roofs; turning gears (`gear_turn`: circle and arc) in the dungeon's hall and gallery; arena columns;
+  cracked floors; a street cellar under a cracked slab; `slam_descent` (II act 3) and `echo_gallery` (III act 3).
+  `build.py 1 --check` passes after every change (chapter I's bytes unchanged).
+- **23:15** reach.py: the warm column as a lift (absolute flights through it, ride strategies), turning platforms
+  (sampled places joined by ride edges), cracked floors (a floor until broken; the slam edge and the way back out),
+  doors by ability, the abilities a chapter starts with and the bell's gift, the mantle in the optimistic model,
+  ceilings never landed on, "shut" checks from the description (a world without the column, without the slam, without
+  the echo). Chapter I: 145 / 145.
+- **23:20** `chapters/2.json` (Kapadokya, 177 m + a 62 m dungeon): reach 157 / 157 at the first pass after two fixes
+  (a walk-off start inside a slab's wall; the vents' waypoint off its floor). Sparks 408.
+- **23:25** The bot generalized (`chapter_bot.cpp`): the route's header names the gear and abilities (format 5 records
+  them), the bell's gift read from the region, rides on the warm column, the slam, boarding and riding turning gears,
+  walking foes on another storey ignored. Chapter II: start to the summit lamp, 160 s of play, one death (the keeper);
+  its record replays byte for byte with `feel_tool`.
+- **23:28** `chapters/3.json` (Kyoto, 177 m + a 60 m dungeon): reach 152 / 152 (after moving the cellar's step under its
+  hole). Sparks 432. The bot: start to the summit lamp, 135 s of play, no death.
+- **23:30** The generalized bot replays chapter I to its pinned record byte for byte (`6b356f0139d8d0dc`).

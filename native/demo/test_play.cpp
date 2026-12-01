@@ -490,6 +490,18 @@ void test_chapters_seams_and_townspeople(Suite& s) {
                      "probe_feel.json: chapter I as the content pass built it (a combat chapter; house 0 opens its dungeon)");
             continue;
         }
+        if (std::string(w.file) == "probe_chapter2.json" || std::string(w.file) == "probe_chapter3.json") {
+            // the content pass's stage 2a (2026-12-01) rebuilt chapters II and III the same way: what their houses and
+            // townsperson are is checked here, where they stand by test_chapters.cpp; one of the two houses opens the
+            // chapter's memory dungeon (II: house 0, Hidir's Balloon Room; III: house 1, Shokei's Bell Room)
+            const stdemo::PlayChapter& cn = strip.play;
+            const bool one = cn.seams.size() == 2u && cn.seams[0].dungeon.empty() != cn.seams[1].dungeon.empty();
+            s.expect(strip.combat && one && cn.seams[0].asset == w.asset && cn.seams[1].asset == w.asset && cn.townsperson.present &&
+                         cn.townsperson.asset == w.npc_asset && cn.townsperson.before.size() == 3u && cn.townsperson.after.size() == 2u &&
+                         cn.townsperson.z == 0.85f && cn.townsperson.talk_range == 2.2f,
+                     std::string(w.file) + ": as the content pass built it (a combat chapter; one house opens its dungeon)");
+            continue;
+        }
         const stdemo::PlayChapter& c = strip.play;
         s.expect(!strip.combat, std::string(w.file) + ": not a combat chapter yet (the content pass switches it on)");
         s.expect(c.seams.size() == 2u, std::string(w.file) + ": two seam houses");
@@ -575,9 +587,11 @@ void test_updraft_is_data(Suite& s) {
         stdemo::Strip k;
         stdemo::LabCameraParams cam;
         stdemo::read_probe_feel(text, k, cam, m);
-        s.expect(k.play.updrafts.size() == 1u && k.play.updrafts[0].x0 == 76.3f && k.play.updrafts[0].x1 == 79.1f &&
-                     k.play.updrafts[0].top_y == 2.9f && k.play.updrafts[0].up_speed == 1.7f && k.play.updrafts[0].accel == 30.0f,
-                 "Kapadokya's column is its chapter's data (x 76.3 - 79.1, top 2.9, 1.7 m/s, 30 m/s^2)");
+        // the content pass (stage 2a) rebuilt chapter II and retuned its column so that it lifts her (5.0 m/s at
+        // 180 m/s^2 up to 9.4 m: the gully's crossing needs it; test_chapters.cpp measures the lift)
+        s.expect(k.play.updrafts.size() == 1u && k.play.updrafts[0].x0 == 71.3f && k.play.updrafts[0].x1 == 74.5f &&
+                     k.play.updrafts[0].top_y == 9.4f && k.play.updrafts[0].up_speed == 5.0f && k.play.updrafts[0].accel == 180.0f,
+                 "Kapadokya's column is its chapter's data (x 71.3 - 74.5, top 9.4, 5.0 m/s, 180 m/s^2)");
     }
 }
 

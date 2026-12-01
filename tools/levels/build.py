@@ -41,7 +41,7 @@ sys.path.insert(0, HERE)
 
 import jsonw                        # noqa: E402
 from geom import Piece, r4          # noqa: E402
-from modules import Ctx, MODULES    # noqa: E402
+from modules import Ctx, MODULES, extra_foes    # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data')
@@ -85,6 +85,7 @@ def assemble(desc):
     for m in desc['street']['modules']:
         fn = MODULES[m['type']]
         pc = fn(ctx, m['name'], x, float(m.get('y0', 0.0)), m)
+        module_extras(ctx, pc, m, x)
         street.add(pc)
         x = pc.x1
     street.x1 = x
@@ -96,6 +97,7 @@ def assemble(desc):
         for m in desc['dungeon']['modules']:
             fn = MODULES[m['type']]
             pc = fn(ctx, m['name'], dx, 0.0, m)
+            module_extras(ctx, pc, m, dx)
             dungeon.add(pc)
     chapter = Piece('chapter')
     chapter.add(street)
@@ -109,6 +111,15 @@ def assemble(desc):
     if at is not None and dungeon.waypoints:
         chapter.waypoints = wps[:at + 1] + dungeon.waypoints + wps[at + 1:]
     return street, dungeon, chapter
+
+
+def module_extras(ctx, pc, m, x0):
+    """What any module may carry (stage 2a): "props" [[asset, dx, y, z]] (the chapter's own scenery ids placed by hand
+    where a module wants a landmark: a torii corridor, a pavilion, a waterfall) and "foes" (extra foes: modules.extra_foes)."""
+    for pr in m.get('props', []):
+        pc.static(pr[0], x0 + float(pr[1]), float(pr[2]), float(pr[3]))
+    if m.get('foes'):
+        extra_foes(ctx, pc, x0, m['foes'])
 
 
 def region_defs(desc, street, dungeon):
@@ -251,6 +262,7 @@ def frame_range(street):
     ys = [s['a'][1] for s in street.ground if s['a'][1] == s['b'][1] and s.get('kind') == 'ground' and s.get('safe')]
     ys += [s['a'][1] for s in street.one_way]
     lo = -2.0 if street.voids else min(ys) - 0.4
+    lo = min(lo, min(ys) - 0.4)        # stage 2a: a passage under the street (chapter II) is framed too
     hi = max(ys) + 2.4 + 1.6 - 2.3
     return lo, hi
 
@@ -337,7 +349,14 @@ def combat_section(desc, chapter, loot):
     sec.append(('platforms', list_block(chapter.platforms, 3)))
     if chapter.tower_lamp:
         sec.append(('tower_lamp', jsonw.text(chapter.tower_lamp)))
+    if c.get('teach'):
+        # where the chapter teaches a verb (integration B's help strip: presentation only, not in a record's hash)
+        sec.append(('teach', list_block([{'verb': t['verb'], 'x': [jsonw_num(t['x'][0]), jsonw_num(t['x'][1])]} for t in c['teach']], 3)))
     return jsonw.write_object(sec, 2)
+
+
+def jsonw_num(v):
+    return round(float(v), 4)
 
 
 def seams_section(desc, chapter):
@@ -382,7 +401,7 @@ def about_text(desc):
         'larger about that point and move it (no edge at 19, 21 or 22 m, 16:9 and 21:9, a 10 %% margin, the frame from '
         'the void floor to a double jump off the summit). statics: the chapter\'s own scenery ids placed by module; '
         'shape_cube statics are code-built stand-ins (DIRECTOR_NOTES 54) where no generated piece exists yet (the report\'s '
-        'table of bare places).' % (desc['title'], desc['id']))
+        'table of bare places).%s' % (desc['title'], desc['id'], desc.get('about_more', '')))
 
 
 def build_sections(desc, data=DATA, file_text=None):
@@ -415,7 +434,11 @@ def build_sections(desc, data=DATA, file_text=None):
         ('combat', combat_section(desc, chapter, loot)),
     ]
     for k in REMOVED_TOP:
-        owned.append((k, None))
+        if k == 'updrafts' and chapter.updrafts:
+            # stage 2a: Kapadokya's warm column (ruling 28; retuned so that it lifts her: the content report)
+            owned.append((k, list_block(chapter.updrafts, 2)))
+        else:
+            owned.append((k, None))
     lab_owned = [('strip', strip_section(chapter, regions, street)), ('combat', 'true')]
     rep = report(desc, street, dungeon, chapter, combat, cards, spans, frame, regions)
     rep['charms'] = sorted(charms.items())
@@ -509,6 +532,11 @@ def route_text(desc, chapter):
     """The critical path as the bot reads it: one waypoint a line, 'x y note label' (note '-' when none)."""
     lines = ['# %s: the critical path (tools/levels/build.py %s --route): x y note label; written by the builder from the '
              'same modules reach.py proves' % (desc['title'], desc['id'])]
+    if desc.get('record_gear'):
+        g = desc['record_gear']
+        lines.append('# gear staff %d vessel %d shell %d' % (int(g.get('staff', 1)), int(g.get('vessel', 1)), int(g.get('shell', 1))))
+    if desc.get('assumes'):
+        lines.append('# abilities ' + ' '.join(desc['assumes']))
     for w in chapter.waypoints:
         lines.append('%s %s %s %s' % (jsonw.num(w['x']), jsonw.num(w['y']), w.get('note') or '-', w['label']))
     return '\n'.join(lines) + '\n'
