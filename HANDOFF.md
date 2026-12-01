@@ -909,6 +909,57 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **1 Dec 2026: THE OWNER ENDED THE BREAK WITH ONE ORDER, THE v1.0 SPRINT ("GÜNDÖNDÜ · SUNTURN — TAM SÜRÜM (v1.0)
+  TAMAMLAMA SPRINTİ"). IT WAS DONE IN ONE SESSION ON HIS PC (Opus 5.5, branch `claude/quirky-pascal-11u958`).** The order was the
+  whole scope. After it, a new session again asks him before starting anything new (the break's rule, below,
+  stands for anything outside that order). His rules for it, still binding:
+  - Tripo only for the five townspeople: at most 10 calls, one at a time.
+  - `r3_e` and the TripoDiorama slots are never remade.
+  - `SUNTURN_SETUP_DISABLE=1` before every Unreal command.
+  - `use_hero_buildings.py --check` before packaging.
+  - Every `-game` check runs hidden and off-screen, never with `-unattended` or a map path.
+  - Test switches go inside `#if !UE_BUILD_SHIPPING`.
+  - No glyph outside TR/EN Latin plus `·` `—` `…` `“` `”`.
+  - **No `git push` without his word.**
+
+  What landed:
+  - **Phase 1:**
+    - The AYARLAR screen (title and pause; `Saved/SunturnSettings.json`): three volumes, window mode, quality, TR/EN, and a progress reset that asks twice.
+    - Music for the title, each country and the finale, crossfaded (`USunturnAudio::SetMusic`).
+    - Every player-facing string in both languages, switched live (`SunturnLoc`).
+    - The cook's root cause: `/Game/Sunturn/Gen/Meshes` is now never cooked. `tools/version.py cook-check` now reads the shipped `.utoc`, so its old false alarm is gone (0 missing out of 501).
+  - **Phase 2:** five townspeople from Tripo (5 calls), described in `SourceAssets/meshes/tripo_npcs/REPORT.md` and placed by `SunturnProbeNpcs.cpp`.
+  - **Phase 3**, in `SunturnProbeSeams.cpp`:
+    - In every country the Time Bridge wakes with the Memory Bell (no longer with the parting alone).
+    - II: a warm updraft column. `FeelLab::set_updraft` acts in live play only, never in a replay.
+    - III: a struck bell shows each unlit lamp's hour colour, and blossom falls.
+    - IV: with both seams rung, the gears turn in step and a golden bell strikes.
+    - V: Signe's lamp (the last one) raises an aurora that bends west.
+  - **Phase 4**, in `SunturnProbeFinale.cpp`:
+    - When chapter V is done and the completed mask is `0x1F`, its gate (or N) leads to the Saatli morning.
+    - Five lights meet on grandfather's clock, a card shows "n / 10" and her line, then the credits roll.
+    - The title comes back, and `finale_seen` is written to the progress file.
+  - **Phase 5:**
+    - `Paketle.bat` now stops before the cook when a hero building or a townsperson is missing from `gen_manifest.json` (both `--check` tools).
+    - `Paketle.bat oyna` installed `0.1.0+2a77abe.dirty` in `C:\Sunturn\Oyun`.
+    - The Shipping exe ran the five countries plus an English settings file: hidden, exit 0, no errors.
+
+  Non-shipping still switches:
+  - `-SunturnNpcTalk`
+  - `-SunturnSeamFx`
+  - `-SunturnFinale=<s>`
+  - `-SunturnStartX=<m>`
+  - `-SunturnShowSettings`
+  - `-SunturnLang=en|tr`
+
+  Not verified:
+  - The townspeople of II, IV and V on screen.
+  - The thank-you lines.
+  - A full play through to the finale by hand.
+  - The title and settings screens in Shipping (the switches that open them are, by his rule, not in Shipping; they were checked on the editor build).
+
+  Where his order and the older binding documents disagree (dialogue boxes, a memory counter, finale music, the
+  painterly wording), his newest order was followed. The generator prompts carry no names.
 - **29 Nov, 19:15 UTC: THE OWNER CALLED A BREAK. CODE AND UNREAL WORK ARE STOPPED UNTIL HE SAYS OTHERWISE.** His
   words: *"Temizlik ve WASD tuş işi bitince tamamen DUR. Yeni hiçbir kod, eşya sistemi, Lale jüri turu, ışık
   yaması veya workflow başlatma; bundan sonra kod ve Unreal tarafını durduruyoruz. Mola vereceğiz."* **A new

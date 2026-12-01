@@ -15,6 +15,16 @@ Nothing was moved or deleted to make this file.*
 - **Tohum (seed):** hiçbir üretimde verilmedi; sunucu rastgele seçti. Aynı istem aynı modeli yeniden vermez.
 - **Kalıcı kopya nerede tutulsun?** Karar yönetmenin; seçenekler ve maliyetleri §5'te. Öneri: sizin OneDrive'ınız +
   özel bir GitHub "release" (iki kopya, AD-60).
+- **30 Kasım 2026 eki, yaşayan diorama hero binaları (§7):** 6 Tripo çağrısı (3'ü Studio aracıyla, 3'ü sizin API
+  anahtarınızla; biri model vermedi), 5 bina. Dosyalar `Sunturn/SourceAssets/meshes/tripo_diorama/` altında, **yalnızca
+  sizin PC'nizde; henüz git'te ve ikinci bir kopyada değil.** Kredi: API ile 3 × 20 = 60; Studio aracı kredi
+  göstermiyor. Aynı öğleden sonra bağımsız bir denetimden sonra yarılar düzeltilmiş araçla yeniden üretildi (yeni
+  ücretli çağrı yok). Bu ek yalnızca o turu kaydeder: yukarıdaki "80 çağrı" 27 Kasım'ın sayısıdır, 28–30 Kasım'daki
+  öteki turlar bu dosyaya henüz yazılmadı.
+- **1 Aralık 2026 eki, beş ülkenin kasabalıları (NPC, §8):** 5 Tripo çağrısı (Studio aracıyla, tek tek; hepsi ilk
+  denemede tuttu, yedek çağrı yapılmadı), 5 figür. Dosyalar `Sunturn/SourceAssets/meshes/tripo_npcs/` altında, **yalnızca
+  sizin PC'nizde; henüz git'te ve ikinci bir kopyada değil.** Studio aracı kredi göstermiyor (kural hesabıyla çağrı
+  başına ~30).
 
 ## 1. What counts as a paid generation
 
@@ -218,3 +228,69 @@ migration package (`lfs-hygiene`, rank 97), which needs the director's go.
 2. No file listed here is deleted, re-generated over, or pruned from `pipeline/_explore/` until it is in two durable copies
    (A + B) and this file says where.
 3. A new generation round adds its section here in the same commit as its files.
+
+## 7. Tripo, 2026-11-30: `Sunturn/SourceAssets/meshes/tripo_diorama/` (6 calls)
+
+*Added 2026-11-30 by the PC session that ran the round (the owner's order "4. TRIPO STUDIO MCP EMRİ (YAŞAYAN DİORAMA
+HERO BİNALARI)": at most 10 paid calls, one at a time; 6 used). This section records that round only. The counts in
+§2 are those of 2026-11-27; the rounds other sessions ran from 2026-11-28 to 2026-11-30 are not in this file yet.*
+
+Five hero buildings for the living-diorama slots `pk_dio_{ege,kap,jpn,prg,kzy}_L / _R`. Calls 1–3 went through the
+Tripo Studio MCP (the owner's Studio account). The third stuck in the MCP's billing step and expired without a model,
+so, on the owner's word, calls 4–6 went through the Tripo OpenAPI v3 with a key he gave in the session (a separate
+platform wallet; the key is stored nowhere in the repository). Full prompt and negative prompt of every call,
+parameters, file hashes and measurements: the set's `manifest.json` (`buildings.<id>.source`; for call 3, which gave
+no model, `paid_calls[2].request`); report: the set's `REPORT.md`.
+**Seed:** none sent; the server chose. **Credits:** the MCP reports none (reference rule: 30 per call); the OpenAPI
+reported 20 per call (`credits_consumed`, 60 in all). The wallet read 8,885 available at 10:48 UTC and 7,700 after
+call 6 (10:59 UTC): of the 1,185 credits that left it in those 12 minutes, 60 are this round's; the other 1,125 were
+spent by someone else using the same wallet at the same time, who was not established (nine readings and the usage
+listing: `manifest.json` `preflight`).
+
+| # | asset | step / tool | task_id | model version | created (UTC) | file | on disk | in git |
+|---|---|---|---|---|---|---|---|---|
+| 1 | pk_dio_prg | generate / text_to_model (Studio MCP) | `01a22be0-d0aa-7d90-ba15-791a729f2e4c` | v3.1-20260211 hd | 2026-11-30T09:54:43 | `_raw/pk_dio_prg/.pk_dio_prg_tripo_raw.glb` (5.0 MB) | yes | no |
+| 2 | pk_dio_kap | generate / text_to_model (Studio MCP) | `01a22be8-c737-7296-8638-6daac12b768c` | v3.1-20260211 hd | 2026-11-30T10:03:25 | `_raw/pk_dio_kap/.pk_dio_kap_tripo_raw.glb` (3.7 MB) | yes | no |
+| 3 | pk_dio_jpn | generate / text_to_model (Studio MCP) | `01a22beb-fb32-7d76-8a03-6e27b3b6717b` | v3.1-20260211 hd | 2026-11-30T10:06:55 | none: the submit answered "submission unknown" (billing service error); the task stayed in "admitting" and expired at 10:36:57 without running | no | no |
+| 4 | pk_dio_jpn | generate / text-to-model (OpenAPI v3) | `29cd22b0-7749-4c15-aa7c-091d1c5caa5a` | v3.1-20260211 | 2026-11-30T10:51:21 | `_raw/pk_dio_jpn/.pk_dio_jpn_tripo_raw.glb` (7.3 MB) | yes | no |
+| 5 | pk_dio_kzy | generate / text-to-model (OpenAPI v3) | `b6aa2aa4-110d-4817-8918-a7efb12bde6f` | v3.1-20260211 | 2026-11-30T10:54:45 | `_raw/pk_dio_kzy/.pk_dio_kzy_tripo_raw.glb` (6.8 MB) | yes | no |
+| 6 | pk_dio_ege | generate / text-to-model (OpenAPI v3) | `00ebe301-78a3-4356-b575-da3fe32195a8` | v3.1-20260211 | 2026-11-30T10:57:09 | `_raw/pk_dio_ege/.pk_dio_ege_tripo_raw.glb` (7.2 MB) | yes | no |
+
+The five downloads carry a leading dot in their names (renamed the same day, bytes and SHA-1 unchanged) so that the
+project's editor setup, which imports every `*.glb` under `SourceAssets/meshes` whose name does not start with a dot,
+leaves them alone.
+
+Made from them by our own code (not generations): the ten halves `pk_dio_<cc>_L.glb` / `pk_dio_<cc>_R.glb`
+(`_tools/split_tripo_diorama.py`; 5.4–6.8 MB each), imported into `/Game/Sunturn/Gen/TripoDiorama/`. They were made a
+second time the same afternoon, after an independent review, with a corrected tool (no new generation; what changed:
+`manifest.json` `revisions`); the current hashes are in `manifest.json`. The foundation, the cut panel and the gilded
+strip of each half are code-built stand-ins around the generated building. **Nothing of it is in git or in a second
+durable copy yet** (rules 2 and 3 above): the session that made it runs no git command; the director commits the set
+together with this section, or says where it goes. The download addresses of calls 1–2 and 4–6 expire; the files above
+are the copies.
+
+## 8. Tripo, 2026-12-01: `Sunturn/SourceAssets/meshes/tripo_npcs/` (5 calls)
+
+*Added 2026-12-01 by the PC session that ran the round (the owner's order "GÜNDÖNDÜ · SUNTURN — TAM SÜRÜM (v1.0)",
+phase 2: only the five country NPCs, at most 10 paid calls, one at a time; 5 used).*
+
+Five standing townspeople, one per country, drawn by the game as `pk_npc_{ege,kap,jpn,prg,kzy}`. All five went through
+the Tripo Studio MCP (the owner's Studio account), one at a time; each was looked at before the next was sent, and none
+needed a retry. Prompt and negative prompt of every call: `_cfg/prompts.json` (composed as `prompt + style_clause`,
+`negative_common + negative_extra`; checked by `_tools/check_npc_prompts.py` with the diorama round's `prompt_rules.py`:
+no name of the game, the owner, a town, a character or a studio). Parameters, task ids, file hashes and the fit:
+the set's `manifest.json`. **Seed:** none sent. **Credits:** the MCP reports none (reference rule: 30 per call).
+
+| # | asset | step / tool | task_id | model version | created (UTC) | file | on disk | in git |
+|---|---|---|---|---|---|---|---|---|
+| 1 | pk_npc_ege | generate / text_to_model (Studio MCP) | `01a22f5b-8af9-7382-87c9-60332dff61b3` | v3.1-20260211 hd | 2026-12-01T02:07:38 | `_raw/pk_npc_ege/.pk_npc_ege_tripo_raw.glb` (4.1 MB) | yes | no |
+| 2 | pk_npc_kap | generate / text_to_model (Studio MCP) | `01a22f5e-33db-715a-bfa9-1d90eea2bc30` | v3.1-20260211 hd | 2026-12-01T02:10:32 | `_raw/pk_npc_kap/.pk_npc_kap_tripo_raw.glb` (4.3 MB) | yes | no |
+| 3 | pk_npc_jpn | generate / text_to_model (Studio MCP) | `01a22f60-3042-7264-9f41-c4ebe39f1c18` | v3.1-20260211 hd | 2026-12-01T02:12:42 | `_raw/pk_npc_jpn/.pk_npc_jpn_tripo_raw.glb` (3.7 MB) | yes | no |
+| 4 | pk_npc_prg | generate / text_to_model (Studio MCP) | `01a22f61-ff62-7d27-b643-6d38a7fd939a` | v3.1-20260211 hd | 2026-12-01T02:14:41 | `_raw/pk_npc_prg/.pk_npc_prg_tripo_raw.glb` (3.2 MB) | yes | no |
+| 5 | pk_npc_kzy | generate / text_to_model (Studio MCP) | `01a22f64-d9d9-7616-9927-3b279ff5f08f` | v3.1-20260211 hd | 2026-12-01T02:17:48 | `_raw/pk_npc_kzy/.pk_npc_kzy_tripo_raw.glb` (3.8 MB) | yes | no |
+
+The downloads carry a leading dot so that the project's editor setup does not import them. Made from them by our own
+code (not generations): `.pk_npc_<cc>.glb` in the set's folder (`_tools/fit_npc.py`: one rotation about the vertical,
+one uniform scale to the figure's height, the feet on the ground; mesh, UVs, the three 2K pictures and the generator's
+normals unchanged; 5.8–6.8 MB each), imported into `/Game/Sunturn/Gen/TripoNpcs/`. **Nothing of it is in git or in a
+second durable copy yet** (rules 2 and 3 above).
