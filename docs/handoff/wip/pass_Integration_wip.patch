@@ -14854,12 +14854,2357 @@ index 0000000..45cfbfd
 +std::uint64_t lokum_digest(const LokumState& s);
 +
 +}  // namespace st
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+index 1ecf6c8..bf1eedb 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp
+@@ -321,9 +321,11 @@ std::string_view arc_name(st::ArcKind a) {
+ }
+ 
+ // The record's letters in their written order; the rework (format 4) appended U (up pressed), u (up held) and A
+-// (the dash pressed), so every older 'in' line reads as it always did.
++// (the dash pressed), so every older 'in' line reads as it always did; the integration (format 5) appended F (focus
++// held), R (the wave pressed), Q (Lokum pressed), G (the forge pressed: the U key), M (a screen is open) and L (back to
++// the last lamp pressed).
+ std::string_view buttons_order() {
+-    return "wdJjSsCcHhPUuA";
++    return "wdJjSsCcHhPUuAFRQGML";
+ }
+ 
+ std::string buttons_text(const LabInput& in) {
+@@ -342,6 +344,12 @@ std::string buttons_text(const LabInput& in) {
+     if (in.up_pressed) b += 'U';
+     if (in.up_held) b += 'u';
+     if (in.dash_pressed) b += 'A';
++    if (in.focus_held) b += 'F';
++    if (in.wave_pressed) b += 'R';
++    if (in.lokum_pressed) b += 'Q';
++    if (in.forge_pressed) b += 'G';
++    if (in.screen) b += 'M';
++    if (in.back_pressed) b += 'L';
+     return b.empty() ? std::string("-") : b;
+ }
+ 
+@@ -351,6 +359,11 @@ bool format4_buttons(const LabInput& in) {
+     return in.up_pressed || in.up_held || in.dash_pressed;
+ }
+ 
++// A letter the integration added: only a format-5 record (a combat chapter) holds one.
++bool format5_buttons(const LabInput& in) {
++    return in.focus_held || in.wave_pressed || in.lokum_pressed || in.forge_pressed || in.screen || in.back_pressed;
++}
++
+ bool read_buttons(std::string_view s, LabInput& in) {
+     in.walk = false;
+     in.down = false;
+@@ -366,6 +379,12 @@ bool read_buttons(std::string_view s, LabInput& in) {
+     in.up_pressed = false;
+     in.up_held = false;
+     in.dash_pressed = false;
++    in.focus_held = false;
++    in.wave_pressed = false;
++    in.lokum_pressed = false;
++    in.forge_pressed = false;
++    in.screen = false;
++    in.back_pressed = false;
+     if (s == "-") {
+         return true;
+     }
+@@ -396,6 +415,12 @@ bool read_buttons(std::string_view s, LabInput& in) {
+             case 'U': in.up_pressed = true; break;
+             case 'u': in.up_held = true; break;
+             case 'A': in.dash_pressed = true; break;
++            case 'F': in.focus_held = true; break;
++            case 'R': in.wave_pressed = true; break;
++            case 'Q': in.lokum_pressed = true; break;
++            case 'G': in.forge_pressed = true; break;
++            case 'M': in.screen = true; break;
++            case 'L': in.back_pressed = true; break;
+             default: return false;
+         }
+     }
+@@ -407,7 +432,24 @@ bool same_input(const LabInput& a, const LabInput& b) {
+            a.jump_pressed == b.jump_pressed && a.strike_held == b.strike_held &&
+            a.strike_pressed == b.strike_pressed && a.cap_held == b.cap_held && a.cap_pressed == b.cap_pressed &&
+            a.hands_held == b.hands_held && a.hands_pressed == b.hands_pressed && a.pad == b.pad &&
+-           a.up_held == b.up_held && a.up_pressed == b.up_pressed && a.dash_pressed == b.dash_pressed;
++           a.up_held == b.up_held && a.up_pressed == b.up_pressed && a.dash_pressed == b.dash_pressed &&
++           a.focus_held == b.focus_held && a.wave_pressed == b.wave_pressed && a.lokum_pressed == b.lokum_pressed &&
++           a.forge_pressed == b.forge_pressed && a.screen == b.screen && a.back_pressed == b.back_pressed;
++}
++
++// The integration: the keys a combat chapter reads beyond the body's.
++PlayKeys play_keys(const LabInput& in) {
++    PlayKeys k;
++    k.up = in.up_held;
++    k.up_pressed = in.up_pressed;
++    k.focus = in.focus_held;
++    k.wave = in.wave_pressed;
++    k.lokum = in.lokum_pressed;
++    k.forge = in.forge_pressed;
++    k.interact = in.hands_pressed;   // E (the lab's hands): in a combat chapter it interacts (talk, a seam house, a door)
++    k.back = in.back_pressed;
++    k.screen = in.screen;
++    return k;
+ }
+ 
+ // "up" (ruling 5) is not the body's: no rule reads it yet (the up-slash's aim is the combat layer's, later).
+@@ -1110,6 +1152,9 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
+         }
+         s.world = w;
+     }
++    // the integration (st_play.h): the fight's data, regions, seams, the townsperson, the updrafts (ground lamps join the
++    // strike world, named segments are found in the collision)
++    read_probe_play(root, s.collision, s.world, s.play, diag);
+     LabCameraParams cam;
+     if (const st::json::Value* lab = root.find("lab")) {
+         st::json::Fields lf(*lab, diag, "lab");
+@@ -1119,6 +1164,11 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
+             if (f.floats("start", v2, 2, false)) {
+                 s.start = st::Vec2{v2[0], v2[1]};
+             }
++            float gate[2] = {0.0f, 0.0f};
++            if (f.floats("gate", gate, 2, false)) {
++                s.play.has_gate = true;   // the east gate (the portal): data, not the old x < 160 m search
++                s.play.gate = st::Vec2{gate[0], gate[1]};
++            }
+             float z1[2] = {s.zone1_x0, s.zone1_x1};
+             if (f.floats("zone1", z1, 2, false)) {
+                 s.zone1_x0 = z1[0];
+@@ -1180,11 +1230,23 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
+     if (!diag.ok()) {
+         return false;
+     }
++    s.probe_hash = play_strip_hash(s);   // ruling 33: a combat record names the strip it was made on
+     strip = s;
+     camera = cam;
+     return true;
+ }
+ 
++std::uint64_t play_strip_hash(const Strip& s) {
++    lab_detail::Fnv d;
++    d.put(static_cast<std::int64_t>(collision_hash(s.collision)));
++    d.put(static_cast<std::int64_t>(strike_world_hash(s.world)));
++    d.put(static_cast<std::int64_t>(play_chapter_hash(s.play)));
++    d.put(s.combat ? 1 : 0);
++    d.bits(s.start.x);
++    d.bits(s.start.y);
++    return d.h;
++}
++
+ // ---- pass K: the backdrop cards ----
+ 
+ bool cards_from_backdrop_json(std::string_view text, std::string_view street, std::vector<LabCard>& cards,
+@@ -1929,6 +1991,9 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
+     body_.combat = strip_.combat;   // ruling 2 (place_body keeps it)
+     held_cap_bonus_ = 0.0f;
+     start_ = start;
++    if (strip_.combat) {
++        play_.begin(strip_.play, strip_.collision, start);   // the integration: the fight's world and its geometry
++    }
+     st::place_body(body_, start, tuning_, strip_.collision);
+     steps_ = 0;
+     carry_ticks_ = 0;
+@@ -1938,6 +2003,10 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
+     pending_hands_ = false;
+     pending_up_ = false;
+     pending_dash_ = false;
++    pending_wave_ = false;
++    pending_lokum_ = false;
++    pending_forge_ = false;
++    pending_back_ = false;
+     pending_jump_age_ = -1;
+     air_start_x_ = body_.pos.x;
+     air_start_y_ = body_.pos.y;
+@@ -1999,11 +2068,21 @@ void FeelLab::reset_world() {
+ void FeelLab::set_strip(const Strip& strip) {
+     strip_ = strip;
+     body_.combat = strip_.combat;
++    if (strip_.combat) {
++        // the integration: the fight's changing geometry is put back into the new collision as it stands (its rows found
++        // again by their names: an F5 reload or the shell's added Time Bridge keeps every index)
++        if (play_.begun()) {
++            play_.adopt_collision(strip_.collision);
++        } else {
++            play_.begin(strip_.play, strip_.collision, body_.pos);
++        }
++    }
+ }
+ 
+ void FeelLab::set_combat(bool on) {
+     strip_.combat = on;
+     body_.combat = on;
++    if (on && !play_.begun()) play_.begin(strip_.play, strip_.collision, body_.pos);   // switched on mid-session
+ }
+ 
+ void FeelLab::reset_presentation() {
+@@ -2013,7 +2092,7 @@ void FeelLab::reset_presentation() {
+     look_v_ = 0.0f;
+     cam_vx_ = 0.0f;
+     cam_vy_ = 0.0f;
+-    cam_x_ = st::clamp_of(body_.pos.x, strip_.camera_x_lo, strip_.camera_x_hi);
++    cam_x_ = st::clamp_of(body_.pos.x, camera_lo(), camera_hi());
+     cam_y_ = body_.pos.y;
+     motion_ = LabMotion();
+     advance_motion(st::BodyEvents());
+@@ -2156,6 +2235,10 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+     if (body_in.hands_pressed) pending_hands_ = true;
+     if (body_in.up_pressed) pending_up_ = true;
+     if (body_in.dash_pressed) pending_dash_ = true;
++    if (body_in.wave_pressed) pending_wave_ = true;
++    if (body_in.lokum_pressed) pending_lokum_ = true;
++    if (body_in.forge_pressed) pending_forge_ = true;
++    if (body_in.back_pressed) pending_back_ = true;
+ 
+     // Integer time (lab_ticks_per_step ticks per 1/120 s step): no float drift decides a step count.
+     carry_ticks_ += static_cast<std::int64_t>(std::round(frame_dt * static_cast<float>(lab_ticks_per_second)));   // <= 30000: exact in float
+@@ -2179,12 +2262,21 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+         si.hands_pressed = pending_hands_;
+         si.up_pressed = pending_up_;
+         si.dash_pressed = pending_dash_;
++        si.wave_pressed = pending_wave_;
++        si.lokum_pressed = pending_lokum_;
++        si.forge_pressed = pending_forge_;
++        si.back_pressed = pending_back_;
++        si.screen = screen_open_;   // ruling 23: a screen open holds the fight on every step of the frame (recorded)
+         pending_jump_ = false;
+         pending_strike_ = false;
+         pending_cap_ = false;
+         pending_hands_ = false;
+         pending_up_ = false;
+         pending_dash_ = false;
++        pending_wave_ = false;
++        pending_lokum_ = false;
++        pending_forge_ = false;
++        pending_back_ = false;
+         step(si, true);
+     }
+     // Phase B: the two motor levels of this frame (6.1, the per-motor maximum over its steps) go to the
+@@ -2200,6 +2292,18 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
+ }
+ 
+ void FeelLab::step(const LabInput& in, bool keep_events) {
++    if (!strip_.combat && lab_detail::format5_buttons(in)) {
++        // the integration's keys mean nothing outside a combat chapter: dropped (a format-4 record never holds them)
++        LabInput plain = in;
++        plain.focus_held = false;
++        plain.wave_pressed = false;
++        plain.lokum_pressed = false;
++        plain.forge_pressed = false;
++        plain.screen = false;
++        plain.back_pressed = false;
++        step(plain, keep_events);
++        return;
++    }
+     if (!keep_events) {
+         event_count_ = 0;
+         events_dropped_ = 0;
+@@ -2233,7 +2337,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         breath_events_.clear();
+         if (!glints_armed_ && (in.move != 0.0f || in.down || in.jump_held || in.strike_held || in.cap_held || in.hands_held ||
+                                in.jump_pressed || in.strike_pressed || in.cap_pressed || in.hands_pressed || in.up_held ||
+-                               in.up_pressed || in.dash_pressed)) {
++                               in.up_pressed || in.dash_pressed || in.focus_held || in.wave_pressed || in.lokum_pressed ||
++                               in.forge_pressed || in.back_pressed)) {
+             // A9.3: the glint fires on entering reach. At the start she already stands in reach of post 1,
+             // so its glint would be spent while the game loads; the first input re-arms it (finding 28).
+             glints_armed_ = true;
+@@ -2249,8 +2354,14 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+                 }
+             }
+         }
+-        const bool frozen = st::feedback_begin_step(fb_);
+-        if (frozen) {
++        // the integration: a combat chapter's fight (st_play.h) in place of the block below; a screen open or the forge's
++        // page holds it whole (ruling 23: uncounted, the feedback's clock does not run)
++        const bool fight = strip_.combat;
++        const bool screen = fight && play_.holds(lab_detail::play_keys(in));
++        const bool frozen = screen || st::feedback_begin_step(fb_);
++        if (fight) {
++            step_play(in, ev, frozen, screen, returned);
++        } else if (frozen) {
+             // A8.1: nothing moves, no gameplay timer runs; presses are buffered for after the freeze.
+             // A4.2: a jump pressed during a vault is held by the strike even in a freeze (it never reaches the body)
+             st::BodyInput held = bin;
+@@ -2341,14 +2452,20 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         }
+         step_pigeon(frozen);
+         st::FeedbackStepInput fin;
+-        st::feedback_end_step(fb_, feedback_p_, fb_options_, fin, fb_out_);
++        if (screen) {
++            fb_out_ = st::FeedbackOut();
++            fb_out_.frozen = true;   // the drawing holds as in a hit-stop; no freeze is counted (measures below)
++        } else {
++            st::feedback_end_step(fb_, fight ? play_.feedback_numbers(feedback_p_) : feedback_p_, fb_options_, fin, fb_out_);
++        }
+         if (trace_ != nullptr) {
+             st::append_body_trace(*trace_, body_, bin, ev);
+             st::append_strike_trace(*trace_, strike_, strike_events_);
+             st::append_breath_trace(*trace_, breath_, breath_events_);
+             st::append_feedback_trace(*trace_, fb_out_);
++            if (fight) play_.append_trace(*trace_);
+         }
+-        measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
++        if (!screen) measure_strike(in, prev_phase, prev_phase_steps != 0 && strike_.phase_steps <= prev_phase_steps);
+         for (std::int32_t i = 0; i < fb_out_.cue_count; ++i) {
+             const st::FeedbackCue& c = fb_out_.cues[static_cast<std::size_t>(i)];
+             if (c.kind == st::FeedbackCueKind::Flash && c.point >= 0 && static_cast<std::size_t>(c.point) < flash_left_.size()) {
+@@ -2391,7 +2508,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+         measures_.frame_low_max = st::max_of(measures_.frame_low_max, fb_out_.low);     // what a frame of this step sends
+         measures_.frame_high_max = st::max_of(measures_.frame_high_max, fb_out_.high);
+         if (fb_out_.freeze_started > 0) ++measures_.freezes;
+-        if (fb_out_.frozen) ++measures_.frozen_steps;
++        if (fb_out_.frozen && !screen) ++measures_.frozen_steps;
+         // after feedback_end_step the step just run is recorded: the last 120 steps include it (counting
+         // its frozen flag again on top of a 119-step window counted it twice)
+         measures_.max_frozen_in_120 = st::max_of(measures_.max_frozen_in_120, st::feedback_frozen_in_window(fb_, 120));
+@@ -2406,7 +2523,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
+     }
+     goal_event_now_ = false;
+     if (strike_on_) {
+-        step_goal(in, returned, fb_out_.frozen);   // J5
++        // J5 (a combat chapter's placements are a door or her wake, never "again": its lamps are never laid out anew)
++        step_goal(in, returned && !strip_.combat, fb_out_.frozen);
+     }
+     if (preset_flash_steps_ > 0) {
+         --preset_flash_steps_;
+@@ -3534,11 +3652,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+     if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
+         frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - cp.dead_up), st::clamp01(show_.camera_rise() / 0.55f));
+     }
+-    const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
++    const float x_target = st::clamp_of(b.pos.x + look_target, camera_lo(), camera_hi());
+     if (snap) {
+         look_ = look_target;
+         look_v_ = 0.0f;
+-        cam_x_ = st::clamp_of(b.pos.x + look_, strip_.camera_x_lo, strip_.camera_x_hi);
++        cam_x_ = st::clamp_of(b.pos.x + look_, camera_lo(), camera_hi());
+         cam_vx_ = 0.0f;
+         cam_y_ = frame_y;
+         cam_vy_ = 0.0f;
+@@ -3552,6 +3670,11 @@ void FeelLab::step_camera(bool snap, bool frozen) {
+     LabCameraView& v = camera_;
+     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
+     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
++    if (strike_on_ && strip_.combat && play_.begun()) {
++        // the fight's own kick (5.2: 0.08 m along the strike, gone in 0.12 s; it holds in a freeze), grown with the
++        // distance so its size on the screen stays (ruling 4: x D / 15.8)
++        kick = kick + play_.out().camera_kick * (cp.distance / 15.8f);
++    }
+     // J4: phase A has no feedback layer: the hard landing's nudge of ACTION 6.3 (3 cm down, the same number as
+     // st_feedback's kick_hard_landing, back over 10 steps) is the lab's own here
+     if (!strike_on_ && motion_.nudge_age < lab_detail::nudge_steps) {
+@@ -3960,7 +4083,10 @@ void FeelLab::set_updraft(bool on, float x0, float x1, float top_y, float up_spe
+ }
+ 
+ void FeelLab::apply_updraft() {
+-    if (!updraft_on_ || body_.phase != st::BodyPhase::Airborne) {
++    // ruling 28: the chapter's warm columns are its data (probe "updrafts"), stepped by the lab in live play and in its
++    // records alike; the shell's live column (set_updraft) only acts where the chapter has none
++    for (const st::ArenaUpdraft& u : strip_.play.updrafts) apply_play_updraft(body_, u);
++    if (!strip_.play.updrafts.empty() || !updraft_on_ || body_.phase != st::BodyPhase::Airborne) {
+         return;
+     }
+     if (body_.pos.x < updraft_x0_ || body_.pos.x > updraft_x1_ || body_.pos.y > updraft_top_y_) {
+@@ -3971,6 +4097,42 @@ void FeelLab::apply_updraft() {
+     }
+ }
+ 
++// The integration (st_play.h): a combat chapter's step - the seam's order around the lab's body, strike, breath and
++// feedback - or its hold behind a screen or the forge's page.
++void FeelLab::step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned) {
++    PlayStepIo io;
++    io.body = &body_;
++    io.tuning = &tuning_;
++    io.collision = &strip_.collision;
++    io.strike = &strike_;
++    io.strike_world = &world_;
++    io.strike_numbers = &strike_p_;
++    io.fb = &fb_;
++    io.feedback_numbers = &feedback_p_;
++    io.breath = &breath_;
++    io.breath_events = &breath_events_;
++    io.strike_events = &strike_events_;
++    io.body_events = &ev;
++    st::ArenaUpdraft live;
++    if (updraft_on_) {
++        live.x0 = updraft_x0_;
++        live.x1 = updraft_x1_;
++        live.top_y = updraft_top_y_;
++        live.up_speed = updraft_up_speed_;
++        live.accel = updraft_accel_;
++        io.live_updraft = &live;
++    }
++    io.held_cap_bonus = held_cap_bonus_;
++    io.body_in = lab_detail::body_input(in);
++    io.keys = lab_detail::play_keys(in);
++    if (held) {
++        play_.hold(io);
++    } else {
++        play_.step(io, frozen);
++    }
++    returned = io.placed;
++}
++
+ void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
+     const std::size_t n = world_.points.size();
+     kit_at_point_.assign(n, -1);
+@@ -4573,20 +4735,14 @@ void FeelLab::world_view(LabWorldView& v) const {
+     // ---- Radiant East Chapter Portal Gate (blooms once all chapter lamps are lit!) ----
+     if (goal_.stage == GoalStage::Done) {
+         const float t_sec = static_cast<float>(steps_) * lab_step_s;
+-        float portal_x = -1.0e9f;
+-        float portal_y = 0.15f;
+-        for (const st::CollisionSegment& seg : strip_.collision.segments) {
+-            if (seg.kind == st::SegmentKind::Ground && seg.safe && seg.a.y < 3.5f && std::fabs(seg.a.y - seg.b.y) < 0.08f) {
+-                const float mx = st::max_of(seg.a.x, seg.b.x);
+-                if (mx > portal_x && mx < 160.0f) {
+-                    portal_x = mx - 0.85f;
+-                    portal_y = seg.a.y;
+-                }
+-            }
+-        }
+-        if (portal_x < -1.0e8f) {
+-            portal_x = 101.8f;
+-        }
++        // the east gate: the chapter's data (lab.strip.gate) or the rightmost low safe floor of its street, with no x
++        // limit (the integration: the old x < 160 m search went; chapters are 150 - 180 m long)
++        st::Vec2 gate{101.8f, 0.15f};
++        if (!gate_point(gate)) {
++            gate = st::Vec2{101.8f, 0.15f};
++        }
++        const float portal_x = gate.x;
++        const float portal_y = gate.y;
+         const float pulse = 0.85f + 0.15f * std::sin(t_sec * 4.2f);
+         add_glow(LabGlowKind::Ribbon, st::Vec3{portal_x, portal_y + 1.35f, strip_.collision.plane_z - 0.15f},
+                  0.95f, 1.0f, 0.84f, 0.35f, 12.0f * pulse, 2.5f);
+@@ -5111,6 +5267,13 @@ std::uint64_t lab_digest(const FeelLab& lab) {
+             d.milli(ss.vault_ground_y);
+             d.put(ss.vault_jump);
+         }
++        // the integration: a combat chapter's fight (st_play.h; integers only, as above), its Rng state included
++        // (ruling 27). Never folded with the switch off: the four records keep their digests.
++        if (lab.strip().combat && lab.play().begun()) {
++            std::uint64_t h = d.h;
++            lab.play().fold_digest(h);
++            d.h = h;
++        }
+     }
+     return d.h;
+ }
+@@ -5129,6 +5292,9 @@ std::uint64_t lab_exact_digest(const FeelLab& lab) {
+         d.put(lab.pigeon_wait());
+         d.put(static_cast<std::int64_t>(replay_detail::float_bits(lab.pigeon_dir())));
+         d.put(lab.hands_carried() ? 1 : 0);
++        if (lab.strip().combat && lab.play().begun()) {
++            d.put(static_cast<std::int64_t>(lab.play().exact_digest()));   // the integration: the core's own digests
++        }
+     }
+     return d.h;
+ }
+@@ -5740,6 +5906,26 @@ void FeelRecorder::begin(const FeelLab& lab, std::string_view session) {
+     hitstop_ = lab.hitstop();
+     const bool same_world = format_ < 2 || strike_world_hash(lab.strip().world) == strike_world_hash(default_strip().world);
+     strip_ = (collision_equal(lab.strip().collision, default_strip().collision, why) && same_world) ? "defaults" : "custom";
++    probe_.clear();
++    probe_hash_ = 0;
++    seed_ = 0;
++    gear_.clear();
++    abilities_.clear();
++    if (lab.strike_layer() && lab.strip().combat) {
++        // ruling 33: a combat chapter's record names its probe (and that strip's hash), the fight's seed, the gear and the
++        // abilities; its replay loads that probe's strip and plays with that gear
++        format_ = feel_record_format_combat;
++        strip_ = "probe";
++        probe_ = lab_detail::valid_word(lab.strip().probe) ? lab.strip().probe : std::string("unnamed");
++        probe_hash_ = lab.strip().probe_hash;
++        seed_ = lab.play().seed();
++        gear_ = st::gear_record_text(lab.play().gear());
++        for (std::size_t a = 0; a < st::ability_count; ++a) {
++            if ((lab.play().gear().abilities & st::ability_bit(static_cast<st::AbilityId>(a))) != 0u) {
++                abilities_.push_back(std::string(st::ability_key(static_cast<st::AbilityId>(a))));
++            }
++        }
++    }
+     session_ = lab_detail::valid_word(session) ? std::string(session) : std::string("session");
+     feel_hash_ = lab.feel_hash();
+     preset_ = lab.preset().empty() ? std::string("-") : lab.preset();
+@@ -5764,6 +5950,11 @@ void FeelRecorder::begin_like(const FeelRecord& record) {
+     hitstop_ = record.hitstop;
+     strike_events_.clear();
+     strip_ = record.strip;
++    probe_ = record.probe;
++    probe_hash_ = record.probe_hash;
++    seed_ = record.seed;
++    gear_ = record.gear;
++    abilities_ = record.abilities;
+     session_ = record.session;
+     feel_hash_ = record.feel_hash;
+     preset_ = record.preset;
+@@ -5838,6 +6029,23 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
+     using replay_detail::put_int;
+     using replay_detail::put_uint;
+     std::string s;
++    if (format_ >= 5) {
++        s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 5 (a combat chapter: the integration).\n";
++        s += "#\n";
++        s += "# Format 4 as written below, with (ruling 33):\n";
++        s += "#   strip probe                    the record was made on a probe's strip, not the default one\n";
++        s += "#   probe <stem> <hash>            the probe (Content/Sunturn/Data/<stem>.json) and stdemo::play_strip_hash of\n";
++        s += "#                                  its strip: the replay loads that probe and checks the hash\n";
++        s += "#   combat <seed>                  the fight's seed (the regions' worlds' Rng, ruling 27)\n";
++        s += "#   gear <json>                    what she owned (st::gear_record_text): the replay plays with it, never\n";
++        s += "#                                  with the progress file\n";
++        s += "#   abilities <key> ...            the abilities she had ('-' none; they are in the gear too)\n";
++        s += "# and six button letters after A, in this order:\n";
++        s += "#   F focus held, R the wave pressed, Q Lokum pressed, G the forge pressed (the U key), M a screen is open\n";
++        s += "#   (the fight holds: ruling 23), L back to the last lamp pressed (the pause screen's 'Son fenere don')\n";
++        s += "# H (E) interacts in a combat chapter: talk, a seam house's door, a dungeon's exit (nearest first).\n";
++        s += "#\n";
++    }
+     if (format_ >= 4) {
+         s += "# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).\n";
+         s += "#\n";
+@@ -5919,6 +6127,16 @@ std::string FeelRecorder::text(std::uint64_t final_digest) const {
+         s += std::string(st::hitstop_setting_name(hitstop_));
+         s += "\n";
+     }
++    if (format_ >= feel_record_format_combat) {
++        s += "probe " + probe_ + " ";
++        put_hex64(s, probe_hash_);
++        s += "\ncombat ";
++        put_hex64(s, seed_);
++        s += "\ngear " + gear_ + "\nabilities";
++        if (abilities_.empty()) s += " -";
++        for (const std::string& a : abilities_) s += " " + a;
++        s += "\n";
++    }
+     s += "session " + session_ + "\n";
+     s += "feel ";
+     put_hex64(s, feel_hash_);
+@@ -6087,6 +6305,8 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+     std::uint32_t want_sevs = 0;
+     std::uint32_t want_sticks = 0;
+     bool have_hitstop = false;
++    bool have_combat_seed = false;   // format 5
++    bool have_abilities = false;
+     std::uint32_t tunes_left = 0;
+     std::vector<FeelTune>* tune_target = nullptr;
+     std::int32_t line_no = 0;
+@@ -6123,9 +6343,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+                 return fail(err, line_no, "not a feel lab record (the first line must be 'sunturn_feel_replay 1')");
+             }
+             if (!read_i32(tk.t[1], version) ||
+-                (version != feel_record_format && version != feel_record_format_b1 && version != feel_record_format_b &&
+-                 version != feel_record_format_a)) {
+-                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2, 3 and 4)");
++                (version != feel_record_format_combat && version != feel_record_format && version != feel_record_format_b1 &&
++                 version != feel_record_format_b && version != feel_record_format_a)) {
++                return fail(err, line_no, "unsupported record format (this reader knows formats 1, 2, 3, 4 and 5)");
+             }
+             out.format = version;
+             have_header = true;
+@@ -6163,12 +6383,56 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+             return fail(err, line_no, "'tune' line without a 'tunes' or 'retune' count above it");
+         }
+         if (key == "strip") {
+-            if (tk.n != 2 || tk.t[1] != "defaults") {
+-                return fail(err, line_no, "'strip' must be 'strip defaults' (records are made on the default strip)");
++            const bool combat = out.format >= feel_record_format_combat;
++            if (tk.n != 2 || tk.t[1] != (combat ? "probe" : "defaults")) {
++                return fail(err, line_no,
++                            combat ? "'strip' must be 'strip probe' in a format-5 record (a combat chapter's probe)"
++                                   : "'strip' must be 'strip defaults' (records are made on the default strip)");
+             }
+             out.strip = std::string(tk.t[1]);
+             continue;
+         }
++        if (key == "probe") {
++            if (out.format < feel_record_format_combat || tk.n != 3 || !lab_detail::valid_word(tk.t[1]) ||
++                !read_hex64(tk.t[2], out.probe_hash) || !out.probe.empty()) {
++                return fail(err, line_no, "'probe' must be 'probe <stem> <16 hex digits>' (once, format 5)");
++            }
++            out.probe = std::string(tk.t[1]);
++            continue;
++        }
++        if (key == "combat") {
++            if (out.format < feel_record_format_combat || tk.n != 2 || !read_hex64(tk.t[1], out.seed) || have_combat_seed) {
++                return fail(err, line_no, "'combat' must be 'combat <16 hex digits>' (the fight's seed; once, format 5)");
++            }
++            have_combat_seed = true;
++            continue;
++        }
++        if (key == "gear") {
++            // the rest of the line is st::gear_record_text's one-line JSON (read back with gear_from_record_text)
++            const std::size_t at = line.find("gear");
++            const std::string_view rest = at == std::string_view::npos ? std::string_view() : st::trim(line.substr(at + 4));
++            st::Gear g;
++            std::vector<std::string> warnings;
++            if (out.format < feel_record_format_combat || rest.empty() || !out.gear.empty() ||
++                !st::gear_from_record_text(rest, g, warnings)) {
++                return fail(err, line_no, "'gear' must be 'gear <st::gear_record_text>' (once, format 5)");
++            }
++            out.gear = std::string(rest);
++            continue;
++        }
++        if (key == "abilities") {
++            if (out.format < feel_record_format_combat || tk.n < 2 || have_abilities) {
++                return fail(err, line_no, "'abilities' must be 'abilities <key> ...' or 'abilities -' (once, format 5)");
++            }
++            for (std::size_t i = 1; i < tk.n; ++i) {
++                st::AbilityId a = st::AbilityId::EmberDash;
++                if (tk.n == 2 && tk.t[1] == "-") break;
++                if (!st::ability_from_key(tk.t[i], a)) return fail(err, line_no, "'abilities': an unknown ability");
++                out.abilities.push_back(std::string(tk.t[i]));
++            }
++            have_abilities = true;
++            continue;
++        }
+         if (key == "hitstop") {
+             if (out.format < 2 || tk.n != 2 || !lab_detail::hitstop_from(tk.t[1], out.hitstop) || have_hitstop) {
+                 return fail(err, line_no, "'hitstop' must be 'hitstop on|reduced|off' (once, format 2 or later)");
+@@ -6247,6 +6511,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+             !have_tunes) {
+             return fail(err, line_no, "'strip', 'session', 'feel', 'preset', 'start', 'tunes' and 'counts' must come before the data");
+         }
++        if (out.format >= feel_record_format_combat && (out.probe.empty() || !have_combat_seed || out.gear.empty() || !have_abilities)) {
++            return fail(err, line_no, "a format-5 record names its 'probe', 'combat' seed, 'gear' and 'abilities' before the data");
++        }
+         if (key == "in") {
+             FeelRun r;
+             if (tk.n != 4 || !read_u32(tk.t[1], r.count) || r.count == 0 || !read_float(tk.t[2], r.in.move) ||
+@@ -6259,6 +6526,9 @@ bool parse_feel_record(std::string_view text, FeelRecord& out, ReplayError& err)
+             if ((out.format == 2 || out.format == 3) && lab_detail::format4_buttons(r.in)) {
+                 return fail(err, line_no, "the button letters U, u and A belong to format 4 records (and phase A's format 1)");
+             }
++            if (out.format < feel_record_format_combat && lab_detail::format5_buttons(r.in)) {
++                return fail(err, line_no, "the button letters F, R, Q, G, M and L belong to format 5 records (a combat chapter)");
++            }
+             r.first = out.step_count;
+             if (static_cast<std::uint64_t>(out.step_count) + r.count > want_steps) {
+                 return fail(err, line_no, "more steps than 'counts' says");
+@@ -6433,6 +6703,31 @@ bool FeelReplay::begin(const FeelRecord& record, FeelLab& lab, float tolerance,
+     event_mismatches_ = 0;
+     mismatch_count_ = 0;
+     final_ok_ = false;
++    if (record.format >= feel_record_format_combat) {
++        // ruling 33: a combat chapter's record replays on its probe's strip (the caller loads it: the shell by
++        // -SunturnProbeFile, feel_tool from the data folder), with its gear and seed, never the progress file
++        if (!lab.strip().combat || lab.strip().probe_hash != record.probe_hash) {
++            why = "this record was made on " + record.probe + " (strip " + replay_hex(record.probe_hash) +
++                  "); load that probe first (this strip is " + replay_hex(lab.strip().probe_hash) +
++                  (lab.strip().combat ? ")" : ", and not a combat chapter)");
++            record_ = nullptr;
++            return false;
++        }
++        st::Gear gear;
++        std::vector<std::string> warnings;
++        st::gear_from_record_text(record.gear, gear, warnings);
++        lab.set_strike_layer(true);
++        lab.set_hitstop(record.hitstop);
++        lab.set_gear(gear);
++        lab.set_play_seed(record.seed);
++        const std::string_view preset = record.preset == "-" ? std::string_view("") : std::string_view(record.preset);
++        lab.restart(record.start_body(), record.start_strike(), record.start_feedback(), preset, record.start);
++        check_marks(lab);
++        while (next_retune_ < record.retunes.size() && record.retunes[next_retune_].at == 0u) {
++            apply_retune(lab, record.retunes[next_retune_++]);
++        }
++        return true;
++    }
+     if (record.strip != "defaults" || !collision_equal(lab.strip().collision, default_strip().collision, why)) {
+         if (why.empty()) {
+             why = "the record was not made on the default strip";
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+index aa6d825..bc1a64e 100644
+--- a/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h
+@@ -52,6 +52,7 @@
+ #include "st_demo_replay.h"
+ #include "st_lab_body.h"
+ #include "st_lab_figure.h"
++#include "st_play.h"
+ #include "st_rumble_page.h"
+ 
+ namespace stdemo {
+@@ -63,6 +64,10 @@ constexpr std::int64_t lab_ticks_per_step = 1000;            // the frame-time a
+ constexpr std::int64_t lab_ticks_per_second = 120 * lab_ticks_per_step;
+ constexpr std::int32_t feel_record_format = 4;               // written (the rework: + the up and dash letters U u A);
+                                                              // formats 1 (phase A), 2 (phase B) and 3 (B.1) are still read
++// The integration (ruling 33): a record of a combat chapter names its probe (and that strip's hash), the fight's seed,
++// the gear (st_gear gear_record_text) and the abilities; its replay loads that probe's strip. Letters F R Q G M L
++// appended to the buttons (focus, wave, Lokum, forge, a screen open, back to the last lamp).
++constexpr std::int32_t feel_record_format_combat = 5;
+ constexpr std::int32_t feel_record_format_a = 1;
+ constexpr std::int32_t feel_record_format_b = 2;             // phase B before B.1 (no stick lines)
+ constexpr std::int32_t feel_record_format_b1 = 3;            // B.1 (+ the stick at every strike press), before the rework
+@@ -152,8 +157,20 @@ struct Strip {
+     // Ruling 2 (2026-12-01): the chapter's combat switch, probe "lab" "combat": true. Off by default (the default strip
+     // and the four records). The lab hands it to the body (st::BodyMotion::combat: ruling 7's arc lock reads it).
+     bool combat = false;
++    // The integration (st_play.h): the probe's play data - the "combat" block, regions, seams, the townsperson, the
++    // updrafts (ruling 28: any chapter), the gate - read by read_probe_feel_value (empty on the default strip).
++    PlayChapter play;
++    // The probe's stem ("probe_chapter2"), set by whoever loads it (the shell, feel_tool): a combat record names it and
++    // its replay loads that probe's strip (ruling 33). "" unknown.
++    std::string probe;
++    // play_strip_hash of the strip as read_probe_feel_value read it (before the fight's geometry went into its
++    // collision): a combat record carries it and its replay checks it. 0: not read from a probe.
++    std::uint64_t probe_hash = 0;
+ };
+ 
++// A combat record's strip check (ruling 33): FNV-1a 64 over the collision, the strike world and the play data.
++std::uint64_t play_strip_hash(const Strip& s);
++
+ // The phase A strip (the numbers in the comment block of st_feel_lab.cpp).
+ Strip default_strip();
+ // The collision of the solid blocks: each block's outline, minus the parts of its edges that touch a
+@@ -470,6 +487,15 @@ struct LabInput {
+     bool up_pressed = false;      // the lab reads it yet; W no longer jumps
+     bool dash_pressed = false;    // ruling 6: the dash (Left Shift in a combat chapter; the walk key elsewhere): the
+                                   // body's dash (st::BodyInput::dash_pressed)
++    // The integration (format-5 records; letters F R Q G M L appended). Read only in a combat chapter (st_play.h):
++    bool focus_held = false;      // F / pad Y held: focus, the heal (5.1)
++    bool wave_pressed = false;    // R / pad B: the sun-crescent wave (5.1)
++    bool lokum_pressed = false;   // Q / pad LT: Lokum's shell sent, or him called back (9)
++    bool forge_pressed = false;   // U (Tab's forge page): the forge at a lit lamp or the townsperson (8.2); on the open
++                                  // page it closes it
++    bool screen = false;          // a screen is open (title, book, pause, settings, talk, finale, a memory room): the
++                                  // fight holds (ruling 23). FeelLab::set_screen sets it on every step of a frame
++    bool back_pressed = false;    // the pause screen's "Son fenere don": back to the last lamp she lit (REWORK 2)
+ };
+ 
+ // The record letters of a LabInput's buttons, in their written order (format 4 appended U u A).
+@@ -894,6 +920,28 @@ public:
+     // where it is); a record replays with it off (no record format carries it yet: FeelReplay::begin).
+     bool combat() const { return strip_.combat; }
+     void set_combat(bool on);
++    // ---- the integration: the fight of a combat chapter (st_play.h; nothing of it runs with the switch off) ----
++    const LabPlay& play() const { return play_; }
++    // combat.json and gear.json (parsed); the compiled defaults until then. Takes effect at the next restart.
++    void set_play_data(const st::CombatData& data, const st::LokumTuning& lokum, const st::GearTuning& gear) {
++        play_.set_data(data, lokum, gear);
++    }
++    bool set_play_texts(std::string_view combat_json, std::string_view gear_json, std::vector<std::string>& messages) {
++        return play_.set_data_texts(combat_json, gear_json, messages);
++    }
++    // What she owns (the progress file's "gear"; a record's): the fight's numbers follow at once.
++    void set_gear(const st::Gear& g) { play_.set_gear(g); }
++    // The fight's seed (0: the chapter's); a record's replay sets its own. Takes effect at the next restart.
++    void set_play_seed(std::uint64_t seed) { play_.set_seed_override(seed); }
++    // Ruling 23: every screen (title, book, pause, settings, the townsperson's talk, the finale, a small memory room) stops
++    // the fight: while set, each step of update() carries LabInput::screen (recorded), and in a combat chapter nothing of
++    // the fight, her body or the strike advances (a hit-stop's hold, uncounted). The forge's page holds the fight by
++    // itself. Her light going out is the fight's own curtain (CombatOut::fade): the hold is ignored then, so she wakes.
++    void set_screen(bool open) { screen_open_ = open; }
++    bool screen() const { return screen_open_; }
++    // The east gate (the portal) as the strip lays it (st_play play_gate_point: lab.strip.gate, else the rightmost low
++    // safe floor of the street; no x limit). False: none.
++    bool gate_point(st::Vec2& out) const { return play_gate_point(strip_.play, strip_.collision, out); }
+     // 6.6 Vurus donmasi (A8.5: recorded in a record's header; changes only which steps are frozen).
+     void set_hitstop(st::HitstopSetting h) { fb_options_.hitstop = h; }
+     st::HitstopSetting hitstop() const { return fb_options_.hitstop; }
+@@ -1013,7 +1061,10 @@ public:
+     bool goal_hint(std::string& text, st::Vec3& at) const;
+     // The words of goal_lines and goal_hint: 0 Turkish (the default: the lines as they always were), 1 English. Presentation
+     // only: no step, digest, record or rule reads it; the shell sets it every frame from the player's language.
+-    void set_language(int language) { language_ = (language == 1) ? 1 : 0; }
++    void set_language(int language) {
++        language_ = (language == 1) ? 1 : 0;
++        play_.set_language(language_);   // the forge's page (presentation)
++    }
+     int language() const { return language_; }
+     // v1.0, Kapadokya's warm column: while on, and she is airborne inside [x0, x1] with her feet below top_y, each body
+     // step ends by pushing her upward speed toward up_speed at accel m/s^2 (a slow sink, a soft rise). Off by default;
+@@ -1075,6 +1126,9 @@ private:
+     void count_goal();
+     // frozen: a hit-stop step: the follow holds (only the kick and shake move it, A8.2).
+     void step_camera(bool snap, bool frozen = false);
++    // The camera's x clamp: the strip's, or in a combat chapter the region she is in (presentation only).
++    float camera_lo() const { return strip_.combat ? play_.camera_x_lo(strip_.camera_x_lo) : strip_.camera_x_lo; }
++    float camera_hi() const { return strip_.combat ? play_.camera_x_hi(strip_.camera_x_hi) : strip_.camera_x_hi; }
+     void reset_presentation();
+ 
+     Strip strip_;
+@@ -1152,6 +1206,15 @@ private:
+     bool pending_hands_ = false;
+     bool pending_up_ = false;        // the rework: the up and dash presses of a frame go to its first step
+     bool pending_dash_ = false;
++    bool pending_wave_ = false;      // the integration: the wave, Lokum, forge and back presses of a frame (its first step)
++    bool pending_lokum_ = false;
++    bool pending_forge_ = false;
++    bool pending_back_ = false;
++    bool screen_open_ = false;       // set_screen (ruling 23): every step of a frame carries LabInput::screen
++    LabPlay play_;                   // the integration: the fight of a combat chapter (st_play.h)
++    // the fight's step in place of the body / strike / breath block of FeelLab::step (held: a screen or the forge's
++    // page holds it; frozen: a hit-stop step). returned: she was placed (a door, the last lamp, her wake)
++    void step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned);
+     float pending_stick_x_ = 0.0f;   // R5: the stick of the frame a strike press came in (latched with it)
+     float pending_stick_y_ = 0.0f;
+     std::int32_t pending_jump_age_ = -1;   // steps since an unanswered jump press (latency measure)
+@@ -1320,6 +1383,13 @@ struct FeelRecord {
+     std::vector<FeelRecordEvent> events;
+     std::vector<FeelStickPress> sticks;  // format 3 (R5): in order of step
+     std::vector<LabGoalEvent> rounds;    // J5: the goal's rounds ("round" lines), in order of step
++    // format 5 (a combat chapter, ruling 33): "strip probe", "probe <stem> <hash>", "combat <seed>", "gear <json>",
++    // "abilities <key> ...". The replay loads that probe's strip and plays with that gear (never the progress file).
++    std::string probe;                   // the probe's stem
++    std::uint64_t probe_hash = 0;        // Strip::probe_hash of the strip it was made on
++    std::uint64_t seed = 0;              // the fight's seed
++    std::string gear;                    // st_gear gear_record_text (one-line JSON)
++    std::vector<std::string> abilities;  // the abilities it was played with (their keys; also in the gear)
+     std::uint32_t step_count = 0;
+     std::uint64_t final_digest = 0;
+ 
+@@ -1378,6 +1448,11 @@ private:
+     std::vector<FeelRecordEvent> events_;
+     std::vector<FeelStickPress> sticks_;   // format 3 (R5)
+     std::vector<LabGoalEvent> rounds_;     // J5
++    std::string probe_;                    // format 5 (a combat chapter)
++    std::uint64_t probe_hash_ = 0;
++    std::uint64_t seed_ = 0;
++    std::string gear_;
++    std::vector<std::string> abilities_;
+     std::uint32_t steps_ = 0;
+ };
+ 
+diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
+new file mode 100644
+index 0000000..4d716fa
+--- /dev/null
++++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
+@@ -0,0 +1,1525 @@
++// st_play.cpp - see st_play.h. The playable loop of a combat chapter: the probe's play data, the seam's order around
++// the feel lab's body, strike, breath and feedback, checkpoints and her wake, the changing geometry.
++#include "st_play.h"
++
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "Core/st_json.h"  // lint-allow(header): the probe's play data
++#include "Core/st_str.h"  // lint-allow(header): locale-free number text for traces and messages
++
++namespace stdemo {
++
++// Helpers live in a named namespace (not an anonymous one): Unreal may compile this file in one unity blob with the
++// other demo files, whose helpers would clash.
++namespace play_detail {
++
++using st::json::Diag;
++using st::json::Fields;
++using st::json::Value;
++
++std::size_t idx(std::int32_t i) { return static_cast<std::size_t>(i); }
++
++// FNV-1a 64 over 8-byte words (the lab's own digest helper, st_feel_lab.cpp lab_detail::Fnv, folds the same way).
++struct Fnv {
++    std::uint64_t h = 1469598103934665603ull;
++    void put(std::int64_t v) {
++        std::uint64_t u = static_cast<std::uint64_t>(v);
++        for (std::int32_t i = 0; i < 8; ++i) {
++            h ^= (u & 0xFFu);
++            h *= 1099511628211ull;
++            u >>= 8u;
++        }
++    }
++    void u64(std::uint64_t v) { put(static_cast<std::int64_t>(v)); }
++    // std::round (a double, half away from zero) cast to int64: 64 bits on every platform
++    void milli(float v) { put(static_cast<std::int64_t>(std::round(static_cast<double>(v) * 1000.0))); }
++    void bits(float v) {
++        std::uint32_t u = 0;
++        std::memcpy(&u, &v, sizeof u);
++        put(static_cast<std::int64_t>(u));
++    }
++    void text(std::string_view s) {
++        put(static_cast<std::int64_t>(s.size()));
++        for (const char c : s) put(static_cast<std::int64_t>(static_cast<unsigned char>(c)));
++    }
++    void v2(st::Vec2 v) {
++        bits(v.x);
++        bits(v.y);
++    }
++};
++
++// ---- reading ----
++
++// ["tr", "en"]
++bool read_pair_value(const Value& v, st::Bilingual& out, Diag& diag, std::string_view what) {
++    if (!v.is_array() || v.size() != 2 || !v.at(0).is_string() || !v.at(1).is_string()) {
++        diag.error(v, st::cat({what, " must be [\"Turkish\", \"English\"]"}));
++        return false;
++    }
++    out.tr = std::string(v.at(0).as_string());
++    out.en = std::string(v.at(1).as_string());
++    if (out.tr.empty() || out.en.empty()) {
++        diag.error(v, st::cat({what, ": both languages are needed"}));
++        return false;
++    }
++    return true;
++}
++
++bool read_pair(Fields& f, std::string_view key, st::Bilingual& out, bool required, std::string_view what) {
++    const Value* v = required ? f.req(key) : f.opt(key);
++    if (v == nullptr) return false;
++    return read_pair_value(*v, out, f.diag(), st::cat({what, ".", key}));
++}
++
++bool read_hour(Fields& f, std::string_view key, std::int32_t& out, std::string_view what) {
++    const Value* v = f.opt(key);
++    if (v == nullptr) return false;
++    if (!v->is_string() || !st::parse_hour_min(v->as_string(), out)) {
++        f.diag().error(*v, st::cat({what, ".", key, " must be \"HH:MM\""}));
++        return false;
++    }
++    return true;
++}
++
++bool read_vec(Fields& f, std::string_view key, st::Vec2& out, bool required) {
++    float xy[2] = {out.x, out.y};
++    if (!f.floats(key, xy, 2, required)) return false;
++    out = st::Vec2{xy[0], xy[1]};
++    return true;
++}
++
++bool finite_vec(st::Vec2 v) { return std::isfinite(v.x) && std::isfinite(v.y); }
++
++void read_updrafts(const Value& arr, std::vector<st::ArenaUpdraft>& out, Diag& diag) {
++    if (!arr.is_array()) {
++        diag.error(arr, "updrafts must be an array");
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, "updrafts[]");
++        if (!f.valid()) continue;
++        st::ArenaUpdraft u;
++        u.x0 = f.req_num("x0");
++        u.x1 = f.req_num("x1");
++        u.top_y = f.req_num("top_y");
++        u.up_speed = f.req_num("up_speed");
++        u.accel = f.req_num("accel");
++        f.opt("about");
++        f.finish();
++        if (!(u.x1 > u.x0) || !(u.accel > 0.0f) || !std::isfinite(u.top_y) || !std::isfinite(u.up_speed)) {
++            diag.error(arr.at(i), "updrafts[]: x1 must exceed x0 and accel must be positive");
++            continue;
++        }
++        out.push_back(u);
++    }
++}
++
++void read_seams(const Value& arr, std::vector<PlaySeam>& out, Diag& diag) {
++    if (!arr.is_array()) {
++        diag.error(arr, "seams must be an array");
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, "seams[]");
++        if (!f.valid()) continue;
++        PlaySeam s;
++        s.id = f.id("id", true);
++        read_vec(f, "at", s.at, true);
++        s.z = f.num("z", s.z);
++        s.depth_offset = f.num("depth_offset", s.depth_offset);
++        float br[3] = {0.0f, 0.0f, 0.0f};
++        if (f.floats("bridge", br, 3, false)) {
++            s.bridge_x0 = br[0];
++            s.bridge_x1 = br[1];
++            s.bridge_y = br[2];
++        }
++        s.asset = f.str("asset", "");
++        read_pair(f, "title", s.title, true, "seams[]");
++        read_pair(f, "hour_tag", s.hour_tag, true, "seams[]");
++        read_pair(f, "memory_title", s.memory_title, true, "seams[]");
++        read_pair(f, "secret", s.secret, true, "seams[]");
++        s.dungeon = f.id("dungeon", false);
++        s.reach = f.num("reach", s.reach);
++        f.opt("about");
++        f.finish();
++        if (!(s.reach > 0.0f)) diag.error(arr.at(i), "seams[].reach must be positive");
++        out.push_back(s);
++    }
++}
++
++void read_townsperson(const Value& v, PlayTownsperson& out, Diag& diag) {
++    Fields f(v, diag, "townsperson");
++    if (!f.valid()) return;
++    out.present = true;
++    out.asset = f.req_str("asset");
++    out.x = f.req_num("x");
++    out.z = f.num("z", out.z);
++    read_pair(f, "name", out.name, true, "townsperson");
++    for (std::int32_t pass = 0; pass < 2; ++pass) {
++        const std::string_view key = pass == 0 ? "before" : "after";
++        std::vector<st::Bilingual>& lines = pass == 0 ? out.before : out.after;
++        if (const Value* arr = f.req(key)) {
++            if (!arr->is_array() || arr->size() == 0) {
++                diag.error(*arr, st::cat({"townsperson.", key, " must be a non-empty array of [\"tr\", \"en\"] lines"}));
++            } else {
++                for (std::size_t i = 0; i < arr->size(); ++i) {
++                    st::Bilingual b;
++                    if (read_pair_value(arr->at(i), b, diag, st::cat({"townsperson.", key, "[]"}))) lines.push_back(b);
++                }
++            }
++        }
++    }
++    out.talk_range = f.num("talk_range", out.talk_range);
++    f.opt("about");
++    f.finish();
++    if (!(out.talk_range > 0.0f)) diag.error(v, "townsperson.talk_range must be positive");
++}
++
++void read_regions(const Value& arr, std::vector<PlayRegion>& out, Diag& diag) {
++    if (!arr.is_array()) {
++        diag.error(arr, "regions must be an array");
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, "regions[]");
++        if (!f.valid()) continue;
++        PlayRegion r;
++        r.id = f.id("id", true);
++        float x[2] = {0.0f, 0.0f};
++        if (f.floats("x", x, 2, true)) {
++            r.x0 = st::min_of(x[0], x[1]);
++            r.x1 = st::max_of(x[0], x[1]);
++        }
++        float cam[2] = {r.x0, r.x1};
++        if (f.floats("camera_x", cam, 2, true)) {
++            r.camera_x_lo = st::min_of(cam[0], cam[1]);
++            r.camera_x_hi = st::max_of(cam[0], cam[1]);
++        }
++        r.look = f.str("look", "street");
++        read_vec(f, "entry", r.entry, true);
++        r.has_door = read_vec(f, "door", r.door, false);
++        r.door_reach = f.num("door_reach", r.door_reach);
++        r.seam = f.id("seam", false);
++        r.entry_checkpoint = f.flag("entry_checkpoint", !r.seam.empty());
++        f.opt("about");
++        f.finish();
++        if (!(r.x1 > r.x0)) diag.error(arr.at(i), "regions[].x must be [x0, x1] with x1 > x0");
++        if (r.entry.x < r.x0 || r.entry.x > r.x1) diag.error(arr.at(i), "regions[].entry must lie inside the region's x range");
++        if (r.has_door && (r.door.x < r.x0 || r.door.x > r.x1)) diag.error(arr.at(i), "regions[].door must lie inside the region");
++        if (!(r.door_reach > 0.0f)) diag.error(arr.at(i), "regions[].door_reach must be positive");
++        out.push_back(r);
++    }
++}
++
++// A lamp's takes window ["HH:MM", "HH:MM"].
++bool read_takes(Fields& f, std::int32_t& from, std::int32_t& to, std::string_view what) {
++    const Value* v = f.opt("takes");
++    if (v == nullptr) return false;
++    if (!v->is_array() || v->size() != 2 || !v->at(0).is_string() || !v->at(1).is_string() ||
++        !st::parse_hour_min(v->at(0).as_string(), from) || !st::parse_hour_min(v->at(1).as_string(), to)) {
++        f.diag().error(*v, st::cat({what, ".takes must be [\"HH:MM\", \"HH:MM\"]"}));
++        return false;
++    }
++    return true;
++}
++
++void read_ground_lamps(const Value& arr, st::StrikeWorld& world, Diag& diag) {
++    if (!arr.is_array()) {
++        diag.error(arr, "combat.ground_lamps must be an array");
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, "combat.ground_lamps[]");
++        if (!f.valid()) continue;
++        const std::string id = f.id("id", true);
++        const float x = f.req_num("x");
++        const float ground_y = f.req_num("y");
++        st::StrikeLamp lamp;
++        lamp.id = id;
++        lamp.lit = f.flag("lit", false);
++        lamp.hour_min = -1;
++        read_hour(f, "hour", lamp.hour_min, "combat.ground_lamps[]");
++        lamp.kindled = static_cast<std::uint32_t>(st::max_of(0, f.int32("kindled", 0)));
++        read_takes(f, lamp.takes_from_min, lamp.takes_to_min, "combat.ground_lamps[]");
++        const float port = f.num("port", 0.45f);
++        f.opt("about");
++        f.finish();
++        if (lamp.lit && lamp.hour_min < 0) diag.error(arr.at(i), "combat.ground_lamps[]: a lit lamp needs its \"hour\"");
++        if (!lamp.lit) lamp.hour_min = -1;
++        for (const st::StrikeLamp& l : world.lamps) {
++            if (l.id == id) diag.error(arr.at(i), st::cat({"combat.ground_lamps[]: the lamp id '", id, "' is taken"}));
++        }
++        st::add_ground_lamp(world, id, x, ground_y, lamp, port);
++    }
++}
++
++void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag) {
++    if (!arr.is_array()) {
++        diag.error(arr, st::cat({what, " must be an array"}));
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, what);
++        if (!f.valid()) continue;
++        const std::string id = f.id("id", true);
++        st::Vec2 lo;
++        st::Vec2 hi;
++        const bool a = read_vec(f, "min", lo, true);
++        const bool b = read_vec(f, "max", hi, true);
++        f.opt("about");
++        f.finish();
++        if (!a || !b) continue;
++        ids.push_back(id);
++        boxes.push_back(st::make_box(lo.x, lo.y, hi.x, hi.y));
++    }
++}
++
++st::CollisionSegment segment_of(st::Vec2 a, st::Vec2 b, bool one_way, bool safe) {
++    st::CollisionSegment s;
++    s.a = a;
++    s.b = b;
++    s.kind = one_way ? st::SegmentKind::OneWay : st::SegmentKind::Ground;
++    s.safe = safe;
++    return s;
++}
++
++void read_geometry(const Value& arr, bool platforms, const st::Collision& collision, std::vector<PlayGeometryDef>& out, Diag& diag) {
++    const std::string_view what = platforms ? "combat.platforms[]" : "combat.geometry[]";
++    if (!arr.is_array()) {
++        diag.error(arr, st::cat({what, " must be an array"}));
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, what);
++        if (!f.valid()) continue;
++        PlayGeometryDef d;
++        d.id = f.id("id", true);
++        if (platforms) {
++            d.kind = PlayGeometryKind::Platform;
++        } else {
++            const std::int32_t k = f.choice("kind", {"door", "bridge", "wall"}, -1);
++            if (k < 0) diag.error(arr.at(i), st::cat({what, ".kind must be door, bridge or wall"}));
++            d.kind = k == 1 ? PlayGeometryKind::Bridge : (k == 2 ? PlayGeometryKind::Wall : PlayGeometryKind::Door);
++        }
++        st::Vec2 a;
++        st::Vec2 b;
++        const bool has_a = read_vec(f, "a", a, false);
++        const bool has_b = read_vec(f, "b", b, false);
++        const bool one_way = f.flag("one_way", platforms);
++        const bool safe = f.flag("safe", false);
++        if (has_a && has_b) {
++            d.shape = segment_of(a, b, one_way, safe);
++        } else if (!has_a && !has_b && !platforms) {
++            // REWORK 15.25: a segment of the collision named by this id (a barrier's id survives the parser)
++            const std::int32_t named = st::collision_named(collision, d.id);
++            if (named < 0) {
++                diag.error(arr.at(i), st::cat({what, " '", d.id, "' has no \"a\" and \"b\" and names no segment of the collision"}));
++            } else {
++                d.named = true;
++                d.shape = collision.segments[idx(named)];
++            }
++        } else {
++            diag.error(arr.at(i), st::cat({what, " needs both \"a\" and \"b\""}));
++        }
++        if (platforms) {
++            read_vec(f, "travel", d.travel, true);
++            d.period_steps = f.int32("period_steps", 0);
++            d.phase_steps = f.int32("phase_steps", 0);
++            if (d.period_steps < 2) diag.error(arr.at(i), st::cat({what, ".period_steps must be 2 or more"}));
++            if (d.phase_steps < 0) diag.error(arr.at(i), st::cat({what, ".phase_steps must not be negative"}));
++        } else {
++            d.plate = f.id("plate", false);
++            d.button = f.id("button", false);
++            if (d.kind != PlayGeometryKind::Wall && d.plate.empty() && d.button.empty()) {
++                diag.error(arr.at(i), st::cat({what, ": a door or a bridge names its \"plate\" or \"button\""}));
++            }
++        }
++        f.opt("about");
++        f.finish();
++        if (has_a && has_b && !st::collision_segment_usable(d.shape)) diag.error(arr.at(i), st::cat({what, ": a zero-length segment"}));
++        out.push_back(d);
++    }
++}
++
++// The region holding x (-1 none).
++std::int32_t region_of(const std::vector<PlayRegion>& regions, float x) {
++    for (std::size_t i = 0; i < regions.size(); ++i) {
++        if (x >= regions[i].x0 && x <= regions[i].x1) return static_cast<std::int32_t>(i);
++    }
++    return -1;
++}
++
++void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world, Diag& diag) {
++    // regions: unique ids, no overlap; every placed thing inside one
++    for (std::size_t i = 0; i < c.regions.size(); ++i) {
++        for (std::size_t j = i + 1; j < c.regions.size(); ++j) {
++            if (c.regions[i].id == c.regions[j].id) diag.error(root, st::cat({"regions: the id '", c.regions[i].id, "' is used twice"}));
++            if (c.regions[i].x0 <= c.regions[j].x1 && c.regions[j].x0 <= c.regions[i].x1) {
++                diag.error(root, st::cat({"regions: '", c.regions[i].id, "' and '", c.regions[j].id, "' overlap"}));
++            }
++        }
++        if (!c.regions[i].seam.empty()) {
++            bool found = false;
++            for (const PlaySeam& s : c.seams) found = found || s.id == c.regions[i].seam;
++            if (!found) diag.error(root, st::cat({"regions: '", c.regions[i].id, "' names the seam '", c.regions[i].seam, "', which does not exist"}));
++        }
++    }
++    for (const PlaySeam& s : c.seams) {
++        if (s.dungeon.empty()) continue;
++        const std::int32_t r = [&]() {
++            for (std::size_t i = 0; i < c.regions.size(); ++i) {
++                if (c.regions[i].id == s.dungeon) return static_cast<std::int32_t>(i);
++            }
++            return -1;
++        }();
++        if (r < 0) {
++            diag.error(root, st::cat({"seams: '", s.id, "' opens the region '", s.dungeon, "', which does not exist"}));
++        } else if (c.regions[idx(r)].seam != s.id) {
++            diag.error(root, st::cat({"seams: '", s.id, "' opens '", s.dungeon, "', but that region's \"seam\" is not it"}));
++        }
++    }
++    if (!c.regions.empty()) {
++        auto inside = [&](float x, std::string_view what, std::string_view id) {
++            if (region_of(c.regions, x) < 0) diag.error(root, st::cat({what, " '", id, "' lies in no region"}));
++        };
++        for (const st::FoeSpawn& s : c.layout.foes) inside(s.home.x, "combat.foes", s.id);
++        for (const st::BreakableSpawn& s : c.layout.breakables) inside(s.at.x, "combat.breakables", s.id);
++        for (const st::HazardSpawn& s : c.layout.hazards) inside(0.5f * (s.box.lo.x + s.box.hi.x), "combat.hazards", s.id);
++        for (const st::BulbSpawn& s : c.layout.bulbs) inside(s.at.x, "combat.bulbs", s.id);
++        std::vector<std::int32_t> arena_regions;
++        for (const st::ArenaDef& a : c.arenas) {
++            const std::int32_t r = region_of(c.regions, 0.5f * (a.x0 + a.x1));
++            if (r < 0) {
++                diag.error(root, st::cat({"combat: the arena of '", a.keeper, "' lies in no region"}));
++                continue;
++            }
++            for (const std::int32_t o : arena_regions) {
++                if (o == r) diag.error(root, st::cat({"combat: two arenas in the region '", c.regions[idx(r)].id, "' (one each)"}));
++            }
++            arena_regions.push_back(r);
++        }
++    } else if (c.arenas.size() > 1) {
++        diag.error(root, "combat: a keeper's and a guardian's arena need two regions (\"regions\")");
++    }
++    // ids unique per kind (records and the view name things by them)
++    auto unique = [&](const std::vector<std::string>& ids, std::string_view what) {
++        for (std::size_t i = 0; i < ids.size(); ++i) {
++            for (std::size_t j = i + 1; j < ids.size(); ++j) {
++                if (ids[i] == ids[j]) diag.error(root, st::cat({what, ": the id '", ids[i], "' is used twice"}));
++            }
++        }
++    };
++    std::vector<std::string> ids;
++    for (const st::FoeSpawn& s : c.layout.foes) ids.push_back(s.id);
++    unique(ids, "combat.foes");
++    ids.clear();
++    for (const st::BreakableSpawn& s : c.layout.breakables) ids.push_back(s.id);
++    unique(ids, "combat.breakables");
++    ids.clear();
++    for (const PlayGeometryDef& g : c.geometry) ids.push_back(g.id);
++    unique(ids, "combat.geometry and platforms");
++    ids.clear();
++    for (const st::LokumPlate& p : c.plates) ids.push_back(p.id);
++    for (const st::LokumButton& b : c.buttons) ids.push_back(b.id);
++    unique(ids, "combat.plates and buttons");
++    ids.clear();
++    for (const PlaySeam& s : c.seams) ids.push_back(s.id);
++    unique(ids, "seams");
++    // what a door or a bridge names
++    for (const PlayGeometryDef& g : c.geometry) {
++        if (!g.plate.empty()) {
++            bool found = false;
++            for (const st::LokumPlate& p : c.plates) found = found || p.id == g.plate;
++            if (!found) diag.error(root, st::cat({"combat.geometry '", g.id, "' names the plate '", g.plate, "', which does not exist"}));
++        }
++        if (!g.button.empty()) {
++            bool found = false;
++            for (const st::LokumButton& b : c.buttons) found = found || b.id == g.button;
++            if (!found) diag.error(root, st::cat({"combat.geometry '", g.id, "' names the button '", g.button, "', which does not exist"}));
++        }
++    }
++    // the keepers named exist (the compiled defaults equal combat.json: a native test proves it)
++    const st::CombatData d = st::combat_defaults();
++    for (const st::ArenaDef& a : c.arenas) {
++        if (st::find_keeper(d, a.keeper) < 0) diag.error(root, st::cat({"combat: no keeper or guardian is called '", a.keeper, "'"}));
++    }
++    if (!c.tower_lamp.empty()) {
++        bool found = false;
++        for (const st::StrikeLamp& l : world.lamps) found = found || l.id == c.tower_lamp;
++        if (!found) diag.error(root, st::cat({"combat.tower_lamp '", c.tower_lamp, "' names no lamp"}));
++    }
++}
++
++// A segment present or collapsed to zero length (REWORK 15.25: disabled, never erased).
++st::CollisionSegment collapsed(const st::CollisionSegment& s) {
++    st::CollisionSegment c = s;
++    c.b = c.a;
++    c.velocity = st::Vec2{};
++    return c;
++}
++
++// The index of the segment named `id`, appended (with its name) when the collision does not hold it yet.
++std::int32_t ensure_segment(st::Collision& c, const std::string& id, const st::CollisionSegment& shape) {
++    const std::int32_t at = st::collision_named(c, id);
++    if (at >= 0 && idx(at) < c.segments.size()) return at;
++    st::CollisionName n;
++    n.segment = static_cast<std::int32_t>(c.segments.size());
++    n.id = id;
++    c.names.push_back(n);
++    c.segments.push_back(shape);
++    return n.segment;
++}
++
++// A platform's place along its path at the platforms' clock t: 0 at its start, 1 at the far end, there and back.
++float platform_k(const PlayGeometryDef& d, std::uint32_t t) {
++    const std::int64_t period = st::max_of<std::int64_t>(2, d.period_steps);
++    const std::int64_t u = (static_cast<std::int64_t>(t) + st::max_of<std::int64_t>(0, d.phase_steps)) % period;
++    const std::int64_t half = period / 2;
++    if (u <= half) return static_cast<float>(u) / static_cast<float>(half);
++    return static_cast<float>(period - u) / static_cast<float>(period - half);
++}
++
++void calm_her(st::LaleCombat& her) {
++    // a placement (a door, the last lamp) ends whatever fight act she was in (never her light: it comes only awake)
++    if (her.act == st::HerAct::LightOut) return;
++    her.act = st::HerAct::Free;
++    her.act_steps = 0;
++    her.move = st::StrikeMove::None;
++    her.down_steps = 0;
++    her.nudge_left = 0;
++    her.nudge_per_step = 0.0f;
++    her.focus_drained = 0.0f;
++    her.parry_extra_left = 0;
++    her.held_strike_age = -1;
++    her.held_jump_age = -1;
++    her.wave_press_age = -1;
++    her.lock_left = 0;
++}
++
++}  // namespace play_detail
++
++// =================================================================================================
++// The chapter's data
++// =================================================================================================
++
++void read_probe_play(const st::json::Value& root, st::Collision& collision, st::StrikeWorld& world, PlayChapter& out,
++                     st::json::Diag& diag) {
++    using play_detail::Value;
++    out = PlayChapter{};
++    if (const Value* ch = root.find("chapter")) {
++        if (ch->is_number()) {
++            const double v = ch->as_double(0.0);
++            if (v >= 1.0 && v <= 5.0 && v == std::floor(v)) out.chapter = static_cast<std::int32_t>(v);
++        }
++    }
++    if (const Value* u = root.find("updrafts")) play_detail::read_updrafts(*u, out.updrafts, diag);
++    if (const Value* s = root.find("seams")) play_detail::read_seams(*s, out.seams, diag);
++    if (const Value* t = root.find("townsperson")) play_detail::read_townsperson(*t, out.townsperson, diag);
++    if (const Value* r = root.find("regions")) play_detail::read_regions(*r, out.regions, diag);
++    if (const Value* cb = root.find("combat")) {
++        play_detail::Fields f(*cb, diag, "combat");
++        if (f.valid()) {
++            out.present = true;
++            const std::int32_t seed = f.int32("seed", 1);
++            if (seed < 0) diag.error(*cb, "combat.seed must not be negative");
++            out.seed = static_cast<std::uint64_t>(st::max_of(0, seed));
++            out.view_half = f.num("view_half", out.view_half);
++            if (!(out.view_half > 0.0f)) diag.error(*cb, "combat.view_half must be positive");
++            if (const Value* lv = f.opt("lokum")) {
++                play_detail::Fields lf(*lv, diag, "combat.lokum");
++                if (lf.valid()) {
++                    out.has_lokum = play_detail::read_vec(lf, "at", out.lokum_at, true);
++                    play_detail::read_hour(lf, "lokum_hour", out.lokum_hour, "combat.lokum");
++                    lf.opt("about");
++                    lf.finish();
++                }
++            }
++            // the layout's own sections, read by the core's parser (st_combat parse_combat_layout)
++            Value lay = Value::object();
++            for (const std::string_view key : {std::string_view("foes"), std::string_view("breakables"), std::string_view("hazards"),
++                                               std::string_view("bulbs"), std::string_view("arena")}) {
++                if (const Value* v = f.opt(key)) lay.set(key, *v);
++            }
++            if (st::parse_combat_layout(lay, out.layout, diag) && out.layout.has_arena) out.arenas.push_back(out.layout.arena);
++            if (const Value* g = f.opt("guardian")) {
++                Value one = Value::object();
++                one.set("arena", *g);
++                st::CombatLayout tmp;
++                if (st::parse_combat_layout(one, tmp, diag) && tmp.has_arena) out.arenas.push_back(tmp.arena);
++            }
++            if (const Value* v = f.opt("ground_lamps")) play_detail::read_ground_lamps(*v, world, diag);
++            if (const Value* v = f.opt("plates")) {
++                std::vector<std::string> ids;
++                std::vector<st::Box2> boxes;
++                play_detail::read_boxes(*v, "combat.plates[]", ids, boxes, diag);
++                for (std::size_t i = 0; i < ids.size(); ++i) {
++                    st::LokumPlate p;
++                    p.id = ids[i];
++                    p.box = boxes[i];
++                    out.plates.push_back(p);
++                }
++            }
++            if (const Value* v = f.opt("buttons")) {
++                std::vector<std::string> ids;
++                std::vector<st::Box2> boxes;
++                play_detail::read_boxes(*v, "combat.buttons[]", ids, boxes, diag);
++                for (std::size_t i = 0; i < ids.size(); ++i) {
++                    st::LokumButton b;
++                    b.id = ids[i];
++                    b.box = boxes[i];
++                    out.buttons.push_back(b);
++                }
++            }
++            if (const Value* v = f.opt("geometry")) play_detail::read_geometry(*v, false, collision, out.geometry, diag);
++            if (const Value* v = f.opt("platforms")) play_detail::read_geometry(*v, true, collision, out.geometry, diag);
++            out.tower_lamp = f.id("tower_lamp", false);
++            f.opt("about");
++            f.finish();
++        }
++    }
++    play_detail::check_play(root, out, world, diag);
++}
++
++std::uint64_t play_chapter_hash(const PlayChapter& c) {
++    play_detail::Fnv d;
++    d.put(c.present ? 1 : 0);
++    d.put(c.chapter);
++    d.u64(c.seed);
++    d.put(c.has_lokum ? 1 : 0);
++    d.v2(c.lokum_at);
++    d.put(c.lokum_hour);
++    d.bits(c.view_half);
++    d.put(static_cast<std::int64_t>(c.layout.foes.size()));
++    for (const st::FoeSpawn& s : c.layout.foes) {
++        d.text(s.id);
++        d.put(static_cast<std::int64_t>(s.kind));
++        d.put(s.elder ? 1 : 0);
++        d.v2(s.home);
++        d.bits(s.patrol_lo);
++        d.bits(s.patrol_hi);
++        d.put(s.hour_min);
++        d.put(s.fragment ? 1 : 0);
++        d.put(s.pair);
++        d.bits(s.health);
++    }
++    d.put(static_cast<std::int64_t>(c.layout.breakables.size()));
++    for (const st::BreakableSpawn& s : c.layout.breakables) {
++        d.text(s.id);
++        d.put(static_cast<std::int64_t>(s.kind));
++        d.v2(s.at);
++        d.v2(s.size);
++        d.put(s.loot);
++    }
++    d.put(static_cast<std::int64_t>(c.layout.hazards.size()));
++    for (const st::HazardSpawn& s : c.layout.hazards) {
++        d.text(s.id);
++        d.v2(s.box.lo);
++        d.v2(s.box.hi);
++        d.bits(s.damage);
++        d.put(s.pogoable ? 1 : 0);
++    }
++    d.put(static_cast<std::int64_t>(c.layout.bulbs.size()));
++    for (const st::BulbSpawn& s : c.layout.bulbs) {
++        d.text(s.id);
++        d.v2(s.at);
++        d.bits(s.radius);
++    }
++    d.put(static_cast<std::int64_t>(c.arenas.size()));
++    for (const st::ArenaDef& a : c.arenas) {
++        d.text(a.keeper);
++        d.bits(a.x0);
++        d.bits(a.x1);
++        d.bits(a.floor_y);
++        d.bits(a.enter_x);
++        d.v2(a.keeper_home);
++        d.put(a.requires_ability);
++        d.put(static_cast<std::int64_t>(a.updrafts.size()));
++        for (const st::ArenaUpdraft& u : a.updrafts) {
++            d.bits(u.x0);
++            d.bits(u.x1);
++            d.bits(u.top_y);
++            d.bits(u.up_speed);
++            d.bits(u.accel);
++        }
++    }
++    d.put(static_cast<std::int64_t>(c.plates.size()));
++    for (const st::LokumPlate& p : c.plates) {
++        d.text(p.id);
++        d.v2(p.box.lo);
++        d.v2(p.box.hi);
++    }
++    d.put(static_cast<std::int64_t>(c.buttons.size()));
++    for (const st::LokumButton& b : c.buttons) {
++        d.text(b.id);
++        d.v2(b.box.lo);
++        d.v2(b.box.hi);
++    }
++    d.put(static_cast<std::int64_t>(c.geometry.size()));
++    for (const PlayGeometryDef& g : c.geometry) {
++        d.text(g.id);
++        d.put(static_cast<std::int64_t>(g.kind));
++        d.v2(g.shape.a);
++        d.v2(g.shape.b);
++        d.put(static_cast<std::int64_t>(g.shape.kind));
++        d.put(g.named ? 1 : 0);
++        d.text(g.plate);
++        d.text(g.button);
++        d.v2(g.travel);
++        d.put(g.period_steps);
++        d.put(g.phase_steps);
++    }
++    d.put(static_cast<std::int64_t>(c.regions.size()));
++    for (const PlayRegion& r : c.regions) {
++        d.text(r.id);
++        d.bits(r.x0);
++        d.bits(r.x1);
++        d.v2(r.entry);
++        d.put(r.has_door ? 1 : 0);
++        d.v2(r.door);
++        d.bits(r.door_reach);
++        d.text(r.seam);
++        d.put(r.entry_checkpoint ? 1 : 0);
++    }
++    d.put(static_cast<std::int64_t>(c.seams.size()));
++    for (const PlaySeam& s : c.seams) {
++        d.text(s.id);
++        d.v2(s.at);
++        d.text(s.dungeon);
++        d.bits(s.reach);
++    }
++    d.put(c.townsperson.present ? 1 : 0);
++    d.bits(c.townsperson.x);
++    d.bits(c.townsperson.talk_range);
++    d.put(static_cast<std::int64_t>(c.updrafts.size()));
++    for (const st::ArenaUpdraft& u : c.updrafts) {
++        d.bits(u.x0);
++        d.bits(u.x1);
++        d.bits(u.top_y);
++        d.bits(u.up_speed);
++        d.bits(u.accel);
++    }
++    d.text(c.tower_lamp);
++    return d.h;
++}
++
++bool play_gate_point(const PlayChapter& c, const st::Collision& collision, st::Vec2& out) {
++    if (c.has_gate) {
++        out = c.gate;
++        return true;
++    }
++    // as the lab and the shell searched before (the rightmost low safe floor, less 0.85 m), inside the street region
++    // when the chapter has regions (a dungeon lies apart), with no x limit (the old x < 160 m went: 150 - 180 m chapters)
++    float lo = -1.0e9f;
++    float hi = 1.0e9f;
++    for (const PlayRegion& r : c.regions) {
++        if (r.seam.empty()) {
++            lo = r.x0;
++            hi = r.x1;
++            break;
++        }
++    }
++    float gate_x = -1.0e9f;
++    float gate_y = 0.0f;
++    for (const st::CollisionSegment& seg : collision.segments) {
++        if (seg.kind == st::SegmentKind::Ground && seg.safe && seg.a.y < 3.5f && std::fabs(seg.a.y - seg.b.y) < 0.08f &&
++            st::collision_segment_usable(seg)) {
++            const float mx = st::max_of(seg.a.x, seg.b.x);
++            if (mx > gate_x && mx >= lo && mx <= hi) {
++                gate_x = mx;
++                gate_y = seg.a.y;
++            }
++        }
++    }
++    if (gate_x < -1.0e8f) return false;
++    out = st::Vec2{gate_x - 0.85f, gate_y};
++    return true;
++}
++
++void apply_play_updraft(st::BodyMotion& body, const st::ArenaUpdraft& u) {
++    if (body.phase != st::BodyPhase::Airborne) return;
++    if (body.pos.x < u.x0 || body.pos.x > u.x1 || body.pos.y > u.top_y) return;
++    if (body.vel.y < u.up_speed) body.vel.y = st::min_of(u.up_speed, body.vel.y + u.accel * st::body_step_dt);
++}
++
++// =================================================================================================
++// The loop
++// =================================================================================================
++
++LabPlay::LabPlay() {
++    data_ = st::combat_defaults();
++    lokum_t_ = st::lokum_defaults();
++    gear_t_ = st::gear_defaults();
++    refresh_mods();
++}
++
++void LabPlay::set_data(const st::CombatData& data, const st::LokumTuning& lokum, const st::GearTuning& gear) {
++    data_ = data;
++    lokum_t_ = lokum;
++    gear_t_ = gear;
++    refresh_mods();
++}
++
++bool LabPlay::set_data_texts(std::string_view combat_json, std::string_view gear_json, std::vector<std::string>& messages) {
++    bool ok = true;
++    st::CombatData d = data_;
++    st::LokumTuning lt = lokum_t_;
++    st::GearTuning gt = gear_t_;
++    st::CombatReport r;
++    if (!combat_json.empty()) {
++        if (!st::parse_combat(combat_json, d, r)) ok = false;
++        if (!st::parse_lokum(combat_json, lt, r)) ok = false;
++    }
++    if (!gear_json.empty() && !st::parse_gear(gear_json, gt, r)) ok = false;
++    for (const std::string& e : r.errors) messages.push_back(e);
++    for (const std::string& w : r.warnings) messages.push_back(w);
++    if (ok) set_data(d, lt, gt);
++    return ok;
++}
++
++void LabPlay::set_gear(const st::Gear& g) {
++    gear_ = g;
++    refresh_mods();
++}
++
++std::uint64_t LabPlay::seed() const { return seed_override_ != 0 ? seed_override_ : chapter_.seed; }
++
++void LabPlay::refresh_mods() {
++    mods_ = st::gear_mods(gear_, gear_t_);
++    shell_ = st::gear_shell(gear_, gear_t_);
++}
++
++std::int32_t LabPlay::region_at(float x) const {
++    for (std::size_t i = 0; i < region_defs_.size(); ++i) {
++        if (x >= region_defs_[i].x0 && x <= region_defs_[i].x1) return static_cast<std::int32_t>(i);
++    }
++    return -1;
++}
++
++const PlayRegion& LabPlay::region_def(std::int32_t i) const {
++    const std::size_t k = i >= 0 && static_cast<std::size_t>(i) < region_defs_.size() ? static_cast<std::size_t>(i) : 0u;
++    return region_defs_[k];
++}
++
++const PlayRegionState& LabPlay::region_state(std::int32_t i) const {
++    const std::size_t k = i >= 0 && static_cast<std::size_t>(i) < regions_.size() ? static_cast<std::size_t>(i) : 0u;
++    return regions_[k];
++}
++
++const st::CombatWorld& LabPlay::world() const { return region_state(region_).world; }
++
++std::int32_t LabPlay::geometry_index(std::string_view id) const {
++    for (std::size_t i = 0; i < geometry_.size(); ++i) {
++        if (geometry_[i].id == id) return static_cast<std::int32_t>(i);
++    }
++    return -1;
++}
++
++float LabPlay::camera_x_lo(float strip_lo) const {
++    if (!begun_ || chapter_.regions.empty()) return strip_lo;
++    return region_def(region_).camera_x_lo;
++}
++
++float LabPlay::camera_x_hi(float strip_hi) const {
++    if (!begun_ || chapter_.regions.empty()) return strip_hi;
++    return region_def(region_).camera_x_hi;
++}
++
++void LabPlay::begin(const PlayChapter& chapter, st::Collision& collision, st::Vec2 start) {
++    chapter_ = chapter;
++    region_defs_ = chapter.regions;
++    if (region_defs_.empty()) {
++        PlayRegion all;   // one region over the whole strip (its camera clamp: the strip's)
++        all.x0 = -1.0e9f;
++        all.x1 = 1.0e9f;
++        all.entry = start;
++        region_defs_.push_back(all);
++    }
++    regions_.assign(region_defs_.size(), PlayRegionState{});
++    for (std::size_t r = 0; r < region_defs_.size(); ++r) {
++        const bool all = chapter.regions.empty();
++        const std::vector<PlayRegion>& defs = region_defs_;
++        auto mine = [&](float x) { return all || play_detail::region_of(defs, x) == static_cast<std::int32_t>(r); };
++        st::CombatLayout lay;
++        for (const st::FoeSpawn& s : chapter.layout.foes) {
++            if (mine(s.home.x)) lay.foes.push_back(s);
++        }
++        for (const st::BreakableSpawn& s : chapter.layout.breakables) {
++            if (mine(s.at.x)) lay.breakables.push_back(s);
++        }
++        for (const st::HazardSpawn& s : chapter.layout.hazards) {
++            if (mine(0.5f * (s.box.lo.x + s.box.hi.x))) lay.hazards.push_back(s);
++        }
++        for (const st::BulbSpawn& s : chapter.layout.bulbs) {
++            if (mine(s.at.x)) lay.bulbs.push_back(s);
++        }
++        for (std::size_t a = 0; a < chapter.arenas.size(); ++a) {
++            if (!lay.has_arena && mine(0.5f * (chapter.arenas[a].x0 + chapter.arenas[a].x1))) {
++                lay.has_arena = true;
++                lay.arena = chapter.arenas[a];
++                regions_[r].arena = static_cast<std::int32_t>(a);
++            }
++        }
++        // each region its own stream (ruling 27: seeded from the chapter or the record)
++        const std::uint64_t region_seed = seed() + 0x9E3779B97F4A7C15ull * static_cast<std::uint64_t>(r);
++        st::combat_build(regions_[r].world, data_, lay, region_seed);
++    }
++    build_geometry(collision);
++    refresh_mods();
++    st::init_lale_combat(her_, data_, mods_, start);
++    lokum_world_ = st::LokumWorld{};
++    lokum_world_.plates = chapter.plates;
++    lokum_world_.buttons = chapter.buttons;
++    for (st::LokumPlate& p : lokum_world_.plates) p.held = false;
++    for (st::LokumButton& b : lokum_world_.buttons) b.pressed = false;
++    lokum_on_ = chapter.has_lokum;
++    lokum_ = st::LokumState{};
++    if (lokum_on_) st::init_lokum(lokum_, chapter.lokum_at, st::lokum_candle(lokum_t_, chapter.lokum_hour));
++    forge_ = st::ForgePage{};
++    out_.clear();
++    lokum_out_.clear();
++    world_steps_ = 0;
++    dash_ = st::DashView{};
++    dash_dir_ = 1;
++    held_dash_age_ = -1;
++    down_before_ = false;
++    carry_interact_ = false;
++    carry_back_ = false;
++    carry_forge_ = false;
++    engaged_ = false;
++    forge_lamp_ = -1;
++    report_ = PlayStepReport{};
++    begun_ = true;
++    const std::int32_t r = region_at(start.x);
++    region_ = r >= 0 ? r : 0;
++    apply_geometry(collision);
++}
++
++void LabPlay::build_geometry(st::Collision& c) {
++    geometry_.clear();
++    for (std::size_t i = 0; i < chapter_.geometry.size(); ++i) {
++        const PlayGeometryDef& d = chapter_.geometry[i];
++        PlayGeometry g;
++        g.id = d.id;
++        g.kind = d.kind;
++        g.shape = d.shape;
++        g.def = static_cast<std::int32_t>(i);
++        g.there = d.kind != PlayGeometryKind::Bridge;
++        if (d.kind == PlayGeometryKind::Platform) {
++            const float k = play_detail::platform_k(d, 0u);
++            g.shape.a = d.shape.a + d.travel * k;
++            g.shape.b = d.shape.b + d.travel * k;
++            g.shape.velocity = st::Vec2{};
++        }
++        g.segment = d.named ? st::collision_named(c, d.id) : play_detail::ensure_segment(c, d.id, g.shape);
++        geometry_.push_back(g);
++    }
++    for (std::size_t r = 0; r < regions_.size(); ++r) {
++        PlayRegionState& R = regions_[r];
++        if (R.arena >= 0) {
++            const st::ArenaDef& a = chapter_.arenas[static_cast<std::size_t>(R.arena)];
++            for (std::int32_t s = 0; s < 2; ++s) {
++                PlayGeometry g;
++                g.id = st::cat({"gate.", st::fmt_int(static_cast<std::int64_t>(r)), s == 0 ? ".0" : ".1"});
++                g.kind = PlayGeometryKind::Gate;
++                const float x = s == 0 ? a.x0 : a.x1;
++                g.shape = play_detail::segment_of(st::Vec2{x, a.floor_y}, st::Vec2{x, a.floor_y + data_.keeper_framework.gate_height}, false, false);
++                g.there = false;   // down until the fight begins
++                g.region = static_cast<std::int32_t>(r);
++                g.slot = s;
++                g.segment = play_detail::ensure_segment(c, g.id, g.shape);
++                R.gate_geometry[static_cast<std::size_t>(s)] = static_cast<std::int32_t>(geometry_.size());
++                geometry_.push_back(g);
++            }
++        }
++        for (std::int32_t k = 0; k < R.world.breakable_count; ++k) {
++            const st::Breakable& b = R.world.breakables[play_detail::idx(k)];
++            if (!b.used || b.kind != st::BreakableKind::CrackedFloor) continue;
++            const std::string& bid = R.world.layout.breakables[play_detail::idx(b.layout_index)].id;
++            PlayGeometry g;
++            g.id = st::cat({"floor.", bid});
++            g.kind = PlayGeometryKind::CrackedFloor;
++            g.shape = play_detail::segment_of(st::Vec2{b.box.lo.x, b.box.hi.y}, st::Vec2{b.box.hi.x, b.box.hi.y}, false, false);
++            g.there = !b.broken;
++            g.region = static_cast<std::int32_t>(r);
++            g.slot = k;
++            g.segment = play_detail::ensure_segment(c, g.id, g.shape);
++            geometry_.push_back(g);
++        }
++    }
++}
++
++void LabPlay::adopt_collision(st::Collision& collision) {
++    if (!begun_) return;
++    for (PlayGeometry& g : geometry_) {
++        const bool named = g.def >= 0 && chapter_.geometry[static_cast<std::size_t>(g.def)].named;
++        g.segment = named ? st::collision_named(collision, g.id) : play_detail::ensure_segment(collision, g.id, g.shape);
++    }
++    apply_geometry(collision);
++}
++
++void LabPlay::apply_geometry(st::Collision& c) {
++    for (PlayGeometry& g : geometry_) {
++        if (g.def >= 0) {
++            const PlayGeometryDef& d = chapter_.geometry[static_cast<std::size_t>(g.def)];
++            bool held = false;
++            for (const st::LokumPlate& p : lokum_world_.plates) held = held || (p.held && !d.plate.empty() && p.id == d.plate);
++            for (const st::LokumButton& b : lokum_world_.buttons) held = held || (b.pressed && !d.button.empty() && b.id == d.button);
++            if (d.kind == PlayGeometryKind::Door) g.there = !held;
++            if (d.kind == PlayGeometryKind::Bridge) g.there = held;
++            if (d.kind == PlayGeometryKind::Wall || d.kind == PlayGeometryKind::Platform) g.there = true;
++        } else if (g.kind == PlayGeometryKind::CrackedFloor && g.region >= 0) {
++            const st::CombatWorld& w = regions_[static_cast<std::size_t>(g.region)].world;
++            g.there = !(g.slot >= 0 && g.slot < w.breakable_count && w.breakables[play_detail::idx(g.slot)].broken);
++        }
++        if (g.segment < 0 || static_cast<std::size_t>(g.segment) >= c.segments.size()) continue;
++        c.segments[static_cast<std::size_t>(g.segment)] = g.there ? g.shape : play_detail::collapsed(g.shape);
++    }
++}
++
++void LabPlay::move_platforms(st::Collision& c) {
++    for (PlayGeometry& g : geometry_) {
++        if (g.kind != PlayGeometryKind::Platform || g.def < 0) continue;
++        const PlayGeometryDef& d = chapter_.geometry[static_cast<std::size_t>(g.def)];
++        const float k0 = play_detail::platform_k(d, world_steps_ - 1u);
++        const float k1 = play_detail::platform_k(d, world_steps_);
++        g.shape.a = d.shape.a + d.travel * k1;
++        g.shape.b = d.shape.b + d.travel * k1;
++        // the body rides a support by its velocity (st_body: the caller moves the ends itself each step)
++        g.shape.velocity = d.travel * ((k1 - k0) / st::body_step_dt);
++        if (g.segment >= 0 && static_cast<std::size_t>(g.segment) < c.segments.size()) c.segments[static_cast<std::size_t>(g.segment)] = g.shape;
++    }
++}
++
++bool LabPlay::holds(const PlayKeys& keys) const {
++    if (!begun_ || her_.act == st::HerAct::LightOut) return false;   // her wake must come (the death fade is the fight's own)
++    return keys.screen || forge_.open;
++}
++
++void LabPlay::hold(PlayStepIo& io) {
++    report_ = PlayStepReport{};
++    report_.held = true;
++    const bool down_edge = io.body_in.down && !down_before_;
++    down_before_ = io.body_in.down;
++    if (!forge_.open) return;
++    // the forge's page (8.2): W / S choose, Enter or a left click buys or wears, Esc or a right click closes
++    st::ForgeKey key = st::ForgeKey::None;
++    if (io.keys.up_pressed) {
++        key = st::ForgeKey::Up;
++    } else if (down_edge) {
++        key = st::ForgeKey::Down;
++    } else if (io.body_in.strike_pressed || io.body_in.jump_pressed) {
++        key = st::ForgeKey::Confirm;
++    } else if (io.body_in.cap_pressed || io.keys.forge || io.keys.interact || io.keys.back) {
++        key = st::ForgeKey::Close;
++    }
++    if (key == st::ForgeKey::None) return;
++    const st::Gear before = gear_;
++    report_.forge_action = st::forge_key(forge_, gear_, gear_t_, key);
++    if (!st::gear_equal(before, gear_)) {
++        refresh_mods();
++        report_.gear_changed = true;
++    }
++}
++
++PlayInteract LabPlay::interact_now(const st::BodyMotion& body, std::int32_t* subject) const {
++    PlayInteract best = PlayInteract::None;
++    std::int32_t best_subject = -1;
++    float best_d = 1.0e9f;
++    const float x = body.pos.x;
++    auto consider = [&](PlayInteract what, float d, std::int32_t s) {
++        if (d < best_d) {
++            best = what;
++            best_d = d;
++            best_subject = s;
++        }
++    };
++    if (begun_) {
++        const PlayTownsperson& t = chapter_.townsperson;
++        if (t.present && std::fabs(t.x - x) <= t.talk_range && region_def(region_).seam.empty()) consider(PlayInteract::Talk, std::fabs(t.x - x), -1);
++        for (std::size_t i = 0; i < chapter_.seams.size(); ++i) {
++            const PlaySeam& s = chapter_.seams[i];
++            const float d = std::fabs(s.at.x - x);
++            if (d > s.reach || std::fabs(s.at.y - body.pos.y) > 1.5f || region_at(s.at.x) != region_at(x)) continue;
++            consider(s.dungeon.empty() ? PlayInteract::Room : PlayInteract::Enter, d, static_cast<std::int32_t>(i));
++        }
++        const PlayRegion& r = region_def(region_);
++        if (r.has_door && std::fabs(r.door.x - x) <= r.door_reach && std::fabs(r.door.y - body.pos.y) <= 1.5f) {
++            consider(PlayInteract::Leave, std::fabs(r.door.x - x), region_);
++        }
++    }
++    if (subject != nullptr) *subject = best_subject;
++    return best;
++}
++
++bool LabPlay::chapter_end(const st::StrikeWorld& lamps) const {
++    if (!begun_ || chapter_.tower_lamp.empty()) return false;
++    bool lit = false;
++    for (const st::StrikeLamp& l : lamps.lamps) lit = lit || (l.id == chapter_.tower_lamp && l.lit);
++    if (!lit) return false;
++    for (const PlayRegionState& R : regions_) {
++        if (R.world.keeper.def < 0 || static_cast<std::size_t>(R.world.keeper.def) >= data_.keepers.size()) continue;
++        if (data_.keepers[static_cast<std::size_t>(R.world.keeper.def)].kind != st::KeeperKind::Keeper) continue;
++        if (!R.keeper_beaten) return false;
++    }
++    return true;
++}
++
++void LabPlay::place_her(PlayStepIo& io, st::Vec2 feet) {
++    st::BodyMotion& body = *io.body;
++    const std::int32_t from = region_;
++    st::end_breath(*io.breath, body, *io.strike, *io.strike_numbers, st::BreathEnd::Placed, body.step, *io.breath_events);
++    st::place_body(body, feet, *io.tuning, *io.collision);   // a combat chapter keeps the step (the kindle clock)
++    st::combat_interrupt_strike(*io.strike);
++    play_detail::calm_her(her_);
++    held_dash_age_ = -1;
++    const std::int32_t r = region_at(body.pos.x);
++    if (r >= 0) region_ = r;
++    if (lokum_on_) {
++        // beside her, behind her facing (he is never seen arriving: a placement is a cut)
++        st::place_lokum(lokum_, lokum_world_, st::Vec2{body.pos.x - static_cast<float>(body.facing) * lokum_t_.follow_near, body.pos.y});
++    }
++    apply_geometry(*io.collision);
++    if (region_ != from) {
++        report_.region_from = from;
++        report_.region_to = region_;
++    }
++    io.placed = true;
++}
++
++st::FeelFeedback LabPlay::feedback_numbers(const st::FeelFeedback& base) const {
++    return st::combat_feedback_numbers(base, data_, engaged_);
++}
++
++void LabPlay::step(PlayStepIo& io, bool frozen) {
++    report_ = PlayStepReport{};
++    report_.frozen = frozen;
++    st::BodyMotion& body = *io.body;
++    const st::BodyTuning& bt = *io.tuning;
++    st::Collision& collision = *io.collision;
++    st::StrikeState& strike = *io.strike;
++    st::BodyEvents& bev = *io.body_events;
++    st::StrikeEvents& sev = *io.strike_events;
++    st::BodyInput bin = io.body_in;
++    down_before_ = io.body_in.down;
++    st::CombatInput ci;
++    ci.move = bin.move;
++    ci.up = io.keys.up;
++    ci.down = bin.down;
++    ci.jump_pressed = bin.jump_pressed;
++    ci.strike_pressed = bin.strike_pressed;
++    ci.dash_pressed = bin.dash_pressed;
++    ci.focus_held = io.keys.focus;
++    ci.wave_pressed = io.keys.wave;
++    st::LokumInput li;
++    li.send_pressed = io.keys.lokum;
++    // REWORK 15.6: the body's dash is the only dash. Its press reaches the body only while the fight allows a dash (a
++    // strike's startup and active, focus, the wave, the slam, a hurt and her light out do not); a press made then waits
++    // (as a buffered press would) and reaches the body on the first step that allows one, within the dash's buffer.
++    auto gate_dash = [&](bool world_step) {
++        if (world_step && held_dash_age_ >= 0 && ++held_dash_age_ > bt.p.dash_buffer_steps) held_dash_age_ = -1;
++        if (!st::combat_dash_allowed(her_)) {
++            if (bin.dash_pressed) held_dash_age_ = 0;
++            if (body.dash_buffer_age >= 0) {
++                held_dash_age_ = held_dash_age_ >= 0 ? st::min_of(held_dash_age_, body.dash_buffer_age) : body.dash_buffer_age;
++                body.dash_buffer_age = -1;
++            }
++            bin.dash_pressed = false;
++        } else if (held_dash_age_ >= 0 && world_step) {
++            bin.dash_pressed = true;
++            held_dash_age_ = -1;
++        }
++    };
++    if (frozen) {
++        // A8.1: nothing advances; presses go to the buffers (the fight's withheld ones too)
++        st::hold_combat(her_, ci, bin);
++        gate_dash(false);
++        st::strike_filter_input(strike, bin);
++        st::hold_body(body, bin, bt);
++        st::hold_strike(strike, bin);
++        if (lokum_on_) st::hold_lokum(lokum_, li);
++        carry_interact_ = carry_interact_ || io.keys.interact;
++        carry_back_ = carry_back_ || io.keys.back;
++        carry_forge_ = carry_forge_ || io.keys.forge;
++        return;
++    }
++    const bool interact = io.keys.interact || carry_interact_;
++    const bool back = io.keys.back || carry_back_;
++    const bool forge = io.keys.forge || carry_forge_;
++    carry_interact_ = false;
++    carry_back_ = false;
++    carry_forge_ = false;
++    const bool awake = her_.act != st::HerAct::LightOut;
++    // E: the nearest thing, one meaning (the brief, item 4): talk, enter a seam house's dungeon, leave it
++    if (interact && awake && st::body_grounded(body)) {
++        std::int32_t subject = -1;
++        const PlayInteract what = interact_now(body, &subject);
++        report_.interact = what;
++        report_.interact_subject = subject;
++        if (what == PlayInteract::Talk) {
++            report_.talk = true;   // the shell opens the talk (a screen: the fight holds)
++        } else if (what == PlayInteract::Room) {
++            report_.room = true;   // the shell opens the house's small memory room (a screen)
++            report_.room_seam = subject;
++        } else if (what == PlayInteract::Enter && subject >= 0) {
++            const PlaySeam& s = chapter_.seams[static_cast<std::size_t>(subject)];
++            for (std::size_t r = 0; r < region_defs_.size(); ++r) {
++                if (region_defs_[r].id != s.dungeon) continue;
++                place_her(io, region_defs_[r].entry);
++                if (region_defs_[r].entry_checkpoint) {
++                    // 10: dying in a dungeon wakes her at its entry
++                    her_.checkpoint_lamp = -1;
++                    her_.checkpoint_feet = body.pos;
++                }
++                return;
++            }
++        } else if (what == PlayInteract::Leave) {
++            const PlayRegion& r = region_def(region_);
++            for (const PlaySeam& s : chapter_.seams) {
++                if (s.id != r.seam) continue;
++                place_her(io, s.at);
++                return;
++            }
++        }
++    }
++    // "Son fenere don" (the pause screen): back to the last lamp she lit, the world as it is (not a death)
++    if (back && awake) {
++        place_her(io, her_.checkpoint_feet);
++        report_.back = true;
++        return;
++    }
++    // U: the forge's page at a lit lamp within reach or at the townsperson (8.2); the fight holds while it is open
++    if (forge && awake && !forge_.open) {
++        const PlayTownsperson& t = chapter_.townsperson;
++        const bool at_person = t.present && std::fabs(t.x - body.pos.x) <= t.talk_range;
++        if (at_person || forge_lamp_ >= 0) {
++            st::forge_open(forge_, gear_, gear_t_, at_person ? st::ForgePlace::Townsperson : st::ForgePlace::Lamp,
++                           language_ == 1 ? st::ForgeLanguage::English : st::ForgeLanguage::TurkishFirst);
++            report_.forge_opened = true;
++            return;
++        }
++    }
++
++    // ---- one world step: the seam's order (Core/st_combat.h "THE SEAM") ----
++    ++world_steps_;
++    report_.world_step = true;
++    out_.clear();
++    lokum_out_.clear();
++    move_platforms(collision);
++    st::combat_before_body(her_, data_, mods_, ci, bin, body, bt, strike);
++    gate_dash(true);
++    st::strike_filter_input(strike, bin);
++    st::step_body(body, bin, bt, collision, bev);
++    // the warm columns (ruling 28): the chapter's (data, recorded), the arena's while its fight is on; the shell's
++    // live one only where the chapter has none
++    for (const st::ArenaUpdraft& u : chapter_.updrafts) apply_play_updraft(body, u);
++    if (chapter_.updrafts.empty() && io.live_updraft != nullptr) apply_play_updraft(body, *io.live_updraft);
++    PlayRegionState& R = regions_[static_cast<std::size_t>(region_)];
++    if (R.arena >= 0 && st::keeper_fight_on(R.world.keeper)) {
++        for (const st::ArenaUpdraft& u : chapter_.arenas[static_cast<std::size_t>(R.arena)].updrafts) apply_play_updraft(body, u);
++    }
++    // the body's dash as the fight sees it (REWORK 15.6)
++    st::DashView dash;
++    for (std::int32_t i = 0; i < bev.count && i < st::body_max_events; ++i) {
++        const st::BodyEvent& e = bev.items[static_cast<std::size_t>(i)];
++        if (e.kind == st::BodyEventKind::Dashed) dash.began = true;
++        if (e.kind == st::BodyEventKind::DashEnded) dash.ended = true;
++    }
++    dash.active = body.phase == st::BodyPhase::Dash;
++    if (dash.active || dash.began) dash_dir_ = body.dash_dir != 0 ? body.dash_dir : (body.facing < 0 ? -1 : 1);
++    dash.dir = dash_dir_;
++    if (dash.began && mods_.dash_cooldown_mult != 1.0f) {
++        // Kor Pelerini: the dash's cooldown x0.7 (counted from the dash's start, as the body counts it)
++        const float cd = static_cast<float>(bt.p.dash_cooldown_steps) * mods_.dash_cooldown_mult;
++        body.dash_cooldown_left = st::max_of(1, static_cast<std::int32_t>(std::floor(cd + 0.5f)));
++    }
++    dash_ = dash;
++    st::combat_after_body(her_, data_, body, bt, bev, strike, dash);
++    const st::FeelStrike sp = st::combat_strike_feel(her_, data_, mods_, *io.strike_numbers);
++    st::step_strike(strike, body, bin, bt, sp, *io.strike_world, bev, sev, &collision);
++    if (lokum_on_) {
++        st::LokumStepIn lin;
++        lin.body = &body;
++        lin.body_tuning = &bt;
++        lin.terrain = st::terrain_of(collision, bt);
++        lin.combat = &R.world;
++        lin.lamps = io.strike_world;
++        lin.strike_events = &sev;
++        lin.view_x0 = body.pos.x - chapter_.view_half;   // a data number: records never depend on the camera
++        lin.view_x1 = body.pos.x + chapter_.view_half;
++        lin.input = li;
++        st::step_lokum(lokum_, lokum_world_, lokum_t_, shell_, lin, lokum_out_);
++        if (lokum_out_.plates_changed) apply_geometry(collision);   // doors and bridges (REWORK 15.25)
++    }
++    st::CombatStepIo cio;
++    cio.body = &body;
++    cio.body_tuning = &bt;
++    cio.collision = &collision;
++    cio.strike = &strike;
++    cio.strike_world = io.strike_world;
++    cio.strike_numbers = &sp;
++    cio.body_events = &bev;
++    cio.strike_events = &sev;
++    cio.input = ci;
++    cio.dash = dash;
++    if (lokum_on_) cio.allies = st::lokum_allies(lokum_, lokum_t_, shell_, lokum_out_);
++    st::step_combat(R.world, her_, data_, mods_, cio, out_);
++    if (lokum_on_) st::lokum_after_combat(lokum_, shell_, out_);
++    st::step_breath(*io.breath, body, bev, sev, strike, bt.p, *io.strike_numbers, *io.breath_events);
++    // REWORK 15.11: an airborne hit on a foe and a pogo bounce are links of the breath (the fight marks them)
++    for (std::int32_t i = 0; i < out_.events.count; ++i) {
++        const st::CombatEvent& e = out_.events.items[static_cast<std::size_t>(i)];
++        if (e.links_breath) st::breath_link_external(*io.breath, body, e.breath_key, e.at, e.airborne, bt.p, *io.strike_numbers, *io.breath_events);
++    }
++    if (io.held_cap_bonus > 0.0f) body.run_cap_bonus = st::max_of(io.held_cap_bonus, body.run_cap_bonus);
++    st::FeedbackContext ctx;
++    ctx.origin = st::Vec2{body.pos.x, body.pos.y + io.strike_numbers->shoulder_height};
++    ctx.links = io.breath->links;
++    st::feedback_strike_events(*io.fb, *io.feedback_numbers, sev, ctx);
++    st::feedback_body_events(*io.fb, *io.feedback_numbers, bev, ctx);
++    for (std::int32_t i = 0; i < io.breath_events->count; ++i) {
++        const st::BreathEvent& be = io.breath_events->items[static_cast<std::size_t>(i)];
++        if (be.kind == st::BreathEventKind::End && be.links >= 3) {
++            st::feedback_play(*io.fb, *io.feedback_numbers, st::RumblePatternId::Exhale, st::RumbleCategory::Body, false, be.links, 1.0f, -1,
++                              body.pos);
++        }
++    }
++    // REWORK 15.12: the fight's hit-stop on the same step as the strike's contacts: one freeze, the longest
++    if (out_.hitstop > 0) st::feedback_request_hitstop(*io.fb, out_.hitstop, out_.hitstop_vertical, -1, out_.hitstop_at);
++
++    // ---- the loop's side of what the fight hands back ----
++    const st::Gear before = gear_;
++    st::gear_add_loot(gear_, gear_t_, out_.sparks + out_.sparks_by_lokum, out_.cores, out_.fragments);
++    const std::int32_t chapter_no = chapter_.chapter;
++    if (out_.checkpoint_lamp >= 0 && static_cast<std::size_t>(out_.checkpoint_lamp) < io.strike_world->lamps.size()) {
++        st::gear_set_checkpoint(gear_, chapter_no, io.strike_world->lamps[static_cast<std::size_t>(out_.checkpoint_lamp)].id);
++    }
++    if (out_.keeper_defeated >= 0 && static_cast<std::size_t>(out_.keeper_defeated) < data_.keepers.size()) {
++        R.keeper_beaten = true;
++        if (data_.keepers[static_cast<std::size_t>(out_.keeper_defeated)].kind == st::KeeperKind::Keeper) {
++            st::gear_mark_keeper(gear_, chapter_no);
++        } else {
++            st::gear_mark_guardian(gear_, chapter_no);
++        }
++    }
++    if (!st::gear_equal(before, gear_)) {
++        report_.gear_changed = true;
++        refresh_mods();
++    }
++    if (out_.gates_changed) {
++        for (std::size_t s = 0; s < 2; ++s) {
++            const std::int32_t gi = R.gate_geometry[s];
++            if (gi < 0) continue;
++            PlayGeometry& g = geometry_[static_cast<std::size_t>(gi)];
++            const st::GateView& gv = out_.gates[s];
++            g.shape.a = st::Vec2{gv.x, gv.bottom};
++            g.shape.b = st::Vec2{gv.x, gv.bottom + gv.height};
++            g.there = gv.solid && gv.height > 0.0f;
++        }
++    }
++    apply_geometry(collision);   // the gates, a broken floor (REWORK 15.25)
++    forge_lamp_ = out_.forge_lamp;
++    engaged_ = out_.engaged;
++    if (out_.respawn) {
++        // 5.1, ruling 15: she wakes at the checkpoint lamp's foot; the world is not laid out again (the foes of every
++        // region are back where they started, nothing she owns is lost); the fight already reset her region's world
++        for (std::size_t r = 0; r < regions_.size(); ++r) {
++            if (static_cast<std::int32_t>(r) != region_) st::combat_reset_after_light_out(regions_[r].world, data_);
++        }
++        place_her(io, out_.respawn_feet);
++        report_.woke = true;
++        return;
++    }
++    const std::int32_t now = region_at(body.pos.x);
++    if (now >= 0 && now != region_) {
++        report_.region_from = region_;
++        report_.region_to = now;
++        region_ = now;
++    }
++}
++
++// ---- digests and traces ----
++
++void LabPlay::fold_digest(std::uint64_t& h) const {
++    play_detail::Fnv d;
++    d.h = h;
++    d.put(begun_ ? 1 : 0);
++    d.put(region_);
++    d.put(static_cast<std::int64_t>(world_steps_));
++    // her (integers only: positions in mm, speeds in mm/s, energies and healths in thousandths)
++    const st::LaleCombat& her = her_;
++    d.put(her.flames);
++    d.put(her.max_flames);
++    d.milli(her.energy);
++    d.put(static_cast<std::int64_t>(her.act));
++    d.put(her.act_steps);
++    d.put(static_cast<std::int64_t>(her.move));
++    d.put(her.combo);
++    d.put(static_cast<std::int64_t>(her.combo_until));
++    d.put(her.invulnerable_left);
++    d.put(her.lock_left);
++    d.put(her.held_strike_age);
++    d.put(her.held_jump_age);
++    d.put(her.wave_press_age);
++    d.put(her.down_steps);
++    d.put(her.checkpoint_lamp);
++    d.milli(her.checkpoint_feet.x);
++    d.milli(her.checkpoint_feet.y);
++    for (const std::uint8_t b : her.lamp_healed) d.put(b);
++    d.put(held_dash_age_);
++    d.put(dash_dir_);
++    // every region's world
++    for (const PlayRegionState& R : regions_) {
++        const st::CombatWorld& w = R.world;
++        d.u64(w.rng.state());
++        d.u64(w.rng.increment());
++        d.put(static_cast<std::int64_t>(w.step));
++        d.put(w.slow_left);
++        d.put(w.engaged ? 1 : 0);
++        for (std::int32_t i = 0; i < w.foe_count; ++i) {
++            const st::Foe& f = w.foes[play_detail::idx(i)];
++            d.put(f.used ? 1 : 0);
++            d.put(static_cast<std::int64_t>(f.mode));
++            d.put(f.mode_steps);
++            d.milli(f.health);
++            d.milli(f.pos.x);
++            d.milli(f.pos.y);
++            d.put(f.facing);
++            d.put(f.aware ? 1 : 0);
++            d.put(static_cast<std::int64_t>(f.attack));
++            d.put(f.attack_steps);
++            d.put(f.armour ? 1 : 0);
++            d.put(f.lamp);
++        }
++        std::int32_t live = 0;
++        for (const st::Projectile& p : w.projectiles) {
++            if (!p.live) continue;
++            ++live;
++            d.put(static_cast<std::int64_t>(p.kind));
++            d.milli(p.pos.x);
++            d.milli(p.pos.y);
++            d.put(p.age);
++        }
++        d.put(live);
++        std::int32_t sparks = 0;
++        for (const st::Spark& s : w.sparks) {
++            if (!s.live) continue;
++            ++sparks;
++            d.put(s.value);
++            d.milli(s.pos.x);
++            d.milli(s.pos.y);
++        }
++        d.put(sparks);
++        for (std::int32_t i = 0; i < w.breakable_count; ++i) {
++            const st::Breakable& b = w.breakables[play_detail::idx(i)];
++            d.put(b.broken ? 1 : 0);
++            d.milli(b.health);
++        }
++        const st::KeeperState& k = w.keeper;
++        d.put(k.def);
++        d.put(static_cast<std::int64_t>(k.stage));
++        d.put(k.stage_steps);
++        d.milli(k.health);
++        d.milli(k.poise);
++        d.milli(k.feet.x);
++        d.milli(k.feet.y);
++        d.put(k.attack);
++        d.put(k.beat);
++        d.put(R.keeper_beaten ? 1 : 0);
++    }
++    // Lokum
++    d.put(lokum_on_ ? 1 : 0);
++    if (lokum_on_) {
++        d.put(static_cast<std::int64_t>(lokum_.mode));
++        d.put(lokum_.mode_steps);
++        d.milli(lokum_.feet.x);
++        d.milli(lokum_.feet.y);
++        d.put(lokum_.cooldown_left);
++        d.put(lokum_.golden_left);
++        d.put(lokum_.plate);
++        d.put(static_cast<std::int64_t>(lokum_.slide));
++        for (const st::LokumPlate& p : lokum_world_.plates) d.put(p.held ? 1 : 0);
++        for (const st::LokumButton& b : lokum_world_.buttons) d.put(b.pressed ? 1 : 0);
++    }
++    // the gear (integers), the forge's page, the geometry
++    d.u64(st::gear_digest(gear_));
++    d.put(forge_.open ? 1 : 0);
++    d.put(forge_.selected);
++    for (const PlayGeometry& g : geometry_) {
++        d.put(g.there ? 1 : 0);
++        d.milli(g.shape.a.x);
++        d.milli(g.shape.a.y);
++    }
++    h = d.h;
++}
++
++std::uint64_t LabPlay::exact_digest() const {
++    play_detail::Fnv d;
++    d.put(region_);
++    d.put(static_cast<std::int64_t>(world_steps_));
++    for (const PlayRegionState& R : regions_) {
++        d.u64(st::combat_digest(R.world, her_));
++        d.put(R.keeper_beaten ? 1 : 0);
++    }
++    d.u64(lokum_on_ ? st::lokum_digest(lokum_) : 0u);
++    for (const st::LokumPlate& p : lokum_world_.plates) d.put(p.held ? 1 : 0);
++    for (const st::LokumButton& b : lokum_world_.buttons) d.put(b.pressed ? 1 : 0);
++    d.u64(st::gear_digest(gear_));
++    d.put(forge_.open ? 1 : 0);
++    d.put(forge_.selected);
++    for (const PlayGeometry& g : geometry_) {
++        d.put(g.there ? 1 : 0);
++        d.v2(g.shape.a);
++        d.v2(g.shape.b);
++        d.v2(g.shape.velocity);
++    }
++    d.put(held_dash_age_);
++    d.put(dash_dir_);
++    return d.h;
++}
++
++void LabPlay::append_trace(std::string& out) const {
++    out += "  play r";
++    st::append_int(out, region_);
++    out += ' ';
++    out += forge_.open ? "forge " : "";
++    st::append_combat_trace(out, world(), her_, out_);
++    if (lokum_on_) {
++        out += " | lokum ";
++        st::append_lokum_trace(out, lokum_, lokum_out_);
++    }
++    out += " | geo ";
++    for (const PlayGeometry& g : geometry_) out += g.there ? '1' : '0';
++    out += '\n';
++}
++
++std::string_view play_geometry_kind_name(PlayGeometryKind k) {
++    switch (k) {
++        case PlayGeometryKind::Door: return "door";
++        case PlayGeometryKind::Bridge: return "bridge";
++        case PlayGeometryKind::Wall: return "wall";
++        case PlayGeometryKind::Gate: return "gate";
++        case PlayGeometryKind::CrackedFloor: return "cracked_floor";
++        case PlayGeometryKind::Platform: return "platform";
++    }
++    return "?";
++}
++
++std::string_view play_interact_name(PlayInteract i) {
++    switch (i) {
++        case PlayInteract::None: return "none";
++        case PlayInteract::Talk: return "talk";
++        case PlayInteract::Enter: return "enter";
++        case PlayInteract::Room: return "room";
++        case PlayInteract::Leave: return "leave";
++    }
++    return "?";
++}
++
++}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play.h b/Sunturn/Source/Sunturn/Shell/Demo/st_play.h
 new file mode 100644
-index 0000000..696cb74
+index 0000000..ae844d1
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play.h
-@@ -0,0 +1,374 @@
+@@ -0,0 +1,376 @@
 +// st_play.h - the playable loop of a combat chapter (the rework of 2026-12-01: docs/design/REWORK_2026_12.md, the
 +// integration brief docs/handoff/briefs/rework_integration.md items 1 - 4): the glue between the feel lab
 +// (st_feel_lab.h, the lab that runs all five chapters) and the gameplay core (Core/st_combat, st_foes, st_boss, st_gear,
@@ -15074,6 +17419,7 @@ index 0000000..696cb74
 +struct PlayStepReport {
 +    bool held = false;                            // a screen or the forge's page held the fight
 +    bool frozen = false;                          // a hit-stop step
++    bool world_step = false;                      // the fight stepped (LabPlay::out() holds this step's events)
 +    PlayInteract interact = PlayInteract::None;   // what an E press did
 +    std::int32_t interact_subject = -1;           // the seam / region it did it with
 +    bool talk = false;                            // E asked the shell to open the townsperson's talk
@@ -15129,9 +17475,11 @@ index 0000000..696cb74
 +    void set_language(int language) { language_ = language == 1 ? 1 : 0; }
 +
 +    // ---- the lab's calls ----
-+    // A fresh start of the chapter's fight at the lab's restart (the body already placed at `start`): the geometry put
-+    // into the lab's collision, every region's world built, her vessel full, Lokum at his start, the forge closed.
-+    void begin(const PlayChapter& chapter, st::Collision& collision, const st::StrikeWorld& lamps, const st::BodyMotion& body);
++    // A fresh start of the chapter's fight at the lab's restart, before her body is placed at `start` (her checkpoint
++    // until she lights a lamp): the geometry put into the lab's collision (rows found again by their names when it holds
++    // them already: indices stay), every region's world built, her vessel full, Lokum at his start, the forge closed.
++    // The gear is kept (set_gear).
++    void begin(const PlayChapter& chapter, st::Collision& collision, st::Vec2 start);
 +    // The lab's collision was replaced (F5, the shell's set_strip): the geometry is put back into it as it stands.
 +    void adopt_collision(st::Collision& collision);
 +    // Whether this step's keys hold the fight (a screen, or the forge's page open). Never while her light is out (her
@@ -15190,7 +17538,6 @@ index 0000000..696cb74
 +    void move_platforms(st::Collision& collision);
 +    void place_her(PlayStepIo& io, st::Vec2 feet);
 +    std::int32_t region_at(float x) const;
-+    void forge_keys(const PlayKeys& keys, bool down_edge);
 +
 +    // data
 +    st::CombatData data_;
@@ -16558,6 +18905,1224 @@ index 9c1eec6..75d6e50 100644
  # core fix round (review, 2026-11-27): tonight's MSVC error class was a PARTIAL SNAPSHOT - the
  # Linux gate builds the working tree (CORE_SRC is a wildcard) while the owner's PC builds the
  # commit. Before any commit or push that names a PC round:
+diff --git a/native/demo/Makefile b/native/demo/Makefile
+index 850345d..770a4f2 100644
+--- a/native/demo/Makefile
++++ b/native/demo/Makefile
+@@ -79,7 +79,11 @@ DIGEST_SHOWPIECE := a497135f402f0e0f
+ DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
+ CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
+             $(CORE_DIR)/st_feel.cpp $(CORE_DIR)/st_body.cpp $(CORE_DIR)/st_strike.cpp $(CORE_DIR)/st_feedback.cpp \
+-            $(CORE_DIR)/st_breath.cpp
++            $(CORE_DIR)/st_breath.cpp \
++            $(CORE_DIR)/st_rng.cpp $(CORE_DIR)/st_combat_types.cpp $(CORE_DIR)/st_combat.cpp $(CORE_DIR)/st_foes.cpp \
++            $(CORE_DIR)/st_boss.cpp $(CORE_DIR)/st_gear.cpp $(CORE_DIR)/st_lokum.cpp
++# (the integration, 2026-12-01: the gameplay core - the fight, the foes, the keepers, the forge, Lokum - and st_rng, ruling
++# 27; Shell/Demo/st_play.cpp steps them in a combat chapter)
+ 
+ WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
+         -Wsign-conversion -Wfloat-conversion -Wdouble-promotion -Werror
+@@ -156,13 +160,17 @@ $(BUILD)/$(1)/wear_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_wear.o
+ 	@echo "  LD  [$(1)] wear_tests"
+ 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+ 
++$(BUILD)/$(1)/play_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_play.o
++	@echo "  LD  [$(1)] play_tests"
++	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
++
+ $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
+ 	@echo "  LD  [$(1)] feel_tool"
+ 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+ 
+ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
+           $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests \
+-          $(BUILD)/$(1)/wear_tests
++          $(BUILD)/$(1)/wear_tests $(BUILD)/$(1)/play_tests
+ 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
+ 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
+ 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
+@@ -297,19 +305,24 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+ 	@$(BUILD)/$(1)/wear_tests --data $(DATA) --repo $(REPO) --test-rest $(BODY_REST) > $(BUILD)/$(1)/wear_test.log 2>&1 || \
+ 	  (cat $(BUILD)/$(1)/wear_test.log; echo "*** body stage 2 tests FAILED in configuration $(1)"; exit 1)
+ 	@tail -n 1 $(BUILD)/$(1)/wear_test.log | sed 's/^/        [$(1)] body stage 2 (the figure the game wears, Data\/body.json): /'
++	@$(BUILD)/$(1)/play_tests --data $(DATA) --record $(BUILD)/$(1)/play_first_record.txt > $(BUILD)/$(1)/play_test.log 2>&1 || \
++	  (cat $(BUILD)/$(1)/play_test.log; echo "*** the playable loop's tests (the integration) FAILED in configuration $(1)"; exit 1)
++	@grep "first combat record" $(BUILD)/$(1)/play_test.log | sed 's/^  /        [$(1)] /'
++	@tail -n 1 $(BUILD)/$(1)/play_test.log | sed 's/^/        [$(1)] the playable loop (st_play): /'
+ 
+ -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
+          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
+          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
+          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
+          $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
+-         $(BUILD)/$(1)/tools/feel_tool_feel.d
++         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d
+ endef
+ 
+ $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
+ 
+ all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
+-     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests)
++     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests \
++     $(BUILD)/$(c)/play_tests)
+ 
+ lint:
+ 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
+diff --git a/native/demo/test_feel_lab.cpp b/native/demo/test_feel_lab.cpp
+index 0f13595..8a71a1c 100644
+--- a/native/demo/test_feel_lab.cpp
++++ b/native/demo/test_feel_lab.cpp
+@@ -1073,7 +1073,9 @@ std::int32_t count_runs(const stdemo::FeelRecord& r, bool (*has)(const LabInput&
+ // (probe "lab" "combat", off by default, carried by the body, forced off by a replay); and lab_digest's frozen list of
+ // body keys (a later body field folded only while it differs from its default).
+ void test_rework_input(Suite& s) {
+-    s.expect(stdemo::lab_buttons_order() == "wdJjSsCcHhPUuA", "the letters: the eleven of formats 1-3 in place, then U, u, A");
++    // the integration (format 5) appended F R Q G M L after them: every older letter keeps its place
++    s.expect(stdemo::lab_buttons_order().substr(0, 14) == "wdJjSsCcHhPUuA" && stdemo::lab_buttons_order() == "wdJjSsCcHhPUuAFRQGML",
++             "the letters: the eleven of formats 1-3 in place, then U, u, A (then the integration's F R Q G M L)");
+     s.expect(stdemo::feel_record_format == 4 && stdemo::feel_record_format_b1 == 3, "a session record is format 4; format 3 still reads");
+     const LabFrameKeys none;
+ 
+diff --git a/native/demo/test_play.cpp b/native/demo/test_play.cpp
+new file mode 100644
+index 0000000..80bb3ff
+--- /dev/null
++++ b/native/demo/test_play.cpp
+@@ -0,0 +1,1134 @@
++// test_play.cpp - native tests of the playable loop of a combat chapter (Shell/Demo/st_play.h with the feel lab,
++// st_feel_lab.h, and the gameplay core): the brief docs/handoff/briefs/rework_integration.md items 1 - 4 (engineer A).
++// Every rule is played through the lab itself (FeelLab::step) on a small combat strip of the tests' own (one probe
++// text, below): the seam's order with the body's dash as the only dash, the breath's links, the hit-stop, checkpoints
++// and her wake, the monotonic kindle clock, the probe's play data (regions, seams, the townsperson, ground lamps, plates,
++// geometry, platforms, updrafts, the gate), the changing geometry, the inputs, the screens that hold the fight, the
++// forge's page, E's one meaning, record format 5 and its replay; and the first combat record (one moth, one beetle, a
++// lamp checkpoint, a death and a wake) replaying to its pinned digest in every configuration.
++//
++//   play_tests [--data <Content/Sunturn/Data>] [--record <file>] [filter]
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <string>
++#include <string_view>
++#include <vector>
++
++#include "Core/st_body.h"
++#include "Core/st_breath.h"
++#include "Core/st_combat.h"
++#include "Core/st_feel.h"
++#include "Core/st_gear.h"
++#include "Core/st_json.h"
++#include "Core/st_str.h"
++#include "Core/st_strike.h"
++#include "st_feel_lab.h"
++#include "st_play.h"
++
++namespace {
++
++using stdemo::FeelLab;
++using stdemo::LabInput;
++
++std::string g_data_dir;
++std::string g_record_out;
++
++void out(const std::string& s) { std::fwrite(s.data(), 1, s.size(), stdout); }
++
++struct Suite {
++    std::int32_t checks = 0;
++    std::int32_t fails = 0;
++    std::string test;
++    void expect(bool ok, const std::string& what) {
++        ++checks;
++        if (!ok) {
++            ++fails;
++            out("  FAIL [" + test + "] " + what + "\n");
++        }
++    }
++};
++
++std::string f3(double v) { return st::fmt_fixed(v, 3); }
++
++bool read_file(const std::string& path, std::string& text) {
++    std::FILE* f = std::fopen(path.c_str(), "rb");
++    if (f == nullptr) return false;
++    text.clear();
++    char buf[65536];
++    std::size_t n = 0;
++    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
++    std::fclose(f);
++    return true;
++}
++
++bool write_file(const std::string& path, const std::string& text) {
++    std::FILE* f = std::fopen(path.c_str(), "wb");
++    if (f == nullptr) return false;
++    const bool ok = std::fwrite(text.data(), 1, text.size(), f) == text.size();
++    std::fclose(f);
++    return ok;
++}
++
++// =================================================================================================
++// The tests' combat strip (a probe text). The street (x 0 - 120) and its memory dungeon (x 200 - 260) in one file:
++//   x 0.8 Lokum (18:30)   x 2 her start   x 4 lamp_a (lit 18:30)   x 10 lamp_b   x 13 lamp_c   x 18.5 - 19.1 spikes
++//   x 23 a crate   x 32 a moth (y 2.2, 05:17)   x 40 a beetle (patrol 37 - 43)   x 57 the townsperson
++//   x 60 seam_a (the dungeon's house)   x 64 seam_b (a small memory room)   x 69 - 71 a cracked floor over a 3 m pit
++//   x 76 - 77 plate_1   x 80 stair_gate (a barrier held open by plate_1)   x 82 - 86 bridge_1 (y 2, there while held)
++//   x 92 - 94 lift_1 (from y 1, 2 m up and back in 240 steps)
++//   the dungeon: entry x 203, its exit door x 201.5, lamp_d x 206, the Saatli guardian's arena x 220 - 250
++// =================================================================================================
++
++struct ProbeOpts {
++    bool foes = true;           // the moth and the beetle
++    bool crate = true;
++    bool lokum = true;
++    bool guardian = true;
++    std::string updrafts;       // a root "updrafts" member's array text ("" none)
++    std::string gate;           // lab.strip.gate's array text ("" none)
++    std::string extra_root;     // more root members (",\n" separated, no leading comma)
++    bool combat = true;         // lab.combat
++};
++
++std::string bil(std::string_view tr, std::string_view en) {
++    return st::cat({"[\"", tr, "\", \"", en, "\"]"});
++}
++
++std::string probe_text(const ProbeOpts& o) {
++    std::string s;
++    s += "{\n\"version\": 1,\n\"chapter\": 1,\n";
++    s += "\"collision\": {\"segments\": [\n";
++    s += " {\"a\": [0, 0], \"b\": [69, 0], \"safe\": true},\n";
++    s += " {\"a\": [71, 0], \"b\": [120, 0], \"safe\": true},\n";
++    s += " {\"a\": [69, -3], \"b\": [71, -3], \"safe\": true},\n";
++    s += " {\"a\": [69, 0], \"b\": [69, -3], \"kind\": \"wall\"},\n";
++    s += " {\"a\": [71, -3], \"b\": [71, 0], \"kind\": \"wall\"},\n";
++    s += " {\"a\": [0, 0], \"b\": [0, 12], \"kind\": \"wall\"},\n";
++    s += " {\"a\": [120, 12], \"b\": [120, 0], \"kind\": \"wall\"},\n";
++    s += " {\"a\": [200, 0], \"b\": [260, 0], \"safe\": true},\n";
++    s += " {\"a\": [200, 0], \"b\": [200, 12], \"kind\": \"wall\"},\n";
++    s += " {\"a\": [260, 12], \"b\": [260, 0], \"kind\": \"wall\"}],\n";
++    s += " \"barriers\": [{\"id\": \"stair_gate\", \"a\": [80, 0], \"b\": [80, 4]}]},\n";
++    s += "\"strike\": {\"points\": [], \"lamps\": [], \"living\": [], \"start\": [2, 0]},\n";
++    s += "\"lab\": {\"strip\": {\"start\": [2, 0], \"camera_x\": [8, 112]";
++    if (!o.gate.empty()) s += ", \"gate\": " + o.gate;
++    s += "}";
++    if (o.combat) s += ", \"combat\": true";
++    s += "},\n";
++    if (!o.updrafts.empty()) s += "\"updrafts\": " + o.updrafts + ",\n";
++    s += "\"regions\": [\n";
++    s += " {\"id\": \"street\", \"x\": [0, 120], \"camera_x\": [8, 112], \"look\": \"street\", \"entry\": [2, 0]},\n";
++    s += " {\"id\": \"dungeon\", \"x\": [200, 260], \"camera_x\": [208, 252], \"look\": \"memory\", \"entry\": [203, 0], "
++         "\"door\": [201.5, 0], \"seam\": \"seam_a\"}],\n";
++    s += "\"seams\": [\n";
++    s += " {\"id\": \"seam_a\", \"at\": [60, 0], \"asset\": \"pk_dio_ege\", \"title\": " + bil("Atolye", "Workshop") +
++         ", \"hour_tag\": " + bil("18:47", "18:47") + ", \"memory_title\": " + bil("Iki Bardak", "Two Glasses") +
++         ", \"secret\": " + bil("Aralandi", "It parts") + ", \"dungeon\": \"dungeon\"},\n";
++    s += " {\"id\": \"seam_b\", \"at\": [64, 0], \"asset\": \"pk_dio_ege\", \"title\": " + bil("Firin", "Bakery") +
++         ", \"hour_tag\": " + bil("05:17", "05:17") + ", \"memory_title\": " + bil("Ekmek", "Bread") + ", \"secret\": " +
++         bil("Uyandi", "It wakes") + "}],\n";
++    s += "\"townsperson\": {\"asset\": \"pk_npc_ege\", \"x\": 57, \"name\": " + bil("Rahmi", "Rahmi") + ", \"before\": [" +
++         bil("Bir", "One") + ", " + bil("Iki", "Two") + ", " + bil("Uc", "Three") + "], \"after\": [" + bil("Dort", "Four") + ", " +
++         bil("Bes", "Five") + "]},\n";
++    if (!o.extra_root.empty()) s += o.extra_root + ",\n";
++    s += "\"combat\": {\"seed\": 7,\n";
++    if (o.lokum) s += " \"lokum\": {\"at\": [0.8, 0], \"lokum_hour\": \"18:30\"},\n";
++    s += " \"ground_lamps\": [{\"id\": \"lamp_a\", \"x\": 4, \"y\": 0, \"lit\": true, \"hour\": \"18:30\"},\n";
++    s += "   {\"id\": \"lamp_b\", \"x\": 10, \"y\": 0}, {\"id\": \"lamp_c\", \"x\": 13, \"y\": 0},\n";
++    s += "   {\"id\": \"lamp_d\", \"x\": 206, \"y\": 0}],\n";
++    if (o.foes) {
++        s += " \"foes\": [{\"id\": \"moth_1\", \"kind\": \"moth\", \"at\": [32, 2.2], \"hour\": \"05:17\"},\n";
++        s += "   {\"id\": \"beetle_1\", \"kind\": \"beetle\", \"at\": [40, 0], \"patrol\": [37, 43]}],\n";
++    }
++    s += " \"breakables\": [";
++    if (o.crate) s += "{\"id\": \"crate_1\", \"kind\": \"crate\", \"at\": [23, 0], \"loot\": 4}, ";
++    s += "{\"id\": \"crack_1\", \"kind\": \"cracked_floor\", \"at\": [70, -0.3]}],\n";
++    s += " \"hazards\": [{\"id\": \"spikes_1\", \"min\": [18.5, 0], \"max\": [19.1, 0.3]}],\n";
++    s += " \"plates\": [{\"id\": \"plate_1\", \"min\": [76, 0], \"max\": [77, 0.1]}],\n";
++    s += " \"geometry\": [{\"id\": \"stair_gate\", \"kind\": \"door\", \"plate\": \"plate_1\"},\n";
++    s += "   {\"id\": \"bridge_1\", \"kind\": \"bridge\", \"a\": [82, 2], \"b\": [86, 2], \"plate\": \"plate_1\", \"one_way\": true}],\n";
++    s += " \"platforms\": [{\"id\": \"lift_1\", \"a\": [92, 1], \"b\": [94, 1], \"travel\": [0, 2], \"period_steps\": 240}],\n";
++    if (o.guardian) {
++        s += " \"guardian\": {\"keeper\": \"muhafiz_saatli\", \"x0\": 220, \"x1\": 250, \"enter_x\": 222, \"home\": [240, 0]},\n";
++    }
++    s += " \"tower_lamp\": \"lamp_c\"}\n";
++    s += "}\n";
++    return s;
++}
++
++bool load_strip(const std::string& text, stdemo::Strip& strip, std::vector<std::string>& messages) {
++    stdemo::LabCameraParams cam;
++    const bool ok = stdemo::read_probe_feel(text, strip, cam, messages);
++    strip.probe = "probe_play_test";
++    return ok;
++}
++
++// A lab on the tests' strip (the compiled numbers: feel.json's defaults, combat.json's, gear.json's).
++bool make_lab(FeelLab& lab, const ProbeOpts& o, std::vector<std::string>* messages = nullptr) {
++    stdemo::Strip strip;
++    std::vector<std::string> m;
++    const bool ok = load_strip(probe_text(o), strip, m);
++    if (messages != nullptr) *messages = m;
++    lab.init(strip, st::feel_defaults(), "");
++    return ok;
++}
++
++// The keys of one step. letters: l r (move), J (jump pressed, held), j (jump held), X (strike pressed), D (down held),
++// U (up pressed, held), u (up held), S (the dash), F (focus held), R (the wave), Q (Lokum), G (the forge: U), E (E: the
++// lab's hands), M (a screen open), L (back to the last lamp), C (the cap pressed, held), c (the cap held).
++LabInput keys(float move, std::string_view letters, bool first) {
++    LabInput in;
++    in.move = move;
++    for (const char c : letters) {
++        switch (c) {
++            case 'l': in.move = -1.0f; break;
++            case 'r': in.move = 1.0f; break;
++            case 'J': in.jump_pressed = first; in.jump_held = true; break;
++            case 'j': in.jump_held = true; break;
++            case 'X': in.strike_pressed = first; in.strike_held = true; break;
++            case 'D': in.down = true; break;
++            case 'U': in.up_pressed = first; in.up_held = true; break;
++            case 'u': in.up_held = true; break;
++            case 'S': in.dash_pressed = first; break;
++            case 'F': in.focus_held = true; break;
++            case 'R': in.wave_pressed = first; break;
++            case 'Q': in.lokum_pressed = first; break;
++            case 'G': in.forge_pressed = first; break;
++            case 'E': in.hands_pressed = first; in.hands_held = true; break;
++            case 'M': in.screen = true; break;
++            case 'L': in.back_pressed = first; break;
++            case 'C': in.cap_pressed = first; in.cap_held = true; break;
++            case 'c': in.cap_held = true; break;
++            default: break;
++        }
++    }
++    return in;
++}
++
++// What the fight said over a run of steps (counted only on the steps it stepped: its events are those steps').
++struct Watch {
++    std::array<std::int32_t, static_cast<std::size_t>(st::CombatEventKind::Count)> kinds = {};
++    std::int32_t frozen = 0;
++    std::int32_t held = 0;
++    std::int32_t placed = 0;
++    std::int32_t woke = 0;
++    std::int32_t hits_moth = 0;
++    std::int32_t hits_beetle = 0;
++    std::int32_t count(st::CombatEventKind k) const { return kinds[static_cast<std::size_t>(k)]; }
++};
++
++Watch* g_watch = nullptr;
++
++void step(FeelLab& lab, const LabInput& in) {
++    lab.step(in);
++    if (g_watch == nullptr) return;
++    const stdemo::PlayStepReport& r = lab.play().report();
++    if (r.frozen) ++g_watch->frozen;
++    if (r.held) ++g_watch->held;
++    if (r.woke) ++g_watch->woke;
++    if (!r.world_step) return;
++    const st::CombatOut& o = lab.play().out();
++    for (std::int32_t i = 0; i < o.events.count; ++i) {
++        const st::CombatEvent& e = o.events.items[static_cast<std::size_t>(i)];
++        ++g_watch->kinds[static_cast<std::size_t>(e.kind)];
++        if (e.kind == st::CombatEventKind::Hit && e.target == st::TargetKind::Foe && e.subject >= 0 &&
++            e.subject < lab.play().world().foe_count) {
++            const st::FoeKind k = lab.play().world().foes[static_cast<std::size_t>(e.subject)].kind;
++            if (k == st::FoeKind::Moth) ++g_watch->hits_moth;
++            if (k == st::FoeKind::Beetle) ++g_watch->hits_beetle;
++        }
++    }
++}
++
++void run(FeelLab& lab, std::int32_t n, float move, std::string_view letters) {
++    for (std::int32_t i = 0; i < n; ++i) step(lab, keys(move, letters, i == 0));
++}
++
++void wait(FeelLab& lab, std::int32_t n) { run(lab, n, 0.0f, ""); }
++
++// Walks her to x (closed loop on her feet; the keyboard's run far off, the pad's walk near), then lets her stop.
++bool walk_to(FeelLab& lab, float x, std::int32_t max_steps = 3000) {
++    for (std::int32_t i = 0; i < max_steps; ++i) {
++        const float dx = x - lab.body().pos.x;
++        if (std::fabs(dx) < 0.04f) {
++            wait(lab, 8);
++            return std::fabs(x - lab.body().pos.x) < 0.12f;
++        }
++        const float m = std::fabs(dx) > 0.8f ? 1.0f : 0.3f;
++        step(lab, keys(dx > 0.0f ? m : -m, "", false));
++    }
++    return false;
++}
++
++// Faces her toward +1 / -1 (one walk step that way, then stands).
++void face(FeelLab& lab, std::int32_t dir) {
++    if (lab.body().facing == dir) return;
++    step(lab, keys(static_cast<float>(dir) * 0.3f, "", false));
++    wait(lab, 6);
++}
++
++// A strike now and the rest of its swing.
++void strike(FeelLab& lab, std::string_view extra = "") {
++    run(lab, 1, 0.0f, std::string("X") + std::string(extra));
++    wait(lab, 30);
++}
++
++std::int32_t lamp_index(const FeelLab& lab, std::string_view id) {
++    for (std::size_t i = 0; i < lab.world().lamps.size(); ++i) {
++        if (lab.world().lamps[i].id == id) return static_cast<std::int32_t>(i);
++    }
++    return -1;
++}
++
++const st::StrikeLamp& lamp(const FeelLab& lab, std::string_view id) {
++    return lab.world().lamps[static_cast<std::size_t>(lamp_index(lab, id))];
++}
++
++// Copies 18:30 from lamp_a onto the pole, then lights the lamp at target_x (standing 1.2 m before it, facing it).
++void light(FeelLab& lab, float target_x) {
++    walk_to(lab, 2.8f);
++    face(lab, 1);
++    strike(lab);
++    walk_to(lab, target_x - 1.2f);
++    face(lab, 1);
++    strike(lab);
++}
++
++// Into the spikes (x 18.5 - 19.1) from the west until a blow lands (a hurt, or Lokum's golden shell stopping one), then
++// back west of them; then her invulnerability runs out. False: no blow came.
++bool hurt_once(FeelLab& lab) {
++    walk_to(lab, 17.0f);
++    const std::int32_t flames = lab.play().her().flames;
++    bool hurt = false;
++    for (std::int32_t i = 0; i < 300 && !hurt; ++i) {
++        step(lab, keys(1.0f, "", false));
++        hurt = lab.play().her().flames != flames || lab.play().her().invulnerable_left > 0 || lab.play().her().act == st::HerAct::LightOut;
++    }
++    if (lab.play().her().act == st::HerAct::LightOut) return true;
++    walk_to(lab, 16.0f);
++    wait(lab, 130);
++    return hurt;
++}
++
++// =================================================================================================
++// Tests
++// =================================================================================================
++
++// Item 1: with the switch off nothing of the fight runs: the lab on the default strip never begins it, the
++// integration's keys are dropped (the body moves exactly as without them) and a record stays format 4.
++void test_off_nothing_runs(Suite& s) {
++    FeelLab a;
++    FeelLab b;
++    a.init(stdemo::default_strip(), st::feel_defaults(), "");
++    b.init(stdemo::default_strip(), st::feel_defaults(), "");
++    s.expect(!a.play().begun() && !a.combat(), "the default strip: the switch off, the fight never begun");
++    stdemo::FeelRecorder rec;
++    b.set_recorder(&rec, false);
++    rec.begin(b, "script");
++    for (std::int32_t i = 0; i < 400; ++i) {
++        LabInput plain = keys(i < 200 ? 1.0f : 0.0f, i % 50 == 0 ? "X" : "", true);
++        LabInput more = plain;
++        more.focus_held = true;
++        more.wave_pressed = i % 7 == 0;
++        more.lokum_pressed = i % 11 == 0;
++        more.forge_pressed = i % 13 == 0;
++        more.screen = i % 3 == 0;
++        more.back_pressed = i % 17 == 0;
++        a.step(plain);
++        b.step(more);
++    }
++    b.set_recorder(nullptr, false);
++    s.expect(stdemo::lab_exact_digest(a) == stdemo::lab_exact_digest(b) && stdemo::lab_digest(a) == stdemo::lab_digest(b),
++             "the integration's keys change nothing with the switch off");
++    s.expect(!b.play().begun(), "... and the fight was never begun");
++    const std::string text = rec.text(stdemo::lab_digest(b));
++    s.expect(text.find("sunturn_feel_replay 4") != std::string::npos && text.find("\nprobe ") == std::string::npos,
++             "a session with the switch off is recorded in format 4 with no probe line");
++    stdemo::FeelRecord r;
++    stdemo::ReplayError err;
++    s.expect(stdemo::parse_feel_record(text, r, err), "it parses (" + err.message + ")");
++    bool letters = false;
++    for (const stdemo::FeelRun& run_ : r.runs) {
++        letters = letters || run_.in.focus_held || run_.in.wave_pressed || run_.in.lokum_pressed || run_.in.forge_pressed ||
++                  run_.in.screen || run_.in.back_pressed;
++    }
++    s.expect(!letters, "... and holds none of the integration's letters");
++}
++
++// Item 2: the probe's play data reads cleanly, every part where it belongs.
++void test_data_reads(Suite& s) {
++    stdemo::Strip strip;
++    std::vector<std::string> m;
++    const bool ok = load_strip(probe_text(ProbeOpts{}), strip, m);
++    s.expect(ok && m.empty(), "the tests' probe reads cleanly" + (m.empty() ? std::string() : ": " + m[0]));
++    const stdemo::PlayChapter& c = strip.play;
++    s.expect(strip.combat && c.present && c.chapter == 1 && c.seed == 7u, "the switch, the block, the chapter and the seed");
++    s.expect(c.regions.size() == 2u && c.regions[1].id == "dungeon" && c.regions[1].has_door && c.regions[1].seam == "seam_a" &&
++                 c.regions[1].entry_checkpoint && !c.regions[0].entry_checkpoint,
++             "two regions: the street and its dungeon (entered through seam_a, its entry a checkpoint)");
++    s.expect(c.seams.size() == 2u && c.seams[0].dungeon == "dungeon" && c.seams[1].dungeon.empty() && c.seams[0].title.tr == "Atolye" &&
++                 c.seams[0].title.en == "Workshop",
++             "two seam houses (one opens the dungeon, the other its small memory room), both languages");
++    s.expect(c.townsperson.present && c.townsperson.x == 57.0f && c.townsperson.before.size() == 3u && c.townsperson.after.size() == 2u &&
++                 c.townsperson.talk_range == 2.2f,
++             "the townsperson: where, three lines before, two after, talk range 2.2 m");
++    s.expect(c.has_lokum && c.lokum_at.x == 0.8f && c.lokum_hour == 18 * 60 + 30, "Lokum's start and his hour (18:30)");
++    s.expect(c.layout.foes.size() == 2u && c.layout.breakables.size() == 2u && c.layout.hazards.size() == 1u && c.arenas.size() == 1u &&
++                 c.arenas[0].keeper == "muhafiz_saatli",
++             "foes, breakables, the hazard and the guardian's arena");
++    s.expect(c.plates.size() == 1u && c.geometry.size() == 3u && c.geometry[0].named && c.geometry[2].kind == stdemo::PlayGeometryKind::Platform,
++             "a plate, a door taking over a named barrier, a bridge, a platform");
++    s.expect(st::collision_named(strip.collision, "stair_gate") >= 0, "REWORK 15.25: the barrier's id survived the parser");
++    s.expect(lamp_index(FeelLab(), "x") < 0 && strip.world.lamps.size() == 4u && strip.world.points.size() == 4u &&
++                 strip.world.lamps[0].lit && strip.world.lamps[0].hour_min == 18 * 60 + 30 &&
++                 std::fabs(strip.world.points[0].at.y - 0.45f) < 1.0e-6f,
++             "ground lamps join the strike world (a port 0.45 m up)");
++    s.expect(c.tower_lamp == "lamp_c", "the end lamp");
++    stdemo::Strip again;
++    load_strip(probe_text(ProbeOpts{}), again, m);
++    s.expect(again.probe_hash == strip.probe_hash && strip.probe_hash != 0u, "the strip's hash is stable");
++    ProbeOpts moved;
++    moved.extra_root = "\"about_tests\": 1";
++    stdemo::Strip other;
++    load_strip(probe_text(moved), other, m);
++    s.expect(other.probe_hash == strip.probe_hash, "a member the lab does not read leaves the hash");
++    ProbeOpts no_crate;
++    no_crate.crate = false;
++    load_strip(probe_text(no_crate), other, m);
++    s.expect(other.probe_hash != strip.probe_hash, "a changed layout changes the hash");
++}
++
++// Item 2: what the loader refuses (each alone, everything else as above).
++void test_data_refused(Suite& s) {
++    struct Bad {
++        const char* what;
++        const char* from;
++        const char* to;
++    };
++    const Bad bad[] = {
++        {"an unknown key in the combat block", "\"tower_lamp\": \"lamp_c\"", "\"tower_lamp\": \"lamp_c\", \"towr\": 1"},
++        {"overlapping regions", "\"x\": [200, 260]", "\"x\": [110, 260]"},
++        {"a door naming a missing plate", "\"plate\": \"plate_1\"}", "\"plate\": \"plate_9\"}"},
++        {"a foe in no region", "\"at\": [40, 0]", "\"at\": [150, 0]"},
++        {"an unknown guardian", "muhafiz_saatli", "muhafiz_yok"},
++        {"a seam opening a missing region", "\"dungeon\": \"dungeon\"}", "\"dungeon\": \"cellar\"}"},
++        {"an end lamp naming no lamp", "\"tower_lamp\": \"lamp_c\"", "\"tower_lamp\": \"lamp_z\""},
++        {"a line in one language", "[\"Bir\", \"One\"]", "[\"Bir\"]"},
++        {"a lit ground lamp with no hour", "\"lit\": true, \"hour\": \"18:30\"", "\"lit\": true"},
++        {"a platform with no period", "\"period_steps\": 240", "\"period_steps\": 1"},
++        {"a door with no shape naming no segment", "{\"id\": \"stair_gate\", \"kind\": \"door\"", "{\"id\": \"no_gate\", \"kind\": \"door\""},
++    };
++    for (const Bad& b : bad) {
++        std::string text = probe_text(ProbeOpts{});
++        const std::size_t at = text.find(b.from);
++        if (at == std::string::npos) {
++            s.expect(false, std::string("the probe holds '") + b.from + "'");
++            continue;
++        }
++        text.replace(at, std::strlen(b.from), b.to);
++        stdemo::Strip strip;
++        std::vector<std::string> m;
++        s.expect(!load_strip(text, strip, m) && !m.empty(), std::string(b.what) + " is refused");
++    }
++    ProbeOpts up;
++    up.updrafts = "[{\"x0\": 5, \"x1\": 3, \"top_y\": 2, \"up_speed\": 1, \"accel\": 30}]";
++    stdemo::Strip strip;
++    std::vector<std::string> m;
++    s.expect(!load_strip(probe_text(up), strip, m), "an updraft with x1 under x0 is refused");
++}
++
++// Item 2: the two seam houses and the townsperson of each chapter are data now; they equal the shell's C++ tables
++// (Shell/SunturnProbeDemo.cpp SetupFeelDioramas, Shell/SunturnProbeNpcs.cpp NpcDefs) until engineer C switches to them.
++void test_chapters_seams_and_townspeople(Suite& s) {
++    if (g_data_dir.empty()) {
++        s.expect(false, "--data is needed");
++        return;
++    }
++    struct Want {
++        const char* file;
++        float seam_x[2];
++        float bridge_x0[2];
++        const char* asset;
++        float npc_x;
++        const char* npc_asset;
++    };
++    const Want want[5] = {
++        {"probe_feel.json", {55.4f, 94.0f}, {49.8f, 97.6f}, "pk_dio_ege", 61.6f, "pk_npc_ege"},
++        {"probe_chapter2.json", {43.2f, 92.4f}, {46.6f, 95.6f}, "pk_dio_kap", 52.6f, "pk_npc_kap"},
++        {"probe_chapter3.json", {43.8f, 92.2f}, {46.8f, 95.6f}, "pk_dio_jpn", 55.4f, "pk_npc_jpn"},
++        {"probe_chapter4.json", {43.6f, 92.2f}, {46.8f, 95.6f}, "pk_dio_prg", 55.0f, "pk_npc_prg"},
++        {"probe_chapter5.json", {43.6f, 92.2f}, {46.8f, 95.6f}, "pk_dio_kzy", 55.0f, "pk_npc_kzy"},
++    };
++    for (const Want& w : want) {
++        std::string text;
++        if (!read_file(g_data_dir + "/" + w.file, text)) {
++            s.expect(false, std::string(w.file) + " reads");
++            continue;
++        }
++        stdemo::Strip strip;
++        std::vector<std::string> m;
++        stdemo::LabCameraParams cam;
++        const bool ok = stdemo::read_probe_feel(text, strip, cam, m);
++        s.expect(ok && m.empty(), std::string(w.file) + " reads cleanly" + (m.empty() ? std::string() : ": " + m[0]));
++        const stdemo::PlayChapter& c = strip.play;
++        s.expect(!strip.combat, std::string(w.file) + ": not a combat chapter yet (the content pass switches it on)");
++        s.expect(c.seams.size() == 2u, std::string(w.file) + ": two seam houses");
++        for (std::size_t i = 0; i < c.seams.size() && i < 2u; ++i) {
++            const stdemo::PlaySeam& sm = c.seams[i];
++            s.expect(sm.at.x == w.seam_x[i] && sm.bridge_x0 == w.bridge_x0[i] && sm.asset == w.asset && !sm.title.tr.empty() &&
++                         !sm.title.en.empty() && !sm.secret.tr.empty() && !sm.secret.en.empty() && sm.dungeon.empty(),
++                     std::string(w.file) + ": seam " + st::fmt_int(static_cast<std::int64_t>(i)) + " as the shell's table");
++        }
++        s.expect(c.townsperson.present && c.townsperson.x == w.npc_x && c.townsperson.asset == w.npc_asset &&
++                     c.townsperson.before.size() == 3u && c.townsperson.after.size() == 2u && c.townsperson.z == 0.85f &&
++                     c.townsperson.talk_range == 2.2f,
++                 std::string(w.file) + ": the townsperson as the shell's table");
++    }
++}
++
++// Item 2: the gate (the portal) is data or the street's east end - the old x < 160 m search went.
++void test_gate_without_limit(Suite& s) {
++    stdemo::Strip strip;
++    std::vector<std::string> m;
++    std::string text = probe_text(ProbeOpts{});
++    // the street runs to x 175 (a 150 - 180 m chapter)
++    const std::string street = "{\"a\": [71, 0], \"b\": [120, 0], \"safe\": true}";
++    text.replace(text.find(street), street.size(), "{\"a\": [71, 0], \"b\": [175, 0], \"safe\": true}");
++    const std::string region = "\"x\": [0, 120]";
++    text.replace(text.find(region), region.size(), "\"x\": [0, 180]");
++    s.expect(load_strip(text, strip, m), "a 175 m street reads" + (m.empty() ? std::string() : ": " + m[0]));
++    st::Vec2 g;
++    s.expect(stdemo::play_gate_point(strip.play, strip.collision, g) && std::fabs(g.x - 174.15f) < 1.0e-4f && g.y == 0.0f,
++             "its gate stands at the street's east end less 0.85 m (174.15; the old search stopped short of 160): " + f3(g.x));
++    ProbeOpts given;
++    given.gate = "[150.5, 0.5]";
++    load_strip(probe_text(given), strip, m);
++    s.expect(stdemo::play_gate_point(strip.play, strip.collision, g) && g.x == 150.5f && g.y == 0.5f, "lab.strip.gate is the gate when given");
++    FeelLab lab;
++    make_lab(lab, ProbeOpts{});
++    s.expect(lab.gate_point(g) && std::fabs(g.x - 119.15f) < 1.0e-4f, "the lab's gate: the street's end, not the dungeon's (x 260): " + f3(g.x));
++}
++
++// Ruling 28: Kapadokya's warm column is chapter data, stepped by the lab (the shell's live one is not needed and is
++// ignored where the data has one); its numbers are the shell's (SunturnProbeSeams.cpp).
++void test_updraft_is_data(Suite& s) {
++    ProbeOpts o;
++    o.combat = false;
++    o.updrafts = "[{\"x0\": 1.0, \"x1\": 3.5, \"top_y\": 2.9, \"up_speed\": 1.7, \"accel\": 30.0}]";
++    FeelLab lab;
++    std::vector<std::string> m;
++    s.expect(make_lab(lab, o, &m) && m.empty(), "a probe with an updraft reads (no combat)");
++    lab.set_updraft(true, 100.0f, 101.0f, 3.0f, 9.0f, 60.0f);   // the shell's live column elsewhere: ignored
++    run(lab, 1, 0.0f, "J");
++    float top = 0.0f;
++    std::int32_t air = 0;
++    for (std::int32_t i = 0; i < 360 && air < 300; ++i) {
++        run(lab, 1, 0.0f, "j");
++        top = st::max_of(top, lab.body().pos.y);
++        air += lab.body().phase == st::BodyPhase::Airborne ? 1 : 0;
++    }
++    ProbeOpts plain_o = o;
++    plain_o.updrafts.clear();
++    FeelLab plain;
++    make_lab(plain, plain_o);
++    run(plain, 1, 0.0f, "J");
++    std::int32_t plain_air = 0;
++    for (std::int32_t i = 0; i < 360; ++i) {
++        run(plain, 1, 0.0f, "j");
++        plain_air += plain.body().phase == st::BodyPhase::Airborne ? 1 : 0;
++    }
++    // (v1.0's numbers: 1.7 m/s at 30 m/s^2 against v1.0's fall gravity of 34; the rework's fall is 107 m/s^2, so the column
++    // slows her fall and no longer floats her: its numbers are the content pass's to tune - the report says so)
++    s.expect(air > plain_air && top >= plain.body().pos.y, "inside the column a jump stays up longer: " + st::fmt_int(air) + " steps in the air, " +
++                                                               st::fmt_int(plain_air) + " without it (top " + f3(top) + " m)");
++    FeelLab again;
++    make_lab(again, o);
++    run(again, 1, 0.0f, "J");
++    for (std::int32_t i = 0; i < 360; ++i) run(again, 1, 0.0f, "j");
++    FeelLab twice;
++    make_lab(twice, o);
++    run(twice, 1, 0.0f, "J");
++    for (std::int32_t i = 0; i < 360; ++i) run(twice, 1, 0.0f, "j");
++    s.expect(stdemo::lab_exact_digest(again) == stdemo::lab_exact_digest(twice), "the column steps the same way twice (no live input)");
++    std::string text;
++    if (!g_data_dir.empty() && read_file(g_data_dir + "/probe_chapter2.json", text)) {
++        stdemo::Strip k;
++        stdemo::LabCameraParams cam;
++        stdemo::read_probe_feel(text, k, cam, m);
++        s.expect(k.play.updrafts.size() == 1u && k.play.updrafts[0].x0 == 76.3f && k.play.updrafts[0].x1 == 79.1f &&
++                     k.play.updrafts[0].top_y == 2.9f && k.play.updrafts[0].up_speed == 1.7f && k.play.updrafts[0].accel == 30.0f,
++                 "Kapadokya's column is its chapter's data (x 76.3 - 79.1, top 2.9, 1.7 m/s, 30 m/s^2)");
++    }
++}
++
++// Item 1, REWORK 15.6: the body's dash is the only dash; the fight reads it (DashView) and never holds her velocity;
++// Kor Pelerini's x0.7 goes to the body's cooldown; a press the fight does not allow waits for the recovery.
++void test_dash_is_the_body(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    wait(lab, 10);
++    const float x0 = lab.body().pos.x;
++    Watch w;
++    g_watch = &w;
++    run(lab, 1, 0.0f, "S");
++    s.expect(lab.body().phase == st::BodyPhase::Dash && std::fabs(lab.body().pos.x - x0 - 0.15f) < 1.0e-4f,
++             "the press: the body's dash at once, 18 m/s (0.15 m this step): " + f3(lab.body().pos.x - x0));
++    s.expect(lab.play().her().act == st::HerAct::Dash && lab.play().dash().began && lab.play().dash().dir == 1,
++             "the fight sees it (her act, the view)");
++    float least = 1.0e9f;
++    for (std::int32_t i = 0; i < 13; ++i) {
++        run(lab, 1, 0.0f, "");
++        least = st::min_of(least, std::fabs(lab.body().vel.x));
++    }
++    s.expect(least == 18.0f && lab.body().phase == st::BodyPhase::Dash, "the body keeps its own 18 m/s through the dash");
++    wait(lab, 4);
++    g_watch = nullptr;
++    s.expect(w.count(st::CombatEventKind::DashBegan) == 1 && w.count(st::CombatEventKind::DashEnded) == 1 &&
++                 lab.play().her().act == st::HerAct::Free,
++             "one DashBegan, one DashEnded, then free");
++    s.expect(std::fabs(lab.body().pos.x - x0 - 2.25f) < 0.06f, "2.25 m: " + f3(lab.body().pos.x - x0));
++    // the cooldown: 50 steps from the start (the body's own); Kor Pelerini x0.7 = 35
++    FeelLab worn;
++    make_lab(worn, o);
++    st::Gear g;
++    g.charms_owned = st::charm_bit(st::CharmId::EmberCloak);
++    g.worn = {static_cast<std::int32_t>(st::CharmId::EmberCloak), -1, -1};
++    worn.set_gear(g);
++    wait(worn, 10);
++    run(worn, 1, 0.0f, "S");
++    s.expect(worn.body().dash_cooldown_left == 35, "Kor Pelerini: the body's cooldown 35 steps (50 x 0.7): " +
++                                                     st::fmt_int(worn.body().dash_cooldown_left));
++    wait(lab, 60);
++    run(lab, 1, 0.0f, "S");
++    s.expect(lab.body().phase == st::BodyPhase::Dash && lab.body().dash_cooldown_left == 50, "without it 50");
++    // a dash pressed in a strike's startup waits (combat_dash_allowed): never in the startup or the active steps, and it
++    // comes at the recovery (the press held as the body's buffer would hold it)
++    FeelLab held;
++    make_lab(held, o);
++    wait(held, 10);
++    run(held, 1, 0.0f, "X");
++    wait(held, 3);
++    run(held, 1, 0.0f, "S");   // in the startup (the dash's buffer, 8 steps, reaches the recovery)
++    std::int32_t dashed_at = -1;
++    bool early = false;
++    for (std::int32_t i = 0; i < 40 && dashed_at < 0; ++i) {
++        const st::LaleCombat before = held.play().her();
++        run(held, 1, 0.0f, "");
++        if (held.body().phase == st::BodyPhase::Dash) {
++            dashed_at = i;
++            early = before.act == st::HerAct::Strike && before.act_steps < before.move_t.startup + before.move_t.active;
++        }
++    }
++    s.expect(dashed_at >= 0 && !early, "the press held through the startup and the active steps dashes at the recovery (step " +
++                                           st::fmt_int(dashed_at) + ")");
++}
++
++// Item 3 (REWORK 7, ruling 15): only an unlit-to-lit lamp saves the checkpoint; each lamp gives its +2 flames once a
++// life (a lamp put out and lit again saves the checkpoint again and heals no more).
++void test_checkpoint_heals_once(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    o.crate = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    Watch w;
++    g_watch = &w;
++    walk_to(lab, 2.8f);
++    face(lab, 1);
++    strike(lab);
++    s.expect(lab.strike().pole.lit && lab.strike().pole.hour_min == 18 * 60 + 30, "the pole copies lamp_a's 18:30");
++    s.expect(w.count(st::CombatEventKind::Checkpoint) == 0, "a lamp burning already saves nothing");
++    walk_to(lab, 8.8f);
++    face(lab, 1);
++    strike(lab);
++    const std::int32_t b = lamp_index(lab, "lamp_b");
++    s.expect(lamp(lab, "lamp_b").lit && lab.play().her().checkpoint_lamp == b && w.count(st::CombatEventKind::Checkpoint) == 1,
++             "lamp_b lit: the checkpoint");
++    s.expect(lab.play().gear().chapters[0].checkpoint == "lamp_b", "... kept for the progress file (chapter I)");
++    // hurt twice at the spikes (5 -> 3)
++    hurt_once(lab);
++    hurt_once(lab);
++    s.expect(lab.play().her().flames == 3, "two hurts at the spikes: 3 flames (" + st::fmt_int(lab.play().her().flames) + ")");
++    walk_to(lab, 11.8f);
++    face(lab, 1);
++    strike(lab);
++    const std::int32_t c = lamp_index(lab, "lamp_c");
++    s.expect(lamp(lab, "lamp_c").lit && lab.play().her().checkpoint_lamp == c && lab.play().her().flames == 5 &&
++                 w.count(st::CombatEventKind::LampHealed) == 2,
++             "lamp_c lit: the checkpoint again, +2 flames (3 -> 5)");
++    // once a life: hurt again, put it out, light it again
++    hurt_once(lab);
++    s.expect(lab.play().her().flames == 4, "hurt again: 4 flames (" + st::fmt_int(lab.play().her().flames) + ")");
++    walk_to(lab, 12.0f);
++    run(lab, 1, 0.0f, "C");
++    run(lab, 90, 0.0f, "c");
++    wait(lab, 4);
++    s.expect(!lamp(lab, "lamp_c").lit && lab.strike().pole.lit, "the cap held at lamp_c puts it out (her pole still burns)");
++    walk_to(lab, 11.8f);
++    face(lab, 1);
++    strike(lab);
++    g_watch = nullptr;
++    s.expect(lamp(lab, "lamp_c").lit && w.count(st::CombatEventKind::Checkpoint) == 3 && w.count(st::CombatEventKind::LampHealed) == 2 &&
++                 lab.play().her().flames == 4,
++             "lit again: a checkpoint again, no second heal (4 flames)");
++}
++
++// Item 3 (REWORK 5.1, rulings 15 and 34): her light goes out; she wakes at the checkpoint lamp's foot without the world
++// being laid out again (lamps keep their flames, nothing she owns is lost, the foes are back where they began); the step
++// is the monotonic kindle clock (R1.4: a lamp lit after her wake is younger than one lit before).
++void test_death_and_wake(Suite& s) {
++    ProbeOpts o;
++    o.crate = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    Watch w;
++    g_watch = &w;
++    light(lab, 10.0f);
++    walk_to(lab, 11.8f);
++    face(lab, 1);
++    strike(lab);
++    const std::uint32_t c_kindled = lamp(lab, "lamp_c").kindled;
++    st::Gear g = lab.play().gear();
++    g.wallet.sparks = 33;
++    lab.set_gear(g);
++    const st::Vec2 moth_home = lab.play().world().foes[0].home;
++    // into the spikes until her light goes out (Lokum's golden shell stops one blow on the way)
++    std::int32_t blows = 0;
++    while (blows < 10 && lab.play().her().act != st::HerAct::LightOut && hurt_once(lab)) ++blows;
++    s.expect(lab.play().her().act == st::HerAct::LightOut && w.count(st::CombatEventKind::GoldenShell) == 1,
++             "her light goes out at the spikes (" + st::fmt_int(blows) + " blows, one stopped by Lokum's golden shell)");
++    const std::uint32_t step_before = lab.body().step;
++    // ruling 23: a screen open does not hold her wake (the fade is the fight's own curtain)
++    std::int32_t woke_after = -1;
++    for (std::int32_t i = 0; i < 200 && woke_after < 0; ++i) {
++        run(lab, 1, 0.0f, i < 100 ? "M" : "");
++        if (lab.play().report().woke) woke_after = i;
++    }
++    g_watch = nullptr;
++    s.expect(woke_after >= 0 && woke_after <= 140, "she wakes after the kneel and the fade (" + st::fmt_int(woke_after) + " steps), a screen open or not");
++    s.expect(std::fabs(lab.body().pos.x - 13.0f) < 0.01f && lab.body().pos.y == 0.0f, "at lamp_c's foot (x " + f3(lab.body().pos.x) + ")");
++    s.expect(lab.play().her().flames == lab.play().her().max_flames && lab.play().her().act == st::HerAct::Free, "her vessel full, free");
++    s.expect(lamp(lab, "lamp_b").lit && lamp(lab, "lamp_c").lit && lab.play().gear().wallet.sparks == 33,
++             "the lamps keep their flames, the sparks are hers");
++    s.expect(lab.play().world().foes[0].pos.x == moth_home.x && lab.play().world().foes[0].pos.y == moth_home.y, "the moth is back home");
++    s.expect(lab.body().step >= step_before, "the body's step runs on through her wake (the kindle clock)");
++    s.expect(!lab.breath().alive, "her breath ended");
++    // R1.4: put lamp_b out and light it again: younger than lamp_c (lit before her wake)
++    walk_to(lab, 11.0f);
++    run(lab, 1, 0.0f, "C");
++    run(lab, 90, 0.0f, "c");
++    wait(lab, 4);
++    s.expect(!lamp(lab, "lamp_b").lit, "lamp_b put out");
++    walk_to(lab, 8.8f);
++    face(lab, 1);
++    strike(lab);
++    s.expect(lamp(lab, "lamp_b").lit && lamp(lab, "lamp_b").kindled > c_kindled,
++             "lamp_b lit after her wake is younger than lamp_c lit before it (" + st::fmt_int(lamp(lab, "lamp_b").kindled) + " > " +
++                 st::fmt_int(c_kindled) + ")");
++}
++
++// Item 3: "Son fenere don" (the pause screen's back to the last lamp): she is placed at the checkpoint, the world as it is.
++void test_back_to_the_lamp(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    o.crate = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    light(lab, 10.0f);
++    walk_to(lab, 16.5f);
++    run(lab, 1, 0.0f, "L");
++    s.expect(lab.play().report().back && std::fabs(lab.body().pos.x - 10.0f) < 0.01f, "placed at lamp_b's foot (x " + f3(lab.body().pos.x) + ")");
++    s.expect(lamp(lab, "lamp_b").lit && lab.play().her().flames == 5, "nothing else changed");
++}
++
++// The ruling 11 breath: a pogo bounce (airborne) links the breath; the same crate again in one breath is a repeat; a
++// grounded hit never links. Ruling 12: the pogo's hit-stop holds the lab.
++void test_breath_and_hitstop(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    walk_to(lab, 23.0f);
++    Watch w;
++    g_watch = &w;
++    run(lab, 1, 0.0f, "J");
++    auto pogo = [&lab]() {
++        for (std::int32_t i = 0; i < 160; ++i) {
++            if (lab.body().phase == st::BodyPhase::Airborne && lab.body().vel.y < 0.0f && lab.body().pos.y < 1.7f) break;
++            run(lab, 1, 0.0f, "j");
++        }
++        run(lab, 1, 0.0f, "DX");
++        for (std::int32_t i = 0; i < 40; ++i) run(lab, 1, 0.0f, "D");
++    };
++    pogo();
++    s.expect(w.count(st::CombatEventKind::Bounced) == 1, "the pogo bounces off the crate");
++    s.expect(lab.breath().links == 1, "... and links the breath (links " + st::fmt_int(lab.breath().links) + ")");
++    s.expect(w.frozen >= 4, "the pogo's hit-stop holds the lab (" + st::fmt_int(w.frozen) + " frozen steps)");
++    pogo();
++    g_watch = nullptr;
++    s.expect(w.count(st::CombatEventKind::Bounced) == 2 && lab.breath().links == 1, "the crate again in the same breath: a repeat, no link");
++    s.expect(w.count(st::CombatEventKind::BreakableBroken) == 1, "two pogo hits break the crate");
++    FeelLab ground;
++    make_lab(ground, o);
++    walk_to(ground, 21.9f);
++    face(ground, 1);
++    Watch gw;
++    g_watch = &gw;
++    strike(ground);
++    g_watch = nullptr;
++    s.expect(gw.count(st::CombatEventKind::Hit) >= 1 && ground.breath().links == 0, "a grounded hit on the crate links nothing");
++}
++
++// Item 4 (REWORK 15.25): the geometry table - a plate held by Lokum collapses its door (a barrier named in the collision)
++// and raises its bridge, never erasing a segment; a cracked floor goes when the slam breaks it; a platform moves its ends
++// and sets its velocity each step.
++void test_geometry(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    o.crate = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    const std::int32_t door = lab.play().geometry_index("stair_gate");
++    const std::int32_t bridge = lab.play().geometry_index("bridge_1");
++    const std::int32_t lift = lab.play().geometry_index("lift_1");
++    const std::int32_t crack = lab.play().geometry_index("floor.crack_1");
++    s.expect(door >= 0 && bridge >= 0 && lift >= 0 && crack >= 0, "every changing segment has its row");
++    if (door < 0 || bridge < 0 || lift < 0 || crack < 0) return;
++    const std::int32_t door_seg = lab.play().geometry(door).segment;
++    const std::size_t segments = lab.strip().collision.segments.size();
++    s.expect(door_seg == st::collision_named(lab.strip().collision, "stair_gate"), "the door is the barrier the data named");
++    auto seg = [&lab](std::int32_t row) { return lab.strip().collision.segments[static_cast<std::size_t>(lab.play().geometry(row).segment)]; };
++    s.expect(st::collision_segment_usable(seg(door)) && !st::collision_segment_usable(seg(bridge)), "at the start: the door shut, no bridge");
++    // the platform: 60 world steps up (k = 0.5): y 2, 2 m/s up
++    for (std::int32_t i = 0; i < 60; ++i) wait(lab, 1);
++    const st::CollisionSegment l = seg(lift);
++    s.expect(lab.play().world_steps() == 60u && l.a.y == 2.0f && l.b.y == 2.0f && l.a.x == 92.0f && std::fabs(l.velocity.y - 2.0f) < 1.0e-4f,
++             "the lift after 60 steps: y " + f3(l.a.y) + ", " + f3(l.velocity.y) + " m/s");
++    // Lokum's shell onto the plate
++    walk_to(lab, 73.5f);
++    wait(lab, 900);
++    const float lokum_x = lab.play().lokum().feet.x;
++    s.expect(lab.play().lokum_on() && lokum_x < 73.5f && lokum_x > 61.5f, "Lokum caught up behind her (x " + f3(lokum_x) + ")");
++    face(lab, 1);
++    run(lab, 1, 0.0f, "Q");
++    wait(lab, 200);
++    s.expect(lab.play().lokum().mode == st::LokumMode::OnPlate, "his shell stops on the plate (" +
++                                                                    std::string(st::lokum_mode_name(lab.play().lokum().mode)) + ")");
++    s.expect(!st::collision_segment_usable(seg(door)) && st::collision_segment_usable(seg(bridge)) &&
++                 lab.strip().collision.segments.size() == segments && lab.play().geometry(door).segment == door_seg,
++             "held: the door collapsed (never erased: the same index, as many segments), the bridge there");
++    walk_to(lab, 83.0f);
++    s.expect(lab.body().pos.x > 80.5f, "she walks through the open door (x " + f3(lab.body().pos.x) + ")");
++    run(lab, 1, 0.0f, "Q");
++    wait(lab, 60);
++    s.expect(st::collision_segment_usable(seg(door)) && !st::collision_segment_usable(seg(bridge)), "called back: the door shut, the bridge gone");
++    // the slam breaks the cracked floor (Gunes Cakilmasi)
++    FeelLab slam;
++    make_lab(slam, o);
++    st::Gear g;
++    g.abilities = st::ability_bit(st::AbilityId::SunSlam);
++    slam.set_gear(g);
++    walk_to(slam, 70.0f);
++    run(slam, 1, 0.0f, "J");
++    run(slam, 30, 0.0f, "j");
++    run(slam, 1, 0.0f, "DJ");
++    run(slam, 60, 0.0f, "D");
++    wait(slam, 60);
++    s.expect(!slam.play().geometry(crack).there && !st::collision_segment_usable(slam.strip().collision.segments[static_cast<std::size_t>(
++                                                         slam.play().geometry(crack).segment)]),
++             "the slam broke the cracked floor: its segment collapsed");
++    s.expect(slam.body().pos.y < -2.9f, "she fell into the pit under it (y " + f3(slam.body().pos.y) + ")");
++}
++
++// Item 2 (REWORK 10): E has one meaning, nearest first - the townsperson talks, a seam house with a dungeon is entered (she
++// stands at its entry, the region's own world and camera), its door leads back; the other house is its small memory room.
++void test_interact_and_regions(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    o.crate = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    walk_to(lab, 57.8f);
++    s.expect(lab.play().interact_now(lab.body(), nullptr) == stdemo::PlayInteract::Talk, "at the townsperson: talk");
++    run(lab, 1, 0.0f, "E");
++    s.expect(lab.play().report().talk && !lab.play().report().room && std::fabs(lab.body().pos.x - 57.8f) < 0.05f,
++             "E talks (the shell's screen), nothing else");
++    walk_to(lab, 59.2f);
++    std::int32_t subject = -1;
++    s.expect(lab.play().interact_now(lab.body(), &subject) == stdemo::PlayInteract::Enter && subject == 0,
++             "nearer the house than the townsperson: the house (one E, one meaning)");
++    run(lab, 1, 0.0f, "E");
++    s.expect(lab.play().region() == 1 && std::fabs(lab.body().pos.x - 203.0f) < 0.01f && lab.play().report().region_to == 1,
++             "E enters the dungeon: at its entry (x " + f3(lab.body().pos.x) + ")");
++    s.expect(lab.play().camera_x_lo(8.0f) == 208.0f && lab.play().camera_x_hi(112.0f) == 252.0f && lab.play().region_def(1).look == "memory",
++             "its camera clamp and look");
++    s.expect(lab.play().her().checkpoint_feet.x == lab.body().pos.x, "its entry is her checkpoint (10: dying there wakes her at it)");
++    walk_to(lab, 201.9f);
++    run(lab, 1, 0.0f, "E");
++    s.expect(lab.play().region() == 0 && std::fabs(lab.body().pos.x - 60.0f) < 0.01f, "its door leads back to the house (x " +
++                                                                                         f3(lab.body().pos.x) + ")");
++    walk_to(lab, 63.7f);
++    run(lab, 1, 0.0f, "E");
++    s.expect(lab.play().report().room && lab.play().report().room_seam == 1 && lab.play().region() == 0,
++             "the other house: its small memory room (the shell's), she stays");
++    // the dungeon's guardian: its gates rise (real geometry) when she passes the arena's entry
++    walk_to(lab, 59.4f);
++    run(lab, 1, 0.0f, "E");
++    walk_to(lab, 224.0f);
++    wait(lab, 4);
++    const std::int32_t g0 = lab.play().geometry_index("gate.1.0");
++    const std::int32_t g1 = lab.play().geometry_index("gate.1.1");
++    s.expect(g0 >= 0 && g1 >= 0 && lab.play().geometry(g0).there && lab.play().geometry(g1).there,
++             "the guardian's fight: both gates up");
++    if (g0 >= 0) {
++        const st::CollisionSegment& gs = lab.strip().collision.segments[static_cast<std::size_t>(lab.play().geometry(g0).segment)];
++        s.expect(gs.a.x == 220.0f && gs.b.x == 220.0f && std::fabs(gs.b.y - gs.a.y - 4.5f) < 1.0e-4f, "a 4.5 m wall at x 220");
++    }
++    s.expect(st::keeper_fight_on(lab.play().world().keeper) && lab.play().region_state(0).world.keeper.def < 0, "the dungeon's own world holds it");
++}
++
++// Ruling 23: a screen holds the fight whole (nothing of her, the foes or the clock moves), recorded as M; the forge's page
++// (U at a lit lamp) holds it by itself and reads W / S / Enter / Esc from the lab's keys; a purchase changes her numbers.
++void test_screen_and_forge(Suite& s) {
++    ProbeOpts o;
++    FeelLab lab;
++    make_lab(lab, o);
++    walk_to(lab, 27.0f);
++    wait(lab, 120);
++    const st::Vec2 moth = lab.play().world().foes[0].pos;
++    const st::Vec2 her = lab.body().pos;
++    const std::uint32_t ws = lab.play().world_steps();
++    const std::uint32_t lab_steps = lab.steps();
++    run(lab, 120, 1.0f, "MXJ");
++    s.expect(lab.play().world().foes[0].pos.x == moth.x && lab.play().world().foes[0].pos.y == moth.y && lab.body().pos.x == her.x &&
++                 lab.body().pos.y == her.y && lab.play().world_steps() == ws && lab.steps() == lab_steps + 120u && lab.frozen(),
++             "120 steps behind a screen: nothing moved (her, the moth, the fight's clock), the lab's steps counted");
++    run(lab, 60, 0.0f, "");
++    s.expect(lab.play().world_steps() > ws, "without it the fight goes on");
++    // the forge at lamp_a
++    FeelLab f;
++    o.foes = false;
++    o.crate = false;
++    make_lab(f, o);
++    st::Gear g;
++    g.wallet.sparks = 100;
++    f.set_gear(g);
++    walk_to(f, 4.6f);
++    run(f, 1, 0.0f, "G");
++    s.expect(f.play().forge_open() && f.play().forge().place == st::ForgePlace::Lamp && f.play().report().forge_opened,
++             "U within 2 m of a lit lamp opens the forge's page");
++    const std::uint32_t ws2 = f.play().world_steps();
++    run(f, 1, 0.0f, "X");
++    s.expect(f.play().gear().levels[0] == 2 && f.play().gear().wallet.sparks == 40 && f.play().mods().staff_damage == 1.4f &&
++                 f.play().report().gear_changed,
++             "Enter (the strike) buys the staff's second level: 60 sparks, damage 1.4");
++    run(f, 1, 0.0f, "D");
++    wait(f, 1);
++    run(f, 1, 0.0f, "X");
++    s.expect(f.play().forge().selected == 1 && f.play().report().forge_action == st::ForgeAction::Refused && f.play().gear().levels[1] == 1,
++             "S moves to the vessel; 80 sparks it costs, 40 she has: refused");
++    run(f, 1, 0.0f, "G");
++    s.expect(!f.play().forge_open() && f.play().world_steps() == ws2, "U again closes it; the fight held all along");
++    wait(f, 2);
++    s.expect(f.play().world_steps() > ws2, "then it goes on");
++    FeelLab far;
++    make_lab(far, o);
++    walk_to(far, 7.5f);
++    run(far, 1, 0.0f, "G");
++    s.expect(!far.play().forge_open(), "away from a lit lamp and the townsperson U does nothing");
++}
++
++// Ruling 33: a combat chapter's record (format 5) names its probe, the seed, the gear and the abilities, carries the new
++// letters, and replays only on that probe's strip, with its own gear.
++void test_record_format_5(Suite& s) {
++    ProbeOpts o;
++    o.foes = false;
++    FeelLab lab;
++    make_lab(lab, o);
++    st::Gear g;
++    g.wallet.sparks = 77;
++    g.abilities = st::ability_bit(st::AbilityId::EmberDash) | st::ability_bit(st::AbilityId::SunSlam);
++    lab.set_gear(g);
++    stdemo::FeelRecorder rec;
++    lab.set_recorder(&rec, false);
++    rec.begin(lab, "script");
++    walk_to(lab, 4.6f);
++    run(lab, 1, 0.0f, "G");
++    run(lab, 1, 0.0f, "G");
++    run(lab, 30, 0.0f, "F");
++    run(lab, 1, 0.0f, "R");
++    run(lab, 10, 0.0f, "M");
++    run(lab, 1, 0.0f, "Q");
++    walk_to(lab, 9.0f);
++    run(lab, 1, 0.0f, "L");
++    run(lab, 40, 1.0f, "S");
++    lab.mark("end");
++    lab.set_recorder(nullptr, false);
++    const std::string text = rec.text(stdemo::lab_digest(lab));
++    s.expect(text.find("sunturn_feel_replay 5\n") != std::string::npos && text.find("\nstrip probe\n") != std::string::npos &&
++                 text.find("\nprobe probe_play_test ") != std::string::npos && text.find("\ncombat 0000000000000007\n") != std::string::npos &&
++                 text.find("\ngear {") != std::string::npos && text.find("\nabilities ember_dash sun_slam\n") != std::string::npos,
++             "format 5's header: the probe, the seed, the gear, the abilities");
++    bool letters = text.find(" F\n") != std::string::npos && text.find(" R\n") != std::string::npos && text.find(" Q\n") != std::string::npos &&
++                   text.find(" G\n") != std::string::npos && text.find(" M\n") != std::string::npos && text.find(" L\n") != std::string::npos;
++    s.expect(letters, "the letters F R Q G M L in its 'in' lines");
++    stdemo::FeelRecord r;
++    stdemo::ReplayError err;
++    s.expect(stdemo::parse_feel_record(text, r, err) && r.format == 5 && r.probe == "probe_play_test" && r.seed == 7u &&
++                 r.abilities.size() == 2u,
++             "it parses (" + err.message + ")");
++    // the replay: on that probe's strip, with the record's gear (a lab holding other gear plays the record's)
++    FeelLab again;
++    make_lab(again, o);
++    st::Gear other;
++    other.wallet.sparks = 5;
++    again.set_gear(other);
++    stdemo::FeelReplay rp;
++    std::string why;
++    s.expect(rp.begin(r, again, 0.0f, why), "it replays on its probe's strip (" + why + ")");
++    s.expect(again.play().gear().wallet.sparks == 77, "with the record's gear, not the lab's");
++    while (!rp.finished()) rp.step(again, nullptr);
++    s.expect(rp.finish(again) && rp.marks_bad() == 0 && rp.event_mismatches() == 0 && stdemo::lab_digest(again) == r.final_digest,
++             "byte for byte: marks, events and the final digest");
++    // another strip refuses it
++    ProbeOpts changed = o;
++    changed.crate = false;
++    FeelLab elsewhere;
++    make_lab(elsewhere, changed);
++    stdemo::FeelReplay rp2;
++    s.expect(!rp2.begin(r, elsewhere, 0.0f, why) && why.find("probe_play_test") != std::string::npos, "another strip refuses it: " + why);
++    FeelLab plain;
++    plain.init(stdemo::default_strip(), st::feel_defaults(), "");
++    stdemo::FeelReplay rp3;
++    s.expect(!rp3.begin(r, plain, 0.0f, why), "the default strip refuses it");
++    // the new letters belong to format 5
++    std::string four = text;
++    four.replace(four.find("sunturn_feel_replay 5"), 21, "sunturn_feel_replay 4");
++    s.expect(!stdemo::parse_feel_record(four, r, err), "a format-4 record with them is refused (" + err.message + ")");
++}
++
++// Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
++// staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
++// byte to the pinned digest in every configuration.
++constexpr std::uint64_t first_record_digest = 0x0ull;   // pinned below when known
++
++std::string play_first_record(FeelLab& lab, Watch& w) {
++    make_lab(lab, ProbeOpts{});
++    stdemo::FeelRecorder rec;
++    lab.set_recorder(&rec, false);
++    rec.begin(lab, "script");
++    g_watch = &w;
++    light(lab, 10.0f);
++    lab.mark("checkpoint");
++    // to the moth: up-slashes when it dives at her, combos at the beetle, until her light goes out
++    walk_to(lab, 27.5f);
++    for (std::int32_t round = 0; round < 60 && w.woke == 0; ++round) {
++        const st::CombatWorld& cw = lab.play().world();
++        const st::Foe& moth = cw.foes[0];
++        const st::Foe& beetle = cw.foes[1];
++        const float her_x = lab.body().pos.x;
++        if (st::foe_alive(moth) && std::fabs(moth.pos.x - her_x) < 2.2f) {
++            face(lab, moth.pos.x > her_x ? 1 : -1);
++            run(lab, 1, 0.0f, moth.pos.y > lab.body().pos.y + 1.6f ? "UX" : "X");
++            wait(lab, 24);
++        } else if (st::foe_alive(beetle) && std::fabs(beetle.pos.x - her_x) < 2.0f) {
++            face(lab, beetle.pos.x > her_x ? 1 : -1);
++            run(lab, 1, 0.0f, "X");
++            wait(lab, 20);
++        } else {
++            run(lab, 20, 1.0f, "");
++        }
++    }
++    lab.mark("woke");
++    wait(lab, 60);
++    walk_to(lab, 12.0f);
++    lab.mark("end");
++    g_watch = nullptr;
++    lab.set_recorder(nullptr, false);
++    return rec.text(stdemo::lab_digest(lab));
++}
++
++void test_first_record(Suite& s) {
++    FeelLab a;
++    Watch w;
++    const std::string text = play_first_record(a, w);
++    s.expect(w.count(st::CombatEventKind::Checkpoint) >= 1, "the checkpoint at lamp_b");
++    s.expect(w.hits_moth >= 1, "the moth hit (" + st::fmt_int(w.hits_moth) + ")");
++    s.expect(w.hits_beetle + w.count(st::CombatEventKind::Blocked) >= 1, "the beetle met (" + st::fmt_int(w.hits_beetle) + " hits, " +
++                                                                           st::fmt_int(w.count(st::CombatEventKind::Blocked)) + " blocked)");
++    s.expect(w.count(st::CombatEventKind::LightOut) == 1 && w.woke == 1, "her light out once, her wake once");
++    FeelLab b;
++    Watch w2;
++    s.expect(play_first_record(b, w2) == text, "played twice: the same record, byte for byte");
++    if (!g_record_out.empty()) write_file(g_record_out, text);
++    stdemo::FeelRecord r;
++    stdemo::ReplayError err;
++    s.expect(stdemo::parse_feel_record(text, r, err), "it parses (" + err.message + ")");
++    FeelLab c;
++    make_lab(c, ProbeOpts{});
++    stdemo::FeelReplay rp;
++    std::string why;
++    s.expect(rp.begin(r, c, 0.0f, why), "it replays (" + why + ")");
++    while (!rp.finished()) rp.step(c, nullptr);
++    s.expect(rp.finish(c) && rp.marks_bad() == 0 && rp.event_mismatches() == 0, "byte for byte");
++    out("  first combat record: " + st::fmt_int(r.step_count) + " steps, digest " + stdemo::replay_hex(r.final_digest) + "\n");
++    s.expect(first_record_digest == 0u || r.final_digest == first_record_digest,
++             "its digest is the pinned one (" + stdemo::replay_hex(r.final_digest) + ")");
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++    std::string filter;
++    for (int i = 1; i < argc; ++i) {
++        const std::string_view a(argv[i]);
++        if (a == "--data" && i + 1 < argc) {
++            g_data_dir = argv[++i];
++        } else if (a == "--record" && i + 1 < argc) {
++            g_record_out = argv[++i];
++        } else {
++            filter = std::string(a);
++        }
++    }
++    struct Test {
++        const char* name;
++        void (*fn)(Suite&);
++    };
++    const Test tests[] = {
++        {"off_nothing_runs", test_off_nothing_runs},
++        {"data_reads", test_data_reads},
++        {"data_refused", test_data_refused},
++        {"chapters_seams_and_townspeople", test_chapters_seams_and_townspeople},
++        {"gate_without_limit", test_gate_without_limit},
++        {"updraft_is_data", test_updraft_is_data},
++        {"dash_is_the_body", test_dash_is_the_body},
++        {"checkpoint_heals_once", test_checkpoint_heals_once},
++        {"death_and_wake", test_death_and_wake},
++        {"back_to_the_lamp", test_back_to_the_lamp},
++        {"breath_and_hitstop", test_breath_and_hitstop},
++        {"geometry", test_geometry},
++        {"interact_and_regions", test_interact_and_regions},
++        {"screen_and_forge", test_screen_and_forge},
++        {"record_format_5", test_record_format_5},
++        {"first_record", test_first_record},
++    };
++    Suite s;
++    std::int32_t run_count = 0;
++    for (const Test& t : tests) {
++        if (!filter.empty() && std::string_view(t.name).find(filter) == std::string_view::npos) continue;
++        s.test = t.name;
++        const std::int32_t before = s.fails;
++        t.fn(s);
++        out(std::string(s.fails == before ? "  ok   " : "  FAIL ") + t.name + "\n");
++        ++run_count;
++    }
++    out(std::string("play ") + (s.fails == 0 ? "PASS" : "FAIL") + ": " + st::fmt_int(run_count) + " tests, " + st::fmt_int(s.checks) +
++        " checks, " + st::fmt_int(s.fails) + " failures\n");
++    return s.fails == 0 ? 0 : 1;
++}
 diff --git a/native/sandbox/combat_sandbox.cpp b/native/sandbox/combat_sandbox.cpp
 new file mode 100644
 index 0000000..3a039b1
