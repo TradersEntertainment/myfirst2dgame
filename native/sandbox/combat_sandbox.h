@@ -50,7 +50,7 @@
 //   forgekey <up|down|confirm|close>      one key on the page (the result in `forge_action`)
 //   mark <name>                       prints "mark <name> <digest>"
 //   expect <what> <op> <value>        op: == != < <= > >=. what: flames energy sparks cores x y vx vy act move foes_alive
-//                                     foe_health:<i> foe_mode:<i> keeper_health keeper_stage lokum_x lokum_mode
+//                                     foe_health:<i> foe_mode:<i> keeper_health keeper_poise keeper_stage lokum_x lokum_mode
 //                                     lamp_lit:<i> max_flames staff_damage strike_speed invulnerable frozen
 //                                     foe_x:<i> foe_y:<i> foe_armour:<i> projectiles sparks_live combo checkpoint
 //                                     pole_lit pole_hour dashing slow air_jumps

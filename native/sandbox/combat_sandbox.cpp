@@ -780,6 +780,7 @@ bool subject_value(const CombatSandbox& sb, std::string_view what, double& value
         return true;
     }
     if (base == "keeper_health") { value = static_cast<double>(w.keeper.health); return true; }
+    if (base == "keeper_poise") { value = static_cast<double>(w.keeper.poise); return true; }   // the balance pass
     if (base == "keeper_stage") { is_num = false; name = std::string(st::keeper_stage_name(w.keeper.stage)); return true; }
     if (base == "lokum_x") { value = static_cast<double>(sb.lokum().feet.x); return true; }
     if (base == "lokum_mode") { is_num = false; name = std::string(st::lokum_mode_name(sb.lokum().mode)); return true; }

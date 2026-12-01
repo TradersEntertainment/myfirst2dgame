@@ -3,8 +3,8 @@
 // active -> recovery beats whose hit boxes move over the active steps, movement and projectiles per beat, iron gates
 // that rise at both ends of the arena), five keepers and five guardians as data (combat.json "keeper_framework",
 // "keepers", "guardians"), and the code each one's own idea needs:
-//   I   05:17 Golge Bekcisi  the double halberd, the leap and crack (two shock waves), the lunge (a parried lunge fills
-//                            the poise), phase 2's shadow orbs (struck back they hit it for 3 and 2 poise)
+//   I   05:17 Golge Bekcisi  the double halberd, the leap and crack (two shock waves), the lunge (a parried lunge gives
+//                            a large poise: 8 of its 10), phase 2's shadow orbs (struck back they hit it for 3 and 2 poise)
 //   II  Kizil Ruzgar         floats over the arena (the arena's updrafts are hers to ride), columns of fire from the
 //                            ground, embers to pogo
 //   III Can Golgesi          at a chime it leaves a shadow copy and arrives behind her; the arrival shimmers first
@@ -72,14 +72,17 @@ class Diag;
 // Data: the framework, the attacks, the keepers
 // =============================================================================================
 
-// 5.7 the framework's numbers (combat.json "keeper_framework").
+// 5.7 the framework's numbers (combat.json "keeper_framework"). The balance pass of 2026-12-01 (PROGRESS "Balance with
+// the owner's numbers") made the gold bar a matter of parries: a hit 0.25 (the design's 1), a finisher or the wave 0.5
+// (2), a parry 4 (6), a parried lunge 8 (its large reward: 8 of 05:17's 10, no longer the full bar), the drain after 2 s
+// (2.5 s); and the idle between attacks 0.05 - 0.15 s (0.25 - 0.6 s). A kneel takes a parry plus hits, never hits alone.
 struct KeeperFramework {
-    float poise_per_hit = 1.0f;             // poise grows by 1 per hit ...
-    float poise_per_finisher = 2.0f;        // ... 2 per finisher ...
-    float poise_per_wave = 2.0f;            // ... or wave ...
-    float poise_per_parry = 6.0f;           // ... 6 per parry ...
+    float poise_per_hit = 0.25f;            // poise grows by 0.25 per hit ...
+    float poise_per_finisher = 0.5f;        // ... 0.5 per finisher ...
+    float poise_per_wave = 0.5f;            // ... or wave ...
+    float poise_per_parry = 4.0f;           // ... 4 per parry ...
     float poise_per_parry_lunge = 8.0f;     // ... (8 on a lunge); Lokum's shell gives ShellStats::poise (3 - 6)
-    std::int32_t poise_drain_delay_steps = 300;  // it drains after 2.5 s without poise damage ...
+    std::int32_t poise_drain_delay_steps = 240;  // it drains after 2 s without poise damage ...
     float poise_drain_per_s = 1.5f;         // ... 1.5 per second
     std::int32_t kneel_steps = 288;         // full poise: it kneels 2.4 s ...
     float kneel_damage_mult = 1.25f;        // ... takes x1.25 damage and does not attack; the bar empties
@@ -90,8 +93,8 @@ struct KeeperFramework {
     float gate_height = 4.5f;               // [arch] m
     float gate_width = 0.4f;                // [arch] m (a wall segment at each end while up)
     std::int32_t intro_steps = 90;          // [arch] after the gates rise, before its first attack
-    std::int32_t idle_lo_steps = 30;        // [arch] between attacks (rolled)
-    std::int32_t idle_hi_steps = 72;
+    std::int32_t idle_lo_steps = 6;         // [arch] between attacks (rolled; the balance pass: 6 - 18, was 30 - 72)
+    std::int32_t idle_hi_steps = 18;
     std::int32_t defeat_steps = 120;        // [arch] it breaks into light before the gates sink
     std::int32_t turn_steps = 18;           // [arch] Idle: she has been behind it this long before it turns (dash behind it)
     float approach_distance = 3.0f;         // [arch] Idle: a walker walks toward her while she is farther than this
@@ -144,7 +147,8 @@ struct AttackBeat {
     bool heavy = false;                     // 2 flames (5.1)
     bool parryable = true;
     float parry_poise = -1.0f;              // < 0: the framework's poise_per_parry
-    bool parry_fills_poise = false;         // Golge Bekcisi's lunge: a parried lunge fills the poise at once
+    bool parry_fills_poise = false;         // a parried blow fills the poise at once (none since the balance pass:
+                                            // 05:17's lunge gives poise_per_parry_lunge, 8 of its 10)
     bool lunge = false;                     // a parried beat of a lunge gives poise_per_parry_lunge
     // movement
     BeatMove move = BeatMove::None;

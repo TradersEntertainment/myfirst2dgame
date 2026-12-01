@@ -1366,36 +1366,36 @@ std::vector<KeeperDef> keeper_defaults() {
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.2f), box4(-0.45f, 0.45f, 3.2f, 3.8f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
-        d.attacks.push_back(attack("double_halberd", 3, 0, 99, 0.0f, 4.5f, 0, {
-                BeatBuild(BeatKind::Tell, 66, "crouch_raise").b,
+        d.attacks.push_back(attack("double_halberd", 2, 0, 99, 0.0f, 4.5f, 0, {
+                BeatBuild(BeatKind::Tell, 42, "crouch_raise").b,
                 BeatBuild(BeatKind::Active, 14, "slash_low").damage(1.0f).parryable(true).box(0.5f, 2.2f, 1.0f, 2.2f)
                         .to(1.8f, 3.6f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Pause, 48, "").b,
+                BeatBuild(BeatKind::Pause, 30, "").b,
                 BeatBuild(BeatKind::Tell, 30, "raise_rising").b,
                 BeatBuild(BeatKind::Active, 14, "slash_rising").damage(1.0f).parryable(true)
                         .box(1.2f, 3.4f, 0.5f, 1.7f).to(0.3f, 2.0f, 2.3f, 3.5f).b,
-                BeatBuild(BeatKind::Recovery, 108, "recover").b
+                BeatBuild(BeatKind::Recovery, 24, "recover").b
         }));
-        d.attacks.push_back(attack("leap_crack", 2, 0, 99, 3.0f, 30.0f, 0, {
-                BeatBuild(BeatKind::Tell, 54, "crouch_cloak_open").b,
-                BeatBuild(BeatKind::Move, 120, "leap").move(BeatMove::Leap).height(3.0f).b,
+        d.attacks.push_back(attack("leap_crack", 4, 0, 99, 0.0f, 30.0f, 0, {
+                BeatBuild(BeatKind::Tell, 42, "crouch_cloak_open").b,
+                BeatBuild(BeatKind::Move, 120, "leap").move(BeatMove::Leap).height(5.5f).b,
                 BeatBuild(BeatKind::Active, 6, "land").damage(2.0f).parryable(false).box(-1.6f, 1.6f, 0.0f, 1.2f)
                         .heavy(true).spawn(SpawnBuild(ProjectileKind::ShockWave, 1).speed(7.0f).both_ways(true)
                         .offset(0.0f, 0.0f).aimed(false).s).b,
-                BeatBuild(BeatKind::Recovery, 132, "recover_low").b
+                BeatBuild(BeatKind::Recovery, 24, "recover_low").b
         }));
         d.attacks.push_back(attack("lunge", 2, 0, 99, 4.0f, 30.0f, 0, {
                 BeatBuild(BeatKind::Tell, 84, "clock_spin").b,
                 BeatBuild(BeatKind::Active, 80, "lunge").damage(1.0f).parryable(true).box(0.0f, 1.8f, 0.2f, 2.6f)
                         .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(false).b,
-                BeatBuild(BeatKind::Recovery, 144, "recover").b
+                BeatBuild(BeatKind::Recovery, 30, "recover").b
         }));
         d.attacks.push_back(attack("shadow_orbs", 2, 1, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 72, "rise_bell").move(BeatMove::Rise).height(2.0f).toll(true).b,
                 BeatBuild(BeatKind::Active, 1, "orbs").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Orb, 3).speed(5.0f).fan(40.0f).offset(0.8f, 3.0f)
                         .aimed(true).s).b,
-                BeatBuild(BeatKind::Recovery, 96, "sink").move(BeatMove::Sink).b
+                BeatBuild(BeatKind::Recovery, 24, "sink").move(BeatMove::Sink).b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;
@@ -1458,19 +1458,19 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Move, 1, "arrive").move(BeatMove::Teleport).distance(1.6f).b,
                 BeatBuild(BeatKind::Active, 10, "slash").damage(1.0f).parryable(true).box(0.3f, 1.8f, 0.8f, 2.0f)
                         .to(1.0f, 2.6f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 96, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("bell_slam", 2, 0, 99, 0.0f, 4.0f, 0, {
                 BeatBuild(BeatKind::Tell, 60, "bell_lift").b,
                 BeatBuild(BeatKind::Active, 10, "slam").damage(1.0f).parryable(true).box(0.0f, 2.8f, 1.2f, 2.4f)
                         .to(0.0f, 2.8f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 100, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("ring_wave", 2, 1, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 54, "bell_ring").toll(true).b,
                 BeatBuild(BeatKind::Active, 1, "ring").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::ShockWave, 1).speed(6.0f).both_ways(true).aimed(false).s).b,
-                BeatBuild(BeatKind::Recovery, 90, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;
@@ -1494,27 +1494,27 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Tell, 48, "lever_pull").b,
                 BeatBuild(BeatKind::Active, 1, "saws").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Saw, 1).speed(6.0f).from_walls(true).aimed(false).s).b,
-                BeatBuild(BeatKind::Recovery, 60, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("spanner_throw", 2, 0, 99, 2.0f, 30.0f, 0, {
                 BeatBuild(BeatKind::Tell, 42, "wind_up").b,
                 BeatBuild(BeatKind::Active, 1, "throw").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Spanner, 2).speed(8.0f).fan(12.0f).offset(0.6f, 2.4f)
                         .aimed(true).s).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("gear_press", 2, 0, 99, 0.0f, 3.5f, 0, {
                 BeatBuild(BeatKind::Tell, 66, "press_raise").b,
                 BeatBuild(BeatKind::Active, 12, "press").damage(1.0f).parryable(true).box(0.0f, 1.6f, 0.4f, 1.5f)
                         .to(0.8f, 3.0f, 0.0f, 1.0f).b,
-                BeatBuild(BeatKind::Recovery, 120, "recover").b
+                BeatBuild(BeatKind::Recovery, 48, "recover").b
         }));
         d.attacks.push_back(attack("saw_pairs", 3, 1, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 40, "lever_pull").b,
                 BeatBuild(BeatKind::Active, 1, "saws").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Saw, 2).speed(6.5f).from_walls(true).spacing(2.0f)
                         .aimed(false).s).b,
-                BeatBuild(BeatKind::Recovery, 60, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;
@@ -1542,19 +1542,19 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Tell, 30, "raise_rising").b,
                 BeatBuild(BeatKind::Active, 14, "slash_rising").damage(1.0f).parryable(true)
                         .box(1.2f, 3.4f, 0.5f, 1.7f).to(0.3f, 2.0f, 2.3f, 3.5f).b,
-                BeatBuild(BeatKind::Recovery, 108, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("lunge", 2, 0, 99, 4.0f, 30.0f, 0, {
                 BeatBuild(BeatKind::Tell, 84, "clock_spin").b,
                 BeatBuild(BeatKind::Active, 80, "lunge").damage(1.0f).parryable(true).box(0.0f, 1.8f, 0.2f, 2.6f)
-                        .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(true).b,
-                BeatBuild(BeatKind::Recovery, 144, "recover").b
+                        .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(false).b,
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("fire_columns", 2, 1, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 60, "arms_down_glow").b,
                 BeatBuild(BeatKind::Active, 1, "columns").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::FireColumn, 3).at_her(true).spacing(2.5f).s).b,
-                BeatBuild(BeatKind::Recovery, 90, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("chime_arrival", 2, 1, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 48, "bell_raise").chime(true).b,
@@ -1562,14 +1562,14 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Move, 1, "arrive").move(BeatMove::Teleport).distance(1.6f).b,
                 BeatBuild(BeatKind::Active, 10, "slash").damage(1.0f).parryable(true).box(0.3f, 1.8f, 0.8f, 2.0f)
                         .to(1.0f, 2.6f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 96, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("shadow_orbs", 2, 2, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 72, "rise_bell").move(BeatMove::Rise).height(2.0f).toll(true).b,
                 BeatBuild(BeatKind::Active, 1, "orbs").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Orb, 3).speed(5.0f).fan(40.0f).offset(0.8f, 3.0f)
                         .aimed(true).s).b,
-                BeatBuild(BeatKind::Recovery, 96, "sink").move(BeatMove::Sink).b
+                BeatBuild(BeatKind::Recovery, 36, "sink").move(BeatMove::Sink).b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;
@@ -1593,13 +1593,13 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Tell, 48, "swipe_raise").b,
                 BeatBuild(BeatKind::Active, 10, "swipe").damage(1.0f).parryable(true).box(0.3f, 1.6f, 0.6f, 1.8f)
                         .to(0.8f, 2.2f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("hop_slam", 2, 0, 99, 2.5f, 20.0f, 0, {
                 BeatBuild(BeatKind::Tell, 42, "crouch").b,
                 BeatBuild(BeatKind::Move, 60, "leap").move(BeatMove::Leap).height(2.0f).b,
                 BeatBuild(BeatKind::Active, 6, "land").damage(1.0f).parryable(false).box(-1.2f, 1.2f, 0.0f, 1.0f).b,
-                BeatBuild(BeatKind::Recovery, 90, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;
@@ -1624,19 +1624,19 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Active, 1, "embers").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::KeeperEmber, 3).speed(4.5f).fan(40.0f).offset(0.4f, 1.6f)
                         .aimed(true).s).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("fire_columns", 2, 0, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 60, "arms_down_glow").b,
                 BeatBuild(BeatKind::Active, 1, "columns").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::FireColumn, 1).at_her(true).spacing(0.0f).s).b,
-                BeatBuild(BeatKind::Recovery, 90, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("swipe", 2, 0, 99, 0.0f, 3.5f, 0, {
                 BeatBuild(BeatKind::Tell, 48, "swipe_raise").move(BeatMove::Sink).b,
                 BeatBuild(BeatKind::Active, 10, "swipe").damage(1.0f).parryable(true).box(0.3f, 1.6f, 0.6f, 1.8f)
                         .to(0.8f, 2.2f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.float_height = 2.5f;
         d.copy_delay_steps = 36;
@@ -1662,19 +1662,19 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Move, 1, "arrive").move(BeatMove::Teleport).distance(1.6f).b,
                 BeatBuild(BeatKind::Active, 10, "slash").damage(1.0f).parryable(true).box(0.3f, 1.6f, 0.6f, 1.8f)
                         .to(0.8f, 2.2f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 96, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("swipe", 2, 0, 99, 0.0f, 3.5f, 0, {
                 BeatBuild(BeatKind::Tell, 48, "swipe_raise").b,
                 BeatBuild(BeatKind::Active, 10, "swipe").damage(1.0f).parryable(true).box(0.3f, 1.6f, 0.6f, 1.8f)
                         .to(0.8f, 2.2f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("ring_wave", 2, 0, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 54, "bell_ring").toll(true).b,
                 BeatBuild(BeatKind::Active, 1, "ring").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::ShockWave, 1).speed(5.5f).both_ways(true).aimed(false).s).b,
-                BeatBuild(BeatKind::Recovery, 90, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 42;
@@ -1698,19 +1698,19 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Tell, 48, "lever_pull").b,
                 BeatBuild(BeatKind::Active, 1, "saws").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Saw, 1).speed(5.5f).from_walls(true).aimed(false).s).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("spanner_throw", 2, 0, 99, 2.0f, 30.0f, 0, {
                 BeatBuild(BeatKind::Tell, 42, "wind_up").b,
                 BeatBuild(BeatKind::Active, 1, "throw").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Spanner, 1).speed(7.5f).offset(0.5f, 1.8f).aimed(true).s).b,
-                BeatBuild(BeatKind::Recovery, 72, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("gear_press", 2, 0, 99, 0.0f, 3.0f, 0, {
                 BeatBuild(BeatKind::Tell, 60, "press_raise").b,
                 BeatBuild(BeatKind::Active, 12, "press").damage(1.0f).parryable(true).box(0.0f, 1.3f, 0.3f, 1.3f)
                         .to(0.6f, 2.4f, 0.0f, 0.9f).b,
-                BeatBuild(BeatKind::Recovery, 110, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;
@@ -1734,20 +1734,20 @@ std::vector<KeeperDef> keeper_defaults() {
                 BeatBuild(BeatKind::Tell, 54, "crouch_raise").b,
                 BeatBuild(BeatKind::Active, 12, "slash_low").damage(1.0f).parryable(true).box(0.4f, 1.9f, 0.8f, 2.0f)
                         .to(1.4f, 2.8f, 0.0f, 1.2f).b,
-                BeatBuild(BeatKind::Recovery, 90, "recover").b
+                BeatBuild(BeatKind::Recovery, 36, "recover").b
         }));
         d.attacks.push_back(attack("lunge", 2, 0, 99, 4.0f, 30.0f, 0, {
                 BeatBuild(BeatKind::Tell, 72, "clock_spin").b,
                 BeatBuild(BeatKind::Active, 80, "lunge").damage(1.0f).parryable(true).box(0.0f, 1.8f, 0.2f, 2.6f)
                         .move(BeatMove::Lunge).speed(12.0f).distance(8.0f).lunge(true).fills(false).b,
-                BeatBuild(BeatKind::Recovery, 144, "recover").b
+                BeatBuild(BeatKind::Recovery, 42, "recover").b
         }));
         d.attacks.push_back(attack("shadow_orbs", 2, 1, 99, 0.0f, 100.0f, 0, {
                 BeatBuild(BeatKind::Tell, 72, "rise_bell").move(BeatMove::Rise).height(2.0f).toll(true).b,
                 BeatBuild(BeatKind::Active, 1, "orbs").damage(1.0f).parryable(true)
                         .spawn(SpawnBuild(ProjectileKind::Orb, 2).speed(5.0f).fan(30.0f).offset(0.8f, 3.0f)
                         .aimed(true).s).b,
-                BeatBuild(BeatKind::Recovery, 96, "sink").move(BeatMove::Sink).b
+                BeatBuild(BeatKind::Recovery, 36, "sink").move(BeatMove::Sink).b
         }));
         d.float_height = 3.5f;
         d.copy_delay_steps = 36;

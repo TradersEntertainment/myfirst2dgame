@@ -64,9 +64,8 @@ Box2 box_union(const Box2& a, const Box2& b) {
 }
 
 // The keeper and a test double of her on a flat arena (floor y = 0, gates at x0 and x1).
-// 05:17 Golge Bekcisi at the design's health 20. The data's 300 comes from the play check of 2026-12-01 (combat.json
-// keeper_framework.about; builders 3 and 4): the tests of the framework's mechanics (phases at a fraction, the defeat,
-// a reflected orb's damage, the view's fractions) keep the design's arithmetic.
+// 05:17 Golge Bekcisi at the owner's health 20 (the data holds 20 again since the balance pass of 2026-12-01; the helper
+// stays so the framework's arithmetic below says which health it reads).
 KeeperDef at_design_health(KeeperDef d) {
     if (d.id == "golge_bekcisi") d.health = 20.0f;
     return d;
@@ -217,7 +216,7 @@ ST_TEST(boss_5_7_the_five_keepers_and_five_guardians) {
     ST_EXPECT_EQ(v.size(), 10u);
     const char* ids[] = {"golge_bekcisi",  "kizil_ruzgar",      "can_golgesi",   "cark_ustasi",  "gundondunun_golgesi",
                          "muhafiz_saatli", "muhafiz_kapadokya", "muhafiz_kyoto", "muhafiz_prag", "muhafiz_kuzey"};
-    const float health[] = {300.0f, 26.0f, 32.0f, 38.0f, 50.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f};   // I: the play check's 300
+    const float health[] = {20.0f, 26.0f, 32.0f, 38.0f, 50.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f};   // the owner's
     const float poise[] = {10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f};
     const KeeperIdea ideas[] = {KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies, KeeperIdea::Saws,
                                 KeeperIdea::Composite, KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies,
@@ -245,13 +244,15 @@ ST_TEST(boss_5_7_the_five_keepers_and_five_guardians) {
 }
 
 ST_TEST(boss_5_7_framework_numbers_are_the_design) {
+    // the balance pass of 2026-12-01 (PROGRESS "Balance with the owner's numbers"): the gold bar fills by parries (a hit
+    // 0.25, a finisher or the wave 0.5, a parry 4, a parried lunge 8), it drains after 2 s; the kneel is the owner's
     const KeeperFramework fw = keeper_framework_defaults();
-    ST_EXPECT_NEAR(fw.poise_per_hit, 1.0f, 1e-6);
-    ST_EXPECT_NEAR(fw.poise_per_finisher, 2.0f, 1e-6);
-    ST_EXPECT_NEAR(fw.poise_per_wave, 2.0f, 1e-6);
-    ST_EXPECT_NEAR(fw.poise_per_parry, 6.0f, 1e-6);
+    ST_EXPECT_NEAR(fw.poise_per_hit, 0.25f, 1e-6);
+    ST_EXPECT_NEAR(fw.poise_per_finisher, 0.5f, 1e-6);
+    ST_EXPECT_NEAR(fw.poise_per_wave, 0.5f, 1e-6);
+    ST_EXPECT_NEAR(fw.poise_per_parry, 4.0f, 1e-6);
     ST_EXPECT_NEAR(fw.poise_per_parry_lunge, 8.0f, 1e-6);
-    ST_EXPECT_EQ(fw.poise_drain_delay_steps, 300);
+    ST_EXPECT_EQ(fw.poise_drain_delay_steps, 240);
     ST_EXPECT_NEAR(fw.poise_drain_per_s, 1.5f, 1e-6);
     ST_EXPECT_EQ(fw.kneel_steps, 288);
     ST_EXPECT_NEAR(fw.kneel_damage_mult, 1.25f, 1e-6);
@@ -270,7 +271,8 @@ ST_TEST(boss_data_file_lists_every_keeper_with_its_attacks) {
     ST_EXPECT(keepers != nullptr && keepers->is_array() && keepers->size() == 5u);
     ST_EXPECT(guardians != nullptr && guardians->is_array() && guardians->size() == 5u);
     if (keepers == nullptr || !keepers->is_array()) return;
-    // 05:17 Golge Bekcisi (the model): the double halberd's tell 0.55 s, the lunge's 0.7 s, the orbs from phase 2
+    // 05:17 Golge Bekcisi (the model): the double halberd's tell 0.35 s (the balance pass; the design's 0.55 s), the
+    // orbs from phase 2
     const json::Value& golge = keepers->at(0);
     const json::Value* attacks = golge.find("attacks");
     ST_EXPECT(attacks != nullptr && attacks->size() == 4u);
@@ -279,7 +281,7 @@ ST_TEST(boss_data_file_lists_every_keeper_with_its_attacks) {
     ST_EXPECT(halberd != nullptr && halberd->size() == 6u);
     if (halberd != nullptr && halberd->size() > 0u) {
         const json::Value* steps = halberd->at(0).find("steps");
-        ST_EXPECT(steps != nullptr && steps->as_double(0.0) == 66.0);
+        ST_EXPECT(steps != nullptr && steps->as_double(0.0) == 42.0);
     }
     const json::Value* orbs_from = attacks->at(3).find("phase_from");
     ST_EXPECT(orbs_from != nullptr && orbs_from->as_double(0.0) == 1.0);
@@ -322,19 +324,21 @@ ST_TEST(boss_data_defaults_equal_combat_json) {
         }
         ST_EXPECT_STR(keeper_framework_diff(d.keeper_framework, keeper_framework_defaults()), "");
     }
-    // the design's own numbers survive in the file (05:17 Golge Bekcisi, 5.7)
+    // 05:17 Golge Bekcisi in the file (5.7 as the balance pass of 2026-12-01 tuned it: shorter tells for the halberd and
+    // the leap, punish windows of 0.2 - 0.25 s; the blows, the leap's 1.0 s, the lunge's and the orbs' tells as designed)
     const KeeperDef& g = compiled[0];
-    ST_EXPECT_EQ(g.attacks[0].beats[0].steps, 66);    // the double halberd's tell 0.55 s
+    ST_EXPECT_EQ(g.attacks[0].beats[0].steps, 42);    // the double halberd's tell 0.35 s (design 0.55 s)
     ST_EXPECT_EQ(g.attacks[0].beats[1].steps, 14);    // slash 1 0.12 s
-    ST_EXPECT_EQ(g.attacks[0].beats[2].steps, 48);    // 0.4 s
+    ST_EXPECT_EQ(g.attacks[0].beats[2].steps, 30);    // 0.25 s (design 0.4 s)
     ST_EXPECT_EQ(g.attacks[0].beats[3].steps, 30);    // the rising slash's tell 0.25 s
     ST_EXPECT_EQ(g.attacks[0].beats[4].steps, 14);    // slash 2 0.12 s
-    ST_EXPECT_EQ(g.attacks[0].beats[5].steps, 108);   // recovery 0.9 s
-    ST_EXPECT_EQ(g.attacks[1].beats[0].steps, 54);    // the leap's tell 0.45 s
+    ST_EXPECT_EQ(g.attacks[0].beats[5].steps, 24);    // recovery 0.2 s (design 0.9 s)
+    ST_EXPECT_EQ(g.attacks[1].beats[0].steps, 42);    // the leap's tell 0.35 s (design 0.45 s)
     ST_EXPECT_EQ(g.attacks[1].beats[1].steps, 120);   // the leap 1.0 s
-    ST_EXPECT_EQ(g.attacks[1].beats[3].steps, 132);   // recovery 1.1 s
+    ST_EXPECT_EQ(g.attacks[1].beats[3].steps, 24);    // recovery 0.2 s (design 1.1 s)
     ST_EXPECT_EQ(g.attacks[2].beats[0].steps, 84);    // the lunge's tell 0.7 s
-    ST_EXPECT_EQ(g.attacks[2].beats[2].steps, 144);   // recovery 1.2 s
+    ST_EXPECT_EQ(g.attacks[2].beats[2].steps, 30);    // recovery 0.25 s (design 1.2 s)
+    ST_EXPECT(!g.attacks[2].beats[1].parry_fills_poise);   // a parried lunge: 8 poise, not the whole bar
     ST_EXPECT_EQ(g.attacks[3].beats[0].steps, 72);    // the orbs' tell 0.6 s
     ST_EXPECT_EQ(g.attacks[3].phase_from, 1);         // phase 2 (<= 50 %)
     ST_EXPECT_NEAR(g.phases[1].below, 0.5f, 1e-6);
@@ -548,9 +552,15 @@ ST_TEST(boss_5_7_golge_double_halberd_timing_and_boxes) {
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Attacking) > 0);
     const AttackDef& a = duel.d.attacks[0];
-    // the expected timeline (steps from the tell's first step): tell 66, slash 14, pause 48, tell 30, slash 14,
-    // recovery 108, then Idle
-    const std::int32_t lengths[] = {66, 14, 48, 30, 14, 108};
+    // the expected timeline (steps from the tell's first step): its six beats as the data gives them (tell 42, slash 14,
+    // pause 30, tell 30, slash 14, recovery 24 since the balance pass), then Idle
+    std::int32_t lengths[6] = {};
+    std::int32_t total = 0;
+    for (std::size_t i = 0; i < 6 && i < a.beats.size(); ++i) {
+        lengths[i] = a.beats[i].steps;
+        total += lengths[i];
+    }
+    ST_EXPECT_EQ(total, 154);
     std::int32_t at = 0;
     Box2 slash[2] = {};
     bool seen[2] = {false, false};
@@ -580,7 +590,7 @@ ST_TEST(boss_5_7_golge_double_halberd_timing_and_boxes) {
             seen[i] = true;
         }
     }
-    ST_EXPECT_EQ(at, 280);
+    ST_EXPECT_EQ(at, total);
     duel.tick();
     ST_EXPECT(duel.k.stage == KeeperStage::Idle);
     // the weapon's path covers exactly the design's boxes: slash 1 0.5..3.6 ahead x 0..2.2 up, slash 2 (rising)
@@ -603,7 +613,7 @@ ST_TEST(boss_5_7_golge_double_halberd_timing_and_boxes) {
 
 ST_TEST(boss_5_7_golge_dash_through_the_first_parry_the_second) {
     // she dashes behind it during slash 1's tell: slash 1 cuts the air in front; the rising slash's tell turns it to
-    // her (she is met), and a parry of it gives 6 poise and ends the attack in its recovery
+    // her (she is met), and a parry of it gives the framework's parry poise (4) and ends the attack in its recovery
     const std::vector<KeeperDef> v = keeper_defaults();
     Duel duel(boss_test::one_attack(v[0], 0));
     duel.her = Vec2{18.0f, 0.0f};
@@ -624,8 +634,8 @@ ST_TEST(boss_5_7_golge_dash_through_the_first_parry_the_second) {
     const AttackBox met = *duel.own_box();
     const HitResult r = duel.parry(met);
     ST_EXPECT(r.outcome == HitOutcome::Parried);
-    ST_EXPECT_NEAR(r.poise, 6.0f, 1e-5);          // a parry: +6
-    ST_EXPECT_NEAR(duel.k.poise, 6.0f, 1e-5);
+    ST_EXPECT_NEAR(r.poise, duel.fw.poise_per_parry, 1e-5);   // a parry: +4
+    ST_EXPECT_NEAR(duel.k.poise, duel.fw.poise_per_parry, 1e-5);
     ST_EXPECT_EQ(duel.k.beat, 5);                  // straight into its recovery
     ST_EXPECT_EQ(duel.k.beat_steps, 0);
     duel.tick();
@@ -643,8 +653,10 @@ ST_TEST(boss_5_7_golge_leap_and_crack) {
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Attacking) > 0);
     const float kx = duel.k.feet.x;
-    // the tell: 54 steps, it stays, no box
-    for (std::int32_t s = 0; s < 54; ++s) {
+    // the tell: 42 steps (the balance pass; the design's 54), it stays, no box
+    const std::int32_t leap_tell = duel.d.attacks[0].beats[0].steps;
+    ST_EXPECT_EQ(leap_tell, 42);
+    for (std::int32_t s = 0; s < leap_tell; ++s) {
         duel.tick();
         ST_EXPECT(duel.own_box() == nullptr);
         ST_EXPECT_NEAR(duel.k.feet.x, kx, 1e-5);
@@ -658,7 +670,7 @@ ST_TEST(boss_5_7_golge_leap_and_crack) {
         ST_EXPECT(duel.out.box_count == 0);          // nothing hurts in the air
         top = max_of(top, duel.k.lift);
     }
-    ST_EXPECT_NEAR(top, 3.0f, 1e-3);                 // the leap's arc
+    ST_EXPECT_NEAR(top, 5.5f, 1e-3);                 // the leap's arc (5.5 m since the balance pass: out of reach sooner)
     ST_EXPECT_NEAR(duel.k.feet.x, 15.0f, 1e-4);
     ST_EXPECT_NEAR(duel.k.lift, 0.0f, 1e-5);
     // the landing: 6 steps, 1.6 m around, 2 damage (heavy), not parryable; two shock waves both ways on its first step
@@ -690,7 +702,7 @@ ST_TEST(boss_5_7_golge_leap_and_crack) {
             ST_EXPECT_EQ(duel.out.spawn_count, 0);
         }
     }
-    for (std::int32_t s = 1; s <= 132; ++s) {
+    for (std::int32_t s = 1; s <= duel.d.attacks[0].beats[3].steps; ++s) {   // its recovery (0.2 s)
         duel.tick();
         ST_EXPECT_EQ(duel.k.beat, 3);
         ST_EXPECT(duel.out.box_count == 0);
@@ -736,8 +748,8 @@ ST_TEST(boss_5_7_golge_lunge_to_the_wall_or_10_m) {
         }
         ST_EXPECT_EQ(active, 80);                                   // 10 m at 15 m/s
         ST_EXPECT_NEAR(start - duel.k.feet.x, 10.0f, 1e-3);
-        ST_EXPECT_EQ(duel.k.beat, 2);                               // the recovery: 1.2 s
-        for (std::int32_t s = 1; s < 144; ++s) duel.tick();
+        ST_EXPECT_EQ(duel.k.beat, 2);                               // the recovery: 0.25 s (design 1.2 s)
+        for (std::int32_t s = 1; s < duel.d.attacks[0].beats[2].steps; ++s) duel.tick();
         ST_EXPECT_EQ(duel.k.beat, 2);
         duel.tick();
         ST_EXPECT(duel.k.stage == KeeperStage::Idle);
@@ -764,7 +776,7 @@ ST_TEST(boss_5_7_golge_lunge_to_the_wall_or_10_m) {
     }
 }
 
-ST_TEST(boss_5_7_golge_parried_lunge_fills_poise) {
+ST_TEST(boss_5_7_golge_parried_lunge_gives_8_of_10) {
     const std::vector<KeeperDef> v = keeper_defaults();
     Duel duel(boss_test::one_attack(v[0], 2), 0.0f, 30.0f, 25.0f);
     duel.her = Vec2{18.0f, 0.0f};
@@ -777,11 +789,21 @@ ST_TEST(boss_5_7_golge_parried_lunge_fills_poise) {
     ST_EXPECT_NEAR(duel.k.poise, 0.0f, 1e-6);
     const HitResult r = duel.parry(*b);
     ST_EXPECT(r.outcome == HitOutcome::Parried);
-    ST_EXPECT(r.staggered);                                    // the poise filled at once
-    ST_EXPECT_NEAR(r.poise, 10.0f, 1e-5);
-    ST_EXPECT(duel.k.stage == KeeperStage::Kneeling);
-    ST_EXPECT_NEAR(duel.k.poise, 0.0f, 1e-6);                  // the bar empties
+    // the balance pass of 2026-12-01: a parried lunge gives a large poise (8 of its 10), not the whole bar; the attack
+    // ends in its recovery, and hits take it the rest of the way (a kneel needs a parry plus hits)
+    ST_EXPECT(!r.staggered);
+    ST_EXPECT_NEAR(r.poise, 8.0f, 1e-5);
+    ST_EXPECT_NEAR(duel.k.poise, 8.0f, 1e-5);
+    ST_EXPECT(duel.k.stage == KeeperStage::Attacking);
+    ST_EXPECT_EQ(duel.k.beat, 2);                              // its recovery
+    std::int32_t hits = 0;
+    while (duel.k.stage != KeeperStage::Kneeling && hits < 20) {
+        duel.hit(0.1f);
+        ++hits;
+    }
+    ST_EXPECT_EQ(hits, 8);                                     // 8 hits of 0.25 fill the last 2
     ST_EXPECT(duel.saw(CombatEventKind::KeeperKneel));
+    ST_EXPECT_NEAR(duel.k.poise, 0.0f, 1e-6);                  // the bar empties
     duel.tick();
     ST_EXPECT(duel.out.box_count == 0);
     // the North's guardian's lunge does not fill it: a parried lunge gives 8
@@ -806,13 +828,13 @@ ST_TEST(boss_5_7_parry_poise_takes_the_heavy_hammer) {
     ST_EXPECT(duel.to_stage(KeeperStage::Attacking) > 0);
     while (duel.own_box() == nullptr) duel.tick();
     const HitResult r = duel.parry(*duel.own_box(), 1.45f);
-    ST_EXPECT_NEAR(r.poise, 6.0f * 1.45f, 1e-4);
+    ST_EXPECT_NEAR(r.poise, duel.fw.poise_per_parry * 1.45f, 1e-4);
     HitInfo h;
     h.source = HitSource::Strike;
     h.damage = 1.0f;
     h.poise_mult = 1.45f;
     const HitResult hr = keeper_take_hit(duel.k, duel.d, duel.fw, h, duel.events, duel.step);
-    ST_EXPECT_NEAR(hr.poise, 1.45f, 1e-5);
+    ST_EXPECT_NEAR(hr.poise, duel.fw.poise_per_hit * 1.45f, 1e-5);
 }
 
 ST_TEST(boss_5_7_golge_orbs_in_phase_2) {
@@ -857,8 +879,8 @@ ST_TEST(boss_5_7_golge_orbs_in_phase_2) {
     ST_EXPECT_NEAR(angles[0], -20.0f, 1e-3);   // a 40 deg fan about her
     ST_EXPECT_NEAR(angles[1], 0.0f, 1e-3);
     ST_EXPECT_NEAR(angles[2], 20.0f, 1e-3);
-    // the recovery: it sinks back to its floor
-    for (std::int32_t s = 0; s < 96; ++s) duel.tick();
+    // the recovery: it sinks back to its floor (0.2 s since the balance pass)
+    for (std::int32_t s = 0; s < duel.d.attacks[0].beats[2].steps; ++s) duel.tick();
     ST_EXPECT_EQ(duel.k.beat, 2);
     ST_EXPECT_NEAR(duel.k.lift, 0.0f, 1e-5);
 }
@@ -901,9 +923,9 @@ ST_TEST(boss_5_7_poise_by_source) {
     Duel duel(v[4]);   // V: poise 18, so nothing kneels here
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
-    ST_EXPECT_NEAR(duel.hit(0.1f).poise, 1.0f, 1e-6);                                 // a hit: 1
-    ST_EXPECT_NEAR(duel.hit(0.1f, HitSource::Strike, true).poise, 2.0f, 1e-6);        // a finisher: 2
-    ST_EXPECT_NEAR(duel.hit(0.1f, HitSource::Wave).poise, 2.0f, 1e-6);                // the wave: 2
+    ST_EXPECT_NEAR(duel.hit(0.1f).poise, 0.25f, 1e-6);                                // a hit: 0.25
+    ST_EXPECT_NEAR(duel.hit(0.1f, HitSource::Strike, true).poise, 0.5f, 1e-6);        // a finisher: 0.5
+    ST_EXPECT_NEAR(duel.hit(0.1f, HitSource::Wave).poise, 0.5f, 1e-6);                // the wave: 0.5
     HitInfo shell;
     shell.source = HitSource::Shell;
     shell.from = Faction::Lokum;
@@ -913,7 +935,7 @@ ST_TEST(boss_5_7_poise_by_source) {
     HitInfo ring;
     ring.source = HitSource::LampRing;
     ST_EXPECT(keeper_take_hit(duel.k, duel.d, duel.fw, ring, duel.events, duel.step).outcome == HitOutcome::None);
-    ST_EXPECT_NEAR(duel.k.poise, 9.0f, 1e-5);
+    ST_EXPECT_NEAR(duel.k.poise, 5.25f, 1e-5);
 }
 
 ST_TEST(boss_5_7_full_poise_kneels_288_steps) {
@@ -922,12 +944,13 @@ ST_TEST(boss_5_7_full_poise_kneels_288_steps) {
     duel.her = Vec2{12.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
-    for (std::int32_t i = 0; i < 9; ++i) {
-        const HitResult r = duel.hit(0.5f);
+    // a hit gives 0.25 (the balance pass): 39 hits leave it at 9.75, the fortieth fills the bar of 10
+    for (std::int32_t i = 0; i < 39; ++i) {
+        const HitResult r = duel.hit(0.1f);
         ST_EXPECT(!r.staggered);
     }
-    ST_EXPECT_NEAR(duel.k.poise, 9.0f, 1e-5);
-    const HitResult r = duel.hit(0.5f);        // the tenth fills the bar of 10
+    ST_EXPECT_NEAR(duel.k.poise, 9.75f, 1e-4);
+    const HitResult r = duel.hit(0.1f);
     ST_EXPECT(r.staggered);
     ST_EXPECT(duel.saw(CombatEventKind::KeeperKneel));
     ST_EXPECT(duel.k.stage == KeeperStage::Kneeling);
@@ -955,33 +978,33 @@ ST_TEST(boss_5_7_full_poise_kneels_288_steps) {
     ST_EXPECT(rose);
     ST_EXPECT_EQ(kneeling_steps, 288);         // 2.4 s
     ST_EXPECT_NEAR(duel.k.poise, 0.0f, 1e-6);
-    // five finishers kneel it as well (2 each)
+    // twenty finishers kneel it as well (0.5 each)
     Duel again(v[0]);
     again.begin();
     ST_EXPECT(again.to_stage(KeeperStage::Idle) > 0);
-    for (std::int32_t i = 0; i < 4; ++i) ST_EXPECT(!again.hit(0.5f, HitSource::Strike, true).staggered);
-    ST_EXPECT(again.hit(0.5f, HitSource::Strike, true).staggered);
+    for (std::int32_t i = 0; i < 19; ++i) ST_EXPECT(!again.hit(0.1f, HitSource::Strike, true).staggered);
+    ST_EXPECT(again.hit(0.1f, HitSource::Strike, true).staggered);
 }
 
-ST_TEST(boss_5_7_poise_drains_after_2_5_s) {
+ST_TEST(boss_5_7_poise_drains_after_2_s) {
     const std::vector<KeeperDef> v = keeper_defaults();
     Duel duel(boss_test::one_attack(v[0], 0));
     duel.her = Vec2{29.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
-    duel.hit(0.2f);
+    for (std::int32_t i = 0; i < 4; ++i) duel.hit(0.05f);   // 4 hits: 1 poise (0.25 each)
     ST_EXPECT_NEAR(duel.k.poise, 1.0f, 1e-6);
-    for (std::int32_t s = 0; s < 300; ++s) duel.tick();
-    ST_EXPECT_NEAR(duel.k.poise, 1.0f, 1e-6);           // 2.5 s without poise damage ...
+    for (std::int32_t s = 0; s < 240; ++s) duel.tick();
+    ST_EXPECT_NEAR(duel.k.poise, 1.0f, 1e-6);           // 2 s without poise damage (the balance pass; design 2.5 s) ...
     duel.tick();
     ST_EXPECT_NEAR(duel.k.poise, 1.0f - 1.5f / 120.0f, 1e-5);   // ... then 1.5 a second
     for (std::int32_t s = 0; s < 79; ++s) duel.tick();
     ST_EXPECT(duel.k.poise < 1e-4f);
     ST_EXPECT(duel.k.poise >= 0.0f);
     // a new hit restarts the wait
-    duel.hit(0.2f);
-    for (std::int32_t s = 0; s < 300; ++s) duel.tick();
-    ST_EXPECT_NEAR(duel.k.poise, 1.0f, 1e-6);
+    duel.hit(0.05f);
+    for (std::int32_t s = 0; s < 240; ++s) duel.tick();
+    ST_EXPECT_NEAR(duel.k.poise, 0.25f, 1e-6);
 }
 
 ST_TEST(boss_5_7_phase_change_is_invulnerable) {
@@ -990,7 +1013,7 @@ ST_TEST(boss_5_7_phase_change_is_invulnerable) {
     duel.her = Vec2{12.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
-    ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 0), 66);
+    ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 0), 42);
     const HitResult r = duel.hit(10.0f);   // to 50 %
     ST_EXPECT(r.outcome == HitOutcome::Hit);
     const CombatEvent* e = duel.find(CombatEventKind::KeeperPhase);
@@ -1012,7 +1035,7 @@ ST_TEST(boss_5_7_phase_change_is_invulnerable) {
     }
     ST_EXPECT_EQ(changing, 144);   // 1.2 s
     ST_EXPECT(duel.k.stage == KeeperStage::Idle);
-    ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 0), 56);   // faster tells: 66 x 0.85
+    ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 0), 36);   // faster tells: 42 x 0.85
     ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 1), 14);   // the blows themselves keep their length
 }
 
@@ -1022,7 +1045,7 @@ ST_TEST(boss_5_7_a_threshold_crossed_while_it_kneels_waits) {
     duel.her = Vec2{12.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
-    for (std::int32_t i = 0; i < 10; ++i) duel.hit(0.5f);   // health 15, poise full
+    for (std::int32_t i = 0; i < 40; ++i) duel.hit(0.125f);   // health 15, poise full (40 hits of 0.25)
     ST_EXPECT(duel.k.stage == KeeperStage::Kneeling);
     for (std::int32_t s = 0; s < 10; ++s) duel.tick();
     duel.hit(6.0f);                                           // x1.25 = 7.5: health 7.5, below 50 %
@@ -1473,7 +1496,7 @@ ST_TEST(boss_5_7_can_golgesi_copy_parried_is_dispelled) {
     ST_EXPECT_EQ(keeper_hurt_boxes(duel.k, duel.d, hurt), 2);
     const HitResult r = duel.parry(*duel.copy_box());
     ST_EXPECT(r.outcome == HitOutcome::Parried);
-    ST_EXPECT_NEAR(r.poise, 6.0f, 1e-5);
+    ST_EXPECT_NEAR(r.poise, duel.fw.poise_per_parry, 1e-5);
     ST_EXPECT(!duel.k.copy.active);
     duel.tick();
     ST_EXPECT(duel.copy_box() == nullptr);
@@ -1573,7 +1596,7 @@ ST_TEST(boss_5_7_v_tolls_quicken_to_1_4) {
     ST_EXPECT_EQ(duel.k.tempo_milli, 1400);
     // quickened: every beat x 1000 / 1400 (and its tells x 0.85), every speed x 1.4
     ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 0), 40);    // 66 x 0.85 / 1.4
-    ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 5), 77);    // 108 / 1.4
+    ST_EXPECT_EQ(keeper_beat_length(duel.k, duel.d, duel.fw, 0, 5), 26);    // 36 / 1.4 (its recovery since the balance pass)
     KeeperView view;
     keeper_view(duel.k, duel.d, duel.fw, view);
     ST_EXPECT_NEAR(view.tempo, 1.4f, 1e-6);
@@ -1770,17 +1793,17 @@ ST_TEST(boss_view_poses_tells_and_names) {
     keeper_view(duel.k, duel.d, duel.fw, view);
     ST_EXPECT_NEAR(view.appear, 0.5f, 1e-6);
     ST_EXPECT(duel.to_stage(KeeperStage::Attacking) > 0);
-    for (std::int32_t s = 0; s < 33; ++s) duel.tick();
+    for (std::int32_t s = 0; s < 21; ++s) duel.tick();   // half its tell of 42
     keeper_view(duel.k, duel.d, duel.fw, view);
     ST_EXPECT_STR(std::string(view.pose), "crouch_raise");
     ST_EXPECT_STR(std::string(view.attack_id), "double_halberd");
     ST_EXPECT(view.beat_kind == BeatKind::Tell);
     ST_EXPECT_NEAR(view.tell, 0.5f, 1e-6);       // its light brightens through the tell
-    for (std::int32_t s = 0; s < 40; ++s) duel.tick();
+    for (std::int32_t s = 0; s < 25; ++s) duel.tick();
     keeper_view(duel.k, duel.d, duel.fw, view);
     ST_EXPECT_STR(std::string(view.pose), "slash_low");
     ST_EXPECT_NEAR(view.tell, 0.0f, 1e-6);
-    for (std::int32_t i = 0; i < 10; ++i) duel.hit(0.2f);
+    for (std::int32_t i = 0; i < 40; ++i) duel.hit(0.1f);   // 40 hits of 0.25 poise
     keeper_view(duel.k, duel.d, duel.fw, view);
     ST_EXPECT(view.kneeling);
     ST_EXPECT_STR(std::string(view.pose), "kneel");
