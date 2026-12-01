@@ -340,6 +340,7 @@ void emit(BodyEvents& out, BodyEventKind kind, std::uint8_t detail, float speed,
 void clear_stretch(BodyMotion& s) {
     s.arc = ArcKind::None;
     s.air_steps = 0;
+    s.double_jump_steps = 0;
     s.stretch_locked = false;
     s.cut_active = false;
     s.ceiling_grace_left = 0;
@@ -387,29 +388,31 @@ float stop_curve(float vx, const BodyTuning& t) {
     return sgn(vx) * mag;
 }
 
-// 2.3 air control: 40 % of the ground acceleration; may brake to 0, never reverses the take-off
-// direction; never above the take-off speed.
+// Responsive air control: full mid-air steering and direction reversal (like modern 2.5D action platformers),
+// with gentle air braking when input is released.
 void air_control(BodyMotion& s, const BodyInput& in, const BodyTuning& t) {
-    if (in.move == 0.0f) return;
     const float a = t.run_accel * t.p.air_control * body_step_dt;
-    const float d = sgn(in.move);
-    const float vx = s.vel.x;
-    if (vx * d < 0.0f) {
-        s.vel.x = move_toward(vx, 0.0f, a);
+    if (in.move == 0.0f) {
+        // Gentle air drag so letting go of direction feels controlled rather than icy
+        s.vel.x = move_toward(s.vel.x, 0.0f, a * 0.25f);
         return;
     }
-    if (s.takeoff_dir != 0 && static_cast<float>(s.takeoff_dir) != d) return;  // never reverses
-    const float cap = max_of(s.takeoff_speed, t.p.air_min_cap);
-    if (std::fabs(vx) < cap) s.vel.x = move_toward(vx, d * cap, a);
+    const float d = sgn(in.move);
+    const float target_cap = max_of(s.takeoff_speed, max_of(t.p.air_min_cap, t.p.run_speed + max_of(0.0f, s.run_cap_bonus)));
+    const float desired = d * target_cap * clamp_of(std::fabs(in.move), 0.35f, 1.0f);
+    const float accel = (s.vel.x * d < 0.0f) ? (a * 1.45f) : a;
+    s.vel.x = move_toward(s.vel.x, desired, accel);
+    s.facing = isgn(in.move);
 }
 
 void start_void_cut(BodyMotion& s, BodyEvents& out) {
     s.phase = BodyPhase::VoidCut;
     s.phase_steps = 0;
     s.void_entry = s.pos;
-    s.vel = Vec2{};
+    s.vel = Vec2{s.vel.x * 0.25f, min_of(s.vel.y, -4.0f)};
     s.support = -1;
     s.support_safe = false;
+    s.air_jumps_left = 0;
     s.recovery_left = 0;
     clear_stretch(s);
     emit(out, BodyEventKind::VoidCut, 0, 0.0f, s.pos, -1);
@@ -446,6 +449,7 @@ void land(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collisi
     s.vel.x -= seg_velocity(seg).x;  // relative to the new support
     s.support = su.seg;
     s.support_safe = seg.safe;
+    s.air_jumps_left = p.max_air_jumps;
     clear_stretch(s);
     s.safe_steps = 0;
     s.stored_left = 0;
@@ -510,7 +514,33 @@ void do_jump(BodyMotion& s, const BodyInput& in, const BodyTuning& t, Vec2 suppo
     s.phase_steps = 0;
     s.down_steps = 0;
     s.safe_steps = 0;
+    s.air_jumps_left = p.max_air_jumps;
     emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(kind), s.vel.y, s.pos, -1);
+}
+
+// Mid-air double jump: snappy vertical boost, instant directional responsiveness, resets fall velocity.
+void do_double_jump(BodyMotion& s, const BodyInput& in, const BodyTuning& t, BodyEvents& out) {
+    const FeelBody& p = t.p;
+    if (s.air_jumps_left > 0) --s.air_jumps_left;
+    const float vy = apex_launch_vy(t, p.double_jump_apex);
+    if (std::fabs(in.move) >= 0.2f) {
+        const float d = sgn(in.move);
+        const float boost = max_of(std::fabs(s.vel.x), p.run_speed * 0.92f);
+        s.vel.x = d * boost;
+        s.facing = isgn(in.move);
+    }
+    s.vel.y = vy;
+    s.arc = ArcKind::Jump;
+    s.air_steps = 1;
+    s.double_jump_steps = 28;
+    s.takeoff_speed = max_of(std::fabs(s.vel.x), p.run_speed);
+    s.takeoff_dir = isgn(s.vel.x);
+    s.cut_gravity = t.g_cut_run;
+    s.stretch_locked = false;
+    s.cut_active = false;
+    s.ceiling_grace_left = 0;
+    s.jump_buffer_age = -1;
+    emit(out, BodyEventKind::TookOff, static_cast<std::uint8_t>(TakeoffKind::DoubleJump), s.vel.y, s.pos, -1);
 }
 
 bool surface_continues(const Collision& c, const BodyTuning& t, Vec2 lip, std::int32_t dir, std::size_t skip) {
@@ -635,7 +665,9 @@ void air_move(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Col
         }
     } else {
         const float dy = s.vel.y * body_step_dt;
-        const Hit su = find_support(c, t, s.pos, p.ledge_pop, -dy);
+        // Only pop onto a tiny lip when barely descending; never pull her back up out of a chasm fall.
+        const float pop_up = (s.vel.y > -2.5f) ? p.ledge_pop : 0.0f;
+        const Hit su = find_support(c, t, s.pos, pop_up, -dy);
         if (su.found) {
             land(s, in, t, c, su, out);
         } else {
@@ -647,9 +679,13 @@ void air_move(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Col
 
 void step_air(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.air_steps < counter_cap) ++s.air_steps;
+    if (s.double_jump_steps > 0) --s.double_jump_steps;
     // 2.3 coyote time: a jump within coyote_steps of stepping off an edge.
     if (s.arc == ArcKind::WalkOff && s.air_steps <= t.p.coyote_steps && jump_buffered(s, t)) {
         do_jump(s, in, t, Vec2{}, TakeoffKind::CoyoteJump, out);
+    } else if (s.air_jumps_left > 0 && s.air_steps > 3 && jump_buffered(s, t)) {
+        // Double jump in mid-air (only after 3 steps so one press never fires jump + double jump together).
+        do_double_jump(s, in, t, out);
     }
     air_move(s, in, t, c, out);
 }
@@ -832,6 +868,7 @@ void step_ground(BodyMotion& s, const BodyInput& in, const BodyTuning& t, const 
         s.ground_ref_y = s.pos.y;
         s.support = -1;
         s.support_safe = false;
+        s.air_jumps_left = p.max_air_jumps;
         s.recovery_left = 0;
         s.phase_steps = 0;
         s.stored_left = 0;
@@ -918,6 +955,7 @@ void stand_after(BodyMotion& s, const BodyTuning& t, const Collision& c) {
         s.support = su.seg;
         s.support_safe = c.segments[static_cast<std::size_t>(su.seg)].safe;
         s.ground_ref_y = s.pos.y;
+        s.air_jumps_left = t.p.max_air_jumps;
     } else {
         s.phase = BodyPhase::Airborne;
         s.support = -1;
@@ -966,7 +1004,12 @@ void seed_stretch(BodyMotion& s, const Collision& c) {
 
 void step_void(BodyMotion& s, const BodyTuning& t, const Collision& c, BodyEvents& out) {
     if (s.phase_steps < counter_cap) ++s.phase_steps;
-    if (s.phase_steps < t.p.void_cut_steps) return;
+    // Keep falling visually into the chasm during the short respawn cut instead of freezing in mid-air
+    if (s.phase_steps < t.p.void_cut_steps) {
+        s.vel.y = gravity_step(s.vel.y, t.p.fall_gravity, 0.5f, t.p.terminal_speed);
+        s.pos.y += s.vel.y * body_step_dt;
+        return;
+    }
     s.pos = s.foothold;
     stand_after(s, t, c);
     s.jump_buffer_age = -1;
@@ -1322,6 +1365,7 @@ void place_body(BodyMotion& s, Vec2 feet, const BodyTuning& t, const Collision& 
     s.pos = body_detail::finite2(feet) ? feet : Vec2{};
     s.foothold = s.pos;
     s.ground_ref_y = s.pos.y;
+    s.air_jumps_left = t.p.max_air_jumps;
     const body_detail::Hit su = body_detail::find_support(c, t, s.pos, body_detail::place_up, body_detail::place_down);
     if (su.found) {
         s.pos.y = su.y;
@@ -1407,6 +1451,7 @@ void launch_body(BodyMotion& s, const BodyTuning& t, float apex_rise, float vx, 
     s.ground_ref_y = s.pos.y;
     s.support = -1;
     s.support_safe = false;
+    s.air_jumps_left = t.p.max_air_jumps;
     s.recovery_left = 0;
     s.phase_steps = 0;
     s.safe_steps = 0;
@@ -1491,6 +1536,7 @@ std::string_view takeoff_kind_name(TakeoffKind k) {
         case TakeoffKind::CoyoteJump: return "coyote_jump";
         case TakeoffKind::WalkOff: return "walk_off";
         case TakeoffKind::Launch: return "launch";
+        case TakeoffKind::DoubleJump: return "double_jump";
     }
     return "?";
 }

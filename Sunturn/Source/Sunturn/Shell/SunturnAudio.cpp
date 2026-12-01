@@ -60,7 +60,7 @@ void USunturnAudio::ApplyAmbience(const TArray<FSunturnAmbience>& Beds)
 			Comp->SetupAttachment(AttachParent.Get());
 			Comp->RegisterComponent();
 			Comp->SetSound(Sound);
-			Comp->FadeIn(1.5f, Gain);
+			Comp->FadeIn(1.5f, Gain * EffectsGain());
 			BedComponents.Add(Bed.SoundId, Comp);
 			BedGains.Add(Bed.SoundId, Gain);
 			if (Diag != nullptr)
@@ -73,7 +73,7 @@ void USunturnAudio::ApplyAmbience(const TArray<FSunturnAmbience>& Beds)
 		if (LastGain != nullptr && FMath::Abs(*LastGain - Gain) > 0.01f)
 		{
 			// AdjustVolume ramps without stopping the sound (FadeOut would stop it).
-			Comp->AdjustVolume(0.25f, Gain);
+			Comp->AdjustVolume(0.25f, Gain * EffectsGain());
 			*LastGain = Gain;
 		}
 	}
@@ -81,14 +81,130 @@ void USunturnAudio::ApplyAmbience(const TArray<FSunturnAmbience>& Beds)
 
 void USunturnAudio::PlayUi(const FString& SoundId)
 {
-	if (Library == nullptr || Host == nullptr)
+	PlayOneShot(SoundId, 1.0f, 1.0f);
+}
+
+void USunturnAudio::PlayOneShot(const FString& SoundId, float Volume, float Pitch)
+{
+	if (Library == nullptr || Host == nullptr || SoundId.IsEmpty())
 	{
 		return;
+	}
+	const float Scaled = FMath::Clamp(Volume, 0.0f, 2.0f) * EffectsGain();
+	if (Scaled <= 0.001f)
+	{
+		return;   // the effects (or master) level is at zero
 	}
 	USoundBase* Sound = Library->ResolveSound(SoundId);
 	if (Sound != nullptr)
 	{
-		UGameplayStatics::PlaySound2D(Host.Get(), Sound);
+		UGameplayStatics::PlaySound2D(Host.Get(), Sound, Scaled, FMath::Clamp(Pitch, 0.4f, 2.5f));
+	}
+}
+
+float USunturnAudio::EffectsGain() const
+{
+	return FMath::Clamp(MasterBus, 0.0f, 1.0f) * FMath::Clamp(EffectsBus, 0.0f, 1.0f);
+}
+
+float USunturnAudio::MusicGain() const
+{
+	// The tracks are mixed loud; under the beds they sit at about a third.
+	const float MusicBase = 0.34f;
+	return MusicBase * FMath::Clamp(MasterBus, 0.0f, 1.0f) * FMath::Clamp(MusicBus, 0.0f, 1.0f);
+}
+
+void USunturnAudio::SetBusGains(float InMaster, float InMusic, float InEffects)
+{
+	if (FMath::IsNearlyEqual(InMaster, MasterBus) && FMath::IsNearlyEqual(InMusic, MusicBus) && FMath::IsNearlyEqual(InEffects, EffectsBus))
+	{
+		return;
+	}
+	MasterBus = FMath::Clamp(InMaster, 0.0f, 1.0f);
+	MusicBus = FMath::Clamp(InMusic, 0.0f, 1.0f);
+	EffectsBus = FMath::Clamp(InEffects, 0.0f, 1.0f);
+	for (const auto& Pair : BedComponents)
+	{
+		UAudioComponent* Comp = Pair.Value.Get();
+		const float* Requested = BedGains.Find(Pair.Key);
+		if (Comp != nullptr && Requested != nullptr)
+		{
+			Comp->AdjustVolume(0.2f, *Requested * EffectsGain());
+		}
+	}
+	UAudioComponent* Current = (bMusicOnA ? MusicA : MusicB).Get();
+	if (Current != nullptr && Current->IsPlaying())
+	{
+		Current->AdjustVolume(0.2f, MusicGain());
+	}
+}
+
+UAudioComponent* USunturnAudio::MakeMusicComponent()
+{
+	if (Host == nullptr || AttachParent == nullptr)
+	{
+		return nullptr;
+	}
+	UAudioComponent* Comp = NewObject<UAudioComponent>(Host.Get());
+	if (Comp == nullptr)
+	{
+		return nullptr;
+	}
+	Comp->SetAutoActivate(false);
+	Comp->bAllowSpatialization = false;
+	Comp->bIsUISound = true;               // the music goes on behind the menus
+	Comp->SetupAttachment(AttachParent.Get());
+	Comp->RegisterComponent();
+	return Comp;
+}
+
+void USunturnAudio::SetMusic(const FString& SoundId, float FadeSeconds)
+{
+	if (SoundId == MusicId || Library == nullptr)
+	{
+		return;
+	}
+	MusicId = SoundId;
+	const float Fade = FMath::Max(0.1f, FadeSeconds);
+	UAudioComponent* Outgoing = (bMusicOnA ? MusicA : MusicB).Get();
+	if (Outgoing != nullptr && Outgoing->IsPlaying())
+	{
+		Outgoing->FadeOut(Fade, 0.0f);   // FadeOut stops the old track at the end of the fade
+	}
+	if (SoundId.IsEmpty())
+	{
+		return;
+	}
+	USoundBase* Sound = Library->ResolveSound(SoundId);
+	if (Sound == nullptr)
+	{
+		if (Diag != nullptr)
+		{
+			Diag->Warn(FString::Printf(TEXT("music %s missing (silent)"), *SoundId));
+		}
+		return;
+	}
+	if (USoundWave* Wave = Cast<USoundWave>(Sound))
+	{
+		Wave->bLooping = true;   // a theme loops until the scene asks for another
+	}
+	bMusicOnA = !bMusicOnA;
+	TObjectPtr<UAudioComponent>& Slot = bMusicOnA ? MusicA : MusicB;
+	if (Slot == nullptr)
+	{
+		Slot = MakeMusicComponent();
+	}
+	UAudioComponent* Incoming = Slot.Get();
+	if (Incoming == nullptr)
+	{
+		return;
+	}
+	Incoming->Stop();
+	Incoming->SetSound(Sound);
+	Incoming->FadeIn(Fade, MusicGain());
+	if (Diag != nullptr)
+	{
+		Diag->Info(FString::Printf(TEXT("music %s"), *SoundId));
 	}
 }
 

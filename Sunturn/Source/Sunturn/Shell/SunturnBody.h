@@ -24,7 +24,11 @@ class FSunturnDiagnostics;
 class UPoseableMeshComponent;
 class USceneComponent;
 class USkeletalMesh;
+class UStaticMesh;
+class UStaticMeshComponent;
+class USunturnAssetLibrary;
 struct FSunturnBodyState;
+struct FSunturnVecS;
 
 namespace SunturnBody
 {
@@ -33,8 +37,14 @@ namespace SunturnBody
 	// are shown in that frame, beside her place and the pole the same tick moved.
 	UPoseableMeshComponent* Spawn(AActor* Host, USceneComponent* Parent, USkeletalMesh* Mesh, const FString& AssetId, FSunturnDiagnostics& Diag);
 
-	// Poses it from this frame's body state; hides it when the frame has no body. False when the frame shows her but
-	// the mesh cannot be posed (no component or mesh, no pelvis bone or none of the lab's bones, or its bone transforms
-	// still unsized after 60 frames): the director then hands her back to the capsules (FSunturnProbe::RefuseBody).
-	bool Apply(UPoseableMeshComponent* Component, const FSunturnBodyState& Body, FSunturnDiagnostics& Diag);
+	// Loads the real UAnimSequence clips for this body asset (if imported under /Game/Sunturn/Gen/Body/<AssetId>/Anims/).
+	void LoadAnims(USunturnAssetLibrary* Library, const FString& AssetId, FSunturnDiagnostics& Diag);
+
+	// Creates the 3D clock & lantern staff component that locks directly onto Lale's live hand bone.
+	UStaticMeshComponent* SpawnStaff(AActor* Host, USceneComponent* Parent, UStaticMesh* Mesh, const FString& AssetId, FSunturnDiagnostics& Diag);
+
+	// Poses it from this frame's body state; hides it when the frame has no body. Also locks StaffComponent (if provided)
+	// directly to Lale's hand palm bone and optionally outputs the lantern tip position in Scene space S (metres).
+	bool Apply(UPoseableMeshComponent* Component, UStaticMeshComponent* StaffComponent, const FSunturnBodyState& Body,
+		FSunturnDiagnostics& Diag, FSunturnVecS* OutStaffTipS = nullptr);
 }

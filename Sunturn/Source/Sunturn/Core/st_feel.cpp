@@ -65,6 +65,8 @@ constexpr FieldDesc body_fields[] = {
     fd("hang_speed", 0.0f, 10.0f, &FeelBody::hang_speed),
     fd("air_control", 0.0f, 2.0f, &FeelBody::air_control),
     fd("air_min_cap", 0.0f, 20.0f, &FeelBody::air_min_cap),
+    id("max_air_jumps", 0.0f, 4.0f, &FeelBody::max_air_jumps),
+    fd("double_jump_apex", 0.05f, 5.0f, &FeelBody::double_jump_apex),
     id("momentum_store_steps", 0.0f, 600.0f, &FeelBody::momentum_store_steps),
     id("coyote_steps", 0.0f, 600.0f, &FeelBody::coyote_steps),
     id("coyote_gravity_steps", 0.0f, 600.0f, &FeelBody::coyote_gravity_steps),

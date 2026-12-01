@@ -23,6 +23,7 @@
 #include "SunturnAssetLibrary.generated.h"
 
 class FSunturnDiagnostics;
+class UAnimSequence;
 class UMaterialInterface;
 class USkeletalMesh;
 class USoundBase;
@@ -79,6 +80,9 @@ public:
 	// body import). nullptr when it is not listed or its path does not load (no convention, no placeholder: the
 	// feel lab then draws its capsule figure).
 	USkeletalMesh* ResolveSkeletal(const FString& AssetId);
+
+	// Loads and caches a UAnimSequence by full Unreal object path so it stays GC-rooted at runtime.
+	UAnimSequence* ResolveAnimSequence(const FString& ObjectPath);
 
 	// Engine material used for stand-in shapes (tinted through its "Color" parameter).
 	UMaterialInterface* GetShapeMaterial();
@@ -141,9 +145,13 @@ private:
 	UPROPERTY()
 	TMap<FString, TObjectPtr<USkeletalMesh>> Skeletals;   // body stage 2
 
+	UPROPERTY()
+	TMap<FString, TObjectPtr<UAnimSequence>> AnimSequences;
+
 	TSet<FString> FailedSounds;      // ids already reported missing (log once)
 	TSet<FString> FailedTextures;
 	TSet<FString> FailedSkeletals;   // body stage 2 (log once)
+	TSet<FString> FailedAnims;
 	TArray<FString> MissingIds;
 	int32 Hits = 0;
 	int32 Misses = 0;

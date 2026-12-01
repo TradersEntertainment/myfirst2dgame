@@ -193,6 +193,8 @@ struct BodyMotion {
     // --- the airborne stretch ---
     ArcKind arc = ArcKind::None;
     std::int32_t air_steps = 0;        // airborne steps of this stretch (the take-off step is 1)
+    std::int32_t air_jumps_left = 0;   // double jump charges left in this airborne stretch
+    std::int32_t double_jump_steps = 0; // countdown for double-jump presentation
     float takeoff_speed = 0.0f;        // |vx| at take-off: the air speed cap (2.3)
     std::int32_t takeoff_dir = 0;      // sign of vx at take-off: air control never reverses it
     bool stretch_locked = false;       // strike or cap pressed in this stretch: no release cut (A1.4)
@@ -256,7 +258,7 @@ enum class BodyEventKind : std::uint8_t {
     Respawned,        // at = the foothold she stands on again
 };
 
-enum class TakeoffKind : std::uint8_t { Jump, CoyoteJump, WalkOff, Launch };
+enum class TakeoffKind : std::uint8_t { Jump, CoyoteJump, WalkOff, Launch, DoubleJump };
 
 struct BodyEvent {
     BodyEventKind kind = BodyEventKind::TookOff;

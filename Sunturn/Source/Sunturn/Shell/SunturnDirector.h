@@ -66,6 +66,9 @@ private:
 	void WriteReportAndScreenshot();
 	void UpdateAutoShot();
 	void CycleQuality();
+	// The AYARLAR screen's settings (the probe's revision): sound levels always; the window mode and the quality
+	// when they change, never in a verification run (-RenderOffScreen, -SunturnShot, a replay).
+	void ApplyUserSettings();
 	void ReloadData();
 	void BuildUi();
 	// KF1 (probe_kf1.json): reads -SunturnCam= / -SunturnCamLook= / -SunturnCamFov= / -SunturnKf1*= once,
@@ -79,7 +82,7 @@ private:
 	void ApplyDemoVisuals();
 	void ClearDemoVisuals();
 	// Body stage 2: the heroine's skeletal mesh, posed by the feel lab (Shell/SunturnBody.h).
-	void ApplyBody();
+	void ApplyBody(float DeltaSeconds);
 	// The replay of the scripted play-through (-SunturnDemoReplay=<file>, -SunturnDemoReplayKeys;
 	// SunturnDirectorDemo.cpp): one recorded update per rendered frame, a still picture and a capture
 	// at every mark, the quit at the end.
@@ -123,6 +126,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<UPoseableMeshComponent> Body;
 
+	// 3D clock & lantern staff locked onto Lale's live hand bone (kept before plain state: B-030).
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> BodyStaff;
+
 	// ---- the light maquette's visuals (UPROPERTYs kept before the large plain state: see below) ----
 	UPROPERTY()
 	TMap<int32, TObjectPtr<UStaticMeshComponent>> DemoGlowComps;
@@ -149,6 +156,9 @@ private:
 	int32 StartScalabilityLevel = -1;  // overall level at BeginPlay (-1 = custom / unknown)
 	bool bQualityChanged = false;      // F2 was pressed at least once
 	FString QualityText;
+	uint32 AppliedSettingsRevision = 0u;   // the probe's settings revision applied last (0 = none yet)
+	int32 AppliedWindowMode = -1;
+	int32 AppliedQuality = -1;
 	float ElapsedSeconds = 0.0f;
 	float NoticeShowAt = 0.0f;         // the F9 notice appears after the screenshot was taken
 	float NoticeHideAt = 0.0f;
@@ -167,6 +177,9 @@ private:
 
 	// ---- the light maquette (-SunturnProbeFile=probe_demo, -SunturnDemo, -SunturnDemoState=, -SunturnNoHud) ----
 	bool bNoHud = false;                 // -SunturnNoHud: no HUD at all (stills; a KF1 letterbox stays)
+	bool bMacroHandCam = false;          // -SunturnMacroHand (non-shipping only): close-up verification of closed fist grip
+	bool bViewXOverride = false;         // -SunturnViewX=<m> (non-shipping only): inspect any X station along chapter
+	float ViewXOverrideM = 0.0f;
 
 	// ---- KF1 switches (kept so F5 can re-apply them) ----
 	FString Kf1CameraKey;                // -SunturnCam=<key>
@@ -177,6 +190,7 @@ private:
 	bool bKf1Rayleigh = false;           // -SunturnKf1Rayleigh=r,g,b
 	bool bSkelQuitPlanned = false;       // EXPERIMENT: the skeleton test's burst asked to quit
 	bool bBodyTried = false;             // body stage 2: SunturnBody::Spawn was called (once a game)
+	bool bBodyStaffTried = false;        // 3D clock staff spawn attempted
 	FString BodyAssetId;                 // ... for this skeletal mesh id
 	FLinearColor Kf1Rayleigh = FLinearColor(1.0f, 1.0f, 1.0f);
 

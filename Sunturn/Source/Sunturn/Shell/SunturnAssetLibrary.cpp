@@ -2,6 +2,7 @@
 #include "Shell/SunturnAssetLibrary.h"
 
 #include "CoreMinimal.h"
+#include "Animation/AnimSequence.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
@@ -154,9 +155,11 @@ void USunturnAssetLibrary::LoadManifest(const FString& DataDir)
 	Textures.Empty();
 	Materials.Empty();
 	Skeletals.Empty();
+	AnimSequences.Empty();
 	FailedSounds.Empty();
 	FailedTextures.Empty();
 	FailedSkeletals.Empty();
+	FailedAnims.Empty();
 	MissingIds.Reset();
 	Hits = 0;
 	Misses = 0;
@@ -557,6 +560,31 @@ USkeletalMesh* USunturnAssetLibrary::ResolveSkeletal(const FString& AssetId)
 	++Hits;
 	Skeletals.Add(AssetId, Mesh);
 	return Mesh;
+}
+
+UAnimSequence* USunturnAssetLibrary::ResolveAnimSequence(const FString& ObjectPath)
+{
+	if (ObjectPath.IsEmpty())
+	{
+		return nullptr;
+	}
+	if (const TObjectPtr<UAnimSequence>* Found = AnimSequences.Find(ObjectPath))
+	{
+		return Found->Get();
+	}
+	if (FailedAnims.Contains(ObjectPath))
+	{
+		return nullptr;
+	}
+	UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *ObjectPath, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Seq == nullptr)
+	{
+		FailedAnims.Add(ObjectPath);
+		return nullptr;
+	}
+	++Hits;
+	AnimSequences.Add(ObjectPath, Seq);
+	return Seq;
 }
 
 UMaterialInterface* USunturnAssetLibrary::GetShapeMaterial()

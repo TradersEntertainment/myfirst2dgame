@@ -24,6 +24,7 @@
 #include "Shell/SunturnAssetLibrary.h"
 #include "Shell/SunturnDiagnostics.h"
 #include "Shell/SunturnFiles.h"
+#include "Shell/SunturnLoc.h"
 #include "Shell/SunturnLog.h"
 #include "Shell/SunturnProbeSky.h"
 #include "Shell/SunturnSpace.h"
@@ -310,6 +311,170 @@ namespace
 		FColor C = ToLinear(Linear).ToFColor(true);
 		C.A = Alpha;
 		return C;
+	}
+
+	// Exact matching jewel-tone hour-band colours (matches st_feel_lab.cpp hour_colour) so world lamps,
+	// HUD lamp pips, live staff fire pill, and world-space hour labels share one unmistakable palette!
+	FLinearColor HourBandLinearColor(int32 HourMin)
+	{
+		const int32 H = (HourMin < 0) ? 0 : ((HourMin / 60) % 24);
+		if (H >= 21 || H < 4)
+		{
+			return FLinearColor(0.12f, 1.00f, 0.62f);   // Gece Yeşili (21:00-03:59)
+		}
+		if (H < 5)
+		{
+			return FLinearColor(0.62f, 0.30f, 1.00f);   // Şafak Öncesi Moru (04:00-04:59)
+		}
+		if (H < 10)
+		{
+			return FLinearColor(0.10f, 0.85f, 1.00f);   // Sabah Mavisi (05:00-09:59)
+		}
+		if (H < 16)
+		{
+			return FLinearColor(1.00f, 0.90f, 0.14f);   // Öğle Altını (10:00-15:59)
+		}
+		return FLinearColor(1.00f, 0.36f, 0.05f);       // Akşam Kehribarı (16:00-20:59)
+	}
+
+	FColor HourBandUiColor(int32 HourMin, uint8 Alpha)
+	{
+		FColor C = HourBandLinearColor(HourMin).ToFColor(true);
+		C.A = Alpha;
+		return C;
+	}
+
+	FString HourBandNameTr(int32 HourMin)
+	{
+		const int32 H = (HourMin < 0) ? 0 : ((HourMin / 60) % 24);
+		if (H >= 21 || H < 4)
+		{
+			return TEXT("Gece Ye\u015Fili");
+		}
+		if (H < 5)
+		{
+			return TEXT("\u015Eafak Moru");
+		}
+		if (H < 10)
+		{
+			return TEXT("Sabah Mavisi");
+		}
+		if (H < 16)
+		{
+			return TEXT("\u00D6\u011Fle Alt\u0131n\u0131");
+		}
+		return TEXT("Ak\u015Fam Ate\u015Fi");
+	}
+
+	FString HourBandNameEn(int32 HourMin)
+	{
+		const int32 H = (HourMin < 0) ? 0 : ((HourMin / 60) % 24);
+		if (H >= 21 || H < 4)
+		{
+			return TEXT("Night Green");
+		}
+		if (H < 5)
+		{
+			return TEXT("Dawn Violet");
+		}
+		if (H < 10)
+		{
+			return TEXT("Morning Blue");
+		}
+		if (H < 16)
+		{
+			return TEXT("Noon Gold");
+		}
+		return TEXT("Evening Amber");
+	}
+
+	// The band's name in the player's language (SunturnLoc).
+	FString HourBandName(int32 HourMin)
+	{
+		return SunturnLoc::IsEnglish() ? HourBandNameEn(HourMin) : HourBandNameTr(HourMin);
+	}
+
+	FString FormatHourMin(int32 HourMin)
+	{
+		const int32 M = FMath::Max(0, HourMin) % (24 * 60);
+		return FString::Printf(TEXT("%02d:%02d"), M / 60, M % 60);
+	}
+
+	const TCHAR* ChapterProbeStem(int32 ChapterNum)
+	{
+		switch (ChapterNum)
+		{
+		case 2: return TEXT("probe_chapter2");
+		case 3: return TEXT("probe_chapter3");
+		case 4: return TEXT("probe_chapter4");
+		case 5: return TEXT("probe_chapter5");
+		default: return TEXT("probe_feel");
+		}
+	}
+
+	// The chapter's short name in the player's language (SunturnLoc).
+	const TCHAR* ChapterShortName(int32 ChapterNum)
+	{
+		switch (ChapterNum)
+		{
+		case 2: return SunturnLoc::Tx(TEXT("II \u00B7 KAPADOKYA"), TEXT("II \u00B7 CAPPADOCIA"));
+		case 3: return SunturnLoc::Tx(TEXT("III \u00B7 KYOTO"), TEXT("III \u00B7 KYOTO"));
+		case 4: return SunturnLoc::Tx(TEXT("IV \u00B7 PRAG"), TEXT("IV \u00B7 PRAGUE"));
+		case 5: return SunturnLoc::Tx(TEXT("V \u00B7 KUZEY"), TEXT("V \u00B7 THE NORTH"));
+		default: return SunturnLoc::Tx(TEXT("I \u00B7 SAATL\u0130"), TEXT("I \u00B7 SAATLI"));
+		}
+	}
+
+	const TCHAR* ChapterFullTitleTr(int32 ChapterNum)
+	{
+		switch (ChapterNum)
+		{
+		case 2: return TEXT("II \u00B7 KAPADOKYA \u2014 BALONLARIN VAD\u0130S\u0130");
+		case 3: return TEXT("III \u00B7 KYOTO \u2014 B\u0130N KAPI");
+		case 4: return TEXT("IV \u00B7 PRAG \u2014 SU VE SAAT \u015EEHR\u0130");
+		case 5: return TEXT("V \u00B7 KUZEY \u2014 KUZEY I\u015EIKLARI FENER\u0130");
+		default: return TEXT("I \u00B7 SAATL\u0130 \u2014 DURAN SAAT");
+		}
+	}
+
+	const TCHAR* ChapterFullTitleEn(int32 ChapterNum)
+	{
+		switch (ChapterNum)
+		{
+		case 2: return TEXT("II \u00B7 CAPPADOCIA \u2014 BALLOON VALLEY");
+		case 3: return TEXT("III \u00B7 KYOTO \u2014 A THOUSAND GATES");
+		case 4: return TEXT("IV \u00B7 PRAGUE \u2014 WATER AND CLOCKS");
+		case 5: return TEXT("V \u00B7 THE NORTH \u2014 AURORA LIGHTHOUSE");
+		default: return TEXT("I \u00B7 SAATLI \u2014 THE STOPPED CLOCK");
+		}
+	}
+
+	// The chapter's full title in the player's language (SunturnLoc).
+	const TCHAR* ChapterFullTitle(int32 ChapterNum)
+	{
+		return SunturnLoc::IsEnglish() ? ChapterFullTitleEn(ChapterNum) : ChapterFullTitleTr(ChapterNum);
+	}
+
+	FColor ChapterJewelColor(int32 ChapterNum, uint8 Alpha = 255)
+	{
+		switch (ChapterNum)
+		{
+		case 2: return FColor(186, 128, 255, Alpha); // Cappadocia pre-dawn violet
+		case 3: return FColor(62, 236, 162, Alpha);  // Kyoto emerald spirit fire
+		case 4: return FColor(92, 214, 255, Alpha);  // Prague twilight sky-blue
+		case 5: return FColor(74, 246, 224, Alpha);  // Kuzey Aurora Borealis teal
+		default: return FColor(255, 168, 72, Alpha); // Saatli warm amber
+		}
+	}
+
+	FString FormatBestSec(float Sec)
+	{
+		if (Sec <= 0.1f)
+		{
+			return TEXT("\u2014");
+		}
+		const int32 Total = FMath::RoundToInt(Sec);
+		return FString::Printf(TEXT("%02d:%02d"), Total / 60, Total % 60);
 	}
 
 	// The angle (degrees, screen: 0 = +x, clockwise) of an hour on the dial's rim: 06 left, 12 top,
@@ -1195,9 +1360,94 @@ void FSunturnProbe::BuildDemoUi(const FSunturnProbeUiInfo& Info, TArray<FSunturn
 // ------------------------------------------------------------------------------------------------
 void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics& Diag)
 {
-	const bool bFirst = !bFeelLab;
+	const bool bFirst = !bFeelLab || bForceFeelReinit;
+	bForceFeelReinit = false;
 	bDemo = true;
 	bFeelLab = true;
+
+	// Chapter metadata (5 countries: I Saatli, II Kapadokya, III Kyoto, IV Prag, V Kuzey)
+	if (!bProgressLoaded)
+	{
+		LoadFeelProgress();
+	}
+	if (!bUserSettingsLoaded)
+	{
+		LoadUserSettingsOnce();
+	}
+	FeelChapter = FMath::Clamp(FMath::RoundToInt(SunturnFiles::GetNumber(Root, "chapter", 1.0f)), 1, 5);
+	FeelChapterTitle = SunturnFiles::GetString(Root, "chapter_title", ChapterFullTitleTr(FeelChapter));
+	FeelChapterTitleEn = SunturnFiles::GetString(Root, "chapter_title_en", ChapterFullTitleEn(FeelChapter));
+	FeelChapterSubtitleEn = SunturnFiles::GetString(Root, "chapter_subtitle_en",
+		(FeelChapter == 2) ? TEXT("Anatolian Dawn \u00B7 Part the fairy chimneys, light the balloon plateau") :
+		(FeelChapter == 3) ? TEXT("Japan \u00B7 Part the temple gates, wake the mountain with emerald and amber fire") :
+		(FeelChapter == 4) ? TEXT("Europe \u00B7 Part the canal palazzos, unite the fire of four clocks") :
+		(FeelChapter == 5) ? TEXT("North Sea \u00B7 Part the boathouses, light Signe\u2019s lighthouse under the northern lights") :
+		TEXT("Aegean Coast \u00B7 Part the houses, open the hidden rooms and wake the six lamps"));
+	FeelChapterSubtitle = SunturnFiles::GetString(Root, "chapter_subtitle",
+		(FeelChapter == 2) ? TEXT("Anadolu \u015Eafa\u011F\u0131 \u00B7 Peribacalar\u0131n\u0131 yar, balon platosunu ayd\u0131nlat") :
+		(FeelChapter == 3) ? TEXT("Japonya \u00B7 Tap\u0131nak kap\u0131lar\u0131n\u0131 yar, z\u00FCmr\u00FCt ve kehribar ate\u015Flerle da\u011F\u0131 uyand\u0131r") :
+		(FeelChapter == 4) ? TEXT("Avrupa \u00B7 Kanal palazzolar\u0131n\u0131 yar, d\u00F6rt saatin ate\u015Fini birle\u015Ftir") :
+		(FeelChapter == 5) ? TEXT("Kuzey Denizi \u00B7 Kay\u0131khaneleri yar, kuzey \u0131\u015F\u0131klar\u0131 alt\u0131nda Signe\u2019nin fenerini yak") :
+		TEXT("Ege K\u0131y\u0131s\u0131 \u00B7 Evleri yar, gizli odalar\u0131 a\u00E7 ve alt\u0131 feneri uyand\u0131r"));
+	FeelNextProbeStem = SunturnFiles::GetString(Root, "next_chapter", ChapterProbeStem((FeelChapter % 5) + 1));
+	if (bFirst)
+	{
+		FeelChapterBannerTime = 4.6f;
+		bFeelChapterSwitchPending = false;
+		bFeelPortalTriggered = false;
+		FeelWalkProgress = 0.0f;
+		FeelWalkDirLight = 0.55f;
+		bChapterCompletedThisRun = false;
+		ChapterPlayTimer = 0.0f;
+		FeelWhisperMask = 0u;
+		FeelWhisperTimer = 0.0f;
+		FeelWhisperText.Reset();
+		FeelWhisperTextEn.Reset();
+		FeelLokumHintTime = 0.0f;
+		FeelSparkBurstTime = 0.0f;
+		FeelAmbientLifeTimer = 10.5f;
+		FeelCatPurrCooldown = 0.0f;
+		// Reveal smoothly after chapter transition fade
+		if (FeelFadeAlpha > 0.05f)
+		{
+			FeelFadeDir = -1;
+		}
+		// Show the living Studio-Ghibli Title Curtain once on clean game launch (bypassed for screenshots/replays)
+		if (!bTitleShownOnce)
+		{
+			bTitleShownOnce = true;
+			if (ForcedInitialUiMode >= 0)
+			{
+				FeelUiMode = ForcedInitialUiMode;
+				FeelMenuCursor = 0;
+			}
+			else if (!bSkipTitleOnBoot && !bReplayLoaded)
+			{
+				FeelUiMode = 1; // Title Curtain
+				FeelMenuCursor = 0;
+			}
+			else
+			{
+				FeelUiMode = 0; // Direct gameplay
+			}
+		}
+		else if (bTitleAfterNextLoad)
+		{
+			FeelUiMode = 1;   // after the progress reset: a fresh title screen
+			FeelMenuCursor = 0;
+		}
+		else
+		{
+			FeelUiMode = 0;
+		}
+		bTitleAfterNextLoad = false;
+		// The chapter counts as the last one played only once play starts in it: on the boot load the title
+		// screen comes first and its "DEVAM ET" must still offer the chapter of the previous session.
+		if (FeelUiMode != 1)
+		{
+			RememberPlayedChapter();
+		}
+	}
 
 	// ---- the strip and the camera (probe_feel.json "collision" and "lab") ----
 	stdemo::Strip Strip;
@@ -1265,8 +1515,60 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 		{
 			Strip.start = Strip.start_b;
 		}
+#if !UE_BUILD_SHIPPING
+		if (ForcedStartX > -1.0e8f)
+		{
+			// -SunturnStartX=<m> (non-shipping stills): she starts on the safe ground under that x
+			float BestY = -1.0e9f;
+			for (const st::CollisionSegment& Seg : Strip.collision.segments)
+			{
+				const float X0 = FMath::Min(Seg.a.x, Seg.b.x);
+				const float X1 = FMath::Max(Seg.a.x, Seg.b.x);
+				if (Seg.kind != st::SegmentKind::Ground || !Seg.safe || ForcedStartX < X0 || ForcedStartX > X1 || X1 - X0 < 1.0e-4f)
+				{
+					continue;
+				}
+				const float T = (ForcedStartX - Seg.a.x) / (Seg.b.x - Seg.a.x);
+				BestY = FMath::Max(BestY, Seg.a.y + T * (Seg.b.y - Seg.a.y));
+			}
+			if (BestY > -1.0e8f)
+			{
+				Strip.start = st::Vec2{ForcedStartX, BestY};
+			}
+		}
+#endif
 		FeelLab.init(Strip, Feel, FeelText);
 		FeelLab.set_camera_params(Camera);
+		SetupFeelDioramas();
+		// Seat Lokum gracefully beside Lale at chapter spawn!
+		FeelLokumX = FeelLab.body().pos.x - 1.25f;
+		if (!SampleFeelGroundY(FeelLokumX, FeelLokumY))
+		{
+			FeelLokumX = FeelLab.body().pos.x - 0.65f;
+			if (!SampleFeelGroundY(FeelLokumX, FeelLokumY))
+			{
+				FeelLokumX = FeelLab.body().pos.x;
+				FeelLokumY = FeelLab.body().pos.y;
+			}
+		}
+		FeelLokumVelX = 0.0f;
+		FeelLokumFacing = 1.0f;
+		FeelLokumBobPhase = 0.0f;
+		// v1.0: the townsperson, each country's Time Seam moment, and the Saatli morning when the gate led here
+		SetupFeelNpc();
+		SetupFeelSeams();
+		bFinaleActive = false;
+		bFinaleLeaving = false;
+		if (bFinalePending || (ForcedFinaleTime >= 0.0f && FeelChapter == 1))
+		{
+			bFinalePending = false;
+			StartFeelFinale();
+			if (ForcedFinaleTime >= 0.0f)
+			{
+				FinaleTime = ForcedFinaleTime;
+				ForcedFinaleTime = -1.0f;
+			}
+		}
 		// The owner's session record (replayed natively by native/demo feel_tool replay <file>).
 		const FString Session = FDateTime::Now().ToString();
 		FeelSessionPath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / FString::Printf(TEXT("SunturnFeel_%s.txt"), *Session));
@@ -1460,6 +1762,29 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 	}
 	FeelBodyAsset = bWorn ? BodyAsset : FString();
 	++FeelBodyRevision;
+	bFeelStaffMesh = Library.HasManifestMesh(TEXT("pk_staff_r3"));
+	bFeelLokumMesh = Library.HasManifestMesh(TEXT("pk_lokum_tortoise"));
+	bFeelCatMesh = Library.HasManifestMesh(TEXT("pk_saatli_cat"));
+	{
+		// v1.0: this country's townsperson (SourceAssets/meshes/tripo_npcs; SunturnProbeNpcs.cpp places it)
+		static const TCHAR* NpcIds[5] = { TEXT("pk_npc_ege"), TEXT("pk_npc_kap"), TEXT("pk_npc_jpn"), TEXT("pk_npc_prg"), TEXT("pk_npc_kzy") };
+		bFeelNpcMesh = Library.HasManifestMesh(NpcIds[FMath::Clamp(FeelChapter, 1, 5) - 1]);
+	}
+	bFeelLightBridgeMesh = Library.HasManifestMesh(TEXT("pk_light_bridge"));
+	bFeelGearMesh = Library.HasManifestMesh(TEXT("pk_dio_gear"));
+	bFeelBellMesh = Library.HasManifestMesh(TEXT("pk_dio_bell"));
+	bFeelShardMesh = Library.HasManifestMesh(TEXT("pk_memory_shard"));
+	bFeelSeagullMesh = Library.HasManifestMesh(TEXT("pk_ege_seagull"));
+	bFeelBalloonMesh = Library.HasManifestMesh(TEXT("pk_kap_balloon"));
+	bFeelSwanMesh = Library.HasManifestMesh(TEXT("pk_prg_swan"));
+	bFeelBoatMesh = Library.HasManifestMesh(TEXT("pk_prg_boat"));
+	Diag.Info(FString::Printf(TEXT("feel lab: 3D clock staff %s, Lokum %s, Cat %s, LightBridge %s, InteriorProps %d, LivingScenery %d"),
+		bFeelStaffMesh ? TEXT("ready") : TEXT("missing"),
+		bFeelLokumMesh ? TEXT("ready") : TEXT("missing"),
+		bFeelCatMesh ? TEXT("ready") : TEXT("missing"),
+		bFeelLightBridgeMesh ? TEXT("ready") : TEXT("missing"),
+		(bFeelGearMesh ? 1 : 0) + (bFeelBellMesh ? 1 : 0) + (bFeelShardMesh ? 1 : 0),
+		(bFeelSeagullMesh ? 1 : 0) + (bFeelBalloonMesh ? 1 : 0) + (bFeelSwanMesh ? 1 : 0) + (bFeelBoatMesh ? 1 : 0)));
 	if (FeelCards.empty())
 	{
 		return;
@@ -1477,6 +1802,13 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 	{
 		Diag.Info(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
 	}
+	// Aerial-perspective backdrop harmonization: tint & soften painted card luminance into each country's real air
+	const FLinearColor AerialCardTint =
+		(FeelChapter == 1) ? FLinearColor(0.95f, 0.92f, 0.87f) :
+		(FeelChapter == 2) ? FLinearColor(0.94f, 0.88f, 0.91f) :
+		(FeelChapter == 3) ? FLinearColor(0.96f, 0.94f, 0.88f) :
+		(FeelChapter == 4) ? FLinearColor(0.91f, 0.85f, 0.89f) :
+		                     FLinearColor(0.87f, 0.94f, 0.98f);
 	for (const stdemo::LabStatic& Card : CardStatics)
 	{
 		FSunturnPlacement Placement;
@@ -1487,33 +1819,400 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 		FSunturnSlotEmission Emission;
 		Emission.AssetId = Placement.AssetId;
 		Emission.Slot = SunturnFiles::Utf8ToString(Card.slot);
-		Emission.Color = FLinearColor(1.0f, 1.0f, 1.0f);
-		Emission.Nits = Card.nits;
+		Emission.Color = AerialCardTint;
+		Emission.Nits = Card.nits * 0.92f;
 		FeelCardEmission.Add(Emission);
 	}
 	Diag.Info(FString::Printf(TEXT("feel lab: %d backdrop cards behind the strip, %d skipped (goal end hour %.2f)"),
 		static_cast<int32>(CardStatics.size()), static_cast<int32>(Skipped.size()), double(FeelLab.goal_end_hour())));
 }
 
+bool FSunturnProbe::ConsumeChapterSwitch(FString& OutProbeStem)
+{
+	if (!bFeelChapterSwitchPending || FeelPendingProbeStem.IsEmpty())
+	{
+		return false;
+	}
+	OutProbeStem = FeelPendingProbeStem;
+	bFeelChapterSwitchPending = false;
+	FeelPendingProbeStem.Reset();
+	return true;
+}
+
+bool FSunturnProbe::ConsumeQuitRequest()
+{
+	if (!bFeelQuitPending)
+	{
+		return false;
+	}
+	bFeelQuitPending = false;
+	return true;
+}
+
+void FSunturnProbe::TriggerChapterFade(const FString& TargetStem)
+{
+	if (TargetStem.IsEmpty() || FeelFadeDir == 1)
+	{
+		return;
+	}
+	FeelFadeTargetStem = TargetStem;
+	FeelFadeDir = 1;
+	FeelUiMode = 0;
+}
+
 void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input, FSunturnFrame& Out)
 {
 	const float Dt = FMath::Clamp(DeltaSeconds, 0.0f, 0.25f);
+	FeelSoundCues.Reset();
+	FeelSettingsNoticeTime = FMath::Max(0.0f, FeelSettingsNoticeTime - Dt);
+	auto PushUiCue = [this](const TCHAR* Id, float Vol = 0.72f, float Pitch = 1.0f)
+	{
+		if (FeelSoundCues.Num() < 12)
+		{
+			FSunturnSoundCue C;
+			C.Id = Id;
+			C.Volume = Vol;
+			C.Pitch = Pitch;
+			FeelSoundCues.Add(C);
+		}
+	};
+
 	if (Input.bToggleOverlay)
 	{
 		bFeelOverlay = !bFeelOverlay;
 	}
+
+	// ---- Golden cross-chapter fade curtain ----
+	if (FeelFadeDir == 1)
+	{
+		FeelFadeAlpha = FMath::Min(1.0f, FeelFadeAlpha + Dt * 2.4f);
+		if (FeelFadeAlpha >= 0.99f && !FeelFadeTargetStem.IsEmpty())
+		{
+			bFeelChapterSwitchPending = true;
+			FeelPendingProbeStem = FeelFadeTargetStem;
+			FeelFadeTargetStem.Reset();
+			FeelFadeDir = -1;
+		}
+	}
+	else if (FeelFadeDir == -1)
+	{
+		FeelFadeAlpha = FMath::Max(0.0f, FeelFadeAlpha - Dt * 1.65f);
+		if (FeelFadeAlpha <= 0.01f)
+		{
+			FeelFadeAlpha = 0.0f;
+			FeelFadeDir = 0;
+		}
+	}
+
+	// ---- Menu / Overlay State Machine (0=Playing, 1=Title, 2=Book of Hours, 3=Pause) ----
+	if (!bReplayStarted && FeelFadeDir != 1)
+	{
+		// W is both "up" and "jump": a jump edge confirms only when no navigation edge came with it, or one W
+		// press would move the cursor and then pick the new row (from the first row: the last one, quit).
+		const bool bNavEdge = Input.bNavUpPressed || Input.bNavDownPressed;
+		const bool bMenuConfirm = Input.bConfirmPressed || (Input.bJumpPressed && !bNavEdge);
+		if (FeelUiMode == 1) // Living Studio-Ghibli Title Curtain
+		{
+			const int32 TitleRows = 5;   // play, book, next country, settings, quit
+			if (Input.bNavUpPressed)
+			{
+				FeelMenuCursor = (FeelMenuCursor + TitleRows - 1) % TitleRows;
+				PushUiCue(TEXT("ui_menu_move"), 0.55f, 1.0f);
+			}
+			else if (Input.bNavDownPressed)
+			{
+				FeelMenuCursor = (FeelMenuCursor + 1) % TitleRows;
+				PushUiCue(TEXT("ui_menu_move"), 0.55f, 1.0f);
+			}
+			else if (Input.bBookPressed)
+			{
+				FeelUiMode = 2;
+				PushUiCue(TEXT("ui_page_turn"), 0.72f, 1.0f);
+			}
+			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
+			{
+				PushUiCue(TEXT("ui_select"), 0.75f, 1.0f);
+				if (Input.MenuChapterChoice == FeelChapter)
+				{
+					FeelUiMode = 0;
+					FeelChapterBannerTime = 4.6f;
+					RememberPlayedChapter();
+				}
+				else
+				{
+					TriggerChapterFade(ChapterProbeStem(Input.MenuChapterChoice));
+				}
+			}
+			else if (bMenuConfirm)
+			{
+				PushUiCue(TEXT("ui_select"), 0.78f, 1.0f);
+				if (FeelMenuCursor == 0)
+				{
+					// Play / Continue saved chapter
+					if (SavedLastChapter >= 1 && SavedLastChapter <= 5 && SavedLastChapter != FeelChapter)
+					{
+						TriggerChapterFade(ChapterProbeStem(SavedLastChapter));
+					}
+					else
+					{
+						FeelUiMode = 0;
+						FeelChapterBannerTime = 4.6f;
+						RememberPlayedChapter();
+					}
+				}
+				else if (FeelMenuCursor == 1)
+				{
+					FeelUiMode = 2; // Open Book of Hours & World Atlas
+					PushUiCue(TEXT("ui_page_turn"), 0.75f, 1.0f);
+				}
+				else if (FeelMenuCursor == 2)
+				{
+					TriggerChapterFade(ChapterProbeStem((FeelChapter % 5) + 1));
+				}
+				else if (FeelMenuCursor == 3)
+				{
+					FeelUiMode = 4;   // AYARLAR
+					FeelSettingsReturnMode = 1;
+					FeelSettingsCursor = 0;
+					FeelSettingsResetStage = 0;
+				}
+				else
+				{
+					bFeelQuitPending = true;
+				}
+			}
+			else if (Input.bMenuEscapePressed)
+			{
+				FeelUiMode = 0;
+				FeelChapterBannerTime = 4.6f;
+				RememberPlayedChapter();
+				PushUiCue(TEXT("ui_select"), 0.65f, 1.0f);
+			}
+		}
+		else if (FeelUiMode == 4) // AYARLAR (settings), opened from the title or the pause menu
+		{
+			UpdateFeelSettingsInput(Input);
+		}
+		else if (FeelUiMode == 2) // Book of Hours (Saat Defteri & World Atlas)
+		{
+			if (Input.bBookPressed || Input.bMenuEscapePressed)
+			{
+				FeelUiMode = 0;
+				PushUiCue(TEXT("ui_page_turn"), 0.70f, 0.94f);
+			}
+			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
+			{
+				PushUiCue(TEXT("ui_select"), 0.75f, 1.0f);
+				if (Input.MenuChapterChoice == FeelChapter)
+				{
+					FeelUiMode = 0;
+				}
+				else
+				{
+					TriggerChapterFade(ChapterProbeStem(Input.MenuChapterChoice));
+				}
+			}
+		}
+		else if (FeelUiMode == 3) // Pause Menu
+		{
+			const int32 PauseRows = 7;   // resume, book, next, restart, title, settings, quit
+			if (Input.bNavUpPressed)
+			{
+				FeelMenuCursor = (FeelMenuCursor + PauseRows - 1) % PauseRows;
+				PushUiCue(TEXT("ui_menu_move"), 0.55f, 1.0f);
+			}
+			else if (Input.bNavDownPressed)
+			{
+				FeelMenuCursor = (FeelMenuCursor + 1) % PauseRows;
+				PushUiCue(TEXT("ui_menu_move"), 0.55f, 1.0f);
+			}
+			else if (Input.bMenuEscapePressed)
+			{
+				FeelUiMode = 0;
+				PushUiCue(TEXT("ui_back"), 0.65f, 1.0f);
+			}
+			else if (Input.bBookPressed)
+			{
+				FeelUiMode = 2;
+				PushUiCue(TEXT("ui_page_turn"), 0.72f, 1.0f);
+			}
+			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
+			{
+				PushUiCue(TEXT("ui_select"), 0.75f, 1.0f);
+				if (Input.MenuChapterChoice == FeelChapter)
+				{
+					FeelUiMode = 0;
+				}
+				else
+				{
+					TriggerChapterFade(ChapterProbeStem(Input.MenuChapterChoice));
+				}
+			}
+			else if (bMenuConfirm)
+			{
+				PushUiCue(TEXT("ui_select"), 0.75f, 1.0f);
+				if (FeelMenuCursor == 0)
+				{
+					FeelUiMode = 0;
+				}
+				else if (FeelMenuCursor == 1)
+				{
+					FeelUiMode = 2;
+					PushUiCue(TEXT("ui_page_turn"), 0.72f, 1.0f);
+				}
+				else if (FeelMenuCursor == 2)
+				{
+					TriggerChapterFade(ChapterProbeStem((FeelChapter % 5) + 1));
+				}
+				else if (FeelMenuCursor == 3)
+				{
+					FeelUiMode = 0;
+					bRestartRequested = true;   // the same file again, but from its start (Load() reads it)
+					TriggerChapterFade(ChapterProbeStem(FeelChapter));
+				}
+				else if (FeelMenuCursor == 4)
+				{
+					FeelUiMode = 1;
+					FeelMenuCursor = 0;
+				}
+				else if (FeelMenuCursor == 5)
+				{
+					FeelUiMode = 4;   // AYARLAR
+					FeelSettingsReturnMode = 3;
+					FeelSettingsCursor = 0;
+					FeelSettingsResetStage = 0;
+				}
+				else
+				{
+					bFeelQuitPending = true;
+				}
+			}
+		}
+		else // Playing (FeelUiMode == 0)
+		{
+			if (bFinaleActive)
+			{
+				// the Saatli morning owns the keys (UpdateFeelFinale: Esc / Enter skip ahead)
+			}
+			else if (UpdateFeelNpcTalk(Input))
+			{
+				// the townsperson's talk used this frame's keys (E / Enter / Space next line, Esc closes)
+			}
+			else if (Input.bMenuEscapePressed)
+			{
+				FeelUiMode = 3;
+				FeelMenuCursor = 0;
+				PushUiCue(TEXT("ui_back"), 0.65f, 1.05f);
+			}
+			else if (Input.bBookPressed)
+			{
+				FeelUiMode = 2;
+				PushUiCue(TEXT("ui_page_turn"), 0.75f, 1.0f);
+			}
+			else if (Input.bSwitchChapter)
+			{
+				PushUiCue(TEXT("ui_select"), 0.68f, 1.0f);
+				bFinalePending = IsFinaleGate();   // v1.0: chapter V done with all five: the morning in Saatli
+				TriggerChapterFade(ChapterProbeStem((FeelChapter % 5) + 1));
+			}
+		}
+	}
+
+	// The player's language for the lab's own words (the lamp hint pill); after the menus, so a change made on the
+	// AYARLAR screen this frame shows on this frame. Presentation only: no step, digest or record reads it.
+	FeelLab.set_language(SunturnLoc::GetLanguage());
+
+	// v1.0: the townsperson's talk and the Saatli morning hold the lab like a menu does
+	const bool bGameplayPaused = (FeelUiMode != 0) || (FeelFadeDir == 1) || bNpcTalkOpen || bFinaleActive;
+	if (bGameplayPaused)
+	{
+		// Keep the world alive and breathing gently behind Title / Book / Pause (idle input only)
+		const FSunturnInput Idle;
+		UpdateFeelSeams(Dt);   // first: it switches the warm column off before the lab steps
+		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, false), FeelToLabKeys(Idle));
+		TimeSeconds += Dt;
+		UpdateFeelLokum(Dt, Idle);
+		UpdateFeelDioramas(Dt, Idle);
+		UpdateFeelNpc(Dt);
+		UpdateFeelFinale(Dt, Input);
+		DrawFeelLab(Out);
+		Out.Rumble.Low = 0.0f;
+		Out.Rumble.High = 0.0f;
+		return;
+	}
+
+	// Update Living Diorama parting, Golden Light-Bridges, and Z-Depth Sanctuary stepping!
+	UpdateFeelDioramas(Dt, Input);
+	UpdateFeelSeams(Dt);   // v1.0: before the lab steps (Kapadokya's warm column is set here)
+	UpdateFeelNpc(Dt);
+
 	const float StickX = FeelStick.shape(Input.LabStickX, Input.LabStickY, Dt);
 	const bool bBackHoldDone = FeelBackHold.update(Input.bBackKeyHeld, Dt);
-	FeelLab.update(Dt, FeelToLabInput(Input, StickX, bBackHoldDone), FeelToLabKeys(Input));
-	TimeSeconds += Dt;
-	if (Input.PresetPressed != 0)
+	if (FeelDepthLayer == 1)
 	{
-		// The log names the choices (the screen never does, unless F1 is open: the owner chooses blind).
-		UE_LOG(LogSunturn, Log, TEXT("lab %.1fs (step %d): key %d -> blind choices '%s' (run-up %d, length %d)"), TimeSeconds,
-			static_cast<int32>(FeelLab.steps()), Input.PresetPressed, *SunturnFiles::Utf8ToString(FeelLab.preset()),
-			FeelLab.runup_choice(), FeelLab.length_choice());
+		// While exploring inside a parted 3D background house, hold front-plane physics safely idle!
+		const FSunturnInput Idle;
+		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, false), FeelToLabKeys(Idle));
 	}
+	else
+	{
+		FeelLab.update(Dt, FeelToLabInput(Input, StickX, bBackHoldDone), FeelToLabKeys(Input));
+	}
+	TimeSeconds += Dt;
+	ChapterPlayTimer += Dt;
+	FeelChapterBannerTime = FMath::Max(0.0f, FeelChapterBannerTime - Dt);
+
+	// Track chapter completion & save progress permanently to Saved/SunturnProgress.json (5 countries)!
+	if (!bReplayStarted && !bChapterCompletedThisRun && FeelLab.goal().stage == stdemo::GoalStage::Done)
+	{
+		bChapterCompletedThisRun = true;
+		const int32 ChIdx = FMath::Clamp(FeelChapter - 1, 0, 4);
+		CompletedChaptersMask |= (1u << uint32(ChIdx));
+		if (BestChapterSeconds[ChIdx] <= 0.1f || ChapterPlayTimer < BestChapterSeconds[ChIdx])
+		{
+			BestChapterSeconds[ChIdx] = ChapterPlayTimer;
+		}
+		SaveFeelProgress();
+	}
+
+	// Progressive walk illumination: advancing forward (+X) illuminates the lane and exposure;
+	// retreating backward (-X) dims smoothly back into moody shadow.
+	{
+		const float MinX = FeelLab.strip().camera_x_lo;
+		const float MaxX = FMath::Max(MinX + 20.0f, FeelLab.strip().camera_x_hi);
+		const float RawProg = FMath::Clamp((FeelLab.body().pos.x - MinX) / (MaxX - MinX), 0.0f, 1.0f);
+		FeelWalkProgress = FMath::FInterpTo(FeelWalkProgress, RawProg, Dt, 2.2f);
+		const float Vx = FeelLab.body().vel.x;
+		const float TargetDir = (Vx > 0.35f) ? 1.0f : ((Vx < -0.35f) ? 0.10f : FMath::Lerp(0.32f, 0.88f, RawProg));
+		FeelWalkDirLight = FMath::FInterpTo(FeelWalkDirLight, TargetDir, Dt, 1.9f);
+	}
+
+	// Automatic East Chapter Portal transition across ALL 4 countries (I -> II -> III -> IV -> I)!
+	if (!bReplayStarted && !bFeelPortalTriggered && FeelLab.goal().stage == stdemo::GoalStage::Done && !FeelNextProbeStem.IsEmpty())
+	{
+		float PortalX = -1.0e9f;
+		for (const st::CollisionSegment& Seg : FeelLab.strip().collision.segments)
+		{
+			if (Seg.kind == st::SegmentKind::Ground && Seg.safe && Seg.a.y < 3.5f && std::fabs(Seg.a.y - Seg.b.y) < 0.08f)
+			{
+				const float Mx = FMath::Max(Seg.a.x, Seg.b.x);
+				if (Mx > PortalX && Mx < 160.0f)
+				{
+					PortalX = Mx - 0.85f;
+				}
+			}
+		}
+		if (PortalX > -1.0e8f && FeelLab.body().pos.x >= PortalX - 1.35f)
+		{
+			bFeelPortalTriggered = true;
+			bFinalePending = IsFinaleGate();   // v1.0: chapter V's gate with all five done leads to the Saatli morning
+			TriggerChapterFade(FeelNextProbeStem);
+		}
+	}
+
 	LogFeelLab();
+	UpdateFeelLokum(Dt, Input);
+	UpdateFeelStoryAndAmbience(Dt);
 	DrawFeelLab(Out);
 	// Two motor levels this frame: the rumble test page's while it is open (phase 0), otherwise the
 	// feedback mixer's (phase B: st::feedback_take_frame, ACTION 6.1). The shell decides nothing about them.
@@ -1528,34 +2227,215 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 
 void FSunturnProbe::LogFeelLab()
 {
+	auto AddCue = [this](const TCHAR* Id, float Volume, float Pitch)
+	{
+		if (FeelSoundCues.Num() < 12)
+		{
+			FSunturnSoundCue Cue;
+			Cue.Id = Id;
+			Cue.Volume = Volume;
+			Cue.Pitch = Pitch;
+			FeelSoundCues.Add(Cue);
+		}
+	};
+
+	static const TCHAR* CobbleSteps[4] = {
+		TEXT("sfx_cmn_step_cobble_01"),
+		TEXT("sfx_cmn_step_cobble_02"),
+		TEXT("sfx_cmn_step_cobble_03"),
+		TEXT("sfx_cmn_step_cobble_04")
+	};
+	static const TCHAR* BronzeBells[3] = {
+		TEXT("tun_bell_bronze_strike_1"),
+		TEXT("tun_bell_bronze_strike_2"),
+		TEXT("tun_bell_bronze_strike_3")
+	};
+	static const TCHAR* ChainNotes[8] = {
+		TEXT("tun_bell_small_c5"),
+		TEXT("tun_bell_small_d5"),
+		TEXT("tun_bell_small_e5"),
+		TEXT("tun_bell_small_g5"),
+		TEXT("tun_bell_small_a5"),
+		TEXT("tun_bell_small_c6"),
+		TEXT("tun_bell_small_d6"),
+		TEXT("tun_bell_small_e6")
+	};
+
 	for (int32 Index = 0; Index < FeelLab.event_count(); ++Index)
 	{
 		const stdemo::LabEvent& Ev = FeelLab.event_at(Index);
-		if (Ev.e.kind == st::BodyEventKind::Footstep)
+		switch (Ev.e.kind)
 		{
-			continue;
+		case st::BodyEventKind::Footstep:
+		{
+			const int32 StepIdx = FeelStepCycle % 4;
+			const float PitchJitter = 0.94f + 0.045f * float((FeelStepCycle * 3) % 4);
+			++FeelStepCycle;
+			const float SpeedNorm = FMath::Clamp(Ev.e.speed / 6.0f, 0.25f, 1.0f);
+			AddCue(CobbleSteps[StepIdx], 0.28f + 0.30f * SpeedNorm, PitchJitter);
+			continue;   // don't spam the text log with every footstep
+		}
+		case st::BodyEventKind::TookOff:
+		{
+			const st::TakeoffKind Tk = static_cast<st::TakeoffKind>(Ev.e.detail);
+			if (Tk == st::TakeoffKind::DoubleJump)
+			{
+				AddCue(TEXT("tun_wind_gust_1"), 0.88f, 1.28f);
+				AddCue(TEXT("tun_chime_glass_g5"), 0.52f, 1.15f);
+				AddCue(TEXT("sfx_cmn_hop"), 0.48f, 1.26f);
+			}
+			else if (Tk == st::TakeoffKind::Jump || Tk == st::TakeoffKind::CoyoteJump)
+			{
+				AddCue(TEXT("sfx_cmn_hop"), 0.72f, 0.96f);
+				AddCue(TEXT("tun_wind_gust_2"), 0.30f, 1.28f);
+			}
+			break;
+		}
+		case st::BodyEventKind::Landed:
+		{
+			const st::LandingClass Lc = static_cast<st::LandingClass>(Ev.e.detail);
+			if (Lc == st::LandingClass::Hard)
+			{
+				AddCue(TEXT("sfx_cmn_land"), 0.90f, 0.82f);
+			}
+			else if (Lc == st::LandingClass::Roll)
+			{
+				AddCue(TEXT("sfx_cmn_land"), 0.62f, 0.95f);
+				AddCue(TEXT("tun_wind_gust_2"), 0.42f, 1.22f);
+			}
+			else
+			{
+				AddCue(TEXT("sfx_cmn_land"), 0.46f, 1.06f);
+			}
+			break;
+		}
+		case st::BodyEventKind::TurnSkid:
+			AddCue(TEXT("sfx_cmn_step_stone_01"), 0.42f, 1.18f);
+			break;
+		case st::BodyEventKind::Mantled:
+			AddCue(TEXT("sfx_cmn_step_stone_03"), 0.52f, 0.95f);
+			break;
+		case st::BodyEventKind::VoidCut:
+			AddCue(TEXT("tun_wind_gust_3"), 0.85f, 0.70f);
+			break;
+		case st::BodyEventKind::Respawned:
+			AddCue(TEXT("ui_checkpoint"), 0.55f, 1.0f);
+			break;
+		default:
+			break;
 		}
 		UE_LOG(LogSunturn, Log, TEXT("lab %.2fs: %s"), double(Ev.step) / 120.0, *SunturnFiles::Utf8ToString(stdemo::lab_event_text(Ev)));
 	}
-	// Phase B: every strike event, and the cues of the feedback (the pattern started with its two peaks;
-	// the sub-bass layer and the flash of 6.5, which this shell has no sound for yet: logged only).
+	// Phase B: every strike event -> real tactile SFX (gas lamps, bronze bells, clockwork latches, wind swooshes)
 	for (int32 Index = 0; Index < FeelLab.strike_event_count(); ++Index)
 	{
 		const stdemo::LabStrikeEvent& Ev = FeelLab.strike_event_at(Index);
 		UE_LOG(LogSunturn, Log, TEXT("lab %.2fs: %s"), double(Ev.step) / 120.0,
 			*SunturnFiles::Utf8ToString(stdemo::lab_strike_event_text(Ev, FeelLab.world())));
+		switch (Ev.e.kind)
+		{
+		case st::StrikeEventKind::Contact:
+			switch (Ev.e.contact)
+			{
+			case st::StrikeContact::FlameGives:
+			{
+				if (FeelChapter == 3)
+				{
+					static const TCHAR* KyotoChimes[5] = {
+						TEXT("tun_incense_chime_g5"), TEXT("tun_incense_chime_a5"),
+						TEXT("tun_incense_chime_c6"), TEXT("tun_incense_chime_d6"), TEXT("tun_incense_chime_e6")
+					};
+					AddCue(TEXT("sfx_jpn_incense_catch"), 0.85f, 1.0f);
+					const int32 CIdx = FMath::Clamp(static_cast<int32>(FeelLab.breath().links), 0, 4);
+					AddCue(KyotoChimes[CIdx], 0.72f, 1.0f);
+				}
+				else
+				{
+					AddCue(TEXT("sfx_prg_gas_lamp_ignite"), 0.88f, 1.0f);
+					const int32 NoteIdx = FMath::Clamp(static_cast<int32>(FeelLab.breath().links), 0, 7);
+					AddCue(ChainNotes[NoteIdx], 0.58f, 1.0f);
+				}
+				// Trigger rising celebratory jewel spark fountain at the newly kindled lamp!
+				FeelSparkBurstTime = 1.45f;
+				FeelSparkBurstPos = FSunturnVecS(Ev.e.at.x, Ev.e.at.y, FeelLab.strip().collision.plane_z + stdemo::zone2_z - 0.08f);
+				FeelSparkBurstColor = HourBandLinearColor(Ev.e.hour_min >= 0 ? Ev.e.hour_min : FeelLab.strike().pole.hour_min);
+				break;
+			}
+			case st::StrikeContact::PoleTakesCopy:
+			case st::StrikeContact::PoleTakesFromYounger:
+				AddCue(TEXT("sfx_cmn_match_strike"), 0.75f, 1.02f);
+				AddCue(TEXT("sfx_cmn_candle_catch"), 0.84f, 1.04f);
+				break;
+			case st::StrikeContact::Bell:
+				AddCue(BronzeBells[FeelBellCycle % 3], 0.95f, 1.0f);
+				++FeelBellCycle;
+				OnFeelBellRung(Ev.e.at.x, Ev.e.at.y);   // v1.0: Kyoto's echo
+				break;
+			case st::StrikeContact::Iron:
+				AddCue(TEXT("sfx_cmn_gate_latch"), 0.70f, 1.10f);
+				break;
+			case st::StrikeContact::DryTock:
+				AddCue(TEXT("tun_clock_tock"), 0.72f, 1.05f);
+				break;
+			case st::StrikeContact::Refused:
+				AddCue(TEXT("ui_not_yet"), 0.90f, 0.96f);
+				AddCue(TEXT("tun_clock_tock"), 0.75f, 0.82f);
+				break;
+			default:
+				break;
+			}
+			break;
+		case st::StrikeEventKind::Refuse:
+			AddCue(TEXT("ui_not_yet"), 0.90f, 0.96f);
+			AddCue(TEXT("tun_clock_tock"), 0.75f, 0.82f);
+			break;
+		case st::StrikeEventKind::Whiff:
+			AddCue(TEXT("tun_wind_gust_2"), 0.48f, 1.50f);
+			break;
+		case st::StrikeEventKind::PlantLatch:
+			AddCue(TEXT("sfx_prg_gear_click"), 0.68f, 1.0f);
+			break;
+		case st::StrikeEventKind::PlantResolve:
+			AddCue(TEXT("sfx_cmn_rope_release"), 0.78f, 1.08f);
+			if (Ev.e.perfect)
+			{
+				AddCue(TEXT("tun_chime_glass_c6"), 0.65f, 1.0f);
+			}
+			break;
+		case st::StrikeEventKind::VaultPlant:
+			AddCue(TEXT("sfx_prg_clockwork_ratchet"), 0.75f, 1.05f);
+			break;
+		case st::StrikeEventKind::VaultRelease:
+			AddCue(TEXT("tun_wind_gust_1"), 0.75f, 1.30f);
+			if (Ev.e.perfect)
+			{
+				AddCue(TEXT("tun_lens_caught_short"), 0.70f, 1.0f);
+			}
+			break;
+		case st::StrikeEventKind::Cap:
+			AddCue(TEXT("sfx_kzy_shutter_clack"), 0.75f, 1.02f);
+			break;
+		case st::StrikeEventKind::PutOut:
+			AddCue(TEXT("sfx_jpn_snow_melt"), 0.68f, 1.15f);
+			break;
+		case st::StrikeEventKind::CheckSwing:
+			AddCue(TEXT("sfx_cmn_pigeon_flurry"), 0.82f, 1.0f);
+			break;
+		default:
+			break;
+		}
+	}
+	if (const stdemo::LabGoalEvent* GoalEv = FeelLab.goal_event())
+	{
+		if (GoalEv->done)
+		{
+			AddCue(TEXT("tun_bell_town_quarter"), 0.90f, 1.0f);
+			AddCue(TEXT("tun_lens_caught"), 0.75f, 1.0f);
+		}
 	}
 	for (int32 Index = 0; Index < FeelLab.cue_count(); ++Index)
 	{
 		UE_LOG(LogSunturn, Log, TEXT("lab feedback: %s"), *SunturnFiles::Utf8ToString(stdemo::lab_cue_text(FeelLab.cue_at(Index), FeelLab.world())));
-	}
-	// A stand-in contact sound until the strike has its own (ACTION 6.5: the sound carries the weight on a
-	// keyboard): one click per contact pattern and one per delayed flash (the refusal's "no" clicks twice).
-	// The director plays them through the verified one-shot path (USunturnAudio::PlayUi).
-	FeelSounds.Reset();
-	for (int32 Index = 0; Index < FeelLab.contact_clicks() && Index < 4; ++Index)
-	{
-		FeelSounds.Add(FString(TEXT("ui_select")));
 	}
 	if (FeelLab.page_item_changed())
 	{
@@ -1613,8 +2493,9 @@ void FSunturnProbe::RefuseBody(FSunturnDiagnostics& Diag)
 
 void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 {
-	// ---- sky (the probe's own day table at the file's start hour; pass J-2: slid to dusk when every lamp burns) ----
-	SunturnProbeSky::Evaluate(FeelLab.goal_sky_hour(Hour), Out.Sky, Lamp, Daylight);
+	// ---- sky (the probe's own day table at the file's start hour; pass J-2: slid to dusk when every lamp burns;
+	// v1.0: the Saatli morning slides from before dawn to sunrise instead) ----
+	SunturnProbeSky::Evaluate(bFinaleActive ? FeelFinaleSkyHour() : FeelLab.goal_sky_hour(Hour), Out.Sky, Lamp, Daylight);
 	// Pass K2: probe_feel.json "look" over the hour (fog, grade, the moon light as the play plane's key);
 	// absent fields keep the hour's values. Field assignments only: the rig applies them as before.
 	if (bFeelBackdrop && FeelLook.any())
@@ -1654,15 +2535,49 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Out.Sky.MoonElevationDeg = Look.moon_elevation_deg;
 		Out.Sky.MoonDir = ToS(Look.moon_dir);
 	}
+	// Progressive walk exposure & sky light modulation: moving east illuminates the street; retreating dims it back.
+	{
+		const float WalkBright = 0.62f * FeelWalkProgress + 0.38f * FeelWalkDirLight;
+		Out.Sky.ExposureBiasEv += FMath::Lerp(-0.22f, +0.30f, WalkBright);
+		Out.Sky.SkyLightIntensity *= FMath::Lerp(0.84f, 1.22f, WalkBright);
+	}
+	// Distance-gated aerial perspective fog: starts cleanly behind the 3D Tripo hero buildings (z=4.6m)
+	// so Lale and the foreground stay crisp while painted backdrops (z=17.8m+) breathe through real atmospheric air!
+	{
+		const float CamDistToPlane = FMath::Max(8.0f, -FeelLab.camera().pos.z);
+		Out.Sky.FogStartM = CamDistToPlane + 7.0f;
+		const float MinAerialFog = (FeelChapter == 3) ? 0.0042f : 0.0085f;
+		Out.Sky.FogDensity = FMath::Max(Out.Sky.FogDensity, MinAerialFog);
+		Out.Sky.FogHeightFalloff = FMath::Min(Out.Sky.FogHeightFalloff, 0.14f);
+	}
 
-	// ---- camera (TECH_SPEC 8: 21 m, FOV 24.7; the lab frames it, ACTION 6.3) ----
+	// ---- camera (Multi-Plane Studio-Ghibli Lens DOF + smooth dolly into parted Zaman Dikisi memory rooms!) ----
 	const stdemo::LabCameraView& Cam = FeelLab.camera();
 	Out.Camera.Pos = ToS(Cam.pos);
 	Out.Camera.Target = ToS(Cam.target);
 	Out.Camera.FovVDeg = Cam.fov_v;
-	Out.Camera.FocusDistanceM = Cam.focus_m;
-	Out.Camera.ApertureFstop = Cam.fstop;
-	Out.Camera.SensorWidthMm = Cam.sensor_mm;
+	if (FeelDepthZ > 0.02f && FeelDepthDioramaIdx >= 0 && FeelDepthDioramaIdx < FeelDioramas.Num())
+	{
+		const FSunturnDioramaSlot& Dio = FeelDioramas[FeelDepthDioramaIdx];
+		const float Alpha = FMath::Clamp(FeelDepthZ / 4.45f, 0.0f, 1.0f);
+		const float Smooth = Alpha * Alpha * (3.0f - 2.0f * Alpha);
+		Out.Camera.Pos.X = FMath::Lerp(Out.Camera.Pos.X, Dio.X, Smooth * 0.85f);
+		Out.Camera.Pos.Y = FMath::Lerp(Out.Camera.Pos.Y, Dio.Y + 2.35f, Smooth * 0.85f);
+		Out.Camera.Pos.Z = FMath::Lerp(Out.Camera.Pos.Z, Out.Camera.Pos.Z + 4.2f, Smooth);
+		Out.Camera.Target.X = FMath::Lerp(Out.Camera.Target.X, FMath::Lerp(Dio.X, FeelDepthRoomX, 0.45f), Smooth * 0.85f);
+		Out.Camera.Target.Y = FMath::Lerp(Out.Camera.Target.Y, Dio.Y + 2.15f, Smooth * 0.85f);
+		Out.Camera.Target.Z = FMath::Lerp(Out.Camera.Target.Z, Dio.Z + 0.6f, Smooth);
+		Out.Camera.FocusDistanceM = FMath::Max(4.0f, Out.Camera.Target.Z - Out.Camera.Pos.Z);
+		Out.Camera.ApertureFstop = FMath::Lerp(0.85f, 1.35f, Smooth);
+		Out.Camera.SensorWidthMm = FMath::Lerp(128.0f, 92.0f, Smooth);
+	}
+	else
+	{
+		const float CamDist = FMath::Max(8.0f, Out.Camera.Target.Z - Out.Camera.Pos.Z);
+		Out.Camera.FocusDistanceM = CamDist + 0.90f;   // Lale (z=0) & Tripo facades (z=3.8) both crisp!
+		Out.Camera.ApertureFstop = 0.85f;
+		Out.Camera.SensorWidthMm = FMath::Clamp(CamDist * 8.4f, 108.0f, 140.0f);   // Lush painterly bokeh on z=17.8m cards
+	}
 
 	// ---- the strip: statics (probe_feel.json "statics") only when they changed ----
 	if (AppliedStaticRevision != StaticRevision)
@@ -1674,31 +2589,75 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	}
 
 	// ---- the mannequin: Tier 0 blocked poses and the coat tail, as engine shapes ----
-	// (body stage 2: with her body worn only the pole's parts; her body is the skeletal mesh, Out.Body below)
+	// (body stage 2: when her 3D body AND 3D clock staff are active, skip all primitive capsule/stick parts!)
 	FeelLab.world_view(FeelWorld);
 	const bool bBodyShown = FeelWorld.body.count > 0 && !FeelBodyAsset.IsEmpty();
+	const bool bStaffShown = bBodyShown && bFeelStaffMesh && FeelWorld.body.staff_shown;
 	Out.Dynamics.Reset();
 	const stdemo::LabPose& Pose = FeelLab.pose();
-	for (int32 Index = 0; Index < Pose.count && Index < stdemo::lab_max_parts; ++Index)
+	if (!bStaffShown)
 	{
-		const stdemo::LabPart& Part = Pose.parts[std::size_t(Index)];
-		if (bBodyShown && !stdemo::lab_part_drawn_with_body(Part))
+		for (int32 Index = 0; Index < Pose.count && Index < stdemo::lab_max_parts; ++Index)
 		{
-			continue;
+			const stdemo::LabPart& Part = Pose.parts[std::size_t(Index)];
+			if (bBodyShown && !stdemo::lab_part_drawn_with_body(Part))
+			{
+				continue;
+			}
+			FSunturnDynamicState State;
+			State.Id = 100 + Part.id;
+			State.AssetId = FeelShapeAsset(Part.shape);
+			const FString* Tint = FeelLooks.Find(FString(FeelTintKey(Part.tint)));
+			State.TintHex = (Tint != nullptr) ? *Tint : FString(TEXT("#F4F0E9"));
+			State.bCastShadows = true;
+			State.Xform.Pos = ToS(Part.base);
+			State.Xform.Scale = FSunturnVecS(Part.size.x, Part.size.y, Part.size.z);
+			State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
+			Out.Dynamics.Add(State);
 		}
-		FSunturnDynamicState State;
-		State.Id = 100 + Part.id;
-		State.AssetId = FeelShapeAsset(Part.shape);
-		const FString* Tint = FeelLooks.Find(FString(FeelTintKey(Part.tint)));
-		State.TintHex = (Tint != nullptr) ? *Tint : FString(TEXT("#F4F0E9"));
-		State.bCastShadows = true;
-		State.Xform.Pos = ToS(Part.base);
-		State.Xform.Scale = FSunturnVecS(Part.size.x, Part.size.y, Part.size.z);
-		State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
-		Out.Dynamics.Add(State);
 	}
 	Out.Lights.Reset();
+	// Country-specific ambient soundscapes (I Saatli, II Kapadokya, III Kyoto, IV Prag) + live staff lantern flame loop.
 	Out.Ambience.Reset();
+	auto AddBed = [&Out](const TCHAR* SoundId, float Gain)
+	{
+		FSunturnAmbience Bed;
+		Bed.SoundId = SoundId;
+		Bed.Gain = Gain;
+		Out.Ambience.Add(Bed);
+	};
+	if (FeelChapter == 2)
+	{
+		AddBed(TEXT("amb_kap_dawn_chorus"), 0.26f);
+		AddBed(TEXT("amb_kap_valley_wind"), 0.22f);
+		AddBed(TEXT("amb_kap_launch_field"), 0.20f);
+	}
+	else if (FeelChapter == 3)
+	{
+		AddBed(TEXT("amb_jpn_bamboo_snow"), 0.26f);
+		AddBed(TEXT("amb_jpn_hot_spring"), 0.20f);
+		AddBed(TEXT("loop_jpn_steam_vent"), 0.14f);
+	}
+	else if (FeelChapter == 4)
+	{
+		AddBed(TEXT("amb_prg_evening_city"), 0.24f);
+		AddBed(TEXT("amb_prg_river_bridge"), 0.24f);
+		AddBed(TEXT("loop_prg_gears_turning"), 0.14f);
+	}
+	else if (FeelChapter == 5)
+	{
+		AddBed(TEXT("amb_kzy_arctic_wind"), 0.26f);
+		AddBed(TEXT("amb_kzy_fjord_boats"), 0.20f);
+		AddBed(TEXT("loop_kzy_pier_lapping"), 0.18f);
+		AddBed(TEXT("tun_aurora_pad"), 0.24f);
+	}
+	else
+	{
+		AddBed(TEXT("amb_prg_evening_city"), 0.18f);
+		AddBed(TEXT("amb_pro_town_hush"), 0.24f);
+		AddBed(TEXT("amb_pro_crickets"), 0.14f);
+	}
+	AddBed(TEXT("loop_cmn_lantern_flame"), FeelLab.strike().pole.lit ? 0.18f : 0.0f);
 	DemoGlows.Reset();
 
 	// ---- phase B: zone 2's moving parts (lanterns, the bell, the signs swing; the pigeon), its light
@@ -1735,11 +2694,12 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		State.Xform.Rot = MakeRotation(0.0f, 0.0f, Part.roll_deg);
 		Out.Dynamics.Add(State);
 	}
+	int32 PoleGlowIdx = 0;
 	for (int32 Index = 0; Index < FeelWorld.glow_count && Index < stdemo::lab_max_glows; ++Index)
 	{
 		const stdemo::LabGlow& G = FeelWorld.glows[std::size_t(Index)];
 		FSunturnGlowState Glow;
-		Glow.Id = 600 + G.id;
+		Glow.Id = (G.kind == stdemo::LabGlowKind::PoleFlame) ? (690 + PoleGlowIdx++) : (600 + G.id);
 		Glow.Pos = ToS(G.pos);
 		Glow.SizeX = G.size;
 		Glow.SizeY = G.height > 0.0f ? G.height : G.size;   // pass O: a line of light on the lane (the director's one line)
@@ -1752,7 +2712,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	{
 		const stdemo::LabLight& L = FeelWorld.lights[std::size_t(Index)];
 		FSunturnLightState Light;
-		Light.Id = 5100 + L.id;
+		Light.Id = (L.radius < 1.5f) ? 5185 : (5100 + L.id);
 		Light.Pos = ToS(L.pos);
 		Light.Color = FLinearColor(L.r, L.g, L.b);
 		Light.IntensityCd = L.candela;
@@ -1761,9 +2721,104 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Light.bShadows = false;
 		Out.Lights.Add(Light);
 	}
+	// Dedicated soft front/rim key light following Lale so her teal coat, face, and brass pauldrons gleam naturally in dusk.
+	if (bBodyShown)
+	{
+		FSunturnLightState HeroLight;
+		HeroLight.Id = 5190;
+		const float FaceSign = FeelLab.body().facing < 0 ? -1.0f : 1.0f;
+		HeroLight.Pos = FSunturnVecS(
+			FeelWorld.body.pelvis.x + FaceSign * 0.35f,
+			FeelWorld.body.pelvis.y + 0.55f,
+			FeelWorld.body.pelvis.z - 1.40f);
+		HeroLight.Color = FLinearColor(0.98f, 0.92f, 0.84f);
+		HeroLight.IntensityCd = 3.2f;
+		HeroLight.RadiusM = 3.6f;
+		HeroLight.SourceRadiusM = 0.30f;
+		HeroLight.bShadows = false;
+		HeroLight.VolumetricScattering = 0.0f;
+		Out.Lights.Add(HeroLight);
 
-	// ---- body stage 2: her pose for the director's SunturnBody (names only when the decision changed) ----
+		// Living pathway companion light: expands warmly ahead when advancing (+X), dims into calm shadow when retreating (-X).
+		FSunturnLightState PathLight;
+		PathLight.Id = 5192;
+		PathLight.Pos = FSunturnVecS(
+			FeelLab.body().pos.x + FaceSign * 1.45f,
+			FeelLab.body().pos.y + 1.15f,
+			FeelLab.strip().collision.plane_z - 1.15f);
+		PathLight.Color = (FeelChapter == 2)
+			? FLinearColor(1.00f, 0.78f, 0.60f)
+			: (FeelChapter == 3)
+				? FLinearColor(0.86f, 1.00f, 0.72f)
+				: (FeelChapter == 4)
+					? FLinearColor(1.00f, 0.80f, 0.86f)
+					: (FeelChapter == 5)
+						? FLinearColor(0.56f, 1.00f, 0.92f)
+						: FLinearColor(1.00f, 0.86f, 0.58f);
+		if (FeelLab.strike().pole.lit)
+		{
+			PathLight.Color = FMath::Lerp(PathLight.Color, HourBandLinearColor(FeelLab.strike().pole.hour_min), 0.45f);
+		}
+		PathLight.IntensityCd = FMath::Lerp(1.0f, 7.2f, FeelWalkDirLight);
+		PathLight.RadiusM = FMath::Lerp(3.5f, 7.2f, FeelWalkDirLight);
+		PathLight.SourceRadiusM = 0.45f;
+		PathLight.bShadows = false;
+		PathLight.VolumetricScattering = 0.20f;
+		Out.Lights.Add(PathLight);
+	}
+	DrawFeelLokumAndFx(Out);
+	DrawFeelDioramasAndScenery(Out);
+	DrawFeelNpc(Out);      // v1.0: the townsperson
+	DrawFeelSeams(Out);    // v1.0: each country's Time Seam moment (also sets up the lab's mote groups)
+	DrawFeelFinale(Out);   // v1.0: the Saatli morning
+
+	// ---- body stage 2: her pose for the director's SunturnBody (with smooth Z-depth stepping into parted houses!) ----
 	Out.Body.bShown = bBodyShown;
+	Out.Body.bStaffShown = bStaffShown;
+	Out.Body.bStaffLeftHand = FeelWorld.body.staff_left_hand;
+	Out.Body.bStaffRightHand = FeelWorld.body.staff_right_hand;
+	Out.Body.StaffAssetId = bStaffShown ? FString(TEXT("pk_staff_r3")) : FString();
+	Out.Body.StaffDir = ToS(FeelWorld.body.staff_dir);
+	{
+		const st::BodyMotion& BM = FeelLab.body();
+		const st::StrikeState& ST = FeelLab.strike();
+		const float DepthAlpha = FMath::Clamp(FeelDepthZ / 4.45f, 0.0f, 1.0f);
+		float BodyX = BM.pos.x;
+		float BodyY = BM.pos.y;
+		if (DepthAlpha > 0.01f && FeelDepthDioramaIdx >= 0 && FeelDepthDioramaIdx < FeelDioramas.Num())
+		{
+			const FSunturnDioramaSlot& Dio = FeelDioramas[FeelDepthDioramaIdx];
+			BodyX = FMath::Lerp(BM.pos.x, FeelDepthRoomX, DepthAlpha);
+			BodyY = FMath::Lerp(BM.pos.y, Dio.Y + 0.28f, DepthAlpha);
+		}
+		Out.Body.FeetPos = FSunturnVecS(BodyX, BodyY, FeelLab.strip().collision.plane_z + FeelDepthZ);
+		Out.Body.SpeedX = (FeelDepthLayer == 1) ? FMath::Abs(FeelDepthRoomVelX) : FMath::Abs(BM.vel.x);
+		Out.Body.VelY = (FeelDepthLayer == 1) ? 0.0f : BM.vel.y;
+		Out.Body.RunSpeed = FMath::Max(1.0f, FeelLab.tuning().p.run_speed);
+		Out.Body.Facing = (FeelDepthLayer == 1) ? FeelDepthRoomFacing : ((BM.facing < 0) ? -1 : 1);
+		Out.Body.bGrounded = (FeelDepthLayer == 1) ? true : (BM.phase == st::BodyPhase::Grounded);
+		Out.Body.bMantling = (FeelDepthLayer == 1) ? false : (BM.phase == st::BodyPhase::Mantle);
+		Out.Body.bRolling = (FeelDepthLayer == 1) ? false : (BM.phase == st::BodyPhase::Roll);
+		Out.Body.bVoidFalling = (FeelDepthLayer == 1) ? false : (BM.phase == st::BodyPhase::VoidCut);
+		Out.Body.DoubleJumpSteps = (FeelDepthLayer == 1) ? 0 : BM.double_jump_steps;
+		Out.Body.bLandingRecovery = (FeelDepthLayer == 1) ? false : (BM.recovery_left > 0);
+		Out.Body.bHardLanding = (FeelDepthLayer == 1) ? false : (BM.recovery_class != st::LandingClass::Light);
+		Out.Body.bStriking = (ST.phase == st::StrikePhase::Sweep);
+		Out.Body.StrikeStep = ST.phase_steps;
+		Out.Body.bPlantOrVault = (FeelDepthLayer == 1) ? false : (ST.phase == st::StrikePhase::Plant || ST.phase == st::StrikePhase::Vault);
+		// Keep Lale's warm rim key light following her smoothly into the parted Z-depth sanctuary!
+		if (FeelDepthZ > 0.02f)
+		{
+			for (FSunturnLightState& Lt : Out.Lights)
+			{
+				if (Lt.Id == 5190)
+				{
+					Lt.Pos = FSunturnVecS(BodyX, BodyY + 1.35f, FeelLab.strip().collision.plane_z + FeelDepthZ - 1.35f);
+					Lt.IntensityCd = 5.2f;
+				}
+			}
+		}
+	}
 	if (Out.Body.NamesRevision != FeelBodyRevision)
 	{
 		Out.Body.NamesRevision = FeelBodyRevision;
@@ -1782,6 +2837,24 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		{
 			const std::array<float, 4>& D = FeelWorld.body.delta[std::size_t(Index)];
 			Out.Body.Deltas.Add(FSunturnQuatS(D[1], D[2], D[3], D[0]));   // the lab's w, x, y, z -> x, y, z, w
+		}
+	}
+}
+
+void FSunturnProbe::SyncStaffTip(const FSunturnVecS& TipS, FSunturnFrame& Frame)
+{
+	for (FSunturnGlowState& Glow : DemoGlows)
+	{
+		if (Glow.Id == 690 || Glow.Id == 691)
+		{
+			Glow.Pos = FSunturnVecS(TipS.X, TipS.Y, TipS.Z - (Glow.Id == 691 ? 0.03f : 0.02f));
+		}
+	}
+	for (FSunturnLightState& Light : Frame.Lights)
+	{
+		if (Light.Id == 5185)
+		{
+			Light.Pos = FSunturnVecS(TipS.X, TipS.Y, TipS.Z - 0.12f);
 		}
 	}
 }
@@ -1848,93 +2921,388 @@ bool FSunturnProbe::GetFeelReplayNextInput(stdemo::LabInput& Out) const
 
 void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const
 {
-	// Pass K / K2: the words are cream whenever the sky is dark (a picture behind the strip, the goal's end, or
-	// a dark hour; stdemo::lab_words_cream): the dark ink would vanish into it.
+	if (bFinaleActive && FeelUiMode == 0)
+	{
+		BuildFeelFinaleUi(Ui);   // v1.0: the Saatli morning owns the screen (it draws the curtain itself)
+		return;
+	}
+	if (FeelUiMode == 1 || (FeelUiMode == 4 && FeelSettingsReturnMode == 1))
+	{
+		BuildFeelTitleUi(Ui);
+		if (FeelUiMode == 4)
+		{
+			BuildFeelSettingsUi(Ui);   // AYARLAR opened from the title: over the title's picture
+		}
+		if (FeelFadeAlpha > 0.01f)
+		{
+			UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(28, 22, 18, static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(FeelFadeAlpha * 255.0f), 0, 255))));
+		}
+		return;
+	}
 	const bool bGoalDone = FeelLab.goal().stage == stdemo::GoalStage::Done;
-	const bool bCreamInk = stdemo::lab_words_cream(bFeelBackdrop, bGoalDone, FeelLab.goal_sky_hour(Hour));
-	const FColor Ink = bCreamInk ? FColor(244, 233, 208, 255) : FColor(46, 44, 40, 255);
-	const FColor InkFaint = bCreamInk ? FColor(244, 233, 208, 190) : FColor(46, 44, 40, 170);
-	const FColor Cream(244, 233, 208, 255);
-	const FColor CreamFaint(244, 233, 208, 160);
-	const FColor Brass(200, 160, 80, 255);
-	const FColor Panel(20, 22, 30, 150);
+	const FColor Cream(248, 240, 220, 255);
+	const FColor CreamSoft(242, 232, 210, 210);
+	const FColor CreamFaint(235, 224, 200, 160);
+	const FColor ShadowText(18, 15, 14, 175);
+	const FColor Brass(228, 190, 114, 240);
+	const FColor BrassSoft(228, 190, 114, 145);
+	const FColor Panel(18, 19, 26, 148);
+	const FColor PillBg(16, 17, 24, 178);
 	auto Word = [this](const TCHAR* Key) -> FString
 	{
+		if (SunturnLoc::IsEnglish())
+		{
+			const FString* FoundEn = FeelTexts.Find(FString(Key) + TEXT("_en"));   // "texts": "<key>_en" (none: the Turkish one)
+			if (FoundEn != nullptr && !FoundEn->IsEmpty())
+			{
+				return *FoundEn;
+			}
+		}
 		const FString* Found = FeelTexts.Find(FString(Key));
 		return (Found != nullptr) ? *Found : FString();
 	};
-
-	// ---- the goal's lines are read first: the plate behind the words is sized by them ----
-	std::vector<std::string> GoalLines;
-	FeelLab.goal_lines(GoalLines);
-	// PC round K2 (2026-11-29): with the street's picture behind the strip the words at the top left stood on a lit
-	// window at the goal's end and could not be read. They get the dark plate the key legend already has.
-	if (bFeelBackdrop)
+	auto ShadowedText = [&Ui, &ShadowText](const FString& Text, float X, float Y, ESunturnFont Font, float SizePx,
+		FColor Color, ESunturnAlign Align)
 	{
-		const float PlateBottom = GoalLines.empty() ? 100.0f : 114.0f + 34.0f * float(GoalLines.size());
-		UiRoundRect(Ui, 32.0f, 18.0f, 904.0f, PlateBottom - 18.0f, 14.0f, Panel);
+		UiText(Ui, Text, X + 1.5f, Y + 1.5f, Font, SizePx, ShadowText, Align);
+		UiText(Ui, Text, X, Y, Font, SizePx, Color, Align);
+	};
+
+	// ---- 1. Studio-Ghibli Minimalist Top-Left Header (Lantern Emblem + Chapter Title + Brass Rule + Color Pips) ----
+	{
+		// Soft translucent readability plate behind the corner title (fits both Saatli and Kapadokya titles cleanly)
+		UiRoundRect(Ui, 26.0f, 20.0f, 650.0f, 128.0f, 16.0f, FColor(16, 15, 22, 148));
+
+		// Stylized hand-crafted brass lantern emblem (left of title, inspired by IX THE WATER CITY / XI THOUSAND GATES)
+		const float Lx = 58.0f;
+		const float Ly = 54.0f;
+		const bool bPoleLit = FeelLab.strike().pole.lit;
+		const FColor EmblemGlow = bPoleLit ? HourBandUiColor(FeelLab.strike().pole.hour_min, 240) : FColor(255, 212, 130, 215);
+		UiCircle(Ui, Lx, Ly, 18.0f, 2.0f, Brass);
+		UiCircle(Ui, Lx, Ly + 1.0f, 11.0f, 0.0f, FColor(EmblemGlow.R, EmblemGlow.G, EmblemGlow.B, 95));
+		UiCircle(Ui, Lx, Ly + 1.0f, 5.5f, 0.0f, EmblemGlow);
+		UiLine(Ui, Lx - 9.0f, Ly - 19.0f, Lx + 9.0f, Ly - 19.0f, 2.2f, Brass);
+		UiLine(Ui, Lx - 10.0f, Ly + 19.0f, Lx + 10.0f, Ly + 19.0f, 2.2f, Brass);
+
+		// Poetic Roman-numeral chapter title + delicate brass hairline rule
+		ShadowedText(SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), 90.0f, 32.0f, ESunturnFont::Title, 27.0f, Cream, ESunturnAlign::Left);
+		UiLine(Ui, 90.0f, 67.0f, 646.0f, 67.0f, 1.5f, BrassSoft);
+		UiCircle(Ui, 652.0f, 67.0f, 3.0f, 0.0f, Brass);
+
+		// Color-coded lamp progress pips (one glowing orb per lamp in its exact jewel hour-band color!)
+		const std::vector<st::StrikeLamp>& Lamps = FeelLab.world().lamps;
+		float PipX = 98.0f;
+		const float PipY = 86.0f;
+		int32 CountedIdx = 0;
+		for (const st::StrikeLamp& L : Lamps)
+		{
+			if (!stdemo::goal_lamp_counts(L))
+			{
+				continue;
+			}
+			const float Cx = PipX + float(CountedIdx) * 28.0f;
+			if (L.lit)
+			{
+				const FColor Col = HourBandUiColor(L.hour_min, 255);
+				UiCircle(Ui, Cx, PipY, 10.0f, 0.0f, FColor(Col.R, Col.G, Col.B, 85));
+				UiCircle(Ui, Cx, PipY, 6.8f, 0.0f, Col);
+				UiCircle(Ui, Cx, PipY, 2.4f, 0.0f, FColor(255, 252, 240, 235));
+			}
+			else if (L.takes_from_min >= 0)
+			{
+				const FColor TargetCol = HourBandUiColor(L.takes_from_min, 255);
+				UiCircle(Ui, Cx, PipY, 8.5f, 0.0f, FColor(TargetCol.R, TargetCol.G, TargetCol.B, 55));
+				UiCircle(Ui, Cx, PipY, 6.8f, 2.2f, TargetCol);
+			}
+			else
+			{
+				UiCircle(Ui, Cx, PipY, 6.4f, 1.8f, FColor(228, 212, 180, 155));
+			}
+			++CountedIdx;
+		}
+		const float CountTextX = PipX + float(FMath::Max(1, CountedIdx)) * 28.0f + 10.0f;
+		int32 CollectedMemCount = 0;
+		for (int32 Bit = 0; Bit < 10; ++Bit)
+		{
+			if ((CollectedMemoriesMask & (1u << uint32(Bit))) != 0u) { ++CollectedMemCount; }
+		}
+		const FString CountStr = SunturnLoc::IsEnglish()
+			? FString::Printf(TEXT("%d / %d Lamps  \u00B7  %d / 10 Memories"), FeelLab.goal().lit, FeelLab.goal().total, CollectedMemCount)
+			: FString::Printf(TEXT("%d / %d Fener  \u00B7  %d / 10 Hat\u0131ra"), FeelLab.goal().lit, FeelLab.goal().total, CollectedMemCount);
+		ShadowedText(CountStr, CountTextX, 75.0f, ESunturnFont::Ui, 16.5f, CreamSoft, ESunturnAlign::Left);
+
+		// Live Staff Fire Pill directly underneath the lamp pips
+		const float StaffY = 114.0f;
+		if (bPoleLit)
+		{
+			const int32 PoleMin = FeelLab.strike().pole.hour_min;
+			const FColor PoleCol = HourBandUiColor(PoleMin, 255);
+			UiCircle(Ui, 98.0f, StaffY + 9.0f, 9.0f, 0.0f, FColor(PoleCol.R, PoleCol.G, PoleCol.B, 90));
+			UiCircle(Ui, 98.0f, StaffY + 9.0f, 5.5f, 0.0f, PoleCol);
+			const FString StaffStr = SunturnLoc::IsEnglish()
+				? FString::Printf(TEXT("Staff: %s \u00B7 %s"), *FormatHourMin(PoleMin), *HourBandNameEn(PoleMin))
+				: FString::Printf(TEXT("Asa: %s \u00B7 %s"), *FormatHourMin(PoleMin), *HourBandNameTr(PoleMin));
+			ShadowedText(StaffStr, 116.0f, StaffY - 1.0f, ESunturnFont::Ui, 18.0f, PoleCol, ESunturnAlign::Left);
+		}
+		else
+		{
+			UiCircle(Ui, 98.0f, StaffY + 9.0f, 5.5f, 1.8f, CreamFaint);
+			ShadowedText(SunturnLoc::Tx(TEXT("Asa: S\u00F6n\u00FCk \u00B7 Yanan bir fenere vurup ate\u015F al"),
+				TEXT("Staff: Unlit \u00B7 Strike a lit lamp to take its flame")), 116.0f, StaffY - 1.0f,
+				ESunturnFont::Ui, 17.0f, CreamFaint, ESunturnAlign::Left);
+		}
 	}
 
-	// ---- title (top left): a test rig, not the look of the game ----
-	UiText(Ui, Word(TEXT("title")), 48.0f, 30.0f, ESunturnFont::Title, 30.0f, Ink, ESunturnAlign::Left);
-	UiText(Ui, Word(TEXT("not_game")) + TEXT("   ") + Word(TEXT("title_en")) + TEXT(" \u00B7 ") + Word(TEXT("not_game_en")), 48.0f, 72.0f,
-		ESunturnFont::Ui, 15.0f, InkFaint, ESunturnAlign::Left);
-
-	// ---- pass J-2: the goal's line under the title (Turkish first) and a lamp's hint beside the lamp ----
+	// ---- 2. World-Space Floating Hour Badges over nearby lamps (unmistakable puzzle readability!) ----
 	{
-		const bool bDusk = bCreamInk;   // the sky darkens (or is dark): cream on it
-		for (std::size_t Index = 0; Index < GoalLines.size(); ++Index)
+		const float PlayerX = FeelLab.body().pos.x;
+		const float PlaneZ = FeelLab.strip().collision.plane_z + stdemo::zone2_z;
+		const std::vector<st::StrikeLamp>& Lamps = FeelLab.world().lamps;
+		for (std::size_t Li = 0; Li < Lamps.size(); ++Li)
 		{
-			UiText(Ui, SunturnFiles::Utf8ToString(GoalLines[Index]), 48.0f, 112.0f + 34.0f * float(Index), ESunturnFont::Ui,
-				(Index == 0) ? 26.0f : 18.0f, (Index == 0) ? (bDusk ? Cream : Ink) : (bDusk ? CreamFaint : InkFaint), ESunturnAlign::Left);
+			const st::StrikeLamp& L = Lamps[Li];
+			if (FMath::Abs(L.flame.x - PlayerX) > 12.5f)
+			{
+				continue;
+			}
+			// Show label on all lit lamps (showing their exact hour & color) AND on unlit hour-locked lamps!
+			const bool bShowLit = L.lit && (FMath::Abs(L.flame.x - PlayerX) <= 10.5f || L.takes_from_min >= 0 || Li == 0 || Li == 3 || Li == 6);
+			const bool bShowReq = !L.lit && L.takes_from_min >= 0;
+			if (!bShowLit && !bShowReq)
+			{
+				continue;
+			}
+			float Sx = 0.0f;
+			float Sy = 0.0f;
+			if (!FeelLab.project(st::Vec3{L.flame.x, L.flame.y + 0.62f, PlaneZ}, Sx, Sy))
+			{
+				continue;
+			}
+			if (Sx < 110.0f || Sx > 1810.0f || Sy < 130.0f || Sy > 980.0f)
+			{
+				continue;
+			}
+			if (bShowLit)
+			{
+				const FColor Col = HourBandUiColor(L.hour_min, 255);
+				const FString Label = FString::Printf(TEXT("%s \u00B7 %s"), *FormatHourMin(L.hour_min), *HourBandName(L.hour_min));
+				// The English band names run longer ("18:30 \u00B7 Evening Amber" met the dot and the pill's edge at 166 px):
+				// in English the pill grows with its label; the Turkish pill keeps its width.
+				const float Pw = SunturnLoc::IsEnglish() ? FMath::Max(166.0f, float(Label.Len()) * 7.4f + 44.0f) : 166.0f;
+				UiRoundRect(Ui, Sx - 0.5f * Pw, Sy - 26.0f, Pw, 28.0f, 12.0f, FColor(16, 17, 24, 155));
+				UiCircle(Ui, Sx - 0.5f * Pw + 16.0f, Sy - 12.0f, 5.0f, 0.0f, Col);
+				UiText(Ui, Label, Sx + 8.0f, Sy - 21.0f, ESunturnFont::Ui, 14.0f, Col, ESunturnAlign::Center);
+			}
+			else
+			{
+				const FColor ReqCol = HourBandUiColor(L.takes_from_min, 255);
+				const FString Label = SunturnLoc::IsEnglish()
+					? FString::Printf(TEXT("Needs %s"), *HourBandNameEn(L.takes_from_min))
+					: FString::Printf(TEXT("%s \u0130ster"), *HourBandNameTr(L.takes_from_min));
+				const float Pw = 178.0f;
+				UiRoundRect(Ui, Sx - 0.5f * Pw, Sy - 26.0f, Pw, 28.0f, 12.0f, FColor(16, 17, 24, 178));
+				UiCircle(Ui, Sx - 0.5f * Pw + 16.0f, Sy - 12.0f, 5.2f, 2.0f, ReqCol);
+				UiText(Ui, Label, Sx + 8.0f, Sy - 21.0f, ESunturnFont::Ui, 14.0f, ReqCol, ESunturnAlign::Center);
+			}
 		}
+
+		// Refusal / stand-near contextual hint pill right over the relevant lamp
 		std::string HintText;
 		st::Vec3 HintAt;
 		float HintX = 0.0f;
 		float HintY = 0.0f;
 		if (FeelLab.goal_hint(HintText, HintAt) && FeelLab.project(HintAt, HintX, HintY))
 		{
-			UiText(Ui, SunturnFiles::Utf8ToString(HintText), HintX, HintY - 28.0f, ESunturnFont::Ui, 16.0f, Ink, ESunturnAlign::Center);
+			const FString HintStr = SunturnFiles::Utf8ToString(HintText);
+			const float W = FMath::Clamp(float(HintStr.Len()) * 9.5f + 36.0f, 220.0f, 540.0f);
+			UiRoundRect(Ui, HintX - 0.5f * W, HintY - 72.0f, W, 34.0f, 14.0f, FColor(34, 18, 22, 215));
+			UiText(Ui, HintStr, HintX, HintY - 64.0f, ESunturnFont::Ui, 16.0f, FColor(255, 222, 160, 255), ESunturnAlign::Center);
+		}
+
+		// Living Diorama Interactive World-Space Badges ([E] Evin Kalbini Yar / [E] Derinlik Odasına Gir!)
+		if (FeelUiMode == 0 && !bReplayStarted)
+		{
+			for (int32 Di = 0; Di < FeelDioramas.Num(); ++Di)
+			{
+				const FSunturnDioramaSlot& Dio = FeelDioramas[Di];
+				const float RefX = (FeelDepthLayer == 1 && FeelDepthDioramaIdx == Di) ? FeelDepthRoomX : PlayerX;
+				if (FMath::Abs(Dio.X - RefX) > 6.5f)
+				{
+					continue;
+				}
+				float Dx = 0.0f;
+				float Dy = 0.0f;
+				if (!FeelLab.project(st::Vec3{Dio.X, Dio.Y + 2.05f, Dio.Z - 0.6f}, Dx, Dy))
+				{
+					continue;
+				}
+				if (Dx < 140.0f || Dx > 1780.0f || Dy < 130.0f || Dy > 940.0f)
+				{
+					continue;
+				}
+				const bool bInRange = FMath::Abs(Dio.X - RefX) <= 3.85f;
+				const int32 MemBitIdx = FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + Di;
+				const bool bMemCollected = (CollectedMemoriesMask & (1u << uint32(MemBitIdx))) != 0u;
+				FString Badge;
+				FColor BgCol(22, 18, 16, bInRange ? 218 : 148);
+				FColor TxtCol = bInRange ? FColor(255, 228, 146, 255) : FColor(238, 218, 178, 195);
+				const bool bEn = SunturnLoc::IsEnglish();
+				if (!Dio.bOpen)
+				{
+					Badge = bEn
+						? FString::Printf(TEXT("[E]  Open the Time Seam \u00B7 %s"), *SunturnLoc::Pick(Dio.TitleTr, Dio.TitleEn))
+						: FString::Printf(TEXT("[E]  Zaman Diki\u015Fini Arala \u00B7 %s"), *Dio.TitleTr);
+				}
+				else if (FeelDepthLayer == 1 && FeelDepthDioramaIdx == Di)
+				{
+					if (bEn)
+					{
+						Badge = bMemCollected
+							? FString::Printf(TEXT("[E / S]  Back to the Present  \u00B7  Memory Kept: %s"), *SunturnLoc::Pick(Dio.MemoryTitleTr, Dio.MemoryTitleEn))
+							: TEXT("[E / S]  Back to the Present  \u00B7  Left-Click: Ring the Memory Bell");
+					}
+					else
+					{
+						Badge = bMemCollected
+							? FString::Printf(TEXT("[E / S]  Bug\u00FCne D\u00F6n  \u00B7  Hat\u0131ra Al\u0131nd\u0131: %s"), *Dio.MemoryTitleTr)
+							: TEXT("[E / S]  Bug\u00FCne D\u00F6n  \u00B7  Sol T\u0131k: Hat\u0131ra \u00C7an\u0131n\u0131 \u00C7al");
+					}
+					BgCol = FColor(34, 24, 16, 228);
+				}
+				else if (!Dio.bSanctuaryRung)
+				{
+					// v1.0: the bridge waits for this room's bell
+					Badge = bEn
+						? FString(TEXT("[E]  Enter the Memory Room  \u00b7  its bell wakes the bridge"))
+						: FString(TEXT("[E]  An\u0131 Odas\u0131na Gir  \u00b7  \u00e7an\u0131 k\u00f6pr\u00fcy\u00fc uyand\u0131r\u0131r"));
+					BgCol = FColor(24, 30, 26, bInRange ? 218 : 148);
+					TxtCol = FColor(168, 248, 212, 255);
+				}
+				else
+				{
+					Badge = bEn
+						? FString::Printf(TEXT("[E]  Enter the Memory Room  (%s)"), *SunturnLoc::Pick(Dio.HourTagTr, Dio.HourTagEn))
+						: FString::Printf(TEXT("[E]  An\u0131 Odas\u0131na Gir  (%s)"), *Dio.HourTagTr);
+					BgCol = FColor(24, 30, 26, bInRange ? 218 : 148);
+					TxtCol = FColor(168, 248, 212, 255);
+				}
+				const float Pw = FMath::Clamp(float(Badge.Len()) * 9.4f + 46.0f, 250.0f, 590.0f);
+				UiRoundRect(Ui, Dx - 0.5f * Pw, Dy - 22.0f, Pw, 34.0f, 14.0f, BgCol);
+				UiCircle(Ui, Dx - 0.5f * Pw + 18.0f, Dy - 5.0f, 5.5f, 0.0f, TxtCol);
+				UiText(Ui, Badge, Dx + 8.0f, Dy - 14.0f, ESunturnFont::Ui, 15.0f, TxtCol, ESunturnAlign::Center);
+			}
 		}
 	}
 
-	// ---- small state lines (top right): recording, replay, the action-zone camera ----
-	float RightY = 30.0f;
-	if (bReplayStarted && !bReplayFinished)
+	// ---- 3. Top-Right Minimalist Chapter Switcher, Book Shortcut & Clock ----
 	{
-		UiText(Ui, Word(TEXT("replay")) + TEXT("  \u00B7  ") + Word(TEXT("replay_en")), 1872.0f, RightY, ESunturnFont::Ui, 18.0f, Ink, ESunturnAlign::Right);
-		RightY += 26.0f;
-	}
-	else if (bFeelRecording)
-	{
-		UiCircle(Ui, 1660.0f, RightY + 10.0f, 5.0f, 0.0f, FColor(170, 60, 50, 200));
-		UiText(Ui, Word(TEXT("recording")), 1872.0f, RightY, ESunturnFont::Ui, 14.0f, InkFaint, ESunturnAlign::Right);
+		UiRoundRect(Ui, 1594.0f, 22.0f, 302.0f, (FeelLab.goal().clock_steps > 0) ? 84.0f : 60.0f, 12.0f, FColor(16, 15, 22, 134));
+		float RightY = 30.0f;
+		if (bReplayStarted && !bReplayFinished)
+		{
+			ShadowedText(Word(TEXT("replay")), 1882.0f, RightY, ESunturnFont::Ui, 17.0f, Cream, ESunturnAlign::Right);
+			RightY += 26.0f;
+		}
+		const int32 NextCh = (FeelChapter % 5) + 1;
+		const FString SwitchLabel = FString::Printf(TEXT("N \u00B7 %s"), ChapterShortName(NextCh));
+		ShadowedText(SwitchLabel, 1882.0f, RightY, ESunturnFont::Ui, 15.0f, CreamSoft, ESunturnAlign::Right);
+		RightY += 24.0f;
+		ShadowedText(SunturnLoc::Tx(TEXT("B \u00B7 SAAT DEFTER\u0130  \u00B7  Q \u00B7 LOKUM"), TEXT("B \u00B7 BOOK OF HOURS  \u00B7  Q \u00B7 LOKUM")),
+			1882.0f, RightY, ESunturnFont::Ui, 13.5f, Brass, ESunturnAlign::Right);
 		RightY += 22.0f;
-	}
-	if (FeelLab.camera().zone)
-	{
-		UiText(Ui, Word(TEXT("camera_zone")) + TEXT(" \u00B7 ") + Word(TEXT("camera_zone_en")), 1872.0f, RightY, ESunturnFont::Ui, 14.0f, InkFaint,
-			ESunturnAlign::Right);
+		if (FeelLab.goal().clock_steps > 0)
+		{
+			const FString ClockStr = SunturnFiles::Utf8ToString(stdemo::goal_clock_text(FeelLab.goal().clock_steps));
+			ShadowedText(ClockStr, 1882.0f, RightY, ESunturnFont::Ui, 15.0f, CreamSoft, ESunturnAlign::Right);
+		}
 	}
 
-	// ---- "setting chosen" for a second after keys 1-5, never which one (the owner chooses blind) ----
+	// ---- 4. Cinematic Chapter Intro Banner (smoothly fades out over the first 4.6 s) ----
+	if (FeelChapterBannerTime > 0.05f && !bGoalDone && !bReplayStarted && FeelUiMode == 0)
+	{
+		const float FadeIn = FMath::Clamp((4.6f - FeelChapterBannerTime) / 0.6f, 0.0f, 1.0f);
+		const float FadeOut = FMath::Clamp(FeelChapterBannerTime / 1.2f, 0.0f, 1.0f);
+		const float Alpha = FMath::Min(FadeIn, FadeOut);
+		const uint8 TextA = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(250.0f * Alpha), 0, 255));
+		const uint8 SubA = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(215.0f * Alpha), 0, 255));
+		const uint8 BgA = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(115.0f * Alpha), 0, 255));
+		const uint8 RuleA = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(195.0f * Alpha), 0, 255));
+
+		UiRoundRect(Ui, 520.0f, 162.0f, 880.0f, 114.0f, 20.0f, FColor(16, 15, 22, BgA));
+		UiText(Ui, SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), 960.0f, 180.0f, ESunturnFont::Title, 34.0f, FColor(250, 240, 214, TextA), ESunturnAlign::Center);
+		UiLine(Ui, 640.0f, 226.0f, 1280.0f, 226.0f, 1.6f, FColor(228, 190, 114, RuleA));
+		UiText(Ui, SunturnLoc::Pick(FeelChapterSubtitle, FeelChapterSubtitleEn), 960.0f, 236.0f, ESunturnFont::Ui, 19.0f, FColor(238, 226, 200, SubA), ESunturnAlign::Center);
+	}
+
+	// ---- 5. Chapter Completion Celebration & East Portal Prompt (all 5 countries + Grand Epilogue!) ----
+	if (bGoalDone && FeelUiMode == 0)
+	{
+		const bool bAllFiveDone = (CompletedChaptersMask & 0x1Fu) == 0x1Fu;
+		UiRoundRect(Ui, 430.0f, 154.0f, 1060.0f, bAllFiveDone ? 142.0f : 112.0f, 20.0f, FColor(18, 17, 26, 192));
+		const FString DoneTitle =
+			(FeelChapter == 1) ? SunturnLoc::Tx(TEXT("I \u00B7 SAATL\u0130 UYANDI \u2014 KASABANIN SAAT\u0130 YEN\u0130DEN Y\u00DCR\u00DCYOR"),
+				TEXT("I \u00B7 SAATLI WAKES \u2014 THE TOWN CLOCK RUNS AGAIN")) :
+			(FeelChapter == 2) ? SunturnLoc::Tx(TEXT("II \u00B7 KAPADOKYA UYANDI \u2014 BALONLAR \u015EAFAKLA Y\u00DCKSEL\u0130YOR"),
+				TEXT("II \u00B7 CAPPADOCIA WAKES \u2014 THE BALLOONS RISE AT DAWN")) :
+			(FeelChapter == 3) ? SunturnLoc::Tx(TEXT("III \u00B7 KYOTO UYANDI \u2014 B\u0130N KAPI ALTIN I\u015EIKLA DOLDU"),
+				TEXT("III \u00B7 KYOTO WAKES \u2014 GOLDEN LIGHT FILLS THE THOUSAND GATES")) :
+			(FeelChapter == 4) ? SunturnLoc::Tx(TEXT("IV \u00B7 PRAG UYANDI \u2014 ASTRONOM\u0130K SAAT D\u00D6RT ATE\u015E\u0130 B\u0130RLE\u015ET\u0130RD\u0130"),
+				TEXT("IV \u00B7 PRAGUE WAKES \u2014 THE ASTRONOMICAL CLOCK JOINS FOUR FIRES")) :
+			SunturnLoc::Tx(TEXT("V \u00B7 KUZEY UYANDI \u2014 KUZEY I\u015EIKLARI S\u0130GNE\u2019N\u0130N FENER\u0130YLE PARLIYOR"),
+				TEXT("V \u00B7 THE NORTH WAKES \u2014 SIGNE\u2019S LIGHT JOINS THE NORTHERN LIGHTS"));
+		const int32 NextCh = (FeelChapter % 5) + 1;
+		const FString DoneSub = IsFinaleGate()
+			? FString(SunturnLoc::Tx(TEXT("Do\u011Fudaki Alt\u0131n Kap\u0131 seni Saatli\u2019deki sabaha g\u00F6t\u00FCr\u00FCr  \u00B7  veya N tu\u015Funa bas"),
+				TEXT("The Golden Gate in the east leads to the morning in Saatli  \u00B7  or press N")))
+			: SunturnLoc::IsEnglish()
+			? FString::Printf(TEXT("Go through the Golden Gate in the east to %s  \u00B7  or press N"), ChapterShortName(NextCh))
+			: FString::Printf(TEXT("Do\u011Fudaki Alt\u0131n Kap\u0131dan %s b\u00F6l\u00FCm\u00FCne ge\u00E7  \u00B7  veya N tu\u015Funa bas"), ChapterShortName(NextCh));
+		ShadowedText(DoneTitle, 960.0f, 170.0f, ESunturnFont::Title, 24.0f, FColor(255, 224, 146, 255), ESunturnAlign::Center);
+		UiLine(Ui, 600.0f, 209.0f, 1320.0f, 209.0f, 1.5f, Brass);
+		ShadowedText(DoneSub, 960.0f, 219.0f, ESunturnFont::Ui, 18.0f, Cream, ESunturnAlign::Center);
+		if (bAllFiveDone)
+		{
+			ShadowedText(SunturnLoc::Tx(TEXT("\u201CBu sabah kasaban\u0131n saatini ben kurdum.\u201D  \u2014  5/5 \u00DClke Merce\u011Fi Tamamland\u0131"),
+					TEXT("\u201CThis morning, I wound the town clock.\u201D  \u2014  5/5 Country Lenses Complete")),
+				960.0f, 254.0f, ESunturnFont::Hand, 24.0f, FColor(255, 232, 168, 255), ESunturnAlign::Center);
+		}
+	}
+
+	// ---- 5b. Lokum Hint Bubble & Poetic Story Whisper Ribbon (bottom center, non-intrusive!) ----
+	if (FeelUiMode == 0 && !bReplayStarted)
+	{
+		const FString& LokumHint = SunturnLoc::Pick(FeelLokumHintMsg, FeelLokumHintMsgEn);
+		const FString& Whisper = SunturnLoc::Pick(FeelWhisperText, FeelWhisperTextEn);
+		if (FeelLokumHintTime > 0.05f && !LokumHint.IsEmpty())
+		{
+			const float Alpha = FMath::Clamp(FMath::Min((4.5f - FeelLokumHintTime) / 0.35f, FeelLokumHintTime / 0.85f), 0.0f, 1.0f);
+			const uint8 BgA = static_cast<uint8>(FMath::RoundToInt(178.0f * Alpha));
+			const uint8 TxA = static_cast<uint8>(FMath::RoundToInt(248.0f * Alpha));
+			const float W = FMath::Clamp(float(LokumHint.Len()) * 10.0f + 56.0f, 340.0f, 820.0f);
+			UiRoundRect(Ui, 960.0f - 0.5f * W, 904.0f, W, 38.0f, 16.0f, FColor(26, 22, 18, BgA));
+			UiCircle(Ui, 960.0f - 0.5f * W + 22.0f, 923.0f, 5.5f, 0.0f, FColor(255, 212, 118, TxA));
+			UiText(Ui, LokumHint, 960.0f + 8.0f, 913.0f, ESunturnFont::Ui, 17.0f, FColor(255, 238, 198, TxA), ESunturnAlign::Center);
+		}
+		else if (FeelWhisperTimer > 0.05f && !Whisper.IsEmpty())
+		{
+			const float ElapsedW = FeelWhisperMax - FeelWhisperTimer;
+			const float Alpha = FMath::Clamp(FMath::Min(ElapsedW / 0.65f, FeelWhisperTimer / 1.15f), 0.0f, 1.0f);
+			const uint8 BgA = static_cast<uint8>(FMath::RoundToInt(148.0f * Alpha));
+			const uint8 TxA = static_cast<uint8>(FMath::RoundToInt(248.0f * Alpha));
+			const float W = FMath::Clamp(float(Whisper.Len()) * 11.2f + 64.0f, 420.0f, 1080.0f);
+			UiRoundRect(Ui, 960.0f - 0.5f * W, 948.0f, W, 46.0f, 18.0f, FColor(16, 15, 22, BgA));
+			UiText(Ui, Whisper, 960.0f, 956.0f, ESunturnFont::Hand, 24.0f, FColor(250, 238, 208, TxA), ESunturnAlign::Center);
+		}
+	}
+
+	// ---- "setting chosen" for a second after keys 1-5 ----
 	if (FeelLab.preset_flash())
 	{
-		UiRoundRect(Ui, 760.0f, 110.0f, 400.0f, 64.0f, 16.0f, Panel);
-		UiText(Ui, Word(TEXT("preset_changed")), 960.0f, 116.0f, ESunturnFont::Ui, 26.0f, Cream, ESunturnAlign::Center);
-		UiText(Ui, Word(TEXT("preset_changed_en")), 960.0f, 150.0f, ESunturnFont::Ui, 14.0f, CreamFaint, ESunturnAlign::Center);
+		UiRoundRect(Ui, 760.0f, 110.0f, 400.0f, 56.0f, 14.0f, PillBg);
+		UiText(Ui, Word(TEXT("preset_changed")), 960.0f, 122.0f, ESunturnFont::Ui, 22.0f, Cream, ESunturnAlign::Center);
 	}
 
-	// ---- zones 2 and 3 are not built in this phase: say so when the camera looks there ----
-	const int32 Zone = FeelLab.zone_in_view();
-	if (Zone >= 2)
-	{
-		const FString Key = (Zone == 2) ? FString(TEXT("zone2")) : FString(TEXT("zone3"));
-		UiText(Ui, Word(*Key), 48.0f, 984.0f, ESunturnFont::Ui, 20.0f, Ink, ESunturnAlign::Left);
-		UiText(Ui, Word(*(Key + TEXT("_en"))), 48.0f, 1012.0f, ESunturnFont::Ui, 14.0f, InkFaint, ESunturnAlign::Left);
-	}
-
-	// ---- the rumble test page (phase 0), Turkish line then its English line ----
+	// ---- the rumble test page (phase 0) ----
 	if (FeelLab.page().is_open())
 	{
 		std::vector<std::string> Lines;
@@ -1949,7 +3317,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		}
 	}
 
-	// ---- F1: the live numbers (right) and the body box drawn around her ----
+	// ---- F1: live debug overlay ----
 	if (bFeelOverlay)
 	{
 		std::vector<std::string> State;
@@ -1996,7 +3364,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		}
 	}
 
-	// ---- notices (F9) as in the garden ----
+	// ---- notices (F9) ----
 	if (Info.NoticeLines.Num() > 0)
 	{
 		const float Top = 520.0f;
@@ -2007,22 +3375,1968 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		}
 	}
 
-	// ---- the keys (bottom right, Turkish first, the English line small) ----
-	if (FeelHelp.Num() > 0)
+	// ---- 6. Compact Whisper-Thin Controls Strip (bottom right, 1 clean line including E Zaman Dikisi!) ----
+	if (FeelUiMode == 0)
 	{
-		const FString HelpEn = Word(TEXT("help_en"));
-		const int32 Count = FeelHelp.Num() + (HelpEn.IsEmpty() ? 0 : 1);
-		const float W = 1000.0f;
-		const float X = 1920.0f - 32.0f - W;
-		const float Top = 1080.0f - 32.0f - 26.0f * float(Count) - 20.0f;
-		UiRoundRect(Ui, X, Top, W, 26.0f * float(Count) + 20.0f, 14.0f, Panel);
-		for (int32 Index = 0; Index < FeelHelp.Num(); ++Index)
+		const FString CompactControls = SunturnLoc::Tx(
+			TEXT("A/D Ko\u015F  \u00B7  Bo\u015Fluk/W Z\u0131pla  \u00B7  E Zaman Diki\u015Fi / An\u0131 Odas\u0131  \u00B7  Sol T\u0131k Vur  \u00B7  Sa\u011F T\u0131k Kapa  \u00B7  Q Lokum  \u00B7  B Defter  \u00B7  N \u00DClke"),
+			TEXT("A/D Run  \u00B7  Space/W Jump  \u00B7  E Time Seam / Memory Room  \u00B7  Left-Click Strike  \u00B7  Right-Click Snuff  \u00B7  Q Lokum  \u00B7  B Book  \u00B7  N Country"));
+		const float W = 1360.0f;
+		const float X = 1920.0f - 28.0f - W;
+		const float Y = 1080.0f - 54.0f;
+		UiRoundRect(Ui, X, Y, W, 34.0f, 12.0f, FColor(16, 16, 22, 126));
+		UiText(Ui, CompactControls, X + 0.5f * W, Y + 8.0f, ESunturnFont::Ui, 14.5f, CreamSoft, ESunturnAlign::Center);
+	}
+
+	// ---- v1.0: the townsperson's "[E] Talk" pill and the talk box (over the strip, under the menus) ----
+	if (FeelUiMode == 0)
+	{
+		BuildFeelNpcUi(Ui);
+	}
+
+	// ---- 7. Modal Overlays (Book of Hours / Pause Menu) & Golden Transition Curtain ----
+	if (FeelUiMode == 2)
+	{
+		BuildFeelBookUi(Ui);
+	}
+	else if (FeelUiMode == 3)
+	{
+		BuildFeelPauseUi(Ui);
+	}
+	else if (FeelUiMode == 4)
+	{
+		BuildFeelSettingsUi(Ui);   // AYARLAR opened from the pause menu
+	}
+	if (FeelFadeAlpha > 0.01f)
+	{
+		const uint8 FadeA = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(FeelFadeAlpha * 255.0f), 0, 255));
+		UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(26, 20, 16, FadeA));
+	}
+}
+
+// =================================================================================================
+// Persistent Save Progress (Saved/SunturnProgress.json)
+// =================================================================================================
+void FSunturnProbe::LoadFeelProgress()
+{
+	bProgressLoaded = true;
+	const FString SavePath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SunturnProgress.json"));
+	st::json::Value Root;
+	FString Err;
+	if (!SunturnFiles::LoadJsonFile(SavePath, Root, Err) || !Root.is_object())
+	{
+		return;
+	}
+	SavedLastChapter = FMath::Clamp(FMath::RoundToInt(SunturnFiles::GetNumber(&Root, "last_chapter", 1.0f)), 1, 5);
+	CompletedChaptersMask = static_cast<uint32>(FMath::Max(0, FMath::RoundToInt(SunturnFiles::GetNumber(&Root, "completed_mask", 0.0f))));
+	CollectedMemoriesMask = static_cast<uint32>(FMath::Max(0, FMath::RoundToInt(SunturnFiles::GetNumber(&Root, "memories_mask", 0.0f))));
+	bFinaleSeen = SunturnFiles::GetNumber(&Root, "finale_seen", 0.0f) > 0.5f;
+	if (const st::json::Value* BestArr = SunturnFiles::GetArrayField(&Root, "best_sec"))
+	{
+		for (int32 I = 0; I < 5 && std::size_t(I) < BestArr->size(); ++I)
 		{
-			UiText(Ui, FeelHelp[Index], X + 16.0f, Top + 10.0f + 26.0f * float(Index), ESunturnFont::Ui, 17.0f, Cream, ESunturnAlign::Left);
+			if (BestArr->at(std::size_t(I)).is_number())
+			{
+				BestChapterSeconds[I] = FMath::Max(0.0f, BestArr->at(std::size_t(I)).as_float(0.0f));
+			}
 		}
-		if (!HelpEn.IsEmpty())
+	}
+}
+
+void FSunturnProbe::SaveFeelProgress() const
+{
+	if (bReplayStarted || bReplayLoaded)
+	{
+		return;
+	}
+	const FString SavePath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SunturnProgress.json"));
+	const FString Json = FString::Printf(
+		TEXT("{\n  \"last_chapter\": %d,\n  \"completed_mask\": %u,\n  \"memories_mask\": %u,\n  \"finale_seen\": %d,\n  \"best_sec\": [%.1f, %.1f, %.1f, %.1f, %.1f]\n}\n"),
+		FMath::Clamp(SavedLastChapter, 1, 5),
+		CompletedChaptersMask,
+		CollectedMemoriesMask,
+		bFinaleSeen ? 1 : 0,
+		double(BestChapterSeconds[0]), double(BestChapterSeconds[1]),
+		double(BestChapterSeconds[2]), double(BestChapterSeconds[3]),
+		double(BestChapterSeconds[4]));
+	FFileHelper::SaveStringToFile(Json, *SavePath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+}
+
+// =================================================================================================
+// Live 3D Companion LOKUM (Tortoise with Brass Shell Lantern & Guiding Firefly Hint System)
+// =================================================================================================
+bool FSunturnProbe::SampleFeelGroundY(float X, float& OutY) const
+{
+	bool bFound = false;
+	float BestY = -1.0e9f;
+	for (const st::CollisionSegment& Seg : FeelLab.strip().collision.segments)
+	{
+		if (Seg.kind != st::SegmentKind::Ground || !Seg.safe)
 		{
-			UiText(Ui, HelpEn, X + 16.0f, Top + 10.0f + 26.0f * float(FeelHelp.Num()), ESunturnFont::Ui, 13.0f, CreamFaint, ESunturnAlign::Left);
+			continue;
+		}
+		const float X0 = FMath::Min(Seg.a.x, Seg.b.x);
+		const float X1 = FMath::Max(Seg.a.x, Seg.b.x);
+		if (X >= X0 - 0.02f && X <= X1 + 0.02f)
+		{
+			const float Span = FMath::Max(X1 - X0, 0.001f);
+			const float U = FMath::Clamp((X - X0) / Span, 0.0f, 1.0f);
+			const float Y0 = (Seg.a.x <= Seg.b.x) ? Seg.a.y : Seg.b.y;
+			const float Y1 = (Seg.a.x <= Seg.b.x) ? Seg.b.y : Seg.a.y;
+			const float Y = FMath::Lerp(Y0, Y1, U);
+			if (!bFound || Y > BestY)
+			{
+				BestY = Y;
+				bFound = true;
+			}
+		}
+	}
+	if (bFound)
+	{
+		OutY = BestY;
+	}
+	return bFound;
+}
+
+void FSunturnProbe::UpdateFeelLokum(float Dt, const FSunturnInput& Input)
+{
+	FeelLokumHintTime = FMath::Max(0.0f, FeelLokumHintTime - Dt);
+	FeelSparkBurstTime = FMath::Max(0.0f, FeelSparkBurstTime - Dt);
+
+	const st::BodyMotion& BM = FeelLab.body();
+	const float LaleXNow = BM.pos.x;
+	const float LaleFace = (BM.facing < 0) ? -1.0f : 1.0f;
+	const float DesiredX = LaleXNow - LaleFace * 1.32f;
+	const float Delta = DesiredX - FeelLokumX;
+
+	// If Lale leaped across a chasm and landed safely far ahead, Lokum gracefully catches up with a gentle bell chime!
+	if (BM.phase == st::BodyPhase::Grounded && FMath::Abs(LaleXNow - FeelLokumX) > 4.4f)
+	{
+		float CatchX = LaleXNow - LaleFace * 1.15f;
+		float CatchY = BM.pos.y;
+		if (!SampleFeelGroundY(CatchX, CatchY))
+		{
+			CatchX = LaleXNow;
+			SampleFeelGroundY(CatchX, CatchY);
+		}
+		FeelLokumX = CatchX;
+		FeelLokumY = CatchY;
+		FeelLokumVelX = 0.0f;
+		FeelLokumFacing = LaleFace;
+		if (FeelSoundCues.Num() < 12)
+		{
+			FSunturnSoundCue C;
+			C.Id = TEXT("tun_bell_lokum_1");
+			C.Volume = 0.42f;
+			C.Pitch = 1.04f;
+			FeelSoundCues.Add(C);
+		}
+	}
+	else if (FMath::Abs(Delta) > 0.28f)
+	{
+		const float Dir = (Delta > 0.0f) ? 1.0f : -1.0f;
+		const float StepSpeed = FMath::Min(1.65f, FMath::Abs(Delta) * 1.45f);
+		const float NextX = FeelLokumX + Dir * StepSpeed * Dt;
+		float NextY = FeelLokumY;
+		float AheadY = FeelLokumY;
+		// Check 0.36 m ahead so Lokum halts politely before any chasm edge!
+		if (SampleFeelGroundY(NextX, NextY) && SampleFeelGroundY(NextX + Dir * 0.36f, AheadY) && FMath::Abs(NextY - FeelLokumY) < 0.75f)
+		{
+			FeelLokumX = NextX;
+			FeelLokumY = FMath::FInterpTo(FeelLokumY, NextY, Dt, 12.0f);
+			FeelLokumVelX = Dir * StepSpeed;
+			FeelLokumFacing = Dir;
+			FeelLokumBobPhase += StepSpeed * Dt * 4.2f;
+		}
+		else
+		{
+			FeelLokumVelX = 0.0f;
+		}
+	}
+	else
+	{
+		FeelLokumVelX = FMath::FInterpTo(FeelLokumVelX, 0.0f, Dt, 8.0f);
+		float GroundY = FeelLokumY;
+		if (SampleFeelGroundY(FeelLokumX, GroundY))
+		{
+			FeelLokumY = FMath::FInterpTo(FeelLokumY, GroundY, Dt, 10.0f);
+		}
+	}
+
+	// Q / Pad Y: Call Lokum — plays his tiny brass bell chime & guides Lale to the next puzzle lamp!
+	if (Input.bLokumCallPressed && FeelUiMode == 0 && !bReplayStarted)
+	{
+		static const TCHAR* LokumBells[6] = {
+			TEXT("tun_bell_lokum_1"), TEXT("tun_bell_lokum_2"), TEXT("tun_bell_lokum_3"),
+			TEXT("tun_bell_lokum_4"), TEXT("tun_bell_lokum_5"), TEXT("tun_bell_lokum_6")
+		};
+		if (FeelSoundCues.Num() < 12)
+		{
+			FSunturnSoundCue C;
+			C.Id = LokumBells[FeelLokumBellCycle % 6];
+			C.Volume = 0.72f;
+			C.Pitch = 1.0f;
+			FeelSoundCues.Add(C);
+			++FeelLokumBellCycle;
+		}
+
+		// Find nearest unlit required lamp
+		const std::vector<st::StrikeLamp>& Lamps = FeelLab.world().lamps;
+		int32 BestUnlit = -1;
+		float BestDist = 1.0e9f;
+		for (int32 I = 0; I < static_cast<int32>(Lamps.size()); ++I)
+		{
+			if (!Lamps[std::size_t(I)].lit && stdemo::goal_lamp_counts(Lamps[std::size_t(I)]))
+			{
+				const float D = FMath::Abs(Lamps[std::size_t(I)].flame.x - LaleXNow);
+				if (D < BestDist)
+				{
+					BestDist = D;
+					BestUnlit = I;
+				}
+			}
+		}
+
+		FeelLokumHintTime = 4.5f;
+		if (BestUnlit >= 0)
+		{
+			const st::StrikeLamp& Target = Lamps[std::size_t(BestUnlit)];
+			const bool bPoleLit = FeelLab.strike().pole.lit;
+			const int32 PoleMin = FeelLab.strike().pole.hour_min;
+			const bool bMatches = bPoleLit && (Target.takes_from_min < 0 || (PoleMin >= Target.takes_from_min && PoleMin <= Target.takes_to_min));
+
+			if (bMatches)
+			{
+				FeelLokumHintTargetX = Target.flame.x;
+				FeelLokumHintTargetY = Target.flame.y;
+				FeelLokumHintColor = HourBandLinearColor(PoleMin);
+				FeelLokumHintMsg = FString::Printf(TEXT("Lokum %s fenerine bak\u0131yor \u2014 sol t\u0131kla yak!"),
+					(Target.flame.x >= FeelLokumX) ? TEXT("do\u011Fudaki") : TEXT("bat\u0131daki"));
+				FeelLokumHintMsgEn = FString::Printf(TEXT("Lokum looks to the %s lamp \u2014 left-click to light it"),
+					(Target.flame.x >= FeelLokumX) ? TEXT("eastern") : TEXT("western"));
+			}
+			else
+			{
+				// Find a lit source lamp that satisfies Target's hour band!
+				int32 BestSource = -1;
+				float SrcDist = 1.0e9f;
+				for (int32 I = 0; I < static_cast<int32>(Lamps.size()); ++I)
+				{
+					const st::StrikeLamp& S = Lamps[std::size_t(I)];
+					if (!S.lit)
+					{
+						continue;
+					}
+					const bool bOk = (Target.takes_from_min < 0) || (S.hour_min >= Target.takes_from_min && S.hour_min <= Target.takes_to_min);
+					if (bOk)
+					{
+						const float D = FMath::Abs(S.flame.x - LaleXNow);
+						if (D < SrcDist)
+						{
+							SrcDist = D;
+							BestSource = I;
+						}
+					}
+				}
+				if (BestSource >= 0)
+				{
+					const st::StrikeLamp& Src = Lamps[std::size_t(BestSource)];
+					FeelLokumHintTargetX = Src.flame.x;
+					FeelLokumHintTargetY = Src.flame.y;
+					FeelLokumHintColor = HourBandLinearColor(Src.hour_min);
+					FeelLokumHintMsg = FString::Printf(TEXT("Lokum %s rengini i\u015Faret ediyor \u2014 %s yanan fenerden ate\u015F al"),
+						*HourBandNameTr(Src.hour_min),
+						(Src.flame.x >= FeelLokumX) ? TEXT("do\u011Fudaki") : TEXT("bat\u0131daki"));
+					FeelLokumHintMsgEn = FString::Printf(TEXT("Lokum points to %s \u2014 take fire from the lit %s lamp"),
+						*HourBandNameEn(Src.hour_min),
+						(Src.flame.x >= FeelLokumX) ? TEXT("eastern") : TEXT("western"));
+				}
+				else
+				{
+					FeelLokumHintTargetX = Target.flame.x;
+					FeelLokumHintTargetY = Target.flame.y;
+					FeelLokumHintColor = FLinearColor(1.0f, 0.85f, 0.45f);
+					FeelLokumHintMsg = TEXT("Lokum do\u011Fudaki s\u00F6n\u00FCk fenere bak\u0131yor\u2026");
+					FeelLokumHintMsgEn = TEXT("Lokum looks to the unlit lamp in the east\u2026");
+				}
+			}
+			FeelLokumFacing = (FeelLokumHintTargetX >= FeelLokumX) ? 1.0f : -1.0f;
+		}
+		else
+		{
+			FeelLokumHintTargetX = FeelLab.strip().camera_x_hi + 3.0f;
+			FeelLokumHintTargetY = FeelLokumY + 1.4f;
+			FeelLokumHintColor = FLinearColor(1.0f, 0.86f, 0.42f);
+			FeelLokumHintMsg = TEXT("B\u00FCt\u00FCn fenerler yand\u0131! Lokum do\u011Fudaki Alt\u0131n Kap\u0131ya bak\u0131yor.");
+			FeelLokumHintMsgEn = TEXT("Every lamp is lit. Lokum looks to the Golden Gate in the east.");
+			FeelLokumFacing = 1.0f;
+		}
+	}
+}
+
+// =================================================================================================
+// Poetic Landmark Story Whispers & Regional Wildlife / City Life Audio
+// =================================================================================================
+void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
+{
+	FeelWhisperTimer = FMath::Max(0.0f, FeelWhisperTimer - Dt);
+	FeelCatPurrCooldown = FMath::Max(0.0f, FeelCatPurrCooldown - Dt);
+	if (bReplayStarted)
+	{
+		return;
+	}
+
+	const float X = FeelLab.body().pos.x;
+	auto TryWhisper = [this, X](uint32 Bit, float MinX, const TCHAR* Line, const TCHAR* LineEn)
+	{
+		if ((FeelWhisperMask & (1u << Bit)) == 0u && X >= MinX && FeelWhisperTimer <= 0.1f)
+		{
+			FeelWhisperMask |= (1u << Bit);
+			FeelWhisperText = Line;
+			FeelWhisperTextEn = LineEn;
+			FeelWhisperMax = 5.6f;
+			FeelWhisperTimer = 5.6f;
+		}
+	};
+
+	if (FeelChapter == 1)
+	{
+		TryWhisper(0, 30.0f, TEXT("\u201CGece otob\u00FCs\u00FC tepeden indi\u2026 kasaban\u0131n saati h\u00E2l\u00E2 05:17\u2019de duruyor.\u201D"),
+			TEXT("\u201CThe night bus came down the hill\u2026 the town clock still reads 05:17.\u201D"));
+		TryWhisper(1, 54.0f, TEXT("\u201CDedemin f\u0131r\u0131n soka\u011F\u0131ndaki feneri h\u00E2l\u00E2 yan\u0131k; ak\u015Fam ate\u015Fi s\u00F6nmeden sabah gelmez.\u201D"),
+			TEXT("\u201CGrandfather\u2019s lamp still burns by the bakery. No dawn till the evening fire is out.\u201D"));
+		TryWhisper(2, 72.0f, TEXT("\u201CSabah mavisiyle ak\u015Fam kehribar\u0131\u2026 her ate\u015F yak\u0131ld\u0131\u011F\u0131 saati hat\u0131rlar.\u201D"),
+			TEXT("\u201CMorning blue and evening amber\u2026 every fire remembers the hour it was lit.\u201D"));
+		TryWhisper(3, 95.0f, TEXT("\u201CLiman saati k\u0131m\u0131ldad\u0131. Do\u011Fu kap\u0131s\u0131 Anadolu\u2019ya a\u00E7\u0131l\u0131yor.\u201D"),
+			TEXT("\u201CThe harbour clock stirred. The east gate opens onto Anatolia.\u201D"));
+
+		// Sleeping ginger bakery cat purrs warmly when Lale passes by x=64.8!
+		if (bFeelCatMesh && FMath::Abs(X - 64.8f) < 2.2f && FeelCatPurrCooldown <= 0.0f && FeelSoundCues.Num() < 12)
+		{
+			FSunturnSoundCue C;
+			C.Id = TEXT("sfx_cmn_cat_purr");
+			C.Volume = 0.52f;
+			C.Pitch = 1.0f;
+			FeelSoundCues.Add(C);
+			FeelCatPurrCooldown = 18.0f;
+		}
+	}
+	else if (FeelChapter == 2)
+	{
+		TryWhisper(0, 44.0f, TEXT("\u201CH\u0131d\u0131r\u2019\u0131n dikti\u011Fi balonlar \u015Fafak r\u00FCzg\u00E2r\u0131n\u0131 bekliyor\u2026\u201D"),
+			TEXT("\u201CThe balloons H\u0131d\u0131r sewed are waiting for the dawn wind\u2026\u201D"));
+		TryWhisper(1, 57.0f, TEXT("\u201C\u015Eafak moru kayalara sinmi\u015F; mavi ate\u015Fle vadi uyanacak.\u201D"),
+			TEXT("\u201CDawn violet lies in the rocks; blue fire will wake the valley.\u201D"));
+		TryWhisper(2, 80.5f, TEXT("\u201CT\u00FCf rampadan yukar\u0131 \u2014 \u00F6\u011Fle alt\u0131n\u0131 \u00FCst terasta parl\u0131yor.\u201D"),
+			TEXT("\u201CUp the tuff ramp \u2014 noon gold shines on the upper terrace.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201C\u0130ki balon \u015Fafakla y\u00FCkseliyor. H\u0131d\u0131r\u2019\u0131n eldivenleri art\u0131k hafif.\u201D"),
+			TEXT("\u201CTwo balloons rise with the dawn. H\u0131d\u0131r\u2019s gloves are light now.\u201D"));
+	}
+	else if (FeelChapter == 3)
+	{
+		TryWhisper(0, 44.0f, TEXT("\u201CBambu orman\u0131nda ya\u011Fmur de\u011Fil, eski bir t\u00FCts\u00FC saatinin sesi var.\u201D"),
+			TEXT("\u201CNot rain in the bamboo grove \u2014 the sound of an old incense clock.\u201D"));
+		TryWhisper(1, 58.0f, TEXT("\u201CBin kap\u0131dan ge\u00E7en her ad\u0131m z\u00FCmr\u00FCt geceyi alt\u0131n ak\u015Fama yakla\u015Ft\u0131r\u0131r.\u201D"),
+			TEXT("\u201CEach step through the gates draws emerald night toward golden evening.\u201D"));
+		TryWhisper(2, 82.0f, TEXT("\u201CYosunlu basamaklar\u0131n sonunda Sh\u014Dkei\u2019nin da\u011F tap\u0131na\u011F\u0131 bekliyor.\u201D"),
+			TEXT("\u201CAt the top of the mossy steps, Sh\u014Dkei\u2019s mountain temple waits.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201C\u00C7an yine be\u015F dakika erken \u00E7ald\u0131; Sh\u014Dkei g\u00FCl\u00FCmsedi, hi\u00E7 d\u00FCzeltmeye gerek yoktu.\u201D"),
+			TEXT("\u201CThe bell rang five minutes early again; Sh\u014Dkei smiled. It never needed fixing.\u201D"));
+	}
+	else if (FeelChapter == 4)
+	{
+		TryWhisper(0, 44.0f, TEXT("\u201CVltava\u2019n\u0131n sular\u0131 ak\u015Fam k\u0131z\u0131ll\u0131\u011F\u0131n\u0131 ayna gibi ta\u015F\u0131yor.\u201D"),
+			TEXT("\u201CThe Vltava carries the evening\u2019s red like a mirror.\u201D"));
+		TryWhisper(1, 58.0f, TEXT("\u201CD\u00F6rt kom\u015Fu, tek masa, bir k\u0131\u015F boyu kurulan saatler\u2026\u201D"),
+			TEXT("\u201CFour neighbours, one table, a winter of making clocks\u2026\u201D"));
+		TryWhisper(2, 80.5f, TEXT("\u201CKemerli k\u00F6pr\u00FCden Astronomik Saat Kulesi\u2019ne: d\u00F6rt saat bir arada.\u201D"),
+			TEXT("\u201COver the arched bridge to the Astronomical Clock: four clocks in one.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201CD\u00F6rt ate\u015F birle\u015Fti. S\u0131ra en kuzeydeki fenerde, Signe\u2019nin fiyordunda.\u201D"),
+			TEXT("\u201CFour fires are one. Next, the northernmost lighthouse, in Signe\u2019s fjord.\u201D"));
+	}
+	else
+	{
+		TryWhisper(0, 44.0f, TEXT("\u201CKuzey \u0131\u015F\u0131klar\u0131 karl\u0131 da\u011Flar\u0131n \u00FCzerinde ye\u015Fil ve mor perdeler a\u00E7\u0131yor\u2026\u201D"),
+			TEXT("\u201CThe northern lights open green and violet curtains over the snowy peaks\u2026\u201D"));
+		TryWhisper(1, 58.0f, TEXT("\u201CSigne, dedemin b\u0131rakt\u0131\u011F\u0131 pirin\u00E7 merce\u011Fi k\u0131rk y\u0131ld\u0131r fenerde sakl\u0131yor.\u201D"),
+			TEXT("\u201CFor forty years Signe has kept Grandfather\u2019s brass lens in the lighthouse.\u201D"));
+		TryWhisper(2, 80.5f, TEXT("\u201CBuzlu burundan fener kayal\u0131\u011F\u0131na \u2014 t\u00FCm saatlerin ate\u015Fi burada bulu\u015Fuyor.\u201D"),
+			TEXT("\u201CFrom the icy cape to the lighthouse rocks \u2014 every hour\u2019s fire meets here.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201CSigne\u2019nin feneri yand\u0131. Be\u015F \u00FClkenin \u0131\u015F\u0131\u011F\u0131yla eve, Saatli\u2019ye d\u00F6nme vakti.\u201D"),
+			TEXT("\u201CSigne\u2019s lighthouse burns. Home to Saatli now, by the light of five lands.\u201D"));
+	}
+
+	// Periodic soft regional world-life audio accents (never loud, always atmospheric)
+	FeelAmbientLifeTimer -= Dt;
+	if (FeelAmbientLifeTimer <= 0.0f && FeelSoundCues.Num() < 12)
+	{
+		FeelAmbientLifeTimer = 15.0f + float((FeelAmbientLifeIdx * 7) % 9);
+		FSunturnSoundCue C;
+		C.Volume = 0.34f;
+		C.Pitch = 0.96f + 0.08f * float(FeelAmbientLifeIdx % 3) * 0.5f;
+		if (FeelChapter == 2)
+		{
+			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_kap_burner_ignite") : TEXT("sfx_kap_rooster_crow");
+		}
+		else if (FeelChapter == 3)
+		{
+			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_jpn_bamboo_shake") : TEXT("tun_incense_chime_g5");
+			C.Volume = 0.28f;
+		}
+		else if (FeelChapter == 4)
+		{
+			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_prg_swans") : TEXT("sfx_prg_tram_pass");
+		}
+		else if (FeelChapter == 5)
+		{
+			C.Id = (FeelAmbientLifeIdx % 3 == 0) ? TEXT("sfx_kzy_boat_horn_far")
+				: (FeelAmbientLifeIdx % 3 == 1) ? TEXT("sfx_kzy_whale_blow") : TEXT("sfx_kzy_puffin");
+			C.Volume = 0.32f;
+		}
+		else
+		{
+			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("tun_clock_tick") : TEXT("sfx_cmn_pigeon_flurry");
+			C.Volume = 0.22f;
+		}
+		FeelSoundCues.Add(C);
+		++FeelAmbientLifeIdx;
+	}
+}
+
+// =================================================================================================
+// Render 3D Lokum, Shell Candle Light, Saatli Cat, Chapter Weather VFX, Ignition Sparks & Portal!
+// =================================================================================================
+void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
+{
+	const float PlaneZ = FeelLab.strip().collision.plane_z;
+	const float CamX = FeelLab.camera().target.x;
+	const float CamY = FeelLab.camera().target.y;
+
+	// 1. Live 3D Lokum Tortoise + flickering brass shell candle glow & warm point light!
+	if (bFeelLokumMesh)
+	{
+		const float WalkSpeedNorm = FMath::Clamp(FMath::Abs(FeelLokumVelX) / 1.5f, 0.0f, 1.0f);
+		const float Bob = 0.016f * FMath::Abs(std::sin(FeelLokumBobPhase * 3.14159f)) * WalkSpeedNorm;
+		const float WaddleRoll = 3.2f * std::sin(FeelLokumBobPhase * 3.14159f) * WalkSpeedNorm;
+		const float YawDeg = (FeelLokumFacing >= 0.0f) ? 72.0f : -72.0f;
+
+		FSunturnDynamicState LokumProp;
+		LokumProp.Id = 780;
+		LokumProp.AssetId = TEXT("pk_lokum_tortoise");
+		LokumProp.Xform.Pos = FSunturnVecS(FeelLokumX, FeelLokumY + Bob, PlaneZ + 0.14f);
+		LokumProp.Xform.Rot = MakeRotation(YawDeg, 0.0f, WaddleRoll);
+		LokumProp.Xform.Scale = FSunturnVecS(1.0f, 1.0f, 1.0f);
+		LokumProp.bCastShadows = true;
+		Out.Dynamics.Add(LokumProp);
+
+		const float Flicker = 0.90f + 0.10f * std::sin(TimeSeconds * 11.5f) * std::sin(TimeSeconds * 6.7f);
+		FSunturnGlowState CandleGlow;
+		CandleGlow.Id = 696;
+		CandleGlow.Pos = FSunturnVecS(FeelLokumX, FeelLokumY + Bob + 0.46f, PlaneZ + 0.06f);
+		CandleGlow.SizeX = 0.34f;
+		CandleGlow.SizeY = 0.38f;
+		CandleGlow.Color = FLinearColor(1.00f, 0.72f, 0.30f);
+		CandleGlow.Intensity = 1.65f * Flicker;
+		DemoGlows.Add(CandleGlow);
+
+		FSunturnLightState CandleLight;
+		CandleLight.Id = 5194;
+		CandleLight.Pos = FSunturnVecS(FeelLokumX, FeelLokumY + 0.56f, PlaneZ - 0.18f);
+		CandleLight.Color = FLinearColor(1.00f, 0.68f, 0.32f);
+		CandleLight.IntensityCd = 3.8f * Flicker;
+		CandleLight.RadiusM = 3.6f;
+		CandleLight.SourceRadiusM = 0.06f;
+		CandleLight.bShadows = false;
+		Out.Lights.Add(CandleLight);
+	}
+
+	// 2. Saatli Sleeping Ginger Bakery Cat (Chapter 1 cozy environmental landmark!)
+	if (FeelChapter == 1 && bFeelCatMesh)
+	{
+		const float Breath = 1.0f + 0.032f * std::sin(TimeSeconds * 2.15f);
+		FSunturnDynamicState CatProp;
+		CatProp.Id = 781;
+		CatProp.AssetId = TEXT("pk_saatli_cat");
+		CatProp.Xform.Pos = FSunturnVecS(64.8f, -0.46f, 0.84f);
+		CatProp.Xform.Rot = MakeRotation(0.0f, 0.0f, 0.0f);
+		CatProp.Xform.Scale = FSunturnVecS(1.0f, Breath, 1.0f);
+		CatProp.bCastShadows = true;
+		Out.Dynamics.Add(CatProp);
+	}
+
+	// 3. Chapter-Specific Studio-Ghibli Weather Particles (Petals in Kyoto, Canal Shimmer in Prague, Dawn Sparks in Kapadokya!)
+	if (FeelChapter >= 2)
+	{
+		const int32 NumP = (FeelChapter == 2) ? 12 : 16;
+		for (int32 I = 0; I < NumP; ++I)
+		{
+			const float Seed = float(I) * 1.618033f;
+			const float SpanX = 24.0f;
+			float Px = 0.0f;
+			float Py = 0.0f;
+			float Sz = 0.10f;
+			FLinearColor Col(1.0f, 0.88f, 0.62f);
+			float Inten = 0.85f;
+			if (FeelChapter == 3) // Kyoto: drifting sakura-pink & golden shrine petals floating downward!
+			{
+				const float FallT = std::fmod(TimeSeconds * (0.28f + 0.09f * float(I % 3)) + Seed, 1.0f);
+				Px = CamX - 12.0f + std::fmod(Seed * 19.7f + TimeSeconds * 0.45f + 0.9f * std::sin(TimeSeconds * 1.4f + Seed), SpanX);
+				Py = CamY + 4.2f - FallT * 6.8f;
+				Sz = (I % 3 == 0) ? 0.13f : 0.09f;
+				Col = (I % 2 == 0) ? FLinearColor(1.00f, 0.72f, 0.80f) : FLinearColor(1.00f, 0.90f, 0.56f);
+				Inten = 0.92f * std::sin(FallT * 3.14159f);
+			}
+			else if (FeelChapter == 4) // Prague: shimmering rose-gold twilight sparkles rising softly off the canal!
+			{
+				const float RiseT = std::fmod(TimeSeconds * (0.20f + 0.06f * float(I % 4)) + Seed, 1.0f);
+				Px = CamX - 12.0f + std::fmod(Seed * 21.3f + 0.5f * std::cos(TimeSeconds * 0.9f + Seed), SpanX);
+				Py = CamY - 2.4f + RiseT * 5.8f;
+				Sz = 0.085f + 0.04f * float(I % 3);
+				Col = (I % 2 == 0) ? FLinearColor(1.00f, 0.82f, 0.88f) : FLinearColor(1.00f, 0.88f, 0.62f);
+				Inten = 0.88f * std::sin(RiseT * 3.14159f);
+			}
+			else if (FeelChapter == 5) // Kuzey: luminous Arctic snowflakes drifting softly beneath the Northern Lights!
+			{
+				const float FallT = std::fmod(TimeSeconds * (0.22f + 0.08f * float(I % 3)) + Seed, 1.0f);
+				Px = CamX - 12.0f + std::fmod(Seed * 18.7f + TimeSeconds * 0.32f + 0.75f * std::sin(TimeSeconds * 1.1f + Seed), SpanX);
+				Py = CamY + 4.4f - FallT * 6.9f;
+				Sz = 0.075f + 0.035f * float(I % 3);
+				Col = (I % 3 == 0) ? FLinearColor(0.68f, 1.00f, 0.92f) : FLinearColor(0.92f, 0.97f, 1.00f);
+				Inten = 0.96f * std::sin(FallT * 3.14159f);
+			}
+			else // Kapadokya: warm rose-gold dawn embers floating lazily toward sunrise balloons!
+			{
+				const float RiseT = std::fmod(TimeSeconds * (0.18f + 0.05f * float(I % 3)) + Seed, 1.0f);
+				Px = CamX - 12.0f + std::fmod(Seed * 17.9f + TimeSeconds * 0.25f, SpanX);
+				Py = CamY - 1.8f + RiseT * 5.6f;
+				Sz = 0.09f;
+				Col = FLinearColor(1.00f, 0.74f, 0.50f);
+				Inten = 0.85f * std::sin(RiseT * 3.14159f);
+			}
+			FSunturnGlowState W;
+			W.Id = 710 + I;
+			W.Pos = FSunturnVecS(Px, Py, PlaneZ + ((I % 2 == 0) ? -0.35f : 1.65f));
+			W.SizeX = Sz;
+			W.SizeY = Sz * (FeelChapter == 3 ? 0.75f : 1.0f);
+			W.Color = Col;
+			W.Intensity = Inten;
+			W.AngleDeg = (FeelChapter == 3) ? (std::sin(TimeSeconds * 2.2f + Seed) * 35.0f) : 0.0f;
+			DemoGlows.Add(W);
+		}
+	}
+
+	// 4. Ignition Celebration Jewel Spark Fountain (bursts upward whenever Lale kindles a lamp!)
+	if (FeelSparkBurstTime > 0.01f)
+	{
+		const float U = FMath::Clamp(1.0f - (FeelSparkBurstTime / 1.45f), 0.0f, 1.0f);
+		const float Fade = (1.0f - U) * (1.0f - U);
+		for (int32 K = 0; K < 10; ++K)
+		{
+			const float Ang = -1.1f + 2.2f * (float(K) / 9.0f);
+			const float Speed = 1.4f + 0.65f * float(K % 3);
+			const float Sx = FeelSparkBurstPos.X + std::sin(Ang) * Speed * U;
+			const float Sy = FeelSparkBurstPos.Y + std::cos(Ang) * Speed * U - 0.55f * U * U;
+			FSunturnGlowState Sp;
+			Sp.Id = 740 + K;
+			Sp.Pos = FSunturnVecS(Sx, Sy, FeelSparkBurstPos.Z - 0.06f);
+			Sp.SizeX = 0.14f + 0.10f * Fade;
+			Sp.SizeY = 0.14f + 0.10f * Fade;
+			Sp.Color = FMath::Lerp(FeelSparkBurstColor, FLinearColor(1.0f, 0.98f, 0.85f), 0.35f);
+			Sp.Intensity = 2.6f * Fade;
+			DemoGlows.Add(Sp);
+		}
+	}
+
+	// 5. Lokum Guiding Golden Firefly Arc (drifts from Lokum toward next puzzle objective on Q!)
+	if (FeelLokumHintTime > 0.02f)
+	{
+		const float Fade = FMath::Clamp(FMath::Min((4.5f - FeelLokumHintTime) / 0.3f, FeelLokumHintTime / 0.9f), 0.0f, 1.0f);
+		for (int32 J = 0; J < 7; ++J)
+		{
+			const float U = std::fmod((float(J) / 7.0f) + TimeSeconds * 0.42f, 1.0f);
+			const float Gx = FMath::Lerp(FeelLokumX, FeelLokumHintTargetX, U);
+			const float Gy = FMath::Lerp(FeelLokumY + 0.55f, FeelLokumHintTargetY, U) + 1.15f * std::sin(U * 3.14159f);
+			FSunturnGlowState Guide;
+			Guide.Id = 750 + J;
+			Guide.Pos = FSunturnVecS(Gx, Gy, PlaneZ - 0.18f);
+			Guide.SizeX = 0.16f + 0.08f * std::sin(U * 3.14159f);
+			Guide.SizeY = Guide.SizeX;
+			Guide.Color = FeelLokumHintColor;
+			Guide.Intensity = 2.2f * Fade * std::sin(U * 3.14159f);
+			DemoGlows.Add(Guide);
+		}
+	}
+
+	// 6. Radiant Golden East Portal Beacon once all chapter lamps burn!
+	if (FeelLab.goal().stage == stdemo::GoalStage::Done)
+	{
+		float PortalX = -1.0e9f;
+		float PortalY = 0.14f;
+		for (const st::CollisionSegment& Seg : FeelLab.strip().collision.segments)
+		{
+			if (Seg.kind == st::SegmentKind::Ground && Seg.safe && Seg.a.y < 3.5f && std::fabs(Seg.a.y - Seg.b.y) < 0.08f)
+			{
+				const float Mx = FMath::Max(Seg.a.x, Seg.b.x);
+				if (Mx > PortalX && Mx < 160.0f)
+				{
+					PortalX = Mx - 0.85f;
+					PortalY = Seg.a.y;
+				}
+			}
+		}
+		if (PortalX > -1.0e8f)
+		{
+			const float Pulse = 0.86f + 0.14f * std::sin(TimeSeconds * 3.2f);
+			for (int32 Layer = 0; Layer < 3; ++Layer)
+			{
+				FSunturnGlowState Gate;
+				Gate.Id = 760 + Layer;
+				Gate.Pos = FSunturnVecS(PortalX, PortalY + 1.45f + 0.25f * float(Layer), PlaneZ + 0.10f);
+				Gate.SizeX = 1.15f + 0.45f * float(Layer);
+				Gate.SizeY = 2.95f + 0.55f * float(Layer);
+				Gate.Color = FLinearColor(1.00f, 0.84f, 0.42f);
+				Gate.Intensity = (1.8f - 0.45f * float(Layer)) * Pulse;
+				DemoGlows.Add(Gate);
+			}
+		}
+	}
+}
+
+// =================================================================================================
+// Living Studio-Ghibli Title Curtain (overlaid live on sunlit Saatli promenade!)
+// =================================================================================================
+void FSunturnProbe::BuildFeelTitleUi(TArray<FSunturnUiCmd>& Ui) const
+{
+	const FColor Cream(252, 244, 224, 255);
+	const FColor CreamSoft(238, 226, 200, 215);
+	const FColor Brass(232, 192, 114, 245);
+	const FColor BrassFaint(228, 188, 110, 145);
+	const FColor Shadow(14, 11, 10, 195);
+
+	// Soft cinema top & bottom twilight vignette bands (keeps Lale & Lokum shining unobstructed in center!)
+	UiRect(Ui, 0.0f, 0.0f, 1920.0f, 108.0f, FColor(16, 14, 20, 118));
+	UiRect(Ui, 0.0f, 958.0f, 1920.0f, 122.0f, FColor(16, 14, 20, 148));
+
+	// Translucent storybook title medallion placed gracefully high so Lale & Lokum shine cleanly below!
+	UiRoundRect(Ui, 490.0f, 64.0f, 940.0f, 238.0f, 26.0f, FColor(16, 15, 22, 168));
+	// Hand-crafted Brass Astrolabe Sun-Crest Emblem above title
+	const float Cx = 960.0f;
+	const float Cy = 108.0f;
+	UiCircle(Ui, Cx, Cy, 24.0f, 2.2f, Brass);
+	UiCircle(Ui, Cx, Cy, 13.0f, 1.5f, BrassFaint);
+	UiCircle(Ui, Cx, Cy, 5.5f, 0.0f, FColor(255, 220, 128, 250));
+	UiLine(Ui, Cx - 46.0f, Cy, Cx - 28.0f, Cy, 1.8f, BrassFaint);
+	UiLine(Ui, Cx + 28.0f, Cy, Cx + 46.0f, Cy, 1.8f, BrassFaint);
+
+	// Wide-spaced Studio-Ghibli Serif Title & Opening Line
+	UiText(Ui, TEXT("G\u00DCND\u00D6ND\u00DC  \u00B7  SUNTURN"), 962.0f, 146.0f, ESunturnFont::Title, 54.0f, Shadow, ESunturnAlign::Center);
+	UiText(Ui, TEXT("G\u00DCND\u00D6ND\u00DC  \u00B7  SUNTURN"), 960.0f, 144.0f, ESunturnFont::Title, 54.0f, Cream, ESunturnAlign::Center);
+	UiLine(Ui, 630.0f, 218.0f, 1290.0f, 218.0f, 1.6f, BrassFaint);
+	const TCHAR* OpeningLine = SunturnLoc::Tx(TEXT("\u201CDedem kasaban\u0131n saatini kurard\u0131.\u201D"),
+		TEXT("\u201CMy grandfather used to wind the town clock.\u201D"));
+	UiText(Ui, OpeningLine, 961.5f, 236.0f, ESunturnFont::Hand, 32.0f, Shadow, ESunturnAlign::Center);
+	UiText(Ui, OpeningLine, 960.0f, 234.0f, ESunturnFont::Hand, 32.0f, FColor(246, 222, 168, 255), ESunturnAlign::Center);
+
+	// Interactive Title Menu Card positioned cleanly on the right-center so Lale & Lokum remain 100% visible!
+	const float Mx = 1140.0f;
+	const float My = 398.0f;
+	const float Mw = 540.0f;
+	UiRoundRect(Ui, Mx, My, Mw, 322.0f, 22.0f, FColor(16, 15, 22, 188));
+
+	const bool bHasProgress = (CompletedChaptersMask != 0u) || (SavedLastChapter > 1);
+	const FString FirstItem = bHasProgress
+		? FString::Printf(TEXT("%s  (%s)"), SunturnLoc::Tx(TEXT("DEVAM ET"), TEXT("CONTINUE")), ChapterShortName(SavedLastChapter))
+		: FString(SunturnLoc::Tx(TEXT("YOLCULU\u011EA BA\u015ELA  (I \u00B7 SAATL\u0130)"), TEXT("BEGIN THE JOURNEY  (I \u00B7 SAATLI)")));
+	const FString Items[5] = {
+		FirstItem,
+		SunturnLoc::Tx(TEXT("SAAT DEFTER\u0130 & \u00DCLKELER  (B)"), TEXT("BOOK OF HOURS & COUNTRIES  (B)")),
+		FString::Printf(TEXT("%s  (%s)"), SunturnLoc::Tx(TEXT("SONRAK\u0130 \u00DCLKEYE GE\u00C7"), TEXT("NEXT COUNTRY")), ChapterShortName((FeelChapter % 5) + 1)),
+		SunturnLoc::Tx(TEXT("AYARLAR"), TEXT("SETTINGS")),
+		SunturnLoc::Tx(TEXT("\u00C7IKI\u015E"), TEXT("QUIT"))
+	};
+	for (int32 I = 0; I < 5; ++I)
+	{
+		const float RowY = My + 22.0f + float(I) * 56.0f;
+		const bool bSel = (FeelMenuCursor == I);
+		if (bSel)
+		{
+			UiRoundRect(Ui, Mx + 20.0f, RowY - 4.0f, Mw - 40.0f, 44.0f, 12.0f, FColor(228, 188, 110, 52));
+			UiCircle(Ui, Mx + 42.0f, RowY + 18.0f, 5.5f, 0.0f, Brass);
+		}
+		UiText(Ui, Items[I], Mx + 0.5f * Mw, RowY + 6.0f, ESunturnFont::Ui, bSel ? 22.0f : 19.5f,
+			bSel ? FColor(255, 232, 174, 255) : CreamSoft, ESunturnAlign::Center);
+	}
+
+	// Bottom 5-Country Lens Progress Preview & Quick Travel Hints
+	UiRoundRect(Ui, 260.0f, 858.0f, 1400.0f, 62.0f, 16.0f, FColor(16, 15, 22, 162));
+	for (int32 C = 1; C <= 5; ++C)
+	{
+		const float Bx = 294.0f + float(C - 1) * 272.0f;
+		const bool bDone = (CompletedChaptersMask & (1u << uint32(C - 1))) != 0u;
+		const FColor JCol = ChapterJewelColor(C, 255);
+		if (bDone)
+		{
+			UiCircle(Ui, Bx + 14.0f, 889.0f, 10.0f, 0.0f, FColor(JCol.R, JCol.G, JCol.B, 90));
+			UiCircle(Ui, Bx + 14.0f, 889.0f, 6.5f, 0.0f, JCol);
+		}
+		else
+		{
+			UiCircle(Ui, Bx + 14.0f, 889.0f, 6.5f, 2.0f, JCol);
+		}
+		UiText(Ui, FString::Printf(TEXT("[%d] %s"), C, ChapterShortName(C)), Bx + 30.0f, 878.0f, ESunturnFont::Ui, 16.0f,
+			bDone ? Cream : CreamSoft, ESunturnAlign::Left);
+	}
+
+	if (FeelSettingsNoticeTime > 0.0f && FeelUiMode == 1)
+	{
+		UiText(Ui, SunturnLoc::Tx(TEXT("Kay\u0131tl\u0131 ilerleme s\u0131f\u0131rland\u0131."), TEXT("Saved progress was reset.")),
+			1140.0f + 270.0f, 734.0f, ESunturnFont::Ui, 18.0f, FColor(244, 170, 120, 255), ESunturnAlign::Center);
+	}
+	UiText(Ui, SunturnLoc::Tx(
+			TEXT("W / S Se\u00E7  \u00B7  Enter / Bo\u015Fluk Ba\u015Fla  \u00B7  1-5 \u00DClke Se\u00E7  \u00B7  E Evleri Yar  \u00B7  B Saat Defteri"),
+			TEXT("W / S Select  \u00B7  Enter / Space Start  \u00B7  1-5 Choose a Country  \u00B7  E Part the Houses  \u00B7  B Book of Hours")),
+		960.0f, 1002.0f, ESunturnFont::Ui, 17.0f, CreamSoft, ESunturnAlign::Center);
+}
+
+// =================================================================================================
+// Illustrated Book of Hours (Saat Defteri & 5-Country World Atlas, B / Tab)
+// =================================================================================================
+void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+{
+	// Soft dusk backdrop dim
+	UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(14, 12, 18, 172));
+
+	// Antique leather cover border + warm two-page open parchment spread
+	UiRoundRect(Ui, 224.0f, 108.0f, 1472.0f, 834.0f, 24.0f, FColor(72, 46, 30, 248));
+	UiRoundRect(Ui, 244.0f, 126.0f, 710.0f, 798.0f, 14.0f, FColor(242, 230, 202, 255)); // Left page
+	UiRoundRect(Ui, 966.0f, 126.0f, 710.0f, 798.0f, 14.0f, FColor(236, 222, 192, 255)); // Right page
+	// Spine crease shadow + crimson silk bookmark ribbon
+	UiRect(Ui, 950.0f, 126.0f, 20.0f, 798.0f, FColor(126, 98, 66, 115));
+	UiRect(Ui, 954.0f, 108.0f, 12.0f, 858.0f, FColor(146, 38, 42, 235));
+
+	const FColor Ink(44, 32, 24, 255);
+	const FColor InkSoft(88, 68, 50, 230);
+	const FColor GoldRule(178, 134, 68, 210);
+
+	// ---- LEFT PAGE: Grandfather Sabri Efendi's Book of Hours Ledger Entry ----
+	const bool bEn = SunturnLoc::IsEnglish();
+	UiText(Ui, SunturnLoc::Tx(TEXT("SABR\u0130 EFEND\u0130\u2019N\u0130N SAAT DEFTER\u0130"), TEXT("SABRI EFENDI\u2019S BOOK OF HOURS")),
+		599.0f, 162.0f, ESunturnFont::Title, 25.0f, Ink, ESunturnAlign::Center);
+	UiLine(Ui, 300.0f, 206.0f, 898.0f, 206.0f, 1.8f, GoldRule);
+
+	const TCHAR* PlaceHour =
+		(FeelChapter == 1) ? SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm I \u00B7 Saatli, \u0130zmir \u00B7 05:17"), TEXT("Chapter I \u00B7 Saatli, Izmir \u00B7 05:17")) :
+		(FeelChapter == 2) ? SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm II \u00B7 Kapadokya, Anadolu \u00B7 06:05"), TEXT("Chapter II \u00B7 Cappadocia, Anatolia \u00B7 06:05")) :
+		(FeelChapter == 3) ? SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm III \u00B7 Kyoto, Japonya \u00B7 22:00"), TEXT("Chapter III \u00B7 Kyoto, Japan \u00B7 22:00")) :
+		(FeelChapter == 4) ? SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm IV \u00B7 Prag, Vltava \u00B7 20:00"), TEXT("Chapter IV \u00B7 Prague, Vltava \u00B7 20:00")) :
+		SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm V \u00B7 Kuzey Fiyordu, Norve\u00E7 \u00B7 23:40"), TEXT("Chapter V \u00B7 Northern Fjord, Norway \u00B7 23:40"));
+	const TCHAR* LedgerTitle =
+		(FeelChapter == 1) ? SunturnLoc::Tx(TEXT("Duran Saat ve \u0130ki Bardak \u00C7ay"), TEXT("The Stopped Clock and Two Glasses of Tea")) :
+		(FeelChapter == 2) ? SunturnLoc::Tx(TEXT("H\u0131d\u0131r\u2019\u0131n Eldivenleri ve \u015Eafak Balonlar\u0131"), TEXT("H\u0131d\u0131r\u2019s Gloves and the Dawn Balloons")) :
+		(FeelChapter == 3) ? SunturnLoc::Tx(TEXT("Sh\u014Dkei\u2019nin T\u00FCts\u00FC Saati ve Bin Kap\u0131"), TEXT("Sh\u014Dkei\u2019s Incense Clock and a Thousand Gates")) :
+		(FeelChapter == 4) ? SunturnLoc::Tx(TEXT("D\u00F6rt Kom\u015Funun K\u0131\u015F\u0131 ve Astronomik Saat"), TEXT("Four Neighbours and the Astronomical Clock")) :
+		SunturnLoc::Tx(TEXT("Signe\u2019nin Feneri ve Kuzey I\u015F\u0131klar\u0131"), TEXT("Signe\u2019s Lighthouse and the Northern Lights"));
+
+	UiText(Ui, PlaceHour, 300.0f, 230.0f, ESunturnFont::Ui, 19.0f, FColor(146, 52, 36, 255), ESunturnAlign::Left);
+	UiText(Ui, LedgerTitle, 300.0f, 262.0f, ESunturnFont::Title, 28.0f, Ink, ESunturnAlign::Left);
+
+	// 4 poetic ledger lines per country (handwritten font!)
+	const TCHAR* Lines1[4] = {
+		TEXT("Elli y\u0131l her g\u00FCn bat\u0131m\u0131nda kap\u0131s\u0131ndaki feneri yakt\u0131,"),
+		TEXT("hi\u00E7 ge\u00E7 kalmad\u0131. Tezgahta h\u00E2l\u00E2 iki bardak \u00E7ay var."),
+		TEXT("Ate\u015F yak\u0131ld\u0131\u011F\u0131 saati unutmaz: evleri yar, alt\u0131 feneri"),
+		TEXT("do\u011Fru renklerle uyand\u0131r ki kasaban\u0131n saati y\u00FCr\u00FCs\u00FCn.")
+	};
+	const TCHAR* Lines2[4] = {
+		TEXT("\u00DC\u00E7 sabah r\u00FCzg\u00E2r\u0131n dinmesini beklediler; H\u0131d\u0131r ona"),
+		TEXT("kendi dikti\u011Fi ikinci \u00E7ift eldiveni verdi."),
+		TEXT("\u201CBir sabah d\u00F6nerim,\u201D demi\u015Fti dedem. \u015Eafak moru,"),
+		TEXT("sabah mavisi ve \u00F6\u011Fle alt\u0131n\u0131yla vadiyi uyand\u0131r.")
+	};
+	const TCHAR* Lines3[4] = {
+		TEXT("Da\u011F tap\u0131na\u011F\u0131ndaki t\u00FCts\u00FC saati, ay do\u011Fmadan be\u015F dakika"),
+		TEXT("\u00F6nce \u00E7alar. \u201CGelecek k\u0131\u015F d\u00FCzeltirim,\u201D demi\u015Fti dedem."),
+		TEXT("Sh\u014Dkei k\u0131rk y\u0131ld\u0131r g\u00FCl\u00FCmseyerek bekliyor: bin kap\u0131y\u0131"),
+		TEXT("z\u00FCmr\u00FCt, mor ve kehribar ate\u015Flerle ayd\u0131nlat.")
+	};
+	const TCHAR* Lines4[4] = {
+		TEXT("Vltava k\u0131y\u0131s\u0131nda d\u00F6rt kom\u015Fuyla tek masada ge\u00E7en"),
+		TEXT("koca bir k\u0131\u015F\u2026 \u201CBaharda d\u00F6nerim,\u201D diye s\u00F6z vermi\u015Fti."),
+		TEXT("D\u00F6rt saatin ate\u015Fini Astronomik Saat Kulesi alt\u0131nda"),
+		TEXT("birle\u015Ftir; kanal palazzolar\u0131n\u0131n s\u0131rr\u0131n\u0131 a\u00E7.")
+	};
+	const TCHAR* Lines5[4] = {
+		TEXT("Kuzey fiyordunda g\u00FCne\u015F bir ay do\u011Fmaz; Signe, dedemin"),
+		TEXT("pirin\u00E7 fener merce\u011Fini karl\u0131 burunda sakl\u0131yor."),
+		TEXT("Aurora ye\u015Filiyle alt\u0131n\u0131 birle\u015Ftir ki be\u015F \u00FClkenin"),
+		TEXT("saati birlikte \u00E7als\u0131n ve eve d\u00F6n\u00FC\u015F yolu a\u00E7\u0131ls\u0131n.")
+	};
+	// The same ledger in English (the lines must stay about as long: nothing wraps on the page).
+	const TCHAR* Lines1En[4] = {
+		TEXT("Fifty years he lit the lamp at his door each sunset,"),
+		TEXT("never late. Tea for two still sits on the counter."),
+		TEXT("Fire keeps the hour it was lit: part the houses, wake"),
+		TEXT("six lamps in true colours so the town clock may run.")
+	};
+	const TCHAR* Lines2En[4] = {
+		TEXT("Three mornings they waited for the wind to drop; H\u0131d\u0131r"),
+		TEXT("gave him the second pair of gloves he had sewn."),
+		TEXT("\u201CI\u2019ll be back one morning,\u201D Grandfather had said."),
+		TEXT("Dawn violet, morning blue, noon gold: wake the valley.")
+	};
+	const TCHAR* Lines3En[4] = {
+		TEXT("The temple\u2019s incense clock rings five minutes before"),
+		TEXT("moonrise. \u201CI\u2019ll fix it next winter,\u201D Grandfather said."),
+		TEXT("Sh\u014Dkei has waited forty years, smiling: light the"),
+		TEXT("thousand gates with emerald, violet and amber fire.")
+	};
+	const TCHAR* Lines4En[4] = {
+		TEXT("A whole winter at one table with four neighbours"),
+		TEXT("by the Vltava\u2026 \u201CI\u2019ll be back in spring,\u201D he promised."),
+		TEXT("Under the Astronomical Clock Tower, join the four"),
+		TEXT("clocks\u2019 fire; open the secret of the canal palazzos.")
+	};
+	const TCHAR* Lines5En[4] = {
+		TEXT("The sun does not rise for a month in the fjord; Signe"),
+		TEXT("keeps Grandfather\u2019s brass lens on the snowy cape."),
+		TEXT("Join aurora green with gold, so the clocks of five"),
+		TEXT("countries ring together and the way home opens.")
+	};
+	const TCHAR* const* StoryLines =
+		(FeelChapter == 1) ? (bEn ? Lines1En : Lines1) :
+		(FeelChapter == 2) ? (bEn ? Lines2En : Lines2) :
+		(FeelChapter == 3) ? (bEn ? Lines3En : Lines3) :
+		(FeelChapter == 4) ? (bEn ? Lines4En : Lines4) : (bEn ? Lines5En : Lines5);
+	for (int32 Li = 0; Li < 4; ++Li)
+	{
+		const float Ly = 330.0f + float(Li) * 52.0f;
+		UiLine(Ui, 300.0f, Ly + 38.0f, 898.0f, Ly + 38.0f, 1.0f, FColor(186, 158, 112, 100));
+		UiText(Ui, StoryLines[Li], 304.0f, Ly, ESunturnFont::Hand, 26.5f, Ink, ESunturnAlign::Left);
+	}
+
+	// Rule of Zaman Dikisi (Gundondu Yarigi), Fire & Lokum reminder box at bottom of Left Page
+	UiRoundRect(Ui, 296.0f, 588.0f, 604.0f, 268.0f, 14.0f, FColor(224, 206, 170, 215));
+	UiText(Ui, SunturnLoc::Tx(TEXT("ZAMAN D\u0130K\u0130\u015E\u0130 (G\u00DCND\u00D6ND\u00DC YARI\u011EI) & ATE\u015E"), TEXT("TIME SEAM (THE SUNTURN RIFT) & FIRE")),
+		324.0f, 608.0f, ESunturnFont::Title, 18.0f, Ink, ESunturnAlign::Left);
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 E (Zaman Diki\u015Fi): Saatli\u2019de 18:47 ak\u015Fam\u0131n\u0131, di\u011Fer \u00FClkelerde an\u0131 odas\u0131n\u0131 a\u00E7!"),
+			TEXT("\u00B7 E (Time Seam): open the 18:47 evening in Saatli, a memory room elsewhere")),
+		324.0f, 646.0f, ESunturnFont::Ui, 15.5f, FColor(126, 48, 22, 255), ESunturnAlign::Left);
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 E (Tekrar): Donmu\u015F An\u0131 Odas\u0131na gir, \u00E7an\u0131 \u00E7al ve Zaman Hat\u0131ras\u0131n\u0131 topla!"),
+			TEXT("\u00B7 E (again): enter the frozen Memory Room, ring the bell, keep its memory")),
+		324.0f, 680.0f, ESunturnFont::Ui, 15.5f, FColor(34, 96, 62, 255), ESunturnAlign::Left);
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Sol T\u0131k: Yanan fenerden ate\u015F al / s\u00F6n\u00FCk feneri yak."),
+			TEXT("\u00B7 Left-click: take fire from a lit lamp / light a dark one.")),
+		324.0f, 714.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Sa\u011F T\u0131k: Asadaki eski ate\u015Fi kapat\u0131p yeni saat rengine haz\u0131rlan."),
+			TEXT("\u00B7 Right-click: snuff the staff\u2019s old fire, ready for a new hour.")),
+		324.0f, 748.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Q (Lokum): Kaplumba\u011Fa zili \u00E7alar, s\u0131radaki hedefi \u0131\u015F\u0131kla g\u00F6sterir."),
+			TEXT("\u00B7 Q (Lokum): the tortoise rings his bell and lights the next goal.")),
+		324.0f, 782.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Ctrl + Z\u0131pla: Demir babalardan s\u0131r\u0131kla geni\u015F u\u00E7urumlar\u0131 a\u015F."),
+			TEXT("\u00B7 Ctrl + Jump: vault off iron bollards across wide gaps.")),
+		324.0f, 816.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
+
+	// ---- RIGHT PAGE: Brass Astrolabe 5-Lens Dial & Instant 5-Country Travel Directory ----
+	UiText(Ui, SunturnLoc::Tx(TEXT("USTURLAP & YOLCULUK ATLASI"), TEXT("ASTROLABE & JOURNEY ATLAS")), 1321.0f, 162.0f, ESunturnFont::Title, 25.0f, Ink, ESunturnAlign::Center);
+	UiLine(Ui, 1020.0f, 206.0f, 1622.0f, 206.0f, 1.8f, GoldRule);
+
+	// Miniature Brass Astrolabe Medallion with 5 Jewel Lens Sockets!
+	const float Ax = 1321.0f;
+	const float Ay = 304.0f;
+	UiCircle(Ui, Ax, Ay, 74.0f, 3.0f, FColor(168, 122, 54, 240));
+	UiCircle(Ui, Ax, Ay, 52.0f, 1.5f, GoldRule);
+	UiCircle(Ui, Ax, Ay, 10.0f, 0.0f, FColor(196, 146, 64, 235));
+	int32 AwakenedCount = 0;
+	int32 TotalMemories = 0;
+	for (int32 C = 1; C <= 5; ++C)
+	{
+		const bool bDone = (CompletedChaptersMask & (1u << uint32(C - 1))) != 0u;
+		if (bDone) { ++AwakenedCount; }
+		if ((CollectedMemoriesMask & (1u << uint32((C - 1) * 2 + 0))) != 0u) { ++TotalMemories; }
+		if ((CollectedMemoriesMask & (1u << uint32((C - 1) * 2 + 1))) != 0u) { ++TotalMemories; }
+		const float Ang = (-90.0f + 72.0f * float(C - 1)) * 3.14159265f / 180.0f;
+		const float Lx = Ax + 63.0f * std::cos(Ang);
+		const float Ly = Ay + 63.0f * std::sin(Ang);
+		const FColor JCol = ChapterJewelColor(C, 255);
+		if (bDone)
+		{
+			UiCircle(Ui, Lx, Ly, 13.5f, 0.0f, FColor(JCol.R, JCol.G, JCol.B, 95));
+			UiCircle(Ui, Lx, Ly, 9.5f, 0.0f, JCol);
+			UiCircle(Ui, Lx, Ly, 3.6f, 0.0f, FColor(255, 252, 240, 235));
+		}
+		else
+		{
+			UiCircle(Ui, Lx, Ly, 9.5f, 2.4f, JCol);
+		}
+	}
+	UiText(Ui, bEn
+			? FString::Printf(TEXT("%d / 5 Country Lenses  \u00B7  %d / 10 Time Memories"), AwakenedCount, TotalMemories)
+			: FString::Printf(TEXT("%d / 5 \u00DClke Merce\u011Fi  \u00B7  %d / 10 Zaman Hat\u0131ras\u0131"), AwakenedCount, TotalMemories),
+		Ax, 396.0f, ESunturnFont::Ui, 17.0f, InkSoft, ESunturnAlign::Center);
+
+	// 5 Number-Selectable Country Cards ([1]..[5]) neatly fitted inside right page!
+	for (int32 C = 1; C <= 5; ++C)
+	{
+		const float Cy = 442.0f + float(C - 1) * 86.0f;
+		const bool bCur = (FeelChapter == C);
+		const bool bDone = (CompletedChaptersMask & (1u << uint32(C - 1))) != 0u;
+		const int32 ChMem = ((CollectedMemoriesMask & (1u << uint32((C - 1) * 2 + 0))) ? 1 : 0)
+			+ ((CollectedMemoriesMask & (1u << uint32((C - 1) * 2 + 1))) ? 1 : 0);
+		const FColor JCol = ChapterJewelColor(C, 255);
+
+		UiRoundRect(Ui, 1018.0f, Cy, 606.0f, 74.0f, 12.0f,
+			bCur ? FColor(214, 186, 134, 245) : FColor(226, 210, 178, 215));
+		UiCircle(Ui, 1052.0f, Cy + 37.0f, 10.5f, bDone ? 0.0f : 2.5f, JCol);
+		UiText(Ui, FString::Printf(TEXT("[%d]  %s"), C, ChapterFullTitle(C)), 1080.0f, Cy + 12.0f, ESunturnFont::Ui, 17.5f, Ink, ESunturnAlign::Left);
+		const FString Meta = bEn
+			? FString::Printf(TEXT("%s  \u00B7  Memories: %d/2  \u00B7  Best: %s%s"),
+				bDone ? TEXT("AWAKE") : TEXT("Waiting"),
+				ChMem,
+				*FormatBestSec(BestChapterSeconds[C - 1]),
+				bCur ? TEXT("  (You are here)") : TEXT(""))
+			: FString::Printf(TEXT("%s  \u00B7  Hat\u0131ra: %d/2  \u00B7  En \u0130yi: %s%s"),
+				bDone ? TEXT("UYANDI") : TEXT("Bekliyor"),
+				ChMem,
+				*FormatBestSec(BestChapterSeconds[C - 1]),
+				bCur ? TEXT("  (Buradas\u0131n)") : TEXT(""));
+		UiText(Ui, Meta, 1080.0f, Cy + 41.0f, ESunturnFont::Ui, 14.5f, bDone ? FColor(44, 112, 64, 255) : InkSoft, ESunturnAlign::Left);
+	}
+
+	UiText(Ui, SunturnLoc::Tx(TEXT("1 / 2 / 3 / 4 / 5: \u00DClkeye Git   \u00B7   B / Tab / Esc: Defteri Kapat"),
+			TEXT("1 / 2 / 3 / 4 / 5: Go to a Country   \u00B7   B / Tab / Esc: Close the Book")),
+		960.0f, 962.0f, ESunturnFont::Ui, 19.0f, FColor(246, 234, 206, 245), ESunturnAlign::Center);
+}
+
+// =================================================================================================
+// Graceful Pause Menu (Esc)
+// =================================================================================================
+void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
+{
+	UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(12, 12, 18, 156));
+	const float Px = 670.0f;
+	const float Py = 250.0f;
+	const float Pw = 580.0f;
+	UiRoundRect(Ui, Px, Py, Pw, 576.0f, 24.0f, FColor(20, 18, 26, 232));
+	UiLine(Ui, Px + 54.0f, Py + 96.0f, Px + Pw - 54.0f, Py + 96.0f, 1.5f, FColor(228, 190, 114, 180));
+	UiText(Ui, SunturnLoc::Tx(TEXT("DURAKLATILDI"), TEXT("PAUSED")), 960.0f, Py + 34.0f, ESunturnFont::Title, 34.0f, FColor(252, 242, 218, 255), ESunturnAlign::Center);
+	UiText(Ui, SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), 960.0f, Py + 108.0f, ESunturnFont::Ui, 16.0f, FColor(228, 190, 114, 235), ESunturnAlign::Center);
+
+	const FString Items[7] = {
+		SunturnLoc::Tx(TEXT("DEVAM ET  (Esc)"), TEXT("RESUME  (Esc)")),
+		SunturnLoc::Tx(TEXT("SAAT DEFTER\u0130 & \u00DCLKELER  (B)"), TEXT("BOOK OF HOURS & COUNTRIES  (B)")),
+		FString::Printf(TEXT("%s  (%s)"), SunturnLoc::Tx(TEXT("SONRAK\u0130 \u00DCLKE"), TEXT("NEXT COUNTRY")), ChapterShortName((FeelChapter % 5) + 1)),
+		SunturnLoc::Tx(TEXT("B\u00D6L\u00DCM\u00DC BA\u015ETAN BA\u015ELAT"), TEXT("RESTART THIS CHAPTER")),
+		SunturnLoc::Tx(TEXT("BA\u015ELANGI\u00C7 EKRANI"), TEXT("TITLE SCREEN")),
+		SunturnLoc::Tx(TEXT("AYARLAR"), TEXT("SETTINGS")),
+		SunturnLoc::Tx(TEXT("OYUNDAN \u00C7IK"), TEXT("QUIT THE GAME"))
+	};
+	for (int32 I = 0; I < 7; ++I)
+	{
+		const float Ry = Py + 150.0f + float(I) * 56.0f;
+		const bool bSel = (FeelMenuCursor == I);
+		if (bSel)
+		{
+			UiRoundRect(Ui, Px + 32.0f, Ry - 4.0f, Pw - 64.0f, 44.0f, 12.0f, FColor(228, 190, 114, 52));
+			UiCircle(Ui, Px + 56.0f, Ry + 18.0f, 5.5f, 0.0f, FColor(232, 192, 114, 245));
+		}
+		UiText(Ui, Items[I], 960.0f, Ry + 6.0f, ESunturnFont::Ui, bSel ? 21.0f : 18.5f,
+			bSel ? FColor(255, 232, 174, 255) : FColor(236, 224, 200, 215), ESunturnAlign::Center);
+	}
+	UiText(Ui, SunturnLoc::Tx(
+			TEXT("W / S Se\u00E7  \u00B7  Enter Onayla  \u00B7  1-5 \u00DClkeye Git  \u00B7  Esc Devam"),
+			TEXT("W / S Select  \u00B7  Enter Confirm  \u00B7  1-5 Go to a Country  \u00B7  Esc Resume")),
+		960.0f, Py + 544.0f, ESunturnFont::Ui, 15.0f, FColor(218, 204, 180, 190), ESunturnAlign::Center);
+}
+
+// =================================================================================================
+// AYARLAR (Settings, FeelUiMode 4): sound levels, window mode, quality, language, the progress reset
+// =================================================================================================
+namespace
+{
+	const int32 SettingsRows = 8;   // master, music, effects, window, quality, language, reset, back
+
+	FString SettingsValueText(const FSunturnUserSettings& S, int32 Row)
+	{
+		switch (Row)
+		{
+		case 0: return FString::Printf(TEXT("%d%%"), S.MasterPct);
+		case 1: return FString::Printf(TEXT("%d%%"), S.MusicPct);
+		case 2: return FString::Printf(TEXT("%d%%"), S.EffectsPct);
+		case 3:
+			return (S.WindowMode == 0) ? FString(SunturnLoc::Tx(TEXT("Tam Ekran"), TEXT("Full Screen")))
+				: (S.WindowMode == 1) ? FString(SunturnLoc::Tx(TEXT("\u00C7er\u00E7evesiz Pencere"), TEXT("Borderless Window")))
+				: FString(SunturnLoc::Tx(TEXT("Pencereli 1600 \u00D7 900"), TEXT("Windowed 1600 \u00D7 900")));
+		case 4:
+			return (S.Quality == 0) ? FString(TEXT("Epic + Lumen"))
+				: (S.Quality == 1) ? FString(SunturnLoc::Tx(TEXT("Y\u00FCksek + Lumen"), TEXT("High + Lumen")))
+				: FString(SunturnLoc::Tx(TEXT("Orta"), TEXT("Medium")));
+		case 5:
+			return (S.Language == 1) ? FString(TEXT("English")) : FString(TEXT("T\u00FCrk\u00E7e"));
+		default:
+			return FString();
+		}
+	}
+}
+
+void FSunturnProbe::AddFeelUiCue(const TCHAR* Id, float Volume, float Pitch)
+{
+	if (FeelSoundCues.Num() < 12)
+	{
+		FSunturnSoundCue C;
+		C.Id = Id;
+		C.Volume = Volume;
+		C.Pitch = Pitch;
+		FeelSoundCues.Add(C);
+	}
+}
+
+void FSunturnProbe::RememberPlayedChapter()
+{
+	if (SavedLastChapter != FeelChapter)
+	{
+		SavedLastChapter = FeelChapter;
+		SaveFeelProgress();
+	}
+}
+
+void FSunturnProbe::LoadUserSettingsOnce()
+{
+	bUserSettingsLoaded = true;
+	bUserSettingsFromFile = UserSettings.Load();
+	UserSettings.Sanitize();
+	if (ForcedLanguage >= 0)
+	{
+		UserSettings.Language = ForcedLanguage;   // this run only: the file is written only when the player changes a row
+	}
+	SunturnLoc::SetLanguage(UserSettings.Language);
+	++UserSettingsRevision;
+}
+
+FString FSunturnProbe::GetDesiredMusic() const
+{
+	if (!bFeelLab)
+	{
+		return FString();
+	}
+	const bool bTitle = (FeelUiMode == 1) || (FeelUiMode == 4 && FeelSettingsReturnMode == 1);
+	if (bTitle)
+	{
+		return TEXT("mus_cmn_menu");
+	}
+	if (bFinaleActive || bFinalePending)
+	{
+		return TEXT("mus_fin_theme");   // v1.0: from the gate in the North to the end of the credits
+	}
+	switch (FeelChapter)
+	{
+	case 2: return TEXT("mus_kap_theme");
+	case 3: return TEXT("mus_jpn_theme");
+	case 4: return TEXT("mus_prg_theme");
+	case 5: return TEXT("mus_kzy_theme");
+	default: return TEXT("mus_pro_theme");
+	}
+}
+
+void FSunturnProbe::ChangeUserSetting(int32 Row, int32 Step)
+{
+	FSunturnUserSettings& S = UserSettings;
+	switch (Row)
+	{
+	case 0: S.MasterPct = FMath::Clamp(S.MasterPct + 10 * Step, 0, 100); break;
+	case 1: S.MusicPct = FMath::Clamp(S.MusicPct + 10 * Step, 0, 100); break;
+	case 2: S.EffectsPct = FMath::Clamp(S.EffectsPct + 10 * Step, 0, 100); break;
+	case 3: S.WindowMode = (S.WindowMode + Step + 3) % 3; break;
+	case 4: S.Quality = (S.Quality + Step + 3) % 3; break;
+	case 5:
+		S.Language = 1 - S.Language;
+		SunturnLoc::SetLanguage(S.Language);
+		break;
+	default: return;
+	}
+	S.Sanitize();
+	S.Save();
+	++UserSettingsRevision;
+	AddFeelUiCue(TEXT("ui_menu_move"), 0.55f, (Step < 0) ? 0.94f : 1.06f);
+}
+
+void FSunturnProbe::ResetSavedProgress()
+{
+	// (the note "progress was reset" shows on the fresh title screen for a few seconds)
+	CompletedChaptersMask = 0u;
+	bFinaleSeen = false;
+	CollectedMemoriesMask = 0u;
+	for (float& Best : BestChapterSeconds)
+	{
+		Best = 0.0f;
+	}
+	SavedLastChapter = 1;
+	bChapterCompletedThisRun = false;
+	SaveFeelProgress();
+	FeelSettingsNoticeTime = 6.0f;   // counts through the fade and shows on the new title
+	// A fresh start: chapter I from its beginning, ending on the title screen.
+	bRestartRequested = true;
+	bTitleAfterNextLoad = true;
+	TriggerChapterFade(ChapterProbeStem(1));
+}
+
+void FSunturnProbe::UpdateFeelSettingsInput(const FSunturnInput& Input)
+{
+	const bool bNavEdge = Input.bNavUpPressed || Input.bNavDownPressed;
+	const bool bConfirm = Input.bConfirmPressed || (Input.bJumpPressed && !bNavEdge);
+	auto GoBack = [this]()
+	{
+		FeelUiMode = FeelSettingsReturnMode;
+		FeelMenuCursor = (FeelSettingsReturnMode == 1) ? 3 : 5;   // back on the AYARLAR row
+		FeelSettingsResetStage = 0;
+		AddFeelUiCue(TEXT("ui_back"), 0.62f);
+	};
+	if (Input.bNavUpPressed)
+	{
+		FeelSettingsCursor = (FeelSettingsCursor + SettingsRows - 1) % SettingsRows;
+		FeelSettingsResetStage = 0;
+		AddFeelUiCue(TEXT("ui_menu_move"), 0.55f);
+	}
+	else if (Input.bNavDownPressed)
+	{
+		FeelSettingsCursor = (FeelSettingsCursor + 1) % SettingsRows;
+		FeelSettingsResetStage = 0;
+		AddFeelUiCue(TEXT("ui_menu_move"), 0.55f);
+	}
+	else if (Input.bMenuEscapePressed || Input.bBookPressed)
+	{
+		GoBack();
+	}
+	else if (Input.bNavLeftPressed && FeelSettingsCursor <= 5)
+	{
+		ChangeUserSetting(FeelSettingsCursor, -1);
+	}
+	else if (Input.bNavRightPressed && FeelSettingsCursor <= 5)
+	{
+		ChangeUserSetting(FeelSettingsCursor, +1);
+	}
+	else if (bConfirm)
+	{
+		if (FeelSettingsCursor <= 5)
+		{
+			ChangeUserSetting(FeelSettingsCursor, +1);
+		}
+		else if (FeelSettingsCursor == 6)
+		{
+			if (FeelSettingsResetStage < 2)
+			{
+				++FeelSettingsResetStage;   // asked once, then once more: the third Enter resets
+				AddFeelUiCue(TEXT("ui_select"), 0.6f, 0.9f);
+			}
+			else
+			{
+				FeelSettingsResetStage = 0;
+				AddFeelUiCue(TEXT("ui_select"), 0.78f);
+				ResetSavedProgress();
+			}
+		}
+		else
+		{
+			GoBack();
+		}
+	}
+}
+
+void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
+{
+	const FColor Cream(252, 242, 218, 255);
+	const FColor CreamSoft(236, 224, 200, 215);
+	const FColor Brass(232, 192, 114, 245);
+	const FColor Warn(244, 170, 120, 255);
+	UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(12, 12, 18, 170));
+	const float Px = 600.0f;
+	const float Py = 186.0f;
+	const float Pw = 720.0f;
+	const float Ph = 676.0f;
+	UiRoundRect(Ui, Px, Py, Pw, Ph, 24.0f, FColor(20, 18, 26, 236));
+	UiLine(Ui, Px + 54.0f, Py + 92.0f, Px + Pw - 54.0f, Py + 92.0f, 1.5f, FColor(228, 190, 114, 180));
+	UiText(Ui, SunturnLoc::Tx(TEXT("AYARLAR"), TEXT("SETTINGS")), 960.0f, Py + 32.0f, ESunturnFont::Title, 34.0f, Cream, ESunturnAlign::Center);
+
+	const FString Labels[SettingsRows] = {
+		SunturnLoc::Tx(TEXT("Ana Ses"), TEXT("Master Volume")),
+		SunturnLoc::Tx(TEXT("M\u00FCzik"), TEXT("Music")),
+		SunturnLoc::Tx(TEXT("Efektler"), TEXT("Effects")),
+		SunturnLoc::Tx(TEXT("Ekran Modu"), TEXT("Display Mode")),
+		SunturnLoc::Tx(TEXT("Grafik Kalitesi"), TEXT("Graphics Quality")),
+		SunturnLoc::Tx(TEXT("Dil"), TEXT("Language")),
+		(FeelSettingsResetStage == 0) ? FString(SunturnLoc::Tx(TEXT("Kay\u0131tl\u0131 \u0130lerlemeyi S\u0131f\u0131rla"), TEXT("Reset Saved Progress")))
+			: (FeelSettingsResetStage == 1) ? FString(SunturnLoc::Tx(TEXT("Emin misiniz? Onaylamak i\u00E7in yeniden Enter"), TEXT("Are you sure? Press Enter again")))
+			: FString(SunturnLoc::Tx(TEXT("Geri al\u0131namaz. Son onay: Enter"), TEXT("This cannot be undone. Last chance: Enter"))),
+		SunturnLoc::Tx(TEXT("Geri"), TEXT("Back"))
+	};
+	for (int32 I = 0; I < SettingsRows; ++I)
+	{
+		const float Ry = Py + 126.0f + float(I) * 56.0f;
+		const bool bSel = (FeelSettingsCursor == I);
+		if (bSel)
+		{
+			UiRoundRect(Ui, Px + 32.0f, Ry - 4.0f, Pw - 64.0f, 44.0f, 12.0f, FColor(228, 190, 114, 52));
+			UiCircle(Ui, Px + 56.0f, Ry + 18.0f, 5.5f, 0.0f, Brass);
+		}
+		const FColor TextCol = (I == 6 && FeelSettingsResetStage > 0) ? Warn : (bSel ? FColor(255, 232, 174, 255) : CreamSoft);
+		const float Size = bSel ? 21.0f : 18.5f;
+		if (I <= 5)
+		{
+			UiText(Ui, Labels[I], Px + 82.0f, Ry + 6.0f, ESunturnFont::Ui, Size, TextCol, ESunturnAlign::Left);
+			const FString Value = SettingsValueText(UserSettings, I);
+			const FString Shown = bSel ? FString::Printf(TEXT("\u2039  %s  \u203A"), *Value) : Value;
+			UiText(Ui, Shown, Px + Pw - 70.0f, Ry + 6.0f, ESunturnFont::Ui, Size, bSel ? Cream : CreamSoft, ESunturnAlign::Right);
+			if (I <= 2)
+			{
+				// a thin brass gauge under the percentage
+				const float Gx = Px + Pw - 250.0f;
+				const float Gw = 150.0f;
+				const float Frac = float((I == 0) ? UserSettings.MasterPct : (I == 1) ? UserSettings.MusicPct : UserSettings.EffectsPct) / 100.0f;
+				UiRect(Ui, Gx, Ry + 36.0f, Gw, 2.0f, FColor(228, 190, 114, 70));
+				UiRect(Ui, Gx, Ry + 36.0f, Gw * Frac, 2.0f, FColor(232, 192, 114, bSel ? 235 : 150));
+			}
+		}
+		else
+		{
+			UiText(Ui, Labels[I], 960.0f, Ry + 6.0f, ESunturnFont::Ui, Size, TextCol, ESunturnAlign::Center);
+		}
+	}
+	if (FeelSettingsNoticeTime > 0.0f)
+	{
+		UiText(Ui, SunturnLoc::Tx(TEXT("Kay\u0131tl\u0131 ilerleme s\u0131f\u0131rland\u0131."), TEXT("Saved progress was reset.")),
+			960.0f, Py + Ph - 86.0f, ESunturnFont::Ui, 17.0f, Warn, ESunturnAlign::Center);
+	}
+	UiText(Ui, SunturnLoc::Tx(
+			TEXT("W / S Se\u00E7  \u00B7  A / D veya \u2039 \u203A De\u011Fi\u015Ftir  \u00B7  Enter Onayla  \u00B7  Esc Geri"),
+			TEXT("W / S Select  \u00B7  A / D or \u2039 \u203A Change  \u00B7  Enter Confirm  \u00B7  Esc Back")),
+		960.0f, Py + Ph - 48.0f, ESunturnFont::Ui, 15.0f, FColor(218, 204, 180, 190), ESunturnAlign::Center);
+}
+
+// =================================================================================================
+// ZAMAN DİKİŞİ (GÜNDÖNDÜ YARIĞI) — Living Diorama Parting, Zaman Köprüsü, Frozen Memory Rooms & Mist!
+// =================================================================================================
+void FSunturnProbe::SetupFeelDioramas()
+{
+	FeelDioramas.Reset();
+	FeelDepthLayer = 0;
+	FeelDepthDioramaIdx = -1;
+	FeelDepthZ = 0.0f;
+	FeelDepthRoomX = FeelLab.body().pos.x;
+	FeelDepthRoomVelX = 0.0f;
+	FeelDepthRoomFacing = 1;
+	FeelDioramaPulseTime = 0.0f;
+
+	auto AddDio = [this](float X, float Y, float SeamOff, float BX0, float BX1, float BY,
+		const TCHAR* Prefix, const TCHAR* TitleTr, const TCHAR* HourTagTr, const TCHAR* MemTitleTr, const TCHAR* SecretTr,
+		const TCHAR* TitleEn, const TCHAR* HourTagEn, const TCHAR* MemTitleEn, const TCHAR* SecretEn)
+	{
+		FSunturnDioramaSlot S;
+		S.X = X;
+		S.Y = Y;
+		S.Z = 4.60f;
+		S.SeamDepthOffset = SeamOff;
+		S.BridgeX0 = BX0;
+		S.BridgeX1 = BX1;
+		S.BridgeY = BY;
+		S.AssetPrefix = Prefix;
+		S.TitleTr = TitleTr;
+		S.HourTagTr = HourTagTr;
+		S.MemoryTitleTr = MemTitleTr;
+		S.SecretWhisperTr = SecretTr;
+		S.TitleEn = TitleEn;
+		S.HourTagEn = HourTagEn;
+		S.MemoryTitleEn = MemTitleEn;
+		S.SecretWhisperEn = SecretEn;
+		const int32 BitIdx = FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + FeelDioramas.Num();
+		S.bSanctuaryRung = (CollectedMemoriesMask & (1u << uint32(BitIdx))) != 0u;
+		FeelDioramas.Add(S);
+	};
+
+	if (FeelChapter == 1)
+	{
+		// Chapter I Saatli — "İki Ruh" (05:17 Sabah Kabuğu / 18:47 Dedenin Akşam Ruhu)
+		AddDio(55.4f, -0.46f, 1.02f, 49.8f, 52.4f, -0.46f, TEXT("pk_dio_ege"),
+			TEXT("Dedenin At\u00F6lyesi"), TEXT("18:47 \u00B7 Ak\u015Fam Ruhu"), TEXT("\u0130ki Bardak \u00C7ay"),
+			TEXT("\u201C05:17 kabu\u011Fu araland\u0131 \u2014 18:47 ak\u015Fam\u0131 h\u00E2l\u00E2 s\u0131cak. Tezgahta iki bardak \u00E7ay, bat\u0131da Zaman K\u00F6pr\u00FCs\u00FC!\u201D"),
+			TEXT("Grandfather\u2019s Workshop"), TEXT("18:47 \u00B7 Evening Soul"), TEXT("Two Glasses of Tea"),
+			TEXT("\u201CThe 05:17 shell parts \u2014 18:47 is still warm. Two glasses of tea; a Time Bridge to the west.\u201D"));
+		AddDio(94.0f, 0.14f, 1.02f, 97.6f, 100.2f, 0.14f, TEXT("pk_dio_ege"),
+			TEXT("Liman F\u0131r\u0131n\u0131"), TEXT("05:17 \u00B7 \u0130lk Ekmek"), TEXT("S\u0131cak \u00C7\u00F6rek Buhar\u0131"),
+			TEXT("\u201C05:17\u2019de donan f\u0131r\u0131n\u0131n ak\u015Fam ruhu uyand\u0131 \u2014 Liman Kulesi\u2019ne Zaman K\u00F6pr\u00FCs\u00FC kuruldu!\u201D"),
+			TEXT("Harbour Bakery"), TEXT("05:17 \u00B7 First Bread"), TEXT("Steam of Warm Rolls"),
+			TEXT("\u201CThe evening soul of the 05:17 bakery wakes \u2014 a Time Bridge to the Harbour Tower.\u201D"));
+	}
+	else if (FeelChapter == 2)
+	{
+		// Chapter II Kapadokya — "Donmuş Anı Odaları" (Hıdır'ın 1946 Şafağı)
+		AddDio(43.2f, -0.46f, 1.50f, 46.6f, 48.9f, -0.46f, TEXT("pk_dio_kap"),
+			TEXT("H\u0131d\u0131r\u2019\u0131n Balon Odas\u0131"), TEXT("1946 \u015Eafak \u00B7 An\u0131"), TEXT("\u0130kinci \u00C7ift Eldiven"),
+			TEXT("\u201CT\u00FCf kayadaki Zaman Diki\u015Fi a\u00E7\u0131ld\u0131 \u2014 H\u0131d\u0131r\u2019\u0131n 1946 \u015Fafa\u011F\u0131nda dikti\u011Fi eldivenler h\u00E2l\u00E2 rafta!\u201D"),
+			TEXT("H\u0131d\u0131r\u2019s Balloon Room"), TEXT("1946 Dawn \u00B7 Memory"), TEXT("Second Pair of Gloves"),
+			TEXT("\u201CThe Time Seam in the tuff opens \u2014 gloves H\u0131d\u0131r sewed at dawn in 1946, still on the shelf.\u201D"));
+		AddDio(92.4f, 0.14f, 1.50f, 95.6f, 98.8f, 0.14f, TEXT("pk_dio_kap"),
+			TEXT("R\u00FCzg\u00E2r Ma\u011Faras\u0131"), TEXT("\u00DC\u00E7\u00FCnc\u00FC Sabah \u00B7 An\u0131"), TEXT("\u015Eafak R\u00FCzg\u00E2r\u0131 Haritas\u0131"),
+			TEXT("\u201C\u2018Bir sabah d\u00F6nerim\u2019 s\u00F6z\u00FC ma\u011Farada donmu\u015Ftu \u2014 ta\u015Fan \u0131\u015F\u0131k balon platosuna k\u00F6pr\u00FC oldu!\u201D"),
+			TEXT("The Wind Cave"), TEXT("Third Morning \u00B7 Memory"), TEXT("Map of the Dawn Wind"),
+			TEXT("\u201C\u2018I\u2019ll be back one morning\u2019 froze in the cave \u2014 its light now bridges to the plateau.\u201D"));
+	}
+	else if (FeelChapter == 3)
+	{
+		// Chapter III Kyoto — "Donmuş Anı Odaları" (Shōkei'nin Dolunay Tütsü Tapınağı)
+		AddDio(43.8f, -0.46f, 1.32f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_jpn"),
+			TEXT("T\u00FCts\u00FC Tap\u0131na\u011F\u0131"), TEXT("Dolunay \u00B7 An\u0131 Odas\u0131"), TEXT("T\u00FCts\u00FC Saati K\u00FCl\u00FC"),
+			TEXT("\u201CTap\u0131nak kap\u0131s\u0131ndaki Zaman Diki\u015Fi araland\u0131 \u2014 k\u0131rk y\u0131l \u00F6nceki dolunay t\u00FCts\u00FCs\u00FC \u015Felaleye k\u00F6pr\u00FC oldu!\u201D"),
+			TEXT("Incense Temple"), TEXT("Full Moon \u00B7 Memory"), TEXT("Ash of the Incense Clock"),
+			TEXT("\u201CThe temple gate\u2019s Time Seam opens \u2014 full-moon incense from forty years ago bridges to the falls.\u201D"));
+		AddDio(92.2f, 0.14f, 1.32f, 95.6f, 98.5f, 0.14f, TEXT("pk_dio_jpn"),
+			TEXT("Sh\u014Dkei\u2019nin \u00C7an Odas\u0131"), TEXT("Be\u015F Dakika Erken"), TEXT("Erken \u00C7alan Bronz \u00C7an"),
+			TEXT("\u201CDedemin \u2018gelecek k\u0131\u015F d\u00FCzeltirim\u2019 dedi\u011Fi \u00E7an odas\u0131 \u2014 zirveye Zaman K\u00F6pr\u00FCs\u00FC uzand\u0131!\u201D"),
+			TEXT("Sh\u014Dkei\u2019s Bell Room"), TEXT("Five Minutes Early"), TEXT("The Early Bronze Bell"),
+			TEXT("\u201CGrandfather\u2019s \u2018I\u2019ll fix it next winter\u2019 bell room \u2014 a Time Bridge to the summit.\u201D"));
+	}
+	else if (FeelChapter == 4)
+	{
+		// Chapter IV Prag — "Donmuş Anı Odaları" (Dört Komşunun Kış Sofrası)
+		AddDio(43.6f, -0.46f, 1.52f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_prg"),
+			TEXT("D\u00F6rt Kom\u015Funun Odas\u0131"), TEXT("K\u0131\u015F Ak\u015Fam\u0131 \u00B7 An\u0131"), TEXT("Tek Masada D\u00F6rt Fincan"),
+			TEXT("\u201CKanal palazzosunun Zaman Diki\u015Fi a\u00E7\u0131ld\u0131 \u2014 d\u00F6rt kom\u015Funun k\u0131\u015F ak\u015Fam\u0131 Vltava\u2019ya k\u00F6pr\u00FC oldu!\u201D"),
+			TEXT("Four Neighbours\u2019 Room"), TEXT("Winter Evening \u00B7 Memory"), TEXT("Four Cups at One Table"),
+			TEXT("\u201CThe palazzo\u2019s Time Seam opens \u2014 four neighbours\u2019 winter evening bridges to the Vltava.\u201D"));
+		AddDio(92.2f, 0.14f, 1.52f, 95.6f, 98.6f, 0.14f, TEXT("pk_dio_prg"),
+			TEXT("Saat\u00E7i Kona\u011F\u0131"), TEXT("20:00 \u00B7 Bahar S\u00F6z\u00FC"), TEXT("Astronomik Di\u015Fli"),
+			TEXT("\u201C\u2018Baharda d\u00F6nerim\u2019 yazan defter sayfas\u0131 parlad\u0131 \u2014 d\u00F6nen \u00E7arklar Saat Kulesi\u2019ne k\u00F6pr\u00FC kurdu!\u201D"),
+			TEXT("Clockmaker\u2019s House"), TEXT("20:00 \u00B7 Spring Promise"), TEXT("Astronomical Gear"),
+			TEXT("\u201CA page reading \u2018I\u2019ll be back in spring\u2019 glows \u2014 turning gears bridge to the Clock Tower.\u201D"));
+	}
+	else
+	{
+		// Chapter V Kuzey — "Donmuş Anı Odaları" (Signe'nin Fırtına Gecesi ve 40 Yıllık Mercek)
+		AddDio(43.6f, -0.46f, 1.20f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_kzy"),
+			TEXT("Fiyort Kay\u0131khanesi"), TEXT("F\u0131rt\u0131na Gecesi \u00B7 An\u0131"), TEXT("Kuzey Y\u0131ld\u0131z\u0131 Pusulas\u0131"),
+			TEXT("\u201CKay\u0131khanedeki Zaman Diki\u015Fi araland\u0131 \u2014 o f\u0131rt\u0131na gecesinin ocak \u0131\u015F\u0131\u011F\u0131 buzlu bo\u011Faz\u0131 k\u00F6pr\u00FCledi!\u201D"),
+			TEXT("Fjord Boathouse"), TEXT("Stormy Night \u00B7 Memory"), TEXT("North Star Compass"),
+			TEXT("\u201CThe boathouse\u2019s Time Seam opens \u2014 the hearth-light of that stormy night bridges the icy strait.\u201D"));
+		AddDio(92.2f, 0.14f, 1.20f, 95.6f, 98.6f, 0.14f, TEXT("pk_dio_kzy"),
+			TEXT("Signe\u2019nin Mercek Odas\u0131"), TEXT("23:40 \u00B7 K\u0131rk Y\u0131ll\u0131k Mercek"), TEXT("Pirin\u00E7 Fener Merce\u011Fi"),
+			TEXT("\u201CSigne\u2019nin k\u0131rk y\u0131ld\u0131r saklad\u0131\u011F\u0131 pirin\u00E7 mercek parlad\u0131 \u2014 fener burnuna Zaman K\u00F6pr\u00FCs\u00FC kuruldu!\u201D"),
+			TEXT("Signe\u2019s Lens Room"), TEXT("23:40 \u00B7 Forty-Year Lens"), TEXT("Brass Lighthouse Lens"),
+			TEXT("\u201CThe brass lens Signe kept for forty years glows \u2014 a Time Bridge to the lighthouse point.\u201D"));
+	}
+
+	// Non-shipping verification switches (-SunturnPartDiorama / -SunturnEnterDiorama)
+	if (ForcedDioramaMode >= 1 && FeelDioramas.Num() > 0)
+	{
+		FeelDioramas[0].bOpen = true;
+		FeelDioramas[0].OpenProgress = 1.0f;
+		// Inject real bridge segment into strip collision immediately
+		stdemo::Strip ModStrip = FeelLab.strip();
+		st::CollisionSegment BridgeSeg;
+		BridgeSeg.a = st::Vec2{FeelDioramas[0].BridgeX0 - 0.15f, FeelDioramas[0].BridgeY};
+		BridgeSeg.b = st::Vec2{FeelDioramas[0].BridgeX1 + 0.15f, FeelDioramas[0].BridgeY};
+		BridgeSeg.kind = st::SegmentKind::Ground;
+		BridgeSeg.safe = true;
+		ModStrip.collision.segments.push_back(BridgeSeg);
+		FeelLab.set_strip(ModStrip);
+		FeelDioramas[0].bBridgeInjected = true;
+		FeelDioramas[0].BridgeLight = 1.0f;
+	}
+	if (ForcedDioramaMode >= 2 && FeelDioramas.Num() > 0)
+	{
+		FeelDepthLayer = 1;
+		FeelDepthDioramaIdx = 0;
+		FeelDepthZ = 4.45f;
+		FeelDepthRoomX = FeelDioramas[0].X;
+	}
+}
+
+void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+{
+	FeelDioramaPulseTime = FMath::Max(0.0f, FeelDioramaPulseTime - Dt);
+
+	auto PushCue = [this](const TCHAR* Id, float Vol, float Pitch = 1.0f)
+	{
+		if (FeelSoundCues.Num() < 12)
+		{
+			FSunturnSoundCue C;
+			C.Id = Id;
+			C.Volume = Vol;
+			C.Pitch = Pitch;
+			FeelSoundCues.Add(C);
+		}
+	};
+
+	// Animate all parting Zaman Dikisi houses, swing damped Memory Bells, & inject Zaman Koprusu collision!
+	for (FSunturnDioramaSlot& Dio : FeelDioramas)
+	{
+		const float Target = Dio.bOpen ? 1.0f : 0.0f;
+		Dio.OpenProgress = FMath::FInterpTo(Dio.OpenProgress, Target, Dt, 3.6f);
+		if (Dio.BellSwingAmp > 0.05f)
+		{
+			Dio.BellSwingPhase += Dt * 6.8f;
+			Dio.BellSwingAmp *= std::exp(-1.35f * Dt);
+		}
+		else
+		{
+			Dio.BellSwingAmp = 0.0f;
+		}
+		// v1.0: the Time Bridge wakes with the Memory Bell (rung now, or on an earlier visit), not with the parting alone
+		Dio.BridgeLight = FMath::FInterpTo(Dio.BridgeLight, Dio.bBridgeInjected ? 1.0f : 0.0f, Dt, 2.2f);
+		if (Dio.bOpen && Dio.OpenProgress >= 0.55f && !Dio.bBridgeInjected && Dio.bSanctuaryRung)
+		{
+			Dio.bBridgeInjected = true;
+			Dio.bBridgeWakePending = (FeelDepthLayer == 1);
+			stdemo::Strip ModStrip = FeelLab.strip();
+			st::CollisionSegment BridgeSeg;
+			BridgeSeg.a = st::Vec2{Dio.BridgeX0 - 0.15f, Dio.BridgeY};
+			BridgeSeg.b = st::Vec2{Dio.BridgeX1 + 0.15f, Dio.BridgeY};
+			BridgeSeg.kind = st::SegmentKind::Ground;
+			BridgeSeg.safe = true;
+			ModStrip.collision.segments.push_back(BridgeSeg);
+			FeelLab.set_strip(ModStrip);
+		}
+	}
+
+	// Smoothly interpolate Lale's Z-depth (0.0m front promenade <-> 4.45m inside parted 3D memory room!)
+	const float TargetDepthZ = (FeelDepthLayer == 1) ? 4.45f : 0.0f;
+	FeelDepthZ = FMath::FInterpTo(FeelDepthZ, TargetDepthZ, Dt, 5.2f);
+	if (FeelDepthLayer == 0 && FeelDepthZ < 0.02f)
+	{
+		FeelDepthZ = 0.0f;
+	}
+
+	// While Lale is INSIDE a parted Z-depth Memory Room (FeelDepthLayer == 1): walk freely, ring bell, collect relic!
+	if (FeelDepthLayer == 1 && FeelDepthDioramaIdx >= 0 && FeelDepthDioramaIdx < FeelDioramas.Num())
+	{
+		FSunturnDioramaSlot& Dio = FeelDioramas[FeelDepthDioramaIdx];
+		const float MoveX = FMath::Clamp(Input.MoveX, -1.0f, 1.0f);
+		const float WalkSpeed = 2.8f;
+		FeelDepthRoomVelX = MoveX * WalkSpeed;
+		if (FMath::Abs(MoveX) > 0.12f)
+		{
+			FeelDepthRoomFacing = (MoveX >= 0.0f) ? 1 : -1;
+		}
+		FeelDepthRoomX = FMath::Clamp(FeelDepthRoomX + FeelDepthRoomVelX * Dt, Dio.X - 1.65f, Dio.X + 1.65f);
+
+		// Ring the hanging Memory Bell & collect this room's Zaman Hatirasi relic (saved permanently!)
+		const uint32 MemBit = 1u << uint32(FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + FeelDepthDioramaIdx);
+		const bool bAlreadyCollected = (CollectedMemoriesMask & MemBit) != 0u;
+		const bool bTriggeredCenter = !bAlreadyCollected && (Input.bStrikePressed || (ForcedDioramaMode == 0 && FMath::Abs(FeelDepthRoomX - Dio.X) < 0.42f));
+		if (bTriggeredCenter)
+		{
+			Dio.bSanctuaryRung = true;
+			Dio.BellSwingAmp = 24.0f;
+			Dio.BellSwingPhase = 0.0f;
+			CollectedMemoriesMask |= MemBit;
+			SaveFeelProgress();
+			PushCue(TEXT("tun_bell_bronze_strike_1"), 0.92f, 1.08f);
+			PushCue(TEXT("tun_lens_caught"), 0.85f, 1.06f);
+			FeelSparkBurstTime = 1.45f;
+			FeelSparkBurstPos = FSunturnVecS(Dio.X, Dio.Y + 2.35f, Dio.Z + 0.42f);
+			FeelSparkBurstColor = FLinearColor(1.0f, 0.88f, 0.40f);
+			FeelWhisperText = FString::Printf(TEXT("Zaman Hat\u0131ras\u0131 Al\u0131nd\u0131: %s  \u2014  \u00e7an \u00e7ald\u0131, Zaman K\u00f6pr\u00fcs\u00fc uyand\u0131."),
+				*Dio.MemoryTitleTr);
+			FeelWhisperTextEn = FString::Printf(TEXT("Time Memory Kept: %s  \u2014  the bell rang, the Time Bridge wakes."), *Dio.MemoryTitleEn);
+			FeelWhisperMax = 6.2f;
+			FeelWhisperTimer = 6.2f;
+			OnFeelBellRung(Dio.X, Dio.Y + 2.3f);   // Kyoto: the echo runs down the street
+		}
+		else if (Input.bStrikePressed)
+		{
+			Dio.BellSwingAmp = 18.0f;
+			Dio.BellSwingPhase = 0.0f;
+			PushCue(TEXT("tun_bell_bronze_strike_2"), 0.78f, 1.12f);
+			FeelSparkBurstTime = 1.15f;
+			FeelSparkBurstPos = FSunturnVecS(Dio.X, Dio.Y + 2.55f, Dio.Z + 0.45f);
+			FeelSparkBurstColor = FLinearColor(1.0f, 0.88f, 0.44f);
+		}
+
+		// Step smoothly back out to the sunlit front street on E or S!
+		if (Input.bDioramaPressed || Input.bNavDownPressed)
+		{
+			FeelDepthLayer = 0;
+			FeelDepthRoomVelX = 0.0f;
+			PushCue(TEXT("sfx_cmn_step_stone_02"), 0.55f, 0.96f);
+			PushCue(TEXT("tun_chime_glass_g5"), 0.48f, 0.95f);
+			if (Dio.bBridgeWakePending)
+			{
+				// v1.0: the bridge her bell woke rises as she comes back out
+				Dio.bBridgeWakePending = false;
+				FeelSparkBurstTime = 1.45f;
+				FeelSparkBurstPos = FSunturnVecS(0.5f * (Dio.BridgeX0 + Dio.BridgeX1), Dio.BridgeY + 0.6f, 0.0f);
+				FeelSparkBurstColor = FLinearColor(1.0f, 0.86f, 0.36f);
+				PushCue(TEXT("tun_lens_caught_short"), 0.80f, 1.0f);
+				PushCue(TEXT("sfx_prg_clockwork_ratchet"), 0.62f, 1.05f);
+			}
+		}
+		return;
+	}
+
+	// Front-street interaction: press E near any Zaman Dikisi building to PART IT OPEN or STEP INSIDE!
+	if (Input.bDioramaPressed && FeelUiMode == 0 && !bReplayStarted)
+	{
+		const float PlayerX = FeelLab.body().pos.x;
+		int32 BestIdx = -1;
+		float BestDist = 4.10f;
+		for (int32 I = 0; I < FeelDioramas.Num(); ++I)
+		{
+			const float D = FMath::Abs(FeelDioramas[I].X - PlayerX);
+			if (D < BestDist)
+			{
+				BestDist = D;
+				BestIdx = I;
+			}
+		}
+		if (BestIdx >= 0)
+		{
+			FSunturnDioramaSlot& Dio = FeelDioramas[BestIdx];
+			if (!Dio.bOpen)
+			{
+				// PART THE 3D HOUSE WIDE OPEN ALONG THE ZAMAN DIKISI!!
+				Dio.bOpen = true;
+				Dio.BellSwingAmp = 12.0f;
+				Dio.BellSwingPhase = 0.0f;
+				FeelDioramaPulseTime = 1.65f;
+				FeelDioramaPulsePos = FSunturnVecS(Dio.X, Dio.Y + 2.4f, Dio.Z - 0.5f);
+				FeelSparkBurstTime = 1.45f;
+				FeelSparkBurstPos = FSunturnVecS(0.5f * (Dio.BridgeX0 + Dio.BridgeX1), Dio.BridgeY + 0.6f, 0.0f);
+				FeelSparkBurstColor = FLinearColor(1.0f, 0.86f, 0.36f);
+				PushCue(TEXT("sfx_prg_clockwork_ratchet"), 0.90f, 0.92f);
+				PushCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.82f, 0.88f);
+				PushCue(TEXT("tun_lens_caught_short"), 0.85f, 1.0f);
+				PushCue(TEXT("tun_bell_bronze_strike_2"), 0.72f, 1.05f);
+				FeelWhisperText = Dio.SecretWhisperTr;
+				FeelWhisperTextEn = Dio.SecretWhisperEn;
+				FeelWhisperMax = 6.2f;
+				FeelWhisperTimer = 6.2f;
+			}
+			else if (Dio.OpenProgress > 0.72f)
+			{
+				// STEP INTO THE PARTED 3D MEMORY ROOM (Z-DEPTH LAYER)!
+				FeelDepthLayer = 1;
+				FeelDepthDioramaIdx = BestIdx;
+				FeelDepthRoomX = FMath::Clamp(PlayerX, Dio.X - 1.35f, Dio.X + 1.35f);
+				FeelDepthRoomVelX = 0.0f;
+				FeelDepthRoomFacing = (FeelLab.body().facing < 0) ? -1 : 1;
+				PushCue(TEXT("tun_chime_glass_c6"), 0.65f, 1.0f);
+				PushCue(TEXT("sfx_cmn_step_stone_01"), 0.55f, 1.05f);
+			}
+		}
+	}
+}
+
+void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
+{
+	const float CamX = FeelLab.camera().target.x;
+	const float CamY = FeelLab.camera().target.y;
+
+	// ---- 1. Render All 3D Splittable Zaman Dikisi Hero Buildings + Animated Gears/Bells/Relics + Zaman Koprusu! ----
+	for (int32 Di = 0; Di < FeelDioramas.Num(); ++Di)
+	{
+		const FSunturnDioramaSlot& Dio = FeelDioramas[Di];
+		const float P = Dio.OpenProgress;
+		// Smooth ease-out theatrical pop-up curve!
+		const float Ease = 1.0f - (1.0f - P) * (1.0f - P) * (1.0f - P);
+		const float SplitOffset = 2.28f * Ease;
+		const float SwingYaw = 15.0f * Ease;
+		const uint32 MemBit = 1u << uint32(FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + Di);
+		const bool bMemCollected = (CollectedMemoriesMask & MemBit) != 0u;
+
+		// Left Half Shell (Tripo 2K PBR Hero Building — slides left & swings open like a living pop-up book!)
+		FSunturnDynamicState HalfL;
+		HalfL.Id = 800 + Di * 8 + 0;
+		HalfL.AssetId = Dio.AssetPrefix + TEXT("_L");
+		HalfL.Xform.Pos = FSunturnVecS(Dio.X - SplitOffset, Dio.Y, Dio.Z);
+		HalfL.Xform.Rot = MakeRotation(-SwingYaw, 0.0f, 0.0f);
+		HalfL.Xform.Scale = FSunturnVecS(1.0f, 1.0f, 1.0f);
+		HalfL.bCastShadows = true;
+		Out.Dynamics.Add(HalfL);
+
+		// Right Half Shell (Tripo 2K PBR Hero Building — slides right & swings open symmetrically!)
+		FSunturnDynamicState HalfR;
+		HalfR.Id = 800 + Di * 8 + 1;
+		HalfR.AssetId = Dio.AssetPrefix + TEXT("_R");
+		HalfR.Xform.Pos = FSunturnVecS(Dio.X + SplitOffset, Dio.Y, Dio.Z);
+		HalfR.Xform.Rot = MakeRotation(+SwingYaw, 0.0f, 0.0f);
+		HalfR.Xform.Scale = FSunturnVecS(1.0f, 1.0f, 1.0f);
+		HalfR.bCastShadows = true;
+		Out.Dynamics.Add(HalfR);
+
+		// Warm lived-in amber window glows aligned tightly to Prag (Ch 4) gothic arch & Kuzey (Ch 5) boathouse windows!
+		if (FeelChapter == 4 || FeelChapter == 5)
+		{
+			const float WinFlicker = 0.93f + 0.07f * std::sin(TimeSeconds * 4.4f + float(Di) * 2.3f);
+			const float WinY = (FeelChapter == 4) ? (Dio.Y + 3.12f) : (Dio.Y + 1.88f);
+			const float WinOffX = (FeelChapter == 4) ? 0.56f : 1.50f;
+			const float WinZ = Dio.Z - Dio.SeamDepthOffset - 0.04f;
+			const float WinSzX = (FeelChapter == 4) ? 0.62f : 0.72f;
+			const float WinSzY = (FeelChapter == 4) ? 1.02f : 0.78f;
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				const float Sign = (Side == 0) ? -1.0f : 1.0f;
+				FSunturnGlowState WinGlow;
+				WinGlow.Id = 872 + Di * 2 + Side;
+				WinGlow.Pos = FSunturnVecS(Dio.X + Sign * (SplitOffset + WinOffX), WinY, WinZ + 0.25f * Ease);
+				WinGlow.SizeX = WinSzX;
+				WinGlow.SizeY = WinSzY;
+				WinGlow.Color = (FeelChapter == 5) ? FLinearColor(1.00f, 0.72f, 0.30f) : FLinearColor(1.00f, 0.76f, 0.34f);
+				WinGlow.Intensity = (FeelChapter == 5 ? 0.68f : 0.48f) * WinFlicker;
+				DemoGlows.Add(WinGlow);
+			}
+		}
+
+		// Warm 3D Glowing Frozen Memory Room Interior (staged reveal after Ease > 0.14 so it NEVER pokes through roofs!)
+		if (Ease > 0.14f)
+		{
+			const float RevealX = FMath::Clamp((Ease - 0.14f) / 0.38f, 0.0f, 1.0f);
+			const float InnerScaleX = FMath::Lerp(0.45f, 1.0f, RevealX);
+
+			FSunturnDynamicState Inner;
+			Inner.Id = 800 + Di * 8 + 2;
+			Inner.AssetId = Dio.AssetPrefix + TEXT("_in");
+			Inner.Xform.Pos = FSunturnVecS(Dio.X, Dio.Y, Dio.Z + 0.22f);
+			Inner.Xform.Rot = MakeRotation(0.0f, 0.0f, 0.0f);
+			Inner.Xform.Scale = FSunturnVecS(InnerScaleX, 1.0f, 1.0f);
+			Inner.bCastShadows = false;
+			Out.Dynamics.Add(Inner);
+
+			// Live Rotating Antique Brass Astrolabe Clockwork Gears mounted on the memory room back wall!
+			if (bFeelGearMesh && Ease > 0.26f)
+			{
+				const float GearScale = FMath::Clamp((Ease - 0.26f) / 0.35f, 0.0f, 1.0f);
+				FSunturnDynamicState BigGear;
+				BigGear.Id = 800 + Di * 8 + 3;
+				BigGear.AssetId = TEXT("pk_dio_gear");
+				BigGear.Xform.Pos = FSunturnVecS(Dio.X, Dio.Y + 2.42f, Dio.Z + 2.10f);
+				// v1.0 Prag: once both clockworks are in step they share one phase (and turn a little faster)
+				const bool bGearSync = IsSeamGearSync();
+				const float GearPhase = bGearSync ? 0.0f : float(Di);
+				const float GearRate = bGearSync ? 1.35f : 1.0f;
+				BigGear.Xform.Rot = MakeRotation(0.0f, 0.0f, TimeSeconds * 18.0f * GearRate + GearPhase * 35.0f);
+				BigGear.Xform.Scale = FSunturnVecS(0.92f * GearScale, 0.92f * GearScale, 0.92f * GearScale);
+				BigGear.bCastShadows = false;
+				Out.Dynamics.Add(BigGear);
+
+				FSunturnDynamicState SmallGear;
+				SmallGear.Id = 800 + Di * 8 + 4;
+				SmallGear.AssetId = TEXT("pk_dio_gear");
+				SmallGear.Xform.Pos = FSunturnVecS(Dio.X + 1.18f, Dio.Y + 1.48f, Dio.Z + 2.02f);
+				SmallGear.Xform.Rot = MakeRotation(0.0f, 0.0f, -TimeSeconds * 34.0f * GearRate + GearPhase * 20.0f);
+				SmallGear.Xform.Scale = FSunturnVecS(0.48f * GearScale, 0.48f * GearScale, 0.48f * GearScale);
+				SmallGear.bCastShadows = false;
+				Out.Dynamics.Add(SmallGear);
+			}
+
+			// Hanging Brass Memory Bell swinging gently from the sanctuary ceiling beam!
+			if (bFeelBellMesh && Ease > 0.28f)
+			{
+				const float BellSwing = Dio.BellSwingAmp * std::sin(Dio.BellSwingPhase) + 1.8f * std::sin(TimeSeconds * 1.4f + float(Di) * 1.9f);
+				FSunturnDynamicState BellProp;
+				BellProp.Id = 800 + Di * 8 + 5;
+				BellProp.AssetId = TEXT("pk_dio_bell");
+				BellProp.Xform.Pos = FSunturnVecS(Dio.X, Dio.Y + 4.30f, Dio.Z + 0.58f);
+				BellProp.Xform.Rot = MakeRotation(0.0f, 0.0f, BellSwing);
+				BellProp.Xform.Scale = FSunturnVecS(0.95f, 0.95f, 0.95f);
+				BellProp.bCastShadows = false;
+				Out.Dynamics.Add(BellProp);
+			}
+
+			// Floating Rotating Collectible Zaman Hatirasi Relic (glimmers clearly in center until collected!)
+			if (bFeelShardMesh && !bMemCollected && Ease > 0.35f)
+			{
+				const float BobY = 0.11f * std::sin(TimeSeconds * 2.5f + float(Di) * 1.7f);
+				const float ShardPop = FMath::Clamp((Ease - 0.35f) / 0.35f, 0.0f, 1.0f);
+				FSunturnDynamicState Shard;
+				Shard.Id = 800 + Di * 8 + 6;
+				Shard.AssetId = TEXT("pk_memory_shard");
+				Shard.Xform.Pos = FSunturnVecS(Dio.X, Dio.Y + 1.66f + BobY, Dio.Z + 0.25f);
+				Shard.Xform.Rot = MakeRotation(TimeSeconds * 56.0f, 0.0f, 12.0f * std::sin(TimeSeconds * 1.9f));
+				Shard.Xform.Scale = FSunturnVecS(ShardPop * 1.15f, ShardPop * 1.15f, ShardPop * 1.15f);
+				Shard.bCastShadows = false;
+				Out.Dynamics.Add(Shard);
+
+				FSunturnGlowState ShardHalo;
+				ShardHalo.Id = 854 + Di;
+				ShardHalo.Pos = FSunturnVecS(Dio.X, Dio.Y + 1.66f + BobY, Dio.Z + 0.16f);
+				ShardHalo.SizeX = 0.64f * ShardPop;
+				ShardHalo.SizeY = 0.64f * ShardPop;
+				ShardHalo.Color = FLinearColor(0.62f, 0.96f, 1.00f);
+				ShardHalo.Intensity = (0.48f + 0.14f * std::sin(TimeSeconds * 4.2f)) * ShardPop;
+				DemoGlows.Add(ShardHalo);
+			}
+
+			// Real warm golden Lumen GI Point Light spilling straight out of the parted memory room!
+			const float Flicker = 0.92f + 0.08f * std::sin(TimeSeconds * 7.2f + float(Di) * 2.1f);
+			FSunturnLightState RoomLight;
+			RoomLight.Id = 5200 + Di;
+			RoomLight.Pos = FSunturnVecS(Dio.X, Dio.Y + 2.35f, Dio.Z - 0.35f);
+			RoomLight.Color = FLinearColor(1.00f, 0.78f, 0.36f);
+			RoomLight.IntensityCd = 20.0f * Ease * Flicker;
+			RoomLight.RadiusM = 9.5f;
+			RoomLight.SourceRadiusM = 0.38f;
+			RoomLight.bShadows = false;
+			RoomLight.VolumetricScattering = 0.40f;
+			Out.Lights.Add(RoomLight);
+
+			// Soft warm hearth aura inside the parted memory room arch (gentle so gears, bell & relic read crisply!)
+			FSunturnGlowState ArchGlow;
+			ArchGlow.Id = 850 + Di;
+			ArchGlow.Pos = FSunturnVecS(Dio.X, Dio.Y + 2.35f, Dio.Z + 1.65f);
+			ArchGlow.SizeX = 2.40f * Ease;
+			ArchGlow.SizeY = 3.25f * Ease;
+			ArchGlow.Color = FLinearColor(1.00f, 0.78f, 0.34f);
+			ArchGlow.Intensity = 0.36f * Ease * Flicker;
+			DemoGlows.Add(ArchGlow);
+		}
+		else
+		{
+			// Delicate golden Zaman Dikisi shimmer hugging each Tripo facade's exact depth!
+			const float SeamPulse = 0.65f + 0.35f * std::sin(TimeSeconds * 2.9f + float(Di) * 1.7f);
+			FSunturnGlowState SeamGlow;
+			SeamGlow.Id = 850 + Di;
+			SeamGlow.Pos = FSunturnVecS(Dio.X, Dio.Y + 2.55f, Dio.Z - Dio.SeamDepthOffset);
+			SeamGlow.SizeX = 0.14f;
+			SeamGlow.SizeY = 3.85f;
+			SeamGlow.Color = FLinearColor(1.00f, 0.84f, 0.38f);
+			SeamGlow.Intensity = 0.85f * SeamPulse;
+			DemoGlows.Add(SeamGlow);
+		}
+
+		// Golden Zaman Koprusu physically rising across the linked chasm once this seam's Memory Bell has rung (v1.0)
+		const float BridgeEase = FMath::Min(Ease, Dio.BridgeLight * Dio.BridgeLight * (3.0f - 2.0f * Dio.BridgeLight));
+		if (BridgeEase > 0.08f && bFeelLightBridgeMesh)
+		{
+			const float Bx = 0.5f * (Dio.BridgeX0 + Dio.BridgeX1);
+			const float Span = FMath::Max(1.8f, Dio.BridgeX1 - Dio.BridgeX0 + 0.55f);
+			const float ScaleX = Span / 3.50f;
+			const float LiftY = FMath::Lerp(-1.15f, 0.0f, BridgeEase);
+
+			FSunturnDynamicState Br;
+			Br.Id = 820 + Di;
+			Br.AssetId = TEXT("pk_light_bridge");
+			Br.Xform.Pos = FSunturnVecS(Bx, Dio.BridgeY + LiftY, 0.0f);
+			Br.Xform.Rot = MakeRotation(0.0f, 0.0f, 0.0f);
+			Br.Xform.Scale = FSunturnVecS(ScaleX, 1.0f, 1.0f);
+			Br.bCastShadows = false;
+			Out.Dynamics.Add(Br);
+
+			FSunturnGlowState BrGlow;
+			BrGlow.Id = 860 + Di;
+			BrGlow.Pos = FSunturnVecS(Bx, Dio.BridgeY + LiftY - 0.14f, -0.35f);
+			BrGlow.SizeX = Span * 1.10f;
+			BrGlow.SizeY = 0.42f;
+			BrGlow.Color = FLinearColor(1.00f, 0.88f, 0.46f);
+			BrGlow.Intensity = 1.35f * BridgeEase;
+			DemoGlows.Add(BrGlow);
+		}
+	}
+
+	// Expanding golden shockwave aura when a Zaman Dikisi opens!
+	if (FeelDioramaPulseTime > 0.02f)
+	{
+		const float U = FMath::Clamp(1.0f - (FeelDioramaPulseTime / 1.65f), 0.0f, 1.0f);
+		const float Fade = (1.0f - U) * (1.0f - U);
+		FSunturnGlowState Wave;
+		Wave.Id = 870;
+		Wave.Pos = FeelDioramaPulsePos;
+		Wave.SizeX = 1.6f + 7.5f * U;
+		Wave.SizeY = 1.6f + 7.5f * U;
+		Wave.Color = FLinearColor(1.00f, 0.86f, 0.42f);
+		Wave.Intensity = 2.8f * Fade;
+		DemoGlows.Add(Wave);
+	}
+
+	// ---- 1b. High Continuous Horizon Mist Band (z = 11.5..14.5 m) — soft upper-air veil with zero low puddles! ----
+	{
+		const FLinearColor MistCol =
+			(FeelChapter == 1) ? FLinearColor(0.95f, 0.82f, 0.66f) :
+			(FeelChapter == 2) ? FLinearColor(0.88f, 0.66f, 0.78f) :
+			(FeelChapter == 3) ? FLinearColor(0.94f, 0.88f, 0.68f) :
+			(FeelChapter == 4) ? FLinearColor(0.90f, 0.68f, 0.76f) :
+			                     FLinearColor(0.24f, 0.56f, 0.68f);
+		const float MistBase = (FeelChapter == 5) ? 0.055f : 0.042f;
+		for (int32 M = 0; M < 5; ++M)
+		{
+			const float Drift = 1.6f * std::sin(TimeSeconds * (0.16f + 0.03f * float(M)) + float(M) * 1.6f);
+			FSunturnGlowState Mist;
+			Mist.Id = 920 + M;
+			Mist.Pos = FSunturnVecS(CamX - 15.0f + float(M) * 7.5f + Drift, CamY + 1.95f + 0.45f * float(M % 2), 12.2f + float(M % 3) * 1.1f);
+			Mist.SizeX = 18.0f;
+			Mist.SizeY = 6.2f;
+			Mist.Color = MistCol;
+			Mist.Intensity = MistBase + 0.012f * std::sin(TimeSeconds * 0.42f + float(M) * 2.1f);
+			DemoGlows.Add(Mist);
+		}
+	}
+
+	// ---- 2. LIVING 5-COUNTRY ANIMATED SCENERY (Seagulls, Balloons, God-Rays, Torii Glow, Swans, Gondolas, Aurora!) ----
+	if (FeelChapter == 1)
+	{
+		// Saatli: 3 soaring white Aegean seagulls gliding gently high across the golden sky!
+		if (bFeelSeagullMesh)
+		{
+			for (int32 G = 0; G < 3; ++G)
+			{
+				const float Gx = 26.0f + std::fmod(TimeSeconds * (1.25f + 0.25f * float(G)) + float(G) * 29.0f, 88.0f);
+				const float Gy = 5.4f + float(G) * 1.15f + 0.42f * std::sin(TimeSeconds * 1.6f + float(G) * 2.1f);
+				const float Bank = 12.0f * std::cos(TimeSeconds * 1.6f + float(G) * 2.1f);
+				FSunturnDynamicState Gull;
+				Gull.Id = 880 + G;
+				Gull.AssetId = TEXT("pk_ege_seagull");
+				Gull.Xform.Pos = FSunturnVecS(Gx, Gy, 8.5f + float(G) * 2.4f);
+				Gull.Xform.Rot = MakeRotation(0.0f, 0.0f, Bank);
+				Gull.Xform.Scale = FSunturnVecS(1.35f, 1.35f, 1.35f);
+				Gull.bCastShadows = false;
+				Out.Dynamics.Add(Gull);
+			}
+		}
+		// Warm slanting Mediterranean afternoon sunbeams!
+		for (int32 R = 0; R < 3; ++R)
+		{
+			FSunturnGlowState Ray;
+			Ray.Id = 900 + R;
+			Ray.Pos = FSunturnVecS(CamX - 6.0f + float(R) * 6.5f, CamY + 3.2f, 6.5f);
+			Ray.SizeX = 2.4f;
+			Ray.SizeY = 12.5f;
+			Ray.Color = FLinearColor(1.00f, 0.88f, 0.56f);
+			Ray.Intensity = 0.24f + 0.06f * std::sin(TimeSeconds * 0.9f + float(R));
+			Ray.AngleDeg = -22.0f;
+			DemoGlows.Add(Ray);
+		}
+	}
+	else if (FeelChapter == 2)
+	{
+		// Kapadokya: 4 LIVE bobbing & rising 3D Striped Anatolian Hot-Air Balloons drifting across the dawn valley!!
+		if (bFeelBalloonMesh)
+		{
+			const float BalX[4] = { 38.0f, 58.0f, 78.5f, 99.0f };
+			const float BalY[4] = { 4.2f,  5.8f,  3.8f,  5.6f  };
+			const float BalZ[4] = { 11.5f, 13.8f, 10.2f, 12.4f };
+			for (int32 B = 0; B < 4; ++B)
+			{
+				const float DriftX = BalX[B] + 2.2f * std::sin(TimeSeconds * 0.14f + float(B) * 1.9f);
+				const float BobY = BalY[B] + 0.65f * std::sin(TimeSeconds * 0.52f + float(B) * 1.4f);
+				const float Sway = 3.5f * std::sin(TimeSeconds * 0.45f + float(B));
+				const float Sc = 0.62f + 0.12f * float(B % 2);
+				FSunturnDynamicState Bal;
+				Bal.Id = 880 + B;
+				Bal.AssetId = TEXT("pk_kap_balloon");
+				Bal.Xform.Pos = FSunturnVecS(DriftX, BobY, BalZ[B]);
+				Bal.Xform.Rot = MakeRotation(TimeSeconds * 4.5f + float(B) * 40.0f, 0.0f, Sway);
+				Bal.Xform.Scale = FSunturnVecS(Sc, Sc, Sc);
+				Bal.bCastShadows = false;
+				Out.Dynamics.Add(Bal);
+
+				// Warm flickering burner glow right beneath the balloon mouth!
+				const float Burn = 0.65f + 0.35f * std::max(0.0f, std::sin(TimeSeconds * 1.8f + float(B) * 2.7f));
+				FSunturnGlowState Fl;
+				Fl.Id = 900 + B;
+				Fl.Pos = FSunturnVecS(DriftX, BobY + 0.20f * Sc, BalZ[B] - 0.25f);
+				Fl.SizeX = 0.85f * Sc;
+				Fl.SizeY = 0.95f * Sc;
+				Fl.Color = FLinearColor(1.00f, 0.74f, 0.30f);
+				Fl.Intensity = 1.45f * Burn;
+				DemoGlows.Add(Fl);
+			}
+		}
+	}
+	else if (FeelChapter == 3)
+	{
+		// Kyoto: HEAVENLY GOLDEN MIST GLOW pouring straight out of the Thousand-Gates Torii Tunnel (x=63.6)!
+		const float Pulse = 0.90f + 0.10f * std::sin(TimeSeconds * 1.9f);
+		for (int32 Layer = 0; Layer < 2; ++Layer)
+		{
+			FSunturnGlowState ToriiSun;
+			ToriiSun.Id = 900 + Layer;
+			ToriiSun.Pos = FSunturnVecS(63.6f, 1.45f, 3.20f + float(Layer) * 1.4f);
+			ToriiSun.SizeX = 3.2f + float(Layer) * 2.2f;
+			ToriiSun.SizeY = 3.4f + float(Layer) * 1.8f;
+			ToriiSun.Color = FLinearColor(1.00f, 0.80f, 0.36f);
+			ToriiSun.Intensity = (1.35f - 0.45f * float(Layer)) * Pulse;
+			DemoGlows.Add(ToriiSun);
+		}
+		// 4 Diagonal Golden Temple God-Rays filtering through the Kyoto bamboo & cedar canopy!
+		for (int32 R = 0; R < 4; ++R)
+		{
+			FSunturnGlowState Ray;
+			Ray.Id = 904 + R;
+			Ray.Pos = FSunturnVecS(CamX - 7.5f + float(R) * 5.2f, CamY + 3.4f, 5.2f);
+			Ray.SizeX = 2.0f;
+			Ray.SizeY = 12.0f;
+			Ray.Color = FLinearColor(1.00f, 0.90f, 0.56f);
+			Ray.Intensity = 0.28f + 0.06f * std::sin(TimeSeconds * 0.8f + float(R) * 1.3f);
+			Ray.AngleDeg = -26.0f;
+			DemoGlows.Add(Ray);
+		}
+	}
+	else if (FeelChapter == 4)
+	{
+		// Prague: 2 serene gliding 3D White River Swans + 2 softly bobbing moored Venetian/Prague Gondolas!!
+		if (bFeelSwanMesh)
+		{
+			for (int32 S = 0; S < 2; ++S)
+			{
+				const float Phase = TimeSeconds * (0.22f + 0.05f * float(S)) + float(S) * 3.1f;
+				const float Sx = (S == 0 ? 54.0f : 86.0f) + 7.5f * std::sin(Phase);
+				const float Dir = std::cos(Phase);
+				FSunturnDynamicState Swan;
+				Swan.Id = 880 + S;
+				Swan.AssetId = TEXT("pk_prg_swan");
+				Swan.Xform.Pos = FSunturnVecS(Sx, -2.42f + 0.03f * std::sin(TimeSeconds * 2.4f + float(S)), 2.8f + float(S) * 1.4f);
+				Swan.Xform.Rot = MakeRotation(Dir >= 0.0f ? 0.0f : 180.0f, 0.0f, 2.5f * std::sin(TimeSeconds * 2.0f + float(S)));
+				Swan.Xform.Scale = FSunturnVecS(1.15f, 1.15f, 1.15f);
+				Swan.bCastShadows = false;
+				Out.Dynamics.Add(Swan);
+			}
+		}
+		if (bFeelBoatMesh)
+		{
+			const float BoatX[2] = { 48.0f, 78.0f };
+			for (int32 B = 0; B < 2; ++B)
+			{
+				const float Bob = 0.06f * std::sin(TimeSeconds * 1.7f + float(B) * 2.3f);
+				const float Roll = 2.4f * std::cos(TimeSeconds * 1.5f + float(B) * 2.0f);
+				FSunturnDynamicState Boat;
+				Boat.Id = 885 + B;
+				Boat.AssetId = TEXT("pk_prg_boat");
+				Boat.Xform.Pos = FSunturnVecS(BoatX[B], -2.48f + Bob, 3.6f + float(B) * 0.8f);
+				Boat.Xform.Rot = MakeRotation(0.0f, 0.0f, Roll);
+				Boat.Xform.Scale = FSunturnVecS(0.95f, 0.95f, 0.95f);
+				Boat.bCastShadows = false;
+				Out.Dynamics.Add(Boat);
+			}
+		}
+	}
+	else if (FeelChapter == 5)
+	{
+		// Kuzey: Bobbing wooden Nordic skiff + 6 Animated Shimmering Emerald-Cyan-Violet Aurora Borealis Ribbons!
+		if (bFeelBoatMesh)
+		{
+			const float Bob = 0.07f * std::sin(TimeSeconds * 1.5f);
+			FSunturnDynamicState Skiff;
+			Skiff.Id = 885;
+			Skiff.AssetId = TEXT("pk_prg_boat");
+			Skiff.Xform.Pos = FSunturnVecS(65.0f, -2.48f + Bob, 4.2f);
+			Skiff.Xform.Rot = MakeRotation(12.0f, 0.0f, 2.8f * std::cos(TimeSeconds * 1.3f));
+			Skiff.Xform.Scale = FSunturnVecS(0.90f, 0.90f, 0.90f);
+			Skiff.bCastShadows = false;
+			Out.Dynamics.Add(Skiff);
+		}
+		for (int32 A = 0; A < 6; ++A)
+		{
+			const float Wave = std::sin(TimeSeconds * 0.65f + float(A) * 1.15f);
+			const float Ax = CamX - 10.5f + float(A) * 4.2f + 1.1f * Wave;
+			const float Ay = CamY + 4.8f + 0.65f * std::cos(TimeSeconds * 0.55f + float(A) * 0.9f);
+			FSunturnGlowState Aur;
+			Aur.Id = 900 + A;
+			Aur.Pos = FSunturnVecS(Ax, Ay, 11.5f + float(A % 2) * 2.5f);
+			Aur.SizeX = 5.4f;
+			Aur.SizeY = 3.2f;
+			Aur.Color = (A % 3 == 0) ? FLinearColor(0.10f, 1.00f, 0.56f)
+				: (A % 3 == 1) ? FLinearColor(0.12f, 0.88f, 0.96f)
+				: FLinearColor(0.62f, 0.24f, 0.98f);
+			Aur.Intensity = 0.42f + 0.18f * (0.5f + 0.5f * Wave);
+			Aur.AngleDeg = 14.0f * Wave;
+			DemoGlows.Add(Aur);
 		}
 	}
 }

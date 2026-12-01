@@ -1,0 +1,2150 @@
+{
+  "version": 1,
+  "about": "Chapter 2 — Kapadokya, Anadolu (Balonlarin Vadisi): 100% organic sculpted rose-plum sandstone canyon viaducts, smooth rock ramp, 3-color 8-beacon puzzle, and Studio-Ghibli backdrops.",
+  "demo": "feel_lab",
+  "chapter": 2,
+  "chapter_title": "II · KAPADOKYA — BALONLARIN VADİSİ",
+  "chapter_subtitle": "Anadolu Şafağı · Zaman dikişlerini arala, Hıdır’ın balon vadisini uyandır",
+  "chapter_title_en": "II · CAPPADOCIA — BALLOON VALLEY",
+  "chapter_subtitle_en": "Anatolian Dawn · Open the time seams, wake Hıdır’s valley of balloons",
+  "next_chapter": "probe_chapter3",
+  "start_hour": 5.45,
+  "goal_end_hour": 7.65,
+  "texts": {
+    "title": "His laboratuvarı — hareket denemesi",
+    "title_en": "Feel lab — movement test",
+    "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
+    "not_game_en": "A test rig, not the look of the game.",
+    "help": [
+      "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
+    ],
+    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
+    "preset_changed": "ayar seçildi",
+    "preset_changed_en": "setting chosen",
+    "zone2": "Bölge 2",
+    "zone2_en": "Zone 2",
+    "zone3": "Bölge 3",
+    "zone3_en": "Zone 3",
+    "camera_zone": "kamera 15 m (aksiyon bölgesi)",
+    "camera_zone_en": "camera 15 m (action zone)",
+    "replay": "kayıt oynatılıyor — dokunma",
+    "replay_en": "a record is playing — hands off",
+    "recording": "oturum kaydediliyor",
+    "recording_en": "the session is being recorded"
+  },
+  "looks": {
+    "body": "#F4F0E9",
+    "body_far": "#DCD6CC",
+    "coat": "#7F8791",
+    "pole": "#8B6F4E",
+    "brass": "#C8A050",
+    "chalk": "#CFC9BD",
+    "iron": "#5E5A55",
+    "glass": "#E9EEF0",
+    "polish": "#9A7840",
+    "pigeon": "#8E8C8F",
+    "dark": "#4A423A",
+    "scarf": "#922B2F"
+  },
+  "look": {
+    "about": "Chapter 2 Cappadocia — dreamy rose-lavender dawn light harmonizing foreground carved sandstone with painted fairy chimneys.",
+    "fog_density_scale": 0.038,
+    "fog_color": [
+      0.64,
+      0.46,
+      0.56
+    ],
+    "sky_light_intensity": 2.1,
+    "sky_light_tint": [
+      1.0,
+      0.9,
+      0.94
+    ],
+    "exposure_bias_ev": 0.16,
+    "grade_temperature_k": 6150,
+    "grade_tint": 0.06,
+    "grade_saturation": 1.08,
+    "grade_contrast": 1.02,
+    "grade_gain": [
+      1.02,
+      0.99,
+      1.01
+    ],
+    "grade_shadow_tint": [
+      0.04,
+      0.02,
+      0.05
+    ],
+    "grade_highlight_tint": [
+      0.05,
+      0.02,
+      0.0
+    ],
+    "key_lux": 2.85,
+    "key_color": [
+      1.0,
+      0.86,
+      0.78
+    ],
+    "key_elevation_deg": 28,
+    "key_azimuth_deg": 26
+  },
+  "backdrop": [
+    {
+      "asset": "bkd_ch2_far",
+      "x": 68.0,
+      "y": -32.0,
+      "z": 82.0,
+      "width": 170.0,
+      "height": 96.0,
+      "nits": 0.94
+    },
+    {
+      "asset": "bkd_ch2_west",
+      "x": 34.0,
+      "y": -7.3,
+      "z": 17.8,
+      "width": 34.0,
+      "height": 19.0,
+      "nits": 0.94
+    },
+    {
+      "asset": "bkd_ch2_mid",
+      "x": 68.0,
+      "y": -7.3,
+      "z": 17.8,
+      "width": 34.0,
+      "height": 19.0,
+      "nits": 0.94
+    },
+    {
+      "asset": "bkd_ch2_east",
+      "x": 102.0,
+      "y": -7.3,
+      "z": 17.8,
+      "width": 34.0,
+      "height": 19.0,
+      "nits": 0.96
+    }
+  ],
+  "statics": [
+    {
+      "asset": "pk_kap_terrace_4m",
+      "pos": [
+        28.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        32.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        34.9,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        29.0,
+        -0.46,
+        1.14
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        27.3,
+        -0.46,
+        1.06
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        39.5,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        42.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        45.5,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        42.2,
+        -0.46,
+        1.14
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        40.2,
+        -0.46,
+        1.06
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        50.0,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        53.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_terrace_4m",
+      "pos": [
+        58.1,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        62.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_terrace_4m",
+      "pos": [
+        67.1,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        71.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        75.3,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        53.6,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        58.6,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        62.6,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        67.6,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        71.8,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        51.8,
+        -0.46,
+        1.08
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        59.5,
+        -0.46,
+        1.08
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        66.2,
+        -0.46,
+        1.08
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        74.4,
+        -0.46,
+        1.08
+      ]
+    },
+    {
+      "asset": "pk_kap_ramp_4m",
+      "pos": [
+        81.0,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_terrace_4m",
+      "pos": [
+        85.0,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        89.5,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_terrace_4m",
+      "pos": [
+        93.0,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        94.5,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        85.2,
+        0.14,
+        1.15
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        90.2,
+        0.14,
+        1.15
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        83.6,
+        0.14,
+        1.06
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        93.2,
+        0.14,
+        1.06
+      ]
+    },
+    {
+      "asset": "pk_kap_chimney_edge",
+      "pos": [
+        99.9,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_arch_bridge",
+      "pos": [
+        103.5,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_terrace_4m",
+      "pos": [
+        106.2,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        101.6,
+        0.14,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_balustrade",
+      "pos": [
+        105.4,
+        0.14,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        100.4,
+        0.14,
+        1.06
+      ]
+    },
+    {
+      "asset": "pk_kap_amphora",
+      "pos": [
+        106.4,
+        0.14,
+        1.06
+      ]
+    }
+  ],
+  "kit": {
+    "about": "Chapter 2 Cappadocia interactive metal posts, lanterns, bollards, bronze canyon bells, and cave doorway lamps.",
+    "covers": [],
+    "ground_stand_in": [],
+    "ground_bed": [],
+    "pieces": [
+      {
+        "asset": "pk_bollard_a",
+        "thing": "cap_bollard_0",
+        "role": "bollard",
+        "pos": [
+          45.3,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_bollard_0.top",
+        "marks": [
+          {
+            "point": "cap_bollard_0.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_c",
+        "thing": "cap_1",
+        "role": "post",
+        "pos": [
+          50.8,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_1.bar",
+        "marks": [
+          {
+            "point": "cap_1.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "cap_1.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "cap_1.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "cap_1",
+        "role": "lantern",
+        "pos": [
+          50.8,
+          1.94,
+          0.35
+        ],
+        "point": "cap_1.port",
+        "marks": [
+          {
+            "point": "cap_1.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_b",
+        "thing": "cap_bollard_1",
+        "role": "bollard",
+        "pos": [
+          53.8,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_bollard_1.top",
+        "marks": [
+          {
+            "point": "cap_bollard_1.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_b",
+        "thing": "cap_2",
+        "role": "post",
+        "pos": [
+          56.6,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_2.bar",
+        "marks": [
+          {
+            "point": "cap_2.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "cap_2.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "cap_2.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "cap_2",
+        "role": "lantern",
+        "pos": [
+          56.6,
+          1.94,
+          0.35
+        ],
+        "point": "cap_2.port",
+        "marks": [
+          {
+            "point": "cap_2.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_a",
+        "thing": "cap_3",
+        "role": "post",
+        "pos": [
+          61.0,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_3.bar",
+        "marks": [
+          {
+            "point": "cap_3.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "cap_3.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "cap_3.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "cap_3",
+        "role": "lantern",
+        "pos": [
+          61.0,
+          1.94,
+          0.35
+        ],
+        "point": "cap_3.port",
+        "marks": [
+          {
+            "point": "cap_3.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_gallows_bell",
+        "thing": "cap_bell_1",
+        "role": "gallows",
+        "pos": [
+          63.7,
+          -0.46,
+          0.35
+        ]
+      },
+      {
+        "asset": "pk_bell",
+        "thing": "cap_bell_1",
+        "role": "bell",
+        "pos": [
+          63.1,
+          2.32,
+          0.35
+        ],
+        "point": "cap_bell_1.bell",
+        "marks": [
+          {
+            "point": "cap_bell_1.bell",
+            "at": [
+              -0.0025,
+              -0.3196,
+              -0.1202
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_b",
+        "thing": "cap_4",
+        "role": "post",
+        "pos": [
+          65.4,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_4.bar",
+        "marks": [
+          {
+            "point": "cap_4.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "cap_4.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "cap_4.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "cap_4",
+        "role": "lantern",
+        "pos": [
+          65.4,
+          1.94,
+          0.35
+        ],
+        "point": "cap_4.port",
+        "marks": [
+          {
+            "point": "cap_4.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_c",
+        "thing": "cap_bollard_2",
+        "role": "bollard",
+        "pos": [
+          67.7,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_bollard_2.top",
+        "marks": [
+          {
+            "point": "cap_bollard_2.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_plain_b",
+        "thing": "cap_5",
+        "role": "post",
+        "pos": [
+          69.8,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_5.bar",
+        "marks": [
+          {
+            "point": "cap_5.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "cap_5",
+        "role": "lantern",
+        "pos": [
+          69.8,
+          1.94,
+          0.35
+        ],
+        "point": "cap_5.port",
+        "marks": [
+          {
+            "point": "cap_5.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_plain_a",
+        "thing": "cap_6",
+        "role": "post",
+        "pos": [
+          73.6,
+          -0.46,
+          0.35
+        ],
+        "point": "cap_6.bar",
+        "marks": [
+          {
+            "point": "cap_6.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "cap_6",
+        "role": "lantern",
+        "pos": [
+          73.6,
+          1.94,
+          0.35
+        ],
+        "point": "cap_6.port",
+        "marks": [
+          {
+            "point": "cap_6.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_a",
+        "thing": "cap_bollard_3",
+        "role": "bollard",
+        "pos": [
+          84.0,
+          0.14,
+          0.35
+        ],
+        "point": "cap_bollard_3.top",
+        "marks": [
+          {
+            "point": "cap_bollard_3.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_c",
+        "thing": "cap_7",
+        "role": "post",
+        "pos": [
+          86.4,
+          0.14,
+          0.35
+        ],
+        "point": "cap_7.bar",
+        "marks": [
+          {
+            "point": "cap_7.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "cap_7.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "cap_7.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "cap_7",
+        "role": "lantern",
+        "pos": [
+          86.4,
+          2.54,
+          0.35
+        ],
+        "point": "cap_7.port",
+        "marks": [
+          {
+            "point": "cap_7.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_gallows_bell",
+        "thing": "cap_bell_2",
+        "role": "gallows",
+        "pos": [
+          90.2,
+          0.14,
+          0.35
+        ]
+      },
+      {
+        "asset": "pk_bell",
+        "thing": "cap_bell_2",
+        "role": "bell",
+        "pos": [
+          89.6,
+          2.92,
+          0.35
+        ],
+        "point": "cap_bell_2.bell",
+        "marks": [
+          {
+            "point": "cap_bell_2.bell",
+            "at": [
+              -0.0025,
+              -0.3196,
+              -0.1202
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_b",
+        "thing": "cap_bollard_4",
+        "role": "bollard",
+        "pos": [
+          92.2,
+          0.14,
+          0.35
+        ],
+        "point": "cap_bollard_4.top",
+        "marks": [
+          {
+            "point": "cap_bollard_4.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_c",
+        "thing": "cap_bollard_5",
+        "role": "bollard",
+        "pos": [
+          94.5,
+          0.14,
+          0.35
+        ],
+        "point": "cap_bollard_5.top",
+        "marks": [
+          {
+            "point": "cap_bollard_5.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_a",
+        "thing": "cap_8",
+        "role": "post",
+        "pos": [
+          102.6,
+          0.14,
+          0.35
+        ],
+        "point": "cap_8.bar",
+        "marks": [
+          {
+            "point": "cap_8.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "cap_8.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "cap_8.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "cap_8",
+        "role": "lantern",
+        "pos": [
+          102.6,
+          2.54,
+          0.35
+        ],
+        "point": "cap_8.port",
+        "marks": [
+          {
+            "point": "cap_8.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_door_lamp_a",
+        "thing": "cap_door_0",
+        "role": "door_lamp",
+        "pos": [
+          50.2,
+          -0.46,
+          1.55
+        ]
+      },
+      {
+        "asset": "pk_door_lamp_b",
+        "thing": "cap_door_1",
+        "role": "door_lamp",
+        "pos": [
+          75.0,
+          -0.46,
+          1.55
+        ]
+      },
+      {
+        "asset": "pk_door_lamp_a",
+        "thing": "cap_door_2",
+        "role": "door_lamp",
+        "pos": [
+          105.6,
+          0.14,
+          1.55
+        ]
+      }
+    ]
+  },
+  "collision": {
+    "plane_z": 0,
+    "segments": [
+      {
+        "a": [
+          26.6,
+          -6.0
+        ],
+        "b": [
+          26.6,
+          6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          26.6,
+          -0.46
+        ],
+        "b": [
+          36.0,
+          -0.46
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          36.0,
+          -6.0
+        ],
+        "b": [
+          36.0,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          36.0,
+          -6.0
+        ],
+        "b": [
+          38.4,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          36.0,
+          -8.0
+        ],
+        "b": [
+          36.0,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          38.4,
+          -8.0
+        ],
+        "b": [
+          38.4,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          38.4,
+          -6.0
+        ],
+        "b": [
+          38.4,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          38.4,
+          -0.46
+        ],
+        "b": [
+          46.6,
+          -0.46
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          46.6,
+          -6.0
+        ],
+        "b": [
+          46.6,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          46.6,
+          -6.0
+        ],
+        "b": [
+          48.9,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          46.6,
+          -8.0
+        ],
+        "b": [
+          46.6,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          48.9,
+          -8.0
+        ],
+        "b": [
+          48.9,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          48.9,
+          -6.0
+        ],
+        "b": [
+          48.9,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          48.9,
+          -0.46
+        ],
+        "b": [
+          76.4,
+          -0.46
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          76.4,
+          -6.0
+        ],
+        "b": [
+          76.4,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          76.4,
+          -6.0
+        ],
+        "b": [
+          79.0,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          76.4,
+          -8.0
+        ],
+        "b": [
+          76.4,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          79.0,
+          -8.0
+        ],
+        "b": [
+          79.0,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          79.0,
+          -6.0
+        ],
+        "b": [
+          79.0,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          79.0,
+          -0.46
+        ],
+        "b": [
+          83.0,
+          0.14
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          83.0,
+          0.14
+        ],
+        "b": [
+          95.6,
+          0.14
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          95.6,
+          -6.0
+        ],
+        "b": [
+          95.6,
+          0.14
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          95.6,
+          -6.0
+        ],
+        "b": [
+          98.8,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          95.6,
+          -8.0
+        ],
+        "b": [
+          95.6,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          98.8,
+          -8.0
+        ],
+        "b": [
+          98.8,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          98.8,
+          -6.0
+        ],
+        "b": [
+          98.8,
+          0.14
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          98.8,
+          0.14
+        ],
+        "b": [
+          107.2,
+          0.14
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          107.2,
+          0.14
+        ],
+        "b": [
+          107.2,
+          6.0
+        ],
+        "kind": "wall"
+      }
+    ],
+    "voids": [
+      {
+        "min": [
+          36.0,
+          -6.0
+        ],
+        "max": [
+          38.4,
+          -1.85
+        ]
+      },
+      {
+        "min": [
+          46.6,
+          -6.0
+        ],
+        "max": [
+          48.9,
+          -1.85
+        ]
+      },
+      {
+        "min": [
+          76.4,
+          -6.0
+        ],
+        "max": [
+          79.0,
+          -1.85
+        ]
+      },
+      {
+        "min": [
+          95.6,
+          -6.0
+        ],
+        "max": [
+          98.8,
+          -1.75
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "about": "Chapter 2 Cappadocia 8-beacon 3-color Hour-Fire canyon puzzle.",
+    "start": [
+      44.2,
+      -0.46
+    ],
+    "points": [
+      {
+        "id": "cap_bollard_0.top",
+        "kind": "iron",
+        "at": [
+          45.3,
+          0.14
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "cap_1.bar",
+        "kind": "iron",
+        "at": [
+          50.8,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_1.port",
+        "kind": "port",
+        "at": [
+          50.8,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 0
+      },
+      {
+        "id": "cap_1.crown",
+        "kind": "iron",
+        "at": [
+          50.8,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_1.bracket",
+        "kind": "iron",
+        "at": [
+          51.25,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_bollard_1.top",
+        "kind": "iron",
+        "at": [
+          53.8,
+          0.14
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "cap_2.bar",
+        "kind": "iron",
+        "at": [
+          56.6,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_2.port",
+        "kind": "port",
+        "at": [
+          56.6,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 1
+      },
+      {
+        "id": "cap_2.crown",
+        "kind": "iron",
+        "at": [
+          56.6,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_2.bracket",
+        "kind": "iron",
+        "at": [
+          57.05,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_3.bar",
+        "kind": "iron",
+        "at": [
+          61.0,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_3.port",
+        "kind": "port",
+        "at": [
+          61.0,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 2
+      },
+      {
+        "id": "cap_3.crown",
+        "kind": "iron",
+        "at": [
+          61.0,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_3.bracket",
+        "kind": "iron",
+        "at": [
+          61.45,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_bell_1.bell",
+        "kind": "bell",
+        "at": [
+          63.1,
+          2.04
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "bronze"
+      },
+      {
+        "id": "cap_4.bar",
+        "kind": "iron",
+        "at": [
+          65.4,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_4.port",
+        "kind": "port",
+        "at": [
+          65.4,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 3
+      },
+      {
+        "id": "cap_4.crown",
+        "kind": "iron",
+        "at": [
+          65.4,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_4.bracket",
+        "kind": "iron",
+        "at": [
+          65.85,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_bollard_2.top",
+        "kind": "iron",
+        "at": [
+          67.7,
+          0.14
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "cap_5.bar",
+        "kind": "iron",
+        "at": [
+          69.8,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_5.port",
+        "kind": "port",
+        "at": [
+          69.8,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 4
+      },
+      {
+        "id": "cap_6.bar",
+        "kind": "iron",
+        "at": [
+          73.6,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_6.port",
+        "kind": "port",
+        "at": [
+          73.6,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 5
+      },
+      {
+        "id": "cap_bollard_3.top",
+        "kind": "iron",
+        "at": [
+          84.0,
+          0.74
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "cap_7.bar",
+        "kind": "iron",
+        "at": [
+          86.4,
+          1.54
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_7.port",
+        "kind": "port",
+        "at": [
+          86.4,
+          2.34
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 6
+      },
+      {
+        "id": "cap_7.crown",
+        "kind": "iron",
+        "at": [
+          86.4,
+          2.74
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_7.bracket",
+        "kind": "iron",
+        "at": [
+          86.85,
+          2.24
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_bell_2.bell",
+        "kind": "bell",
+        "at": [
+          89.6,
+          2.64
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "bronze"
+      },
+      {
+        "id": "cap_bollard_4.top",
+        "kind": "iron",
+        "at": [
+          92.2,
+          0.74
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "cap_bollard_5.top",
+        "kind": "iron",
+        "at": [
+          94.5,
+          0.74
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "cap_8.bar",
+        "kind": "iron",
+        "at": [
+          102.6,
+          1.54
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_8.port",
+        "kind": "port",
+        "at": [
+          102.6,
+          2.34
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 7
+      },
+      {
+        "id": "cap_8.crown",
+        "kind": "iron",
+        "at": [
+          102.6,
+          2.74
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "cap_8.bracket",
+        "kind": "iron",
+        "at": [
+          103.05,
+          2.24
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      }
+    ],
+    "lamps": [
+      {
+        "id": "cap_1",
+        "flame": [
+          50.8,
+          1.74
+        ],
+        "lit": true,
+        "hour": 270,
+        "kindled": 1,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "cap_2",
+        "flame": [
+          56.6,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          240,
+          300
+        ]
+      },
+      {
+        "id": "cap_3",
+        "flame": [
+          61.0,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          240,
+          300
+        ]
+      },
+      {
+        "id": "cap_4",
+        "flame": [
+          65.4,
+          1.74
+        ],
+        "lit": true,
+        "hour": 375,
+        "kindled": 0,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "cap_5",
+        "flame": [
+          69.8,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          300,
+          540
+        ]
+      },
+      {
+        "id": "cap_6",
+        "flame": [
+          73.6,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          300,
+          540
+        ]
+      },
+      {
+        "id": "cap_7",
+        "flame": [
+          86.4,
+          2.34
+        ],
+        "lit": true,
+        "hour": 690,
+        "kindled": 0,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "cap_8",
+        "flame": [
+          102.6,
+          2.34
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          600,
+          900
+        ]
+      }
+    ],
+    "living": [
+      {
+        "id": "pigeon",
+        "at": [
+          59.8,
+          -0.34
+        ],
+        "radius": 0.12
+      }
+    ],
+    "pigeon": {
+      "path": [
+        59.4,
+        61.6
+      ],
+      "speed": 0.32,
+      "pause_steps": 80
+    }
+  },
+  "lab": {
+    "about": "Chapter 2 Cappadocia storybook camera framing (lower ground line, grand fairy chimney & balloon vistas).",
+    "strip": {
+      "start": [
+        29.0,
+        -0.46
+      ],
+      "zone1": [
+        26.6,
+        48.9
+      ],
+      "zone2_x1": 79.0,
+      "zone3_x1": 107.2,
+      "gap": [
+        36.0,
+        38.4
+      ],
+      "reach": [
+        46.6,
+        48.9
+      ],
+      "gap_top_y": 0.14,
+      "gap_low_y": -0.46,
+      "camera_x": [
+        33.5,
+        100.0
+      ]
+    },
+    "camera": {
+      "distance": 15.8,
+      "zone_distance": 12.6,
+      "height": 2.3,
+      "target_height": 1.82,
+      "fov_v": 25.0,
+      "look_walk": 1.2,
+      "look_run": 2.4,
+      "smooth_s": 0.28,
+      "fstop": 0.85,
+      "sensor_mm": 138
+    }
+  }
+}

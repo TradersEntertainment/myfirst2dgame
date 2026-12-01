@@ -34,15 +34,15 @@ struct FeelBody {
     float box_height = 1.70f;             // m
 
     // 2.3 ground movement
-    float walk_speed = 1.5f;              // m/s
-    float run_speed = 4.8f;               // m/s (before the breath's run-cap bonus; pass J, was 3.6)
+    float walk_speed = 1.8f;              // m/s
+    float run_speed = 6.0f;               // m/s (snappy responsive platforming pace)
     float walk_stick_below = 0.6f;        // 2.2: stick deflection below this walks
-    float run_accel_time = 0.09f;         // s from 0 to run_speed (step 11: 10.8 steps); blind run-up choice 0.09 / 0.12
-    std::int32_t stop_steps = 9;          // steps from run_speed to 0 with no input
-    float stop_skid = 0.10f;              // m travelled during that stop
-    float turn_accel_bonus = 0.75f;       // +75 % acceleration while input opposes velocity
-    std::int32_t turn_skid_steps = 10;    // the turn-skid pose
-    float turn_skid_min_speed = 2.5f;     // m/s: slower turns show no skid pose (pass J ruling)
+    float run_accel_time = 0.065f;        // s from 0 to run_speed
+    std::int32_t stop_steps = 6;          // steps from run_speed to 0 with no input
+    float stop_skid = 0.06f;              // m travelled during that stop
+    float turn_accel_bonus = 1.25f;       // +125 % acceleration while input opposes velocity
+    std::int32_t turn_skid_steps = 8;     // the turn-skid pose
+    float turn_skid_min_speed = 3.0f;     // m/s: slower turns show no skid pose
     float step_up = 0.20f;                // [lab] m: risers up to this are walked up (garden steps 0.18)
     float max_floor_slope_tan = 1.0f;     // [lab] tangent of the steepest walkable floor (1.0 = 45 deg);
                                           // stored as the tangent so no std::tan decides a bit of a replay
@@ -50,29 +50,31 @@ struct FeelBody {
     // 2.3 the run cap inside a breath (A7.6; read by st_breath through run_cap_bonus_for_links)
     float run_cap_link_bonus_early = 0.15f;  // m/s per link, links 1-4
     float run_cap_link_bonus_late = 0.075f;  // m/s per link, links 5-8
-    float run_cap_bonus_max = 0.9f;          // m/s (run cap at most 5.7)
+    float run_cap_bonus_max = 1.2f;          // m/s
 
-    // 2.3 the jump (A1.4, A1.5)
-    float jump_apex_run = 1.10f;          // m, running jump apex (feet)
-    std::int32_t jump_apex_steps = 33;    // steps from the press to the apex (0.275 s)
-    float jump_apex_stand = 0.90f;        // m, standing jump; launch speed interpolated by |vx| / run_speed
-    float standstill_assist_speed = 3.3f; // m/s: a standing jump with the stick held (2.5 / 3.6 of run_speed)
+    // 2.3 the jump (A1.4, A1.5) + double jump
+    float jump_apex_run = 2.10f;          // m, soaring running jump apex (feet)
+    std::int32_t jump_apex_steps = 46;    // steps from press to apex (0.383 s rise, ~0.77 s full airtime)
+    float jump_apex_stand = 1.85f;        // m, standing jump apex
+    float standstill_assist_speed = 4.2f; // m/s: a standing jump with the stick held
     float standstill_stick_min = 0.3f;    // [lab] stick deflection that counts as "held"
-    float fall_gravity = 51.2f;           // m/s^2 (pass J: 1.6 x the derived 32.0 rise gravity)
-    float terminal_speed = 15.0f;         // m/s
-    float min_jump_apex = 0.40f;          // m: a standing jump released at release_min_steps (A1.4)
-    std::int32_t release_min_steps = 4;   // the release cut acts only after this many steps of rise (6 x 33 / 47)
-    float hang_gravity_mult = 0.65f;      // A1.5 apex hang on every arc
-    float hang_speed = 0.8f;              // m/s: |vy| below this hangs
-    float air_control = 0.85f;            // fraction of the ground acceleration
-    float air_min_cap = 0.0f;             // [lab] m/s: the air speed cap is max(take-off speed, this)
+    float fall_gravity = 34.0f;           // m/s^2 (soaring yet weighty descent)
+    float terminal_speed = 16.0f;         // m/s
+    float min_jump_apex = 0.65f;          // m: crisp short hop on early release
+    std::int32_t release_min_steps = 4;   // the release cut acts only after this many steps of rise
+    float hang_gravity_mult = 0.42f;      // juicy apex hang on every arc
+    float hang_speed = 2.4f;              // m/s: |vy| below this hangs
+    float air_control = 1.0f;             // full responsive air steering
+    float air_min_cap = 5.6f;             // [lab] m/s: full air control even from a standstill jump
+    std::int32_t max_air_jumps = 1;       // double jump count (reset on ground / mantle / plant / vault)
+    float double_jump_apex = 1.85f;       // m, empowering mid-air double jump apex
     std::int32_t momentum_store_steps = 12;  // a moving support's velocity is added for this long after it stops
 
     // 2.3 forgiveness (integer step timers)
     std::int32_t coyote_steps = 14;
-    std::int32_t coyote_gravity_steps = 10;
-    float coyote_gravity_mult = 0.3f;
-    std::int32_t jump_buffer_steps = 13;  // a press is honoured up to this many steps later
+    std::int32_t coyote_gravity_steps = 2;   // short enough that stepping into a chasm actually drops you cleanly
+    float coyote_gravity_mult = 0.85f;
+    std::int32_t jump_buffer_steps = 14;  // a press is honoured up to this many steps later
     std::int32_t strike_buffer_steps = 13;
     float corner_correction = 0.20f;      // m sideways for the head
     std::int32_t ceiling_grace_steps = 6;
@@ -80,18 +82,18 @@ struct FeelBody {
     float mantle_reach_below = 0.30f;     // m: feet this far below a lip (a narrowly missed ledge) mantle
     float mantle_reach_side = 0.15f;      // [lab] m: the body's leading side at most this far from the lip
     float mantle_stick_min = 0.3f;        // [lab] stick toward the lip
-    std::int32_t mantle_steps = 43;
-    std::int32_t mantle_cancel_steps = 24;  // a jump may cancel the mantle from this step
+    std::int32_t mantle_steps = 18;
+    std::int32_t mantle_cancel_steps = 8; // a jump may cancel the mantle from this step
 
     // 2.3 landings
-    float hard_landing_speed = 12.7f;     // m/s: below is light (a free fall of 1.575 m at 51.2: falls up to 1.55 m)
-    std::int32_t light_recovery_steps = 2;
-    std::int32_t hard_recovery_steps = 12;
+    float hard_landing_speed = 13.5f;     // m/s: below is light (~2.7 m drop at 34 m/s^2)
+    std::int32_t light_recovery_steps = 0;
+    std::int32_t hard_recovery_steps = 5;
     float roll_min_ground_speed = 2.6f;   // m/s
     float roll_stick_min = 0.5f;          // [lab] stick held forward
-    std::int32_t roll_steps = 38;
-    std::int32_t roll_cancel_steps = 8;
-    float roll_speed_keep = 0.90f;
+    std::int32_t roll_steps = 24;
+    std::int32_t roll_cancel_steps = 5;
+    float roll_speed_keep = 0.95f;
     float pelvis_drop_min = 0.05f;        // m, presentation: drop ~ min(speed / terminal, 1)
     float pelvis_drop_max = 0.25f;
 
@@ -99,7 +101,7 @@ struct FeelBody {
     std::int32_t held_down_steps = 16;
 
     // 2.3 / A14.2 the void cut
-    std::int32_t void_cut_steps = 30;     // [lab] steps from entering a void to standing on the foothold (<= 60)
+    std::int32_t void_cut_steps = 22;     // [lab] steps from entering a void to standing on the foothold (<= 60)
     float void_drop_depth = 4.0f;         // m below the last ground; 0 disables
     std::int32_t safe_foothold_steps = 6; // a landing on safe ground lasting this long is a foothold
     float foothold_setback = 0.30f;       // [lab] m: the foothold keeps box_width + this from every brink (A14.2)

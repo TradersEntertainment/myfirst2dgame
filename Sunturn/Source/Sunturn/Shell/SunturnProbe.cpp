@@ -285,6 +285,15 @@ void FSunturnProbe::UseBuiltInScene()
 
 bool FSunturnProbe::Load(const FString& DataDir, const FString& FileStem, FSunturnDiagnostics& Diag)
 {
+	const bool bDifferentFile = !LoadedFileStem.IsEmpty() && LoadedFileStem != FileStem;
+	LoadedFileStem = FileStem;
+	// A chapter restart (the pause menu, the progress reset) reloads the same file but starts it over.
+	bForceFeelReinit = bDifferentFile || bRestartRequested;
+	if (bDifferentFile || bRestartRequested)
+	{
+		bHourInitialized = false;
+	}
+	bRestartRequested = false;
 	++StaticRevision;
 	bDemo = false;
 	Kf1 = FSunturnKf1();

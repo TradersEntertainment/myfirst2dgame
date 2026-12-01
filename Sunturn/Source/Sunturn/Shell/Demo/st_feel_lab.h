@@ -69,13 +69,13 @@ constexpr float lab_engine_tolerance = 0.002f;               // m and m/s: event
 constexpr std::uint32_t lab_session_mark_steps = 1200;       // a session record marks every 10 s
 constexpr std::int32_t lab_max_strike_events = 32;           // strike events kept per frame (for the log)
 constexpr std::int32_t lab_max_cues = 16;                    // feedback cues kept per frame (sub-bass, flash, swell)
-constexpr std::int32_t lab_max_world_parts = 96;             // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
-constexpr std::int32_t lab_max_glows = 256;                  // flames, glints and flashes per frame
+constexpr std::int32_t lab_max_world_parts = 128;            // moving parts of zone 2 per frame (lanterns, bell, signs, pigeon)
+constexpr std::int32_t lab_max_glows = 448;                  // flames, glints, flashes, walk lights, and chasm mist per frame
 // Pass O round 2 (the director, PC round N, section A: the game with every glow at 1, 0.5, 0.25, 0.12 and 0.06 of its
 // level): one gain on every glow the lab hands the shell. At 0.12 the ribbon's core is a warm cream that still reads at a
 // glance; the lamps' white glass is not a glow (the lantern box lit by its own point light) and does not change.
 constexpr float lab_glow_gain = 0.12f;
-constexpr std::int32_t lab_max_lights = 8;                   // point lights of lit lamps (shadows off)
+constexpr std::int32_t lab_max_lights = 24;                  // point lights of lit lamps, pole, and chasm depth (shadows off)
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
 // group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
@@ -162,15 +162,15 @@ constexpr float zone2_z = 0.35f;     // the iron stands just behind her plane (s
 
 // Presentation numbers (probe_feel.json "lab"; never part of a digest, F5 reloads them).
 struct LabCameraParams {
-    float distance = 21.0f;        // TECH_SPEC 8: the real game camera
-    float zone_distance = 15.0f;   // ACTION 6.3 / A9.3: the 14-16 m action zone (the Up / d-pad up switch)
-    float height = 2.6f;           // camera above the framed path
-    float target_height = 1.9f;    // the point it looks at, above the framed path
-    float fov_v = 24.7f;
-    float look_walk = 1.0f;        // ACTION 6.3 look-ahead walking / running (m)
-    float look_run = 2.0f;
-    float smooth_s = 0.6f;         // critically damped follow (TECH_SPEC 8)
-    float fstop = 1.4f;            // TECH_SPEC 8: a film camera, sensor 64 mm, f/1.4
+    float distance = 15.5f;        // closer, more readable side-scroller framing
+    float zone_distance = 12.5f;   // action zone camera (Up / d-pad up switch)
+    float height = 2.0f;           // camera above the framed path
+    float target_height = 1.45f;   // the point it looks at, above the framed path
+    float fov_v = 25.0f;
+    float look_walk = 1.2f;        // look-ahead walking / running (m)
+    float look_run = 2.4f;
+    float smooth_s = 0.28f;        // responsive critically damped follow
+    float fstop = 2.0f;            // film camera, sensor 64 mm, f/2.0
     float sensor_mm = 64.0f;
 };
 
@@ -608,6 +608,12 @@ struct LabBodyView {
     // per bone, its change from rest (world rotation x rest rotation transposed, st_lab_body.h body_delta) as a unit
     // quaternion w, x, y, z in scene axes; the engine turns the bone's own reference pose by it
     std::array<std::array<float, 4>, lab_body_max_bones> delta = {};
+    // 3D clock staff locked inside Lale's closed hand(s), oriented along the live figure pole axis
+    bool staff_shown = false;
+    bool staff_left_hand = false;
+    bool staff_right_hand = true;
+    st::Vec3 staff_dir{0.0f, 1.0f, 0.0f};
+    st::Vec3 staff_tip;
 };
 
 struct LabWorldView {
@@ -966,9 +972,19 @@ public:
     const LabGoalEvent* goal_event() const { return goal_event_now_ ? &goal_event_ : nullptr; }
     // The HUD's lines, Turkish first then English on each ("Lambalar 2 / 6 - Lamps 2 / 6 - 0:42" with middle dots;
     // at the end "Hepsi yandi - 1:42", "En iyi - Best 1:38", "E: yeniden - E: again"). Empty when the strike layer is off.
+    // In English (set_language(1)) the lines are English only ("Lamps 2 / 6 - 0:42", "All lit - 1:42", "Best 1:38").
     void goal_lines(std::vector<std::string>& out) const;
-    // The hint beside a lamp: its text (Turkish, then English) and where (scene metres). False: none now.
+    // The hint beside a lamp: its text (Turkish; English after set_language(1)) and where (scene metres). False: none now.
     bool goal_hint(std::string& text, st::Vec3& at) const;
+    // The words of goal_lines and goal_hint: 0 Turkish (the default: the lines as they always were), 1 English. Presentation
+    // only: no step, digest, record or rule reads it; the shell sets it every frame from the player's language.
+    void set_language(int language) { language_ = (language == 1) ? 1 : 0; }
+    int language() const { return language_; }
+    // v1.0, Kapadokya's warm column: while on, and she is airborne inside [x0, x1] with her feet below top_y, each body
+    // step ends by pushing her upward speed toward up_speed at accel m/s^2 (a slow sink, a soft rise). Off by default;
+    // the shell sets it every frame and never in a replay, so a recorded session steps exactly as before.
+    void set_updraft(bool on, float x0, float x1, float top_y, float up_speed, float accel);
+    bool updraft_on() const { return updraft_on_; }
     // The sky's hour for the shell: base_hour until a round ends, then slid to the goal's end hour over 3 s
     // (lab_goal_dusk_hour; pass K: probe_feel.json "goal_end_hour" when a backdrop stands behind the strip).
     float goal_sky_hour(float base_hour) const;
@@ -1028,6 +1044,14 @@ private:
 
     Strip strip_;
     float goal_end_hour_ = lab_goal_dusk_hour;   // pass K: presentation
+    int language_ = 0;                            // set_language: 0 Turkish, 1 English (presentation: the goal's words)
+    bool updraft_on_ = false;                     // set_updraft (v1.0): the warm column, off unless the shell sets it
+    float updraft_x0_ = 0.0f;
+    float updraft_x1_ = 0.0f;
+    float updraft_top_y_ = 0.0f;
+    float updraft_up_speed_ = 0.0f;
+    float updraft_accel_ = 0.0f;
+    void apply_updraft();
     st::Vec2 start_;
     st::Vec2 pole_tip_;               // presentation: the pole's tip this step (the pole's flame)
     st::BodyTuning tuning_;
@@ -1076,6 +1100,10 @@ private:
     LabGoal goal_;
     LabGoalEvent goal_event_;
     bool goal_event_now_ = false;
+    std::int32_t refuse_hint_steps_ = 0;  // instant refusal hint display countdown (4.5 s)
+    std::int32_t refuse_lamp_ = -1;       // lamp index that just refused a flame
+    std::int32_t dj_burst_steps_ = 0;     // mid-air double jump visual burst countdown
+    st::Vec2 dj_burst_pos_;               // scene position where double jump fired
     LabMotion motion_next_;           // build_pose's crossfade for this step (committed by step)
     float stride_phase_ = 0.0f;
     std::int32_t preset_flash_steps_ = 0;

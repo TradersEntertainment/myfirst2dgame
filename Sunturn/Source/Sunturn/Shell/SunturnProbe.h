@@ -12,6 +12,7 @@
 #include "CoreMinimal.h"
 
 #include "Shell/SunturnFrame.h"
+#include "Shell/SunturnUserSettings.h"
 #include "Shell/Demo/st_demo.h"   // the light maquette's portable logic (no Unreal headers)
 #include "Shell/Demo/st_demo_replay.h"   // its replay records (no Unreal headers)
 #include "Shell/Demo/st_feel_lab.h"      // the feel lab strip, phase A (no Unreal headers)
@@ -19,6 +20,13 @@
 
 class FSunturnDiagnostics;
 class USunturnAssetLibrary;
+
+struct FSunturnSoundCue
+{
+	FString Id;
+	float Volume = 1.0f;
+	float Pitch = 1.0f;
+};
 
 // What the probe's UI needs to know about the rest of the shell.
 struct FSunturnProbeUiInfo
@@ -170,8 +178,33 @@ public:
 	// ---- the feel lab strip (probe_feel.json, "demo": "feel_lab"; SunturnProbeDemo.cpp) ----
 	// The same replay calls above play a feel lab record ("sunturn_feel_replay 1") when the lab runs.
 	bool IsFeelLab() const { return bFeelLab; }
-	// Feel lab phase B: the stand-in contact sounds of this frame (sound ids; the director plays them).
-	const TArray<FString>& GetFeelSounds() const { return FeelSounds; }
+	// Feel lab phase B: this frame's gameplay SFX cues (footsteps, jump/double-jump, lamps, bells, wind).
+	const TArray<FSunturnSoundCue>& GetFeelSoundCues() const { return FeelSoundCues; }
+	// Snaps the lit staff flame glow & point light directly into the live 3D staff lantern cage.
+	void SyncStaffTip(const FSunturnVecS& TipS, FSunturnFrame& Frame);
+	// Multi-chapter progression: returns true when the player triggers chapter transition (East Portal or N/F6/Atlas).
+	bool ConsumeChapterSwitch(FString& OutProbeStem);
+	// Menu & Boot flow controls (Title Curtain, Book of Hours, Pause Menu, Clean Menu Quit).
+	void SetSkipTitleOnBoot(bool bSkip) { bSkipTitleOnBoot = bSkip; }
+	void SetInitialUiMode(int32 Mode) { ForcedInitialUiMode = Mode; }
+	void SetDemoDioramaMode(int32 Mode) { ForcedDioramaMode = Mode; }
+	void SetForcedLanguage(int32 Language) { ForcedLanguage = Language; }   // -SunturnLang= (non-shipping)
+	// v1.0 verification stills (non-shipping switches): -SunturnNpcTalk opens the townsperson's talk as soon as the
+	// person stands; -SunturnSeamFx starts each country's Time Seam moment at once; -SunturnFinale=<s> starts the
+	// Saatli morning at that many seconds when chapter I loads.
+	void SetForcedNpcTalk(bool bForce) { bForcedNpcTalk = bForce; }
+	void SetForcedSeamFx(bool bForce) { bForcedSeamFx = bForce; }
+	void SetForcedFinaleTime(float Seconds) { ForcedFinaleTime = Seconds; }
+	void SetForcedStartX(float X) { ForcedStartX = X; }   // -SunturnStartX=<m>: where she starts (stills)
+	bool ConsumeQuitRequest();
+	// ---- the AYARLAR (settings) screen, FeelUiMode 4 (SunturnProbeDemo.cpp) ----
+	// The player's settings (Saved/SunturnSettings.json). The director applies the sound levels, the window mode
+	// and the quality whenever the revision changes; the language is switched by the probe itself.
+	const FSunturnUserSettings& GetUserSettings() const { return UserSettings; }
+	uint32 GetUserSettingsRevision() const { return UserSettingsRevision; }
+	bool HasUserSettingsFile() const { return bUserSettingsFromFile; }
+	// The music the scene wants now ("" = none): the title, the chapter's theme, the finale.
+	FString GetDesiredMusic() const;
 	// The recorded input of the next lab step (the -SunturnDemoReplayKeys path; false when none is left).
 	bool GetFeelReplayNextInput(stdemo::LabInput& Out) const;
 	// Writes the owner's session record now (the director calls it in EndPlay, so a quit keeps the
@@ -223,6 +256,49 @@ private:
 	bool LoadFeelReplay(const FString& DataDir, const FString& FileName, FSunturnDiagnostics& Diag);
 	void NoteFeelReplayMarks();
 	void BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
+	void LoadFeelProgress();
+	void SaveFeelProgress() const;
+	void TriggerChapterFade(const FString& TargetStem);
+	bool SampleFeelGroundY(float X, float& OutY) const;
+	void UpdateFeelLokum(float Dt, const FSunturnInput& Input);
+	void UpdateFeelStoryAndAmbience(float Dt);
+	void DrawFeelLokumAndFx(FSunturnFrame& Out);
+	void SetupFeelDioramas();
+	void UpdateFeelDioramas(float Dt, const FSunturnInput& Input);
+	void DrawFeelDioramasAndScenery(FSunturnFrame& Out);
+	void BuildFeelTitleUi(TArray<FSunturnUiCmd>& Ui) const;
+	void BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const;
+	void BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const;
+	void BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const;
+	void UpdateFeelSettingsInput(const FSunturnInput& Input);
+	void ChangeUserSetting(int32 Row, int32 Step);
+	void LoadUserSettingsOnce();
+	void ResetSavedProgress();
+	void AddFeelUiCue(const TCHAR* Id, float Volume, float Pitch = 1.0f);
+	// Remembers the chapter being played as the one the title's "DEVAM ET" offers next time.
+	void RememberPlayedChapter();
+	// ---- v1.0: one townsperson per country (SunturnProbeNpcs.cpp) ----
+	void SetupFeelNpc();
+	bool IsNpcNear() const;
+	int32 NpcLineCount() const;
+	bool UpdateFeelNpcTalk(const FSunturnInput& Input);   // true: the talk used this frame's keys
+	void UpdateFeelNpc(float Dt);
+	void DrawFeelNpc(FSunturnFrame& Out);
+	void BuildFeelNpcUi(TArray<FSunturnUiCmd>& Ui) const;
+	// ---- v1.0: the Time Seams in play (SunturnProbeSeams.cpp) ----
+	void SetupFeelSeams();
+	void UpdateFeelSeams(float Dt);
+	void OnFeelBellRung(float X, float Y);
+	bool IsSeamGearSync() const;
+	void DrawFeelSeams(FSunturnFrame& Out);
+	// ---- v1.0: the morning in Saatli after all five countries (SunturnProbeFinale.cpp) ----
+	bool IsFinaleGate() const;
+	void StartFeelFinale();
+	void LeaveFeelFinale();
+	void UpdateFeelFinale(float Dt, const FSunturnInput& Input);
+	float FeelFinaleSkyHour() const;
+	void DrawFeelFinale(FSunturnFrame& Out);
+	void BuildFeelFinaleUi(TArray<FSunturnUiCmd>& Ui) const;
 	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing, float Weight,
 		float Kneel, TArray<FSunturnDynamicState>& Out) const;
 
@@ -327,7 +403,10 @@ private:
 	stdemo::LabKit FeelKit;                          // stage 2: the play line's generated pieces (probe_feel.json "kit")
 	std::vector<bool> FeelKitPresent;                // stage 2: per piece, whether the manifest lists its mesh
 	stdemo::LabLook FeelLook;                        // pass K2: probe_feel.json "look" over the hour's sky (only with a backdrop)
-	TArray<FString> FeelSounds;          // phase B: this frame's stand-in contact clicks (LogFeelLab)
+	TArray<FSunturnSoundCue> FeelSoundCues;          // this frame's movement/combat/lamp SFX cues
+	int32 FeelStepCycle = 0;                         // cycles cobble footsteps 01..04 + subtle pitch variation
+	int32 FeelBellCycle = 0;                         // cycles bronze bell strikes 1..3
+	bool bFeelStaffMesh = false;                     // true when pk_staff_r3 is listed in gen_manifest.json
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
 	stdemo::HoldToFire FeelBackHold;     // keys_defaults: R held 0.33 s = back to the start (the lab's hands press)
 	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s
@@ -347,4 +426,166 @@ private:
 	std::string FeelRestText;            // her rest file's text (empty: not read)
 	FString FeelBodyAsset;               // her skeletal mesh's id while the lab wears her (empty: the capsules)
 	uint32 FeelBodyRevision = 0;         // bumped at every decision (the frame's bone names are written then)
+	// ---- multi-chapter storybook state (I: Saatli, II: Kapadokya, III: Kyoto, IV: Prag) ----
+	FString LoadedFileStem;              // tracks active probe file stem (distinguishes F5 reload vs chapter switch)
+	bool bForceFeelReinit = false;       // true when Load() switched to a different chapter file
+	int32 FeelChapter = 1;               // 1 = Saatli, 2 = Kapadokya, 3 = Kyoto, 4 = Prag
+	FString FeelChapterTitle;            // e.g. "I · SAATLİ — DURAN SAAT"
+	FString FeelChapterSubtitle;         // e.g. "Ege Kıyısı · Altı feneri doğru saat ateşleriyle uyandır"
+	FString FeelChapterTitleEn;          // "chapter_title_en" (drawn through SunturnLoc::Pick: empty shows the Turkish one)
+	FString FeelChapterSubtitleEn;       // "chapter_subtitle_en"
+	FString FeelNextProbeStem;           // e.g. "probe_chapter2"
+	float FeelChapterBannerTime = 0.0f;  // countdown (s) for cinematic chapter title banner
+	bool bFeelChapterSwitchPending = false;
+	FString FeelPendingProbeStem;
+	bool bFeelPortalTriggered = false;
+	float FeelWalkProgress = 0.0f;       // smoothed 0..1 forward progress along strip
+	float FeelWalkDirLight = 0.55f;      // smoothed 0..1 directional walk brightness (+X brightens, -X dims)
+
+	// ---- Title Curtain, Book of Hours (Saat Defteri), Pause Menu & Save Progress ----
+	int32 FeelUiMode = 0;                // 0=Playing, 1=Title, 2=Book, 3=Pause, 4=Settings (AYARLAR)
+	int32 FeelMenuCursor = 0;
+	// ---- the AYARLAR screen ----
+	FSunturnUserSettings UserSettings;
+	uint32 UserSettingsRevision = 0u;    // bumped at load and at every change (the director applies it)
+	bool bUserSettingsLoaded = false;
+	bool bUserSettingsFromFile = false;  // the file existed at start (then the window mode and quality apply at start)
+	int32 FeelSettingsReturnMode = 1;    // 1 = back to the title, 3 = back to the pause menu
+	int32 FeelSettingsCursor = 0;
+	int32 FeelSettingsResetStage = 0;    // the progress reset: 0 not asked, 1 and 2 asked; the third Enter resets
+	float FeelSettingsNoticeTime = 0.0f; // "progress reset" note on the screen
+	// A same-file reload that must start the chapter over (pause "restart", the progress reset); Load() reads it.
+	bool bRestartRequested = false;
+	bool bTitleAfterNextLoad = false;    // the progress reset ends on a fresh title screen
+	int32 ForcedLanguage = -1;           // -SunturnLang=: this run's language without touching the player's file
+	bool bSkipTitleOnBoot = false;
+	bool bTitleShownOnce = false;
+	int32 ForcedInitialUiMode = -1;
+	bool bFeelQuitPending = false;
+	float FeelFadeAlpha = 0.0f;          // 0=clear, 1=full golden curtain
+	int32 FeelFadeDir = 0;               // +1 fading out before chapter switch, -1 revealing new chapter
+	FString FeelFadeTargetStem;
+	bool bProgressLoaded = false;
+	int32 SavedLastChapter = 1;
+	uint32 CompletedChaptersMask = 0u;   // bit (chapter-1) set when chapter completed (5 countries: 0x1F)
+	uint32 CollectedMemoriesMask = 0u;   // 10 bits: bit ((chapter-1)*2 + dioIdx) set when Zaman Hatirasi collected (0x3FF)
+	float BestChapterSeconds[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+	bool bChapterCompletedThisRun = false;
+	float ChapterPlayTimer = 0.0f;
+
+	// ---- Living Diorama / Zaman Dikisi (2.5D Background Parting, Zaman Koprusu & Frozen Memory Rooms!) ----
+	struct FSunturnDioramaSlot
+	{
+		float X = 0.0f;
+		float Y = -0.46f;
+		float Z = 4.6f;
+		float SeamDepthOffset = 1.05f;   // exact front-wall offset per Tripo hero building so SeamGlow hugs the facade
+		float BridgeX0 = 0.0f;
+		float BridgeX1 = 0.0f;
+		float BridgeY = -0.46f;
+		bool bOpen = false;
+		float OpenProgress = 0.0f;       // 0 = closed, 1 = fully parted revealing 3D glowing memory room
+		bool bBridgeInjected = false;
+		bool bSanctuaryRung = false;
+		float BridgeLight = 0.0f;        // v1.0: the bridge rises after the Memory Bell (0 .. 1)
+		bool bBridgeWakePending = false; // the bridge woke while she was inside: sparks when she steps out
+		float BellSwingAmp = 0.0f;       // live damped pendulum swing (deg) when Memory Bell is rung
+		float BellSwingPhase = 0.0f;
+		FString AssetPrefix;             // e.g. "pk_dio_ege" -> _L, _R, _in
+		FString TitleTr;                 // e.g. "Dedenin Atolyesi"
+		FString HourTagTr;               // e.g. "18:47 · Aksam Ruhu"
+		FString MemoryTitleTr;           // e.g. "Iki Bardak Cay"
+		FString SecretWhisperTr;         // poetic memory discovered when parting / ringing the Memory Bell!
+		FString TitleEn;                 // the English twins of the four above (SunturnLoc::Pick at draw time)
+		FString HourTagEn;
+		FString MemoryTitleEn;
+		FString SecretWhisperEn;
+	};
+	TArray<FSunturnDioramaSlot> FeelDioramas;
+	int32 ForcedDioramaMode = 0;         // 0=normal, 1=start parted, 2=start inside Z-depth sanctuary (non-shipping shot)
+	int32 FeelDepthLayer = 0;            // 0 = front promenade (z=0), 1 = inside parted 3D background house (z=+4.45m)!
+	int32 FeelDepthDioramaIdx = -1;
+	float FeelDepthZ = 0.0f;             // smooth 0..4.45m Z transition into background diorama
+	float FeelDepthRoomX = 0.0f;
+	float FeelDepthRoomVelX = 0.0f;
+	int32 FeelDepthRoomFacing = 1;
+	float FeelDioramaPulseTime = 0.0f;
+	FSunturnVecS FeelDioramaPulsePos;
+	bool bFeelLightBridgeMesh = false;
+	bool bFeelGearMesh = false;
+	bool bFeelBellMesh = false;
+	bool bFeelShardMesh = false;
+	bool bFeelSeagullMesh = false;
+	bool bFeelBalloonMesh = false;
+	bool bFeelSwanMesh = false;
+	bool bFeelBoatMesh = false;
+
+	// ---- Live 3D Companion Lokum, Saatli Bakery Cat, Story Whispers & Celebration FX ----
+	bool bFeelLokumMesh = false;         // pk_lokum_tortoise ready in manifest
+	bool bFeelCatMesh = false;           // pk_saatli_cat ready in manifest
+	float FeelLokumX = 41.5f;
+	float FeelLokumY = -0.46f;
+	float FeelLokumVelX = 0.0f;
+	float FeelLokumFacing = 1.0f;
+	float FeelLokumBobPhase = 0.0f;
+	float FeelLokumHintTime = 0.0f;
+	float FeelLokumHintTargetX = 0.0f;
+	float FeelLokumHintTargetY = 0.0f;
+	FLinearColor FeelLokumHintColor = FLinearColor(1.0f, 0.85f, 0.45f);
+	FString FeelLokumHintMsg;
+	FString FeelLokumHintMsgEn;          // its English twin (both are written together; picked at draw time)
+	int32 FeelLokumBellCycle = 0;
+	float FeelCatPurrCooldown = 0.0f;
+	uint32 FeelWhisperMask = 0u;
+	FString FeelWhisperText;
+	FString FeelWhisperTextEn;           // its English twin (both are written together; picked at draw time)
+	float FeelWhisperTimer = 0.0f;
+	float FeelWhisperMax = 5.5f;
+	float FeelSparkBurstTime = 0.0f;
+	FSunturnVecS FeelSparkBurstPos;
+	FLinearColor FeelSparkBurstColor = FLinearColor(1.0f, 0.8f, 0.35f);
+	float FeelAmbientLifeTimer = 12.0f;
+	int32 FeelAmbientLifeIdx = 0;
+
+	// ---- v1.0: the townsperson (SunturnProbeNpcs.cpp) ----
+	bool bFeelNpcMesh = false;           // this chapter's pk_npc_<cc> is in the manifest
+	bool bFeelNpcPlaced = false;         // ground found under the spot
+	float FeelNpcX = 0.0f;
+	float FeelNpcY = -0.46f;
+	float FeelNpcYaw = 0.0f;
+	bool bNpcTalkOpen = false;
+	int32 NpcTalkLine = 0;
+	float NpcTalkCooldown = 0.0f;
+	bool bNpcTalkAfter = false;          // the chapter has woken: the thank-you lines
+	float NpcTalkBox = 0.0f;             // the talk box's fade (0 .. 1)
+	float NpcBreathPhase = 0.0f;
+	bool bForcedNpcTalk = false;
+	// ---- v1.0: the Time Seams in play (SunturnProbeSeams.cpp) ----
+	float SeamTime = 0.0f;
+	bool bForcedSeamFx = false;
+	bool bUpdraftWasIn = false;
+	bool bUpdraftWhispered = false;
+	float FeelBellEchoTime = 0.0f;
+	FSunturnVecS FeelBellEchoPos;
+	bool bBellEchoWhispered = false;
+	bool bPragueChimeDone = false;
+	float PragueChimeTime = 0.0f;
+	int32 PragueChimeStrikes = 0;
+	bool bAuroraOn = false;
+	float AuroraTime = 0.0f;
+	int32 AuroraLampIdx = -1;
+	bool bAuroraLampWasLit = false;
+	// ---- v1.0: the Saatli morning (SunturnProbeFinale.cpp) ----
+	bool bFinalePending = false;         // the gate was taken: the finale starts when chapter I has loaded
+	bool bFinaleActive = false;
+	bool bFinaleLeaving = false;         // the curtain is closing toward the title
+	bool bFinaleSeen = false;            // progress file "finale_seen"
+	float FinaleTime = 0.0f;
+	int32 FinaleCueStage = 0;
+	int32 FinaleMemories = 0;
+	float FinaleMeetX = 0.0f;
+	float FinaleMeetY = 5.6f;
+	float FinaleMeetZ = 8.0f;
+	float ForcedFinaleTime = -1.0f;
+	float ForcedStartX = -1.0e9f;        // -SunturnStartX (non-shipping): her start x on this chapter's ground
 };

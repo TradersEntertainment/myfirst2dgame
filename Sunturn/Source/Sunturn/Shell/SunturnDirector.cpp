@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/EngineTypes.h"
 #include "Engine/World.h"
 #include "GameFramework/GameUserSettings.h"
@@ -154,6 +155,14 @@ void ASunturnDirector::BeginPlay()
 		}
 	}
 	bNoHud = FParse::Param(FCommandLine::Get(), TEXT("SunturnNoHud"));
+#if !UE_BUILD_SHIPPING
+	bMacroHandCam = FParse::Param(FCommandLine::Get(), TEXT("SunturnMacroHand"));
+	FString ViewXText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnViewX="), ViewXText) && SunturnFiles::ParseFloat(ViewXText, ViewXOverrideM))
+	{
+		bViewXOverride = true;
+	}
+#endif
 	ReadKf1Switches();
 
 	// ---- 1. data folder (TECH_SPEC 9.3 item 1) ----
@@ -185,6 +194,74 @@ void ASunturnDirector::BeginPlay()
 	Audio->Init(this, SceneRoot.Get(), AssetLibrary.Get(), &Diagnostics);
 
 	// ---- 3. manifest + probe scene (TECH_SPEC 9.3 item 2: a missing manifest still boots) ----
+	{
+		FString EarlyShotText;
+		const bool bEarlyShot = FParse::Value(FCommandLine::Get(), TEXT("SunturnShot="), EarlyShotText);
+		bool bSkipTitle = bEarlyShot || bReplayNameOk || bNoHud || bProbeFileGiven;
+#if !UE_BUILD_SHIPPING
+		if (bViewXOverride || bMacroHandCam)
+		{
+			bSkipTitle = true;
+		}
+		if (FParse::Param(FCommandLine::Get(), TEXT("SunturnShowTitle")))
+		{
+			bSkipTitle = false;
+			Probe.SetInitialUiMode(1);
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("SunturnShowBook")))
+		{
+			bSkipTitle = true;
+			Probe.SetInitialUiMode(2);
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("SunturnShowSettings")))
+		{
+			bSkipTitle = true;
+			Probe.SetInitialUiMode(4);   // AYARLAR over the title screen
+		}
+		// -SunturnLang=en|tr: the language for this run only (verification stills); the player's file is untouched.
+		FString LangText;
+		if (FParse::Value(FCommandLine::Get(), TEXT("SunturnLang="), LangText))
+		{
+			Probe.SetForcedLanguage(LangText.Equals(TEXT("en"), ESearchCase::IgnoreCase) ? 1 : 0);
+		}
+		// v1.0 stills: the townsperson's talk open, each country's Time Seam moment at once, the Saatli morning at <s>.
+		if (FParse::Param(FCommandLine::Get(), TEXT("SunturnNpcTalk")))
+		{
+			bSkipTitle = true;
+			Probe.SetForcedNpcTalk(true);
+		}
+		if (FParse::Param(FCommandLine::Get(), TEXT("SunturnSeamFx")))
+		{
+			bSkipTitle = true;
+			Probe.SetForcedSeamFx(true);
+		}
+		FString StartXText;
+		float StartX = 0.0f;
+		if (FParse::Value(FCommandLine::Get(), TEXT("SunturnStartX="), StartXText) && SunturnFiles::ParseFloat(StartXText, StartX))
+		{
+			bSkipTitle = true;
+			Probe.SetForcedStartX(StartX);
+		}
+		FString FinaleText;
+		float FinaleSeconds = 0.0f;
+		if (FParse::Value(FCommandLine::Get(), TEXT("SunturnFinale="), FinaleText) && SunturnFiles::ParseFloat(FinaleText, FinaleSeconds))
+		{
+			bSkipTitle = true;
+			Probe.SetForcedFinaleTime(FMath::Max(0.0f, FinaleSeconds));
+		}
+		if (FParse::Param(FCommandLine::Get(), TEXT("SunturnEnterDiorama")))
+		{
+			bSkipTitle = true;
+			Probe.SetDemoDioramaMode(2);
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("SunturnPartDiorama")))
+		{
+			bSkipTitle = true;
+			Probe.SetDemoDioramaMode(1);
+		}
+#endif
+		Probe.SetSkipTitleOnBoot(bSkipTitle);
+	}
 	if (bDataDirFound)
 	{
 		AssetLibrary->LoadManifest(DataDir);
@@ -351,8 +428,9 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	if (SunturnController != nullptr)
 	{
 		Input = SunturnController->ConsumeInput();
-		// Esc ends the game (the same engine quit as the unattended runs).
-		if (SunturnController->ConsumeEscape())
+		// Outside live feel-lab chapters (or during replay), Esc still exits directly;
+		// inside live chapters Esc opens the Pause Menu / closes the Book of Hours cleanly.
+		if (SunturnController->ConsumeEscape() && (!Probe.IsFeelLab() || Probe.HasDemoReplay()))
 		{
 			QuitThroughEngine(TEXT("Esc: ending the game"));
 		}
@@ -373,17 +451,34 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		else
 		{
 			Probe.Update(DeltaSeconds, Input, Frame);
+			if (Probe.ConsumeQuitRequest())
+			{
+				QuitThroughEngine(TEXT("Menu quit: ending the game"));
+			}
+			FString NextProbeStem;
+			if (Probe.ConsumeChapterSwitch(NextProbeStem))
+			{
+				ProbeFile = NextProbeStem;
+				if (Audio != nullptr)
+				{
+					Audio->PlayOneShot(TEXT("tun_bell_town_quarter"), 0.85f, 1.0f);
+				}
+				ReloadData();
+				Probe.Update(0.0f, FSunturnInput(), Frame);
+			}
+			ApplyUserSettings();
 			if (Probe.IsFeelLab() && Audio != nullptr)
 			{
-				for (const FString& SoundId : Probe.GetFeelSounds())
+				for (const FSunturnSoundCue& Cue : Probe.GetFeelSoundCues())
 				{
-					Audio->PlayUi(SoundId);   // the feel lab's stand-in contact click (phase B)
+					Audio->PlayOneShot(Cue.Id, Cue.Volume, Cue.Pitch);
 				}
+				Audio->SetMusic(Probe.GetDesiredMusic());
 			}
 		}
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
 		Scenery->ApplyDynamics(Frame.Dynamics);
-		ApplyBody();
+		ApplyBody(DeltaSeconds);
 		Scenery->ApplyLights(Frame.Lights);
 		ApplyDemoVisuals();
 		Audio->ApplyAmbience(Frame.Ambience);
@@ -419,6 +514,23 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 		}
 		SunturnSkelTest::OverrideCamera(SkelTest.Get(), Frame.Camera);
 	}
+#if !UE_BUILD_SHIPPING
+	if (bViewXOverride)
+	{
+		Frame.Camera.Pos.X = ViewXOverrideM;
+		Frame.Camera.Target.X = ViewXOverrideM;
+	}
+	if (bMacroHandCam && BodyStaff != nullptr && BodyStaff->IsVisible())
+	{
+		const FVector GripUE = BodyStaff->GetRelativeLocation();
+		const FSunturnVecS GripS(float(GripUE.X / 100.0), float(GripUE.Z / 100.0), float(-GripUE.Y / 100.0));
+		Frame.Camera.Pos = FSunturnVecS(GripS.X + 0.14f, GripS.Y + 0.05f, GripS.Z - 0.86f);
+		Frame.Camera.Target = FSunturnVecS(GripS.X, GripS.Y + 0.01f, GripS.Z);
+		Frame.Camera.FovVDeg = 22.0f;
+		Frame.Camera.FocusDistanceM = 0.86f;
+		Frame.Camera.ApertureFstop = 5.6f;
+	}
+#endif
 	CameraRig->Apply(Frame.Camera, Controller);
 	if (SunturnController != nullptr)
 	{
@@ -429,7 +541,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 	BuildUi();
 }
 
-void ASunturnDirector::ApplyBody()
+void ASunturnDirector::ApplyBody(float DeltaSeconds)
 {
 	// Body stage 2: the feel lab wears her body only when the manifest's skeletal mesh loads (the probe decided);
 	// the mesh is made the first time a frame shows her and posed every frame after (hidden in a frame without her);
@@ -439,6 +551,10 @@ void ASunturnDirector::ApplyBody()
 		bBodyTried = true;
 		BodyAssetId = Frame.Body.AssetId;
 		Body = SunturnBody::Spawn(this, SceneRoot.Get(), AssetLibrary->ResolveSkeletal(BodyAssetId), BodyAssetId, Diagnostics);
+		if (Body != nullptr)
+		{
+			SunturnBody::LoadAnims(AssetLibrary.Get(), BodyAssetId, Diagnostics);
+		}
 	}
 	else if (Frame.Body.bShown && bBodyTried && Frame.Body.AssetId != BodyAssetId)
 	{
@@ -446,8 +562,23 @@ void ASunturnDirector::ApplyBody()
 			*Frame.Body.AssetId, *BodyAssetId));
 		BodyAssetId = Frame.Body.AssetId;
 	}
+	if (Frame.Body.bShown && Frame.Body.bStaffShown && !bBodyStaffTried && AssetLibrary != nullptr && !Frame.Body.StaffAssetId.IsEmpty())
+	{
+		bBodyStaffTried = true;
+		const FSunturnMeshRef StaffRef = AssetLibrary->ResolveMesh(Frame.Body.StaffAssetId);
+		if (StaffRef.Mesh != nullptr && !StaffRef.Info.bPlaceholder)
+		{
+			BodyStaff = SunturnBody::SpawnStaff(this, SceneRoot.Get(), StaffRef.Mesh, Frame.Body.StaffAssetId, Diagnostics);
+		}
+	}
 	// A mesh that loads but cannot be posed (or was not made) would leave her invisible: the capsules come back instead.
-	const bool bPosed = (Body != nullptr) && SunturnBody::Apply(Body.Get(), Frame.Body, Diagnostics);
+	Frame.Body.DeltaSeconds = FMath::Clamp(DeltaSeconds, 0.0f, 0.1f);
+	FSunturnVecS StaffTipS;
+	const bool bPosed = (Body != nullptr) && SunturnBody::Apply(Body.Get(), BodyStaff.Get(), Frame.Body, Diagnostics, &StaffTipS);
+	if (bPosed && BodyStaff != nullptr && Frame.Body.bStaffShown)
+	{
+		Probe.SyncStaffTip(StaffTipS, Frame);
+	}
 	if (Frame.Body.bShown && !bPosed)
 	{
 		Probe.RefuseBody(Diagnostics);   // logs once: "feel lab: body: <asset> not posable, the capsule figure ..."
@@ -573,6 +704,73 @@ void ASunturnDirector::CycleQuality()
 	}
 	QualityText = Preset.Name;
 	Diagnostics.Info(FString::Printf(TEXT("F2 quality: %s"), Preset.Name));
+}
+
+void ASunturnDirector::ApplyUserSettings()
+{
+	const uint32 Revision = Probe.GetUserSettingsRevision();
+	if (Revision == AppliedSettingsRevision)
+	{
+		return;
+	}
+	const bool bFirstApply = (AppliedSettingsRevision == 0u);
+	AppliedSettingsRevision = Revision;
+	const FSunturnUserSettings& S = Probe.GetUserSettings();
+	if (Audio != nullptr)
+	{
+		Audio->SetBusGains(float(S.MasterPct) / 100.0f, float(S.MusicPct) / 100.0f, float(S.EffectsPct) / 100.0f);
+	}
+	// The window and the quality: never in a verification run (its command line fixes them), and at the start
+	// only when the player's settings file exists (a first start keeps what the engine chose).
+	FString ShotText;
+	const bool bVerification = FParse::Param(FCommandLine::Get(), TEXT("RenderOffScreen"))
+		|| FParse::Value(FCommandLine::Get(), TEXT("SunturnShot="), ShotText) || Probe.HasDemoReplay();
+	if (bVerification || (bFirstApply && !Probe.HasUserSettingsFile()))
+	{
+		AppliedWindowMode = S.WindowMode;
+		AppliedQuality = S.Quality;
+		return;
+	}
+	UGameUserSettings* UserSettings = UGameUserSettings::GetGameUserSettings();
+	if (UserSettings == nullptr)
+	{
+		return;
+	}
+	bool bSave = false;
+	if (S.WindowMode != AppliedWindowMode)
+	{
+		AppliedWindowMode = S.WindowMode;
+		const EWindowMode::Type Mode = (S.WindowMode == 2) ? EWindowMode::Windowed
+			: (S.WindowMode == 1) ? EWindowMode::WindowedFullscreen : EWindowMode::Fullscreen;
+		const FIntPoint Resolution = (S.WindowMode == 2) ? FIntPoint(1600, 900) : UserSettings->GetDesktopResolution();
+		if (UserSettings->GetFullscreenMode() != Mode || UserSettings->GetScreenResolution() != Resolution)
+		{
+			UserSettings->SetFullscreenMode(Mode);
+			UserSettings->SetScreenResolution(Resolution);
+			UserSettings->ApplyResolutionSettings(false);
+			bSave = true;
+			Diagnostics.Info(FString::Printf(TEXT("settings: window mode %d, %dx%d"), S.WindowMode, Resolution.X, Resolution.Y));
+		}
+	}
+	if (S.Quality != AppliedQuality)
+	{
+		AppliedQuality = S.Quality;
+		// Epic + Lumen, High + Lumen, Medium with Lumen off (the F2 table's rows 0, 1 and 3)
+		const FQualityPreset& Preset = QualityPresets[(S.Quality == 0) ? 0 : (S.Quality == 1) ? 1 : 3];
+		UserSettings->SetOverallScalabilityLevel(Preset.Level);
+		UserSettings->ApplyNonResolutionSettings();
+		if (SkyRig != nullptr)
+		{
+			SkyRig->SetLumenEnabled(Preset.bLumen);
+		}
+		QualityText = Preset.Name;
+		bSave = true;
+		Diagnostics.Info(FString::Printf(TEXT("settings: quality %s"), Preset.Name));
+	}
+	if (bSave)
+	{
+		UserSettings->SaveSettings();
+	}
 }
 
 void ASunturnDirector::ReloadData()

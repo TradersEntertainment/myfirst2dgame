@@ -832,12 +832,13 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
     if (s.took_off) {
         const bool spring = s.takeoff_kind == static_cast<std::int32_t>(st::TakeoffKind::Launch);
         const bool walked = s.takeoff_kind == static_cast<std::int32_t>(st::TakeoffKind::WalkOff);
-        air_kind_ = walked ? 1 : (spring ? 2 : 0);
+        const bool dbl = s.takeoff_kind == static_cast<std::int32_t>(st::TakeoffKind::DoubleJump);
+        air_kind_ = walked ? 1 : ((spring || dbl) ? 2 : 0);
         run_jump_ = st::smoothstep(1.2f, 3.4f, std::fabs(b.vel.x));
         air_v0_ = st::max_of(b.vel.y, 2.0f);
         fall_from_ = b.pos.y;
         takeoff_y_ = b.pos.y;
-        launch_ground_ = prev_phase_ == 0;
+        launch_ground_ = !dbl && (prev_phase_ == 0);
         launch_floor_ = prev_pos_.y;
         // (her hips as the pose had them: what they had come down to reach a planted foot goes on being taken off
         // below, and fades there; counted twice it dropped her a hand's breadth on the take-off step)
@@ -845,7 +846,10 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
         air_u_ = walked ? 0.5f : 0.0f;
         apex_steps_ = 0;
         push_steps_ = 0;
-        if (!spring && !walked) {
+        if (dbl) {
+            // Mid-air double jump: kick the opposite knee high into a fresh athletic spring leap
+            lead_ = 1 - lead_;
+        } else if (!spring && !walked) {
             // a jump off the ground: the foot that holds the ground pushes her off and trails; the free leg's knee
             // drives up and leads (and lands first). Both down (standing): both push, the one ahead leads.
             bool on0 = feet_[0].planted && !feet_[0].sliding;

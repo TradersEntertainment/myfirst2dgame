@@ -1,0 +1,2084 @@
+{
+  "version": 1,
+  "demo": "feel_lab",
+  "chapter": 4,
+  "chapter_title": "IV · PRAG — SU VE SAAT ŞEHRİ",
+  "chapter_subtitle": "Avrupa · Zaman dikişlerini arala, dört saatin ateşini Vltava’da birleştir",
+  "chapter_title_en": "IV · PRAGUE — WATER AND CLOCKS",
+  "chapter_subtitle_en": "Europe · Open the time seams, unite the fire of four clocks on the Vltava",
+  "next_chapter": "probe_chapter5",
+  "start_hour": 18.6,
+  "goal_end_hour": 20.15,
+  "look": {
+    "about": "Chapter 4 Prague — seamless 2K hand-painted watercolor rose-gold sunset canal panorama with baroque dome & astronomical clock.",
+    "fog_density_scale": 0.04,
+    "fog_color": [
+      0.8,
+      0.62,
+      0.68
+    ],
+    "sky_light_intensity": 2.25,
+    "sky_light_tint": [
+      1.0,
+      0.88,
+      0.92
+    ],
+    "exposure_bias_ev": 0.15,
+    "grade_temperature_k": 5950,
+    "grade_tint": 0.08,
+    "grade_saturation": 1.06,
+    "grade_contrast": 1.02,
+    "grade_gain": [
+      1.02,
+      0.99,
+      1.02
+    ],
+    "grade_shadow_tint": [
+      0.04,
+      0.02,
+      0.05
+    ],
+    "grade_highlight_tint": [
+      0.06,
+      0.02,
+      0.02
+    ],
+    "key_lux": 2.85,
+    "key_color": [
+      1.0,
+      0.84,
+      0.78
+    ],
+    "key_elevation_deg": 26,
+    "key_azimuth_deg": -18
+  },
+  "backdrop": [
+    {
+      "asset": "bkd_ch4_far",
+      "x": 68.0,
+      "y": -34.0,
+      "z": 80.0,
+      "width": 195.0,
+      "height": 112.0,
+      "nits": 0.94
+    },
+    {
+      "asset": "bkd_ch4_west",
+      "x": 34.0,
+      "y": -7.2,
+      "z": 17.8,
+      "width": 34.0,
+      "height": 19.0,
+      "nits": 0.92
+    },
+    {
+      "asset": "bkd_ch4_mid",
+      "x": 68.0,
+      "y": -7.2,
+      "z": 17.8,
+      "width": 34.0,
+      "height": 19.0,
+      "nits": 0.92
+    },
+    {
+      "asset": "bkd_ch4_east",
+      "x": 102.0,
+      "y": -7.2,
+      "z": 17.8,
+      "width": 34.0,
+      "height": 19.0,
+      "nits": 0.94
+    }
+  ],
+  "statics": [
+    {
+      "asset": "pk_prg_canal_water",
+      "pos": [
+        32.0,
+        -2.55,
+        0.6
+      ]
+    },
+    {
+      "asset": "pk_prg_canal_water",
+      "pos": [
+        48.0,
+        -2.55,
+        0.6
+      ]
+    },
+    {
+      "asset": "pk_prg_canal_water",
+      "pos": [
+        64.0,
+        -2.55,
+        0.6
+      ]
+    },
+    {
+      "asset": "pk_prg_canal_water",
+      "pos": [
+        80.0,
+        -2.55,
+        0.6
+      ]
+    },
+    {
+      "asset": "pk_prg_canal_water",
+      "pos": [
+        96.0,
+        -2.55,
+        0.6
+      ]
+    },
+    {
+      "asset": "pk_prg_canal_water",
+      "pos": [
+        110.0,
+        -2.55,
+        0.6
+      ]
+    },
+    {
+      "asset": "pk_prg_terrace_4m",
+      "pos": [
+        28.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        32.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        34.9,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        29.0,
+        -0.46,
+        1.14
+      ]
+    },
+    {
+      "asset": "pk_prg_mooring_posts",
+      "pos": [
+        36.9,
+        -0.46,
+        0.72
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        39.5,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        42.6,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        45.7,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        42.6,
+        -0.46,
+        1.14
+      ]
+    },
+    {
+      "asset": "pk_prg_mooring_posts",
+      "pos": [
+        47.9,
+        -0.46,
+        0.78
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        50.2,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        53.8,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_terrace_4m",
+      "pos": [
+        58.3,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        62.8,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_terrace_4m",
+      "pos": [
+        67.3,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        71.8,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        75.5,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        53.8,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        58.6,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        62.8,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        67.6,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        71.8,
+        -0.46,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_prg_mooring_posts",
+      "pos": [
+        77.8,
+        -0.46,
+        0.8
+      ]
+    },
+    {
+      "asset": "pk_prg_ramp_4m",
+      "pos": [
+        81.2,
+        -0.46,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_terrace_4m",
+      "pos": [
+        85.2,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        89.6,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_terrace_4m",
+      "pos": [
+        93.0,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        94.5,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        85.4,
+        0.14,
+        1.15
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        90.0,
+        0.14,
+        1.15
+      ]
+    },
+    {
+      "asset": "pk_prg_mooring_posts",
+      "pos": [
+        97.1,
+        0.14,
+        0.85
+      ]
+    },
+    {
+      "asset": "pk_prg_cliff_end",
+      "pos": [
+        99.7,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_bridge_arch",
+      "pos": [
+        103.2,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_terrace_4m",
+      "pos": [
+        106.0,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        101.4,
+        0.14,
+        1.16
+      ]
+    },
+    {
+      "asset": "pk_prg_balustrade",
+      "pos": [
+        105.2,
+        0.14,
+        1.16
+      ]
+    }
+  ],
+  "kit": {
+    "about": "Chapter 4 Prague interactive gas-lamps, bollards, and clock bells.",
+    "covers": [],
+    "ground_stand_in": [],
+    "ground_bed": [],
+    "pieces": [
+      {
+        "asset": "pk_bollard_a",
+        "thing": "prg_bollard_0",
+        "role": "bollard",
+        "pos": [
+          45.4,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_bollard_0.top",
+        "marks": [
+          {
+            "point": "prg_bollard_0.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_b",
+        "thing": "prg_1",
+        "role": "post",
+        "pos": [
+          50.8,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_1.bar",
+        "marks": [
+          {
+            "point": "prg_1.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "prg_1.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "prg_1.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "prg_1",
+        "role": "lantern",
+        "pos": [
+          50.8,
+          1.94,
+          0.35
+        ],
+        "point": "prg_1.port",
+        "marks": [
+          {
+            "point": "prg_1.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_b",
+        "thing": "prg_bollard_1",
+        "role": "bollard",
+        "pos": [
+          53.6,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_bollard_1.top",
+        "marks": [
+          {
+            "point": "prg_bollard_1.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_a",
+        "thing": "prg_2",
+        "role": "post",
+        "pos": [
+          56.4,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_2.bar",
+        "marks": [
+          {
+            "point": "prg_2.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "prg_2.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "prg_2.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "prg_2",
+        "role": "lantern",
+        "pos": [
+          56.4,
+          1.94,
+          0.35
+        ],
+        "point": "prg_2.port",
+        "marks": [
+          {
+            "point": "prg_2.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_c",
+        "thing": "prg_3",
+        "role": "post",
+        "pos": [
+          60.4,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_3.bar",
+        "marks": [
+          {
+            "point": "prg_3.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "prg_3.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "prg_3.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "prg_3",
+        "role": "lantern",
+        "pos": [
+          60.4,
+          1.94,
+          0.35
+        ],
+        "point": "prg_3.port",
+        "marks": [
+          {
+            "point": "prg_3.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_gallows_bell",
+        "thing": "prg_bell_1",
+        "role": "gallows",
+        "pos": [
+          63.6,
+          -0.46,
+          0.35
+        ]
+      },
+      {
+        "asset": "pk_bell",
+        "thing": "prg_bell_1",
+        "role": "bell",
+        "pos": [
+          63.0,
+          2.32,
+          0.35
+        ],
+        "point": "prg_bell_1.bell",
+        "marks": [
+          {
+            "point": "prg_bell_1.bell",
+            "at": [
+              -0.0025,
+              -0.3196,
+              -0.1202
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_plain_a",
+        "thing": "prg_4",
+        "role": "post",
+        "pos": [
+          65.4,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_4.bar",
+        "marks": [
+          {
+            "point": "prg_4.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "prg_4",
+        "role": "lantern",
+        "pos": [
+          65.4,
+          1.94,
+          0.35
+        ],
+        "point": "prg_4.port",
+        "marks": [
+          {
+            "point": "prg_4.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_c",
+        "thing": "prg_bollard_2",
+        "role": "bollard",
+        "pos": [
+          68.0,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_bollard_2.top",
+        "marks": [
+          {
+            "point": "prg_bollard_2.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_b",
+        "thing": "prg_5",
+        "role": "post",
+        "pos": [
+          70.4,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_5.bar",
+        "marks": [
+          {
+            "point": "prg_5.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "prg_5.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "prg_5.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "prg_5",
+        "role": "lantern",
+        "pos": [
+          70.4,
+          1.94,
+          0.35
+        ],
+        "point": "prg_5.port",
+        "marks": [
+          {
+            "point": "prg_5.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_plain_b",
+        "thing": "prg_6",
+        "role": "post",
+        "pos": [
+          74.2,
+          -0.46,
+          0.35
+        ],
+        "point": "prg_6.bar",
+        "marks": [
+          {
+            "point": "prg_6.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "prg_6",
+        "role": "lantern",
+        "pos": [
+          74.2,
+          1.94,
+          0.35
+        ],
+        "point": "prg_6.port",
+        "marks": [
+          {
+            "point": "prg_6.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_a",
+        "thing": "prg_bollard_3",
+        "role": "bollard",
+        "pos": [
+          84.4,
+          0.14,
+          0.35
+        ],
+        "point": "prg_bollard_3.top",
+        "marks": [
+          {
+            "point": "prg_bollard_3.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_c",
+        "thing": "prg_7",
+        "role": "post",
+        "pos": [
+          86.8,
+          0.14,
+          0.35
+        ],
+        "point": "prg_7.bar",
+        "marks": [
+          {
+            "point": "prg_7.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "prg_7.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "prg_7.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_a",
+        "thing": "prg_7",
+        "role": "lantern",
+        "pos": [
+          86.8,
+          2.54,
+          0.35
+        ],
+        "point": "prg_7.port",
+        "marks": [
+          {
+            "point": "prg_7.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_gallows_bell",
+        "thing": "prg_bell_2",
+        "role": "gallows",
+        "pos": [
+          90.6,
+          0.14,
+          0.35
+        ]
+      },
+      {
+        "asset": "pk_bell",
+        "thing": "prg_bell_2",
+        "role": "bell",
+        "pos": [
+          90.0,
+          2.92,
+          0.35
+        ],
+        "point": "prg_bell_2.bell",
+        "marks": [
+          {
+            "point": "prg_bell_2.bell",
+            "at": [
+              -0.0025,
+              -0.3196,
+              -0.1202
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_bollard_c",
+        "thing": "prg_bollard_4",
+        "role": "bollard",
+        "pos": [
+          94.4,
+          0.14,
+          0.35
+        ],
+        "point": "prg_bollard_4.top",
+        "marks": [
+          {
+            "point": "prg_bollard_4.top",
+            "at": [
+              0.0,
+              0.561,
+              -0.07
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_post_full_a",
+        "thing": "prg_8",
+        "role": "post",
+        "pos": [
+          102.6,
+          0.14,
+          0.35
+        ],
+        "point": "prg_8.bar",
+        "marks": [
+          {
+            "point": "prg_8.bar",
+            "at": [
+              0.028,
+              1.4,
+              -0.15
+            ]
+          },
+          {
+            "point": "prg_8.crown",
+            "at": [
+              0.004,
+              2.56,
+              -0.026
+            ]
+          },
+          {
+            "point": "prg_8.bracket",
+            "at": [
+              0.42,
+              2.1,
+              -0.016
+            ]
+          }
+        ]
+      },
+      {
+        "asset": "pk_lantern_b",
+        "thing": "prg_8",
+        "role": "lantern",
+        "pos": [
+          102.6,
+          2.54,
+          0.35
+        ],
+        "point": "prg_8.port",
+        "marks": [
+          {
+            "point": "prg_8.port",
+            "at": [
+              0.02,
+              -0.18,
+              -0.16
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "collision": {
+    "plane_z": 0,
+    "segments": [
+      {
+        "a": [
+          26.6,
+          -6.0
+        ],
+        "b": [
+          26.6,
+          6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          26.6,
+          -0.46
+        ],
+        "b": [
+          36.0,
+          -0.46
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          36.0,
+          -6.0
+        ],
+        "b": [
+          36.0,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          36.0,
+          -6.0
+        ],
+        "b": [
+          38.4,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          36.0,
+          -8.0
+        ],
+        "b": [
+          36.0,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          38.4,
+          -8.0
+        ],
+        "b": [
+          38.4,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          38.4,
+          -6.0
+        ],
+        "b": [
+          38.4,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          38.4,
+          -0.46
+        ],
+        "b": [
+          46.8,
+          -0.46
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          46.8,
+          -6.0
+        ],
+        "b": [
+          46.8,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          46.8,
+          -6.0
+        ],
+        "b": [
+          49.1,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          46.8,
+          -8.0
+        ],
+        "b": [
+          46.8,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          49.1,
+          -8.0
+        ],
+        "b": [
+          49.1,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          49.1,
+          -6.0
+        ],
+        "b": [
+          49.1,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          49.1,
+          -0.46
+        ],
+        "b": [
+          76.6,
+          -0.46
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          76.6,
+          -6.0
+        ],
+        "b": [
+          76.6,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          76.6,
+          -6.0
+        ],
+        "b": [
+          79.2,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          76.6,
+          -8.0
+        ],
+        "b": [
+          76.6,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          79.2,
+          -8.0
+        ],
+        "b": [
+          79.2,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          79.2,
+          -6.0
+        ],
+        "b": [
+          79.2,
+          -0.46
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          79.2,
+          -0.46
+        ],
+        "b": [
+          83.2,
+          0.14
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          83.2,
+          0.14
+        ],
+        "b": [
+          95.6,
+          0.14
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          95.6,
+          -6.0
+        ],
+        "b": [
+          95.6,
+          0.14
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          95.6,
+          -6.0
+        ],
+        "b": [
+          98.6,
+          -6.0
+        ],
+        "kind": "ground",
+        "safe": false
+      },
+      {
+        "a": [
+          95.6,
+          -8.0
+        ],
+        "b": [
+          95.6,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          98.6,
+          -8.0
+        ],
+        "b": [
+          98.6,
+          -6.0
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          98.6,
+          -6.0
+        ],
+        "b": [
+          98.6,
+          0.14
+        ],
+        "kind": "wall"
+      },
+      {
+        "a": [
+          98.6,
+          0.14
+        ],
+        "b": [
+          107.2,
+          0.14
+        ],
+        "kind": "ground",
+        "safe": true
+      },
+      {
+        "a": [
+          107.2,
+          0.14
+        ],
+        "b": [
+          107.2,
+          6.0
+        ],
+        "kind": "wall"
+      }
+    ],
+    "voids": [
+      {
+        "min": [
+          36.0,
+          -6.0
+        ],
+        "max": [
+          38.4,
+          -1.85
+        ]
+      },
+      {
+        "min": [
+          46.8,
+          -6.0
+        ],
+        "max": [
+          49.1,
+          -1.85
+        ]
+      },
+      {
+        "min": [
+          76.6,
+          -6.0
+        ],
+        "max": [
+          79.2,
+          -1.85
+        ]
+      },
+      {
+        "min": [
+          95.6,
+          -6.0
+        ],
+        "max": [
+          98.6,
+          -1.75
+        ]
+      }
+    ]
+  },
+  "strike": {
+    "about": "Chapter 4 Prague 8-beacon 4-color puzzle.",
+    "start": [
+      42.6,
+      -0.46
+    ],
+    "points": [
+      {
+        "id": "prg_bollard_0.top",
+        "kind": "iron",
+        "at": [
+          45.4,
+          0.14
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "prg_1.bar",
+        "kind": "iron",
+        "at": [
+          50.8,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_1.port",
+        "kind": "port",
+        "at": [
+          50.8,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 0
+      },
+      {
+        "id": "prg_1.crown",
+        "kind": "iron",
+        "at": [
+          50.8,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_1.bracket",
+        "kind": "iron",
+        "at": [
+          51.25,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_bollard_1.top",
+        "kind": "iron",
+        "at": [
+          53.6,
+          0.14
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "prg_2.bar",
+        "kind": "iron",
+        "at": [
+          56.4,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_2.port",
+        "kind": "port",
+        "at": [
+          56.4,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 1
+      },
+      {
+        "id": "prg_2.crown",
+        "kind": "iron",
+        "at": [
+          56.4,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_2.bracket",
+        "kind": "iron",
+        "at": [
+          56.85,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_3.bar",
+        "kind": "iron",
+        "at": [
+          60.4,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_3.port",
+        "kind": "port",
+        "at": [
+          60.4,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 2
+      },
+      {
+        "id": "prg_3.crown",
+        "kind": "iron",
+        "at": [
+          60.4,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_3.bracket",
+        "kind": "iron",
+        "at": [
+          60.85,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_bell_1.bell",
+        "kind": "bell",
+        "at": [
+          63.0,
+          2.04
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "bronze"
+      },
+      {
+        "id": "prg_4.bar",
+        "kind": "iron",
+        "at": [
+          65.4,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_4.port",
+        "kind": "port",
+        "at": [
+          65.4,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 3
+      },
+      {
+        "id": "prg_bollard_2.top",
+        "kind": "iron",
+        "at": [
+          68.0,
+          0.14
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "prg_5.bar",
+        "kind": "iron",
+        "at": [
+          70.4,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_5.port",
+        "kind": "port",
+        "at": [
+          70.4,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 4
+      },
+      {
+        "id": "prg_5.crown",
+        "kind": "iron",
+        "at": [
+          70.4,
+          2.14
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_5.bracket",
+        "kind": "iron",
+        "at": [
+          70.85,
+          1.64
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_6.bar",
+        "kind": "iron",
+        "at": [
+          74.2,
+          0.94
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_6.port",
+        "kind": "port",
+        "at": [
+          74.2,
+          1.74
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 5
+      },
+      {
+        "id": "prg_bollard_3.top",
+        "kind": "iron",
+        "at": [
+          84.4,
+          0.74
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "prg_7.bar",
+        "kind": "iron",
+        "at": [
+          86.8,
+          1.54
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_7.port",
+        "kind": "port",
+        "at": [
+          86.8,
+          2.34
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 6
+      },
+      {
+        "id": "prg_7.crown",
+        "kind": "iron",
+        "at": [
+          86.8,
+          2.74
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_7.bracket",
+        "kind": "iron",
+        "at": [
+          87.25,
+          2.24
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_bell_2.bell",
+        "kind": "bell",
+        "at": [
+          90.0,
+          2.64
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "bronze"
+      },
+      {
+        "id": "prg_bollard_4.top",
+        "kind": "iron",
+        "at": [
+          94.4,
+          0.74
+        ],
+        "sweep": true,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.1,
+        "material": "iron"
+      },
+      {
+        "id": "prg_8.bar",
+        "kind": "iron",
+        "at": [
+          102.6,
+          1.54
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_8.port",
+        "kind": "port",
+        "at": [
+          102.6,
+          2.34
+        ],
+        "sweep": true,
+        "plant": false,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "glass",
+        "lamp": 7
+      },
+      {
+        "id": "prg_8.crown",
+        "kind": "iron",
+        "at": [
+          102.6,
+          2.74
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      },
+      {
+        "id": "prg_8.bracket",
+        "kind": "iron",
+        "at": [
+          103.05,
+          2.24
+        ],
+        "sweep": false,
+        "plant": true,
+        "patch": 0.12,
+        "half_width": 0.05,
+        "material": "iron"
+      }
+    ],
+    "lamps": [
+      {
+        "id": "prg_1",
+        "flame": [
+          50.8,
+          1.74
+        ],
+        "lit": true,
+        "hour": 375,
+        "kindled": 1,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "prg_2",
+        "flame": [
+          56.4,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          300,
+          599
+        ]
+      },
+      {
+        "id": "prg_3",
+        "flame": [
+          60.4,
+          1.74
+        ],
+        "lit": true,
+        "hour": 1110,
+        "kindled": 0,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "prg_4",
+        "flame": [
+          65.4,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          960,
+          1259
+        ]
+      },
+      {
+        "id": "prg_5",
+        "flame": [
+          70.4,
+          1.74
+        ],
+        "lit": true,
+        "hour": 270,
+        "kindled": 0,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "prg_6",
+        "flame": [
+          74.2,
+          1.74
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          240,
+          299
+        ]
+      },
+      {
+        "id": "prg_7",
+        "flame": [
+          86.8,
+          2.34
+        ],
+        "lit": true,
+        "hour": 690,
+        "kindled": 0,
+        "takes": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "id": "prg_8",
+        "flame": [
+          102.6,
+          2.34
+        ],
+        "lit": false,
+        "hour": -1,
+        "kindled": 0,
+        "takes": [
+          600,
+          959
+        ]
+      }
+    ],
+    "living": [
+      {
+        "id": "pigeon",
+        "at": [
+          62.0,
+          -0.34
+        ],
+        "radius": 0.12
+      }
+    ],
+    "pigeon": {
+      "path": [
+        59.8,
+        64.6
+      ],
+      "speed": 0.34,
+      "pause_steps": 80
+    }
+  },
+  "lab": {
+    "strip": {
+      "start": [
+        42.6,
+        -0.46
+      ],
+      "zone1": [
+        26.6,
+        49.1
+      ],
+      "zone2_x1": 79.2,
+      "zone3_x1": 107.2,
+      "gap": [
+        46.8,
+        49.1
+      ],
+      "reach": [
+        95.6,
+        98.6
+      ],
+      "gap_top_y": 0.14,
+      "gap_low_y": -0.46,
+      "camera_x": [
+        35.0,
+        100.5
+      ]
+    },
+    "camera": {
+      "distance": 16.0,
+      "zone_distance": 12.8,
+      "height": 2.38,
+      "target_height": 1.92,
+      "fov_v": 25.4,
+      "look_walk": 1.2,
+      "look_run": 2.4,
+      "smooth_s": 0.28,
+      "fstop": 0.85,
+      "sensor_mm": 138
+    }
+  },
+  "texts": {
+    "title": "His laboratuvarı — hareket denemesi",
+    "title_en": "Feel lab — movement test",
+    "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
+    "not_game_en": "A test rig, not the look of the game.",
+    "help": [
+      "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
+    ],
+    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
+    "preset_changed": "ayar seçildi",
+    "preset_changed_en": "setting chosen",
+    "zone2": "Bölge 2",
+    "zone2_en": "Zone 2",
+    "zone3": "Bölge 3",
+    "zone3_en": "Zone 3",
+    "camera_zone": "kamera 15 m (aksiyon bölgesi)",
+    "camera_zone_en": "camera 15 m (action zone)",
+    "replay": "kayıt oynatılıyor — dokunma",
+    "replay_en": "a record is playing — hands off",
+    "recording": "oturum kaydediliyor",
+    "recording_en": "the session is being recorded"
+  },
+  "looks": {
+    "body": "#F4F0E9",
+    "body_far": "#DCD6CC",
+    "coat": "#7F8791",
+    "pole": "#8B6F4E",
+    "brass": "#C8A050",
+    "chalk": "#CFC9BD",
+    "iron": "#5E5A55",
+    "glass": "#E9EEF0",
+    "polish": "#9A7840",
+    "pigeon": "#8E8C8F",
+    "dark": "#4A423A",
+    "scarf": "#922B2F"
+  }
+}

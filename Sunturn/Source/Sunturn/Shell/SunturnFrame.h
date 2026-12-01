@@ -55,7 +55,13 @@ struct FSunturnInput
 	bool bNavRightPressed = false;  // right arrow / d-pad right ("next")
 	bool bNavUpPressed = false;     // up arrow / d-pad up ("play all")
 	bool bNavDownPressed = false;   // down arrow / d-pad down ("floor")
-	bool bConfirmPressed = false;   // Enter (edge); the page plays on Enter or on bJumpPressed
+	bool bConfirmPressed = false;   // Enter (edge); confirms menu items / starts from title
+	bool bSwitchChapter = false;    // N / F6 (edge): cycle chapters I -> II -> III -> IV -> V -> I
+	bool bBookPressed = false;      // B / Tab (edge): toggle Book of Hours (Saat Defteri & World Atlas)
+	bool bLokumCallPressed = false; // Q / pad Y (edge): call Lokum for musical chime & guiding firefly hint
+	bool bDioramaPressed = false;   // E / V (edge): part Living Diorama building or step into Z-depth sanctuary!
+	bool bMenuEscapePressed = false;// Esc (edge): routed to pause/menu overlay in live game (quits only on quit item)
+	int32 MenuChapterChoice = 0;    // 1..5 (edge): direct chapter jump while Title / Book / Pause menu is open
 	// The lab's move (ACTION 2.2): the raw stick (no per-axis deadzone; the lab's portable
 	// stdemo::StickShaper applies the circular 0.30 deadzone, the length clamp and the 3-step blowback
 	// filter) and the keyboard's -1 / 0 / +1, kept apart so the filter never touches a key.
@@ -260,6 +266,28 @@ struct FSunturnBodyState
 	TArray<FString> BoneNames;         // the lab's order (her rest file's: parents first)
 	FSunturnVecS Pelvis;               // where her pelvis bone's head is (S, metres)
 	TArray<FSunturnQuatS> Deltas;      // per bone of BoneNames, its change from rest (S)
+	bool bStaffShown = false;          // 3D clock staff locked inside live hand palm(s)
+	bool bStaffLeftHand = false;       // true when left hand grips the staff
+	bool bStaffRightHand = true;       // true when right hand grips the staff
+	FString StaffAssetId;              // gen_manifest.json "meshes" id (pk_staff_r3)
+	FSunturnVecS StaffDir = FSunturnVecS(0.0f, 1.0f, 0.0f);   // unit direction grip -> lantern tip (S)
+	// Real animation controller inputs (sampled from FeelLab every tick; presentation only).
+	float DeltaSeconds = 0.0f;
+	FSunturnVecS FeetPos;
+	float SpeedX = 0.0f;
+	float VelY = 0.0f;
+	float RunSpeed = 6.0f;
+	int32 Facing = 1;
+	bool bGrounded = true;
+	bool bMantling = false;
+	bool bRolling = false;
+	bool bVoidFalling = false;
+	int32 DoubleJumpSteps = 0;
+	bool bLandingRecovery = false;
+	bool bHardLanding = false;
+	bool bStriking = false;
+	int32 StrikeStep = 0;
+	bool bPlantOrVault = false;
 };
 
 // ---------------------------------------------------------------------------------------------

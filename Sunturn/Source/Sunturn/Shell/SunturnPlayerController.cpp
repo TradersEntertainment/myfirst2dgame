@@ -327,10 +327,11 @@ void ASunturnPlayerController::PlayerTick(float DeltaTime)
 
 void ASunturnPlayerController::PollInput()
 {
-	// ---- Esc: the director ends the game (the same engine quit as the unattended runs) ----
+	// ---- Esc: routed to in-game Pause/Menu in live chapters; quits cleanly when outside menu or on Quit ----
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
 		bEscapePressed = true;
+		Pending.bMenuEscapePressed = true;
 	}
 
 	// ---- read the keys: A/D, arrows, left stick, triggers, shoulders, Shift, Tab, wheel, E, Q ----
@@ -526,26 +527,31 @@ void ASunturnPlayerController::PollInput()
 	}
 	if (!bReplayKeys)
 	{
-		// The blind choices 1-5 (1 / 2 run-up, 3 / 4 / 5 jump length), the rumble page and its
-		// navigation (never part of a record's input; a choice is recorded as a retune).
-		if (WasInputKeyJustPressed(EKeys::One)) { Pending.PresetPressed = 1; }
-		if (WasInputKeyJustPressed(EKeys::Two)) { Pending.PresetPressed = 2; }
-		if (WasInputKeyJustPressed(EKeys::Three)) { Pending.PresetPressed = 3; }
-		if (WasInputKeyJustPressed(EKeys::Four)) { Pending.PresetPressed = 4; }
-		if (WasInputKeyJustPressed(EKeys::Five)) { Pending.PresetPressed = 5; }
+		// Menu chapter direct selection (1-5) across all 5 countries!
+		if (WasInputKeyJustPressed(EKeys::One))   { Pending.MenuChapterChoice = 1; }
+		if (WasInputKeyJustPressed(EKeys::Two))   { Pending.MenuChapterChoice = 2; }
+		if (WasInputKeyJustPressed(EKeys::Three)) { Pending.MenuChapterChoice = 3; }
+		if (WasInputKeyJustPressed(EKeys::Four))  { Pending.MenuChapterChoice = 4; }
+		if (WasInputKeyJustPressed(EKeys::Five))  { Pending.MenuChapterChoice = 5; }
 		if (WasInputKeyJustPressed(EKeys::T) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) { Pending.bToggleRumblePage = true; }
-		if (WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)) { Pending.bNavLeftPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)) { Pending.bNavRightPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::Up) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up)) { Pending.bNavUpPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::Down) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)) { Pending.bNavDownPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::Enter)) { Pending.bConfirmPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::A) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)) { Pending.bNavLeftPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::D) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)) { Pending.bNavRightPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Up) || WasInputKeyJustPressed(EKeys::W) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up)) { Pending.bNavUpPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Down) || WasInputKeyJustPressed(EKeys::S) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)) { Pending.bNavDownPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Enter) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)) { Pending.bConfirmPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::N) || WasInputKeyJustPressed(EKeys::F6)) { Pending.bSwitchChapter = true; }
+		if (WasInputKeyJustPressed(EKeys::B) || WasInputKeyJustPressed(EKeys::Tab)) { Pending.bBookPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Q) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)) { Pending.bLokumCallPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::V)) { Pending.bDioramaPressed = true; }
 	}
 
-	// ---- shell keys (edges are kept until the director consumes them) ----
+	// ---- shell debug keys (non-shipping builds only: B-002) ----
+#if !UE_BUILD_SHIPPING
 	if (WasInputKeyJustPressed(EKeys::F1)) { Pending.bToggleOverlay = true; }
 	if (WasInputKeyJustPressed(EKeys::F2)) { Pending.bCycleQuality = true; }
 	if (WasInputKeyJustPressed(EKeys::F5)) { Pending.bReloadData = true; }
 	if (WasInputKeyJustPressed(EKeys::F9)) { Pending.bWriteReport = true; }
+#endif
 }
 
 bool ASunturnPlayerController::ConsumeEscape()
@@ -675,6 +681,12 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
 	Pending.bNavUpPressed = false;
 	Pending.bNavDownPressed = false;
 	Pending.bConfirmPressed = false;
+	Pending.bSwitchChapter = false;
+	Pending.bBookPressed = false;
+	Pending.bLokumCallPressed = false;
+	Pending.bDioramaPressed = false;
+	Pending.bMenuEscapePressed = false;
+	Pending.MenuChapterChoice = 0;
 	// The latch has been seen once; from now on the key's real level decides.
 	bInteractLatch = false;
 	bCompanionLatch = false;

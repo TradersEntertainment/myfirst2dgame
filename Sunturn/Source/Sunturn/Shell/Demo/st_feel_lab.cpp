@@ -650,9 +650,9 @@ Strip default_strip() {
     s.blocks.push_back(block(41.2f, 42.2f, 1.5f, 1.74f, c, true));       // R: across the reach (2.3 m)
     s.blocks.push_back(block(45.8f, 47.0f, -6.0f, 0.14f, c, true));      // S: a 0.6 m step block
     s.blocks.push_back(block(47.0f, 48.0f, -6.0f, 1.14f, c, true));      // H: the 1.6 m drop
-    s.blocks.push_back(block(48.0f, 50.2f, -6.0f, -0.46f, c, true));     // floor
-    s.blocks.push_back(block(50.2f, 51.4f, -6.0f, -0.46f, StripLook::Foothold, true));   // the foothold
-    s.blocks.push_back(block(51.4f, 52.4f, -8.0f, -6.0f, StripLook::Void, false));       // the channel floor
+    s.blocks.push_back(block(48.0f, 48.6f, -6.0f, -0.46f, c, true));     // floor
+    s.blocks.push_back(block(48.6f, 49.8f, -6.0f, -0.46f, StripLook::Foothold, true));   // the foothold
+    s.blocks.push_back(block(49.8f, 52.4f, -8.0f, -6.0f, StripLook::Void, false));       // 2.6 m chasm floor
     s.blocks.push_back(block(52.4f, 93.0f, -6.0f, -0.46f, c, true));     // zones 2 and 3: flat floor
     s.blocks.push_back(block(103.0f, 103.6f, -6.0f, 6.0f, c, false));    // east end wall (pass M: moved from x 93 to 103)
     // Zone 2 (iron, phase B): the posts, bollards, bell and signs are strike points (build_zone2_world;
@@ -673,7 +673,9 @@ Strip default_strip() {
     // terrace's height 3.6 m from its lip that only a perfect vault reaches in flight (ACTION 8.1: "his bench on
     // the landing"). The lower landing lies more than 0.30 m under the upper lip, so an ordinary vault that comes
     // down on it never mantles up. Walkers hop the 0.25 m and 0.6 m blocks.
-    s.blocks.push_back(block(93.0f, 103.0f, -6.0f, -0.46f, c, true));    // the street on to the moved wall
+    s.blocks.push_back(block(93.0f, 97.5f, -6.0f, -0.46f, c, true));     // east street before vault chasm
+    s.blocks.push_back(block(97.5f, 100.5f, -8.0f, -6.0f, StripLook::Void, false));      // 3.0 m east vault chasm
+    s.blocks.push_back(block(100.5f, 103.0f, -6.0f, -0.46f, c, true));   // east street after vault chasm
     s.blocks.push_back(block(93.5f, 97.5f, -0.46f, 0.14f, c, true));     // V: the take-off terrace
     s.blocks.push_back(block(100.5f, 101.1f, -0.46f, -0.21f, c, true));  // V: the lower landing
     s.blocks.push_back(block(101.1f, 103.0f, -0.46f, 0.14f, c, true));   // V: the upper landing (to the wall)
@@ -861,11 +863,15 @@ void build_strip_collision(Strip& s) {
             }
         }
     }
-    // The void: the channel between the foothold and zone 2, below the floor.
-    st::CollisionBox v;
-    v.lo = st::Vec2{51.4f, -6.0f};
-    v.hi = st::Vec2{52.4f, -0.6f};
-    s.collision.voids.push_back(v);
+    // The voids: real chasms where walking off drops Lale visibly into the abyss before respawn.
+    st::CollisionBox v1;
+    v1.lo = st::Vec2{49.8f, -6.0f};
+    v1.hi = st::Vec2{52.4f, -1.9f};
+    s.collision.voids.push_back(v1);
+    st::CollisionBox v2;
+    v2.lo = st::Vec2{97.5f, -6.0f};
+    v2.hi = st::Vec2{100.5f, -1.9f};
+    s.collision.voids.push_back(v2);
 }
 
 bool collision_equal(const st::Collision& a, const st::Collision& b, std::string& why) {
@@ -1930,6 +1936,9 @@ void FeelLab::reset_world() {
     sev_count_ = 0;
     sev_dropped_ = 0;
     cue_count_ = 0;
+    refuse_hint_steps_ = 0;
+    refuse_lamp_ = -1;
+    dj_burst_steps_ = 0;
 }
 
 void FeelLab::set_strip(const Strip& strip) {
@@ -2145,6 +2154,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
             returned = true;
         } else {
             st::step_body(body_, lab_detail::body_input(in), tuning_, strip_.collision, ev);
+            apply_updraft();
         }
         if (trace_ != nullptr) {
             st::append_body_trace(*trace_, body_, lab_detail::body_input(in), ev);
@@ -2212,6 +2222,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
                 st::BodyInput fin = bin;
                 st::strike_filter_input(strike_, fin);
                 st::step_body(body_, fin, tuning_, strip_.collision, ev);
+                apply_updraft();
                 st::step_strike(strike_, body_, fin, tuning_, strike_p_, world_, ev, strike_events_, &strip_.collision);
                 st::step_breath(breath_, body_, ev, strike_events_, strike_, tuning_.p, strike_p_, breath_events_);
                 if (held_cap_bonus_ > 0.0f) body_.run_cap_bonus = st::max_of(held_cap_bonus_, body_.run_cap_bonus);
@@ -2333,6 +2344,17 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
     }
     if (preset_flash_steps_ > 0) {
         --preset_flash_steps_;
+    }
+    if (dj_burst_steps_ > 0 && !(strike_on_ && fb_out_.frozen)) {
+        --dj_burst_steps_;
+    }
+    for (std::int32_t i = 0; i < ev.count; ++i) {
+        const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
+        if (e.kind == st::BodyEventKind::TookOff &&
+            e.detail == static_cast<std::uint8_t>(st::TakeoffKind::DoubleJump)) {
+            dj_burst_steps_ = 36;
+            dj_burst_pos_ = e.at;
+        }
     }
     const bool living = figure_style_ == LabFigureStyle::Living;   // pass L: which drawing (the body above is the same)
     if (returned) {
@@ -2527,6 +2549,13 @@ void FeelLab::measure_strike(const LabInput& in, std::int32_t prev_phase, bool r
                 ++m.contacts[static_cast<std::size_t>(st::StrikeContact::Refused)];
                 if (m.first_contact_step < 0) m.first_contact_step = now;
                 if (m.first_lamp_step < 0) m.first_lamp_step = now;
+                if (e.point >= 0 && static_cast<std::size_t>(e.point) < world_.points.size()) {
+                    const std::int32_t li = world_.points[static_cast<std::size_t>(e.point)].lamp;
+                    if (li >= 0) {
+                        refuse_lamp_ = li;
+                        refuse_hint_steps_ = 540;   // show immediately for 4.5 s
+                    }
+                }
                 break;
             case st::StrikeEventKind::Cap: ++m.caps; break;
             case st::StrikeEventKind::PutOut: ++m.put_outs; break;
@@ -2638,8 +2667,8 @@ void FeelLab::measure_step(const LabInput& in, const st::BodyEvents& ev, bool re
         switch (e.kind) {
             case st::BodyEventKind::TookOff: {
                 const st::TakeoffKind k = static_cast<st::TakeoffKind>(e.detail);
-                if (k == st::TakeoffKind::Jump || k == st::TakeoffKind::CoyoteJump) {
-                    if (k == st::TakeoffKind::Jump) {
+                if (k == st::TakeoffKind::Jump || k == st::TakeoffKind::CoyoteJump || k == st::TakeoffKind::DoubleJump) {
+                    if (k == st::TakeoffKind::Jump || k == st::TakeoffKind::DoubleJump) {
                         ++m.jumps;
                     } else {
                         ++m.coyote_jumps;
@@ -3356,7 +3385,9 @@ void FeelLab::advance_motion(const st::BodyEvents& ev) {
     for (std::int32_t i = 0; i < ev.count; ++i) {
         const st::BodyEvent& e = ev.items[static_cast<std::size_t>(i)];
         if (e.kind == st::BodyEventKind::TookOff &&
-            (e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Jump) || e.detail == static_cast<std::uint8_t>(st::TakeoffKind::CoyoteJump))) {
+            (e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Jump) ||
+             e.detail == static_cast<std::uint8_t>(st::TakeoffKind::CoyoteJump) ||
+             e.detail == static_cast<std::uint8_t>(st::TakeoffKind::DoubleJump))) {
             m.takeoff_squash = takeoff_squash;
             if (e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Jump)) puff(e.at, 0.45f, 0.5f * away);
         } else if (e.kind == st::BodyEventKind::Landed) {
@@ -3405,10 +3436,18 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     } else if (speed > 0.1f) {
         look_target = f * cp.look_walk;
     }
-    // ACTION 6.3: re-centre on landing, never follow the arc.
+    // Smooth responsive vertical framing: re-centre on landing, and gently track high jumps or chasm drops
     float frame_y = cam_y_;
-    if (b.phase == st::BodyPhase::Grounded || b.phase == st::BodyPhase::Roll) {
+    if (b.phase == st::BodyPhase::Grounded || b.phase == st::BodyPhase::Roll || b.phase == st::BodyPhase::Mantle) {
         frame_y = b.pos.y;
+    } else if (b.phase == st::BodyPhase::VoidCut) {
+        frame_y = st::max_of(b.pos.y + 0.5f, -2.0f);
+    } else if (b.phase == st::BodyPhase::Airborne) {
+        if (b.pos.y > cam_y_ + 0.85f) {
+            frame_y = b.pos.y - 0.85f;
+        } else if (b.pos.y < cam_y_ - 0.35f) {
+            frame_y = st::max_of(b.pos.y + 0.35f, -2.0f);
+        }
     }
     // pass M-2 (6.3): in a breath of three links or more the frame rises to hold her apex (switchable off)
     const bool breath_cam = strike_on_ && breath_style_ == LabBreathStyle::On && breath_camera_;
@@ -3472,16 +3511,21 @@ void hang(LabPart& p, st::Vec2 pivot, float drop, float angle, float z) {
 }
 
 // The hour's colour (R7.2: the collar shows the band of the flame's hour), linear.
+// Vivid, unmistakably distinct jewel-tone light signatures per hour band so players can immediately distinguish
+// Morning (05:00-09:59 Sky-Cyan) vs Sunset/Evening (16:00-20:59 Deep Amber) vs Noon (10:00-15:59 Solar Gold)
+// vs Pre-Dawn (04:00-04:59 Mystical Violet) vs Night (21:00-03:59 Moon Emerald) at a single glance!
 void hour_colour(std::int32_t hour_min, float& r, float& g, float& b) {
     const std::int32_t h = hour_min < 0 ? 0 : (hour_min / 60) % 24;
     if (h >= 21 || h < 4) {
-        r = 0.55f; g = 0.62f; b = 1.0f;     // night: silver-blue
+        r = 0.12f; g = 1.00f; b = 0.62f;     // night: vivid moon emerald-teal (#1FFFA0)
+    } else if (h < 5) {
+        r = 0.62f; g = 0.30f; b = 1.00f;     // pre-dawn: vivid mystical violet-lavender (#9E4DFF)
     } else if (h < 10) {
-        r = 1.0f; g = 0.72f; b = 0.55f;     // morning: pale rose-gold
+        r = 0.10f; g = 0.85f; b = 1.00f;     // morning/dawn: vivid luminous morning sky-cyan (#1AD9FF)
     } else if (h < 16) {
-        r = 1.0f; g = 0.90f; b = 0.70f;     // day: white-gold
+        r = 1.00f; g = 0.90f; b = 0.14f;     // midday/day: radiant solar gold (#FFE624)
     } else {
-        r = 1.0f; g = 0.50f; b = 0.18f;     // evening: deep amber
+        r = 1.00f; g = 0.36f; b = 0.05f;     // evening/sunset: rich deep sunset amber-orange (#FF5C0D)
     }
 }
 
@@ -3660,7 +3704,13 @@ void FeelLab::step_goal(const LabInput& in, bool returned, bool frozen) {
     // presentation clocks
     g.dusk = g.stage == GoalStage::Done ? st::min_of(g.dusk + 1, lab_goal_dusk_steps) : st::max_of(g.dusk - 1, 0);
     if (g.ring_left > 0 && !frozen) --g.ring_left;
-    // the hint: a counted, unlit lamp within reach that her pole cannot light now, for 60 s
+    if (refuse_hint_steps_ > 0 && !frozen) --refuse_hint_steps_;
+    if (refuse_lamp_ >= 0 && static_cast<std::size_t>(refuse_lamp_) < world_.lamps.size() &&
+        world_.lamps[static_cast<std::size_t>(refuse_lamp_)].lit) {
+        refuse_hint_steps_ = 0;
+        refuse_lamp_ = -1;
+    }
+    // the hint: responsive feedback near an unlit lamp (instant on refusal, 1.5 s on dead-end, 3 s on wrong/no flame)
     std::int32_t lamp_near = -1;
     float best = lab_goal_hint_reach;
     GoalHint kind = GoalHint::None;
@@ -3689,17 +3739,38 @@ void FeelLab::step_goal(const LabInput& in, bool returned, bool frozen) {
         g.near_lamp = lamp_near;
         g.near_steps = 1;
     }
-    g.hint = (lamp_near >= 0 && g.near_steps >= lab_goal_hint_steps) ? kind : GoalHint::None;
+    const std::int32_t wait_steps = (kind == GoalHint::HourGone) ? 180 : 360;
+    g.hint = (lamp_near >= 0 && g.near_steps >= wait_steps) ? kind : GoalHint::None;
 }
 
 void FeelLab::goal_lines(std::vector<std::string>& out) const {
     out.clear();
     if (!strike_on_ || goal_.total <= 0) return;
     const std::string dot = " \xC2\xB7 ";
+    if (language_ == 1) {
+        // English only (set_language(1)); the Turkish lines below stay as they were.
+        if (goal_.stage == GoalStage::Done) {
+            out.push_back("All lit" + dot + goal_clock_text(goal_.clock_steps));
+            out.push_back("Best " + goal_clock_text(static_cast<std::uint32_t>(st::max_of(goal_.best_steps, 0))));
+            out.push_back("Hold R: again");
+            return;
+        }
+        std::string n;
+        st::append_int(n, goal_.lit);
+        n += " / ";
+        st::append_int(n, goal_.total);
+        std::string line_en = "Lamps " + n;
+        if (goal_.stage == GoalStage::Running) line_en += dot + goal_clock_text(goal_.clock_steps);
+        out.push_back(line_en);
+        if (goal_.best_steps >= 0) {
+            out.push_back("Best " + goal_clock_text(static_cast<std::uint32_t>(goal_.best_steps)));
+        }
+        return;
+    }
     if (goal_.stage == GoalStage::Done) {
         out.push_back("Hepsi yand\xC4\xB1" + dot + goal_clock_text(goal_.clock_steps));
         out.push_back("En iyi" + dot + "Best " + goal_clock_text(static_cast<std::uint32_t>(st::max_of(goal_.best_steps, 0))));
-        out.push_back("E: yeniden" + dot + "E: again");
+        out.push_back("R (bas\xC4\xB1l\xC4\xB1 tut): yeniden" + dot + "Hold R: again");
         return;
     }
     std::string a;
@@ -3715,36 +3786,109 @@ void FeelLab::goal_lines(std::vector<std::string>& out) const {
 }
 
 bool FeelLab::goal_hint(std::string& text, st::Vec3& at) const {
-    if (!strike_on_ || goal_.hint == GoalHint::None || goal_.near_lamp < 0 ||
+    if (!strike_on_) return false;
+    const std::string dot = " \xC2\xB7 ";
+    auto hhmm = [](std::int32_t m) {
+        std::string s;
+        if (m / 60 < 10) s += '0';
+        st::append_int(s, m / 60);
+        s += ':';
+        if (m % 60 < 10) s += '0';
+        st::append_int(s, m % 60);
+        return s;
+    };
+    auto band_label_tr = [](std::int32_t m) -> std::string {
+        const std::int32_t h = m < 0 ? 0 : (m / 60) % 24;
+        if (h >= 21 || h < 4) return "gece ate\xC5\x9Fi (ye\xC5\x9Fil)";
+        if (h < 5)            return "\xC5\x9F""afak \xC3\xB6ncesi (mor)";
+        if (h < 10)           return "sabah ate\xC5\x9Fi (mavi)";
+        if (h < 16)           return "\xC3\xB6\xC4\x9Fle g\xC3\xBCne\xC5\x9Fi (alt\xC4\xB1n)";
+        return "ak\xC5\x9F" "am ate\xC5\x9Fi (kehribar)";
+    };
+    // English (set_language(1)): the band with its colour, and the flame to take for it
+    auto band_label_en = [](std::int32_t m) -> std::string {
+        const std::int32_t h = m < 0 ? 0 : (m / 60) % 24;
+        if (h >= 21 || h < 4) return "night (green)";
+        if (h < 5)            return "pre-dawn (violet)";
+        if (h < 10)           return "morning (blue)";
+        if (h < 16)           return "noon (gold)";
+        return "evening (amber)";
+    };
+    auto band_flame_en = [](std::int32_t m) -> std::string {
+        const std::int32_t h = m < 0 ? 0 : (m / 60) % 24;
+        if (h >= 21 || h < 4) return "a green flame";
+        if (h < 5)            return "a violet flame";
+        if (h < 10)           return "a blue flame";
+        if (h < 16)           return "a gold flame";
+        return "an amber flame";
+    };
+    const bool en = language_ == 1;
+    if (refuse_hint_steps_ > 0 && refuse_lamp_ >= 0 && static_cast<std::size_t>(refuse_lamp_) < world_.lamps.size()) {
+        const st::StrikeLamp& l = world_.lamps[static_cast<std::size_t>(refuse_lamp_)];
+        const std::string w = hhmm(st::max_of(l.takes_from_min, 0)) + "-" + hhmm(st::max_of(l.takes_to_min, 0));
+        if (en) {
+            text = w + " " + band_label_en(l.takes_from_min) + " only" + dot + "Right-click to snuff, take " + band_flame_en(l.takes_from_min);
+        } else {
+            text = w + " " + band_label_tr(l.takes_from_min) + " ister" + dot + "Sa\xC4\x9F t\xC4\xB1kla s\xC3\xB6nd\xC3\xBCr, ayn\xC4\xB1 renk fenerden al";
+        }
+        at = st::Vec3{l.flame.x, l.flame.y + 0.72f, zone2_z};
+        return true;
+    }
+    if (goal_.hint == GoalHint::None || goal_.near_lamp < 0 ||
         static_cast<std::size_t>(goal_.near_lamp) >= world_.lamps.size()) {
         return false;
     }
     const st::StrikeLamp& l = world_.lamps[static_cast<std::size_t>(goal_.near_lamp)];
-    const std::string dot = " \xC2\xB7 ";
     if (goal_.hint == GoalHint::TakeFirst) {
-        text = "Direk s\xC3\xB6n\xC3\xBCk: yanan bir lambadan al" + dot + "The pole is out: take from a lit lamp";
+        if (en) {
+            text = "Staff unlit: left-click a lit lamp to take its flame";
+        } else {
+            text = "Asa s\xC3\xB6n\xC3\xBCk: yanan bir fenerden sol t\xC4\xB1kla ate\xC5\x9F al";
+        }
     } else if (goal_.hint == GoalHint::WantsHour) {
-        auto hhmm = [](std::int32_t m) {
-            std::string s;
-            if (m / 60 < 10) s += '0';
-            st::append_int(s, m / 60);
-            s += ':';
-            if (m % 60 < 10) s += '0';
-            st::append_int(s, m % 60);
-            return s;
-        };
         const std::string w = hhmm(st::max_of(l.takes_from_min, 0)) + "-" + hhmm(st::max_of(l.takes_to_min, 0));
-        text = w + " aras\xC4\xB1 bir ate\xC5\x9F ister" + dot + "It takes a flame lit " + w;
+        if (en) {
+            text = w + " " + band_label_en(l.takes_from_min) + " only" + dot + "Right-click to snuff, take " + band_flame_en(l.takes_from_min);
+        } else {
+            text = w + " " + band_label_tr(l.takes_from_min) + " ister" + dot + "Sa\xC4\x9F t\xC4\xB1kla kapa, ayn\xC4\xB1 renk fenerden al";
+        }
     } else {
-        text = "Bu saatin ate\xC5\x9Fi kalmad\xC4\xB1" + dot + "E: ba\xC5\x9Ftan" + dot + "No flame of its hour is left" + dot + "E: again";
+        if (en) {
+            text = "No flame of this hour is left" + dot + "Hold R: start over";
+        } else {
+            text = "Bu saatin ate\xC5\x9Fi kalmad\xC4\xB1" + dot + "R (bas\xC4\xB1l\xC4\xB1 tut): ba\xC5\x9Ftan";
+        }
     }
-    at = st::Vec3{l.flame.x, l.flame.y + 0.55f, zone2_z};
+    at = st::Vec3{l.flame.x, l.flame.y + 0.72f, zone2_z};
     return true;
 }
 
 float FeelLab::goal_sky_hour(float base_hour) const {
     const float k = st::smoothstep(0.0f, 1.0f, static_cast<float>(goal_.dusk) / static_cast<float>(lab_goal_dusk_steps));
     return st::lerp(base_hour, goal_end_hour_, k);
+}
+
+void FeelLab::set_updraft(bool on, float x0, float x1, float top_y, float up_speed, float accel) {
+    const bool sane = std::isfinite(x0) && std::isfinite(x1) && std::isfinite(top_y) && std::isfinite(up_speed) &&
+                      std::isfinite(accel) && x1 > x0 && accel > 0.0f;
+    updraft_on_ = on && sane;
+    updraft_x0_ = x0;
+    updraft_x1_ = x1;
+    updraft_top_y_ = top_y;
+    updraft_up_speed_ = up_speed;
+    updraft_accel_ = accel;
+}
+
+void FeelLab::apply_updraft() {
+    if (!updraft_on_ || body_.phase != st::BodyPhase::Airborne) {
+        return;
+    }
+    if (body_.pos.x < updraft_x0_ || body_.pos.x > updraft_x1_ || body_.pos.y > updraft_top_y_) {
+        return;
+    }
+    if (body_.vel.y < updraft_up_speed_) {
+        body_.vel.y = st::min_of(updraft_up_speed_, body_.vel.y + updraft_accel_ * st::body_step_dt);
+    }
 }
 
 void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {
@@ -3803,6 +3947,7 @@ void FeelLab::world_view(LabWorldView& v) const {
     v.light_count = 0;
     // body stage 2: her pose for the shell (every bone of her rest file, its order), phase A and B alike
     v.body.count = 0;
+    v.body.staff_shown = false;
     if (body_on_ && figure_style_ == LabFigureStyle::Living && body_pose_.rot.size() == body_rest_.bones.size() &&
         body_rest_.bones.size() <= static_cast<std::size_t>(lab_body_max_bones)) {
         const std::size_t n = body_rest_.bones.size();
@@ -3813,6 +3958,14 @@ void FeelLab::world_view(LabWorldView& v) const {
         const BodyV3 p = body_pose_.pos[static_cast<std::size_t>(body_rest_.pelvis)];
         v.body.pelvis = st::Vec3{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
         v.body.count = static_cast<std::int32_t>(n);
+        const FigureSkeleton& sk = figure_.skeleton();
+        const st::Vec3 sd = sk.pole_tip - sk.pole_foot;
+        const float sl = st::length(sd);
+        v.body.staff_shown = true;
+        v.body.staff_left_hand = sk.on_pole[0];
+        v.body.staff_right_hand = sk.on_pole[1] || !sk.on_pole[0];
+        v.body.staff_dir = (sl > 1.0e-4f) ? (sd * (1.0f / sl)) : st::Vec3{0.0f, 1.0f, 0.0f};
+        v.body.staff_tip = sk.pole_tip;
     }
     if (!strike_on_) {
         add_dust_glows(v);   // J4: phase A draws only the dust
@@ -3907,14 +4060,34 @@ void FeelLab::world_view(LabWorldView& v) const {
             add_polish(i, pivot, a, 0.26f, z - 0.14f);
             const std::int32_t li = p.lamp;
             if (li >= 0 && static_cast<std::size_t>(li) < world_.lamps.size() && world_.lamps[static_cast<std::size_t>(li)].takes_from_min >= 0) {
-                // A6's refusal made readable without a word: a lamp that takes only some hours wears a small
-                // steady disc in the colour of those hours on its shaft above the lantern (a morning lamp a
-                // rose-gold sun), so an evening pole's "no" has a visible reason (finding 23)
+                // Unmistakable breathing target-hour glow inside & above any hour-locked unlit lantern so the player
+                // immediately recognizes which colored fire it requires without guessing!
                 float r = 1.0f;
                 float g = 0.8f;
                 float b = 0.6f;
                 lab_detail::hour_colour(world_.lamps[static_cast<std::size_t>(li)].takes_from_min, r, g, b);
-                add_glow(LabGlowKind::Mark, st::Vec3{p.at.x, p.at.y + 0.30f, z - 0.07f}, 0.11f, r, g, b, 1.5f);
+                const float pulse = 0.72f + 0.28f * std::sin(static_cast<float>(steps_) * lab_step_s * 3.4f + static_cast<float>(li) * 1.1f);
+                const bool bIsLit = world_.lamps[static_cast<std::size_t>(li)].lit;
+                if (!bIsLit) {
+                    const float sa = std::sin(a);
+                    const float ca = std::cos(a);
+                    const st::Vec3 glass_c{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.14f};
+                    add_glow(LabGlowKind::Mark, glass_c, 0.44f * (0.92f + 0.12f * pulse), r, g, b, 9.5f * pulse);
+                    add_glow(LabGlowKind::Mark, st::Vec3{p.at.x, p.at.y + 0.34f, z - 0.10f}, 0.20f, r, g, b, 15.0f * pulse);
+                    if (v.light_count < lab_max_lights) {
+                        LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
+                        L.id = v.light_count;
+                        L.pos = glass_c;
+                        L.r = r;
+                        L.g = g;
+                        L.b = b;
+                        L.candela = 3.8f * pulse;
+                        L.radius = 3.2f;
+                        ++v.light_count;
+                    }
+                } else {
+                    add_glow(LabGlowKind::Mark, st::Vec3{p.at.x, p.at.y + 0.34f, z - 0.10f}, 0.15f, r, g, b, 7.5f);
+                }
             }
             if (li >= 0 && static_cast<std::size_t>(li) < world_.lamps.size() && world_.lamps[static_cast<std::size_t>(li)].lit) {
                 float r = 1.0f;
@@ -3924,23 +4097,26 @@ void FeelLab::world_view(LabWorldView& v) const {
                 const float sa = std::sin(a);
                 const float ca = std::cos(a);
                 const st::Vec3 flame{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.13f};
-                // pass M-2, the exhale's answer: the lamps she lit in the breath swell once, in the order she lit them
                 const float swell = breath_style_ == LabBreathStyle::On ? show_.lamp_swell(li) : 0.0f;
-                // pass N: struck, the glass flares and the flame leaps before it settles to its hour's glow
                 const float leap = breath_style_ == LabBreathStyle::On ? show_.point_flare(pi) * (1.0f - show_.lamp_dip(li)) : 0.0f;
-                // pass O: a lamp that gives a copy of its flame dips for a moment and comes back (it lost nothing)
                 const float dip = breath_style_ == LabBreathStyle::On ? show_.lamp_dip(li) : 0.0f;
+                const float breath = 0.94f + 0.06f * std::sin(static_cast<float>(steps_) * lab_step_s * 5.2f + static_cast<float>(li) * 2.3f);
                 const st::Vec3 flame_up{flame.x, flame.y + 0.10f * leap, flame.z};
-                // (pass O round 2: the struck lamp's leap smaller: struck from close by, it was a white ball over her;
-                // round 3: the lamp's own swell goes with the contact's burst again, brief: its flame to the core's level)
-                add_glow(LabGlowKind::Flame, flame_up, 0.20f * (1.0f + 1.6f * swell + 0.5f * leap) * (1.0f - 0.45f * dip), r, g, b,
-                         st::min_of(6.0f * (1.0f + 1.5f * swell + 1.0f * leap), 12.0f) * (1.0f - 0.7f * dip));   // (at most the core's 12: 1.44 under the gain)
-                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f}, 0.07f * (1.0f + 0.8f * swell + 1.0f * leap) * (1.0f - 0.45f * dip), 1.0f,
-                         0.85f, 0.6f, 12.0f * (1.0f - 0.7f * dip));
+                // Wide vivid hour-band aura so Morning Sky-Cyan vs Sunset Amber vs Violet vs Solar Gold read instantly!
+                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z + 0.01f},
+                         0.88f * (1.0f + 0.9f * swell + 0.35f * leap) * (1.0f - 0.4f * dip), r, g, b,
+                         12.5f * breath * (1.0f + 0.8f * swell) * (1.0f - 0.6f * dip));
+                // Inner bright saturated flame body
+                add_glow(LabGlowKind::Flame, flame_up, 0.32f * (1.0f + 1.2f * swell + 0.5f * leap) * (1.0f - 0.45f * dip), r, g, b,
+                         st::min_of(17.5f * (1.0f + 1.0f * swell + 0.8f * leap), 26.0f) * (1.0f - 0.7f * dip));
+                // Luminous core tinted by its hour band (keeps jewel hue instead of washing white/yellow)
+                add_glow(LabGlowKind::Flame, st::Vec3{flame_up.x, flame_up.y, flame.z - 0.01f},
+                         0.10f * (1.0f + 0.6f * swell + 0.8f * leap) * (1.0f - 0.45f * dip),
+                         st::lerp(1.0f, r, 0.50f), st::lerp(1.0f, g, 0.50f), st::lerp(1.0f, b, 0.50f),
+                         16.0f * (1.0f - 0.7f * dip));
                 if (leap > 0.01f) {
-                    // (round 2: smaller and in its hour, so the lantern's jolt and swing read through it, not a white blob)
-                    add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.13f + 0.07f * leap, st::lerp(1.0f, r, 0.85f),
-                             st::lerp(1.0f, g, 0.85f), st::lerp(1.0f, b, 0.85f), 2.2f * leap * show_glow_gain);
+                    add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.16f + 0.10f * leap, st::lerp(1.0f, r, 0.85f),
+                             st::lerp(1.0f, g, 0.85f), st::lerp(1.0f, b, 0.85f), 4.5f * leap * show_glow_gain);
                 }
                 if (v.light_count < lab_max_lights) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
@@ -3949,8 +4125,8 @@ void FeelLab::world_view(LabWorldView& v) const {
                     L.r = r;
                     L.g = g;
                     L.b = b;
-                    L.candela = 4.0f * (1.0f + 1.5f * swell);
-                    L.radius = 6.0f;
+                    L.candela = 11.5f * breath * (1.0f + 1.2f * swell);
+                    L.radius = 8.0f;
                     ++v.light_count;
                 }
             }
@@ -4043,17 +4219,16 @@ void FeelLab::world_view(LabWorldView& v) const {
         add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, L.at.x, y0, -0.25f, 0.22f, 0.15f, 0.13f));
         add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, L.at.x + 0.10f * pigeon_dir_, y0 + 0.12f, -0.25f, 0.08f, 0.08f, 0.08f));
     }
-    // the pole's flame at its tip (lit pole); a capped pole shows none
+    // the pole's flame at its tip (lit pole); unmistakable vivid hour color on Lale's staff lantern!
     if (strike_.pole.lit) {
         float r = 1.0f;
         float g = 0.8f;
         float b = 0.6f;
         lab_detail::hour_colour(strike_.pole.hour_min, r, g, b);
         if (breath_style_ == LabBreathStyle::On) {
-            // pass O (item 3): the tip burns in its hour (a level that keeps the hue in the engine) round a small hot
-            // core, and lights her hand (a point light lights her body; on the emissive cards it does nothing)
-            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.17f, r, g, b, 2.4f);
-            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.205f}, 0.06f, 1.0f, 0.85f, 0.6f, 4.0f);
+            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.36f, r, g, b, 8.8f);
+            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.205f}, 0.12f,
+                     st::lerp(1.0f, r, 0.45f), st::lerp(1.0f, g, 0.45f), st::lerp(1.0f, b, 0.45f), 14.0f);
             if (v.light_count < lab_max_lights) {
                 LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                 L.id = v.light_count;
@@ -4061,12 +4236,12 @@ void FeelLab::world_view(LabWorldView& v) const {
                 L.r = r;
                 L.g = g;
                 L.b = b;
-                L.candela = 0.9f;
-                L.radius = 1.4f;
+                L.candela = 5.5f;
+                L.radius = 1.45f; // < 1.5 keeps Id=5185 so SyncStaffTip locks it directly into the 3D brass lantern!
                 ++v.light_count;
             }
         } else {
-            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.14f, r, g, b, 6.0f);
+            add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.24f, r, g, b, 10.0f);
         }
     }
     // Pass M-2: the breath's layer (st_breath_show.h): the ember ribbon's motes, each in the hour of the flame that
@@ -4165,6 +4340,190 @@ void FeelLab::world_view(LabWorldView& v) const {
             }
         }
     }
+    if (dj_burst_steps_ > 0) {
+        const float u = 1.0f - static_cast<float>(dj_burst_steps_) / 36.0f;
+        const float fade = (1.0f - u) * (1.0f - u);
+        const float spread = 0.22f + 0.72f * std::sqrt(st::clamp01(u));
+        // Wide luminous golden wind burst under her boots on mid-air double jump
+        for (std::int32_t j = -3; j <= 3; ++j) {
+            const float ox = static_cast<float>(j) * spread * 0.34f;
+            const float oy = 0.06f - 0.12f * u - 0.022f * static_cast<float>(j * j);
+            add_glow(LabGlowKind::Ribbon, st::Vec3{dj_burst_pos_.x + ox, dj_burst_pos_.y + oy, strip_.collision.plane_z - 0.20f},
+                     0.34f + 0.26f * u, 1.0f, 0.92f, 0.70f, 7.5f * fade, 0.075f);
+        }
+    }
+
+    // ---- Living Progressive Walk Illumination ("ilerledikce aydinlanan, geri dondukce kararan") ----
+    // Works on BOTH flat walkways AND gentle sloped ramps/stairs! Walkable curb glow stones & golden
+    // sparks bloom warmly as Lale advances forward (+X) and gently dim back into twilight when retreating (-X).
+    {
+        const float t_sec = static_cast<float>(steps_) * lab_step_s;
+        const float cam_x = camera_.target.x;
+        float pr = 1.00f, pg = 0.80f, pb = 0.44f;
+        if (strike_.pole.lit) {
+            float fr = 1.0f, fg = 0.8f, fb = 0.5f;
+            lab_detail::hour_colour(strike_.pole.hour_min, fr, fg, fb);
+            pr = st::lerp(pr, fr, 0.55f);
+            pg = st::lerp(pg, fg, 0.55f);
+            pb = st::lerp(pb, fb, 0.55f);
+        }
+        const float spacing = 2.6f;
+        for (const st::CollisionSegment& seg : strip_.collision.segments) {
+            if (seg.kind != st::SegmentKind::Ground || !seg.safe) continue;
+            const float x0 = st::min_of(seg.a.x, seg.b.x);
+            const float x1 = st::max_of(seg.a.x, seg.b.x);
+            if (x1 - x0 < 0.9f || x1 < cam_x - 16.0f || x0 > cam_x + 16.0f) continue;
+            const float y_at_x0 = (seg.a.x <= seg.b.x) ? seg.a.y : seg.b.y;
+            const float y_at_x1 = (seg.a.x <= seg.b.x) ? seg.b.y : seg.a.y;
+            const float start_x = std::ceil((x0 + 0.45f) / spacing) * spacing;
+            for (float gx = start_x; gx <= x1 - 0.45f; gx += spacing) {
+                if (gx < cam_x - 15.0f || gx > cam_x + 15.0f) continue;
+                const float u_seg = st::clamp01((gx - x0) / st::max_of(x1 - x0, 0.01f));
+                const float fy = st::lerp(y_at_x0, y_at_x1, u_seg);
+                const float behind = (body_.pos.x + 1.5f) - gx;
+                const float wake = st::smoothstep(-2.6f, 1.5f, behind);
+                const float near_her = 1.0f - st::clamp01(std::fabs(gx - body_.pos.x) / 6.8f);
+                const float ripple = 0.85f + 0.15f * std::sin(t_sec * 2.5f - gx * 0.52f);
+                const float lvl = wake * (0.42f + 0.58f * near_her) * ripple;
+                if (lvl > 0.03f) {
+                    add_glow(LabGlowKind::Ribbon, st::Vec3{gx, fy + 0.035f, strip_.collision.plane_z - 0.36f},
+                             0.46f + 0.34f * near_her, pr, pg, pb, 5.8f * lvl, 0.06f);
+                    if (near_her > 0.22f) {
+                        const float float_y = 0.20f + 0.28f * (0.5f + 0.5f * std::sin(t_sec * 2.9f + gx * 1.7f));
+                        add_glow(LabGlowKind::Ribbon, st::Vec3{gx + 0.14f * std::cos(t_sec * 1.7f + gx), fy + float_y, strip_.collision.plane_z - 0.38f},
+                                 0.095f, st::lerp(1.0f, pr, 0.45f), st::lerp(1.0f, pg, 0.45f), st::lerp(1.0f, pb, 0.45f),
+                                 9.2f * near_her * wake);
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Ambient Studio-Ghibli Floating Sun-Motes / Fireflies & Soft Aerial Depth Veil ----
+    {
+        const float t_sec = static_cast<float>(steps_) * lab_step_s;
+        const float cam_x = camera_.target.x;
+        const float cam_y = camera_.target.y;
+        // 16 gently drifting storybook fireflies/pollen motes across the visible corridor
+        const float cell = 1.75f;
+        const std::int32_t c0 = static_cast<std::int32_t>(std::floor((cam_x - 13.0f) / cell));
+        const std::int32_t c1 = static_cast<std::int32_t>(std::ceil((cam_x + 13.0f) / cell));
+        for (std::int32_t c = c0; c <= c1; ++c) {
+            const float h1 = std::fmod(std::fabs(std::sin(static_cast<float>(c) * 12.9898f) * 43758.5453f), 1.0f);
+            const float h2 = std::fmod(std::fabs(std::sin(static_cast<float>(c) * 78.233f) * 24634.6345f), 1.0f);
+            const float mx = static_cast<float>(c) * cell + h1 * cell + 0.42f * std::sin(t_sec * (0.65f + 0.45f * h2) + h1 * 6.283f);
+            const float my = cam_y - 1.2f + 4.4f * h2 + 0.35f * std::cos(t_sec * (0.55f + 0.35f * h1) + h2 * 6.283f);
+            const float mz = strip_.collision.plane_z + (h1 < 0.45f ? -0.45f : 1.45f);
+            const float twinkle = 0.45f + 0.55f * std::sin(t_sec * (1.8f + 1.4f * h1) + static_cast<float>(c) * 2.1f);
+            // Warm golden fireflies with subtle hue lift from active staff fire
+            float mr = 1.00f, mg = 0.86f, mb = 0.52f;
+            if (strike_.pole.lit) {
+                float fr = 1.0f, fg = 0.8f, fb = 0.5f;
+                lab_detail::hour_colour(strike_.pole.hour_min, fr, fg, fb);
+                mr = st::lerp(mr, fr, 0.35f);
+                mg = st::lerp(mg, fg, 0.35f);
+                mb = st::lerp(mb, fb, 0.35f);
+            }
+            add_glow(LabGlowKind::Ribbon, st::Vec3{mx, my, mz}, 0.085f + 0.055f * h2, mr, mg, mb, 7.2f * twinkle);
+        }
+    }
+
+    // ---- Crystal-Clear Continuous Misty Chasms & Ledge Drop-Off Markers ----
+    {
+        const float t_sec = static_cast<float>(steps_) * lab_step_s;
+        const float cam_x = camera_.target.x;
+        for (const st::CollisionBox& vb : strip_.collision.voids) {
+            const float mid_x = 0.5f * (vb.lo.x + vb.hi.x);
+            const float span = vb.hi.x - vb.lo.x;
+            if (span < 0.5f || std::fabs(mid_x - cam_x) > 22.0f) continue;
+            float left_y = -0.46f;
+            float right_y = -0.46f;
+            for (const st::CollisionSegment& seg : strip_.collision.segments) {
+                if (seg.kind != st::SegmentKind::Ground || !seg.safe) continue;
+                const float sx0 = st::min_of(seg.a.x, seg.b.x);
+                const float sx1 = st::max_of(seg.a.x, seg.b.x);
+                const float sy0 = (seg.a.x <= seg.b.x) ? seg.a.y : seg.b.y;
+                const float sy1 = (seg.a.x <= seg.b.x) ? seg.b.y : seg.a.y;
+                if (std::fabs(sx1 - vb.lo.x) < 0.35f) left_y = sy1;
+                if (std::fabs(sx0 - vb.hi.x) < 0.35f) right_y = sy0;
+            }
+            const float edge_pulse = 0.80f + 0.20f * std::sin(t_sec * 2.8f + mid_x);
+            // Warm coral-gold edge-lip kerb lanterns on BOTH sides so jump takeoff & landing lips read effortlessly!
+            add_glow(LabGlowKind::Mark, st::Vec3{vb.lo.x - 0.16f, left_y + 0.04f, strip_.collision.plane_z - 0.46f},
+                     0.34f, 1.0f, 0.62f, 0.28f, 9.5f * edge_pulse, 0.075f);
+            add_glow(LabGlowKind::Mark, st::Vec3{vb.hi.x + 0.16f, right_y + 0.04f, strip_.collision.plane_z - 0.46f},
+                     0.34f, 1.0f, 0.62f, 0.28f, 9.5f * edge_pulse, 0.075f);
+            // Continuous overlapping dreamy mist veil (5 lush wide curtains dissolving smoothly from warm rim to cool abyss!)
+            const float top_edge = st::min_of(left_y, right_y);
+            for (std::int32_t layer = 0; layer < 5; ++layer) {
+                const float frac = static_cast<float>(layer) / 4.0f;
+                const float ly = top_edge - 0.45f - 0.48f * static_cast<float>(layer);
+                const float drift = 0.24f * std::sin(t_sec * (0.75f + 0.25f * layer) + mid_x + layer * 1.4f);
+                const float mr = st::lerp(0.62f, 0.26f, frac);
+                const float mg = st::lerp(0.76f, 0.64f, frac);
+                const float mb = st::lerp(0.95f, 1.00f, frac);
+                add_glow(LabGlowKind::Dust, st::Vec3{mid_x + drift, ly, strip_.collision.plane_z - 0.08f},
+                         span * (1.28f + 0.12f * frac), mr, mg, mb, 5.4f - 0.5f * frac, 1.05f);
+            }
+            // Softly rising sunlit mist wisps climbing out of the chasm
+            for (std::int32_t w = 0; w < 3; ++w) {
+                const float phase = std::fmod(t_sec * 0.34f + static_cast<float>(w) * 0.333f + mid_x * 0.17f, 1.0f);
+                const float wx = vb.lo.x + span * (0.20f + 0.30f * static_cast<float>(w)) + 0.18f * std::sin(phase * 6.283f);
+                const float wy = top_edge - 1.9f + phase * 1.75f;
+                const float fade = std::sin(phase * 3.14159f);
+                add_glow(LabGlowKind::Dust, st::Vec3{wx, wy, strip_.collision.plane_z - 0.22f},
+                         0.85f + 0.35f * phase, 0.52f, 0.80f, 1.0f, 5.8f * fade, 0.58f);
+            }
+            // Cool abyss uplight illuminating BOTH curved stone cliff faces from below for unmistakable 3D chasm depth!
+            if (v.light_count < lab_max_lights) {
+                LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
+                L.id = v.light_count;
+                L.pos = st::Vec3{mid_x, top_edge - 1.35f, strip_.collision.plane_z - 0.40f};
+                L.r = 0.28f;
+                L.g = 0.68f;
+                L.b = 1.00f;
+                L.candela = 7.2f;
+                L.radius = span + 3.0f;
+                ++v.light_count;
+            }
+        }
+    }
+
+    // ---- Radiant East Chapter Portal Gate (blooms once all chapter lamps are lit!) ----
+    if (goal_.stage == GoalStage::Done) {
+        const float t_sec = static_cast<float>(steps_) * lab_step_s;
+        float portal_x = -1.0e9f;
+        float portal_y = 0.15f;
+        for (const st::CollisionSegment& seg : strip_.collision.segments) {
+            if (seg.kind == st::SegmentKind::Ground && seg.safe && seg.a.y < 3.5f && std::fabs(seg.a.y - seg.b.y) < 0.08f) {
+                const float mx = st::max_of(seg.a.x, seg.b.x);
+                if (mx > portal_x && mx < 160.0f) {
+                    portal_x = mx - 0.85f;
+                    portal_y = seg.a.y;
+                }
+            }
+        }
+        if (portal_x < -1.0e8f) {
+            portal_x = 101.8f;
+        }
+        const float pulse = 0.85f + 0.15f * std::sin(t_sec * 4.2f);
+        add_glow(LabGlowKind::Ribbon, st::Vec3{portal_x, portal_y + 1.35f, strip_.collision.plane_z - 0.15f},
+                 0.95f, 1.0f, 0.84f, 0.35f, 12.0f * pulse, 2.5f);
+        add_glow(LabGlowKind::Ribbon, st::Vec3{portal_x, portal_y + 1.35f, strip_.collision.plane_z - 0.18f},
+                 0.42f, 0.50f, 0.94f, 1.0f, 14.0f * pulse, 2.2f);
+        if (v.light_count < lab_max_lights) {
+            LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
+            L.id = v.light_count;
+            L.pos = st::Vec3{portal_x, portal_y + 1.4f, strip_.collision.plane_z - 0.45f};
+            L.r = 1.0f;
+            L.g = 0.86f;
+            L.b = 0.45f;
+            L.candela = 14.0f * pulse;
+            L.radius = 7.5f;
+            ++v.light_count;
+        }
+    }
+
     add_dust_glows(v);   // J4: after zone 2's light (its glows keep their ids)
 }
 
