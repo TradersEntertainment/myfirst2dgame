@@ -1,9 +1,9 @@
 diff --git a/Sunturn/Content/Sunturn/Data/combat.json b/Sunturn/Content/Sunturn/Data/combat.json
 new file mode 100644
-index 0000000..16c77bc
+index 0000000..f823b22
 --- /dev/null
 +++ b/Sunturn/Content/Sunturn/Data/combat.json
-@@ -0,0 +1,1578 @@
+@@ -0,0 +1,1582 @@
 +{
 +  "version": 1,
 +  "about": "Gundondu savasi (the fight): REWORK_2026_12.md 5, 7, 9, 10 - every number of the design; [arch] marks the architect's numbers where the design is silent (docs/handoff/reports/gameplay__architecture.md). Read by Core/st_combat parse_combat (each section by its module's parser: her / moves / hitstop / abilities st_combat, foes / projectiles / loot / sparks / breakables st_foes, keeper_framework / keepers / guardians st_boss) and Core/st_lokum parse_lokum (lokum). The compiled defaults equal this file (native tests). Every timer is steps at 120 Hz (seconds in the design x 120); lengths m, speeds m/s; boxes [x0, x1, y0, y1] in the owner's facing frame. A missing key keeps its compiled default (a warning); an unknown key or a value out of range refuses the whole file (the old values stay). Combat is a chapter's switch (REWORK 15.2: a chapter file's \"combat\": true); where it is off none of this is read.",
@@ -1554,7 +1554,7 @@ index 0000000..16c77bc
 +    }
 +  ],
 +  "lokum": {
-+    "about": "Lokum (9) at 0.80 x: he follows 2 - 6 m behind at a tortoise's walk (MECHANIC 5's 1.1 m/s), hurries up to 5 m/s, and out of view more than 16 m behind he is there at her next stop; his shell is a springboard (falling faster than 2 m/s onto it: a 2.6 m bounce); Q within 12 m: he withdraws 0.2 s = 24 steps and she sends the shell at 12.5 m/s up to 12 m or a wall; he gathers sparks within 6 m when no foe is within 3 m of him (the magnet: 14 m, gear.json). The shell's damage, poise, cooldown and golden shield come from the forge (gear.json upgrades.shell). Read by Core/st_lokum parse_lokum (st_combat's loader skips this section). REWORK 15.13: he is never a living target (no check-swing, his shell a springboard and a pogo target); his candle carries the chapter's lokum_hour, candle_hour 18:30 unless the chapter says (it fills candle_hour_min); ground lamps have their port at 0.45 m (ground_lamp_height 0.6 finds them). [arch]: body and shell_box ([x0, x1, y0, y1] from his feet), hurry_from, stop_steps, stop_speed, catch_up_offset, view_margin, come_out_steps, golden_flash_steps.",
++    "about": "Lokum (9) at 0.80 x: he follows 2 - 6 m behind at a tortoise's walk (MECHANIC 5's 1.1 m/s), hurries up to 5 m/s, and out of view more than 16 m behind he is there at her next stop; his shell is a springboard (falling faster than 2 m/s onto it: a 2.6 m bounce); Q within 12 m: he withdraws 0.2 s = 24 steps and she sends the shell at 12.5 m/s up to 12 m or a wall; he gathers sparks within 6 m when no foe is within 3 m of him (the magnet: 14 m, gear.json). The shell's damage, poise, cooldown and golden shield come from the forge (gear.json upgrades.shell). Read by Core/st_lokum parse_lokum (st_combat's loader skips this section). REWORK 15.13: he is never a living target (no check-swing, his shell a springboard and a pogo target); his candle carries the chapter's lokum_hour, candle_hour 18:30 unless the chapter says (it fills candle_hour_min); ground lamps have their port at 0.45 m (ground_lamp_height 0.6 finds them). [arch]: body and shell_box ([x0, x1, y0, y1] from his feet), hurry_from, step_up (the body's 0.20 m: he steps up and down this much), gravity (he and his shell fall off an edge), lost_fall_speed (falling faster than this, 2 s of falling, he is lost: there at her next stop), walk_stride (presentation), stop_steps, stop_speed, catch_up_offset (where he is placed when no clear floor leads in from out of view), view_margin (m beyond the view's edge his shell must be to count as out of view), come_out_steps, golden_flash_steps. Builder 4's readings (st_lokum.h): he waits within follow_far of her, walks to follow_near beyond it, hurries beyond hurry_from until within follow_far; the catch-up places him just out of view behind her when a clear floor leads in (then he hurries in), else catch_up_offset behind her.",
 +    "scale": 0.8,
 +    "body": [-0.45, 0.45, 0.0, 0.55],
 +    "follow_near": 2.0,
@@ -1562,6 +1562,10 @@ index 0000000..16c77bc
 +    "walk_speed": 1.1,
 +    "hurry_from": 9.0,
 +    "hurry_speed": 5.0,
++    "step_up": 0.2,
++    "gravity": 30.0,
++    "lost_fall_speed": 60.0,
++    "walk_stride": 0.36,
 +    "catch_up_behind": 16.0,
 +    "stop_steps": 30,
 +    "stop_speed": 0.5,
@@ -4734,10 +4738,10 @@ index 0000000..7e8346b
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_combat.cpp b/Sunturn/Source/Sunturn/Core/st_combat.cpp
 new file mode 100644
-index 0000000..aff4790
+index 0000000..b8fc4bb
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_combat.cpp
-@@ -0,0 +1,2592 @@
+@@ -0,0 +1,2596 @@
 +// st_combat.cpp - her side of the fight and the CombatWorld (see st_combat.h).
 +// The architecture pass wrote the seam's pure pieces, the defaults, parse_combat's dispatch, combat_build, the names, the
 +// trace and the digest; builder 1 wrote the step (combat_before_body, hold_combat, combat_after_body, step_combat), the
@@ -6308,10 +6312,12 @@ index 0000000..aff4790
 +    BodyMotion& body = F.body;
 +    her.step = body.step;
 +    w.step = body.step;
-+    // the forge may have changed her vessel since the last step
++    // the forge may have changed her vessel since the last step: a larger vessel comes with its new flames lit
++    // (builder 3's reading: a bought flame is had at once), a smaller one (a test, a replay's gear) keeps what fits
 +    if (her.max_flames != m.max_flames) {
++        const std::int32_t grown = max_of(0, m.max_flames - her.max_flames);
 +        her.max_flames = max_of(1, m.max_flames);
-+        her.flames = min_of(her.flames, her.max_flames);
++        her.flames = min_of(her.flames + grown, her.max_flames);
 +    }
 +    // what happened before or right after the body moved
 +    constexpr CombatEventKind pendings[] = {CombatEventKind::FocusBroken, CombatEventKind::SlamBegan, CombatEventKind::DashBegan,
@@ -6517,7 +6523,9 @@ index 0000000..aff4790
 +    const bool woke = out.respawn;
 +
 +    // ---- 4. Lokum's springboard (9) ----
-+    if (!woke && io.allies.present && io.allies.springboard_bounce && her.act != HerAct::Hurt && her.act != HerAct::LightOut) {
++    // (builder 4: not on a step her pogo already bounced her off his shell: one bounce a step)
++    if (!woke && !F.bounced && io.allies.present && io.allies.springboard_bounce && her.act != HerAct::Hurt &&
++        her.act != HerAct::LightOut) {
 +        if (her.act == HerAct::Slam) combat_detail::end_move_state(her);
 +        combat_detail::bounce(F, io.allies.springboard_apex, TargetKind::Shell, 0, false);
 +    }
@@ -11701,10 +11709,10 @@ index 0000000..8725760
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_gear.cpp b/Sunturn/Source/Sunturn/Core/st_gear.cpp
 new file mode 100644
-index 0000000..cec92fe
+index 0000000..7854de2
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_gear.cpp
-@@ -0,0 +1,1491 @@
+@@ -0,0 +1,1495 @@
 +// st_gear.cpp - the wallet, the forge, the charms and the progress kept between sittings (see st_gear.h).
 +// gear_defaults() is generated from the same table as Content/Sunturn/Data/gear.json (every number and word; a native
 +// test proves them equal). Builder 3 of the gameplay rework (docs/handoff/reports/gameplay__PROGRESS.md).
@@ -11787,7 +11795,9 @@ index 0000000..cec92fe
 +
 +// Her level of a line now (clamped: a hand-edited Gear never indexes past the table).
 +std::int32_t level_of(const Gear& g, UpgradeLine l) {
-+    return clamp_level(g.levels[static_cast<std::size_t>(l)], gear_line_levels(l));
++    const std::size_t i = static_cast<std::size_t>(l);
++    if (i >= g.levels.size()) return 1;
++    return clamp_level(g.levels[i], gear_line_levels(l));
 +}
 +
 +// The price of reaching `level` (2 .. levels) of a line.
@@ -12570,11 +12580,13 @@ index 0000000..cec92fe
 +    const GearRefusal r = gear_upgrade_refusal(g, t, line);
 +    if (why != nullptr) *why = r;
 +    if (r != GearRefusal::None) return false;
++    const std::size_t i = static_cast<std::size_t>(line);
++    if (i >= g.levels.size()) return false;
 +    const std::int32_t level = gear_detail::level_of(g, line);
 +    const Price p = gear_detail::price_of(t, line, level + 1);
 +    g.wallet.sparks -= p.sparks;
 +    g.wallet.cores -= p.cores;
-+    g.levels[static_cast<std::size_t>(line)] = level + 1;
++    g.levels[i] = level + 1;
 +    return true;
 +}
 +
@@ -12677,7 +12689,7 @@ index 0000000..cec92fe
 +
 +ForgeRow upgrade_row(const ForgePage& page, const Gear& g, const GearTuning& t, UpgradeLine l) {
 +    const ForgeLanguage lang = page.language;
-+    const std::size_t i = static_cast<std::size_t>(l);
++    const std::size_t i = min_of(static_cast<std::size_t>(l), upgrade_line_count - 1);
 +    const std::int32_t level = level_of(g, l);
 +    const std::int32_t levels = gear_line_levels(l);
 +    ForgeRow row;
@@ -13535,26 +13547,31 @@ index 0000000..2b5931d
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_lokum.cpp b/Sunturn/Source/Sunturn/Core/st_lokum.cpp
 new file mode 100644
-index 0000000..df943f5
+index 0000000..0faad8e
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_lokum.cpp
-@@ -0,0 +1,175 @@
-+// st_lokum.cpp - Lokum, an active partner (see st_lokum.h).
-+// STUB (ARCH): the architecture pass wrote the defaults, init / place, the shell's top box, the names, the trace and
-+// the digest; builder 4 implements parse_lokum, step_lokum (follow, hurry, the catch-up, the springboard test, the sent
-+// shell, plates and buttons, ground lamps, gathering), hold_lokum, lokum_allies, lokum_after_combat and the view, and
-+// deletes this marker.
+@@ -0,0 +1,716 @@
++// st_lokum.cpp - Lokum, an active partner (see st_lokum.h). Builder 4 of the gameplay rework
++// (docs/handoff/reports/gameplay__PROGRESS.md): following, the hidden catch-up, the springboard, the sent shell (withdraw,
++// slide, walls, ground lamps, buttons, weight plates), gathering, the golden shell, the view.
 +#include "st_lokum.h"
 +
++#include <cmath>
 +#include <cstddef>
 +#include <cstdint>
 +#include <string>
 +#include <string_view>
 +
++#include "st_body.h"
++#include "st_boss.h"
++#include "st_combat.h"
 +#include "st_combat_types.h"
++#include "st_foes.h"
 +#include "st_json.h"
 +#include "st_math.h"
 +#include "st_str.h"
++#include "st_strike.h"
++#include "st_strike_events.h"
 +
 +namespace st {
 +
@@ -13568,7 +13585,338 @@ index 0000000..df943f5
 +static_assert(sizeof(event_names) / sizeof(event_names[0]) == static_cast<std::size_t>(LokumEventKind::Count),
 +              "one name per Lokum event");
 +
++constexpr float dt = body_step_dt;
++constexpr float contact_tol = 1.0e-4f;
++constexpr float plate_tol = 0.05f;    // m: the shell's feet on a plate's top area (its floor) within this
++constexpr float walk_probe = 0.3f;    // m: the catch-up samples the floor between him and her this often
++constexpr float unbounded = 1.0e8f;   // a view edge beyond this is "no camera" (tests, tools): nothing is out of view
++
++std::size_t idx(std::int32_t i) { return static_cast<std::size_t>(i); }
++
++void push(LokumOut& out, LokumEventKind k, std::uint32_t step, Vec2 at, std::int32_t subject, std::int32_t value) {
++    LokumEvent e;
++    e.kind = k;
++    e.step = step;
++    e.at = at;
++    e.subject = subject;
++    e.value = value;
++    out.push(e);
++}
++
++void set_mode(LokumState& s, LokumMode m) {
++    s.mode = m;
++    s.mode_steps = 0;
++}
++
++float half_width(const FacingBox& b) { return 0.5f * (b.x1 - b.x0); }
++
++bool visible_mode(LokumMode m) { return m != LokumMode::Hidden; }
++
++bool walking_mode(LokumMode m) { return m == LokumMode::Follow || m == LokumMode::Hurry || m == LokumMode::Wait; }
++
++// The floor under x within step_up of y (no terrain: y itself).
++bool floor_at(const TerrainView& terrain, const LokumTuning& t, float x, float y, float& floor_y) {
++    if (terrain.collision == nullptr) {
++        floor_y = y;
++        return true;
++    }
++    return terrain_floor_below(terrain, TerrainUser::Lokum, x, y, t.step_up, t.step_up, floor_y);
++}
++
++// Moves him (or his shell: `who`) dx along his floor: walls stop it (hit), it follows steps of step_up, off an edge it
++// falls (still moving sideways), landing on the floor under it. Returns the distance moved sideways.
++float move_on_terrain(LokumState& s, const LokumTuning& t, const TerrainView& terrain, TerrainUser who, float hw, float h, float dx,
++                      bool& hit) {
++    hit = false;
++    float moved = dx;
++    if (dx != 0.0f) moved = terrain_sweep_x(terrain, who, s.feet, hw, h, t.step_up, dx, hit);
++    s.feet.x += moved;
++    if (terrain.collision == nullptr) {
++        s.grounded = true;
++        s.vel.y = 0.0f;
++        return moved;
++    }
++    float floor_y = 0.0f;
++    if (s.grounded) {
++        if (terrain_floor_below(terrain, who, s.feet.x, s.feet.y, t.step_up, t.step_up, floor_y)) {
++            s.feet.y = floor_y;
++            s.vel.y = 0.0f;
++            return moved;
++        }
++        s.grounded = false;   // off an edge
++        s.vel.y = 0.0f;
++    }
++    s.vel.y -= t.gravity * dt;
++    const float drop = max_of(0.0f, -s.vel.y * dt);
++    if (s.vel.y <= 0.0f && terrain_floor_below(terrain, who, s.feet.x, s.feet.y, contact_tol, drop + contact_tol, floor_y)) {
++        s.feet.y = floor_y;
++        s.grounded = true;
++        s.vel.y = 0.0f;
++    } else {
++        s.feet.y += s.vel.y * dt;
++    }
++    return moved;
++}
++
++// Whether he can walk from from_x to to_x on the floor near y: no wall between, a floor all along (steps of step_up).
++bool walkable(const LokumTuning& t, const TerrainView& terrain, float from_x, float to_x, float y) {
++    if (terrain.collision == nullptr) return true;
++    float fy = 0.0f;
++    if (!floor_at(terrain, t, from_x, y, fy)) return false;
++    bool hit = false;
++    terrain_sweep_x(terrain, TerrainUser::Lokum, Vec2{from_x, fy}, half_width(t.body), t.body.y1, t.step_up, to_x - from_x, hit);
++    if (hit) return false;
++    const float d = to_x - from_x;
++    const std::int32_t n = max_of(1, static_cast<std::int32_t>(std::ceil(std::fabs(d) / walk_probe)));
++    float prev = fy;
++    for (std::int32_t k = 1; k <= n; ++k) {
++        const float x = from_x + d * static_cast<float>(k) / static_cast<float>(n);
++        float next = 0.0f;
++        if (!terrain_floor_below(terrain, TerrainUser::Lokum, x, prev, t.step_up, t.step_up, next)) return false;
++        prev = next;
++    }
++    return true;
++}
++
++void hide(LokumState& s) {
++    set_mode(s, LokumMode::Hidden);
++    s.vel = Vec2{};
++    s.her_still_steps = 0;
++}
++
++// He is placed behind her at her stop (st_lokum.h: just out of view when a clear floor leads in, else catch_up_offset
++// behind her, else at her feet).
++void catch_up(LokumState& s, const LokumTuning& t, const LokumStepIn& in, LokumOut& out) {
++    const BodyMotion& her = *in.body;
++    const std::int32_t behind = her.facing < 0 ? 1 : -1;
++    const float dest = her.pos.x + static_cast<float>(behind) * t.follow_near;   // where he walks to
++    float x = her.pos.x;
++    float y = her.pos.y;
++    LokumMode mode = LokumMode::Wait;
++    bool placed = false;
++    if (in.view_x0 > -unbounded && in.view_x1 < unbounded) {
++        const float ex = behind < 0 ? in.view_x0 - t.view_margin - t.body.x1 : in.view_x1 + t.view_margin - t.body.x0;
++        float fy = 0.0f;
++        // nearer than catch_up_behind, or he would be hidden again at once (a very wide view)
++        if (std::fabs(ex - her.pos.x) < t.catch_up_behind - 1.0f && floor_at(in.terrain, t, ex, her.pos.y, fy) &&
++            walkable(t, in.terrain, ex, dest, fy)) {
++            x = ex;
++            y = fy;
++            mode = LokumMode::Hurry;
++            placed = true;
++        }
++    }
++    if (!placed) {
++        const float ox = her.pos.x + static_cast<float>(behind) * t.catch_up_offset;
++        float fy = 0.0f;
++        if (floor_at(in.terrain, t, ox, her.pos.y, fy) && walkable(t, in.terrain, ox, her.pos.x, fy)) {
++            x = ox;
++            y = fy;
++            placed = true;
++        }
++    }
++    if (!placed) {
++        float fy = 0.0f;
++        if (floor_at(in.terrain, t, her.pos.x, her.pos.y, fy)) y = fy;
++    }
++    s.feet = Vec2{x, y};
++    s.prev_feet = s.feet;
++    s.vel = Vec2{};
++    s.grounded = true;
++    s.facing = x <= her.pos.x ? 1 : -1;
++    set_mode(s, mode);
++    s.her_still_steps = 0;
++    push(out, LokumEventKind::CaughtUp, s.step, s.feet, -1, 0);
++}
++
++// Following (Follow / Hurry / Wait): st_lokum.h's reading of "2 - 6 m behind at a tortoise's walk".
++void follow(LokumState& s, const LokumTuning& t, const LokumStepIn& in) {
++    const BodyMotion& her = *in.body;
++    const float dxh = her.pos.x - s.feet.x;
++    const float dist = std::fabs(dxh);
++    const std::int32_t dir = dxh > 0.0f ? 1 : (dxh < 0.0f ? -1 : s.facing);
++    LokumMode m = s.mode;
++    if (dist > t.hurry_from) {
++        m = LokumMode::Hurry;
++    } else if (m == LokumMode::Hurry && dist <= t.follow_far) {
++        m = LokumMode::Follow;
++    }
++    if (m == LokumMode::Wait && dist > t.follow_far) m = LokumMode::Follow;
++    if (m == LokumMode::Follow && dist <= t.follow_near) m = LokumMode::Wait;
++    if (m != s.mode) set_mode(s, m);
++    const float speed = m == LokumMode::Hurry ? t.hurry_speed : (m == LokumMode::Follow ? t.walk_speed : 0.0f);
++    const float room = max_of(0.0f, dist - t.follow_near);   // never nearer than 2 m by walking
++    const float dx = static_cast<float>(dir) * min_of(speed * dt, room);
++    bool hit = false;
++    const float moved = move_on_terrain(s, t, in.terrain, TerrainUser::Lokum, half_width(t.body), t.body.y1, dx, hit);
++    s.vel.x = moved / dt;
++    s.facing = dir;
++    if (t.walk_stride > 0.0f) {
++        s.walked += std::fabs(moved);
++        if (s.walked >= t.walk_stride) s.walked -= t.walk_stride * std::floor(s.walked / t.walk_stride);
++    }
++    if (!s.grounded && -s.vel.y > t.lost_fall_speed) {
++        hide(s);   // no floor under him: lost, there at her next stop
++        return;
++    }
++    const float after = std::fabs(her.pos.x - s.feet.x);
++    if (after > t.catch_up_behind && lokum_out_of_view(s, t, in.view_x0, in.view_x1)) hide(s);
++}
++
++// The sliding shell's box over this step (from where it was to where it is).
++Box2 swept_shell_box(const LokumState& s, const LokumTuning& t) {
++    const Box2 a = facing_box_world(t.shell_box, s.prev_feet, s.shell_dir);
++    const Box2 b = facing_box_world(t.shell_box, s.feet, s.shell_dir);
++    Box2 u;
++    u.lo = Vec2{min_of(a.lo.x, b.lo.x), min_of(a.lo.y, b.lo.y)};
++    u.hi = Vec2{max_of(a.hi.x, b.hi.x), max_of(a.hi.y, b.hi.y)};
++    return u;
++}
++
++// REWORK 15.13: an unlit ground lamp the shell passes takes his candle's hour through the meeting rule (a lamp that
++// refuses the hour stays dark; a lit lamp keeps its hour: the shell lights, it never overwrites; his candle never takes).
++void light_ground_lamps(LokumState& s, const LokumTuning& t, const LokumStepIn& in, const Box2& swept, LokumOut& out) {
++    if (in.lamps == nullptr || !s.candle.lit) return;
++    StrikeWorld& w = *in.lamps;
++    for (std::size_t i = 0; i < w.points.size(); ++i) {
++        const StrikePoint& pt = w.points[i];
++        if (pt.kind != StrikeKind::Port || !pt.present || pt.lamp < 0 || idx(pt.lamp) >= w.lamps.size()) continue;
++        if (pt.at.x < swept.lo.x || pt.at.x > swept.hi.x) continue;
++        const float up = pt.at.y - s.feet.y;
++        if (up < 0.0f || up > t.ground_lamp_height) continue;
++        StrikeLamp& lamp = w.lamps[idx(pt.lamp)];
++        if (lamp.lokum || lamp.lit || preview_meeting(s.candle, lamp) != MeetingKind::PoleGives) continue;
++        PoleFlame candle = s.candle;   // a copy: his candle keeps its hour
++        const MeetingResult r = apply_meeting(candle, lamp, s.step);
++        if (!r.lamp_kindled) continue;
++        if (in.strike_events != nullptr) {
++            StrikeEvent k;
++            k.kind = StrikeEventKind::Kindle;
++            k.target = StrikeTargetKind::Port;
++            k.contact = StrikeContact::None;
++            k.step = s.step;
++            k.at = lamp.flame;
++            k.strength = 1.0f;
++            k.point = static_cast<std::int32_t>(i);
++            k.airborne = false;
++            k.hour_min = r.hour_min;
++            in.strike_events->push(k);
++        }
++        out.lamp_lit = pt.lamp;
++        push(out, LokumEventKind::LampLit, s.step, lamp.flame, pt.lamp, r.hour_min);
++    }
++}
++
++bool on_plate(const LokumPlate& p, Vec2 feet) {
++    return feet.x >= p.box.lo.x && feet.x <= p.box.hi.x && feet.y >= p.box.lo.y - plate_tol && feet.y <= p.box.hi.y + plate_tol;
++}
++
++void begin_slide(LokumState& s, LokumOut& out) {
++    set_mode(s, LokumMode::Slide);
++    s.shell_from = s.feet;
++    s.shell_travel = 0.0f;
++    s.shell_blocked = false;
++    s.shell_hits = 0;
++    ++s.slide;
++    push(out, LokumEventKind::Sent, s.step, s.feet, -1, s.shell_dir);
++}
++
++// One step of the sent shell.
++void slide(LokumState& s, LokumWorld& world, const LokumTuning& t, const LokumStepIn& in, LokumOut& out) {
++    float dx = 0.0f;
++    if (!s.shell_blocked && s.shell_travel < t.shell_range) {
++        dx = static_cast<float>(s.shell_dir) * min_of(t.shell_speed * dt, t.shell_range - s.shell_travel);
++    }
++    bool hit = false;
++    const float moved = move_on_terrain(s, t, in.terrain, TerrainUser::Shell, half_width(t.shell_box), t.shell_box.y1, dx, hit);
++    s.shell_travel += std::fabs(moved);
++    if (hit) s.shell_blocked = true;
++    s.vel.x = moved / dt;
++    s.facing = s.shell_dir;
++    const Box2 swept = swept_shell_box(s, t);
++    light_ground_lamps(s, t, in, swept, out);
++    for (std::size_t i = 0; i < world.buttons.size(); ++i) {
++        LokumButton& b = world.buttons[i];
++        if (b.pressed || !boxes_overlap(swept, b.box)) continue;
++        b.pressed = true;
++        push(out, LokumEventKind::ButtonPressed, s.step, box_centre(b.box), static_cast<std::int32_t>(i), 0);
++    }
++    for (std::size_t i = 0; i < world.plates.size(); ++i) {
++        LokumPlate& p = world.plates[i];
++        if (p.held || !s.grounded || !on_plate(p, s.feet)) continue;
++        // on its middle when nothing stands between
++        const float mid = 0.5f * (p.box.lo.x + p.box.hi.x);
++        bool wall = false;
++        const float to_mid =
++            terrain_sweep_x(in.terrain, TerrainUser::Shell, s.feet, half_width(t.shell_box), t.shell_box.y1, t.step_up, mid - s.feet.x, wall);
++        if (!wall) s.feet.x += to_mid;
++        s.vel = Vec2{};
++        p.held = true;
++        s.plate = static_cast<std::int32_t>(i);
++        set_mode(s, LokumMode::OnPlate);
++        out.plates_changed = true;
++        push(out, LokumEventKind::PlateHeld, s.step, s.feet, static_cast<std::int32_t>(i), 0);
++        return;
++    }
++    if (!s.grounded && -s.vel.y > t.lost_fall_speed) {
++        hide(s);   // the shell fell where there is no floor: he is there at her next stop
++        return;
++    }
++    if (s.grounded && (s.shell_blocked || s.shell_travel >= t.shell_range - contact_tol)) {
++        s.vel = Vec2{};
++        set_mode(s, LokumMode::Stopped);
++        push(out, LokumEventKind::ShellStopped, s.step, s.feet, -1, s.shell_blocked ? 1 : 0);
++    }
++}
++
++bool foe_near(const LokumState& s, const LokumTuning& t, const CombatWorld* w) {
++    if (w == nullptr) return false;
++    const Vec2 centre{s.feet.x, s.feet.y + 0.5f * (t.body.y0 + t.body.y1)};
++    for (std::int32_t i = 0; i < w->foe_count && i < combat_max_foes; ++i) {
++        const Foe& f = w->foes[idx(i)];
++        if (foe_alive(f) && length(f.pos - centre) <= t.gather_foe_clear) return true;
++    }
++    return w->keeper.def >= 0 && keeper_fight_on(w->keeper) && length(w->keeper.feet - centre) <= t.gather_foe_clear;
++}
++
++// One list of fields: R is TuningReader (the loader) or TuningFields (the diff). "candle_hour" ("HH:MM") is read apart.
++template <typename R>
++void fields_lokum(R& r, LokumTuning& o) {
++    r.num("scale", o.scale, 0.1f, 4.0f);
++    r.box("body", o.body, -5.0f, 5.0f);
++    r.num("follow_near", o.follow_near, 0.0f, 100.0f);
++    r.num("follow_far", o.follow_far, 0.0f, 100.0f);
++    r.num("walk_speed", o.walk_speed, 0.0f, 50.0f);
++    r.num("hurry_from", o.hurry_from, 0.0f, 200.0f);
++    r.num("hurry_speed", o.hurry_speed, 0.0f, 50.0f);
++    r.num("step_up", o.step_up, 0.0f, 2.0f);
++    r.num("gravity", o.gravity, 0.0f, 200.0f);
++    r.num("lost_fall_speed", o.lost_fall_speed, 1.0f, 1000.0f);
++    r.num("walk_stride", o.walk_stride, 0.01f, 10.0f);
++    r.num("catch_up_behind", o.catch_up_behind, 0.0f, 500.0f);
++    r.steps("stop_steps", o.stop_steps, 1, 12000);
++    r.num("stop_speed", o.stop_speed, 0.0f, 50.0f);
++    r.num("catch_up_offset", o.catch_up_offset, 0.0f, 100.0f);
++    r.num("view_margin", o.view_margin, 0.0f, 50.0f);
++    r.num("springboard_min_fall", o.springboard_min_fall, 0.0f, 100.0f);
++    r.num("springboard_apex", o.springboard_apex, 0.0f, 50.0f);
++    r.num("send_range", o.send_range, 0.0f, 200.0f);
++    r.steps("withdraw_steps", o.withdraw_steps, 0, 12000);
++    r.num("shell_speed", o.shell_speed, 0.1f, 200.0f);
++    r.num("shell_range", o.shell_range, 0.0f, 500.0f);
++    r.box("shell_box", o.shell_box, -5.0f, 5.0f);
++    r.steps("come_out_steps", o.come_out_steps, 0, 12000);
++    r.num("ground_lamp_height", o.ground_lamp_height, 0.0f, 5.0f);
++    r.num("gather_radius", o.gather_radius, 0.0f, 200.0f);
++    r.num("gather_foe_clear", o.gather_foe_clear, 0.0f, 200.0f);
++    r.steps("golden_flash_steps", o.golden_flash_steps, 0, 12000);
++}
++
 +}  // namespace lokum_detail
++
++// =============================================================================================
++// Data
++// =============================================================================================
 +
 +LokumTuning lokum_defaults() { return LokumTuning{}; }
 +
@@ -13581,25 +13929,185 @@ index 0000000..df943f5
 +        report.errors.push_back(perr.format(file_name));
 +        return false;
 +    }
-+    report.warnings.push_back(cat({file_name, ": lokum: not read yet (st_lokum STUB, builder 4): compiled defaults used"}));
-+    out = lokum_defaults();   // the contract: the defaults, then the file's "lokum" (the stub stops at the defaults)
++    json::Diag diag{std::string(file_name)};
++    LokumTuning next = lokum_defaults();
++    if (!root.is_object()) {
++        diag.error(root, "the file must be a JSON object");
++    } else if (const json::Value* v = root.find("lokum"); v == nullptr) {
++        diag.warn(root, "\"lokum\" is missing (compiled defaults used)");
++    } else {
++        TuningReader r(*v, diag, "lokum");
++        if (r.valid()) {
++            lokum_detail::fields_lokum(r, next);
++            if (const json::Value* h = r.member("candle_hour")) {
++                if (!h->is_string() || !parse_hour_min(h->as_string(), next.candle_hour_min)) {
++                    diag.error(*h, "lokum.candle_hour must be \"HH:MM\" (00:00 .. 23:59)");
++                }
++            }
++            r.finish();
++            if (!(next.follow_near <= next.follow_far && next.follow_far <= next.hurry_from)) {
++                diag.error(*v, "lokum: follow_near <= follow_far <= hurry_from must hold");
++            }
++            if (next.body.y1 <= next.body.y0 || next.shell_box.y1 <= next.shell_box.y0) {
++                diag.error(*v, "lokum: body and shell_box need a height");
++            }
++        }
++    }
++    for (const std::string& e : diag.errors()) report.errors.push_back(e);
++    for (const std::string& w : diag.warnings()) report.warnings.push_back(w);
++    if (!report.ok()) return false;
++    out = next;
 +    return true;
 +}
++
++std::string lokum_tuning_diff(const LokumTuning& a, const LokumTuning& b) {
++    TuningFields fa("lokum");
++    TuningFields fb("lokum");
++    LokumTuning ca = a;
++    LokumTuning cb = b;
++    lokum_detail::fields_lokum(fa, ca);
++    lokum_detail::fields_lokum(fb, cb);
++    std::string out = tuning_fields_diff(fa, fb);
++    if (a.candle_hour_min != b.candle_hour_min) {
++        out += cat({"lokum.candle_hour ", hour_min_text(a.candle_hour_min), " != ", hour_min_text(b.candle_hour_min), "; "});
++    }
++    return out;
++}
++
++PoleFlame lokum_candle(const LokumTuning& t, std::int32_t chapter_hour_min) {
++    PoleFlame c;
++    const std::int32_t hour = chapter_hour_min >= 0 && chapter_hour_min < 24 * 60 ? chapter_hour_min : t.candle_hour_min;
++    c.lit = hour >= 0 && hour < 24 * 60;
++    c.hour_min = c.lit ? hour : -1;
++    c.kindled = 0;
++    return c;
++}
++
++std::int32_t add_ground_lamp(StrikeWorld& w, std::string_view id, float x, float ground_y, const StrikeLamp& lamp,
++                             float port_height) {
++    const std::int32_t index = static_cast<std::int32_t>(w.lamps.size());
++    StrikeLamp l = lamp;
++    if (l.id.empty()) l.id = std::string(id);
++    l.flame = Vec2{x, ground_y + port_height};
++    w.lamps.push_back(l);
++    StrikePoint p;
++    p.id = cat({id, ".port"});
++    p.kind = StrikeKind::Port;
++    p.at = l.flame;
++    p.sweep = true;
++    p.plant = false;
++    p.polish = true;
++    p.lamp = index;
++    p.material = "brass";
++    w.points.push_back(p);
++    return index;
++}
++
++// =============================================================================================
++// The step
++// =============================================================================================
 +
 +void init_lokum(LokumState& s, Vec2 feet, const PoleFlame& candle) {
 +    s = LokumState{};
 +    s.feet = feet;
++    s.prev_feet = feet;
 +    s.candle = candle;
 +}
 +
 +void step_lokum(LokumState& s, LokumWorld& world, const LokumTuning& t, const ShellStats& shell, const LokumStepIn& in,
 +                LokumOut& out) {
-+    (void)world;
-+    (void)t;
-+    (void)shell;
++    using namespace lokum_detail;
 +    out.clear();
++    if (in.body == nullptr || in.body_tuning == nullptr) return;
++    const BodyMotion& her = *in.body;
++    s.step = her.step;
 +    ++s.mode_steps;
-+    if (in.body != nullptr) s.step = in.body->step;
++    s.prev_feet = s.feet;
++    // the timers
++    if (s.cooldown_left > 0) --s.cooldown_left;
++    if (s.golden_left > 0) {
++        --s.golden_left;
++        if (s.golden_left == 0) push(out, LokumEventKind::GoldenReady, s.step, s.feet, -1, 0);
++    }
++    if (s.golden_flash > 0) --s.golden_flash;
++    if (s.golden_pending) {
++        s.golden_pending = false;
++        s.golden_flash = t.golden_flash_steps;
++        push(out, LokumEventKind::GoldenUsed, s.step, s.feet, -1, 0);
++    }
++    const bool q = in.input.send_pressed || s.send_pending;
++    s.send_pending = false;
++
++    switch (s.mode) {
++        case LokumMode::Hidden: {
++            const bool still = body_grounded(her) && std::fabs(her.vel.x) <= t.stop_speed;
++            s.her_still_steps = still ? s.her_still_steps + 1 : 0;
++            if (s.her_still_steps >= t.stop_steps) catch_up(s, t, in, out);
++            break;
++        }
++        case LokumMode::OnPlate:
++            if (q) {
++                if (s.plate >= 0 && idx(s.plate) < world.plates.size()) {
++                    world.plates[idx(s.plate)].held = false;
++                    out.plates_changed = true;
++                    push(out, LokumEventKind::PlateLeft, s.step, s.feet, s.plate, 0);
++                }
++                s.plate = -1;
++                set_mode(s, LokumMode::Follow);
++                push(out, LokumEventKind::Returned, s.step, s.feet, -1, 0);
++            }
++            break;
++        case LokumMode::Withdraw:
++            if (s.mode_steps >= t.withdraw_steps) {
++                begin_slide(s, out);
++                slide(s, world, t, in, out);
++            }
++            break;
++        case LokumMode::Slide:
++            slide(s, world, t, in, out);
++            break;
++        case LokumMode::Stopped:
++            if (s.mode_steps >= t.come_out_steps) {
++                set_mode(s, LokumMode::Follow);
++                push(out, LokumEventKind::Returned, s.step, s.feet, -1, 0);
++            }
++            break;
++        case LokumMode::Follow:
++        case LokumMode::Hurry:
++        case LokumMode::Wait:
++            if (q && s.cooldown_left <= 0 && s.grounded && length(her.pos - s.feet) <= t.send_range) {
++                // Q: he withdraws, she sends the shell her way (her facing at the press)
++                set_mode(s, LokumMode::Withdraw);
++                s.shell_dir = her.facing < 0 ? -1 : 1;
++                s.facing = s.shell_dir;
++                s.vel = Vec2{};
++                s.cooldown_left = max_of(0, shell.cooldown_steps);
++                push(out, LokumEventKind::Withdrew, s.step, s.feet, -1, s.shell_dir);
++            } else {
++                follow(s, t, in);
++            }
++            break;
++    }
++
++    // the springboard: her feet came down onto his shell's top from above, falling faster than 2 m/s
++    if (visible_mode(s.mode)) {
++        const Box2 top = lokum_shell_top(s, t);
++        Vec2 lo;
++        Vec2 hi;
++        body_box(her, *in.body_tuning, lo, hi);
++        const bool over = hi.x >= top.lo.x && lo.x <= top.hi.x;
++        const bool came_down = s.her_above && her.pos.y <= top.hi.y + contact_tol;
++        if (over && came_down && her.phase == BodyPhase::Airborne && -her.vel.y > t.springboard_min_fall) {
++            out.springboard = true;
++            push(out, LokumEventKind::Springboard, s.step, Vec2{her.pos.x, top.hi.y}, -1, 0);
++        }
++        s.her_above = her.pos.y >= top.hi.y - contact_tol;
++    } else {
++        s.her_above = false;
++    }
++
++    // gathering: he draws sparks while he is about (not in his shell) and no foe is near him
++    out.gather = (walking_mode(s.mode) || s.mode == LokumMode::OnPlate) && !foe_near(s, t, in.combat);
 +}
 +
 +void hold_lokum(LokumState& s, const LokumInput& in) {
@@ -13607,20 +14115,31 @@ index 0000000..df943f5
 +}
 +
 +CombatAllies lokum_allies(const LokumState& s, const LokumTuning& t, const ShellStats& shell, const LokumOut& out) {
-+    (void)shell;
 +    CombatAllies a;
 +    a.present = true;
 +    a.lokum_feet = s.feet;
++    a.golden_ready = s.golden_left <= 0;
++    a.shell_active = s.mode == LokumMode::Slide;
++    if (a.shell_active) a.shell_box = lokum_detail::swept_shell_box(s, t);
++    a.shell_dir = s.shell_dir;
++    a.shell_slide = s.slide;
++    a.shell_damage = shell.damage;
++    a.shell_poise = shell.poise;
++    a.shell_pogo = lokum_detail::visible_mode(s.mode);
++    a.shell_top = lokum_shell_top(s, t);
 +    a.springboard_apex = t.springboard_apex;
 +    a.springboard_bounce = out.springboard;
-+    a.gather_radius = t.gather_radius;
++    a.gather = out.gather;
++    a.gather_radius = shell.gather_radius > 0.0f ? shell.gather_radius : t.gather_radius;
 +    return a;
 +}
 +
 +void lokum_after_combat(LokumState& s, const ShellStats& shell, const CombatOut& out) {
-+    (void)s;
-+    (void)shell;
-+    (void)out;
++    if (out.golden_used) {
++        s.golden_left = max_of(1, shell.shield_steps);   // 25 / 22 / 19 / 16 s by the shell's level
++        s.golden_pending = true;
++    }
++    s.shell_hits += out.shell_hits;
 +}
 +
 +void place_lokum(LokumState& s, LokumWorld& world, Vec2 feet) {
@@ -13628,11 +14147,15 @@ index 0000000..df943f5
 +    s.mode = LokumMode::Follow;
 +    s.mode_steps = 0;
 +    s.feet = feet;
++    s.prev_feet = feet;
 +    s.vel = Vec2{};
++    s.grounded = true;
 +    s.shell_travel = 0.0f;
++    s.shell_blocked = false;
 +    s.plate = -1;
 +    s.her_above = false;
 +    s.her_still_steps = 0;
++    s.send_pending = false;
 +}
 +
 +Box2 lokum_shell_top(const LokumState& s, const LokumTuning& t) { return facing_box_world(t.body, s.feet, s.facing); }
@@ -13642,15 +14165,39 @@ index 0000000..df943f5
 +    return world.plates[static_cast<std::size_t>(s.plate)].id == plate_id;
 +}
 +
++bool lokum_out_of_view(const LokumState& s, const LokumTuning& t, float view_x0, float view_x1) {
++    if (view_x0 <= -lokum_detail::unbounded || view_x1 >= lokum_detail::unbounded) return false;
++    return s.feet.x + t.body.x1 < view_x0 - t.view_margin || s.feet.x + t.body.x0 > view_x1 + t.view_margin;
++}
++
++// =============================================================================================
++// What the shell draws, traces, digests
++// =============================================================================================
++
 +void lokum_view(const LokumState& s, const LokumTuning& t, LokumView& out) {
-+    (void)t;
 +    out = LokumView{};
 +    out.mode = s.mode;
 +    out.feet = s.feet;
 +    out.facing = s.facing;
++    const float come_out = t.come_out_steps > 0 ? min_of(1.0f, static_cast<float>(s.mode_steps) / static_cast<float>(t.come_out_steps)) : 1.0f;
++    switch (s.mode) {
++        case LokumMode::Withdraw:
++            out.withdraw = t.withdraw_steps > 0 ? min_of(1.0f, static_cast<float>(s.mode_steps) / static_cast<float>(t.withdraw_steps)) : 1.0f;
++            break;
++        case LokumMode::Slide: out.withdraw = 1.0f; break;
++        case LokumMode::Stopped:
++        case LokumMode::OnPlate: out.withdraw = 1.0f - come_out; break;
++        case LokumMode::Follow:
++        case LokumMode::Hurry:
++        case LokumMode::Wait:
++        case LokumMode::Hidden: out.withdraw = 0.0f; break;
++    }
++    out.walk = t.walk_stride > 0.0f ? clamp_of(s.walked / t.walk_stride, 0.0f, 1.0f) : 0.0f;
 +    out.candle_lit = s.candle.lit;
 +    out.candle_hour = s.candle.hour_min;
-+    out.golden_ready = s.golden_left == 0;
++    out.trail = s.mode == LokumMode::Slide && s.candle.lit;
++    out.golden = t.golden_flash_steps > 0 ? clamp_of(static_cast<float>(s.golden_flash) / static_cast<float>(t.golden_flash_steps), 0.0f, 1.0f) : 0.0f;
++    out.golden_ready = s.golden_left <= 0;
 +    out.visible = s.mode != LokumMode::Hidden;
 +}
 +
@@ -13678,6 +14225,7 @@ index 0000000..df943f5
 +    append_int(out, s.cooldown_left);
 +    out += ' ';
 +    append_int(out, s.golden_left);
++    if (o.gather) out += " gather";
 +    for (std::int32_t i = 0; i < o.event_count; ++i) {
 +        const LokumEvent& e = o.events[static_cast<std::size_t>(i)];
 +        out += ' ';
@@ -13695,14 +14243,19 @@ index 0000000..df943f5
 +    h.v2(s.vel);
 +    h.i32(s.facing);
 +    h.flag(s.grounded);
++    h.v2(s.prev_feet);
++    h.f32(s.walked);
 +    h.v2(s.shell_from);
 +    h.i32(s.shell_dir);
 +    h.f32(s.shell_travel);
++    h.flag(s.shell_blocked);
 +    h.u32(s.slide);
++    h.i32(s.shell_hits);
 +    h.i32(s.plate);
 +    h.i32(s.cooldown_left);
 +    h.i32(s.golden_left);
 +    h.i32(s.golden_flash);
++    h.flag(s.golden_pending);
 +    h.flag(s.send_pending);
 +    h.flag(s.candle.lit);
 +    h.i32(s.candle.hour_min);
@@ -13716,10 +14269,10 @@ index 0000000..df943f5
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_lokum.h b/Sunturn/Source/Sunturn/Core/st_lokum.h
 new file mode 100644
-index 0000000..2605bd0
+index 0000000..45cfbfd
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_lokum.h
-@@ -0,0 +1,268 @@
+@@ -0,0 +1,310 @@
 +// st_lokum.h - Lokum, an active partner (docs/design/REWORK_2026_12.md 9), for the lab's runtime and the chapters
 +// built on it: he follows 2 - 6 m behind at a tortoise's walk, hurries when she is far (up to 5 m/s), and when he is
 +// out of view and more than 16 m behind he is simply there at her next stop (never seen teleporting); his shell is a
@@ -13738,12 +14291,29 @@ index 0000000..2605bd0
 +// from the forge (st_gear gear_shell -> ShellStats). It replaces the shell-side Lokum of SunturnProbeDemo.cpp
 +// (UpdateFeelLokum) once the integration pass wires it.
 +//
++// The rules where the design is silent (builder 4's readings, PROGRESS "Builder 4"):
++// - Following: he waits while she is within 6 m (follow_far) of him; beyond it he walks (1.1 m/s) until 2 m
++//   (follow_near) from her; beyond hurry_from (9 m) he hurries (5 m/s) until he is within 6 m again. He keeps to his side
++//   of her (he never walks round her), walks on the floor under his own feet (steps of step_up, walls stop him, off an
++//   edge he falls) and turns to face her.
++// - The catch-up: out of the camera's view (his shell at least view_margin beyond its edge) and more than 16 m from
++//   her, he is Hidden (not drawn, no springboard, no gathering). At her next stop (grounded and slower than stop_speed
++//   for stop_steps) he is placed behind her on her floor: just out of view if a clear floor leads from there to her (he
++//   then hurries in: never seen appearing), else catch_up_offset behind her, else at her feet.
++// - The shell slides along its floor (it follows steps and drops off edges, still sliding); a wall or its 12 m end its
++//   slide. Its hit box is swept over each step. An unlit ground lamp it passes takes the candle's hour through the
++//   meeting rule (a lamp that refuses the hour stays dark); a lit lamp keeps its hour (the shell lights, it never
++//   overwrites) and his candle never takes another hour. A shell passing a weight plate stops on its middle. Q while he holds a plate calls him back at any distance; Q in the withdraw, the slide or while
++//   he comes out does nothing; Q while he is hidden or farther than 12 m does nothing.
++// - The golden shell works wherever he is (hidden too): it is his, not his presence.
++//
 +// How the loop uses it (the order of st_combat.h "THE SEAM"):
-+//   init_lokum(lokum, feet, candle)                            at a chapter's start, a respawn, a dungeon's door
++//   init_lokum(lokum, feet, lokum_candle(tuning, chapter_hour))  at a chapter's start; place_lokum at a respawn / door
 +//   step_lokum(lokum, world, tuning, shell, in, out)           after step_strike, before step_combat (world steps)
 +//   hold_lokum(lokum, input)                                   on a hit-stop step instead (Q buffered)
 +//   io.allies = lokum_allies(lokum, tuning, shell, out)        what the fight reads this step
 +//   step_combat(...); lokum_after_combat(lokum, shell, combat_out)   the golden shell used, the shell's hits
++//   if out.plates_changed: open / close the doors and bridges of world.plates[i].held (collision is the loop's)
 +//
 +// Contract: he never touches her body or the foes; he asks: the springboard bounce and the shell's hits go through
 +// CombatAllies (st_combat applies them), a ground lamp he lights is struck with st_strike's apply_meeting (his candle
@@ -13785,11 +14355,16 @@ index 0000000..2605bd0
 +    float walk_speed = 1.1f;                // ... at a tortoise's walk (MECHANIC 5's 1.1 m/s)
 +    float hurry_from = 9.0f;                // [arch] farther than this behind he hurries ...
 +    float hurry_speed = 5.0f;               // ... up to 5 m/s ("startlingly quick when he wants")
++    float step_up = 0.2f;                   // [arch] he steps up and down this much (the body's 0.20 m; world number)
++    float gravity = 30.0f;                  // [arch] m/s^2: he (or his shell) falls off an edge
++    float lost_fall_speed = 60.0f;          // [arch] falling faster than this (2 s of falling: no floor below) he is lost:
++                                            // hidden until her next stop
++    float walk_stride = 0.36f;              // [arch] presentation: metres of one walk cycle (LokumView::walk)
 +    float catch_up_behind = 16.0f;          // out of view and more than 16 m behind: there at her next stop
 +    std::int32_t stop_steps = 30;           // [arch] "her next stop": grounded and slower than stop_speed this long
 +    float stop_speed = 0.5f;                // [arch]
-+    float catch_up_offset = 3.0f;           // [arch] where he is then: this far behind her, out of view if it can be
-+    float view_margin = 1.0f;               // [arch] m inside the camera's view edge that still counts as out of view
++    float catch_up_offset = 3.0f;           // [arch] where he is then when no clear floor leads in from out of view
++    float view_margin = 1.0f;               // [arch] m beyond the camera's view edge his shell must be to count as out of view
 +    // the springboard
 +    float springboard_min_fall = 2.0f;      // landing on him from above falling faster than 2 m/s ...
 +    float springboard_apex = 2.6f;          // ... bounces her as a 2.6 m jump (her double jump and air dash return)
@@ -13806,16 +14381,26 @@ index 0000000..2605bd0
 +    std::int32_t candle_hour_min = 1110;
 +    // gathering
 +    float gather_radius = 6.0f;             // he gathers sparks within 6 m (the magnet: ShellStats::gather_radius 14)
-+    float gather_foe_clear = 3.0f;          // ... when no foe is within 3 m of him
++    float gather_foe_clear = 3.0f;          // ... when no foe is within 3 m of him (a foe's position: a flyer's centre,
++                                            // a beetle's feet, a keeper's feet)
 +    // the golden shell: its cooldown is ShellStats::shield_steps (25 / 22 / 19 / 16 s)
 +    std::int32_t golden_flash_steps = 30;   // [arch] presentation
 +};
 +
 +LokumTuning lokum_defaults();
 +// Reads the "lokum" member of combat.json's whole text (every other member is ignored here): a missing key warns, an
-+// unknown key / wrong type / out-of-range value is an error and nothing is applied.
++// unknown key / wrong type / out-of-range value is an error and nothing is applied. "candle_hour" is "HH:MM".
 +bool parse_lokum(std::string_view combat_json_text, LokumTuning& out, CombatReport& report,
 +                 std::string_view file_name = "combat.json");
++// Every field (by its combat.json name) where two tunings differ, "" when equal (tests: the defaults equal the file).
++std::string lokum_tuning_diff(const LokumTuning& a, const LokumTuning& b);
++// His candle: lit with the chapter's lokum_hour (minutes, 0 .. 1439), or the tuning's candle_hour when the chapter gives
++// none (< 0). Kindled 0: the oldest flame in play, so it lights unlit lamps and never takes a younger lamp's hour.
++PoleFlame lokum_candle(const LokumTuning& t, std::int32_t chapter_hour_min = -1);
++// REWORK 15.13: a ground lamp (a new lamp kind of combat chapters): the lamp (its flame at the port) and one port point
++// port_height above ground_y (0.45 m), sweepable, polished. Returns the lamp's index.
++std::int32_t add_ground_lamp(StrikeWorld& w, std::string_view id, float x, float ground_y, const StrikeLamp& lamp,
++                             float port_height = 0.45f);
 +
 +// =============================================================================================
 +// His world: plates and buttons (the chapter's data; doors and bridges are the loop's collision)
@@ -13860,15 +14445,20 @@ index 0000000..2605bd0
 +    Vec2 vel;
 +    std::int32_t facing = 1;
 +    bool grounded = true;
++    Vec2 prev_feet;                         // where he (or the shell) was last step: the shell's swept hit box
++    float walked = 0.0f;                    // metres walked in the current walk cycle (presentation, 0 .. walk_stride)
 +    // the shell
 +    Vec2 shell_from;
 +    std::int32_t shell_dir = 1;
 +    float shell_travel = 0.0f;
++    bool shell_blocked = false;             // a wall ended the slide's travel (it may still be falling to its floor)
 +    std::uint32_t slide = 0;                // slides so far (the slide's id for the fight's once-per-slide)
++    std::int32_t shell_hits = 0;            // hits of the current slide (presentation, records)
 +    std::int32_t plate = -1;                // the plate he holds (LokumWorld::plates index)
 +    std::int32_t cooldown_left = 0;         // until Q can send the shell again (ShellStats::cooldown_steps)
 +    std::int32_t golden_left = 0;           // until the golden shell is ready again (ShellStats::shield_steps)
 +    std::int32_t golden_flash = 0;          // presentation
++    bool golden_pending = false;            // the golden shell stopped a blow: told (GoldenUsed) on the next step
 +    bool send_pending = false;              // Q pressed during a hit-stop (acted on the next step)
 +    // his candle (the hour a ground lamp takes from his shell)
 +    PoleFlame candle;
@@ -13885,10 +14475,10 @@ index 0000000..2605bd0
 +
 +// What one Lokum step reads (the loop fills it after step_strike).
 +struct LokumStepIn {
-+    const BodyMotion* body = nullptr;       // her body (read)
-+    const BodyTuning* body_tuning = nullptr;
++    const BodyMotion* body = nullptr;       // her body (read); required
++    const BodyTuning* body_tuning = nullptr;  // required (her box: the springboard)
 +    TerrainView terrain;
-+    const CombatWorld* combat = nullptr;    // read: foes near him (gathering), sparks (where to walk)
++    const CombatWorld* combat = nullptr;    // read: foes near him (gathering); may be null (no fight)
 +    StrikeWorld* lamps = nullptr;           // the ground lamps his shell lights (apply_meeting with his candle)
 +    StrikeEvents* strike_events = nullptr;  // a lamp he lit: a Kindle (target Port) is appended
 +    float view_x0 = -1.0e9f;                // the camera's view at the play plane this step (catch-up: out of view)
@@ -13929,12 +14519,14 @@ index 0000000..2605bd0
 +    bool springboard = false;               // she landed on him from above this step (CombatAllies::springboard_bounce)
 +    std::int32_t lamp_lit = -1;             // a ground lamp his shell lit this step
 +    bool plates_changed = false;            // a plate was taken or left: the loop updates doors and bridges
++    bool gather = false;                    // he gathers sparks this step (no foe within gather_foe_clear of him)
 +    void clear() {
 +        event_count = 0;
 +        events_dropped = 0;
 +        springboard = false;
 +        lamp_lit = -1;
 +        plates_changed = false;
++        gather = false;
 +    }
 +    void push(const LokumEvent& e) {
 +        if (event_count < lokum_max_events) {
@@ -13956,11 +14548,14 @@ index 0000000..2605bd0
 +CombatAllies lokum_allies(const LokumState& s, const LokumTuning& t, const ShellStats& shell, const LokumOut& out);
 +// After step_combat: the golden shell used starts its cooldown; the shell's hits (presentation, records).
 +void lokum_after_combat(LokumState& s, const ShellStats& shell, const CombatOut& out);
-+// Puts him at `feet` now (a respawn, a dungeon's door, a chapter start): following, the shell home, plates left.
++// Puts him at `feet` now (a respawn, a dungeon's door, a chapter start): following, the shell home, plates left (the
++// loop updates the doors). The cooldowns run on.
 +void place_lokum(LokumState& s, LokumWorld& world, Vec2 feet);
 +// His shell's top box in the scene (the springboard, the pogo target).
 +Box2 lokum_shell_top(const LokumState& s, const LokumTuning& t);
 +bool lokum_holding_plate(const LokumState& s, const LokumWorld& world, std::string_view plate_id);
++// Whether his shell is out of the camera's view [view_x0, view_x1] by at least view_margin.
++bool lokum_out_of_view(const LokumState& s, const LokumTuning& t, float view_x0, float view_x1);
 +
 +// =============================================================================================
 +// What the shell draws, traces, digests
@@ -16373,10 +16968,10 @@ index 9c1eec6..4c8a4fb 100644
  # commit. Before any commit or push that names a PC round:
 diff --git a/native/sandbox/combat_sandbox.cpp b/native/sandbox/combat_sandbox.cpp
 new file mode 100644
-index 0000000..7de919a
+index 0000000..f87ad84
 --- /dev/null
 +++ b/native/sandbox/combat_sandbox.cpp
-@@ -0,0 +1,840 @@
+@@ -0,0 +1,1134 @@
 +// combat_sandbox.cpp - the deterministic fight sandbox (see combat_sandbox.h). Native only.
 +#include "combat_sandbox.h"
 +
@@ -16588,8 +17183,10 @@ index 0000000..7de919a
 +void CombatSandbox::add_lokum(float x, bool candle_lit, std::int32_t candle_hour) {
 +    lokum_on_ = true;
 +    lokum_x_ = x;
-+    candle_.lit = candle_lit;
-+    candle_.hour_min = candle_lit ? candle_hour : -1;
++    // REWORK 15.13: his candle carries the chapter's lokum_hour, the tuning's candle_hour (18:30) unless given
++    candle_default_ = candle_lit && candle_hour < 0;
++    candle_.lit = candle_lit && candle_hour >= 0;
++    candle_.hour_min = candle_.lit ? candle_hour : -1;
 +    candle_.kindled = 0;
 +}
 +
@@ -16598,6 +17195,131 @@ index 0000000..7de919a
 +    p.id = std::string(id);
 +    p.box = st::make_box(x0, 0.0f, x1, 0.1f);
 +    lokum_world_.plates.push_back(p);
++}
++
++bool CombatSandbox::add_door(std::string_view plate_id, float x, float height) {
++    PlateGate g;
++    g.plate = std::string(plate_id);
++    g.bridge = false;
++    g.shape = sandbox_detail::segment(st::Vec2{x, 0.0f}, st::Vec2{x, height}, st::SegmentKind::Ground, false);
++    plate_gates_.push_back(g);
++    return height > 0.0f;
++}
++
++bool CombatSandbox::add_bridge(std::string_view plate_id, float x0, float x1, float y) {
++    PlateGate g;
++    g.plate = std::string(plate_id);
++    g.bridge = true;
++    g.shape = sandbox_detail::segment(st::Vec2{st::min_of(x0, x1), y}, st::Vec2{st::max_of(x0, x1), y}, st::SegmentKind::Ground, true);
++    plate_gates_.push_back(g);
++    return x0 != x1;
++}
++
++void CombatSandbox::add_button(std::string_view id, float x0, float x1) {
++    st::LokumButton b;
++    b.id = std::string(id);
++    b.box = st::make_box(x0, 0.0f, x1, 0.1f);
++    lokum_world_.buttons.push_back(b);
++}
++
++std::int32_t CombatSandbox::add_ground_lamp(float x, bool lit, std::int32_t hour_min, std::int32_t takes_from, std::int32_t takes_to) {
++    st::StrikeLamp lamp;
++    lamp.id = st::cat({"ground_", st::fmt_int(static_cast<std::int64_t>(sw_.lamps.size()))});
++    lamp.lit = lit;
++    lamp.hour_min = lit ? hour_min : -1;
++    lamp.kindled = lit ? static_cast<std::uint32_t>(sw_.lamps.size()) : 0u;
++    lamp.takes_from_min = takes_from;
++    lamp.takes_to_min = takes_to;
++    return st::add_ground_lamp(sw_, lamp.id, x, 0.0f, lamp);
++}
++
++std::int32_t CombatSandbox::door_open(std::int32_t i) const {
++    if (i < 0 || static_cast<std::size_t>(i) >= plate_gates_.size()) return -1;
++    const PlateGate& g = plate_gates_[static_cast<std::size_t>(i)];
++    if (g.seg < 0 || static_cast<std::size_t>(g.seg) >= col_.segments.size()) return -1;
++    const st::CollisionSegment& s = col_.segments[static_cast<std::size_t>(g.seg)];
++    const bool collapsed = s.a.x == s.b.x && s.a.y == s.b.y;
++    return (g.bridge ? !collapsed : collapsed) ? 1 : 0;
++}
++
++void CombatSandbox::apply_plates() {
++    for (const PlateGate& g : plate_gates_) {
++        bool held = false;
++        for (const st::LokumPlate& p : lokum_world_.plates) held = held || (p.held && p.id == g.plate);
++        const bool there = g.bridge ? held : !held;
++        st::CollisionSegment s = g.shape;
++        if (!there) s.b = s.a;   // REWORK 15.25: collapsed to zero length (st_body ignores it), never erased
++        if (g.seg < 0) continue;
++        const std::size_t k = static_cast<std::size_t>(g.seg);
++        if (k < base_col_.segments.size()) base_col_.segments[k] = s;
++        if (k < col_.segments.size()) col_.segments[k] = s;
++    }
++}
++
++// ---- the gear (builder 3) ----
++
++void CombatSandbox::set_wallet(std::int32_t sparks, std::int32_t cores, std::int32_t fragments) {
++    gear_.wallet.sparks = st::max_of(0, sparks);
++    gear_.wallet.cores = st::max_of(0, cores);
++    gear_.wallet.fragments = st::max_of(0, fragments);
++}
++
++void CombatSandbox::add_loot(std::int32_t sparks, std::int32_t cores, std::int32_t fragments) {
++    st::gear_add_loot(gear_, gear_t_, sparks, cores, fragments);
++}
++
++bool CombatSandbox::buy(std::string_view key) {
++    st::GearRefusal r = st::GearRefusal::None;
++    bool ok = false;
++    if (key == "staff" || key == "vessel" || key == "shell") {
++        const st::UpgradeLine l = key == "staff" ? st::UpgradeLine::Staff : (key == "vessel" ? st::UpgradeLine::Vessel : st::UpgradeLine::Shell);
++        ok = st::gear_buy_upgrade(gear_, gear_t_, l, &r);
++    } else {
++        st::CharmId c = st::CharmId::QuickMainspring;
++        if (!st::charm_from_key(key, c)) {
++            refusal_ = st::GearRefusal::NotOwned;
++            return false;
++        }
++        ok = st::gear_buy_charm(gear_, gear_t_, c, &r);
++    }
++    refusal_ = r;
++    refresh_mods();
++    return ok;
++}
++
++bool CombatSandbox::find_charm(std::string_view key) {
++    st::CharmId c = st::CharmId::QuickMainspring;
++    return st::charm_from_key(key, c) && st::gear_find_charm(gear_, c);
++}
++
++bool CombatSandbox::wear_owned(std::string_view key) {
++    st::CharmId c = st::CharmId::QuickMainspring;
++    st::GearRefusal r = st::GearRefusal::NotOwned;
++    const bool ok = st::charm_from_key(key, c) && st::gear_wear_charm(gear_, gear_t_, c, &r);
++    refusal_ = r;
++    refresh_mods();
++    return ok;
++}
++
++bool CombatSandbox::take_off_charm(std::string_view key) {
++    st::CharmId c = st::CharmId::QuickMainspring;
++    const bool ok = st::charm_from_key(key, c) && st::gear_take_off_charm(gear_, c);
++    refresh_mods();
++    return ok;
++}
++
++void CombatSandbox::open_forge(st::ForgePlace place, st::ForgeLanguage language) {
++    st::forge_open(forge_, gear_, gear_t_, place, language);
++    forge_action_ = st::ForgeAction::None;
++}
++
++st::ForgeAction CombatSandbox::press_forge(st::ForgeKey key) {
++    forge_action_ = st::forge_key(forge_, gear_, gear_t_, key);
++    if (forge_.open && static_cast<std::size_t>(forge_.selected) < forge_.rows.size()) {
++        refusal_ = forge_.rows[static_cast<std::size_t>(forge_.selected)].refusal;
++    }
++    refresh_mods();
++    return forge_action_;
 +}
 +
 +void CombatSandbox::set_gear_levels(std::int32_t staff, std::int32_t vessel, std::int32_t shell) {
@@ -16611,17 +17333,11 @@ index 0000000..7de919a
 +    st::CharmId c = st::CharmId::QuickMainspring;
 +    if (!st::charm_from_key(key, c)) return false;
 +    gear_.charms_owned |= st::charm_bit(c);
-+    for (std::int32_t& w : gear_.worn) {
-+        if (w == static_cast<std::int32_t>(c)) return true;
-+    }
-+    for (std::int32_t& w : gear_.worn) {
-+        if (w < 0) {
-+            w = static_cast<std::int32_t>(c);
-+            if (begun_) refresh_mods();
-+            return true;
-+        }
-+    }
-+    return false;   // three worn already
++    st::GearRefusal r = st::GearRefusal::None;
++    const bool ok = st::gear_wear_charm(gear_, gear_t_, c, &r);   // st_gear's rule (three slots)
++    refusal_ = r;
++    if (begun_) refresh_mods();
++    return ok;
 +}
 +
 +bool CombatSandbox::grant_ability(std::string_view key) {
@@ -16660,7 +17376,13 @@ index 0000000..7de919a
 +    base_col_.segments.push_back(segment(st::Vec2{arena_x0_, 0.0f}, st::Vec2{arena_x0_, 10.0f}, st::SegmentKind::Ground, false));
 +    base_col_.segments.push_back(segment(st::Vec2{arena_x1_, 0.0f}, st::Vec2{arena_x1_, 10.0f}, st::SegmentKind::Ground, false));
 +    for (const st::CollisionSegment& s : extra_) base_col_.segments.push_back(s);
++    // the plates' doors and bridges keep their indices (collapsed while not there: apply_plates)
++    for (PlateGate& g : plate_gates_) {
++        g.seg = static_cast<std::int32_t>(base_col_.segments.size());
++        base_col_.segments.push_back(g.shape);
++    }
 +    col_ = base_col_;
++    apply_plates();
 +    // the keeper's iron gates: real geometry while solid (st_boss GateView)
 +    for (const st::GateView& g : gates_) {
 +        if (!g.solid || g.height <= 0.0f) continue;
@@ -16682,7 +17404,9 @@ index 0000000..7de919a
 +    st::init_lale_combat(her_, data_, mods_, body_.pos);
 +    if (pending_energy_ >= 0.0f) her_.energy = pending_energy_;
 +    if (pending_flames_ >= 0) her_.flames = pending_flames_;
++    if (candle_default_) candle_ = st::lokum_candle(lokum_t_);
 +    if (lokum_on_) st::init_lokum(lokum_, st::Vec2{lokum_x_, 0.0f}, candle_);
++    apply_plates();
 +}
 +
 +void CombatSandbox::step(const SandboxKeys& k) {
@@ -16777,10 +17501,11 @@ index 0000000..7de919a
 +            lin.combat = &world_;
 +            lin.lamps = &sw_;
 +            lin.strike_events = &sev;
-+            lin.view_x0 = body_.pos.x - 11.0f;   // the sandbox's "camera": 22 m wide about her
-+            lin.view_x1 = body_.pos.x + 11.0f;
++            lin.view_x0 = body_.pos.x - view_half_;   // the sandbox's "camera": 22 m wide about her
++            lin.view_x1 = body_.pos.x + view_half_;
 +            lin.input = li;
 +            st::step_lokum(lokum_, lokum_world_, lokum_t_, shell_, lin, lokum_out_);
++            if (lokum_out_.plates_changed) apply_plates();   // the loop's doors and bridges (collision is the loop's)
 +        }
 +        st::CombatStepIo io;
 +        io.body = &body_;
@@ -16806,6 +17531,7 @@ index 0000000..7de919a
 +        if (out_.hitstop > 0) st::feedback_request_hitstop(fb_, out_.hitstop, out_.hitstop_vertical, -1, out_.hitstop_at);
 +        // the loop's side of the fight's outputs
 +        st::gear_add_loot(gear_, gear_t_, out_.sparks + out_.sparks_by_lokum, out_.cores, out_.fragments);
++        lokum_sparks_ += out_.sparks_by_lokum;
 +        if (out_.checkpoint_lamp >= 0 && static_cast<std::size_t>(out_.checkpoint_lamp) < sw_.lamps.size()) {
 +            st::gear_set_checkpoint(gear_, 1, sw_.lamps[static_cast<std::size_t>(out_.checkpoint_lamp)].id);
 +        }
@@ -16829,7 +17555,10 @@ index 0000000..7de919a
 +            st::place_body(body_, out_.respawn_feet, bt_, col_);
 +            body_.step = keep_step;
 +            st::combat_interrupt_strike(strike_);
-+            if (lokum_on_) st::place_lokum(lokum_, lokum_world_, st::Vec2{out_.respawn_feet.x - 2.0f, out_.respawn_feet.y});
++            if (lokum_on_) {
++                st::place_lokum(lokum_, lokum_world_, st::Vec2{out_.respawn_feet.x - 2.0f, out_.respawn_feet.y});
++                apply_plates();   // the plates he held are left
++            }
 +        }
 +        engaged_ = out_.engaged;
 +        // the stand-in's air dash comes back on a landing or a bounce
@@ -16887,6 +17616,15 @@ index 0000000..7de919a
 +                                   (static_cast<std::uint64_t>(static_cast<std::uint32_t>(dash_cooldown_left_)) << 16u) |
 +                                   (static_cast<std::uint64_t>(static_cast<std::uint32_t>(air_dashes_)) << 32u) |
 +                                   (static_cast<std::uint64_t>(dash_dir_ < 0 ? 1u : 0u) << 48u));
++    // builder 4: Lokum's plates and buttons (the loop's world), what he gathered
++    if (lokum_on_ || !lokum_world_.plates.empty() || !lokum_world_.buttons.empty()) {
++        std::uint64_t bits = 0;
++        std::uint64_t k = 0;
++        for (const st::LokumPlate& p : lokum_world_.plates) bits |= static_cast<std::uint64_t>(p.held ? 1u : 0u) << (k++ & 63u);
++        for (const st::LokumButton& b : lokum_world_.buttons) bits |= static_cast<std::uint64_t>(b.pressed ? 1u : 0u) << (k++ & 63u);
++        h = sandbox_detail::mix(h, bits);
++        h = sandbox_detail::mix(h, static_cast<std::uint64_t>(static_cast<std::uint32_t>(lokum_sparks_)));
++    }
 +    return h;
 +}
 +
@@ -16927,10 +17665,64 @@ index 0000000..7de919a
 +    const st::CombatWorld& w = sb.world();
 +    std::int32_t index = -1;
 +    std::string_view base = what;
++    std::string_view suffix;
 +    const std::size_t colon = what.find(':');
 +    if (colon != std::string_view::npos) {
 +        base = what.substr(0, colon);
-+        if (!st::parse_int32(what.substr(colon + 1), index)) return false;
++        suffix = what.substr(colon + 1);
++        // builder 3: a word after the colon (level:staff, owned:<charm>, worn:<charm>)
++        if (base == "level") {
++            for (std::size_t l = 0; l < st::upgrade_line_count; ++l) {
++                if (suffix == st::upgrade_line_key(static_cast<st::UpgradeLine>(l))) {
++                    value = sb.gear().levels[l];
++                    return true;
++                }
++            }
++            return false;
++        }
++        if (base == "owned" || base == "worn") {
++            st::CharmId c = st::CharmId::QuickMainspring;
++            if (!st::charm_from_key(suffix, c)) return false;
++            value = (base == "owned" ? st::gear_owns(sb.gear(), c) : st::gear_wears(sb.gear(), c)) ? 1.0 : 0.0;
++            return true;
++        }
++        if (!st::parse_int32(suffix, index)) return false;
++    }
++    // builder 3 and 4
++    if (base == "fragments") { value = sb.gear().wallet.fragments; return true; }
++    if (base == "refusal") { is_num = false; name = std::string(st::gear_refusal_name(sb.last_refusal())); return true; }
++    if (base == "forge_open") { value = sb.forge().open ? 1.0 : 0.0; return true; }
++    if (base == "forge_selected") { value = sb.forge().selected; return true; }
++    if (base == "forge_action") { is_num = false; name = std::string(st::forge_action_name(sb.last_forge_action())); return true; }
++    if (base == "reach_add") { value = static_cast<double>(sb.mods().reach_add); return true; }
++    if (base == "focus_steps") { value = sb.mods().focus_steps; return true; }
++    if (base == "parry_window") { value = sb.mods().parry_window_add; return true; }
++    if (base == "spark_mult") { value = static_cast<double>(sb.mods().spark_mult); return true; }
++    if (base == "poise_mult") { value = static_cast<double>(sb.mods().poise_mult); return true; }
++    if (base == "dash_cooldown") { value = static_cast<double>(sb.mods().dash_cooldown_mult); return true; }
++    if (base == "lokum_y") { value = static_cast<double>(sb.lokum().feet.y); return true; }
++    if (base == "lokum_visible") { value = sb.lokum().mode != st::LokumMode::Hidden ? 1.0 : 0.0; return true; }
++    if (base == "lokum_cooldown") { value = sb.lokum().cooldown_left; return true; }
++    if (base == "lokum_golden") { value = sb.lokum().golden_left; return true; }
++    if (base == "lokum_sparks") { value = sb.lokum_sparks(); return true; }
++    if (base == "plate_held" || base == "button") {
++        const std::size_t n = base == "plate_held" ? sb.lokum_world().plates.size() : sb.lokum_world().buttons.size();
++        if (index < 0 || static_cast<std::size_t>(index) >= n) return false;
++        const std::size_t i = static_cast<std::size_t>(index);
++        value = (base == "plate_held" ? sb.lokum_world().plates[i].held : sb.lokum_world().buttons[i].pressed) ? 1.0 : 0.0;
++        return true;
++    }
++    if (base == "door_open") {
++        const std::int32_t d = sb.door_open(index);
++        if (d < 0) return false;
++        value = d;
++        return true;
++    }
++    if (base == "lamp_hour") {
++        if (index < 0 || static_cast<std::size_t>(index) >= sb.strike_world().lamps.size()) return false;
++        const st::StrikeLamp& l = sb.strike_world().lamps[static_cast<std::size_t>(index)];
++        value = l.lit ? l.hour_min : -1;
++        return true;
 +    }
 +    if (base == "flames") { value = her.flames; return true; }
 +    if (base == "energy") { value = static_cast<double>(her.energy); return true; }
@@ -17030,7 +17822,10 @@ index 0000000..7de919a
 +        sandbox_detail::words_of(line, w);
 +        if (w.empty()) continue;
 +        const std::string_view cmd = w[0];
-+        const bool setup = cmd != "run" && cmd != "mark" && cmd != "expect" && cmd != "energy" && cmd != "flames";
++        // the gear's commands (builder 3) may come at any time: a purchase between two fights
++        const bool gear_cmd = cmd == "wallet" || cmd == "loot" || cmd == "buy" || cmd == "find" || cmd == "wear" ||
++                              cmd == "takeoff" || cmd == "forge" || cmd == "forgekey";
++        const bool setup = cmd != "run" && cmd != "mark" && cmd != "expect" && cmd != "energy" && cmd != "flames" && !gear_cmd;
 +        if (setup && sb.begun()) {
 +            fail(li, "setup after the first run");
 +            break;
@@ -17119,14 +17914,108 @@ index 0000000..7de919a
 +                break;
 +            }
 +        } else if (cmd == "lokum" && (w.size() == 2 || (w.size() == 4 && w[2] == "candle")) && sandbox_detail::num(w[1], a)) {
-+            const bool lit = w.size() == 4;
-+            if (lit && !st::parse_hour_min(w[3], hour)) {
-+                fail(li, "lokum: bad candle hour");
-+                break;
++            // REWORK 15.13: his candle carries the chapter's hour (the tuning's 18:30) unless given; "candle off": unlit
++            if (w.size() == 4 && w[3] == "off") {
++                sb.add_lokum(a, false, -1);
++            } else if (w.size() == 4) {
++                if (!st::parse_hour_min(w[3], hour)) {
++                    fail(li, "lokum: bad candle hour");
++                    break;
++                }
++                sb.add_lokum(a, true, hour);
++            } else {
++                sb.add_lokum(a, true, -1);
 +            }
-+            sb.add_lokum(a, lit, hour);
 +        } else if (cmd == "plate" && w.size() == 4 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b)) {
 +            sb.add_plate(w[1], a, b);
++        } else if (cmd == "door" && w.size() == 4 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b)) {
++            if (!sb.add_door(w[1], a, b)) fail(li, "door <plate_id> <x> <h>: h > 0");
++        } else if (cmd == "bridge" && w.size() == 5 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b) &&
++                   sandbox_detail::num(w[4], c)) {
++            if (!sb.add_bridge(w[1], a, b, c)) fail(li, "bridge <plate_id> <x0> <x1> <y>: x0 != x1");
++        } else if (cmd == "button" && w.size() == 4 && sandbox_detail::num(w[2], a) && sandbox_detail::num(w[3], b)) {
++            sb.add_button(w[1], a, b);
++        } else if (cmd == "groundlamp" && w.size() >= 2 && sandbox_detail::num(w[1], a)) {
++            bool lit = false;
++            std::int32_t from = -1;
++            std::int32_t to = -1;
++            for (std::size_t k = 2; k < w.size() && out.ok; ++k) {
++                if (w[k] == "lit" && k + 1 < w.size() && st::parse_hour_min(w[k + 1], hour)) {
++                    lit = true;
++                    ++k;
++                } else if (w[k] == "takes" && k + 2 < w.size() && st::parse_hour_min(w[k + 1], from) && st::parse_hour_min(w[k + 2], to)) {
++                    k += 2;
++                } else {
++                    fail(li, "groundlamp <x> [lit <HH:MM>] [takes <HH:MM> <HH:MM>]");
++                }
++            }
++            sb.add_ground_lamp(a, lit, lit ? hour : -1, from, to);
++        } else if (cmd == "view" && w.size() == 2 && sandbox_detail::num(w[1], a) && a > 0.0f) {
++            sb.set_view_half(a);
++        } else if (cmd == "wallet" && w.size() == 4) {
++            std::int32_t s1 = 0;
++            std::int32_t s2 = 0;
++            std::int32_t s3 = 0;
++            if (!sandbox_detail::int32(w[1], s1) || !sandbox_detail::int32(w[2], s2) || !sandbox_detail::int32(w[3], s3)) {
++                fail(li, "wallet <sparks> <cores> <fragments>");
++                break;
++            }
++            sb.set_wallet(s1, s2, s3);
++        } else if (cmd == "loot" && w.size() == 4) {
++            std::int32_t s1 = 0;
++            std::int32_t s2 = 0;
++            std::int32_t s3 = 0;
++            if (!sandbox_detail::int32(w[1], s1) || !sandbox_detail::int32(w[2], s2) || !sandbox_detail::int32(w[3], s3)) {
++                fail(li, "loot <sparks> <cores> <fragments>");
++                break;
++            }
++            sb.add_loot(s1, s2, s3);
++        } else if (cmd == "buy" && w.size() == 2) {
++            sb.buy(w[1]);   // a refusal is kept (expect refusal ...)
++        } else if (cmd == "find" && w.size() == 2) {
++            st::CharmId cid = st::CharmId::QuickMainspring;
++            if (!st::charm_from_key(w[1], cid)) {
++                fail(li, st::cat({"find: unknown charm '", w[1], "'"}));
++                break;
++            }
++            sb.find_charm(w[1]);
++        } else if ((cmd == "wear" || cmd == "takeoff") && w.size() == 2) {
++            st::CharmId cid = st::CharmId::QuickMainspring;
++            if (!st::charm_from_key(w[1], cid)) {
++                fail(li, st::cat({cmd, ": unknown charm '", w[1], "'"}));
++                break;
++            }
++            if (cmd == "wear") {
++                sb.wear_owned(w[1]);   // through st_gear only: a charm she does not own is refused (`charm` gives and wears)
++            } else {
++                sb.take_off_charm(w[1]);
++            }
++        } else if (cmd == "forge" && (w.size() == 2 || (w.size() == 3 && w[2] == "en"))) {
++            st::ForgePlace place = st::ForgePlace::Townsperson;
++            if (w[1] == "lamp") {
++                place = st::ForgePlace::Lamp;
++            } else if (w[1] == "book") {
++                place = st::ForgePlace::Book;
++            } else if (w[1] != "townsperson") {
++                fail(li, "forge <townsperson|lamp|book> [en]");
++                break;
++            }
++            sb.open_forge(place, w.size() == 3 ? st::ForgeLanguage::English : st::ForgeLanguage::TurkishFirst);
++        } else if (cmd == "forgekey" && w.size() == 2) {
++            st::ForgeKey key = st::ForgeKey::None;
++            if (w[1] == "up") {
++                key = st::ForgeKey::Up;
++            } else if (w[1] == "down") {
++                key = st::ForgeKey::Down;
++            } else if (w[1] == "confirm") {
++                key = st::ForgeKey::Confirm;
++            } else if (w[1] == "close") {
++                key = st::ForgeKey::Close;
++            } else {
++                fail(li, "forgekey <up|down|confirm|close>");
++                break;
++            }
++            sb.press_forge(key);
 +        } else if (cmd == "gear" && w.size() == 7 && w[1] == "staff" && w[3] == "vessel" && w[5] == "shell") {
 +            std::int32_t s1 = 1;
 +            std::int32_t s2 = 1;
@@ -17219,10 +18108,10 @@ index 0000000..7de919a
 +}  // namespace stsandbox
 diff --git a/native/sandbox/combat_sandbox.h b/native/sandbox/combat_sandbox.h
 new file mode 100644
-index 0000000..0f3dcb6
+index 0000000..98b4a0b
 --- /dev/null
 +++ b/native/sandbox/combat_sandbox.h
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,314 @@
 +// combat_sandbox.h - a deterministic fight sandbox: the REAL body (Core/st_body), the real strike (st_strike), breath
 +// (st_breath) and hit-stop clock (st_feedback) coupled with a CombatWorld (st_combat), Lokum (st_lokum) and the gear's
 +// mods (st_gear) on a flat arena with walls, stepped at 120 Hz in exactly the order of the seam
@@ -17245,8 +18134,15 @@ index 0000000..0f3dcb6
 +//   hazard <x0> <x1> <h>              spikes on the floor
 +//   bulb <x> <y>                      a hanging pogo bulb
 +//   keeper <id> <x0> <x1> <home_x>    the arena (gates at x0 and x1, entered past x0 + 1 m) and its keeper / guardian
-+//   lokum <x> [candle <HH:MM>]        Lokum on the floor (his candle unlit unless given)
++//   lokum <x> [candle <HH:MM>|candle off]  Lokum on the floor; his candle lit with combat.json's candle_hour (18:30,
++//                                     REWORK 15.13) unless given (builder 4: it was unlit by default before)
 +//   plate <id> <x0> <x1>              a weight plate on the floor (Lokum's)
++//   door <plate_id> <x> <h>           a wall at x from the floor to h, open while Lokum holds that plate (REWORK 15.25:
++//                                     collapsed to zero length, never erased)
++//   bridge <plate_id> <x0> <x1> <y>   a floor from x0 to x1 at y, there only while Lokum holds that plate
++//   button <id> <x0> <x1>             a button on the floor (his sliding shell presses it)
++//   groundlamp <x> [lit <HH:MM>] [takes <HH:MM> <HH:MM>]   a ground lamp (port at 0.45 m, REWORK 15.13)
++//   view <half_width>                 the camera's half width about her (default 11 m: Lokum's catch-up)
 +//   gear staff <1-5> vessel <1-4> shell <1-4>
 +//   charm <key> [<key> ...]           owned and worn (st_combat_types.h charm keys)
 +//   ability <key> [<key> ...]         owned (ember_dash, sun_slam, echo_cut, slow_parry, seal)
@@ -17259,12 +18155,23 @@ index 0000000..0f3dcb6
 +//                                             a stand-in until st_body has its dash, see SandboxDash)
 +//                                       R     wave pressed (first step)  Q   Lokum's Q pressed (first step)
 +//                                       C     cap pressed (first step), held after
++//   the gear at any time (builder 3; st_gear: the wallet, purchases and charms change the mods at once):
++//   wallet <sparks> <cores> <fragments>   set the wallet
++//   loot <sparks> <cores> <fragments>     gear_add_loot (three fragments make a core)
++//   buy <staff|vessel|shell|charm key>    a purchase (refused purchases leave the reason in `refusal`)
++//   find <charm key> | wear <charm key> | takeoff <charm key>
++//   forge <townsperson|lamp|book> [en]    open the forge's page (Turkish first unless en)
++//   forgekey <up|down|confirm|close>      one key on the page (the result in `forge_action`)
 +//   mark <name>                       prints "mark <name> <digest>"
 +//   expect <what> <op> <value>        op: == != < <= > >=. what: flames energy sparks cores x y vx vy act move foes_alive
 +//                                     foe_health:<i> foe_mode:<i> keeper_health keeper_stage lokum_x lokum_mode
 +//                                     lamp_lit:<i> max_flames staff_damage strike_speed invulnerable frozen
 +//                                     foe_x:<i> foe_y:<i> foe_armour:<i> projectiles sparks_live combo checkpoint
 +//                                     pole_lit pole_hour dashing slow air_jumps
++//                                     builder 3 and 4: fragments level:<staff|vessel|shell> owned:<charm> worn:<charm>
++//                                     refusal forge_open forge_selected forge_action reach_add focus_steps parry_window
++//                                     spark_mult poise_mult dash_cooldown lokum_y lokum_visible lokum_cooldown
++//                                     lokum_golden plate_held:<i> button:<i> door_open:<i> lamp_hour:<i> lokum_sparks
 +//                                     (act / move / modes / stages compare their names with == or !=; numbers as numbers)
 +// Setup commands come first; the first `run` builds the world (combat_build) and later setup lines are refused.
 +//
@@ -17342,13 +18249,37 @@ index 0000000..0f3dcb6
 +    void add_hazard(const st::HazardSpawn& s) { layout_.hazards.push_back(s); }
 +    void add_bulb(const st::BulbSpawn& s) { layout_.bulbs.push_back(s); }
 +    bool set_keeper(std::string_view id, float x0, float x1, float home_x);
++    // Lokum with his candle: candle_hour < 0 and lit = the tuning's candle_hour (REWORK 15.13); not lit = unlit.
 +    void add_lokum(float x, bool candle_lit, std::int32_t candle_hour);
 +    void add_plate(std::string_view id, float x0, float x1);
++    // builder 4: what a plate holds (REWORK 15.25: an id -> segment table; a segment is collapsed, never erased), buttons,
++    // ground lamps (REWORK 15.13) and the camera's half width (Lokum's catch-up)
++    bool add_door(std::string_view plate_id, float x, float height);
++    bool add_bridge(std::string_view plate_id, float x0, float x1, float y);
++    void add_button(std::string_view id, float x0, float x1);
++    std::int32_t add_ground_lamp(float x, bool lit, std::int32_t hour_min, std::int32_t takes_from = -1, std::int32_t takes_to = -1);
++    void set_view_half(float half) { view_half_ = half; }
 +    void set_gear_levels(std::int32_t staff, std::int32_t vessel, std::int32_t shell);
 +    bool wear_charm(std::string_view key);
 +    bool grant_ability(std::string_view key);
 +    void set_energy(float e);
 +    void set_flames(std::int32_t f);
++
++    // ---- the gear, at any time (builder 3): every change refreshes the mods and Lokum's shell at once ----
++    void set_wallet(std::int32_t sparks, std::int32_t cores, std::int32_t fragments);
++    void add_loot(std::int32_t sparks, std::int32_t cores, std::int32_t fragments);
++    // a purchase by key ("staff", "vessel", "shell" or a charm's key); the reason is kept (last_refusal)
++    bool buy(std::string_view key);
++    bool find_charm(std::string_view key);
++    bool wear_owned(std::string_view key);   // st_gear's wear: refused unless owned, three slots
++    bool take_off_charm(std::string_view key);
++    void open_forge(st::ForgePlace place, st::ForgeLanguage language);
++    st::ForgeAction press_forge(st::ForgeKey key);
++    const st::ForgePage& forge() const { return forge_; }
++    st::ForgeAction last_forge_action() const { return forge_action_; }
++    st::GearRefusal last_refusal() const { return refusal_; }
++    const st::GearTuning& gear_tuning() const { return gear_t_; }
++    st::Gear& gear_mut() { return gear_; }
 +
 +    // Builds the world (combat_build, place_body, init_lale_combat ...). Called by the first step if not before.
 +    void begin();
@@ -17374,6 +18305,14 @@ index 0000000..0f3dcb6
 +    const st::CombatOut& last_out() const { return out_; }
 +    const st::Gear& gear() const { return gear_; }
 +    const st::LokumState& lokum() const { return lokum_; }
++    const st::LokumWorld& lokum_world() const { return lokum_world_; }
++    const st::LokumOut& lokum_out() const { return lokum_out_; }
++    const st::LokumTuning& lokum_tuning() const { return lokum_t_; }
++    const st::ShellStats& shell() const { return shell_; }
++    // a door (or a bridge) is open: its segment collapsed (door) or there (bridge); -1 when no such door
++    std::int32_t door_open(std::int32_t i) const;
++    std::int32_t lokum_sparks() const { return lokum_sparks_; }   // sparks Lokum gathered so far
++    float view_half() const { return view_half_; }
 +    bool lokum_on() const { return lokum_on_; }
 +    bool last_frozen() const { return frozen_; }
 +    const st::Collision& collision() const { return col_; }
@@ -17392,10 +18331,21 @@ index 0000000..0f3dcb6
 +    st::CombatData& data_mut() { return data_; }
 +    void force_allies(const st::CombatAllies& a) { allies_forced_ = true; allies_ = a; }
 +    void clear_allies() { allies_forced_ = false; }
++    st::LokumState& lokum_mut() { return lokum_; }
++    st::LokumTuning& lokum_tuning_mut() { return lokum_t_; }
 +
 +private:
 +    void rebuild_collision();
 +    void refresh_mods();
++    void apply_plates();   // the doors and bridges of the plates Lokum holds (collision segments collapsed or set)
++
++    // a plate's door or bridge (REWORK 15.25): segment `seg` of col_ is `open_seg` while the plate is held, else `shut_seg`
++    struct PlateGate {
++        std::string plate;
++        bool bridge = false;             // a bridge is there while held; a door is open (collapsed) while held
++        st::CollisionSegment shape;      // the segment when it is there
++        std::int32_t seg = -1;           // its index in col_ (stable: collapsed, never erased)
++    };
 +
 +    // data
 +    st::Feel feel_;
@@ -17449,6 +18399,14 @@ index 0000000..0f3dcb6
 +    bool mods_fixed_ = false;
 +    bool allies_forced_ = false;
 +    st::CombatAllies allies_;
++    // builder 3 and 4
++    std::vector<PlateGate> plate_gates_;
++    float view_half_ = 11.0f;            // the sandbox's "camera": 22 m wide about her
++    bool candle_default_ = false;        // add_lokum asked for the tuning's candle hour (resolved at begin, after data)
++    std::int32_t lokum_sparks_ = 0;
++    st::ForgePage forge_;
++    st::ForgeAction forge_action_ = st::ForgeAction::None;
++    st::GearRefusal refusal_ = st::GearRefusal::None;
 +};
 +
 +struct SandboxResult {
@@ -17537,6 +18495,96 @@ index 0000000..f4dd4a9
 +expect flames == 5
 +expect energy >= 35
 +expect foe_mode:0 == stunned
+diff --git a/native/sandbox/scripts/forge_buy.txt b/native/sandbox/scripts/forge_buy.txt
+new file mode 100644
+index 0000000..b9c7f28
+--- /dev/null
++++ b/native/sandbox/scripts/forge_buy.txt
+@@ -0,0 +1,55 @@
++# Builder 3 (REWORK 8.1 - 8.3): what she buys at the forge is what the fight reads at once (gear_mods): the first price of
++# every line, a refusal and its reason, level 3's core (three fragments make one), a bought charm worn and its effect,
++# a found charm that is not sold.
++wallet 60 0 0
++buy staff
++expect level:staff == 2
++expect sparks == 0
++expect staff_damage == 1.4
++expect reach_add == 0.15
++buy staff                 # 140 + 1: neither
++expect refusal == need_both
++wallet 140 0 0
++buy staff
++expect refusal == need_cores
++loot 0 0 3                # three fragments make a core
++expect cores == 1
++expect fragments == 0
++buy staff
++expect refusal == none
++expect level:staff == 3
++expect staff_damage == 1.9
++expect reach_add == 0.3
++expect sparks == 0
++expect cores == 0
++wallet 80 0 0
++buy vessel
++expect max_flames == 6
++expect focus_steps == 94
++wallet 70 0 0
++buy shell
++expect level:shell == 2
++wallet 119 0 0
++buy quick_mainspring
++expect refusal == need_sparks
++expect owned:quick_mainspring == 0
++wallet 120 0 0
++buy quick_mainspring
++expect owned:quick_mainspring == 1
++expect worn:quick_mainspring == 0
++expect strike_speed == 1
++wear quick_mainspring
++expect worn:quick_mainspring == 1
++expect strike_speed == 0.75
++buy mirror_gear
++expect refusal == found_only
++wear mirror_gear
++expect refusal == not_owned
++find mirror_gear          # chapter II's dungeon
++wear mirror_gear
++expect parry_window == 4
++takeoff quick_mainspring
++expect strike_speed == 1
++run 1 -
++expect max_flames == 6
++expect flames == 6
+diff --git a/native/sandbox/scripts/forge_loot.txt b/native/sandbox/scripts/forge_loot.txt
+new file mode 100644
+index 0000000..0e437d4
+--- /dev/null
++++ b/native/sandbox/scripts/forge_loot.txt
+@@ -0,0 +1,23 @@
++# Builder 3 (REWORK 8.1, 5.6): what she breaks in a fight goes into her wallet through gear_add_loot: an elder marked
++# with a fragment gives one mainspring fragment at once and its twelve sparks fly, settle and are gathered by walking
++# over them; three fragments make a core, and the forge takes what she gathered.
++seed 6
++arena 0 30
++start 4
++foe moth 4.3 2.0 elder fragment health 1
++run 1 UX                  # an up-slash under it
++run 40 -
++expect foes_alive == 0
++expect fragments == 1
++expect cores == 0
++run 60 l                  # the sparks flew both ways: she walks over them
++run 140 r
++run 20 -
++expect sparks >= 12
++loot 0 0 2                # two more fragments: a core
++expect fragments == 0
++expect cores == 1
++wallet 140 1 0
++buy staff
++expect refusal == none
++expect level:staff == 2
 diff --git a/native/sandbox/scripts/forge_mods.txt b/native/sandbox/scripts/forge_mods.txt
 new file mode 100644
 index 0000000..1f5f555
@@ -17550,6 +18598,52 @@ index 0000000..1f5f555
 +expect staff_damage == 1.9
 +expect max_flames == 6
 +expect strike_speed == 0.75
+diff --git a/native/sandbox/scripts/forge_page.txt b/native/sandbox/scripts/forge_page.txt
+new file mode 100644
+index 0000000..e5426d1
+--- /dev/null
++++ b/native/sandbox/scripts/forge_page.txt
+@@ -0,0 +1,40 @@
++# Builder 3 (REWORK 8.2): the forge's page as the player uses it at a lit lamp: W/S choose (wrapping), Enter buys or
++# wears, a refusal leaves its one-line reason, Esc closes; the book's page away from a forge only shows.
++wallet 200 0 0
++forge lamp
++expect forge_open == 1
++expect forge_selected == 0
++forgekey confirm          # the staff, 60
++expect forge_action == bought
++expect level:staff == 2
++forgekey up               # up from the first row wraps to Close
++expect forge_selected == 9
++forgekey down
++forgekey down             # the vessel, 80
++forgekey confirm
++expect forge_action == bought
++expect level:vessel == 2
++expect sparks == 60
++forgekey down
++forgekey down             # Hizli Zemberek, 120: 60 is not enough
++forgekey confirm
++expect forge_action == refused
++expect refusal == need_sparks
++forgekey down             # Ayna Dislisi: found, not sold
++forgekey confirm
++expect refusal == found_only
++forgekey down
++forgekey down
++forgekey down
++forgekey down
++forgekey down             # Close
++forgekey confirm
++expect forge_action == closed
++expect forge_open == 0
++forge book
++forgekey confirm
++expect refusal == not_at_forge
++expect level:staff == 2
++run 1 -
++expect max_flames == 6
++expect staff_damage == 1.4
 diff --git a/native/sandbox/scripts/keeper_can_golgesi.txt b/native/sandbox/scripts/keeper_can_golgesi.txt
 new file mode 100644
 index 0000000..21af55d
@@ -17871,22 +18965,169 @@ index 0000000..8dbc8d4
 +run 220 -
 +expect flames == 5
 +expect x < 8
+diff --git a/native/sandbox/scripts/lokum_follow.txt b/native/sandbox/scripts/lokum_follow.txt
+new file mode 100644
+index 0000000..e64488e
+--- /dev/null
++++ b/native/sandbox/scripts/lokum_follow.txt
+@@ -0,0 +1,18 @@
++# Builder 4 (REWORK 9): he follows at a tortoise's walk and hurries when she is far; she runs on for eleven seconds and
++# leaves him more than 16 m behind out of view: hidden. When she stops he is placed out of view behind her and hurries in
++# (never seen teleporting), then walks the last metres and waits 2 m behind her.
++seed 1
++arena 0 160
++start 10
++lokum 8
++run 200 r
++expect lokum_mode == hurry
++run 1100 r
++expect lokum_visible == 0
++run 40 -
++expect lokum_visible == 1
++expect lokum_mode == hurry
++run 600 -
++expect lokum_mode == wait
++expect lokum_x > 72.8
++expect lokum_x < 72.9
+diff --git a/native/sandbox/scripts/lokum_gather.txt b/native/sandbox/scripts/lokum_gather.txt
+new file mode 100644
+index 0000000..7a63c90
+--- /dev/null
++++ b/native/sandbox/scripts/lokum_gather.txt
+@@ -0,0 +1,15 @@
++# Builder 4 (REWORK 9, 8.1): she breaks a crate by him and walks away; the sparks that fly within 6 m of Lokum (no foe
++# within 3 m of him) are drawn to him and gathered into her wallet.
++seed 3
++arena 0 40
++start 12
++lokum 10
++crate 13.9
++run 1 X
++run 16 -
++run 1 X
++run 12 -
++run 60 l
++run 200 -
++expect lokum_sparks > 0
++expect sparks >= 2
+diff --git a/native/sandbox/scripts/lokum_golden.txt b/native/sandbox/scripts/lokum_golden.txt
+new file mode 100644
+index 0000000..d86dda0
+--- /dev/null
++++ b/native/sandbox/scripts/lokum_golden.txt
+@@ -0,0 +1,16 @@
++# Builder 4 (REWORK 9): at her last flame a bed of spikes would put her light out: Lokum's shell flashes gold and the
++# blow is stopped; its 25 s cooldown starts (the shell's level 1), so the next blow puts her light out; she wakes with a
++# full vessel at her start (no lamp lit).
++seed 1
++arena 0 40
++start 4
++lokum 2
++hazard 8 30 0.3
++flames 1
++run 80 r                  # she reaches the spikes on step 79
++expect flames == 1
++expect act != light_out
++expect lokum_golden > 2900
++run 270 r                 # the next blow (step 209): her light goes out; she wakes (step 341)
++expect flames == 5
++expect lokum_golden > 2600
+diff --git a/native/sandbox/scripts/lokum_lamp.txt b/native/sandbox/scripts/lokum_lamp.txt
+new file mode 100644
+index 0000000..d51cadd
+--- /dev/null
++++ b/native/sandbox/scripts/lokum_lamp.txt
+@@ -0,0 +1,19 @@
++# Builder 4 (REWORK 15.13, 7): his sent shell lights the unlit ground lamp it passes with his candle's hour (18:30,
++# grandfather's evening), through the lamp rule: a ground lamp that takes only morning hours stays dark, a lit one keeps
++# its hour, a lamp post's high port is not his. The fight makes the lamp he lit her checkpoint.
++seed 1
++arena 0 40
++start 8
++lokum 6
++groundlamp 12
++groundlamp 13 takes 05:00 07:00
++groundlamp 14 lit 05:17
++lamp 15
++run 1 Q
++run 130 -
++expect lamp_lit:0 == 1
++expect lamp_hour:0 == 1110
++expect lamp_lit:1 == 0
++expect lamp_hour:2 == 317
++expect lamp_lit:3 == 0
++expect checkpoint == 0
+diff --git a/native/sandbox/scripts/lokum_plate.txt b/native/sandbox/scripts/lokum_plate.txt
+new file mode 100644
+index 0000000..4438461
+--- /dev/null
++++ b/native/sandbox/scripts/lokum_plate.txt
+@@ -0,0 +1,23 @@
++# Builder 4 (REWORK 9, 15.25): Q sends the shell; on its way it presses a button, then stops on a weight plate where he
++# stays, holding its door open (the door's segment collapsed, never erased) however far she goes, until Q calls him back.
++seed 1
++arena 0 40
++start 8
++lokum 6
++plate p1 15 16
++door p1 20 3
++button b1 11 11.5
++run 1 Q
++run 130 -
++expect lokum_mode == on_plate
++expect lokum_x == 15.5
++expect plate_held:0 == 1
++expect door_open:0 == 1
++expect button:0 == 1
++run 300 r
++expect x > 21
++expect lokum_mode == on_plate
++run 1 Q
++expect plate_held:0 == 0
++expect door_open:0 == 0
++expect lokum_mode != on_plate
 diff --git a/native/sandbox/scripts/lokum_shell.txt b/native/sandbox/scripts/lokum_shell.txt
 new file mode 100644
-index 0000000..8c92d6e
+index 0000000..1c7dfae
 --- /dev/null
 +++ b/native/sandbox/scripts/lokum_shell.txt
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +# Builder 4's target (9): Q within 12 m: Lokum withdraws (0.2 s) and she sends the shell at 12.5 m/s; it flips the
-+# beetle in its path (the fight applies the flip: on its back 3.0 s, no armour).
++# beetle in its path (the fight applies the flip: on its back 3.0 s, no armour) and gives her 10 energy.
++# Builder 4: the wait is 120 steps (it was 60): 24 to withdraw and 73 to slide the 7.6 m to the beetle (the design's
++# numbers); the expect is the architect's.
 +seed 4
 +arena 0 40
 +start 8
 +lokum 6 candle 05:17
 +foe beetle 15 0
 +run 1 Q
-+run 60 -
++run 120 -
 +expect foe_mode:0 == flipped
++expect energy == 10
+diff --git a/native/sandbox/scripts/lokum_springboard.txt b/native/sandbox/scripts/lokum_springboard.txt
+new file mode 100644
+index 0000000..70dc30f
+--- /dev/null
++++ b/native/sandbox/scripts/lokum_springboard.txt
+@@ -0,0 +1,17 @@
++# Builder 4 (REWORK 9): his shell is a springboard. A full jump straight up from his spot comes down onto his top
++# faster than 2 m/s: she bounces as a 2.6 m jump with her double jump back, and again each time she comes down on him.
++seed 1
++arena 0 40
++start 10
++lokum 10
++run 60 J
++run 27 -
++expect vy > 14
++expect air_jumps == 1
++mark bounced
++run 54 -
++expect y > 3.0
++expect y < 3.2
++run 54 -
++expect vy > 14
++mark again
 diff --git a/native/sandbox/scripts/smoke.txt b/native/sandbox/scripts/smoke.txt
 new file mode 100644
 index 0000000..3ef6c59
@@ -19800,10 +21041,10 @@ index 0000000..4c05d52
 +}
 diff --git a/native/tests/test_combat.cpp b/native/tests/test_combat.cpp
 new file mode 100644
-index 0000000..cef1c4c
+index 0000000..f8d537d
 --- /dev/null
 +++ b/native/tests/test_combat.cpp
-@@ -0,0 +1,745 @@
+@@ -0,0 +1,765 @@
 +// test_combat.cpp - st_combat_types and st_combat (owner: builder 1), and the fight sandbox. The architecture pass wrote
 +// the smoke tests below (they hold with the stubs); builder 1 adds the rule tests, named by section of
 +// docs/design/REWORK_2026_12.md (combat_5_2_combo_window, combat_5_3_pogo_bounces_off_a_crate, ...).
@@ -20515,20 +21756,40 @@ index 0000000..cef1c4c
 +}
 +
 +ST_TEST(combat_15_9_the_window_is_asked_every_step_and_ends_with_the_plants) {
-+    stsandbox::CombatSandbox sb;   // the crate comes into the box only on a later step of the window
++    // REWORK 15.9: a down strike in the air checks every step of its window (st_strike's plant window: the press step and
++    // 31 more) for a pogo target, and ends with the window when it finds none. Builder 3/4 (2026-12-01): the crate's
++    // heights are taken from the body's own fall during the window (its apex hang and gravity are the movement pass's
++    // numbers and change with it; the fixed 3.2 m of the first version was out of reach for the whole window once the
++    // hang held her to a 0.6 m fall). The rule and its code were right; the test's height was not.
++    const CombatData d = combat_defaults();
++    const float reach_below = -move_tuning(d.moves, StrikeMove::Pogo).box.y0;                              // 1.4 m
++    const float crate_top = d.breakables.kinds[static_cast<std::size_t>(BreakableKind::Crate)].size.y;   // 0.8 m
++    auto fall_after = [](std::int32_t steps) {   // her feet's fall `steps` steps after a down strike's press, from rest
++        stsandbox::CombatSandbox probe;
++        probe.begin();
++        combat_test::lift(probe, 10.0f, 30.0f);
++        probe.step(combat_test::keys("DX", true));
++        combat_test::run(probe, steps);
++        return 30.0f - probe.body().pos.y;
++    };
++    // the crate comes into the box on the 24th step of the window: the bounce is on that step, not before
++    stsandbox::CombatSandbox sb;
 +    sb.add_breakable(combat_test::crate(10.0f));
 +    sb.begin();
-+    combat_test::lift(sb, 10.0f, 3.2f);
++    combat_test::lift(sb, 10.0f, crate_top + reach_below + fall_after(24) - 0.002f);
 +    sb.step(combat_test::keys("DX", true));
 +    const std::int32_t k = combat_test::until(sb, CombatEventKind::Bounced, 40);
 +    ST_EXPECT(k > 20 && k < 32);
-+    stsandbox::CombatSandbox late;   // out of reach for the whole window: nothing, she falls
++    ST_EXPECT_EQ(k, 24);
++    // it would come into the box four steps after the window: nothing, the window ended, she falls
++    stsandbox::CombatSandbox late;
 +    late.add_breakable(combat_test::crate(10.0f));
 +    late.begin();
-+    combat_test::lift(late, 10.0f, 3.9f);
++    combat_test::lift(late, 10.0f, crate_top + reach_below + fall_after(35));
 +    late.step(combat_test::keys("DX", true));
 +    ST_EXPECT_EQ(combat_test::until(late, CombatEventKind::Bounced, 120), -1);
 +    ST_EXPECT(late.her().act == HerAct::Free);
++    ST_EXPECT(late.strike().phase == StrikePhase::Idle);
 +}
 +
 +ST_TEST(combat_5_3_pogo_on_a_plain_lamp_head_lights_it_under_the_hour_rule) {
@@ -21592,26 +22853,31 @@ index 0000000..c6fa4e9
 +}
 diff --git a/native/tests/test_gear.cpp b/native/tests/test_gear.cpp
 new file mode 100644
-index 0000000..7f3a7ae
+index 0000000..a5997d4
 --- /dev/null
 +++ b/native/tests/test_gear.cpp
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,982 @@
 +// test_gear.cpp - st_gear (owner: builder 3): the wallet, the forge's three lines, the charms, gear_mods, the forge's
-+// page, the save. The architecture pass wrote the smoke tests below (the design's numbers, the gear -> fight contract);
-+// builder 3 adds the rest, named by section of docs/design/REWORK_2026_12.md (gear_8_2_level_3_needs_a_core,
-+// gear_8_3_three_slots, gear_8_4_broken_file_is_a_fresh_start, gear_defaults_equal_file, ...).
++// page, the save. The architecture pass wrote the first smoke tests (the design's numbers, the gear -> fight contract);
++// builder 3 added the rest, named by section of docs/design/REWORK_2026_12.md: every price and refusal, every effect of
++// every level and charm, the three slots, the page's lines in both languages, the save's round trip, its tolerance and
++// a corruption fuzz, and the forge scripts of the sandbox.
 +// (The brief's test_gear_lokum.cpp is split into test_gear.cpp and test_lokum.cpp so builders 3 and 4 never edit one
 +// file.) Run alone: make -C native combat-test FILTER=gear
++#include <array>
 +#include <cstddef>
 +#include <cstdint>
 +#include <cstdio>
 +#include <cstdlib>
 +#include <initializer_list>
 +#include <string>
++#include <vector>
 +
++#include "../sandbox/combat_sandbox.h"
 +#include "st_combat_types.h"
 +#include "st_gear.h"
 +#include "st_json.h"
++#include "st_rng.h"
 +#include "st_test.h"
 +
 +using namespace st;
@@ -21638,37 +22904,367 @@ index 0000000..7f3a7ae
 +    return true;
 +}
 +
++std::string script_path(const std::string& name) { return data_root() + "/../../../../native/sandbox/scripts/" + name; }
++
++std::string file_text() {
++    std::string text;
++    read_file(data_root() + "/gear.json", text);
++    return text;
++}
++
++// The file's text with the first `from` replaced by `to` (the test fails when `from` is not there).
++std::string with(const std::string& text, const std::string& from, const std::string& to) {
++    std::string t = text;
++    const std::size_t at = t.find(from);
++    ST_EXPECT(at != std::string::npos);
++    if (at != std::string::npos) t.replace(at, from.size(), to);
++    return t;
++}
++
++bool has_message(const std::vector<std::string>& list, const std::string& part) {
++    for (const std::string& s : list) {
++        if (s.find(part) != std::string::npos) return true;
++    }
++    return false;
++}
++
++Gear rich_gear() {
++    Gear g;
++    g.wallet.sparks = 1234;
++    g.wallet.cores = 3;
++    g.wallet.fragments = 2;
++    g.levels = {4, 2, 3};
++    g.charms_owned = charm_bit(CharmId::QuickMainspring) | charm_bit(CharmId::MirrorGear) | charm_bit(CharmId::SparkMagnet);
++    g.worn = {static_cast<std::int32_t>(CharmId::MirrorGear), -1, static_cast<std::int32_t>(CharmId::QuickMainspring)};
++    g.abilities = ability_bit(AbilityId::EmberDash) | ability_bit(AbilityId::EchoCut);
++    g.chapters[0].checkpoint = "post_3";
++    g.chapters[0].keeper_beaten = true;
++    g.chapters[0].guardian_beaten = true;
++    g.chapters[0].niches = {"niche_1", "niche_roof"};
++    g.chapters[2].checkpoint = "ground_7";
++    g.chapters[4].guardian_beaten = true;
++    return g;
++}
++
++ForgeRow row_of(const ForgePage& p, ForgeRowKind kind, std::int32_t index) {
++    for (const ForgeRow& r : p.rows) {
++        if (r.kind == kind && r.index == index) return r;
++    }
++    ST_EXPECT(false);
++    return ForgeRow{};
++}
++
 +}  // namespace gear_test
++
++// ---- the design's numbers (8.2, 8.3) and the file ----
 +
 +ST_TEST(gear_8_2_defaults_are_the_design) {
 +    const GearTuning t = gear_defaults();
 +    const float damage[] = {1.0f, 1.4f, 1.9f, 2.5f, 3.2f};
 +    const std::int32_t sparks[] = {0, 60, 140, 260, 420};
 +    const std::int32_t cores[] = {0, 0, 1, 1, 2};
++    const char* flames[] = {"copper", "amber", "gold", "pale_gold", "sun_white"};
 +    for (std::size_t i = 0; i < 5; ++i) {
 +        ST_EXPECT_NEAR(t.staff[i].damage, damage[i], 1e-6);
 +        ST_EXPECT_NEAR(t.staff[i].reach, 0.15f * static_cast<float>(i), 1e-6);
 +        ST_EXPECT_EQ(t.staff[i].price.sparks, sparks[i]);
 +        ST_EXPECT_EQ(t.staff[i].price.cores, cores[i]);
++        ST_EXPECT_STR(t.staff[i].flame, flames[i]);
 +    }
-+    const std::int32_t flames[] = {5, 6, 7, 8};
-+    const std::int32_t focus[] = {102, 94, 84, 72};
-+    const std::int32_t cooldown[] = {336, 276, 228, 180};
-+    const std::int32_t shield[] = {3000, 2640, 2280, 1920};
++    const std::int32_t vessel_flames[] = {5, 6, 7, 8};
++    const std::int32_t focus[] = {102, 94, 84, 72};   // 0.85 / 0.78 / 0.70 / 0.60 s
++    const std::int32_t vessel_sparks[] = {0, 80, 160, 300};
++    const std::int32_t vessel_cores[] = {0, 0, 1, 1};
++    const std::int32_t cooldown[] = {336, 276, 228, 180};   // 2.8 / 2.3 / 1.9 / 1.5 s
++    const std::int32_t shield[] = {3000, 2640, 2280, 1920};  // 25 / 22 / 19 / 16 s
++    const std::int32_t shell_sparks[] = {0, 70, 150, 260};
++    const std::int32_t shell_cores[] = {0, 0, 1, 1};
 +    for (std::size_t i = 0; i < 4; ++i) {
-+        ST_EXPECT_EQ(t.vessel[i].flames, flames[i]);
++        ST_EXPECT_EQ(t.vessel[i].flames, vessel_flames[i]);
 +        ST_EXPECT_EQ(t.vessel[i].focus_steps, focus[i]);
++        ST_EXPECT_EQ(t.vessel[i].price.sparks, vessel_sparks[i]);
++        ST_EXPECT_EQ(t.vessel[i].price.cores, vessel_cores[i]);
 +        ST_EXPECT_EQ(t.shell[i].cooldown_steps, cooldown[i]);
 +        ST_EXPECT_EQ(t.shell[i].shield_steps, shield[i]);
 +        ST_EXPECT_NEAR(t.shell[i].damage, 2.0f + static_cast<float>(i), 1e-6);
++        ST_EXPECT_NEAR(t.shell[i].poise, 3.0f + static_cast<float>(i), 1e-6);
++        ST_EXPECT_EQ(t.shell[i].price.sparks, shell_sparks[i]);
++        ST_EXPECT_EQ(t.shell[i].price.cores, shell_cores[i]);
 +    }
 +    ST_EXPECT_EQ(t.fragments_per_core, 3);
 +    ST_EXPECT_EQ(t.charm_slots, 3);
 +    ST_EXPECT(t.charms[static_cast<std::size_t>(CharmId::QuickMainspring)].source == CharmSource::Bought);
++    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::QuickMainspring)].price, 120);
++    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::EmberCloak)].price, 150);
 +    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::SparkMagnet)].price, 90);
 +    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::MirrorGear)].found_in, 2);
-+    ST_EXPECT(!t.texts.title.tr.empty());
-+    ST_EXPECT(!t.texts.why_need_sparks.en.empty());
++    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::HeavyHammer)].found_in, 3);
++    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::LastBreathBell)].found_in, 4);
++    for (std::size_t i = 0; i < charm_count; ++i) ST_EXPECT(t.charms[i].id == static_cast<CharmId>(i));
++}
++
++ST_TEST(gear_defaults_equal_the_file) {
++    const std::string text = gear_test::file_text();
++    ST_EXPECT(!text.empty());
++    GearTuning t;
++    CombatReport report;
++    ST_EXPECT(parse_gear(text, t, report));
++    ST_EXPECT(report.ok());
++    ST_EXPECT(report.warnings.empty());   // the file holds every key
++    ST_EXPECT_STR(gear_tuning_diff(gear_defaults(), t), "");
++    ST_EXPECT(t.source_hash != 0u);
++    // the diff sees a change of a number, a price, a flame's name and a word
++    GearTuning d = gear_defaults();
++    d.staff[3].price.cores = 2;
++    d.vessel[2].focus_steps = 85;
++    d.staff[0].flame = "iron";
++    d.texts.why_owned.tr = "x";
++    d.charms[2].dash_cooldown_mult = 0.6f;
++    const std::string diff = gear_tuning_diff(gear_defaults(), d);
++    ST_EXPECT(diff.find("upgrades.staff.levels[3].price[1]") != std::string::npos);
++    ST_EXPECT(diff.find("upgrades.vessel.levels[2].focus_steps") != std::string::npos);
++    ST_EXPECT(diff.find("upgrades.staff.levels[0].flame") != std::string::npos);
++    ST_EXPECT(diff.find("texts.why_owned[0]") != std::string::npos);
++    ST_EXPECT(diff.find("charms.ember_cloak.dash_cooldown_mult") != std::string::npos);
++}
++
++ST_TEST(gear_data_file_is_json_with_every_section) {
++    std::string text;
++    ST_EXPECT(gear_test::read_file(gear_test::data_root() + "/gear.json", text));
++    json::Value root;
++    json::ParseError err;
++    ST_EXPECT(json::parse(text, root, err));
++    for (const char* key : {"fragments_per_core", "charm_slots", "upgrades", "charms", "texts"}) {
++        ST_EXPECT(root.find(key) != nullptr);
++    }
++    const json::Value* charms = root.find("charms");
++    ST_EXPECT(charms != nullptr && charms->size() == charm_count);
++    for (std::size_t i = 0; i < charm_count && charms != nullptr; ++i) {
++        ST_EXPECT(charms->find(charm_key(static_cast<CharmId>(i))) != nullptr);
++    }
++}
++
++ST_TEST(gear_parse_starts_from_the_defaults_and_reads_the_file) {
++    std::string text;
++    ST_EXPECT(gear_test::read_file(gear_test::data_root() + "/gear.json", text));
++    GearTuning t;                    // not the defaults: the loader must write every field
++    t.staff[2].damage = -1.0f;
++    CombatReport report;
++    ST_EXPECT(parse_gear(text, t, report));
++    ST_EXPECT(report.ok());
++    ST_EXPECT_NEAR(t.staff[2].damage, 1.9f, 1e-6);
++    ST_EXPECT_EQ(t.vessel[3].flames, 8);
++    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::EmberCloak)].price, 150);
++    CombatReport bad;
++    GearTuning kept = gear_defaults();
++    ST_EXPECT(!parse_gear("{ not json", kept, bad));
++    ST_EXPECT(!bad.ok());
++    ST_EXPECT_NEAR(kept.staff[4].damage, 3.2f, 1e-6);   // a refused file changes nothing
++}
++
++ST_TEST(gear_parse_reads_a_changed_value_and_refuses_bad_data) {
++    const std::string text = gear_test::file_text();
++    // a changed number and word are read
++    {
++        GearTuning t;
++        CombatReport r;
++        const std::string changed = gear_test::with(gear_test::with(text, "\"price\": [140, 1]", "\"price\": [150, 1]"),
++                                                    "\"Kapat\"", "\"Kapa\"");
++        ST_EXPECT(parse_gear(changed, t, r));
++        ST_EXPECT_EQ(t.staff[2].price.sparks, 150);
++        ST_EXPECT_STR(t.texts.close.tr, "Kapa");
++    }
++    // each of these is an error, and nothing is applied
++    const std::vector<std::pair<std::string, std::string>> bad = {
++        {"\"charm_slots\": 3", "\"charm_slots\": 4"},                               // more slots than the fight has
++        {"\"fragments_per_core\": 3", "\"fragments_per_core\": 0"},
++        {"\"fragments_per_core\": 3", "\"fragments_per_core\": 2.5"},              // not whole
++        {"\"version\": 1", "\"version\": 2"},
++        {"\"charm_slots\": 3", "\"charm_slots\": 3, \"spare\": 1"},                 // an unknown key
++        {"\"price\": [60, 0]", "\"price\": [60, 0], \"weight\": 2"},                // unknown in a level
++        {"\"price\": [60, 0]", "\"price\": [60]"},                                  // a price is [sparks, cores]
++        {"\"price\": [60, 0]", "\"price\": [-60, 0]"},
++        {"{\"damage\": 1.0, \"reach\": 0.0, \"flame\": \"copper\", \"price\": [0, 0]}",
++         "{\"damage\": 1.0, \"reach\": 0.0, \"flame\": \"copper\", \"price\": [5, 0]}"},   // level 1 is free
++        {"{\"flames\": 8, \"focus_steps\": 72, \"price\": [300, 1]}", "{\"flames\": 8, \"focus_steps\": 72, \"price\": [300, 1]}, "
++                                                                    "{\"flames\": 9, \"focus_steps\": 60, \"price\": [400, 2]}"},   // 5 vessel levels
++        {"\"flame\": \"amber\"", "\"flame\": \"Amber Glow\""},                      // not an id
++        {"\"source\": \"found\",\n      \"found_in\": 2", "\"source\": \"found\",\n      \"found_in\": 2, \"price\": 10"},   // a found charm is not sold
++        {"\"source\": \"bought\",\n      \"price\": 120", "\"source\": \"bought\",\n      \"price\": 120, \"found_in\": 1"},
++        {"\"source\": \"bought\",\n      \"price\": 120", "\"source\": \"stolen\",\n      \"price\": 120"},
++        {"\"found_in\": 2", "\"found_in\": 6"},
++        {"\"strike_speed\": 0.75", "\"strike_speed\": 0.0"},
++        {"\"parry_crit\": true", "\"parry_crit\": 1"},
++        {"\"quick_mainspring\": {", "\"lucky_coin\": {\"name\": [\"a\", \"b\"]},\n    \"quick_mainspring\": {"},   // unknown charm
++        {"\"title\": [\"At\xC3\xB6lye\", \"The Forge\"]", "\"title\": [\"At\xC3\xB6lye\"]"},                          // one language
++        {"\"title\": [\"At\xC3\xB6lye\", \"The Forge\"]", "\"title\": [\"At\xC3\xB6lye\", \"\"]"},                     // an empty word
++        {"\"why_owned\":", "\"why_lost\": [\"a\", \"b\"],\n    \"why_owned\":"},                                         // unknown text
++    };
++    for (const std::pair<std::string, std::string>& b : bad) {
++        GearTuning t = gear_defaults();
++        t.staff[1].damage = 9.0f;   // a marker: nothing is applied on a refusal
++        CombatReport r;
++        const bool ok = parse_gear(gear_test::with(text, b.first, b.second), t, r);
++        ST_EXPECT(!ok);
++        ST_EXPECT(!r.errors.empty());
++        ST_EXPECT_NEAR(t.staff[1].damage, 9.0f, 1e-6);
++        if (ok) std::fprintf(stderr, "    accepted: %s\n", b.second.c_str());
++    }
++}
++
++ST_TEST(gear_parse_warns_and_keeps_the_default_for_a_missing_key) {
++    const std::string text = gear_test::file_text();
++    GearTuning t;
++    CombatReport r;
++    // a level's damage, a text and a charm's non-neutral effect left out: warned, the compiled values kept
++    std::string cut2 = gear_test::with(text, "{\"damage\": 2.5, \"reach\": 0.45,", "{\"reach\": 0.45,");
++    cut2 = gear_test::with(cut2, "    \"why_owned\": [\"Bu t\xC4\xB1ls\xC4\xB1m zaten sende.\", \"You already own this charm.\"],\n", "");
++    cut2 = gear_test::with(cut2, ",\n      \"poise_mult\": 1.45", "");
++    ST_EXPECT(parse_gear(cut2, t, r));
++    ST_EXPECT(gear_test::has_message(r.warnings, "upgrades.staff.levels[3].damage"));
++    ST_EXPECT(gear_test::has_message(r.warnings, "texts.why_owned"));
++    ST_EXPECT(gear_test::has_message(r.warnings, "charms.heavy_hammer.poise_mult"));
++    ST_EXPECT_STR(gear_tuning_diff(gear_defaults(), t), "");
++    // a charm's neutral effect keys are optional: the file leaves most of them out without a warning
++    ST_EXPECT(!gear_test::has_message(r.warnings, "charms.quick_mainspring.poise_mult"));
++}
++
++// ---- 8.1 what she gathers ----
++
++ST_TEST(gear_8_1_three_fragments_make_a_core) {
++    const GearTuning t = gear_defaults();
++    Gear g;
++    gear_add_loot(g, t, 0, 0, 2);
++    ST_EXPECT_EQ(g.wallet.cores, 0);
++    ST_EXPECT_EQ(g.wallet.fragments, 2);
++    gear_add_loot(g, t, 0, 0, 1);   // the third fragment
++    ST_EXPECT_EQ(g.wallet.cores, 1);
++    ST_EXPECT_EQ(g.wallet.fragments, 0);
++    gear_add_loot(g, t, 40, 1, 7);   // a keeper's 40 sparks and core, and seven fragments: two more cores, one left
++    ST_EXPECT_EQ(g.wallet.sparks, 40);
++    ST_EXPECT_EQ(g.wallet.cores, 4);
++    ST_EXPECT_EQ(g.wallet.fragments, 1);
++    gear_add_loot(g, t, -5, -1, -2);   // nothing is taken away by loot
++    ST_EXPECT_EQ(g.wallet.sparks, 40);
++    ST_EXPECT_EQ(g.wallet.cores, 4);
++    ST_EXPECT_EQ(g.wallet.fragments, 1);
++    gear_add_loot(g, t, 2000000000, 0, 0);   // a wallet never overflows
++    ST_EXPECT_EQ(g.wallet.sparks, 999999999);
++    GearTuning four = t;
++    four.fragments_per_core = 4;   // the number is the data's
++    Gear h;
++    gear_add_loot(h, four, 0, 0, 3);
++    ST_EXPECT_EQ(h.wallet.cores, 0);
++    gear_add_loot(h, four, 0, 0, 1);
++    ST_EXPECT_EQ(h.wallet.cores, 1);
++}
++
++// ---- 8.2 the forge's three lines ----
++
++ST_TEST(gear_8_2_every_price_of_every_line_and_its_refusal) {
++    const GearTuning t = gear_defaults();
++    for (std::size_t li = 0; li < upgrade_line_count; ++li) {
++        const UpgradeLine line = static_cast<UpgradeLine>(li);
++        const std::int32_t levels = gear_line_levels(line);
++        ST_EXPECT_EQ(levels, li == 0 ? 5 : 4);
++        for (std::int32_t level = 1; level < levels; ++level) {
++            const std::size_t next = static_cast<std::size_t>(level);
++            const Price p = li == 0 ? t.staff[next].price : (li == 1 ? t.vessel[next].price : t.shell[next].price);
++            Gear g;
++            g.levels[li] = level;
++            // one spark short
++            g.wallet.sparks = p.sparks - 1;
++            g.wallet.cores = p.cores;
++            GearRefusal why = GearRefusal::None;
++            ST_EXPECT(!gear_buy_upgrade(g, t, line, &why));
++            ST_EXPECT(why == GearRefusal::NeedSparks);
++            ST_EXPECT_EQ(g.levels[li], level);
++            ST_EXPECT_EQ(g.wallet.sparks, p.sparks - 1);
++            if (p.cores > 0) {
++                // one core short; both short
++                g.wallet.sparks = p.sparks;
++                g.wallet.cores = p.cores - 1;
++                ST_EXPECT(gear_upgrade_refusal(g, t, line) == GearRefusal::NeedCores);
++                g.wallet.sparks = p.sparks - 1;
++                ST_EXPECT(gear_upgrade_refusal(g, t, line) == GearRefusal::NeedBoth);
++            }
++            // exactly enough: bought, the wallet empty, the next level had
++            g.wallet.sparks = p.sparks;
++            g.wallet.cores = p.cores;
++            ST_EXPECT(gear_upgrade_refusal(g, t, line) == GearRefusal::None);
++            ST_EXPECT(gear_buy_upgrade(g, t, line, &why));
++            ST_EXPECT(why == GearRefusal::None);
++            ST_EXPECT_EQ(g.levels[li], level + 1);
++            ST_EXPECT_EQ(g.wallet.sparks, 0);
++            ST_EXPECT_EQ(g.wallet.cores, 0);
++        }
++        Gear top;
++        top.levels[li] = levels;
++        top.wallet.sparks = 100000;
++        top.wallet.cores = 99;
++        GearRefusal why = GearRefusal::None;
++        ST_EXPECT(!gear_buy_upgrade(top, t, line, &why));
++        ST_EXPECT(why == GearRefusal::MaxLevel);
++        ST_EXPECT_EQ(top.wallet.sparks, 100000);
++    }
++    // 8.2's prices spelled out: level 3 and up need cores
++    Gear g;
++    g.wallet.sparks = 1000;
++    ST_EXPECT(gear_buy_upgrade(g, t, UpgradeLine::Staff));   // 60
++    ST_EXPECT(gear_upgrade_refusal(g, t, UpgradeLine::Staff) == GearRefusal::NeedCores);   // 140 + 1
++    ST_EXPECT_EQ(g.wallet.sparks, 940);
++    // the whole way to the top of every line costs 880 + 4, 540 + 2, 480 + 2
++    Gear all;
++    all.wallet.sparks = 880 + 540 + 480;
++    all.wallet.cores = 8;
++    for (std::int32_t i = 0; i < 4; ++i) ST_EXPECT(gear_buy_upgrade(all, t, UpgradeLine::Staff));
++    for (std::int32_t i = 0; i < 3; ++i) ST_EXPECT(gear_buy_upgrade(all, t, UpgradeLine::Vessel));
++    for (std::int32_t i = 0; i < 3; ++i) ST_EXPECT(gear_buy_upgrade(all, t, UpgradeLine::Shell));
++    ST_EXPECT_EQ(all.wallet.sparks, 0);
++    ST_EXPECT_EQ(all.wallet.cores, 0);
++}
++
++ST_TEST(gear_8_2_every_level_is_what_the_fight_reads) {
++    const GearTuning t = gear_defaults();
++    const float damage[] = {1.0f, 1.4f, 1.9f, 2.5f, 3.2f};
++    const float reach[] = {0.0f, 0.15f, 0.3f, 0.45f, 0.6f};
++    for (std::int32_t l = 1; l <= 5; ++l) {
++        Gear g;
++        g.levels[0] = l;
++        const CombatMods m = gear_mods(g, t);
++        ST_EXPECT_EQ(m.staff_level, l);
++        ST_EXPECT_NEAR(m.staff_damage, damage[l - 1], 1e-6);
++        ST_EXPECT_NEAR(m.reach_add, reach[l - 1], 1e-6);
++    }
++    const std::int32_t flames[] = {5, 6, 7, 8};
++    const std::int32_t focus[] = {102, 94, 84, 72};
++    const float shell_damage[] = {2.0f, 3.0f, 4.0f, 5.0f};
++    const float shell_poise[] = {3.0f, 4.0f, 5.0f, 6.0f};
++    const std::int32_t cooldown[] = {336, 276, 228, 180};
++    const std::int32_t shield[] = {3000, 2640, 2280, 1920};
++    for (std::int32_t l = 1; l <= 4; ++l) {
++        Gear g;
++        g.levels[1] = l;
++        g.levels[2] = l;
++        const CombatMods m = gear_mods(g, t);
++        ST_EXPECT_EQ(m.vessel_level, l);
++        ST_EXPECT_EQ(m.max_flames, flames[l - 1]);
++        ST_EXPECT_EQ(m.focus_steps, focus[l - 1]);
++        const ShellStats s = gear_shell(g, t);
++        ST_EXPECT_EQ(s.level, l);
++        ST_EXPECT_NEAR(s.damage, shell_damage[l - 1], 1e-6);
++        ST_EXPECT_NEAR(s.poise, shell_poise[l - 1], 1e-6);
++        ST_EXPECT_EQ(s.cooldown_steps, cooldown[l - 1]);
++        ST_EXPECT_EQ(s.shield_steps, shield[l - 1]);
++        ST_EXPECT_NEAR(s.gather_radius, 0.0f, 1e-6);   // Lokum's own 6 m
++    }
++    // a hand-edited level out of range is clamped, never read past the table
++    Gear wild;
++    wild.levels = {9, -3, 7};
++    const CombatMods m = gear_mods(wild, t);
++    ST_EXPECT_EQ(m.staff_level, 5);
++    ST_EXPECT_EQ(m.vessel_level, 1);
++    ST_EXPECT_EQ(gear_shell(wild, t).level, 4);
 +}
 +
 +ST_TEST(gear_mods_are_what_she_owns_and_wears) {
@@ -21700,21 +23296,172 @@ index 0000000..7f3a7ae
 +    ST_EXPECT_NEAR(s.gather_radius, 14.0f, 1e-6);
 +}
 +
-+ST_TEST(gear_data_file_is_json_with_every_section) {
-+    std::string text;
-+    ST_EXPECT(gear_test::read_file(gear_test::data_root() + "/gear.json", text));
-+    json::Value root;
-+    json::ParseError err;
-+    ST_EXPECT(json::parse(text, root, err));
-+    for (const char* key : {"fragments_per_core", "charm_slots", "upgrades", "charms", "texts"}) {
-+        ST_EXPECT(root.find(key) != nullptr);
++// ---- 8.3 the charms ----
++
++ST_TEST(gear_8_3_every_charm_alone_is_its_effect) {
++    const GearTuning t = gear_defaults();
++    const CombatMods none = gear_mods(Gear{}, t);
++    for (std::size_t i = 0; i < charm_count; ++i) {
++        const CharmId c = static_cast<CharmId>(i);
++        Gear g;
++        g.charms_owned = charm_bit(c);
++        g.worn = {static_cast<std::int32_t>(c), -1, -1};
++        const CombatMods m = gear_mods(g, t);
++        ST_EXPECT_EQ(m.charms, charm_bit(c));
++        const bool quick = c == CharmId::QuickMainspring;
++        const bool mirror = c == CharmId::MirrorGear;
++        const bool cloak = c == CharmId::EmberCloak;
++        const bool hammer = c == CharmId::HeavyHammer;
++        const bool magnet = c == CharmId::SparkMagnet;
++        const bool bell = c == CharmId::LastBreathBell;
++        // Hizli Zemberek: strikes 25 % faster, the combo window +6 steps
++        ST_EXPECT_NEAR(m.strike_speed, quick ? 0.75f : 1.0f, 1e-6);
++        ST_EXPECT_EQ(m.combo_window_add, quick ? 6 : 0);
++        // Ayna Dislisi: the parry window +4 steps, x2 energy, the next hit critical x2
++        ST_EXPECT_EQ(m.parry_window_add, mirror ? 4 : 0);
++        ST_EXPECT_NEAR(m.parry_energy_mult, mirror ? 2.0f : 1.0f, 1e-6);
++        ST_EXPECT(m.parry_crit == mirror);
++        ST_EXPECT_NEAR(m.crit_mult, 2.0f, 1e-6);
++        // Kor Pelerini: the dash's cooldown -30 %, a dash through a foe singes it (1 damage, stun 0.4 s)
++        ST_EXPECT_NEAR(m.dash_cooldown_mult, cloak ? 0.7f : 1.0f, 1e-6);
++        ST_EXPECT(m.dash_singe == cloak);
++        ST_EXPECT_NEAR(m.singe_damage, 1.0f, 1e-6);
++        ST_EXPECT_EQ(m.singe_stun_steps, 48);
++        // Agir Cekic Carki: poise damage +45 %
++        ST_EXPECT_NEAR(m.poise_mult, hammer ? 1.45f : 1.0f, 1e-6);
++        // Kivilcim Miknatisi: +40 % sparks, she draws them within 3 m, Lokum within 14 m
++        ST_EXPECT_NEAR(m.spark_mult, magnet ? 1.4f : 1.0f, 1e-6);
++        ST_EXPECT_NEAR(m.draw_radius, magnet ? 3.0f : none.draw_radius, 1e-6);
++        ST_EXPECT_NEAR(m.lokum_gather_radius, magnet ? 14.0f : 0.0f, 1e-6);
++        ST_EXPECT_NEAR(gear_shell(g, t).gather_radius, magnet ? 14.0f : 0.0f, 1e-6);
++        // Son Nefes Cani: at 1 - 2 flames +45 % damage and a gold aura
++        ST_EXPECT(m.last_breath == bell);
++        ST_EXPECT_EQ(m.last_breath_flames, 2);
++        ST_EXPECT_NEAR(m.last_breath_mult, 1.45f, 1e-6);
++        // nothing of the levels changes
++        ST_EXPECT_NEAR(m.staff_damage, none.staff_damage, 1e-6);
++        ST_EXPECT_EQ(m.max_flames, none.max_flames);
 +    }
-+    const json::Value* charms = root.find("charms");
-+    ST_EXPECT(charms != nullptr && charms->size() == charm_count);
-+    for (std::size_t i = 0; i < charm_count && charms != nullptr; ++i) {
-+        ST_EXPECT(charms->find(charm_key(static_cast<CharmId>(i))) != nullptr);
++    ST_EXPECT_NEAR(none.draw_radius, 1.2f, 1e-6);
++}
++
++ST_TEST(gear_8_3_three_slots) {
++    const GearTuning t = gear_defaults();
++    Gear g;
++    GearRefusal why = GearRefusal::None;
++    ST_EXPECT(!gear_wear_charm(g, t, CharmId::QuickMainspring, &why));   // not owned
++    ST_EXPECT(why == GearRefusal::NotOwned);
++    g.charms_owned = 0x3Fu;   // all six
++    ST_EXPECT(gear_wear_charm(g, t, CharmId::QuickMainspring, &why));
++    ST_EXPECT(gear_wear_charm(g, t, CharmId::EmberCloak, &why));
++    ST_EXPECT(gear_wear_charm(g, t, CharmId::EmberCloak, &why));   // worn already: still worn, no second slot
++    ST_EXPECT(gear_wear_charm(g, t, CharmId::SparkMagnet, &why));
++    ST_EXPECT(why == GearRefusal::None);
++    ST_EXPECT(!gear_wear_charm(g, t, CharmId::HeavyHammer, &why));   // the fourth
++    ST_EXPECT(why == GearRefusal::SlotsFull);
++    ST_EXPECT(!gear_wears(g, CharmId::HeavyHammer));
++    ST_EXPECT(gear_take_off_charm(g, CharmId::EmberCloak));
++    ST_EXPECT(!gear_take_off_charm(g, CharmId::EmberCloak));        // not worn any more
++    ST_EXPECT(gear_wear_charm(g, t, CharmId::HeavyHammer, &why));    // into the freed slot
++    ST_EXPECT_EQ(g.worn[1], static_cast<std::int32_t>(CharmId::HeavyHammer));
++    const CombatMods m = gear_mods(g, t);
++    ST_EXPECT_EQ(m.charms, charm_bit(CharmId::QuickMainspring) | charm_bit(CharmId::HeavyHammer) | charm_bit(CharmId::SparkMagnet));
++    // fewer slots in the data: the third is not used
++    GearTuning two = t;
++    two.charm_slots = 2;
++    Gear h;
++    h.charms_owned = 0x3Fu;
++    ST_EXPECT(gear_wear_charm(h, two, CharmId::QuickMainspring));
++    ST_EXPECT(gear_wear_charm(h, two, CharmId::MirrorGear));
++    ST_EXPECT(!gear_wear_charm(h, two, CharmId::EmberCloak, &why));
++    ST_EXPECT(why == GearRefusal::SlotsFull);
++    h.worn[2] = static_cast<std::int32_t>(CharmId::EmberCloak);   // a third slot written by hand counts for nothing
++    ST_EXPECT(!gear_mods(h, two).dash_singe);
++    // a charm worn but not owned, or worn twice, counts once at most
++    Gear odd;
++    odd.charms_owned = charm_bit(CharmId::HeavyHammer);
++    odd.worn = {static_cast<std::int32_t>(CharmId::HeavyHammer), static_cast<std::int32_t>(CharmId::HeavyHammer),
++                static_cast<std::int32_t>(CharmId::QuickMainspring)};
++    const CombatMods om = gear_mods(odd, t);
++    ST_EXPECT_NEAR(om.poise_mult, 1.45f, 1e-6);
++    ST_EXPECT_NEAR(om.strike_speed, 1.0f, 1e-6);
++}
++
++ST_TEST(gear_8_3_found_charms_are_not_sold_and_bought_ones_cost_sparks) {
++    const GearTuning t = gear_defaults();
++    Gear g;
++    g.wallet.sparks = 1000;
++    GearRefusal why = GearRefusal::None;
++    for (const CharmId c : {CharmId::MirrorGear, CharmId::HeavyHammer, CharmId::LastBreathBell}) {
++        ST_EXPECT(!gear_buy_charm(g, t, c, &why));
++        ST_EXPECT(why == GearRefusal::FoundOnly);
++    }
++    ST_EXPECT_EQ(g.wallet.sparks, 1000);
++    ST_EXPECT(gear_find_charm(g, CharmId::MirrorGear));    // found in chapter II's dungeon
++    ST_EXPECT(!gear_find_charm(g, CharmId::MirrorGear));   // found before
++    ST_EXPECT(gear_owns(g, CharmId::MirrorGear));
++    ST_EXPECT(gear_charm_refusal(g, t, CharmId::MirrorGear) == GearRefusal::Owned);
++    const std::int32_t prices[] = {120, 150, 90};
++    const CharmId bought[] = {CharmId::QuickMainspring, CharmId::EmberCloak, CharmId::SparkMagnet};
++    for (std::size_t i = 0; i < 3; ++i) {
++        Gear poor;
++        poor.wallet.sparks = prices[i] - 1;
++        ST_EXPECT(!gear_buy_charm(poor, t, bought[i], &why));
++        ST_EXPECT(why == GearRefusal::NeedSparks);
++        poor.wallet.sparks = prices[i];
++        ST_EXPECT(gear_buy_charm(poor, t, bought[i], &why));
++        ST_EXPECT_EQ(poor.wallet.sparks, 0);
++        ST_EXPECT(gear_owns(poor, bought[i]));
++        ST_EXPECT(!gear_wears(poor, bought[i]));   // buying is not wearing (the forge's page wears it when a slot is free)
++        ST_EXPECT(!gear_buy_charm(poor, t, bought[i], &why));
++        ST_EXPECT(why == GearRefusal::Owned);
 +    }
 +}
++
++ST_TEST(gear_10_abilities_and_8_4_chapter_progress) {
++    Gear g;
++    gear_grant_ability(g, AbilityId::SunSlam);
++    ST_EXPECT(gear_has_ability(g, AbilityId::SunSlam));
++    ST_EXPECT(!gear_has_ability(g, AbilityId::Seal));
++    ST_EXPECT(mods_have(gear_mods(g, gear_defaults()), AbilityId::SunSlam));
++    gear_set_checkpoint(g, 2, "post_4");
++    gear_set_checkpoint(g, 0, "nowhere");   // out of range: ignored
++    gear_set_checkpoint(g, 6, "nowhere");
++    ST_EXPECT_STR(g.chapters[1].checkpoint, "post_4");
++    gear_mark_keeper(g, 5);
++    gear_mark_guardian(g, 1);
++    ST_EXPECT(g.chapters[4].keeper_beaten && !g.chapters[4].guardian_beaten);
++    ST_EXPECT(g.chapters[0].guardian_beaten && !g.chapters[0].keeper_beaten);
++    ST_EXPECT(gear_mark_niche(g, 3, "niche_roof"));
++    ST_EXPECT(!gear_mark_niche(g, 3, "niche_roof"));   // found before
++    ST_EXPECT(gear_mark_niche(g, 3, "niche_cellar"));
++    ST_EXPECT(!gear_mark_niche(g, 9, "x"));
++    ST_EXPECT(!gear_mark_niche(g, 3, ""));
++    ST_EXPECT_EQ(static_cast<std::int32_t>(g.chapters[2].niches.size()), 2);
++}
++
++ST_TEST(gear_digest_sees_every_field) {
++    const Gear base = gear_test::rich_gear();
++    const std::uint64_t d = gear_digest(base);
++    ST_EXPECT_EQ(gear_digest(gear_test::rich_gear()), d);
++    std::vector<Gear> changed(10, base);
++    changed[0].wallet.sparks += 1;
++    changed[1].wallet.cores += 1;
++    changed[2].wallet.fragments = 0;
++    changed[3].levels[1] = 3;
++    changed[4].charms_owned |= charm_bit(CharmId::EmberCloak);
++    changed[5].worn[1] = static_cast<std::int32_t>(CharmId::SparkMagnet);
++    changed[6].abilities |= ability_bit(AbilityId::Seal);
++    changed[7].chapters[2].checkpoint = "ground_8";
++    changed[8].chapters[4].keeper_beaten = true;
++    changed[9].chapters[0].niches.push_back("niche_3");
++    for (const Gear& g : changed) {
++        ST_EXPECT(gear_digest(g) != d);
++        ST_EXPECT(!gear_equal(g, base));
++    }
++}
++
++// ---- 8.2 the forge's page ----
 +
 +ST_TEST(gear_text_is_turkish_first) {
 +    Bilingual b;
@@ -21723,44 +23470,403 @@ index 0000000..7f3a7ae
 +    ST_EXPECT_STR(gear_text(b, ForgeLanguage::TurkishFirst), "Kapat \xC2\xB7 Close");
 +    ST_EXPECT_STR(gear_text(b, ForgeLanguage::English), "Close");
 +    ST_EXPECT_STR(gear_format("{n} / {max}", {{"n", "2"}, {"max", "5"}}), "2 / 5");
++    ST_EXPECT_STR(gear_number(1.4f, 2, true), "1,4");
++    ST_EXPECT_STR(gear_number(1.4f, 2, false), "1.4");
++    ST_EXPECT_STR(gear_number(94.0 / 120.0, 2, true), "0,78");
++    ST_EXPECT_STR(gear_number(22.0, 1, true), "22");
++    ST_EXPECT_STR(gear_roman(2), "II");
++    ST_EXPECT_STR(gear_roman(4), "IV");
++    ST_EXPECT_STR(gear_roman(7), "7");
 +}
 +
-+ST_TEST(gear_parse_starts_from_the_defaults_and_reads_the_file) {
-+    std::string text;
-+    ST_EXPECT(gear_test::read_file(gear_test::data_root() + "/gear.json", text));
-+    GearTuning t;                    // not the defaults: the loader must write every field
-+    t.staff[2].damage = -1.0f;
-+    CombatReport report;
-+    ST_EXPECT(parse_gear(text, t, report));
-+    ST_EXPECT(report.ok());
-+    ST_EXPECT_NEAR(t.staff[2].damage, 1.9f, 1e-6);
-+    ST_EXPECT_EQ(t.vessel[3].flames, 8);
-+    ST_EXPECT_EQ(t.charms[static_cast<std::size_t>(CharmId::EmberCloak)].price, 150);
-+    CombatReport bad;
-+    GearTuning kept = gear_defaults();
-+    ST_EXPECT(!parse_gear("{ not json", kept, bad));
-+    ST_EXPECT(!bad.ok());
-+    ST_EXPECT_NEAR(kept.staff[4].damage, 3.2f, 1e-6);   // a refused file changes nothing
++ST_TEST(gear_forge_page_lines_in_both_languages) {
++    const GearTuning t = gear_defaults();
++    Gear g;
++    ForgePage p;
++    forge_open(p, g, t, ForgePlace::Lamp, ForgeLanguage::TurkishFirst);
++    ST_EXPECT(p.open);
++    ST_EXPECT_EQ(static_cast<std::int32_t>(p.rows.size()), 10);   // three lines, six charms, close
++    ST_EXPECT_EQ(p.selected, 0);
++    ST_EXPECT_STR(p.title, "At\xC3\xB6lye \xC2\xB7 The Forge");
++    ST_EXPECT_STR(p.wallet, "0 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m, 0 \xC3\xA7" "ekirdek, 0/3 par\xC3\xA7" "a \xC2\xB7 Sparks 0, cores 0, fragments 0/3");
++    ST_EXPECT_STR(p.slots, "Yuvalar 0 / 3 \xC2\xB7 Slots 0 / 3");
++    const ForgeRow staff = p.rows[0];
++    ST_EXPECT(staff.kind == ForgeRowKind::Upgrade && staff.index == 0);
++    ST_EXPECT_STR(staff.name, "Saat Asas\xC4\xB1 \xC2\xB7 The Clock Staff");
++    ST_EXPECT_STR(staff.level, "Sv. 1 / 5 \xC2\xB7 Lv. 1 / 5");
++    ST_EXPECT_STR(staff.price, "60 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m \xC2\xB7 60 sparks");
++    ST_EXPECT_STR(staff.next, "Sonraki seviye: vuru\xC5\x9F 1,4, erim +0,15 m \xC2\xB7 Next level: damage 1.4, reach +0.15 m");
++    ST_EXPECT(!staff.can_act);
++    ST_EXPECT(staff.refusal == GearRefusal::NeedSparks);
++    ST_EXPECT_STR(staff.reason, "K\xC4\xB1v\xC4\xB1lc\xC4\xB1m yetmiyor: 60 gerekli, 0 var. \xC2\xB7 Not enough sparks: 60 needed, you have 0.");
++    ST_EXPECT_STR(p.reason, staff.reason);
++    ST_EXPECT_STR(p.rows[1].next, "Sonraki seviye: 6 alev, odak 0,78 sn \xC2\xB7 Next level: 6 flames, focus 0.78 s");
++    ST_EXPECT_STR(p.rows[2].next, "Sonraki seviye: kabuk vuru\xC5\x9Fu 3, d\xC3\xB6n\xC3\xBC\xC5\x9F 2,3 sn, alt\xC4\xB1n kabuk 22 sn'de bir"
++                                  " \xC2\xB7 Next level: shell damage 3, back in 2.3 s, a golden shell every 22 s");
++    const ForgeRow quick = gear_test::row_of(p, ForgeRowKind::Charm, static_cast<std::int32_t>(CharmId::QuickMainspring));
++    ST_EXPECT_STR(quick.name, "H\xC4\xB1zl\xC4\xB1 Zemberek \xC2\xB7 Quick Mainspring");
++    ST_EXPECT_STR(quick.price, "120 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m \xC2\xB7 120 sparks");
++    ST_EXPECT_STR(quick.state, "");
++    const ForgeRow mirror = gear_test::row_of(p, ForgeRowKind::Charm, static_cast<std::int32_t>(CharmId::MirrorGear));
++    ST_EXPECT_STR(mirror.state, "II. b\xC3\xB6l\xC3\xBCmde bulunur \xC2\xB7 Found in chapter II");
++    ST_EXPECT_STR(mirror.price, "");
++    ST_EXPECT(mirror.refusal == GearRefusal::FoundOnly);
++    ST_EXPECT_STR(mirror.reason, "Bu t\xC4\xB1ls\xC4\xB1m sat\xC4\xB1lmaz: II. b\xC3\xB6l\xC3\xBCmde bulunur. \xC2\xB7 "
++                                 "This charm is not sold: it is found in chapter II.");
++    ST_EXPECT_STR(p.rows[9].name, "Kapat \xC2\xB7 Close");
++    ST_EXPECT(p.rows[9].kind == ForgeRowKind::Close && p.rows[9].can_act);
++    // a price with one core, with two; the last level
++    g.levels[0] = 2;
++    g.wallet.sparks = 50;
++    forge_refresh(p, g, t);
++    ST_EXPECT_STR(p.rows[0].price, "140 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m + 1 \xC3\xA7" "ekirdek \xC2\xB7 140 sparks + 1 core");
++    ST_EXPECT(p.rows[0].refusal == GearRefusal::NeedBoth);
++    ST_EXPECT_STR(p.rows[0].reason, "K\xC4\xB1v\xC4\xB1lc\xC4\xB1m da zemberek \xC3\xA7" "ekirde\xC4\x9Fi de yetmiyor: 140 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m ve 1 "
++                                    "\xC3\xA7" "ekirdek gerekli; 50 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m, 0 \xC3\xA7" "ekirdek var. \xC2\xB7 Not enough sparks or "
++                                    "mainspring cores: needed 140 and 1, you have 50 and 0.");
++    g.levels[0] = 4;
++    g.wallet.sparks = 500;
++    forge_refresh(p, g, t);
++    ST_EXPECT_STR(p.rows[0].price, "420 k\xC4\xB1v\xC4\xB1lc\xC4\xB1m + 2 \xC3\xA7" "ekirdek \xC2\xB7 420 sparks + 2 cores");
++    ST_EXPECT(p.rows[0].refusal == GearRefusal::NeedCores);
++    ST_EXPECT_STR(p.rows[0].reason, "Zemberek \xC3\xA7" "ekirde\xC4\x9Fi yetmiyor: 2 gerekli, 0 var. \xC2\xB7 Not enough mainspring cores: 2 "
++                                    "needed, you have 0.");
++    g.levels[0] = 5;
++    forge_refresh(p, g, t);
++    ST_EXPECT_STR(p.rows[0].level, "Sv. 5 / 5 \xC2\xB7 Lv. 5 / 5");
++    ST_EXPECT_STR(p.rows[0].price, "En y\xC3\xBCksek seviye \xC2\xB7 Highest level");
++    ST_EXPECT_STR(p.rows[0].next, "");
++    ST_EXPECT_STR(p.rows[0].reason, "Bu zaten en y\xC3\xBCksek seviye. \xC2\xB7 This is already the highest level.");
++    // English only
++    ForgePage en;
++    forge_open(en, Gear{}, t, ForgePlace::Townsperson, ForgeLanguage::English);
++    ST_EXPECT_STR(en.title, "The Forge");
++    ST_EXPECT_STR(en.wallet, "Sparks 0, cores 0, fragments 0/3");
++    ST_EXPECT_STR(en.rows[0].next, "Next level: damage 1.4, reach +0.15 m");
++    ST_EXPECT_STR(en.rows[0].reason, "Not enough sparks: 60 needed, you have 0.");
++    ST_EXPECT_STR(en.help, "W/S: choose; Enter or left click: buy, wear or take off; Esc or right click: close");
++}
++
++ST_TEST(gear_forge_page_selects_buys_wears_and_closes) {
++    const GearTuning t = gear_defaults();
++    Gear g;
++    g.wallet.sparks = 300;
++    ForgePage p;
++    forge_open(p, g, t, ForgePlace::Townsperson, ForgeLanguage::TurkishFirst);
++    // up from the first row wraps to Close, down wraps back
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Up) == ForgeAction::Moved);
++    ST_EXPECT_EQ(p.selected, 9);
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Down) == ForgeAction::Moved);
++    ST_EXPECT_EQ(p.selected, 0);
++    // Enter on the staff buys level 2 (60)
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Bought);
++    ST_EXPECT_EQ(g.levels[0], 2);
++    ST_EXPECT_EQ(g.wallet.sparks, 240);
++    ST_EXPECT_STR(p.rows[0].level, "Sv. 2 / 5 \xC2\xB7 Lv. 2 / 5");   // the page is rebuilt
++    ST_EXPECT_EQ(p.selected, 0);                                      // and keeps its selection
++    // Enter again: level 3 needs a core (the sparks are there)
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Refused);
++    ST_EXPECT_EQ(g.levels[0], 2);
++    ST_EXPECT(p.rows[0].refusal == GearRefusal::NeedCores);
++    ST_EXPECT_STR(p.reason, "Zemberek \xC3\xA7" "ekirde\xC4\x9Fi yetmiyor: 1 gerekli, 0 var. \xC2\xB7 Not enough mainspring cores: 1 needed, "
++                            "you have 0.");
++    // down to Hizli Zemberek (row 3): bought and worn at once
++    for (std::int32_t i = 0; i < 3; ++i) forge_key(p, g, t, ForgeKey::Down);
++    ST_EXPECT_EQ(p.selected, 3);
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Bought);
++    ST_EXPECT(gear_owns(g, CharmId::QuickMainspring) && gear_wears(g, CharmId::QuickMainspring));
++    ST_EXPECT_EQ(g.wallet.sparks, 120);
++    ST_EXPECT_STR(p.rows[3].state, "Tak\xC4\xB1l\xC4\xB1 \xC2\xB7 Worn");
++    ST_EXPECT_STR(p.slots, "Yuvalar 1 / 3 \xC2\xB7 Slots 1 / 3");
++    ST_EXPECT_NEAR(gear_mods(g, t).strike_speed, 0.75f, 1e-6);
++    // Enter on a worn charm takes it off; again puts it back on
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::TookOff);
++    ST_EXPECT(!gear_wears(g, CharmId::QuickMainspring));
++    ST_EXPECT_STR(p.rows[3].state, "Sende \xC2\xB7 Owned");
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Wore);
++    ST_EXPECT(gear_wears(g, CharmId::QuickMainspring));
++    // a found charm: refused with its chapter
++    forge_key(p, g, t, ForgeKey::Down);
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Refused);
++    ST_EXPECT(p.reason.find("II") != std::string::npos);
++    // slots full: owned but not worn is refused with the slots' reason
++    g.charms_owned = 0x3Fu;
++    g.worn = {0, 2, 4};
++    forge_refresh(p, g, t);
++    ST_EXPECT_EQ(p.selected, 4);   // Ayna Dislisi, now owned
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Refused);
++    ST_EXPECT(p.rows[4].refusal == GearRefusal::SlotsFull);
++    ST_EXPECT_STR(p.reason, "B\xC3\xBCt\xC3\xBCn yuvalar dolu: \xC3\xB6nce birini \xC3\xA7\xC4\xB1kar. \xC2\xB7 Every slot is full: take one off first.");
++    // the Close row and the close key; a closed page does nothing
++    p.selected = 9;
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Closed);
++    ST_EXPECT(!p.open);
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::None);
++    forge_open(p, g, t, ForgePlace::Lamp, ForgeLanguage::English);
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Close) == ForgeAction::Closed);
++    ST_EXPECT(!p.open);
++}
++
++ST_TEST(gear_forge_book_page_away_from_a_forge_only_shows) {
++    const GearTuning t = gear_defaults();
++    Gear g;
++    g.wallet.sparks = 1000;
++    g.wallet.cores = 5;
++    g.charms_owned = charm_bit(CharmId::QuickMainspring);
++    g.worn = {0, -1, -1};
++    ForgePage p;
++    forge_open(p, g, t, ForgePlace::Book, ForgeLanguage::TurkishFirst);
++    for (const ForgeRow& r : p.rows) {
++        if (r.kind == ForgeRowKind::Close) continue;
++        ST_EXPECT(!r.can_act);
++        ST_EXPECT(r.refusal == GearRefusal::NotAtForge);
++    }
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Refused);
++    ST_EXPECT_EQ(g.levels[0], 1);
++    ST_EXPECT_EQ(g.wallet.sparks, 1000);
++    ST_EXPECT_STR(p.reason, "Bunu yaln\xC4\xB1z at\xC3\xB6lyede yapabilirsin: bir kasabal\xC4\xB1n\xC4\xB1n yan\xC4\xB1nda ya da yanan bir "
++                            "fenerin dibinde. \xC2\xB7 Only at the forge: beside a townsperson or at a lit lamp.");
++    p.selected = 3;   // a worn charm is not taken off away from the forge either
++    ST_EXPECT(forge_key(p, g, t, ForgeKey::Confirm) == ForgeAction::Refused);
++    ST_EXPECT(gear_wears(g, CharmId::QuickMainspring));
++}
++
++// ---- 8.4 kept between sittings ----
++
++ST_TEST(gear_8_4_round_trip) {
++    const Gear g = gear_test::rich_gear();
++    const std::string text = gear_progress_text("", g);
++    ST_EXPECT(text.find("\"gear\"") != std::string::npos);
++    Gear back;
++    std::vector<std::string> log;
++    ST_EXPECT(gear_from_progress_text(text, back, log));
++    ST_EXPECT(log.empty());
++    ST_EXPECT(gear_equal(back, g));
++    ST_EXPECT_EQ(gear_digest(back), gear_digest(g));
++    // the record's one line reads back equal too (a replay takes its gear from its record, never from the file)
++    const std::string line = gear_record_text(g);
++    ST_EXPECT(line.find('\n') == std::string::npos);
++    Gear rec;
++    std::vector<std::string> w;
++    ST_EXPECT(gear_from_record_text(line, rec, w));
++    ST_EXPECT(gear_equal(rec, g));
++    ST_EXPECT(!gear_from_record_text("{gear", rec, w));
++    ST_EXPECT(gear_equal(rec, Gear{}));
++    // a fresh gear round-trips too
++    Gear fresh;
++    ST_EXPECT(gear_from_progress_text(gear_progress_text("", Gear{}), fresh, log));
++    ST_EXPECT(gear_equal(fresh, Gear{}));
++}
++
++ST_TEST(gear_8_4_random_gears_round_trip) {
++    Rng rng(2026u, 12u);
++    for (std::int32_t round = 0; round < 300; ++round) {
++        Gear g;
++        g.wallet.sparks = rng.range_int(0, 999999);
++        g.wallet.cores = rng.range_int(0, 40);
++        g.wallet.fragments = rng.range_int(0, 2);
++        g.levels = {rng.range_int(1, 5), rng.range_int(1, 4), rng.range_int(1, 4)};
++        g.charms_owned = rng.below(64u);
++        std::int32_t slot = 0;
++        for (std::int32_t c = 0; c < 6 && slot < 3; ++c) {
++            if ((g.charms_owned & (1u << static_cast<std::uint32_t>(c))) != 0u && rng.below(2u) == 0u) {
++                g.worn[static_cast<std::size_t>(rng.below(3u))] = -1;   // holes anywhere
++                g.worn[static_cast<std::size_t>(slot++)] = c;
++            }
++        }
++        g.abilities = rng.below(32u);
++        for (ChapterGear& c : g.chapters) {
++            if (rng.below(2u) == 0u) c.checkpoint = "post_" + std::to_string(rng.below(40u));
++            c.keeper_beaten = rng.below(2u) == 0u;
++            c.guardian_beaten = rng.below(2u) == 0u;
++            const std::uint32_t n = rng.below(4u);
++            for (std::uint32_t k = 0; k < n; ++k) c.niches.push_back("niche_" + std::to_string(k));
++        }
++        Gear back;
++        std::vector<std::string> log;
++        const bool clean = gear_from_progress_text(gear_progress_text("{\"last_chapter\": 2}", g), back, log);
++        ST_EXPECT(clean);
++        ST_EXPECT(gear_equal(back, g));
++        if (!clean || !gear_equal(back, g)) break;
++    }
++}
++
++ST_TEST(gear_8_4_other_members_kept) {
++    // the file the shell writes today (Shell/SunturnProbeDemo.cpp SaveFeelProgress), plus a member of a later version
++    const std::string old_text =
++        "{\n  \"last_chapter\": 3,\n  \"completed_mask\": 5,\n  \"memories_mask\": 12,\n  \"finale_seen\": 0,\n"
++        "  \"best_sec\": [91.4, 0.0, 132.6, 0.0, 0.0],\n  \"later\": {\"x\": [1, \"two\", null]}\n}\n";
++    const Gear g = gear_test::rich_gear();
++    const std::string text = gear_progress_text(old_text, g);
++    json::Value root;
++    json::ParseError err;
++    ST_EXPECT(json::parse(text, root, err));
++    ST_EXPECT_NEAR(root.find("last_chapter")->as_double(0.0), 3.0, 1e-9);
++    ST_EXPECT_NEAR(root.find("completed_mask")->as_double(0.0), 5.0, 1e-9);
++    ST_EXPECT_NEAR(root.find("memories_mask")->as_double(0.0), 12.0, 1e-9);
++    ST_EXPECT_NEAR(root.find("finale_seen")->as_double(1.0), 0.0, 1e-9);
++    const json::Value* best = root.find("best_sec");
++    ST_EXPECT(best != nullptr && best->size() == 5u && best->at(0).as_double(0.0) == 91.4 && best->at(2).as_double(0.0) == 132.6);
++    const json::Value* later = root.find("later");
++    ST_EXPECT(later != nullptr && later->find("x") != nullptr && later->find("x")->size() == 3u);
++    ST_EXPECT_STR(root.member(0).key, "last_chapter");   // the order of the file is kept, the gear comes last
++    ST_EXPECT_STR(root.member(root.size() - 1).key, "gear");
++    // writing again replaces the gear section in place (one "gear", the rest untouched)
++    Gear more = g;
++    more.wallet.sparks = 7;
++    const std::string again = gear_progress_text(text, more);
++    ST_EXPECT_EQ(again.find("\"gear\""), again.rfind("\"gear\""));
++    Gear back;
++    std::vector<std::string> log;
++    ST_EXPECT(gear_from_progress_text(again, back, log));
++    ST_EXPECT_EQ(back.wallet.sparks, 7);
++    json::Value root2;
++    ST_EXPECT(json::parse(again, root2, err));
++    ST_EXPECT_NEAR(root2.find("last_chapter")->as_double(0.0), 3.0, 1e-9);
++    ST_EXPECT_EQ(static_cast<std::int32_t>(root2.size()), static_cast<std::int32_t>(root.size()));
++}
++
++ST_TEST(gear_8_4_broken_file_is_a_fresh_start) {
++    const char* broken[] = {"", "   \n", "{", "[1, 2]", "\"text\"", "{\"last_chapter\": 2}", "{\"gear\": 5}",
++                            "{\"gear\": [1]}", "\xEF\xBB\xBF{\"gear\":", "{\"gear\": {}} trailing"};
++    for (const char* text : broken) {
++        Gear g = gear_test::rich_gear();   // overwritten: a fresh start
++        std::vector<std::string> log;
++        ST_EXPECT(!gear_from_progress_text(text, g, log));
++        ST_EXPECT(gear_equal(g, Gear{}));
++        ST_EXPECT_EQ(static_cast<std::int32_t>(log.size()), 1);   // said in one log line
++        ST_EXPECT(log.empty() || log[0].find("SunturnProgress.json") == 0u);
++    }
++    // a broken old text is replaced by just the gear
++    const std::string text = gear_progress_text("{ broken", gear_test::rich_gear());
++    json::Value root;
++    json::ParseError err;
++    ST_EXPECT(json::parse(text, root, err));
++    ST_EXPECT_EQ(static_cast<std::int32_t>(root.size()), 1);
++}
++
++ST_TEST(gear_8_4_tolerates_unknown_and_broken_values) {
++    const std::string text =
++        "{\"gear\": {\"wallet\": {\"sparks\": -40, \"cores\": 2.5, \"fragments\": 1, \"gold\": 9},"
++        " \"levels\": {\"staff\": 9, \"vessel\": \"two\", \"shell\": 2},"
++        " \"charms\": [\"quick_mainspring\", \"lucky_coin\", 7, \"spark_magnet\"],"
++        " \"worn\": [\"spark_magnet\", \"mirror_gear\", \"spark_magnet\", \"quick_mainspring\"],"
++        " \"abilities\": [\"ember_dash\", \"flight\"],"
++        " \"chapters\": [{\"checkpoint\": \"post_2\", \"keeper\": true, \"guardian\": \"yes\", \"niches\": [\"a\", \"a\", 3, \"b\"]},"
++        "              {\"checkpoint\": 12}, 4],"
++        " \"future\": {\"anything\": true}}}";
++    Gear g;
++    std::vector<std::string> log;
++    ST_EXPECT(!gear_from_progress_text(text, g, log));   // something had to be defaulted ...
++    ST_EXPECT(log.size() > 5u);                          // ... and each thing is said
++    ST_EXPECT_EQ(g.wallet.sparks, 0);
++    ST_EXPECT_EQ(g.wallet.cores, 2);                     // rounded down
++    ST_EXPECT_EQ(g.wallet.fragments, 1);
++    ST_EXPECT_EQ(g.levels[0], 5);                        // clamped
++    ST_EXPECT_EQ(g.levels[1], 1);
++    ST_EXPECT_EQ(g.levels[2], 2);
++    ST_EXPECT_EQ(g.charms_owned, charm_bit(CharmId::QuickMainspring) | charm_bit(CharmId::SparkMagnet));
++    ST_EXPECT_EQ(g.worn[0], static_cast<std::int32_t>(CharmId::SparkMagnet));
++    ST_EXPECT_EQ(g.worn[1], -1);                         // not owned: taken off
++    ST_EXPECT_EQ(g.worn[2], -1);                         // worn twice: taken off (and the fourth slot left out)
++    ST_EXPECT_EQ(g.abilities, ability_bit(AbilityId::EmberDash));
++    ST_EXPECT_STR(g.chapters[0].checkpoint, "post_2");
++    ST_EXPECT(g.chapters[0].keeper_beaten && !g.chapters[0].guardian_beaten);
++    ST_EXPECT_EQ(static_cast<std::int32_t>(g.chapters[0].niches.size()), 2);
++    ST_EXPECT_STR(g.chapters[1].checkpoint, "");
++    ST_EXPECT(gear_test::has_message(log, "levels.staff"));
++    ST_EXPECT(gear_test::has_message(log, "mirror_gear is worn but not owned"));
++    // what was read writes and reads back cleanly
++    Gear again;
++    std::vector<std::string> log2;
++    ST_EXPECT(gear_from_progress_text(gear_progress_text(text, g), again, log2));
++    ST_EXPECT(gear_equal(again, g));
++}
++
++ST_TEST(gear_8_4_corruption_fuzz_never_crashes) {
++    const std::string good = gear_progress_text("{\"last_chapter\": 4, \"best_sec\": [1.5, 2, 3, 4, 5]}", gear_test::rich_gear());
++    Rng rng(2026u, 13u);
++    std::int32_t parsed = 0;
++    for (std::int32_t round = 0; round < 1500; ++round) {
++        std::string t = good;
++        const std::uint32_t edits = 1 + rng.below(6u);
++        for (std::uint32_t k = 0; k < edits && !t.empty(); ++k) {
++            const std::size_t at = rng.below(static_cast<std::uint32_t>(t.size()));
++            switch (rng.below(5u)) {
++                case 0: t[at] = static_cast<char>(rng.below(256u)); break;
++                case 1: t.erase(at, 1 + rng.below(12u)); break;
++                case 2: t.insert(at, "{\"x\":[1e999,null,"); break;
++                case 3: t.resize(at); break;
++                default: t.insert(at, t.substr(at / 2, 1 + rng.below(30u))); break;
++            }
++        }
++        Gear g;
++        std::vector<std::string> log;
++        if (gear_from_progress_text(t, g, log)) ++parsed;
++        // whatever came in, the gear is sane ...
++        ST_EXPECT(g.wallet.sparks >= 0 && g.wallet.cores >= 0 && g.wallet.fragments >= 0);
++        ST_EXPECT(g.levels[0] >= 1 && g.levels[0] <= 5 && g.levels[1] >= 1 && g.levels[1] <= 4 && g.levels[2] >= 1 && g.levels[2] <= 4);
++        for (std::size_t s = 0; s < g.worn.size(); ++s) {
++            const std::int32_t w = g.worn[s];
++            ST_EXPECT(w == -1 || (w >= 0 && w < 6 && gear_owns(g, static_cast<CharmId>(w))));
++            for (std::size_t o = s + 1; o < g.worn.size(); ++o) ST_EXPECT(w == -1 || g.worn[o] != w);
++        }
++        // ... and writes a file that reads back to the same gear
++        Gear again;
++        std::vector<std::string> log2;
++        ST_EXPECT(gear_from_progress_text(gear_progress_text(t, g), again, log2));
++        ST_EXPECT(gear_equal(again, g));
++    }
++    ST_EXPECT(parsed > 0);
++}
++
++// ---- the sandbox: the forge's scripts ----
++
++ST_TEST(gear_forge_scripts_pass_and_repeat) {
++    for (const char* name : {"forge_mods.txt", "forge_buy.txt", "forge_page.txt", "forge_loot.txt", "crate_combo.txt"}) {
++        std::string script;
++        ST_EXPECT(gear_test::read_file(gear_test::script_path(name), script));
++        stsandbox::SandboxOptions opt;
++        stsandbox::SandboxResult a;
++        stsandbox::SandboxResult b;
++        ST_EXPECT(stsandbox::run_sandbox_script(script, opt, a));
++        if (!a.ok) std::fprintf(stderr, "    %s: %s\n%s", name, a.error.c_str(), a.text.c_str());
++        ST_EXPECT(stsandbox::run_sandbox_script(script, opt, b));
++        ST_EXPECT_EQ(a.digest, b.digest);
++        opt.data_dir = gear_test::data_root();   // the files give the same game as the compiled defaults
++        stsandbox::SandboxResult c;
++        ST_EXPECT(stsandbox::run_sandbox_script(script, opt, c));
++        ST_EXPECT_EQ(c.digest, a.digest);
++    }
 +}
 diff --git a/native/tests/test_lokum.cpp b/native/tests/test_lokum.cpp
 new file mode 100644
-index 0000000..1f0bb1d
+index 0000000..fde6a0a
 --- /dev/null
 +++ b/native/tests/test_lokum.cpp
-@@ -0,0 +1,108 @@
-+// test_lokum.cpp - st_lokum (owner: builder 4): Lokum, an active partner. The architecture pass wrote the smoke tests
-+// below (the design's numbers, placing him); builder 4 adds the behaviour tests, named by section 9 of
-+// docs/design/REWORK_2026_12.md (lokum_9_follows_2_to_6_m_behind, lokum_9_springboard_bounces_2_6_m,
-+// lokum_9_shell_slides_12_5_m_s_to_12_m_or_a_wall, lokum_9_plate_holds_until_q, lokum_9_golden_shell_25_s, ...).
+@@ -0,0 +1,815 @@
++// test_lokum.cpp - st_lokum (owner: builder 4): Lokum, an active partner (REWORK 9 with ruling 15.13). The architecture
++// pass wrote the first smoke tests (the design's numbers, placing him); builder 4 added the behaviour, played on the fight
++// sandbox with her real body and the real fight: following and hurrying, the never-seen catch-up, the springboard and
++// the pogo on his shell, Q's withdraw and slide (12.5 m/s, 12 m or a wall), beetles flipped and foes hit by the shell's
++// level, ground lamps lit with his candle's hour, buttons, weight plates holding doors, gathering, the golden shell.
 +// (The brief's test_gear_lokum.cpp is split into test_gear.cpp and test_lokum.cpp so builders 3 and 4 never edit one
 +// file.) Run alone: make -C native combat-test FILTER=lokum
++#include <cmath>
 +#include <cstddef>
 +#include <cstdint>
 +#include <cstdio>
 +#include <cstdlib>
 +#include <string>
++#include <vector>
 +
++#include "../sandbox/combat_sandbox.h"
++#include "st_body.h"
++#include "st_combat.h"
 +#include "st_combat_types.h"
++#include "st_feel.h"
++#include "st_foes.h"
++#include "st_gear.h"
 +#include "st_lokum.h"
 +#include "st_strike.h"
 +#include "st_test.h"
@@ -21789,12 +23895,96 @@ index 0000000..1f0bb1d
 +    return true;
 +}
 +
++std::string script_path(const std::string& name) { return data_root() + "/../../../../native/sandbox/scripts/" + name; }
++
++std::string with(const std::string& text, const std::string& from, const std::string& to) {
++    std::string t = text;
++    const std::size_t at = t.find(from);
++    ST_EXPECT(at != std::string::npos);
++    if (at != std::string::npos) t.replace(at, from.size(), to);
++    return t;
++}
++
++// One step's keys (combat_sandbox.h's letters); presses only on the first step.
++stsandbox::SandboxKeys keys(const char* letters, bool first) {
++    stsandbox::SandboxKeys k;
++    for (const char* c = letters; *c != 0; ++c) {
++        switch (*c) {
++            case 'l': k.move -= 1.0f; break;
++            case 'r': k.move += 1.0f; break;
++            case 'D': k.down = true; break;
++            case 'J':
++                k.jump_pressed = first;
++                k.jump_held = true;
++                break;
++            case 'X': k.strike_pressed = first; break;
++            case 'Q': k.lokum_pressed = first; break;
++            default: break;
++        }
++    }
++    return k;
++}
++
++void run(stsandbox::CombatSandbox& sb, std::int32_t steps, const char* letters = "") {
++    for (std::int32_t i = 0; i < steps; ++i) sb.step(keys(letters, i == 0));
++}
++
++bool has(const stsandbox::CombatSandbox& sb, LokumEventKind k) {
++    const LokumOut& o = sb.lokum_out();
++    for (std::int32_t i = 0; i < o.event_count; ++i) {
++        if (o.events[static_cast<std::size_t>(i)].kind == k) return true;
++    }
++    return false;
++}
++
++bool has_combat(const stsandbox::CombatSandbox& sb, CombatEventKind k) {
++    const CombatOut& o = sb.last_out();
++    for (std::int32_t i = 0; i < o.events.count; ++i) {
++        if (o.events.items[static_cast<std::size_t>(i)].kind == k) return true;
++    }
++    return false;
++}
++
++// Steps (no keys) until Lokum's event k; the steps taken, -1 when not within limit.
++std::int32_t until(stsandbox::CombatSandbox& sb, LokumEventKind k, std::int32_t limit, const char* letters = "") {
++    for (std::int32_t i = 1; i <= limit; ++i) {
++        sb.step(keys(letters, false));
++        if (has(sb, k)) return i;
++    }
++    return -1;
++}
++
++FoeSpawn beetle(float x, float health = 0.0f) {
++    FoeSpawn s;
++    s.kind = FoeKind::Beetle;
++    s.home = Vec2{x, 0.0f};
++    s.patrol_lo = x;
++    s.patrol_hi = x;
++    s.health = health;
++    s.id = "beetle";
++    return s;
++}
++
++// Her in the air at (x, y), still (a test's start).
++void lift(stsandbox::CombatSandbox& sb, float x, float y) {
++    BodyMotion& b = sb.body_mut();
++    b.pos = Vec2{x, y};
++    b.vel = Vec2{};
++    b.phase = BodyPhase::Airborne;
++    b.arc = ArcKind::Fixed;
++    b.support = -1;
++    b.recovery_left = 0;
++}
++
 +}  // namespace lokum_test
++
++// ---- the design's numbers and the data ----
 +
 +ST_TEST(lokum_9_defaults_are_the_design) {
 +    const LokumTuning t = lokum_defaults();
 +    ST_EXPECT_NEAR(t.follow_near, 2.0f, 1e-6);
 +    ST_EXPECT_NEAR(t.follow_far, 6.0f, 1e-6);
++    ST_EXPECT_NEAR(t.walk_speed, 1.1f, 1e-6);
 +    ST_EXPECT_NEAR(t.hurry_speed, 5.0f, 1e-6);
 +    ST_EXPECT_NEAR(t.catch_up_behind, 16.0f, 1e-6);
 +    ST_EXPECT_NEAR(t.springboard_min_fall, 2.0f, 1e-6);
@@ -21806,7 +23996,75 @@ index 0000000..1f0bb1d
 +    ST_EXPECT_NEAR(t.gather_radius, 6.0f, 1e-6);
 +    ST_EXPECT_NEAR(t.gather_foe_clear, 3.0f, 1e-6);
 +    ST_EXPECT_NEAR(t.scale, 0.8f, 1e-6);
++    ST_EXPECT_NEAR(t.step_up, 0.2f, 1e-6);
 +    ST_EXPECT_EQ(t.candle_hour_min, 18 * 60 + 30);   // REWORK 15.13: grandfather's evening unless the chapter says
++    const PoleFlame c = lokum_candle(t);
++    ST_EXPECT(c.lit && c.hour_min == 1110 && c.kindled == 0u);
++    ST_EXPECT_EQ(lokum_candle(t, 317).hour_min, 317);   // the chapter's lokum_hour
++    ST_EXPECT_EQ(lokum_candle(t, 5000).hour_min, 1110); // nonsense: the tuning's
++}
++
++ST_TEST(lokum_parse_reads_his_section_of_combat_json) {
++    std::string text;
++    ST_EXPECT(lokum_test::read_file(lokum_test::data_root() + "/combat.json", text));
++    LokumTuning t;
++    t.shell_speed = -1.0f;           // the loader must write every field
++    CombatReport report;
++    ST_EXPECT(parse_lokum(text, t, report));
++    ST_EXPECT(report.ok());
++    ST_EXPECT_NEAR(t.shell_speed, 12.5f, 1e-6);
++    ST_EXPECT_NEAR(t.springboard_apex, 2.6f, 1e-6);
++    LokumTuning kept = lokum_defaults();
++    CombatReport bad;
++    ST_EXPECT(!parse_lokum("[1, 2", kept, bad));
++    ST_EXPECT(!bad.ok());
++}
++
++ST_TEST(lokum_defaults_equal_the_file) {
++    std::string text;
++    ST_EXPECT(lokum_test::read_file(lokum_test::data_root() + "/combat.json", text));
++    LokumTuning t;
++    CombatReport report;
++    ST_EXPECT(parse_lokum(text, t, report));
++    ST_EXPECT(report.warnings.empty());   // the section holds every key
++    ST_EXPECT_STR(lokum_tuning_diff(lokum_defaults(), t), "");
++    LokumTuning d = lokum_defaults();
++    d.candle_hour_min = 317;
++    d.shell_box.y1 = 0.6f;
++    const std::string diff = lokum_tuning_diff(lokum_defaults(), d);
++    ST_EXPECT(diff.find("lokum.candle_hour") != std::string::npos);
++    ST_EXPECT(diff.find("lokum.shell_box[3]") != std::string::npos);
++}
++
++ST_TEST(lokum_parse_refuses_bad_data_and_applies_nothing) {
++    std::string text;
++    ST_EXPECT(lokum_test::read_file(lokum_test::data_root() + "/combat.json", text));
++    const std::vector<std::pair<std::string, std::string>> bad = {
++        {"\"candle_hour\": \"18:30\"", "\"candle_hour\": \"18.30\""},
++        {"\"candle_hour\": \"18:30\"", "\"candle_hour\": 1110"},
++        {"\"shell_speed\": 12.5", "\"shell_speed\": -12.5"},
++        {"\"withdraw_steps\": 24", "\"withdraw_steps\": 24.5"},
++        {"\"follow_far\": 6.0", "\"follow_far\": 10.0"},   // past hurry_from
++        {"\"golden_flash_steps\": 30", "\"golden_flash_steps\": 30,\n    \"wings\": 2"},
++        {"\"shell_box\": [-0.4, 0.4, 0.0, 0.5]", "\"shell_box\": [0.4, -0.4, 0.0, 0.5]"},
++    };
++    for (const std::pair<std::string, std::string>& b : bad) {
++        LokumTuning t = lokum_defaults();
++        t.hurry_speed = 99.0f;   // a marker: nothing applied on a refusal
++        CombatReport r;
++        ST_EXPECT(!parse_lokum(lokum_test::with(text, b.first, b.second), t, r));
++        ST_EXPECT(!r.errors.empty());
++        ST_EXPECT_NEAR(t.hurry_speed, 99.0f, 1e-6);
++    }
++    // a changed value is read; a missing key warns and keeps its default
++    LokumTuning t;
++    CombatReport r;
++    ST_EXPECT(parse_lokum(lokum_test::with(lokum_test::with(text, "\"candle_hour\": \"18:30\"", "\"candle_hour\": \"05:17\""),
++                                           "    \"walk_stride\": 0.36,\n", ""),
++                          t, r));
++    ST_EXPECT_EQ(t.candle_hour_min, 317);
++    ST_EXPECT_NEAR(t.walk_stride, 0.36f, 1e-6);
++    ST_EXPECT(!r.warnings.empty());
 +}
 +
 +ST_TEST(lokum_place_and_his_shell_top) {
@@ -21841,18 +24099,564 @@ index 0000000..1f0bb1d
 +    ST_EXPECT_STR(std::string(lokum_mode_name(LokumMode::OnPlate)), "on_plate");
 +}
 +
-+ST_TEST(lokum_parse_reads_his_section_of_combat_json) {
-+    std::string text;
-+    ST_EXPECT(lokum_test::read_file(lokum_test::data_root() + "/combat.json", text));
-+    LokumTuning t;
-+    t.shell_speed = -1.0f;           // the loader must write every field
-+    CombatReport report;
-+    ST_EXPECT(parse_lokum(text, t, report));
-+    ST_EXPECT(report.ok());
-+    ST_EXPECT_NEAR(t.shell_speed, 12.5f, 1e-6);
-+    ST_EXPECT_NEAR(t.springboard_apex, 2.6f, 1e-6);
-+    LokumTuning kept = lokum_defaults();
-+    CombatReport bad;
-+    ST_EXPECT(!parse_lokum("[1, 2", kept, bad));
-+    ST_EXPECT(!bad.ok());
++// ---- 9: following ----
++
++ST_TEST(lokum_9_follows_2_to_6_m_behind_at_a_tortoise_walk) {
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 60.0f);
++    sb.set_start(20.0f);
++    sb.add_lokum(12.5f, true, -1);   // 7.5 m behind her: beyond 6 m, not yet 9 m
++    sb.begin();
++    lokum_test::run(sb, 1);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Follow);
++    const float x0 = sb.lokum().feet.x;
++    lokum_test::run(sb, 120);   // one second at his walk
++    ST_EXPECT_NEAR(sb.lokum().feet.x - x0, 1.1f, 0.01f);
++    lokum_test::run(sb, 600);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Wait);   // 2 m behind her he waits
++    ST_EXPECT_NEAR(sb.body().pos.x - sb.lokum().feet.x, 2.0f, 0.01f);
++    ST_EXPECT_EQ(sb.lokum().facing, 1);              // facing her
++    // she runs on 3 m: within 6 m of him he keeps waiting; beyond it he walks again
++    const float wait_x = sb.lokum().feet.x;
++    lokum_test::run(sb, 40, "r");
++    lokum_test::run(sb, 30);
++    const float gap = sb.body().pos.x - sb.lokum().feet.x;
++    ST_EXPECT(gap > 2.5f && gap < 6.0f);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Wait);
++    ST_EXPECT_NEAR(sb.lokum().feet.x, wait_x, 1e-6);
++    lokum_test::run(sb, 60, "r");
++    ST_EXPECT(sb.lokum().mode == LokumMode::Follow);
++    // he keeps to his side of her: she comes back past him and he turns, never walking round her
++    for (std::int32_t i = 0; i < 2000 && sb.lokum().mode != LokumMode::Wait; ++i) lokum_test::run(sb, 1);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Wait);
++    lokum_test::run(sb, 200, "l");
++    lokum_test::run(sb, 600);
++    ST_EXPECT(sb.lokum().feet.x > sb.body().pos.x);   // now he is on her right, about 2 m away (she slid on a little
++    const float right = sb.lokum().feet.x - sb.body().pos.x;   // after he stopped at 2 m: within 6 m he waits)
++    ST_EXPECT(right >= 2.0f - 1e-4f && right < 2.5f);
++    ST_EXPECT_EQ(sb.lokum().facing, -1);
++}
++
++ST_TEST(lokum_9_hurries_when_far) {
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 60.0f);
++    sb.set_start(30.0f);
++    sb.add_lokum(15.0f, true, -1);   // 15 m behind (in view: no catch-up)
++    sb.begin();
++    lokum_test::run(sb, 1);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Hurry);
++    const float x0 = sb.lokum().feet.x;
++    lokum_test::run(sb, 24);
++    ST_EXPECT_NEAR(sb.lokum().feet.x - x0, 1.0f, 0.01f);   // 5 m/s
++    std::int32_t steps = 0;
++    while (sb.lokum().mode == LokumMode::Hurry && steps < 600) {
++        lokum_test::run(sb, 1);
++        ++steps;
++    }
++    ST_EXPECT(sb.lokum().mode == LokumMode::Follow);       // within 6 m he walks again
++    ST_EXPECT(sb.body().pos.x - sb.lokum().feet.x <= 6.0f + 1e-4f);
++    ST_EXPECT(sb.body().pos.x - sb.lokum().feet.x > 5.9f);
++}
++
++ST_TEST(lokum_9_out_of_view_far_behind_he_is_there_at_her_next_stop_never_seen_teleporting) {
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 160.0f);
++    sb.set_start(10.0f);
++    sb.add_lokum(8.0f, true, -1);
++    sb.begin();
++    const float half = sb.view_half();
++    const LokumTuning& t = sb.lokum_tuning();
++    bool was_hidden = false;
++    bool caught_up = false;
++    std::int32_t jumps = 0;
++    for (std::int32_t i = 0; i < 1700; ++i) {
++        const Vec2 before = sb.lokum().feet;
++        const bool visible_before = sb.lokum().mode != LokumMode::Hidden;
++        sb.step(lokum_test::keys(i < 1300 ? "r" : "", false));
++        const LokumState& s = sb.lokum();
++        was_hidden = was_hidden || s.mode == LokumMode::Hidden;
++        caught_up = caught_up || lokum_test::has(sb, LokumEventKind::CaughtUp);
++        const float moved = std::fabs(s.feet.x - before.x);
++        if (moved > t.hurry_speed * body_step_dt + 1e-4f) {
++            // a placement: he was not drawn before it, and where he appears is out of the camera's view
++            ++jumps;
++            ST_EXPECT(!visible_before);
++            const float x0 = sb.body().pos.x - half;
++            const float x1 = sb.body().pos.x + half;
++            ST_EXPECT(s.feet.x + t.body.x1 <= x0 + 1e-4f || s.feet.x + t.body.x0 >= x1 - 1e-4f);
++        }
++        if (s.mode == LokumMode::Hidden) {
++            // hidden only out of view and far behind
++            ST_EXPECT(std::fabs(sb.body().pos.x - s.feet.x) > t.catch_up_behind || !visible_before);
++        }
++    }
++    ST_EXPECT(was_hidden);
++    ST_EXPECT(caught_up);
++    ST_EXPECT_EQ(jumps, 1);
++    // he walked in: 2 m behind her, waiting
++    ST_EXPECT(sb.lokum().mode == LokumMode::Follow || sb.lokum().mode == LokumMode::Wait);
++    const float gap = sb.body().pos.x - sb.lokum().feet.x;
++    ST_EXPECT(gap >= 2.0f - 1e-3f && gap <= 6.0f);
++}
++
++ST_TEST(lokum_9_catch_up_without_a_way_in_is_3_m_behind_her) {
++    // a wall stands between the out-of-view spot and her: he is placed catch_up_offset (3 m) behind her instead
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 100.0f);
++    sb.set_start(60.0f);
++    sb.add_block(50.0f, 50.5f, 0.0f, 4.0f);   // 10 m behind her
++    sb.add_lokum(20.0f, true, -1);           // far, out of view: hidden at once
++    sb.begin();
++    lokum_test::run(sb, 1);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Hidden);
++    ST_EXPECT(lokum_test::until(sb, LokumEventKind::CaughtUp, 60) > 0);   // she stands: her next stop
++    ST_EXPECT_NEAR(sb.lokum().feet.x, 57.0f, 1e-4f);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Wait);
++    // "behind her" is the side she turns her back on: facing the arena's left wall, he comes in from her right
++    stsandbox::CombatSandbox edge;
++    edge.set_arena(0.0f, 100.0f);
++    edge.set_start(1.0f);
++    edge.add_lokum(60.0f, true, -1);
++    edge.begin();
++    bool caught = false;
++    for (std::int32_t i = 0; i < 160 && !caught; ++i) {
++        edge.step(lokum_test::keys(i < 40 ? "l" : "", false));
++        caught = lokum_test::has(edge, LokumEventKind::CaughtUp);
++    }
++    ST_EXPECT(caught);
++    ST_EXPECT(edge.lokum().feet.x > edge.body().pos.x + 11.0f);   // out of view on her right ...
++    ST_EXPECT(edge.lokum().mode == LokumMode::Hurry);             // ... and he hurries in
++}
++
++// ---- 9: the springboard ----
++
++ST_TEST(lokum_9_springboard_needs_2_m_s_and_bounces_2_6_m) {
++    // a full jump straight up from his spot: she comes down onto his shell faster than 2 m/s and bounces 2.6 m
++    stsandbox::CombatSandbox sb;
++    sb.set_start(10.0f);
++    sb.add_lokum(10.0f, true, -1);
++    sb.begin();
++    lokum_test::run(sb, 60, "J");
++    std::int32_t k = -1;
++    for (std::int32_t i = 1; i <= 120 && k < 0; ++i) {
++        sb.step(lokum_test::keys("", false));
++        if (lokum_test::has(sb, LokumEventKind::Springboard)) k = i;
++    }
++    ST_EXPECT(k > 0);
++    ST_EXPECT(lokum_test::has_combat(sb, CombatEventKind::Bounced));
++    ST_EXPECT(sb.last_out().requests.launch);
++    ST_EXPECT_NEAR(sb.last_out().requests.launch_apex, 2.6f, 1e-6);
++    ST_EXPECT_EQ(sb.body().air_jumps_left, 1);   // her double jump is back
++    const float from = sb.body().pos.y;
++    float top = from;
++    for (std::int32_t i = 0; i < 60; ++i) {
++        sb.step(lokum_test::keys("", false));
++        top = std::fmax(top, sb.body().pos.y);
++    }
++    ST_EXPECT_NEAR(top - from, 2.6f, 0.03f);
++    // a tap hop crosses his top slower than 2 m/s: no bounce
++    stsandbox::CombatSandbox hop;
++    hop.set_start(10.0f);
++    hop.add_lokum(10.0f, true, -1);
++    hop.begin();
++    lokum_test::run(hop, 1, "J");
++    bool bounced = false;
++    float min_vy = 0.0f;
++    for (std::int32_t i = 0; i < 80; ++i) {
++        hop.step(lokum_test::keys("", false));
++        bounced = bounced || lokum_test::has(hop, LokumEventKind::Springboard);
++        if (hop.body().pos.y <= 0.6f && hop.body().pos.y > 0.5f) min_vy = std::fmin(min_vy, hop.body().vel.y);
++    }
++    ST_EXPECT(!bounced);
++    ST_EXPECT(min_vy > -2.0f && min_vy < 0.0f);   // it did cross his top, slowly
++    // landing beside him is no springboard
++    stsandbox::CombatSandbox side;
++    side.set_start(12.0f);
++    side.add_lokum(10.0f, true, -1);
++    side.begin();
++    lokum_test::run(side, 60, "J");
++    bool side_bounce = false;
++    for (std::int32_t i = 0; i < 100; ++i) {
++        side.step(lokum_test::keys("", false));
++        side_bounce = side_bounce || lokum_test::has(side, LokumEventKind::Springboard);
++    }
++    ST_EXPECT(!side_bounce);
++}
++
++ST_TEST(lokum_9_a_pogo_on_his_shell_bounces_as_the_springboard) {
++    stsandbox::CombatSandbox sb;
++    sb.set_start(14.0f);
++    sb.add_lokum(10.0f, true, -1);
++    sb.begin();
++    lokum_test::run(sb, 1);
++    lokum_test::lift(sb, 10.0f, 1.6f);
++    sb.body_mut().air_jumps_left = 0;
++    sb.step(lokum_test::keys("DX", true));
++    bool bounced = false;
++    for (std::int32_t i = 0; i < 40 && !bounced; ++i) {
++        sb.step(lokum_test::keys("", false));
++        bounced = lokum_test::has_combat(sb, CombatEventKind::Bounced);
++    }
++    ST_EXPECT(bounced);
++    ST_EXPECT_NEAR(sb.last_out().requests.launch_apex, 2.6f, 1e-6);   // his shell: the springboard's 2.6 m, not 1.25
++    ST_EXPECT_EQ(sb.body().air_jumps_left, 1);
++}
++
++// ---- 9: Q, the sent shell ----
++
++ST_TEST(lokum_9_shell_withdraws_and_slides_12_5_m_s_up_to_12_m_or_a_wall) {
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 60.0f);
++    sb.set_start(8.0f);
++    sb.add_lokum(6.0f, true, -1);
++    sb.begin();
++    sb.step(lokum_test::keys("Q", true));
++    ST_EXPECT(sb.lokum().mode == LokumMode::Withdraw);
++    ST_EXPECT(lokum_test::has(sb, LokumEventKind::Withdrew));
++    ST_EXPECT_EQ(sb.lokum().shell_dir, 1);          // her facing
++    ST_EXPECT_EQ(sb.lokum().cooldown_left, 336);    // 2.8 s at the shell's level 1
++    ST_EXPECT_EQ(lokum_test::until(sb, LokumEventKind::Sent, 40), 24);   // he withdraws 0.2 s
++    ST_EXPECT(sb.lokum().mode == LokumMode::Slide);
++    ST_EXPECT_NEAR(sb.lokum().shell_travel, 12.5f / 120.0f, 1e-5);
++    std::int32_t steps = 1;
++    while (sb.lokum().mode == LokumMode::Slide && steps < 400) {
++        lokum_test::run(sb, 1);
++        ++steps;
++    }
++    ST_EXPECT(sb.lokum().mode == LokumMode::Stopped);
++    ST_EXPECT_NEAR(sb.lokum().shell_travel, 12.0f, 1e-3);
++    ST_EXPECT_NEAR(sb.lokum().feet.x, 18.0f, 1e-3);
++    ST_EXPECT_EQ(steps, 116);   // 12 m at 12.5 m/s: 115.2 steps
++    ST_EXPECT(lokum_test::until(sb, LokumEventKind::Returned, 40) == 24);   // he comes out, then follows
++    // Q again inside the cooldown does nothing; Q beyond 12 m does nothing
++    sb.step(lokum_test::keys("Q", true));
++    ST_EXPECT(sb.lokum().mode != LokumMode::Withdraw);
++    stsandbox::CombatSandbox far;
++    far.set_arena(0.0f, 60.0f);
++    far.set_start(30.0f);
++    far.add_lokum(17.0f, true, -1);   // 13 m
++    far.begin();
++    far.step(lokum_test::keys("Q", true));
++    ST_EXPECT(far.lokum().mode != LokumMode::Withdraw);
++    // a wall stops it (its leading edge at the wall)
++    stsandbox::CombatSandbox wall;
++    wall.set_arena(0.0f, 60.0f);
++    wall.set_start(8.0f);
++    wall.add_block(12.0f, 12.5f, 0.0f, 3.0f);
++    wall.add_lokum(6.0f, true, -1);
++    wall.begin();
++    wall.step(lokum_test::keys("Q", true));
++    ST_EXPECT(lokum_test::until(wall, LokumEventKind::ShellStopped, 200) > 0);
++    ST_EXPECT_NEAR(wall.lokum().feet.x + 0.4f, 12.0f, 1e-3);
++    ST_EXPECT(wall.lokum().shell_blocked);
++    // facing left she sends it left
++    stsandbox::CombatSandbox left;
++    left.set_arena(0.0f, 60.0f);
++    left.set_start(30.0f);
++    left.add_lokum(28.0f, true, -1);
++    left.begin();
++    lokum_test::run(left, 3, "l");
++    left.step(lokum_test::keys("Q", true));
++    ST_EXPECT_EQ(left.lokum().shell_dir, -1);
++}
++
++ST_TEST(lokum_9_shell_cooldown_and_hits_are_the_shells_level) {
++    const GearTuning gt = gear_defaults();
++    for (std::int32_t level = 1; level <= 4; ++level) {
++        stsandbox::CombatSandbox sb;
++        sb.set_arena(0.0f, 60.0f);
++        sb.set_start(8.0f);
++        sb.set_gear_levels(1, 1, level);
++        sb.add_lokum(6.0f, true, -1);
++        sb.add_foe(lokum_test::beetle(13.0f, 20.0f));
++        sb.begin();
++        sb.step(lokum_test::keys("Q", true));
++        ST_EXPECT_EQ(sb.lokum().cooldown_left, gt.shell[static_cast<std::size_t>(level - 1)].cooldown_steps);
++        bool hit = false;
++        for (std::int32_t i = 0; i < 120 && !hit; ++i) {
++            sb.step(lokum_test::keys("", false));
++            hit = lokum_test::has_combat(sb, CombatEventKind::FoeFlipped);
++        }
++        ST_EXPECT(hit);
++        ST_EXPECT(sb.world().foes[0].mode == FoeMode::Flipped);   // the shell flips beetles (armour off)
++        ST_EXPECT_NEAR(sb.world().foes[0].health, 20.0f - (1.0f + static_cast<float>(level)), 1e-5);   // 2 / 3 / 4 / 5
++        ST_EXPECT_NEAR(sb.her().energy, 10.0f, 1e-5);   // +10 energy a hit
++        ST_EXPECT_EQ(sb.last_out().shell_hits, 1);
++        // each foe once a slide
++        lokum_test::run(sb, 30);
++        ST_EXPECT_NEAR(sb.world().foes[0].health, 20.0f - (1.0f + static_cast<float>(level)), 1e-5);
++    }
++}
++
++ST_TEST(lokum_9_shell_presses_buttons_and_stops_on_a_plate_holding_its_door_until_q) {
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 40.0f);
++    sb.set_start(8.0f);
++    sb.add_lokum(6.0f, true, -1);
++    sb.add_plate("p1", 15.0f, 16.0f);
++    sb.add_door("p1", 20.0f, 3.0f);
++    sb.add_button("b1", 11.0f, 11.5f);
++    sb.begin();
++    ST_EXPECT_EQ(sb.door_open(0), 0);
++    sb.step(lokum_test::keys("Q", true));
++    ST_EXPECT(lokum_test::until(sb, LokumEventKind::ButtonPressed, 120) > 0);
++    ST_EXPECT(sb.lokum_world().buttons[0].pressed);
++    ST_EXPECT(lokum_test::until(sb, LokumEventKind::PlateHeld, 120) > 0);
++    ST_EXPECT(sb.lokum_out().plates_changed);
++    ST_EXPECT(sb.lokum().mode == LokumMode::OnPlate);
++    ST_EXPECT_NEAR(sb.lokum().feet.x, 15.5f, 1e-4);   // on its middle
++    ST_EXPECT(lokum_holding_plate(sb.lokum(), sb.lokum_world(), "p1"));
++    ST_EXPECT_EQ(sb.door_open(0), 1);
++    // he stays however far she goes; she walks through the open door
++    lokum_test::run(sb, 400, "r");
++    ST_EXPECT(sb.body().pos.x > 21.0f);
++    ST_EXPECT(sb.lokum().mode == LokumMode::OnPlate);
++    // Q calls him back from anywhere: the door shuts
++    sb.step(lokum_test::keys("Q", true));
++    ST_EXPECT(lokum_test::has(sb, LokumEventKind::PlateLeft));
++    ST_EXPECT(!sb.lokum_world().plates[0].held);
++    ST_EXPECT_EQ(sb.door_open(0), 0);
++    ST_EXPECT(sb.lokum().mode != LokumMode::OnPlate);
++    // a bridge is there only while he holds its plate
++    stsandbox::CombatSandbox br;
++    br.set_arena(0.0f, 40.0f);
++    br.set_start(8.0f);
++    br.add_lokum(6.0f, true, -1);
++    br.add_plate("p2", 12.0f, 13.0f);
++    br.add_bridge("p2", 20.0f, 24.0f, 2.0f);
++    br.begin();
++    ST_EXPECT_EQ(br.door_open(0), 0);
++    br.step(lokum_test::keys("Q", true));
++    ST_EXPECT(lokum_test::until(br, LokumEventKind::PlateHeld, 120) > 0);
++    ST_EXPECT_EQ(br.door_open(0), 1);
++}
++
++ST_TEST(lokum_15_13_ground_lamp_takes_his_candle_hour_and_saves_her_checkpoint) {
++    stsandbox::CombatSandbox sb;
++    sb.set_arena(0.0f, 40.0f);
++    sb.set_start(8.0f);
++    sb.add_lokum(6.0f, true, -1);                         // his candle: 18:30
++    const std::int32_t a = sb.add_ground_lamp(12.0f, false, -1);
++    const std::int32_t b = sb.add_ground_lamp(13.0f, false, -1, 300, 420);   // takes only 05:00 - 07:00
++    const std::int32_t c = sb.add_ground_lamp(14.0f, true, 317);              // lit: keeps its hour
++    const std::int32_t post = sb.add_lamp(15.0f, false, -1);                  // a lamp post's port at 2.2 m: not his
++    sb.begin();
++    sb.step(lokum_test::keys("Q", true));
++    bool kindle_seen = false;
++    for (std::int32_t i = 0; i < 160; ++i) {
++        sb.step(lokum_test::keys("", false));
++        if (lokum_test::has(sb, LokumEventKind::LampLit)) {
++            kindle_seen = true;
++            ST_EXPECT_EQ(sb.lokum_out().lamp_lit, a);
++            ST_EXPECT(lokum_test::has_combat(sb, CombatEventKind::Checkpoint));   // the fight saved it (7, 15.15)
++            ST_EXPECT(lokum_test::has_combat(sb, CombatEventKind::LampHealed) || sb.her().flames == sb.her().max_flames);
++        }
++    }
++    ST_EXPECT(kindle_seen);
++    const std::vector<StrikeLamp>& lamps = sb.strike_world().lamps;
++    ST_EXPECT(lamps[static_cast<std::size_t>(a)].lit && lamps[static_cast<std::size_t>(a)].hour_min == 1110);
++    ST_EXPECT(!lamps[static_cast<std::size_t>(b)].lit);                                     // refused the hour
++    ST_EXPECT(lamps[static_cast<std::size_t>(c)].lit && lamps[static_cast<std::size_t>(c)].hour_min == 317);
++    ST_EXPECT(!lamps[static_cast<std::size_t>(post)].lit);
++    ST_EXPECT_EQ(sb.her().checkpoint_lamp, a);
++    ST_EXPECT(sb.lokum().candle.lit && sb.lokum().candle.hour_min == 1110);   // his candle never changes
++    // the chapter's hour when it gives one; an unlit candle lights nothing
++    stsandbox::CombatSandbox own;
++    own.set_start(8.0f);
++    own.add_lokum(6.0f, true, 317);
++    own.add_ground_lamp(12.0f, false, -1);
++    own.begin();
++    own.step(lokum_test::keys("Q", true));
++    lokum_test::run(own, 120);
++    ST_EXPECT_EQ(own.strike_world().lamps[0].hour_min, 317);
++    stsandbox::CombatSandbox dark;
++    dark.set_start(8.0f);
++    dark.add_lokum(6.0f, false, -1);
++    dark.add_ground_lamp(12.0f, false, -1);
++    dark.begin();
++    dark.step(lokum_test::keys("Q", true));
++    lokum_test::run(dark, 120);
++    ST_EXPECT(!dark.strike_world().lamps[0].lit);
++}
++
++// ---- 9: gathering ----
++
++ST_TEST(lokum_9_gathers_sparks_within_6_m_only_without_a_foe_near_him) {
++    // he waits 4 m from her; a settled spark lies 4.5 m beyond him (out of her 1.2 m): he draws it
++    auto scene = [](bool magnet, float spark_x) {
++        stsandbox::CombatSandbox sb;
++        sb.set_arena(0.0f, 60.0f);
++        sb.set_start(16.0f);
++        sb.add_lokum(20.0f, true, -1);
++        if (magnet) sb.wear_charm("spark_magnet");
++        sb.begin();
++        Spark s;
++        s.live = true;
++        s.pos = Vec2{spark_x, 0.05f};
++        s.value = 3;
++        s.age = 100;
++        s.settled = true;
++        sb.world_mut().sparks[0] = s;
++        lokum_test::run(sb, 240);
++        ST_EXPECT(sb.lokum().mode == LokumMode::Wait);
++        return sb.lokum_sparks();
++    };
++    ST_EXPECT_EQ(scene(false, 24.5f), 3);    // 4.5 m from him
++    ST_EXPECT_EQ(scene(false, 27.0f), 0);    // 7 m: beyond his 6 m
++    ST_EXPECT_EQ(scene(true, 27.0f), 3);     // the magnet: 14 m
++    ST_EXPECT_EQ(scene(true, 35.0f), 0);     // 15 m
++    // no gathering while a foe is within 3 m of him (the rule itself, on his step)
++    const LokumTuning t = lokum_defaults();
++    BodyTuning bt = derive_body_tuning(feel_defaults().body);
++    BodyMotion her;
++    her.pos = Vec2{14.0f, 0.0f};
++    her.phase = BodyPhase::Grounded;
++    CombatWorld w;
++    w.foe_count = 1;
++    w.foes[0].used = true;
++    w.foes[0].mode = FoeMode::Idle;
++    w.foes[0].pos = Vec2{12.5f, 0.0f};   // 2.5 m from him
++    LokumState s;
++    init_lokum(s, Vec2{10.0f, 0.0f}, lokum_candle(t));
++    LokumWorld lw;
++    LokumStepIn in;
++    in.body = &her;
++    in.body_tuning = &bt;
++    in.combat = &w;
++    LokumOut out;
++    ShellStats shell;
++    step_lokum(s, lw, t, shell, in, out);
++    ST_EXPECT(!out.gather);
++    ST_EXPECT(!lokum_allies(s, t, shell, out).gather);
++    w.foes[0].pos = Vec2{13.3f, 0.0f};   // 3.3 m
++    step_lokum(s, lw, t, shell, in, out);
++    ST_EXPECT(out.gather);
++    w.foes[0].pos = Vec2{12.0f, 0.0f};
++    w.foes[0].mode = FoeMode::Dead;      // a dead foe is no foe
++    step_lokum(s, lw, t, shell, in, out);
++    ST_EXPECT(out.gather);
++    CombatAllies a = lokum_allies(s, t, shell, out);
++    ST_EXPECT(a.present && a.gather);
++    ST_EXPECT_NEAR(a.gather_radius, 6.0f, 1e-6);
++    shell.gather_radius = 14.0f;
++    a = lokum_allies(s, t, shell, out);
++    ST_EXPECT_NEAR(a.gather_radius, 14.0f, 1e-6);
++    // in his shell he gathers nothing
++    s.mode = LokumMode::Slide;
++    s.mode_steps = 0;
++    s.shell_dir = 1;
++    step_lokum(s, lw, t, shell, in, out);
++    ST_EXPECT(!out.gather);
++}
++
++// ---- 9: the golden shell ----
++
++ST_TEST(lokum_9_golden_shell_stops_the_blow_that_would_put_her_light_out_then_its_cooldown_by_level) {
++    const GearTuning gt = gear_defaults();
++    for (std::int32_t level = 1; level <= 4; level += 3) {
++        stsandbox::CombatSandbox sb;
++        sb.set_arena(0.0f, 40.0f);
++        sb.set_start(4.0f);
++        sb.set_gear_levels(1, 1, level);
++        sb.add_lokum(2.0f, true, -1);
++        HazardSpawn h;
++        h.id = "spikes";
++        h.box = make_box(8.0f, 0.0f, 30.0f, 0.3f);
++        sb.add_hazard(h);
++        sb.begin();
++        sb.her_mut().flames = 1;
++        bool golden = false;
++        for (std::int32_t i = 0; i < 200 && !golden; ++i) {
++            sb.step(lokum_test::keys("r", false));
++            golden = lokum_test::has_combat(sb, CombatEventKind::GoldenShell);
++        }
++        ST_EXPECT(golden);
++        ST_EXPECT_EQ(sb.her().flames, 1);                          // the blow was stopped
++        ST_EXPECT(sb.her().act != HerAct::LightOut);
++        const std::int32_t shield = gt.shell[static_cast<std::size_t>(level - 1)].shield_steps;   // 25 / 16 s
++        ST_EXPECT_EQ(sb.lokum().golden_left, shield);
++        ST_EXPECT(lokum_test::until(sb, LokumEventKind::GoldenUsed, 20) > 0);   // told after the gold flash's freeze
++        // the next blow within the cooldown is not stopped: her light goes out
++        bool out = false;
++        for (std::int32_t i = 0; i < 400 && !out; ++i) {
++            sb.step(lokum_test::keys("r", false));
++            out = lokum_test::has_combat(sb, CombatEventKind::LightOut);
++        }
++        ST_EXPECT(out);
++        // it is ready again after its cooldown
++        const std::int32_t left = sb.lokum().golden_left;
++        ST_EXPECT(left > 0);
++        const std::int32_t ready = lokum_test::until(sb, LokumEventKind::GoldenReady, left + 60);
++        ST_EXPECT(ready >= left && ready <= left + 60);   // world steps (a hit-stop step does not count)
++        ST_EXPECT(sb.lokum().golden_left == 0);
++    }
++}
++
++ST_TEST(lokum_15_13_never_a_living_target) {
++    // the loop never makes him a living thing: her strike through him is a plain swing (no check-swing, no hit on him)
++    stsandbox::CombatSandbox sb;
++    sb.set_start(10.0f);
++    sb.add_lokum(11.0f, true, -1);
++    sb.begin();
++    ST_EXPECT(sb.strike_world().living.empty());
++    sb.step(lokum_test::keys("X", true));
++    bool hit_him = false;
++    for (std::int32_t i = 0; i < 30; ++i) {
++        sb.step(lokum_test::keys("", false));
++        const CombatOut& o = sb.last_out();
++        for (std::int32_t e = 0; e < o.events.count; ++e) {
++            const CombatEvent& ev = o.events.items[static_cast<std::size_t>(e)];
++            hit_him = hit_him || ((ev.kind == CombatEventKind::Hit || ev.kind == CombatEventKind::Parried) &&
++                                  (ev.target == TargetKind::Lokum || ev.target == TargetKind::Shell));
++        }
++    }
++    ST_EXPECT(!hit_him);
++    ST_EXPECT(sb.lokum().mode == LokumMode::Wait);
++}
++
++ST_TEST(lokum_view_says_what_to_draw) {
++    LokumTuning t = lokum_defaults();
++    LokumState s;
++    init_lokum(s, Vec2{1.0f, 0.0f}, lokum_candle(t));
++    LokumView v;
++    lokum_view(s, t, v);
++    ST_EXPECT(v.visible && v.candle_lit && v.candle_hour == 1110 && v.golden_ready && !v.trail);
++    s.mode = LokumMode::Withdraw;
++    s.mode_steps = 12;
++    lokum_view(s, t, v);
++    ST_EXPECT_NEAR(v.withdraw, 0.5f, 1e-6);
++    s.mode = LokumMode::Slide;
++    lokum_view(s, t, v);
++    ST_EXPECT(v.trail && v.withdraw == 1.0f);
++    s.mode = LokumMode::Hidden;
++    lokum_view(s, t, v);
++    ST_EXPECT(!v.visible);
++    s.golden_left = 10;
++    s.golden_flash = 15;
++    s.mode = LokumMode::Wait;
++    lokum_view(s, t, v);
++    ST_EXPECT(!v.golden_ready);
++    ST_EXPECT_NEAR(v.golden, 0.5f, 1e-6);
++}
++
++// ---- the sandbox: Lokum's scripts ----
++
++ST_TEST(lokum_scripts_pass_and_repeat) {
++    for (const char* name : {"lokum_shell.txt", "lokum_springboard.txt", "lokum_plate.txt", "lokum_follow.txt", "lokum_lamp.txt",
++                             "lokum_golden.txt", "lokum_gather.txt"}) {
++        std::string script;
++        ST_EXPECT(lokum_test::read_file(lokum_test::script_path(name), script));
++        stsandbox::SandboxOptions opt;
++        stsandbox::SandboxResult a;
++        stsandbox::SandboxResult b;
++        ST_EXPECT(stsandbox::run_sandbox_script(script, opt, a));
++        if (!a.ok) std::fprintf(stderr, "    %s: %s\n", name, a.error.c_str());
++        ST_EXPECT(stsandbox::run_sandbox_script(script, opt, b));
++        ST_EXPECT_EQ(a.digest, b.digest);
++        ST_EXPECT_STR(a.text, b.text);
++        opt.data_dir = lokum_test::data_root();
++        stsandbox::SandboxResult c;
++        ST_EXPECT(stsandbox::run_sandbox_script(script, opt, c));
++        ST_EXPECT_EQ(c.digest, a.digest);
++    }
 +}
