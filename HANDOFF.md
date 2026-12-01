@@ -922,6 +922,14 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Update 23:30 UTC:** integration A + B and content stage 1 are MERGED (`1516cbd`; gate green on `b9d5611`, the
+    lab suite green; `DIRECTOR_NOTES.md` §71). **Running:** integration C (the Unreal shell: `SunturnProbeCombat.cpp`,
+    the HUD, the forge panel, keys and pad, saving, the setup's `_raw` skip, `use_enemies.py --check`, the PC brief
+    `rework_pc_round1.md` with the owner's seven stills) in `/home/user/wt/shell` (branch `wt/shell`), and content stage
+    2a (chapters II and III with their dungeons) in `/home/user/wt/content`; both from `b9d5611`; text patches
+    `docs/handoff/wip/pass_Shell_wip.patch` and `pass_Content_wip.patch` against `b9d5611`. Next: four reviews (rules,
+    play, unreal, screen; prompts in the session's `scratchpad/intReview_fn.txt`), the repair, the merge, then the PC
+    round 1 and content stage 2b (IV and V). The PC's phase 1 round runs on `27e869c` (the owner approved it).
   - **Update 21:00 UTC:** the effects and props pass is merged (gate green, `DIRECTOR_NOTES.md` §70); integration A
     is done (`integration__PROGRESS.md`, commit `5597601` in `wt/integrate`). **Running now:** integration B (the
     world view, the Memory Bell's reward, a turning platform, `probe_combat_lab.json` and its records, the play check

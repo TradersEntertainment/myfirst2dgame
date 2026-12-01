@@ -2217,3 +2217,34 @@ one already merged, and old scratch builds): the gate's core step failed with "N
 code error. Freed 23 GB; integration A was told to rerun anything that failed in that window. **Rule from now on: a
 worktree is removed (`git worktree remove`; its branch stays) as soon as its pass is merged, and a gate's scratch
 folder after its result is read.**
+
+## 71. The loop, the view and chapter I are on the branch; four small rulings (2026-12-01, late evening)
+
+Merged as `1516cbd` (gate green on `b9d5611`, the lab suite green in five configurations): integration A (the loop:
+fights, the forge, Lokum, checkpoints, regions, record format 5), integration B (the world view for the shell, the
+Memory Bell's reward, turning platforms, the combat test chapter `probe_combat_lab.json` with six records) and content
+stage 1 (the level builder `tools/levels/`, the reachability check, chapter I rebuilt at 178.5 m in three storeys with
+its 65 m memory dungeon; a bot plays it from the start lamp through the dungeon, the bell, the ember-dash run and the
+keeper to the summit lamp without dying, `6b356f0139d8d0dc`). I looked at B's drafts (the slash arc, sparks, the
+beetle's flash, the keeper kneeling under her third blow with its name and bars at the bottom, Lokum on the plate, the
+forge page Turkish first) and at chapter I's schematic and frames: the acts read, the storeys read; the houses,
+balconies, arcades, the tower hall and the whole dungeon are code-built stand-ins (`content__stage1.md`, bare places).
+The Unreal shell does not draw any of it yet: integration C, now.
+
+Rulings made while they worked:
+1. **One mainspring core per dungeon, from the Memory Bell** (§10's "a core" and §8.1's "a guardian 1" are the same
+   core): guardians give none, keepers one.
+2. **The help strip teaches, it does not list**: at most four lines, one verb each, chosen by the moment (movement at
+   the start, the strike near a foe, the dash and the parry where the chapter teaches them, F and R when the energy
+   allows, Q near Lokum's tasks, U and E at a lamp or the townsperson), each fading after she has used it; the full
+   list only on the pause screen. B's first strip (eleven verbs in two languages) covered a third of the screen.
+3. **A keeper wakes only on its own floor** (her feet within 2.5 m of the arena's floor): in a chapter with storeys a
+   keeper must not wake from the roof above.
+4. **A charm can lie in a niche's breakable** (`breakables[].charm`, given once).
+
+**Balance after the dash change.** With the body's own dash (no stand-in), the competent bot is hit more and keeper I
+lasted 100 s; B retuned health by data (keeper I 160 → 100, II 62 → 105, IV 275 → 245, three guardians lower, two
+guardians' low blows made heavy so that a masher at their feet dies). In the game's own loop keeper I now takes the
+competent bot 74–91 s (median 83 s), the sandbox 65 s: the gap is not fully explained (hit-stop is 4 s of it). I accept
+the loop's numbers as the truth: the target stays a hard, learnable fight of about a minute and a half for keeper I;
+the play review measures it in the loop, never in the sandbox again.
