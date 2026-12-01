@@ -813,7 +813,7 @@ void test_goal_light_them_all(Suite& s) {
              "post 4 overwritten with 18:30: no morning flame is left (a dead end)");
     walk_to(lab, 66.4f);
     for (std::int32_t i = 0; i < stdemo::lab_goal_hint_steps; ++i) lab.step(LabInput());
-    s.expect(lab.goal_hint(hint, at) && hint.find("E: ba\xC5\x9Ftan") != std::string::npos, "the dead end's line says E starts again (" + hint + ")");
+    s.expect(lab.goal_hint(hint, at) && hint.find("R (bas\xC4\xB1l\xC4\xB1 tut): ba\xC5\x9Ftan") != std::string::npos, "the dead end's line says holding R starts again (" + hint + ")");
     press_e(lab);
     s.expect(lab.goal().stage == stdemo::GoalStage::Waiting && lab.goal().lit == 2 && lab.goal().rounds_left == 1 &&
                  lab.world().lamps[3].hour_min == 7 * 60 + 10 && !lab.strike().pole.lit,
