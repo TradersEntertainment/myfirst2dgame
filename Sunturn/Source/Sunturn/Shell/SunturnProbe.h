@@ -430,8 +430,8 @@ private:
 	FString LoadedFileStem;              // tracks active probe file stem (distinguishes F5 reload vs chapter switch)
 	bool bForceFeelReinit = false;       // true when Load() switched to a different chapter file
 	int32 FeelChapter = 1;               // 1 = Saatli, 2 = Kapadokya, 3 = Kyoto, 4 = Prag
-	FString FeelChapterTitle;            // e.g. "I · SAATLİ — DURAN SAAT"
-	FString FeelChapterSubtitle;         // e.g. "Ege Kıyısı · Altı feneri doğru saat ateşleriyle uyandır"
+	FString FeelChapterTitle;            // e.g. "I \u00B7 SAATL\u0130 \u2014 DURAN SAAT"
+	FString FeelChapterSubtitle;         // e.g. "Ege K\u0131y\u0131s\u0131 \u00B7 Alt\u0131 feneri do\u011Fru saat ate\u015Fleriyle uyand\u0131r"
 	FString FeelChapterTitleEn;          // "chapter_title_en" (drawn through SunturnLoc::Pick: empty shows the Turkish one)
 	FString FeelChapterSubtitleEn;       // "chapter_subtitle_en"
 	FString FeelNextProbeStem;           // e.g. "probe_chapter2"
@@ -493,7 +493,7 @@ private:
 		float BellSwingPhase = 0.0f;
 		FString AssetPrefix;             // e.g. "pk_dio_ege" -> _L, _R, _in
 		FString TitleTr;                 // e.g. "Dedenin Atolyesi"
-		FString HourTagTr;               // e.g. "18:47 · Aksam Ruhu"
+		FString HourTagTr;               // e.g. "18:47 \u00B7 Aksam Ruhu"
 		FString MemoryTitleTr;           // e.g. "Iki Bardak Cay"
 		FString SecretWhisperTr;         // poetic memory discovered when parting / ringing the Memory Bell!
 		FString TitleEn;                 // the English twins of the four above (SunturnLoc::Pick at draw time)

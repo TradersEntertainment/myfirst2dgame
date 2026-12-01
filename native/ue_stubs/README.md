@@ -37,7 +37,7 @@ Exit status is non-zero on any compile failure or lint ERROR. A full run takes a
 | `include/` | Build output (git-ignored). Engine include paths: `CoreMinimal.h`, `GameFramework/HUD.h`, `Components/...`. `include/uht/` holds the `X.generated.h` stand-ins for the shell headers. |
 | `uht_lint.py` | UHT/UBT-ish lint (list of checks at the top of the file). |
 | `inherited_names.json` | Reflected member names of `UObject`, `AActor`, `AInfo`, `AGameModeBase`, `AController`, `APlayerController`, `AHUD` from Epic's Python reference (so the name-collision check runs offline). |
-| `check_evidence.py` | Checks every "compiled in PC round N, commit `<hash>`, `Shell/<file>:<line>`" line of the facts against git history (the cited line of the cited commit must hold the member's name). Run by the lint as `facts-evidence`. |
+| `check_evidence.py` | Checks every "compiled in PC round N, commit `<hash>`, `Shell/<file>:<line>`" line of the facts against git history (the cited line of the cited commit must hold the member's name; an operator's symbol, and for `operator[]` the opening bracket of `X[i]`). Run by the lint as `facts-evidence`. |
 | `selftest.sh` | Mutation self-test (see "The self-test" below). |
 | `../mock_compile.sh` | The driver. |
 
@@ -100,12 +100,15 @@ and casting what it uses:
   headers of enums used in its signatures. Everything else is forward-declared. E.g. `SpotLightComponent.h`
   pulls in `PointLightComponent.h` (base class), but `PlayerController.h` does not provide `FKey`/`EKeys`
   (`InputCoreTypes.h`), and no component header provides another unrelated component.
-- Only constructors listed in the facts exist. `FVector`, `FRotator`, `FQuat`, `FTransform`
+- Only constructors listed in the facts exist. `FRotator`, `FQuat`, `FTransform`
   have **no default constructor** here (the engine has one; `FLinearColor()` exists since PC round 9 compiled
-  `FLinearColor TintColor;` - its components count as uninitialised); `FString`, `FName` cannot be built from a narrow
+  `FLinearColor TintColor;`, `FVector()` since the v1.0 sprint compiled `FVector Axis;` - their components count as
+  uninitialised); `FMatrix` / `FRotationMatrix` have no public constructor at all (only `MakeFromZX` makes one);
+  `FString`, `FName` cannot be built from a narrow
   literal (the engine has an ANSI constructor); `FMath::Clamp/Min/Max` take one type `T` (UE5 also has mixed
-  float/double overloads); `FMath::Sin/Cos/...` take `float` only; `FMath::Max3` and `FMath::Fmod` take **exactly**
-  `float` arguments (no implicit conversion: the only form a real build compiled). Use explicit casts.
+  float/double overloads); `FMath::Sin/Cos/...` take `float` only; `FMath::Max3`, `RoundToInt`, `FInterpTo`,
+  `FInterpConstantTo` and `IsNearlyEqual` take **exactly** `float` arguments and `FMath::Fmod` exactly two `float`s or
+  exactly two `double`s (no implicit conversion: the only forms a real build compiled). Use explicit casts.
 - Default arguments that are not literals are replaced by `stub_def<T>()`, so the stubs do not have to
   declare constants such as `FLinearColor::Black` that the facts do not list.
 - C++ access levels from the facts notes: `AActor::BeginPlay/EndPlay` protected, `FKey::KeyName` private,
@@ -168,9 +171,40 @@ and casting what it uses:
   clang end the translation unit with "used but not defined in this translation unit, and cannot be defined in any
   other translation unit because its type does not have linkage" (it shows only once every other error in the file is
   gone). The bodies add no accepted form. `TMap` / `TSet` are still declarations only: with such a type they fail.
+- The v1.0 sprint (`[real build 2026-12-01, v1.0 sprint]`, `docs/UE_API_FACTS.md` §2g; the owner's PC built the editor
+  target and a Shipping package from exactly commit `a7e4c95`, 2026-12-01) was written on the PC like rounds 9 and 11,
+  and the Linux gate was not run there: 44 compile runs and 5 lint errors were red afterwards. The same rule was applied
+  (one call form, commit `a7e4c95` and the shell line in the note, `check_evidence.py` checks it): `FMath::RoundToInt(float)
+  -> int32`, `FInterpTo` / `FInterpConstantTo` with four `float`s, `IsNearlyEqual(float, float)` (no tolerance),
+  `Fmod(double, double)` beside the `float` form, `VInterpTo(FVector, FVector, float, float)`, `PI` (KNOWN: the float
+  literal, from memory); `FVector()`, `IsNearlyZero()` (no tolerance), `CrossProduct`, `DotProduct`, `XAxisVector`,
+  `double * FVector` (a `double` on the left only); `FQuat::FindBetweenNormals`, `ToAxisAndAngle(FVector&, float&)`,
+  `FastLerp`, `Inverse`; `FTransform::SetLocation`, `NormalizeRotation`; `FMatrix::ToQuat` and
+  `FRotationMatrix::MakeFromZX` (`Math/Matrix.h`, `Math/RotationMatrix.h`) and `FIntPoint` (`Math/IntPoint.h`), all
+  three through `CoreMinimal.h`; `FString::operator[]` (the const form) and `Left(int32)`; `IFileManager::Move` with
+  exactly four arguments; `EKeys::N`, `F6`, `B`, `V`; `UE_BUILD_SHIPPING` (`_stub/base.h`, 0 unless the command line
+  defines it: the mock compile checks the non-shipping branch, only the real Shipping build compiles the other; no other
+  configuration macro is defined); from the Python reference with a compiled call: `EWindowMode` (namespace enum, in
+  `GameFramework/GameUserSettings.h` here), `UGameUserSettings::GetDesktopResolution / GetFullscreenMode /
+  GetScreenResolution / SetFullscreenMode / SetScreenResolution / ApplyResolutionSettings`,
+  `USceneComponent::SetRelativeLocationAndRotation(FVector, const FQuat&)`, `UAnimationAsset::GetPlayLength()`; the
+  animation path of `SunturnBody.cpp`: `Animation/AnimSequenceBase.h`, `Animation/AnimSequence.h`
+  (`UAnimSequence::GetBoneTransform(FTransform&, FSkeletonPoseBoneIndex, const FAnimExtractContext&, bool) const`),
+  `FAnimExtractContext(double, bool)` and `bLooping` (declared in `Animation/AnimationAsset.h`: from memory),
+  `BoneIndices.h` (`explicit FSkeletonPoseBoneIndex(int32)`; `AnimSequence.h` only forward-declares it),
+  `USkinnedAsset::GetSkeleton() const` (`result_include` `Animation/Skeleton.h`; `SkinnedAsset.h` forward-declares
+  `USkeleton`) and `USkeleton::GetReferenceSkeleton() const` (`Skeleton.h` forward-declares `FReferenceSkeleton`). Three
+  shell lines broke the gate's own rules and were fixed in the shell (README point 6 below): non-ASCII bytes in comments
+  (`SunturnProbe.h`, three lines: now `\u` escapes of the strings they quote; `SunturnProbeDemo.cpp`, fifteen lines:
+  plain ASCII letters) and `TWeakObjectPtr` without its header in `SunturnBody.cpp` (the include was added). The C++
+  API pages of Epic's documentation could not be read from this machine (a Cloudflare challenge answers every request
+  for `dev.epicgames.com/documentation/.../API/...` and its JSON endpoint); the Python reference pages still can.
+  `check_evidence.py` now reads a subscript (`operator[]`, called as `X[i]`) as the opening bracket on the cited line.
+  Self-test: 18 new cases, see "The self-test".
 - `TWeakObjectPtr` is still provided by `UObject/WeakObjectPtrTemplates.h` only. Round 11's `SunturnSkelTest.cpp` uses it
   without that include and builds on the PC (the engine reaches the template through other headers); here it fails, on
-  purpose, like `Cast` without `UObject/UObjectGlobals.h`: the fix is the include, in the shell.
+  purpose, like `Cast` without `UObject/UObjectGlobals.h`: the fix is the include, in the shell. (The v1.0 sprint's
+  `SunturnBody.cpp` did the same; self-test case `weak-object-ptr-without-header`.)
 - `FGCObject` (facts entry, KNOWN, **internal only**) lives in `UObject/GCObject.h` (CoreUObject) and is abstract
   with its two pure virtuals (`AddReferencedObjects(FReferenceCollector&)`, `GetReferencerName() const`), as in
   UE 5.x; `FStandaloneCompositeFont` overrides both. Deriving from it without them fails to compile.
@@ -254,6 +288,13 @@ whatever is injected, so only the new text is a proof; such cases are marked `CA
 table. A case whose expected text is already in the baseline is `VACUOUS` and counts as not caught. The last case
 mutates the facts instead of the shell (a build-evidence line number moved by one, `facts-evidence-slipped-line`); it
 needs git history and is skipped, not counted, in an extract without it (`tools/ci/gate.sh --head`).
+
+The v1.0 sprint added 18 cases (2026-12-01): `roundtoint-double-not-in-facts`, `finterpto-double-speed-not-in-facts`,
+`isnearlyequal-tolerance-not-in-facts`, `fmod-double-and-float`, `vinterpto-double-delta`,
+`isnearlyzero-tolerance-not-in-facts`, `int-times-vector-not-in-facts`, `toaxisandangle-double-not-in-facts`,
+`rotation-matrix-not-constructible`, `bone-index-from-int`, `animextract-time-only-not-in-facts`,
+`animsequence-without-header`, `weak-object-ptr-without-header`, `window-mode-from-int`, `intpoint-equality-not-in-facts`,
+`move-three-arguments-not-in-facts`, `fstring-subscript-write-not-in-facts`, `ue-build-test-not-in-facts`.
 
 Every stub family has at least one case that proves a wrong use fails; the members that are declared in one call
 form only (see "Rounds 9 and 11" above) also have a case named `...-not-in-facts` that proves the wider form does

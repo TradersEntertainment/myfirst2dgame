@@ -62,6 +62,11 @@ CORE_WRAPPERS = {
     "Templates/SharedPointer.h": ("_stub/sharedptr.h", ["TSharedPtr", "TSharedRef", "MakeShared"]),
     "Misc/Char.h": ("_stub/char.h", ["FChar"]),
     "Misc/CoreMiscDefines.h": ("_stub/base.h", ["CoreMiscDefines"]),   # INDEX_NONE (Round 7)
+    # v1.0 sprint (2026-12-01): UE_BUILD_SHIPPING; FIntPoint (settings screen), FMatrix / FRotationMatrix (the staff)
+    "Misc/Build.h": ("_stub/base.h", ["BuildMacros"]),
+    "Math/IntPoint.h": ("_stub/math.h", ["FIntPoint"]),
+    "Math/Matrix.h": ("_stub/math.h", ["FMatrix"]),
+    "Math/RotationMatrix.h": ("_stub/math.h", ["FRotationMatrix"]),
 }
 
 # CoreMinimal.h pulls in the core containers, strings, math and shared pointers (as the engine's
@@ -72,6 +77,7 @@ COREMINIMAL_INCLUDES = [
     "Math/Vector.h", "Math/Vector2D.h", "Math/Rotator.h", "Math/Quat.h",
     "Math/TransformNonVectorized.h", "Math/Color.h", "Math/Vector4.h", "Math/BoxSphereBounds.h",
     "Math/UnrealMathUtility.h", "Templates/SharedPointer.h", "Misc/Char.h", "Misc/CoreMiscDefines.h",
+    "Misc/Build.h", "Math/IntPoint.h", "Math/Matrix.h", "Math/RotationMatrix.h",
 ]
 
 # Handwritten headers at real engine paths (copied verbatim) and the facts entries they implement.
@@ -162,7 +168,9 @@ HEADERS = {
                                         includes=["UObject/Object.h", "InputCoreTypes.h"]),
     "GameFramework/HUD.h": dict(classes=["AHUD"], includes=["GameFramework/Actor.h", "UObject/ObjectPtr.h"],
                                 fwd=["class UCanvas", "class UFont", "class UTexture", "class APlayerController"]),
-    "GameFramework/GameUserSettings.h": dict(classes=["UGameUserSettings"], includes=["UObject/Object.h"]),
+    # EWindowMode (v1.0 sprint): the Python reference names GameUserSettings.h; the C++ enum is believed to come from
+    # GenericPlatform/GenericWindow.h, which the real header includes (by-value return / parameter type): declared here.
+    "GameFramework/GameUserSettings.h": dict(classes=["EWindowMode", "UGameUserSettings"], includes=["UObject/Object.h"]),
     "Engine/Engine.h": dict(classes=["GEngine"], includes=["UObject/Object.h"],
                             fwd=["class UFont", "class UGameUserSettings"]),
     "Kismet/GameplayStatics.h": dict(classes=["UGameplayStatics"], includes=["UObject/Object.h"],
@@ -240,10 +248,18 @@ HEADERS = {
     # Round 7 build failed with C2027 "use of undefined type 'USkeleton'" without Animation/Skeleton.h.
     "ReferenceSkeleton.h": dict(classes=["FReferenceSkeleton"]),
     "Engine/SkinnedAsset.h": dict(classes=["USkinnedAsset"], includes=["UObject/Object.h"],
-                                  fwd=["struct FReferenceSkeleton"], pre="STREAMABLE_RENDER_ASSET"),
+                                  fwd=["struct FReferenceSkeleton", "class USkeleton"], pre="STREAMABLE_RENDER_ASSET"),
     "Engine/SkeletalMesh.h": dict(classes=["USkeletalMesh"], includes=["Engine/SkinnedAsset.h"]),
-    "Animation/Skeleton.h": dict(classes=["USkeleton"], includes=["UObject/Object.h"]),
-    "Animation/AnimationAsset.h": dict(classes=["UAnimationAsset"], includes=["UObject/Object.h"], fwd=["class USkeleton"]),
+    "Animation/Skeleton.h": dict(classes=["USkeleton"], includes=["UObject/Object.h"], fwd=["struct FReferenceSkeleton"]),
+    # v1.0 sprint (2026-12-01): sampling Lale's imported clips. FAnimExtractContext's header is from memory
+    # (AnimationAsset.h, reached through AnimSequence.h as in the real build); FSkeletonPoseBoneIndex is only
+    # forward-declared by AnimSequence.h (a by-value parameter): BoneIndices.h provides it, as SunturnBody.cpp includes.
+    "Animation/AnimationAsset.h": dict(classes=["FAnimExtractContext", "UAnimationAsset"], includes=["UObject/Object.h"],
+                                       fwd=["class USkeleton"]),
+    "Animation/AnimSequenceBase.h": dict(classes=["UAnimSequenceBase"], includes=["Animation/AnimationAsset.h"]),
+    "Animation/AnimSequence.h": dict(classes=["UAnimSequence"], includes=["Animation/AnimSequenceBase.h"],
+                                     fwd=["struct FSkeletonPoseBoneIndex"]),
+    "BoneIndices.h": dict(classes=["FSkeletonPoseBoneIndex"]),
     "Components/SkinnedMeshComponent.h": dict(classes=["EBoneSpaces", "USkinnedMeshComponent"],
                                               includes=["Components/MeshComponent.h"], fwd=["class USkinnedAsset"]),
     "Components/PoseableMeshComponent.h": dict(classes=["UPoseableMeshComponent"],
@@ -325,6 +341,7 @@ ENUMS = {
     "EFontCacheType": ("class", "uint8"),   # Engine/Font.h:17-25 (5.8.4); uint8 KNOWN
     "EBoneSpaces": ("namespace", "int32"),  # SkinnedMeshComponent.h:135-147 (5.8.4): enum Type : int, no LocalSpace
     "EDynamicForceFeedbackAction": ("namespace", "int32"),  # PlayerController.h:69 (round-6 prose): enum Type : int
+    "EWindowMode": ("namespace", "int32"),  # v1.0 sprint: EWindowMode::Type compiled; enum Type : int from memory
     # nested in other entries
     "EAttachmentRule": ("class", "uint8"),
     "FFileHelper::EEncodingOptions": ("class", "uint8"),

@@ -34,6 +34,14 @@ mkdir -p "$WORK"
 #     but keeps (b), and a new mode would be a new mechanism), so it is re-modelled inside the case: SelectPath
 #     is asked about a controller type that has no native PlayDynamicForceFeedback, with the real (b) types,
 #     and must return EPath::InputInterface (normal clang run, where (b) is declared).
+# The v1.0 sprint cases (safety net repair, 2026-12-01: the sprint's shell code was written and built on the PC first, so
+# its engine API entered the facts afterwards as VERIFIED call forms of commit a7e4c95). One or more per new family: a wrong
+# use fails (fmod-double-and-float, vinterpto-double-delta, toaxisandangle-double-not-in-facts, bone-index-from-int,
+# window-mode-from-int, rotation-matrix-not-constructible, ...) and the form the facts left out does not compile
+# (...-not-in-facts: RoundToInt(double), FInterpTo with a double, IsNearlyEqual / IsNearlyZero with a tolerance,
+# int * FVector, FAnimExtractContext(Time), FIntPoint ==, Move with three arguments, a write through FString's
+# subscript, an #if on UE_BUILD_TEST). animsequence-without-header and weak-object-ptr-without-header keep the include
+# rules (the second is the shell finding of SunturnBody.cpp: the stubs stay strict, the include was added).
 CASES=$(cat <<'EOF'
 api-not-in-facts ||| SunturnSkyRig.cpp ||| 		SunLight->SetIntensity(10.0f); ||| 		SunLight->SetIntensity(10.0f);\n		SunLight->SetLightFunctionMaterial(nullptr); ||| 0 ||| no member named 'SetLightFunctionMaterial'
 wrong-arg-count ||| SunturnSkyRig.cpp ||| SunLight->SetAtmosphereSunLightIndex(0); ||| SunLight->SetAtmosphereSunLightIndex(0, true); ||| 0 ||| (too many arguments|no matching member function|no matching function)
@@ -86,6 +94,24 @@ transform-scale-is-a-vector ||| SunturnCameraRig.cpp ||| void USunturnCameraRig:
 rotator-tostring-argument ||| SunturnCameraRig.cpp ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{ ||| void USunturnCameraRig::Apply(const FSunturnCameraState& State, APlayerController* PlayerController)\n{\n	const FString SelfTestAngles = FRotator(0.0, 0.0, 0.0).ToString(2);\n	(void)SelfTestAngles; ||| 0 ||| (too many arguments to function call|no matching function for call to .*FRotator::ToString)
 relative-location-is-a-vector ||| SunturnCameraRig.cpp ||| 	Camera->SetWorldLocationAndRotation(PosU, LookU.Rotation()); ||| 	Camera->SetWorldLocationAndRotation(PosU, LookU.Rotation());\n	const FRotator SelfTestPlace = Camera->GetRelativeLocation();\n	(void)SelfTestPlace; ||| 0 ||| (no viable conversion from .FVector. to .const FRotator|conversion from .FVector. to non-scalar type .const FRotator)
 showmaterialsection-two-arguments ||| SunturnSkelTest.cpp ||| Component->ShowMaterialSection(MaterialIndex, MaterialIndex, false, 0); ||| Component->ShowMaterialSection(MaterialIndex, false); ||| 0 ||| (too few arguments to function call, expected 4|no matching function for call to .*ShowMaterialSection)
+roundtoint-double-not-in-facts ||| SunturnUserSettings.cpp ||| MasterPct = FMath::RoundToInt(SunturnFiles::GetNumber(&Root, "master", float(MasterPct))); ||| MasterPct = FMath::RoundToInt(double(SunturnFiles::GetNumber(&Root, "master", float(MasterPct)))); ||| 0 ||| no matching function for call to .*RoundToInt
+finterpto-double-speed-not-in-facts ||| SunturnProbeNpcs.cpp ||| NpcTalkBox = FMath::FInterpTo(NpcTalkBox, bNpcTalkOpen ? 1.0f : 0.0f, Dt, 9.0f); ||| NpcTalkBox = FMath::FInterpTo(NpcTalkBox, bNpcTalkOpen ? 1.0f : 0.0f, Dt, 9.0); ||| 0 ||| no matching function for call to .*FInterpTo
+isnearlyequal-tolerance-not-in-facts ||| SunturnAudio.cpp ||| FMath::IsNearlyEqual(InMaster, MasterBus) ||| FMath::IsNearlyEqual(InMaster, MasterBus, 0.001f) ||| 0 ||| (too many arguments to function call|no matching function for call to .*IsNearlyEqual)
+fmod-double-and-float ||| SunturnBody.cpp ||| SampleT = FMath::Fmod(SampleT, Len); ||| SampleT = FMath::Fmod(SampleT, float(Len)); ||| 0 ||| no matching function for call to .*Fmod
+vinterpto-double-delta ||| SunturnBody.cpp ||| FMath::VInterpTo(BodyMap.Anim.SmoothedStaffZ, TargetZ, Dt, InterpRate) ||| FMath::VInterpTo(BodyMap.Anim.SmoothedStaffZ, TargetZ, double(Dt), InterpRate) ||| 0 ||| (loses floating-point precision|conversion from 'double' to 'float')
+isnearlyzero-tolerance-not-in-facts ||| SunturnBody.cpp ||| if (DesiredZ.IsNearlyZero()) ||| if (DesiredZ.IsNearlyZero(0.001)) ||| 0 ||| (too many arguments to function call|no matching function for call to .*IsNearlyZero)
+int-times-vector-not-in-facts ||| SunturnBody.cpp ||| const FVector MidKnuckle = 0.5 * (PIdx1 + PPnk1); ||| const FVector MidKnuckle = 2 * (PIdx1 + PPnk1); ||| 0 ||| (invalid operands to binary expression|no match for .operator\*)
+toaxisandangle-double-not-in-facts ||| SunturnBody.cpp ||| float AngleRad = 0.0f; ||| double AngleRad = 0.0; ||| 0 ||| (non-const lvalue reference to type 'float' cannot bind|no matching member function for call to 'ToAxisAndAngle'|cannot bind non-const lvalue reference of type .float&)
+rotation-matrix-not-constructible ||| SunturnBody.cpp ||| const FQuat StaffQuat = FRotationMatrix::MakeFromZX(StaffZ, RefFront).ToQuat(); ||| const FRotationMatrix SelfTestMatrix;\n				(void)SelfTestMatrix;\n				const FQuat StaffQuat = FRotationMatrix::MakeFromZX(StaffZ, RefFront).ToQuat(); ||| 0 ||| (calling a protected constructor|is protected within this context)
+bone-index-from-int ||| SunturnBody.cpp ||| Seq->GetBoneTransform(Atom, FSkeletonPoseBoneIndex(BodyMap.SkelBoneOf[M]), Ctx, false); ||| Seq->GetBoneTransform(Atom, BodyMap.SkelBoneOf[M], Ctx, false); ||| 0 ||| (no viable conversion from|no matching member function for call to 'GetBoneTransform'|could not convert)
+animextract-time-only-not-in-facts ||| SunturnBody.cpp ||| FAnimExtractContext Ctx(SampleT, false); ||| FAnimExtractContext Ctx(SampleT); ||| 0 ||| (no matching constructor for initialization of 'FAnimExtractContext'|no matching function for call to .FAnimExtractContext::FAnimExtractContext)
+animsequence-without-header ||| SunturnAssetLibrary.cpp ||| #include "Animation/AnimSequence.h" ||| // (include removed by self-test) ||| 0 ||| (incomplete type|must be a UObject class)
+weak-object-ptr-without-header ||| SunturnBody.cpp ||| #include "UObject/WeakObjectPtrTemplates.h" ||| // (include removed by self-test) ||| 0 ||| (no template named 'TWeakObjectPtr'|'TWeakObjectPtr' does not name a type)
+window-mode-from-int ||| SunturnDirector.cpp ||| UserSettings->SetFullscreenMode(Mode); ||| UserSettings->SetFullscreenMode(S.WindowMode); ||| 0 ||| (cannot initialize a parameter of type 'EWindowMode::Type'|invalid conversion from .int32.* to .EWindowMode::Type)
+intpoint-equality-not-in-facts ||| SunturnDirector.cpp ||| UserSettings->GetScreenResolution() != Resolution ||| !(UserSettings->GetScreenResolution() == Resolution) ||| 0 ||| (invalid operands to binary expression|no match for .operator==)
+move-three-arguments-not-in-facts ||| SunturnUserSettings.cpp ||| .Move(*Path, *TempPath, true, true) ||| .Move(*Path, *TempPath, true) ||| 0 ||| (too few arguments to function call|no matching function for call to .*Move)
+fstring-subscript-write-not-in-facts ||| SunturnProbeNpcs.cpp ||| 		OutA = Text.Left(Cut); ||| 		OutA = Text.Left(Cut);\n		OutA[0] = TEXT(' '); ||| 0 ||| (cannot assign to return value because function 'operator\[\]' returns a const value|assignment of read-only location)
+ue-build-test-not-in-facts ||| SunturnPlayerController.cpp ||| #if !UE_BUILD_SHIPPING ||| #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST ||| 0 ||| .UE_BUILD_TEST. is not defined
 EOF
 )
 
