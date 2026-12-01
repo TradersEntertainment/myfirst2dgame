@@ -80,6 +80,13 @@ namespace stdemo {
 // blob with the other demo files, whose helpers would clash.
 namespace lab_detail {
 
+// The integration (engineer B): a light the list has room for; a full list counts it (never a silent cap).
+bool light_room(LabWorldView& v) {
+    if (v.light_count < lab_max_lights) return true;
+    ++v.lights_dropped;
+    return false;
+}
+
 constexpr float deg = 3.14159265f / 180.0f;
 LabPart shape_part(LabShape shape, LabTint tint, float cx, float y0, float z, float w, float h, float d);   // zone 2 drawn (below)
 constexpr std::uint32_t record_reserve_cap = 65536u;   // entries reserved up front when a record is read
@@ -2032,6 +2039,17 @@ void FeelLab::restart(const st::FeelBody& b, const st::FeelStrike& sp, const st:
 
 void FeelLab::reset_world() {
     world_ = strip_.world;
+    // the ground lamps' ports (a combat chapter's: the fight's view draws their cups; presentation only)
+    ground_port_.assign(world_.points.size(), 0u);
+    for (const std::string& id : strip_.play.ground_lamps) {
+        for (std::size_t i = 0; i < world_.points.size(); ++i) {
+            const st::StrikePoint& p = world_.points[i];
+            if (p.kind == st::StrikeKind::Port && p.lamp >= 0 && static_cast<std::size_t>(p.lamp) < world_.lamps.size() &&
+                world_.lamps[static_cast<std::size_t>(p.lamp)].id == id) {
+                ground_port_[i] = 1u;
+            }
+        }
+    }
     strike_ = st::StrikeState();
     st::init_strike(strike_, world_);
     strike_events_.clear();
@@ -2995,6 +3013,11 @@ void FeelLab::step_coat() {
 PoseKind FeelLab::read_pose_kind() const {
     const st::BodyMotion& b = body_;
     const st::FeelBody& p = tuning_.p;
+    // the rework (ruling 31): in a combat chapter the fight's acts have poses of their own
+    if (strip_.combat && play_.begun()) {
+        const PoseKind c = read_combat_pose_kind();
+        if (c != PoseKind::Idle) return c;
+    }
     switch (b.phase) {
         case st::BodyPhase::Airborne:
             if (b.vel.y > 0.8f) return PoseKind::Rise;
@@ -3018,6 +3041,34 @@ PoseKind FeelLab::read_pose_kind() const {
     }
     return speed > p.walk_speed + 0.3f ? PoseKind::Run : PoseKind::Walk;
 }
+
+// The rework (ruling 31): her act in the fight as a pose kind (Idle: none of the fight's; the body's own reading stands).
+// A parry shows for 12 steps after the blow was met; the up-slash, the pogo and combo 2 and 3 while their move is out.
+PoseKind FeelLab::read_combat_pose_kind() const {
+    const st::LaleCombat& her = play_.her();
+    switch (her.act) {
+        case st::HerAct::LightOut: return PoseKind::LightOut;
+        case st::HerAct::Hurt: return PoseKind::Hurt;
+        case st::HerAct::Focus: return PoseKind::Focus;
+        case st::HerAct::Wave: return PoseKind::Wave;
+        default: break;
+    }
+    for (const PlayFx& f : play_.fx()) {
+        if (f.kind == PlayFxKind::Parry && play_.world_steps() - f.step < 12u) return PoseKind::Parry;
+    }
+    if (her.act == st::HerAct::Strike) {
+        switch (her.move) {
+            case st::StrikeMove::UpSlash: return PoseKind::UpSlash;
+            case st::StrikeMove::Pogo: return PoseKind::Pogo;
+            case st::StrikeMove::Combo2: return PoseKind::Combo2;
+            case st::StrikeMove::Combo3: return PoseKind::Combo3;
+            default: break;
+        }
+    }
+    return PoseKind::Idle;
+}
+
+bool pose_kind_combat(PoseKind k) { return static_cast<std::uint8_t>(k) >= static_cast<std::uint8_t>(PoseKind::Hurt); }
 
 // Pass L: one step of the living body (st_lab_figure.h). advance false: a hit-stop, everything holds (A8.2).
 void FeelLab::step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance) {
@@ -3253,6 +3304,29 @@ void FeelLab::build_pose() {
                              (run ? 40.0f : 18.0f) * s1, run ? 85.0f : 20.0f);
             }
             break;
+        }
+    }
+    // the rework (ruling 31): the fight's acts as Tier 0 poses of their own (the Mannequin style)
+    if (strip_.combat && play_.begun()) {
+        const PoseKind c = read_combat_pose_kind();
+        if (c != PoseKind::Idle) {
+            out.kind = c;
+            switch (c) {
+                case PoseKind::Hurt: d = pose_def(-18.0f, 30.0f, 40.0f, -10.0f, 30.0f, 130.0f, 30.0f, 110.0f, 40.0f); break;
+                case PoseKind::Focus: d = pose_def(10.0f, 80.0f, 95.0f, -20.0f, 110.0f, 70.0f, 30.0f, 60.0f, 40.0f); break;
+                case PoseKind::LightOut: d = pose_def(35.0f, 95.0f, 125.0f, 90.0f, 125.0f, 10.0f, 10.0f, 5.0f, 10.0f); break;
+                case PoseKind::UpSlash: d = pose_def(-6.0f, 20.0f, 25.0f, -10.0f, 20.0f, 170.0f, 10.0f, 60.0f, 30.0f); break;
+                case PoseKind::Pogo: d = pose_def(25.0f, 95.0f, 120.0f, 80.0f, 110.0f, -40.0f, 10.0f, 30.0f, 40.0f); break;
+                case PoseKind::Combo2: d = pose_def(14.0f, 40.0f, 45.0f, -24.0f, 25.0f, 20.0f, 20.0f, -30.0f, 40.0f); break;
+                case PoseKind::Combo3: d = pose_def(24.0f, 60.0f, 60.0f, -34.0f, 20.0f, 150.0f, 15.0f, 40.0f, 30.0f); break;
+                case PoseKind::Wave: d = pose_def(18.0f, 55.0f, 50.0f, -30.0f, 25.0f, 90.0f, 5.0f, 85.0f, 10.0f); break;
+                case PoseKind::Parry: d = pose_def(-4.0f, 35.0f, 40.0f, -18.0f, 30.0f, 115.0f, 25.0f, 95.0f, 30.0f); break;
+                default: break;
+            }
+            if (c == PoseKind::Focus || c == PoseKind::LightOut) {
+                grounded_feet = false;
+                hip_lift = c == PoseKind::LightOut ? 0.42f : 0.55f;
+            }
         }
     }
     // Walk / run cycle phase from the distance travelled (deterministic, per step).
@@ -3541,6 +3615,8 @@ void FeelLab::advance_motion(const st::BodyEvents& ev) {
         m.head_yaw = yaw_target;
         m.lean = 0.0f;
         m.takeoff_squash = 0.0f;
+        m.body_squash_age = 1000;
+        m.body_stretch_age = 1000;
         m.land_amp = 0.0f;
         m.land_age = 1000;
         m.nudge_age = 1000;
@@ -3559,6 +3635,8 @@ void FeelLab::advance_motion(const st::BodyEvents& ev) {
         m.lean += (lean_target - m.lean) * lean_rate;
         m.takeoff_squash *= takeoff_squash_decay;
         if (std::fabs(m.takeoff_squash) < 0.002f) m.takeoff_squash = 0.0f;
+        if (m.body_squash_age < 1000) ++m.body_squash_age;
+        if (m.body_stretch_age < 1000) ++m.body_stretch_age;
         if (m.land_age < 1000) ++m.land_age;
         if (m.nudge_age < 1000) ++m.nudge_age;
         for (LabDust& d : m.dust) {
@@ -3586,8 +3664,10 @@ void FeelLab::advance_motion(const st::BodyEvents& ev) {
              e.detail == static_cast<std::uint8_t>(st::TakeoffKind::CoyoteJump) ||
              e.detail == static_cast<std::uint8_t>(st::TakeoffKind::DoubleJump))) {
             m.takeoff_squash = takeoff_squash;
+            m.body_stretch_age = 0;   // ruling 29: her mesh stretches 1.06 x
             if (e.detail == static_cast<std::uint8_t>(st::TakeoffKind::Jump)) puff(e.at, 0.45f, 0.5f * away);
         } else if (e.kind == st::BodyEventKind::Landed) {
+            if (e.detail == static_cast<std::uint8_t>(st::LandingClass::Hard)) m.body_squash_age = 0;   // ruling 29: 0.92 x
             const float k = st::clamp01((e.speed - 4.0f) / st::max_of(hard - 4.0f, 0.1f));
             m.land_amp = st::lerp(land_squash_min, land_squash_max, k);
             m.land_age = 0;
@@ -3605,11 +3685,15 @@ void FeelLab::advance_motion(const st::BodyEvents& ev) {
 
 void FeelLab::add_dust_glows(LabWorldView& v) const {
     for (const LabDust& d : motion_.dust) {
-        if (d.strength <= 0.0f || v.glow_count >= lab_max_glows) continue;
+        if (d.strength <= 0.0f) continue;
+        if (v.glow_count >= lab_max_glows) {
+            ++v.glows_dropped;   // never silent (the integration, engineer B)
+            continue;
+        }
         const float t = static_cast<float>(d.age) / static_cast<float>(lab_detail::dust_life);
         const float secs = static_cast<float>(d.age) * lab_step_s;
         LabGlow& q = v.glows[static_cast<std::size_t>(v.glow_count)];
-        q.id = v.glow_count;
+        q.id = lab_glow_id_base + v.glow_count;
         q.kind = LabGlowKind::Dust;
         // a pale stone puff at her feet, in front of the plane: it swells, rises a little, drifts and fades
         q.pos = st::Vec3{d.at.x + d.drift * secs, d.at.y + 0.06f + 0.25f * t * d.strength, strip_.collision.plane_z - 0.25f};
@@ -4188,6 +4272,28 @@ void FeelLab::world_view(LabWorldView& v) const {
     v.part_count = 0;
     v.glow_count = 0;
     v.light_count = 0;
+    v.parts_dropped = 0;
+    v.glows_dropped = 0;
+    v.lights_dropped = 0;
+    v.culled = 0;
+    // ruling 29: her body's squash (a hard landing: 0.92 for 4 steps, back over 4) and stretch (a take-off: 1.06, gone in 10)
+    {
+        float y = 1.0f;
+        const std::int32_t sq = motion_.body_squash_age;
+        if (sq < 4) {
+            y -= 0.08f;
+        } else if (sq < 8) {
+            y -= 0.08f * (1.0f - st::smoothstep(0.0f, 1.0f, static_cast<float>(sq - 4) / 4.0f));
+        }
+        const std::int32_t st_age = motion_.body_stretch_age;
+        if (st_age < 10) y += 0.06f * (1.0f - static_cast<float>(st_age) / 10.0f);
+        v.body.scale_y = y;
+        v.body.scale_x = 1.0f + 0.5f * (1.0f - y);
+    }
+    // the camera's reach (the integration, engineer B): half its width at her plane at 21:9, and a lamp light's reach
+    const float view_half = camera_.distance * std::tan(0.5f * camera_.fov_v * 3.14159265f / 180.0f) * lab_view_aspect + lab_view_margin;
+    const float view_x0 = view_cull_ ? camera_.target.x - view_half : -1.0e9f;
+    const float view_x1 = view_cull_ ? camera_.target.x + view_half : 1.0e9f;
     // body stage 2: her pose for the shell (every bone of her rest file, its order), phase A and B alike
     v.body.count = 0;
     v.body.staff_shown = false;
@@ -4224,13 +4330,18 @@ void FeelLab::world_view(LabWorldView& v) const {
         m.kit = k;
         return m;
     };
-    auto add_part = [&v](const LabPart& p) {
+    // stable ids (the integration, engineer B): set per strike point, then running
+    std::int32_t part_id = lab_part_id_base;
+    auto add_part = [&v, &part_id](const LabPart& p) {
         if (v.part_count < lab_max_world_parts) {
             LabPart& q = v.parts[static_cast<std::size_t>(v.part_count)];
             q = p;
-            q.id = v.part_count;
+            q.id = part_id;
             ++v.part_count;
+        } else {
+            ++v.parts_dropped;
         }
+        ++part_id;
     };
     // the polished patch of a hung thing at point i: with its kit piece, the strike mark on the piece's own surface
     // (ground fix, item 5), turned with the swing about the pivot; else the old patch, `drop` below the pivot at depth pz
@@ -4254,7 +4365,7 @@ void FeelLab::world_view(LabWorldView& v) const {
     auto add_glow = [&v](LabGlowKind kind, st::Vec3 pos, float size, float r, float g, float b, float intensity, float height = 0.0f) {
         if (v.glow_count < lab_max_glows) {
             LabGlow& q = v.glows[static_cast<std::size_t>(v.glow_count)];
-            q.id = v.glow_count;
+            q.id = lab_glow_id_base + v.glow_count;
             q.kind = kind;
             q.pos = pos;
             q.size = size;
@@ -4264,6 +4375,8 @@ void FeelLab::world_view(LabWorldView& v) const {
             q.intensity = st::min_of(intensity * lab_glow_gain, lab_glow_top);
             q.height = height;
             ++v.glow_count;
+        } else {
+            ++v.glows_dropped;
         }
     };
     const bool shiver_on = fb_out_.frozen && fb_out_.shiver_point >= 0;
@@ -4284,13 +4397,23 @@ void FeelLab::world_view(LabWorldView& v) const {
     for (std::size_t i = 0; i < world_.points.size(); ++i) {
         const st::StrikePoint& p = world_.points[i];
         const std::int32_t pi = static_cast<std::int32_t>(i);
+        if (p.at.x < view_x0 || p.at.x > view_x1) {
+            ++v.culled;   // beyond the camera's reach (the integration, engineer B)
+            continue;
+        }
+        part_id = lab_part_id_base + pi * lab_part_slots;
         const st::Vec2 sh = shiver_of(pi);
+        // a ground lamp of a combat chapter (REWORK 15.13): its cup is a prop the fight's view draws (pk_prop_ground_lamp,
+        // st_play_view.h); here only its flame, its marks and its light, in the cup at the port, unswung
+        const bool ground_lamp = i < ground_port_.size() && ground_port_[i] != 0u;
         if (p.kind == st::StrikeKind::Port) {
             // the lantern hangs from the shaft above the port, swings on it (A8.3) and shivers in a freeze
-            const st::Vec2 jolt = breath_style_ == LabBreathStyle::On ? show_.point_jolt(pi) : st::Vec2{};
-            const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + 0.20f + sh.y + jolt.y};
-            const float a = swing_of(i);
-            if (kit_mesh(i) >= 0) {
+            const st::Vec2 jolt = (breath_style_ == LabBreathStyle::On && !ground_lamp) ? show_.point_jolt(pi) : st::Vec2{};
+            const st::Vec2 pivot{p.at.x + sh.x + jolt.x, p.at.y + (ground_lamp ? 0.18f : 0.20f) + sh.y + jolt.y};
+            const float a = ground_lamp ? 0.0f : swing_of(i);
+            if (ground_lamp) {
+                // (no lantern: the fight's view stands the ground lamp's cup here)
+            } else if (kit_mesh(i) >= 0) {
                 add_part(kit_part(kit_mesh(i), pivot, a));   // stage 2: the generated lantern, hung at the pivot
             } else {
                 LabPart glass = shape_part(LabShape::Box, LabTint::Glass, 0.0f, 0.0f, z, 0.24f, 0.36f, 0.24f);
@@ -4300,7 +4423,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                 hang(ring, pivot, 0.24f, a, z - 0.125f);
                 add_part(ring);
             }
-            add_polish(i, pivot, a, 0.26f, z - 0.14f);
+            if (!ground_lamp) add_polish(i, pivot, a, 0.26f, z - 0.14f);
             const std::int32_t li = p.lamp;
             if (li >= 0 && static_cast<std::size_t>(li) < world_.lamps.size() && world_.lamps[static_cast<std::size_t>(li)].takes_from_min >= 0) {
                 // Unmistakable breathing target-hour glow inside & above any hour-locked unlit lantern so the player
@@ -4317,7 +4440,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                     const st::Vec3 glass_c{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.14f};
                     add_glow(LabGlowKind::Mark, glass_c, 0.44f * (0.92f + 0.12f * pulse), r, g, b, 9.5f * pulse);
                     add_glow(LabGlowKind::Mark, st::Vec3{p.at.x, p.at.y + 0.34f, z - 0.10f}, 0.20f, r, g, b, 15.0f * pulse);
-                    if (v.light_count < lab_max_lights) {
+                    if (lab_detail::light_room(v)) {
                         LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                         L.id = v.light_count;
                         L.pos = glass_c;
@@ -4361,7 +4484,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                     add_glow(LabGlowKind::Ribbon, st::Vec3{pivot.x + 0.18f * sa, pivot.y - 0.18f * ca, z - 0.15f}, 0.16f + 0.10f * leap, st::lerp(1.0f, r, 0.85f),
                              st::lerp(1.0f, g, 0.85f), st::lerp(1.0f, b, 0.85f), 4.5f * leap * show_glow_gain);
                 }
-                if (v.light_count < lab_max_lights) {
+                if (lab_detail::light_room(v)) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                     L.id = v.light_count;
                     L.pos = flame;
@@ -4436,7 +4559,13 @@ void FeelLab::world_view(LabWorldView& v) const {
     }
     // stage 2: the generated posts and bollards (their stand-ins are statics); a struck one answers: a post's column
     // rings a few millimetres at its top (turned about its foot), a bollard jolts (iron_answer, the answer's length)
+    const std::int32_t after_points = lab_part_id_base + static_cast<std::int32_t>(world_.points.size()) * lab_part_slots;
     for (std::size_t k = 0; k < kit_post_.size(); ++k) {
+        part_id = after_points + static_cast<std::int32_t>(k);
+        if (kit_post_pos_[k].x < view_x0 || kit_post_pos_[k].x > view_x1) {
+            ++v.culled;
+            continue;
+        }
         st::Vec2 ans;
         if (breath_style_ == LabBreathStyle::On) {
             for (std::size_t q = 0; q < kit_answer_of_point_.size(); ++q) {
@@ -4455,6 +4584,7 @@ void FeelLab::world_view(LabWorldView& v) const {
         add_part(m);
     }
     // the pigeon (a body and a head; it hops when the pole is gathered near it)
+    part_id = after_points + static_cast<std::int32_t>(kit_post_.size());
     if (!world_.living.empty()) {
         const st::StrikeLiving& L = world_.living[0];
         const float hop = pigeon_flinch_ > 0 ? 0.12f * std::sin(static_cast<float>(pigeon_flinch_) * 3.14159265f / 30.0f) : 0.0f;
@@ -4472,7 +4602,7 @@ void FeelLab::world_view(LabWorldView& v) const {
             add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.06f, -0.2f}, 0.36f, r, g, b, 8.8f);
             add_glow(LabGlowKind::PoleFlame, st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.205f}, 0.12f,
                      st::lerp(1.0f, r, 0.45f), st::lerp(1.0f, g, 0.45f), st::lerp(1.0f, b, 0.45f), 14.0f);
-            if (v.light_count < lab_max_lights) {
+            if (lab_detail::light_room(v)) {
                 LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                 L.id = v.light_count;
                 L.pos = st::Vec3{pole_tip_.x, pole_tip_.y + 0.05f, -0.25f};
@@ -4554,7 +4684,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                     add_glow(LabGlowKind::Ribbon, st::Vec3{m.pos.x + off, m.pos.y - 0.06f, m.pos.z}, 0.30f + 0.40f * m.size, m.r, m.g, m.b,
                              0.30f * m.intensity * fall, 0.06f);
                 }
-                if (v.light_count < lab_max_lights) {
+                if (lab_detail::light_room(v)) {
                     LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                     L.id = v.light_count;
                     L.pos = st::Vec3{m.pos.x, m.pos.y + 0.25f, m.pos.z};
@@ -4569,6 +4699,7 @@ void FeelLab::world_view(LabWorldView& v) const {
         }
         for (std::int32_t i = 0; i < show_max_birds; ++i) {
             const ShowBird& bd = show_.bird(i);
+            part_id = after_points + static_cast<std::int32_t>(kit_post_.size()) + 2 + 3 * i;
             if (!bd.on) continue;
             const float flap = std::sin(bd.wing);
             add_part(shape_part(LabShape::Sphere, LabTint::Pigeon, bd.pos.x, bd.pos.y - 0.06f, bd.pos.z, 0.22f, 0.12f, 0.12f));
@@ -4719,7 +4850,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                          0.85f + 0.35f * phase, 0.52f, 0.80f, 1.0f, 5.8f * fade, 0.58f);
             }
             // Cool abyss uplight illuminating BOTH curved stone cliff faces from below for unmistakable 3D chasm depth!
-            if (v.light_count < lab_max_lights) {
+            if (lab_detail::light_room(v)) {
                 LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
                 L.id = v.light_count;
                 L.pos = st::Vec3{mid_x, top_edge - 1.35f, strip_.collision.plane_z - 0.40f};
@@ -4749,7 +4880,7 @@ void FeelLab::world_view(LabWorldView& v) const {
                  0.95f, 1.0f, 0.84f, 0.35f, 12.0f * pulse, 2.5f);
         add_glow(LabGlowKind::Ribbon, st::Vec3{portal_x, portal_y + 1.35f, strip_.collision.plane_z - 0.18f},
                  0.42f, 0.50f, 0.94f, 1.0f, 14.0f * pulse, 2.2f);
-        if (v.light_count < lab_max_lights) {
+        if (lab_detail::light_room(v)) {
             LabLight& L = v.lights[static_cast<std::size_t>(v.light_count)];
             L.id = v.light_count;
             L.pos = st::Vec3{portal_x, portal_y + 1.4f, strip_.collision.plane_z - 0.45f};
@@ -5432,6 +5563,15 @@ std::string_view pose_kind_name(PoseKind k) {
         case PoseKind::Mantle: return "mantle";
         case PoseKind::VoidCut: return "void_cut";
         case PoseKind::Dash: return "dash";
+        case PoseKind::Hurt: return "hurt";
+        case PoseKind::Focus: return "focus";
+        case PoseKind::LightOut: return "light_out";
+        case PoseKind::UpSlash: return "up_slash";
+        case PoseKind::Pogo: return "pogo";
+        case PoseKind::Combo2: return "combo_2";
+        case PoseKind::Combo3: return "combo_3";
+        case PoseKind::Wave: return "wave";
+        case PoseKind::Parry: return "parry";
     }
     return "?";
 }

@@ -303,9 +303,10 @@ A dungeon region of `"regions"` carries its bell:
 - `ability` (required): the chapter's ability for good, by its key: `"ember_dash"` (I Kor Atilmasi), `"sun_slam"` (II
   Gunes Cakilmasi), `"echo_cut"` (III Yanki Kesmesi), `"slow_parry"` (IV 05:17 Agir Cekim), `"seal"` (V Gundondu
   Muhru).
-- `cores` (optional, default 1): mainspring cores it gives. **Note for the director:** each guardian already gives a
-  core when beaten (combat.json `guardians[].reward_cores` 1), so a dungeon gives two cores with the defaults; design
-  8.1 lists one ("a guardian 1"). Set one of them to 0 (data only) if one is meant.
+- `cores` (optional, default 1): mainspring cores it gives. **The director's answer (21:10):** one core a dungeon, and it
+  comes from the bell (design 10's "a core" and 8.1's "a guardian 1" are the same core: the bell rings only after the
+  guardian falls). So every guardian's `reward_cores` is **0** in combat.json and the compiled defaults (their 25 sparks
+  stay); the keepers keep 1 (done 21:12; `test_boss.cpp` and `keeper_muhafiz_saatli.txt` follow, each with the reason).
 - `bridge` (optional): the id of a `"combat"` `"geometry"` row of kind `"bridge"` with its own `"a"` and `"b"` (no plate
   or button needed): the Time Bridge outside. It is there from the ring on, and at every later start of the chapter
   (because the gear then owns the ability: the save is the gear's).
@@ -388,3 +389,45 @@ Kapadokya guardian (data unchanged) still falls to the masher 3 times in 24 on t
 known weak point: a floating guardian the masher reaches with up-slashes). Checks after the change: `make -C native
 combat-test` 148 / 0 (test_boss.cpp's tables follow the data, each with its reason); all 24 sandbox scripts pass with and
 without `--data` with one digest (the three keeper scripts' "health went down" expects follow: < 99, < 105, < 245).
+
+### Log (continued)
+
+- **21:12** The director's ruling on the bell's core applied: the five guardians' `reward_cores` 1 -> 0 (combat.json,
+  `st_boss.cpp`: `identity` gives a guardian 0 and each guardian's block says so); `test_boss.cpp` expects 1 for a keeper
+  and 0 for a guardian; `keeper_muhafiz_saatli.txt` expects `cores == 0` after its guardian (it was 1). `make -C native
+  combat-test`: 148 / 0; the 24 sandbox scripts pass with and without `--data`, one digest each.
+- **21:23** The world view (item 5), written and compiled (gcc20, every lab suite green): `Shell/Demo/st_play_view.{h,cpp}`
+  (new). `play_view(lab, view)` fills a `PlayView`: foes and keepers as **parts** with the asset ids of design 16
+  (`pk_foe_<kind>_<part>`, `pk_keeper<n>_<part>`; guardians wear their chapter keeper's parts at 0.6 with their own
+  tint), posed from their state (the moth's and the crow's wings at 10 Hz, folded for a dive; the beetle's claws open
+  through its tell, its hop, on its back when flipped; the crow's head; a keeper's weapon arm sweeping from its tell's
+  key to its blow's along an active beat, the other arm, its lean and crouch, the cloak opening, the kneel, its intro and
+  its breaking into light, III's shadow copy and its shimmer); projectiles as `pk_fx_*` meshes (the fire column and the
+  sparks as light); the props (`pk_prop_arena_gate` rising with the fight, crates, pogo bulbs swinging, weight plates
+  pressed when held, plate doors and bridges as one leaf on its hinge, gear platforms turning, ground lamps' cups);
+  Lokum (`PlayLokum`: walk, wait, withdrawn, sliding, on a plate, the golden flash; his part at 0.80 x, the candle and
+  its trail as light); her slash (`PlaySlash`: the move, the arc's angle, mirrored for combo 2, age 0 - 14 steps, scale
+  reach / 1.75, the staff level's tint copper -> sun-white, ruling 19) and rings (`PlayRing`: a lamp's ring of light, a
+  parry, a reflection, a slam's shock) from a small presentation memory in `LabPlay` (`fx()`, held by a hit-stop as the
+  fight is); the HUD's numbers (`PlayHud`: flames and max, energy, focus, aura, fade, the keeper's or guardian's bars and
+  names, sparks shown 3 s after they change, cores, fragments, what E and U would do and where the pill hangs, the help
+  strip's first minute). `play_forge_lines(page, out)` (the panel's lines, each split into Turkish and English at the
+  forge's " · ") and `play_help_lines(out)` (design 2's keys, Turkish first). Every list has a stable id block
+  (`play_view_dynamic_base` 30000, `play_view_glow_base` 26000, `play_view_light_base` 5400), counts `culled` and
+  `dropped` (no silent cap), and keeps only what lies within the camera's half width at 21:9 plus 3 m.
+- **21:23** The lab's own world view (`FeelLab::world_view`): its glows now carry ids `lab_glow_id_base` (20000) + index
+  (the shell's `600 + id` lands at 20600+, above every glow id it picks by hand: 690 - 1451); its moving parts have stable
+  ids (`lab_part_id_base` 40000 + a strike point's index x 6 + k, then the posts, the pigeon, the birds); strike points
+  and standing pieces beyond the camera's half width at 21:9 plus 8 m (a lamp light's reach) are culled
+  (`LabWorldView::culled`); a full list counts what it could not hold (`parts_dropped`, `glows_dropped`,
+  `lights_dropped`); `set_view_cull(false)` gives a tool (and three phase B tests that count the whole strip's pieces) the
+  whole strip. A ground lamp's port (`PlayChapter::ground_lamps`) shows its flame, marks and light in its cup, unswung,
+  with no lantern shapes (the fight's view stands `pk_prop_ground_lamp` there).
+- **21:23** Ruling 31: `PoseKind` gains `Hurt, Focus, LightOut, UpSlash, Pogo, Combo2, Combo3, Wave, Parry` (appended);
+  `FeelLab::read_pose_kind` reads them from the fight in a combat chapter (a parry for 12 steps after the blow was met);
+  the Mannequin style has a Tier 0 pose for each; the living figure draws the hurt (thrown back, arms up), focus (one
+  knee down, the staff planted upright in both hands), her light out (both knees, head bowed, the staff leaning) and the
+  wave (a lunge, the staff thrust ahead in both hands) as targets of their own, and aims a sweep that meets no strike point
+  where its move goes (the up-slash overhead, the pogo under her feet, combo 2 back low, combo 3 long and down). Ruling
+  29: `LabBodyView::scale_x / scale_y` (about her feet): a hard landing 0.92 for 4 steps and back over 4, a take-off 1.06
+  gone in 10, x widening by half of what y loses; the shell multiplies them into her 0.78 picture scale (the staff never).

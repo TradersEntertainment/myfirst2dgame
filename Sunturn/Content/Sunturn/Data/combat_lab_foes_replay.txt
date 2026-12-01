@@ -1,0 +1,1202 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 5 (a combat chapter: the integration).
+#
+# Format 4 as written below, with (ruling 33):
+#   strip probe                    the record was made on a probe's strip, not the default one
+#   probe <stem> <hash>            the probe (Content/Sunturn/Data/<stem>.json) and stdemo::play_strip_hash of
+#                                  its strip: the replay loads that probe and checks the hash
+#   combat <seed>                  the fight's seed (the regions' worlds' Rng, ruling 27)
+#   gear <json>                    what she owned (st::gear_record_text): the replay plays with it, never
+#                                  with the progress file
+#   abilities <key> ...            the abilities she had ('-' none; they are in the gear too)
+# and six button letters after A, in this order:
+#   F focus held, R the wave pressed, Q Lokum pressed, G the forge pressed (the U key), M a screen is open
+#   (the fight holds: ruling 23), L back to the last lamp pressed (the pause screen's 'Son fenere don')
+# H (E) interacts in a combat chapter: talk, a seam house's door, a dungeon's exit (nearest first).
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).
+#
+# Format 3 as written below, plus three button letters after P, in this order:
+#   U / u                          up pressed / held (W, the stick up: ruling 5; no rule reads it yet)
+#   A                              the dash pressed (Left Shift in a combat chapter: ruling 6)
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
+#
+# Format 2 as written below, plus (R5, the designer 2026-11-28):
+#   counts <steps> <marks> <events> <retunes> <strike events> <stick presses>
+#   stick <step> <x> <y> <angle> <magnitude>
+#                                  the pad stick at a strike or plant press on that step (x right, y up;
+#                                  0 0 for keys), after its 'sev' lines; angle in degrees (0 right, -90
+#                                  straight down) and magnitude: stdemo::lab_stick_angle_deg / _magnitude.
+#                                  No rule reads it: it counts presses near the plant cone's edge.
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 2 (phase B: the strike and the plant).
+#
+# Format 1 (phase A) as written below, plus:
+#   hitstop on|reduced|off         ACTION 6.6 / A8.5: the hit-stop setting (only which steps freeze)
+#   tune strike.<key> <value>      the strike's numbers (feel.json "strike") and
+#   tune feedback.<key> <value>    the feedback's scalars (feel.json "feedback"), as body tunes
+#   counts <steps> <marks> <events> <retunes> <strike events>
+#   sev <step> <kind> <target> <contact> <point> <perfect> <x> <y>
+#                                  a strike event of that step (st_strike_events.h), after its 'ev' lines
+# Steps are lab steps: a hit-stop step (A8.1) is a step whose input is buffered and nothing moves.
+# Zone 2 is stdemo::default_strip()'s strike world (== probe_feel.json "strike"). A record starts
+# where the session began (zone 2's west end, x 52.9, for a phase B session).
+#
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 1.
+#
+# Plain text, one item per line; '#' starts a comment (to the end of the line); blank lines are
+# ignored. Steps are the body's fixed steps of 1/120 s (st::step_body), numbered from 0.
+#   sunturn_feel_replay 1          format and version (first line that is not a comment)
+#   strip defaults                 the strip: stdemo::default_strip() (== probe_feel.json "collision")
+#   session <word>                 "script", or when the owner's session began
+#   feel <digest>                  feel_text_hash of feel.json at the start (information only)
+#   preset <keys>                  the blind choices at the start: '<run-up>+<length>' (1 or 2, then
+#                                  3, 4 or 5; the lab starts on 1+4), or '-' for none
+#   start <x> <y>                  her feet at the start (st::place_body)
+#   tunes <n>                      then n lines 'tune <key> <value>': the numbers at the start are
+#                                  st::feel_defaults() with these fields changed
+#   counts <steps> <marks> <events> <retunes>
+#   in <n> <move> <buttons>        the next n steps all get this input; buttons: w walk, d down,
+#                                  J / j jump pressed / held, S / s strike, C / c cap, H / h hands,
+#                                  P the press came from the pad, '-' none (in this order)
+#   ev <step> <kind> <detail> <speed> <x> <y> <segment>
+#                                  a body event of that step, in order (st::BodyEvents)
+#   retune <at> <preset> <n>       after <at> steps (and the marks there) the numbers become
+#                                  st::feel_defaults() with the n 'tune' lines that follow; <preset>
+#                                  is the choices from then on (every switch of keys 1-5, and F5)
+#   mark <at> <name> <digest>      a capture point after <at> steps and stdemo::lab_digest there
+#   end <steps> <digest>           the last line: the step count and the final digest
+# Numbers: a float is a small integer ("0", "1", "-1") or its IEEE-754 bit pattern written as
+# 'x' and 8 hex digits, as in the light maquette's records (st_demo_replay.h), so it reads back bit
+# for bit; digests are 16 hex digits. Read by Shell/Demo/st_feel_lab.cpp (parse_feel_record);
+# natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
+# -SunturnDemoReplay=<file>.
+
+sunturn_feel_replay 5
+strip probe
+hitstop on
+probe probe_combat_lab d04e4701f6c72d84
+combat 000000000000000b
+gear {"wallet":{"sparks":0,"cores":0,"fragments":0},"levels":{"staff":1,"vessel":1,"shell":1},"charms":[],"worn":[null,null,null],"abilities":[],"chapters":[{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]}]}
+abilities -
+session combat_lab_foes
+feel 0000000000000000
+preset -
+start 2 0
+tunes 0
+counts 12263 7 169 0 44 42
+in 6 1 -
+in 49 x3e99999a -
+ev 27 footstep 0 x3fe66666 x4022f34d 0 0
+in 8 0 -
+in 1 0 Ss
+stick 63 0 0 0 0
+in 30 0 -
+sev 67 contact port pole_takes_copy 1 0 4 x3ee66666
+sev 67 kindle pole none -1 0 4 x3ee66666
+in 65 1 -
+ev 107 footstep 1 6 x406a5d67 0 0
+ev 126 footstep 0 6 x4093951e 0 0
+ev 146 footstep 1 6 x40b39526 0 0
+in 49 x3e99999a -
+ev 160 footstep 0 x3fe66666 x40c81fde 0 0
+ev 188 footstep 1 x3fe66666 x40d5907a 0 0
+in 8 0 -
+in 1 0 Ss
+stick 216 0 0 0 0
+in 30 0 -
+sev 220 contact port flame_gives 2 0 8 x3ee66666
+sev 220 kindle port none 2 0 8 x3ee66666
+mark 247 checkpoint 21dbc35f91ea0d1f
+in 275 1 -
+ev 262 footstep 0 6 x40f8a1af 0 0
+ev 281 footstep 1 6 x410b840e 0 0
+ev 301 footstep 0 6 x411b8412 0 0
+ev 320 footstep 1 6 x412ab749 0 0
+ev 340 footstep 0 6 x413ab74d 0 0
+ev 359 footstep 1 6 x4149ea84 0 0
+ev 379 footstep 0 6 x4159ea88 0 0
+ev 398 footstep 1 6 x41691dbf 0 0
+ev 418 footstep 0 6 x41791dc3 0 0
+ev 437 footstep 1 6 x41842878 0 0
+ev 457 footstep 0 6 x418c2870 0 0
+ev 476 footstep 1 6 x4193c202 0 0
+ev 496 footstep 0 6 x419bc1fa 0 0
+ev 515 footstep 1 6 x41a35b8c 0 0
+in 48 x3e99999a -
+ev 537 footstep 0 x3fe66666 x41a7c5e0 0 0
+in 8 0 -
+in 29 1 -
+ev 589 footstep 1 6 x41afb315 0 0
+in 4 0 -
+ev 607 footstep 0 x404ed4c8 x41b6b703 0 0
+in 4 1 -
+in 3 0 -
+in 3 1 -
+in 2 0 -
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 3 0 -
+ev 630 footstep 1 x4011cb5f x41ba0fbe 0 0
+in 3 1 -
+in 1 0 -
+in 1 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+in 2 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+ev 658 footstep 0 x3f898b14 x41be5b6a 0 0
+in 2 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 2 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+ev 685 footstep 1 x3f7f3c17 x41c2887c 0 0
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+in 2 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+ev 716 footstep 0 x40140ff7 x41c79f35 0 0
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 3 0 -
+in 3 1 -
+in 2 0 -
+in 3 1 -
+in 3 0 -
+in 3 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+ev 744 footstep 1 x3fd0477a x41cbd13b 0 0
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 3 1 -
+in 2 0 -
+in 2 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 2 1 -
+in 1 0 -
+in 2 1 -
+in 3 0 -
+ev 771 footstep 0 x3f6ac29b x41d03336 0 0
+in 4 1 -
+in 4 0 -
+in 4 1 -
+in 1 1 A
+ev 785 dashed 0 18 x41d23aa9 0 0
+in 17 0 -
+ev 799 dash_ended 0 6 x41e43aa6 0 0
+in 1 -1 -
+in 28 0 -
+in 1 0 Ss
+stick 832 0 0 0 0
+in 28 0 -
+sev 841 whiff none none -1 0 x41d6b4ce x3fdf72f7
+ev 842 took_off 3 4 x41e38f82 0 -1
+in 16 -1 -
+ev 866 landed 0 x409b7489 x41e18c51 0 0
+in 5 1 -
+in 1 0 Ss
+stick 882 0 0 0 0
+in 20 0 -
+sev 897 whiff none none -1 0 x41ebe979 x3fdf72f7
+in 7 -1 -
+in 1 1 -
+ev 910 turn_skid 0 6 x41db24f5 0 0
+ev 910 footstep 1 x404bffff x41daee8f 0 0
+in 1 0 Ss
+stick 911 0 0 0 0
+in 4 -1 -
+in 6 0 -
+in 10 1 -
+sev 926 whiff none none -1 0 x41e52bc4 x3fdf72f7
+in 7 0 -
+ev 933 footstep 0 x3fc9fc3c x41d8af4c 0 0
+in 1 0 Ss
+stick 939 0 0 0 0
+in 15 0 -
+in 5 1 -
+in 3 0 -
+sev 961 whiff none none -1 0 x41e2736e x3fdf72f7
+in 1 1 A
+ev 963 dashed 0 18 x41d4eaa5 0 0
+in 4 0 -
+in 10 0 Jj
+ev 977 dash_ended 0 6 x41e6eaa2 0 0
+in 23 0 -
+ev 978 took_off 0 x4186dc57 x41e6eaa2 0 -1
+in 1 0 Ss
+stick 1001 0 0 0 0
+in 25 0 -
+ev 1012 landed 0 x415967e3 x41e9f54b 0 0
+sev 1016 whiff none none -1 0 x41f60dfd x3f013155
+in 1 -1 -
+in 3 0 -
+in 1 0 Ss
+stick 1031 0 0 0 0
+in 47 0 -
+sev 1040 whiff none none -1 0 x41d7fe84 x3fdf72f7
+ev 1041 took_off 3 4 x41e4d938 0 -1
+ev 1065 landed 0 x409b7489 x41e2d607 0 0
+in 1 -1 -
+in 103 0 F
+in 1 1 Ss
+stick 1183 0 0 0 0
+in 39 0 -
+sev 1210 whiff none none -1 0 x41ed332f x3fdf72f7
+in 1 0 Ss
+stick 1223 0 0 0 0
+in 11 0 -
+in 10 1 -
+sev 1238 whiff none none -1 0 x41ea18bb x3fdf72f7
+in 6 0 -
+ev 1245 footstep 1 x404ed4c8 x41df7f6b 0 0
+in 1 0 Ss
+stick 1251 0 0 0 0
+in 14 0 -
+in 16 1 -
+sev 1271 whiff none none -1 0 x41ebb84c x3fdf72f7
+in 12 0 -
+ev 1282 footstep 0 x404ed4c8 x41e2b894 0 0
+in 1 0 Ss
+stick 1294 0 0 0 0
+in 5 0 -
+in 10 1 -
+sev 1303 whiff none none -1 0 x41eed109 x3fdf72f7
+in 6 0 -
+ev 1311 footstep 1 x3fc9fc3c x41e452a7 0 0
+in 1 0 Ss
+stick 1316 0 0 0 0
+in 11 0 -
+in 10 1 -
+sev 1331 whiff none none -1 0 x41effe42 x3fdf72f7
+in 6 0 -
+in 1 0 Ss
+stick 1344 0 0 0 0
+in 15 0 -
+in 17 1 -
+sev 1366 whiff none none -1 0 x41f1d6ff x3fdf72f7
+ev 1375 footstep 0 6 x41e839b9 0 0
+in 12 0 -
+in 1 0 Jj
+ev 1389 took_off 0 x4186dc57 x41e8fc47 0 -1
+in 39 0 j
+in 31 0 -
+ev 1451 landed 0 18 x41e8fc47 0 0
+in 1 0 Ss
+stick 1460 0 0 0 0
+in 11 0 -
+in 10 1 -
+sev 1475 whiff none none -1 0 x41f4efbc x3fdf72f7
+in 6 0 -
+ev 1482 footstep 1 x404ed4c8 x41ea566c 0 0
+in 1 0 Ss
+stick 1488 0 0 0 0
+in 4 0 -
+mark 1493 street 6c7f2e1d0a6aa641
+in 63 1 -
+sev 1501 whiff none none -1 0 x41f65621 x3fdf72f7
+ev 1516 footstep 0 6 x41ef1f3f 0 0
+ev 1535 footstep 1 6 x41f6b8d1 0 0
+ev 1555 footstep 0 6 x41feb8c9 0 0
+in 47 x3e99999a -
+ev 1588 footstep 1 x3fe66666 x42016379 0 0
+in 441 0 -
+in 1 0 Q
+in 120 0 -
+mark 2165 plate 84fd3750c0f37261
+in 142 1 -
+ev 2181 footstep 0 6 x4205459b 0 0
+ev 2201 footstep 1 6 x42094597 0 0
+ev 2220 footstep 0 6 x420d1260 0 0
+ev 2240 footstep 1 6 x4211125c 0 0
+ev 2259 footstep 0 6 x4214df25 0 0
+ev 2279 footstep 1 6 x4218df21 0 0
+ev 2298 footstep 0 6 x421cabea 0 0
+in 1 1 A
+ev 2307 dashed 0 18 x421e4582 0 0
+in 17 0 -
+ev 2321 dash_ended 0 6 x42274588 0 0
+in 1 -1 -
+in 33 0 -
+in 1 0 Ss
+stick 2359 0 0 0 0
+in 31 0 -
+sev 2378 whiff none none -1 0 x422082a0 x3fdf72f7
+in 1 1 -
+in 1 0 Ss
+stick 2392 0 0 0 0
+in 27 0 -
+sev 2407 whiff none none -1 0 x422c759c x3fdf72f7
+in 1 0 Ss
+stick 2420 0 0 0 0
+in 18 0 -
+in 11 1 -
+sev 2442 whiff none none -1 0 x422bcec9 x3fdf72f7
+in 15 0 -
+ev 2450 footstep 1 x404ed4c8 x4226b554 0 0
+in 1 0 Ss
+stick 2465 0 0 0 0
+in 12 0 -
+in 9 1 -
+sev 2480 whiff none none -1 0 x422ca4f7 x3fdf72f7
+in 6 0 -
+ev 2488 footstep 0 x3fc9fc3c x422765c6 0 0
+in 1 0 Ss
+stick 2493 0 0 0 0
+in 11 0 -
+in 10 1 -
+sev 2508 whiff none none -1 0 x422d3b94 x3fdf72f7
+in 6 0 -
+in 1 0 Ss
+stick 2521 0 0 0 0
+in 16 0 -
+in 16 1 -
+sev 2543 whiff none none -1 0 x422e0b5d x3fdf72f7
+ev 2552 footstep 1 6 x42293cba 0 0
+in 12 0 -
+in 1 0 Jj
+ev 2566 took_off 0 x4186dc57 x42299e01 0 -1
+in 39 0 j
+in 31 0 -
+ev 2628 landed 0 18 x42299e01 0 0
+in 1 0 Ss
+stick 2637 0 0 0 0
+in 11 0 -
+in 10 1 -
+sev 2652 whiff none none -1 0 x422f97ba x3fdf72f7
+in 6 0 -
+ev 2659 footstep 0 x404ed4c8 x422a4b12 0 0
+in 1 0 Ss
+stick 2665 0 0 0 0
+in 4 0 -
+mark 2670 door_beetle 760dcb612caa76aa
+in 69 1 -
+sev 2678 whiff none none -1 0 x42304aed x3fdf72f7
+ev 2693 footstep 1 6 x422caf7c 0 0
+ev 2712 footstep 0 6 x42307c45 0 0
+ev 2732 footstep 1 6 x42347c41 0 0
+in 48 x3e99999a -
+ev 2751 footstep 0 x3fe66666 x42368357 0 0
+in 8 0 -
+in 1 1 Jj
+ev 2795 took_off 0 x4186dc57 x4238a3c3 0 -1
+in 44 x3ecccccd j
+in 9 1 -
+ev 2847 landed 0 x41678ffb x423de79e x3fb33333 19
+in 48 x3e99999a -
+ev 2850 footstep 1 x3fe66666 x423e45c1 x3fb33333 19
+ev 2885 footstep 0 x3fe66666 x42405f55 x3fb33333 19
+in 8 0 -
+in 1 1 Jj
+ev 2905 took_off 0 x4186dc57 x42410f21 x3fb33333 -1
+in 44 x3f19999a j
+in 12 1 -
+ev 2955 landed 0 x414b0773 x4247b3c4 3 20
+in 48 x3e99999a -
+ev 2962 footstep 1 x404ed4c8 x4249028a 3 20
+ev 2991 footstep 0 x3fe66666 x424abff6 3 20
+in 33 0 -
+mark 3018 balcony 51ae2df5171ccffc
+in 1 0 Ssu
+stick 3043 0 0 0 0
+in 24 1 -
+sev 3052 whiff none none -1 0 x42533af8 x4097dcbe
+ev 3062 footstep 1 6 x424e9f88 3 20
+in 47 0 -
+in 48 1 -
+ev 3130 footstep 0 6 x42529eaa 3 20
+ev 3149 footstep 1 6 x42566b73 3 20
+in 1 -1 -
+ev 3163 turn_skid 0 6 x4259050a 3 20
+in 45 0 -
+ev 3164 footstep 0 x3fc69a46 x42592d7a 3 20
+in 6 1 -
+in 1 -1 -
+ev 3215 turn_skid 0 6 x425a0372 3 20
+in 2 0 -
+in 5 1 -
+in 1 -1 -
+ev 3223 turn_skid 0 6 x425ae241 3 20
+in 2 0 -
+ev 3224 footstep 1 x3fc69a46 x425b0ab1 3 20
+in 2 1 -
+in 1 -1 -
+in 1 0 Ss
+stick 3229 0 0 0 0
+in 4 1 -
+in 6 0 -
+in 2 1 -
+in 9 0 -
+sev 3244 whiff none none -1 0 x425636b5 x4097dcbe
+in 6 -1 -
+in 1 0 Ss
+stick 3257 0 0 0 0
+in 4 -1 -
+in 6 0 -
+in 11 -1 -
+ev 3271 footstep 0 x40566666 x425ba9c4 3 20
+sev 3272 whiff none none -1 0 x425548c9 x4097dcbe
+in 6 0 -
+in 1 0 Ss
+stick 3285 0 0 0 0
+in 16 0 -
+in 7 -1 -
+sev 3307 whiff none none -1 0 x42547900 x4097dcbe
+in 21 0 -
+in 1 0 Ss
+stick 3330 0 0 0 0
+in 11 0 -
+in 7 -1 -
+ev 3342 footstep 1 x3fa00001 x425af31b 3 20
+sev 3345 whiff none none -1 0 x4254c69b x4097dcbe
+in 9 0 -
+in 1 0 Ss
+stick 3358 0 0 0 0
+in 43 0 -
+sev 3367 whiff none none -1 0 x42542443 x4097dcbe
+in 1 1 -
+in 31 0 -
+in 1 0 Ss
+stick 3434 0 0 0 0
+in 2 0 -
+in 1 -1 Jj
+ev 3437 took_off 0 x4186dc57 x425ac89a 3 -1
+in 1 -1 j
+in 6 0 -
+in 38 -1 j
+sev 3449 whiff none none -1 0 x42601584 x40b3bf80
+in 31 -1 -
+ev 3505 landed 0 18 x424e2d41 3 20
+in 1 1 -
+ev 3514 turn_skid 0 x40c4cccd x424c8969 3 20
+ev 3514 footstep 0 x40559999 x424c6cee 3 20
+in 25 0 -
+in 1 -1 -
+in 33 0 -
+in 14 -1 -
+in 1 0 -
+ev 3588 footstep 1 x40501b09 x4249c149 3 20
+in 4 -1 -
+in 1 0 -
+in 3 -1 -
+in 91 0 -
+ev 3598 footstep 0 x3fcaa6c4 x42483369 3 20
+in 1 0 Ssu
+stick 3688 0 0 0 0
+in 24 1 -
+sev 3697 whiff none none -1 0 x42429ed7 x4097dcbe
+ev 3712 footstep 1 6 x424bf296 3 20
+in 112 0 -
+in 1 -1 -
+in 32 0 -
+in 1 0 Ss
+stick 3858 0 0 0 0
+in 22 0 -
+in 1 0 Jj
+ev 3881 took_off 0 x4186dc57 x424c8347 3 -1
+in 39 0 j
+sev 3883 whiff none none -1 0 x42467215 x40a494b1
+in 31 0 -
+ev 3943 landed 0 18 x424ce9ad 3 20
+in 1 0 Ss
+stick 3952 0 0 0 0
+in 14 0 -
+in 6 1 -
+sev 3971 whiff none none -1 0 x4247bee2 x4097dcbe
+in 10 0 -
+ev 3973 footstep 0 x3fd30740 x424e6122 3 20
+in 47 -1 -
+ev 4002 footstep 1 6 x424ac8e3 3 20
+ev 4021 footstep 0 6 x4246fc1a 3 20
+in 1 1 -
+ev 4030 turn_skid 0 6 x42456282 3 20
+in 21 0 -
+in 6 -1 -
+in 1 1 -
+ev 4058 turn_skid 0 6 x4244641a 3 20
+in 2 0 -
+ev 4059 footstep 1 x3fc69a46 x42443baa 3 20
+in 5 -1 -
+in 1 1 -
+ev 4066 turn_skid 0 6 x4243854b 3 20
+in 1 0 -
+in 1 0 Ss
+stick 4068 0 0 0 0
+in 4 -1 -
+ev 4070 took_off 2 0 x424342a1 3 -1
+in 6 0 -
+in 6 -1 -
+sev 4083 whiff none none -1 0 x4248a705 x4091ab0d
+in 1 1 -
+in 4 0 -
+in 14 1 -
+ev 4097 landed 0 18 x42424678 x3fb33333 19
+in 11 0 -
+ev 4104 footstep 0 x405490ec x42439db2 x3fb33333 19
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 5 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 5 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 2 1 -
+in 5 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 5 0 -
+in 1 1 -
+ev 4158 took_off 2 0 x4244b9a8 x3fb33333 -1
+in 3 0 -
+in 11 -1 -
+ev 4162 mantled 0 0 49 x3fb33333 19
+in 9 1 -
+ev 4180 mantle_ended 0 0 x4242e5e3 x3fb33333 19
+in 44 0 -
+in 3 1 -
+in 2 0 -
+in 2 1 -
+in 2 0 -
+ev 4234 footstep 1 x3f1b0549 x42438ab9 x3fb33333 19
+in 1 1 -
+in 1 0 -
+in 2 1 -
+in 2 0 -
+in 2 1 -
+in 2 0 -
+in 2 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 33 0 -
+in 7 1 -
+ev 4285 took_off 2 0 x4244b636 x3fb33333 -1
+in 267 0 -
+ev 4305 landed 0 x418c86d3 x42475a7c 0 0
+in 14 1 -
+ev 4569 footstep 0 6 x4249626e 0 0
+in 10 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 2 1 -
+in 8 -1 -
+in 1 1 -
+ev 4638 turn_skid 0 6 x4249bd04 0 0
+ev 4638 footstep 1 x404bffff x4249a1d1 0 0
+in 418 0 -
+in 14 1 -
+in 10 0 -
+ev 5071 footstep 0 x404ed4c8 x424c15ea 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 8 -1 -
+in 1 1 -
+ev 5137 turn_skid 0 6 x424bf2df 0 0
+in 381 0 -
+ev 5138 footstep 1 x3fc69a46 x424bca6f 0 0
+in 19 1 -
+ev 5537 footstep 0 6 x424f3030 0 0
+in 13 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 9 -1 -
+in 1 1 -
+ev 5600 turn_skid 0 6 x424ea222 0 0
+ev 5600 footstep 1 x404bffff x424e86ef 0 0
+in 409 0 -
+in 20 1 -
+in 13 0 -
+ev 6030 footstep 0 x404ed4c8 x42522e3a 0 0
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 2 1 -
+in 5 0 -
+in 8 -1 -
+in 1 1 -
+ev 6090 turn_skid 0 6 x4251e34f 0 0
+ev 6090 footstep 1 x404bffff x4251c81c 0 0
+in 410 0 -
+in 21 1 -
+ev 6519 footstep 0 6 x425520a0 0 0
+in 17 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 2 0 -
+in 7 -1 -
+in 1 1 -
+ev 6580 turn_skid 0 6 x42552e9c 0 0
+ev 6580 footstep 1 x404bffff x42551369 0 0
+in 387 0 -
+in 15 1 -
+in 14 0 -
+ev 6983 footstep 0 x404ed4c8 x4257bab5 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 7 -1 -
+in 1 1 -
+ev 7047 turn_skid 0 6 x425783a5 0 0
+in 419 0 -
+ev 7048 footstep 1 x3fc69a46 x42575b35 0 0
+in 15 1 -
+in 16 0 -
+ev 7482 footstep 0 x404ed4c8 x425a0fbe 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 2 0 -
+in 7 -1 -
+in 1 1 -
+ev 7546 turn_skid 0 6 x4259c081 0 0
+in 384 0 -
+ev 7547 footstep 1 x3fc69a46 x42599811 0 0
+in 17 1 -
+in 13 0 -
+ev 7948 footstep 0 x404ed4c8 x425cb300 0 0
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 1 0 -
+in 9 -1 -
+in 1 1 -
+ev 8012 turn_skid 0 6 x425c126b 0 0
+ev 8012 footstep 1 x404bffff x425bf738 0 0
+in 412 0 -
+in 18 1 -
+ev 8441 footstep 0 6 x425ee956 0 0
+in 13 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 7 -1 -
+in 1 1 -
+ev 8504 turn_skid 0 6 x425f09e1 0 0
+in 412 0 -
+ev 8505 footstep 1 x3fc69a46 x425ee171 0 0
+in 19 1 -
+ev 8935 footstep 0 6 x42624732 0 0
+in 12 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 2 0 -
+in 7 -1 -
+in 1 1 -
+ev 8996 turn_skid 0 6 x42621389 0 0
+in 384 0 -
+ev 8997 footstep 1 x3fc69a46 x4261eb19 0 0
+in 17 1 -
+in 9 0 -
+ev 9398 footstep 0 x404ed4c8 x42650608 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 2 0 -
+in 7 -1 -
+in 1 1 -
+ev 9460 turn_skid 0 6 x4264e2fc 0 0
+ev 9460 footstep 1 x404bffff x4264c7c9 0 0
+in 416 0 -
+in 17 1 -
+in 18 0 -
+ev 9894 footstep 0 x404ed4c8 x4267d57b 0 0
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 7 -1 -
+in 1 1 -
+ev 9956 turn_skid 0 6 x426775d9 0 0
+ev 9956 footstep 1 x404bffff x42675aa6 0 0
+in 387 0 -
+in 15 1 -
+in 10 0 -
+ev 10359 footstep 0 x404ed4c8 x426a01f2 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 9 -1 -
+in 1 1 -
+ev 10425 turn_skid 0 6 x42696eb3 0 0
+ev 10425 footstep 1 x404bffff x42695380 0 0
+in 415 0 -
+in 16 1 -
+in 16 0 -
+ev 10857 footstep 0 x404ed4c8 x426c2dff 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 2 1 -
+in 6 0 -
+in 2 1 -
+in 3 0 -
+in 8 -1 -
+in 1 1 -
+ev 10921 turn_skid 0 6 x426bf11c 0 0
+ev 10921 footstep 1 x404bffff x426bd5e9 0 0
+in 416 0 -
+in 16 1 -
+in 12 0 -
+ev 11354 footstep 0 x404ed4c8 x426eb068 0 0
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 2 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 3 0 -
+in 1 1 -
+in 1 0 -
+in 1 1 -
+in 2 0 -
+in 7 -1 -
+in 1 1 -
+ev 11417 turn_skid 0 6 x426e6f33 0 0
+ev 11417 footstep 1 x404bffff x426e5400 0 0
+in 351 0 -
+in 16 -1 -
+in 1 1 -
+ev 11785 turn_skid 0 6 x426b70cd 0 0
+ev 11785 footstep 0 x404bffff x426b559a 0 0
+in 1 0 Ss
+stick 11786 0 0 0 0
+in 4 -1 -
+in 6 0 -
+in 7 -1 -
+sev 11801 whiff none none -1 0 x426fec52 x3fdf72f7
+in 1 1 -
+in 9 0 -
+in 1 0 Ss
+stick 11814 0 0 0 0
+in 27 0 -
+sev 11829 whiff none none -1 0 x426e927e x3fdf72f7
+in 1 0 Ss
+stick 11842 0 0 0 0
+in 4 0 -
+in 3 -1 -
+in 8 0 -
+in 4 -1 -
+in 2 0 -
+ev 11862 footstep 1 x3f66e479 x42666447 0 0
+in 15 -1 -
+sev 11864 whiff none none -1 0 x426cce07 x3fdf72f7
+in 8 1 -
+ev 11879 turn_skid 0 6 x4263be7a 0 0
+ev 11879 footstep 0 x404bffff x4263a347 0 0
+in 1 0 Ss
+stick 11887 0 0 0 0
+in 11 0 -
+in 7 1 -
+sev 11902 whiff none none -1 0 x426acd10 x3fdf72f7
+in 9 0 -
+ev 11907 footstep 1 x3fc32222 x4264f30d 0 0
+in 1 0 Ss
+stick 11915 0 0 0 0
+in 10 0 -
+in 9 1 -
+sev 11930 whiff none none -1 0 x426ae52b x3fdf72f7
+in 8 0 -
+in 1 0 Ss
+stick 11943 0 0 0 0
+in 15 0 -
+in 10 1 -
+sev 11965 whiff none none -1 0 x426b6b24 x3fdf72f7
+in 4 -1 -
+ev 11969 footstep 0 x40426665 x4265833b 0 0
+in 1 1 -
+in 44 0 -
+in 1 0 Ss
+stick 12018 0 0 0 0
+in 1 0 -
+in 1 -1 Jj
+ev 12020 took_off 0 x4186dc57 x42653224 0 -1
+in 2 -1 j
+mark 12023 sky c339b0e2f9b6a291
+in 240 0 -
+sev 12027 whiff none none -1 0 x426a847e x40278474
+ev 12052 landed 0 x4178542d x42631cff 0 0
+mark 12263 end 12b9f61ab39320b8
+end 12263 12b9f61ab39320b8

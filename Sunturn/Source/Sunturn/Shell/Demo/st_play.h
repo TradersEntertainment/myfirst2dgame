@@ -170,6 +170,8 @@ struct PlayChapter {
     std::vector<PlayGeometryDef> geometry;
     std::vector<PlayRegion> regions;      // none: one region over the whole strip
     std::string tower_lamp;               // the chapter's end lamp (16): lit after the keeper, the chapter ends
+    std::vector<std::string> ground_lamps;   // the ground lamps' ids (they are lamps of the strike world: the view draws
+                                             // pk_prop_ground_lamp under each; not hashed: the strike world holds them)
     // any chapter (combat or not)
     std::vector<PlaySeam> seams;
     PlayTownsperson townsperson;
@@ -273,6 +275,20 @@ struct PlayGeometry {
     std::int32_t slot = -1;               // a gate: 0 / 1; a cracked floor: its breakable slot
 };
 
+// Presentation memory (engineer B, the world view: st_play_view.h): the fight's recent events the view animates over
+// a few steps (a lamp's ring of light, a parry's ring, a slam's shock, a hit's sparks, a foe breaking), each with the
+// fight step it happened on (so a hit-stop and a screen hold it as they hold the fight). No rule reads it; not in a
+// digest.
+enum class PlayFxKind : std::uint8_t { None, LampRing, Parry, Slam, Hit, Reflect, FoeDied, Kill };
+constexpr std::int32_t play_fx_max = 24;
+struct PlayFx {
+    PlayFxKind kind = PlayFxKind::None;
+    st::Vec2 at;
+    st::Vec2 dir;                         // a hit's direction (its sparks fly along it)
+    float size = 0.0f;                    // a ring's full radius (m)
+    std::uint32_t step = 0;               // LabPlay::world_steps() when it happened
+};
+
 // One region's fight.
 struct PlayRegionState {
     st::CombatWorld world;
@@ -354,6 +370,10 @@ public:
     bool bell_ready(std::int32_t region) const;
     bool engaged() const { return engaged_; }
     std::int32_t held_dash_age() const { return held_dash_age_; }
+    // presentation (the world view): the recent events and when the spark count last changed (world steps)
+    const std::array<PlayFx, play_fx_max>& fx() const { return fx_; }
+    std::uint32_t sparks_changed_at() const { return sparks_changed_at_; }
+    std::uint32_t chapter_steps() const { return chapter_steps_; }   // steps since the chapter began (any step)
 
     // The lab's digests (lab_digest: integers only; exact: the core's own digests).
     void fold_digest(std::uint64_t& h) const;
@@ -405,6 +425,13 @@ private:
     std::int32_t forge_lamp_ = -1;
     int language_ = 0;
     PlayStepReport report_;
+    // presentation (no digest): the view's memory
+    std::array<PlayFx, play_fx_max> fx_ = {};
+    std::int32_t fx_next_ = 0;
+    std::int32_t sparks_seen_ = 0;
+    std::uint32_t sparks_changed_at_ = 0;
+    std::uint32_t chapter_steps_ = 0;
+    void remember_fx(PlayFxKind kind, st::Vec2 at, st::Vec2 dir, float size);
 };
 
 // Names (the log, traces).

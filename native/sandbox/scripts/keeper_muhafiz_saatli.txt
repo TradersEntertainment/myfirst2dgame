@@ -1,5 +1,5 @@
 # Builder 2 (REWORK 10): the memory guardian of Saatli (a swipe and a hop-and-slam) fought to its end: it breaks into
-# light (25 sparks, a mainspring core: the world's core_gained event, gear_add_loot puts it in her wallet) and its gates
+# light (25 sparks; since the director's ruling of the Memory Bell no core: the bell gives the dungeon's) and its gates
 # sink a second later. The balance pass's second iteration (2026-12-01, PROGRESS "Balance, second iteration") scaled
 # its health to 135 (the owner's 12; poise bar 10, was 6) and lets it hop on her at any distance, as 05:17 leaps; the
 # old fight (steady combos pressed every 22 steps) no longer wins it, so the fight below is the play check's competent
@@ -1087,5 +1087,7 @@ mark broken
 run 140 -
 expect keeper_stage == done
 mark gates_down
-# builders 3 and 4: the guardian's mainspring core reaches her wallet (st_gear gear_add_loot; builder 2's note)
-expect cores == 1
+# builders 3 and 4: the guardian's reward reaches her wallet (st_gear gear_add_loot; builder 2's note). The director
+# (2026-12-01): a dungeon's core comes from its Memory Bell, rung after the guardian falls, so a guardian gives no core
+# (its 25 sparks stay): the wallet holds none here (it held 1 before)
+expect cores == 0

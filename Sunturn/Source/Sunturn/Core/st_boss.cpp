@@ -112,7 +112,7 @@ KeeperDef identity(std::string_view id, KeeperKind kind, KeeperIdea idea, std::i
     d.health = health;
     d.poise = poise;
     d.height = height;
-    d.reward_cores = 1;
+    d.reward_cores = kind == KeeperKind::Keeper ? 1 : 0;   // a guardian's dungeon gives its core by the Memory Bell
     d.reward_sparks = kind == KeeperKind::Keeper ? 40 : 25;
     return d;
 }
@@ -1611,7 +1611,7 @@ std::vector<KeeperDef> keeper_defaults() {
         d.toll_quicken_milli = 1080;
         d.toll_max_milli = 1400;
         d.toll_phase = -1;
-        d.reward_cores = 1;
+        d.reward_cores = 0;   // the director (2026-12-01): the dungeon's core is the Memory Bell's
         d.reward_sparks = 25;
         v.push_back(d);
     }
@@ -1648,7 +1648,7 @@ std::vector<KeeperDef> keeper_defaults() {
         d.toll_quicken_milli = 1080;
         d.toll_max_milli = 1400;
         d.toll_phase = -1;
-        d.reward_cores = 1;
+        d.reward_cores = 0;   // the director (2026-12-01): the dungeon's core is the Memory Bell's
         d.reward_sparks = 25;
         v.push_back(d);
     }
@@ -1686,7 +1686,7 @@ std::vector<KeeperDef> keeper_defaults() {
         d.toll_quicken_milli = 1080;
         d.toll_max_milli = 1400;
         d.toll_phase = -1;
-        d.reward_cores = 1;
+        d.reward_cores = 0;   // the director (2026-12-01): the dungeon's core is the Memory Bell's
         d.reward_sparks = 25;
         v.push_back(d);
     }
@@ -1722,7 +1722,7 @@ std::vector<KeeperDef> keeper_defaults() {
         d.toll_quicken_milli = 1080;
         d.toll_max_milli = 1400;
         d.toll_phase = -1;
-        d.reward_cores = 1;
+        d.reward_cores = 0;   // the director (2026-12-01): the dungeon's core is the Memory Bell's
         d.reward_sparks = 25;
         v.push_back(d);
     }
@@ -1759,7 +1759,7 @@ std::vector<KeeperDef> keeper_defaults() {
         d.toll_quicken_milli = 1080;
         d.toll_max_milli = 1400;
         d.toll_phase = -1;
-        d.reward_cores = 1;
+        d.reward_cores = 0;   // the director (2026-12-01): the dungeon's core is the Memory Bell's
         d.reward_sparks = 25;
         v.push_back(d);
     }

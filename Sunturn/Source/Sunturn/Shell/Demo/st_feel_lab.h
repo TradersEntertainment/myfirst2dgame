@@ -87,6 +87,19 @@ constexpr float lab_glow_gain = 0.12f;
 // lights): add_glow hands no level above it.
 constexpr float lab_glow_top = 1.5f;
 constexpr std::int32_t lab_max_lights = 24;                  // point lights of lit lamps, pole, and chasm depth (shadows off)
+// The integration (engineer B, the brief's item 5): the lab's glows reach the shell as ids lab_glow_id_base + their
+// index (the shell adds its own 600 on top), far above every glow id the shell picks by hand (690 - 1451: the pole's
+// flame, Lokum's candle, the weather, the seams, the finale), so a busy frame never shares a component with them; the
+// fight's own glows have their block (st_play_view.h play_view_glow_base).
+constexpr std::int32_t lab_glow_id_base = 20000;
+// The moving parts keep stable ids (a part's id never changes its mesh as others enter or leave the view): a strike
+// point's parts lab_part_id_base + its index x lab_part_slots + k, then the posts and bollards, the pigeon, the birds.
+constexpr std::int32_t lab_part_id_base = 40000;
+constexpr std::int32_t lab_part_slots = 6;
+// The world view keeps what lies within the camera's half width (at 21:9, the widest screen) plus this margin (m: a
+// lamp's light reaches 8 m) of the camera's x; the rest is culled (counted in LabWorldView::culled).
+constexpr float lab_view_aspect = 21.0f / 9.0f;
+constexpr float lab_view_margin = 8.0f;
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
 // group "runup", 0.04 / 0.065 s since the rework of 2026-12-01); keys 3 / 4 / 5: the same 2.4 m jump quicker or
@@ -604,6 +617,10 @@ struct LabMotion {
     float land_amp = 0.0f;        // the landing squash, scaled by the impact speed
     std::int32_t land_age = 1000;
     std::int32_t nudge_age = 1000;   // phase A: the camera's hard-landing nudge (ACTION 6.3: 3 cm down, back over 10 steps)
+    // the rework (ruling 29, design 4): her mesh's squash and stretch (LabBodyView::scale_x / scale_y): steps since a
+    // hard landing and since a take-off (1000: none)
+    std::int32_t body_squash_age = 1000;
+    std::int32_t body_stretch_age = 1000;
     std::array<LabDust, lab_max_dust> dust = {};
 };
 
@@ -669,6 +686,11 @@ struct LabBodyView {
     bool staff_right_hand = true;
     st::Vec3 staff_dir{0.0f, 1.0f, 0.0f};
     st::Vec3 staff_tip;
+    // the rework (ruling 29, design 4): her body's squash and stretch, about her feet, on the body only: a hard landing
+    // 0.92 x her height for 4 steps (then back over 4), a take-off 1.06 x (gone in 10); x widens by half of what y
+    // loses. The shell multiplies them into her 0.78 picture scale; the staff takes the 0.78 and never these.
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
 };
 
 struct LabWorldView {
@@ -679,6 +701,12 @@ struct LabWorldView {
     std::int32_t light_count = 0;
     std::array<LabLight, lab_max_lights> lights = {};
     LabBodyView body;             // body stage 2
+    // the integration (engineer B): never a silent cap - what a full list could not hold is counted (the shell logs it),
+    // and the strike points and standing pieces beyond the camera's reach are culled (counted)
+    std::int32_t parts_dropped = 0;
+    std::int32_t glows_dropped = 0;
+    std::int32_t lights_dropped = 0;
+    std::int32_t culled = 0;
 };
 
 // One strike event with the lab step it happened on (0-based).
@@ -1078,6 +1106,10 @@ public:
     float goal_end_hour() const { return goal_end_hour_; }
     // Zone 2 as the shell draws it this frame (moving parts, flames, glints, flashes, lights).
     void world_view(LabWorldView& out) const;
+    // The integration (engineer B): whether world_view culls to the camera's reach (on by default: the game; off: a tool
+    // or a test that wants every strike point of the strip at once). Presentation only.
+    void set_view_cull(bool on) { view_cull_ = on; }
+    bool view_cull() const { return view_cull_; }
     // Stage 2 (the kit): which moving parts world_view draws as generated pieces (presentation only: no digest, record
     // or rule reads it). present: one flag per kit piece, whether its mesh is imported; a missing one keeps its shapes.
     // An empty kit (the default) draws the shapes of before.
@@ -1113,6 +1145,7 @@ private:
     // of the living body (advance: false in a hit-stop: everything holds).
     PoseKind read_pose_kind() const;
     void step_figure(const st::BodyEvents& ev, const LabInput& in, bool advance);
+    PoseKind read_combat_pose_kind() const;   // the rework, ruling 31 (Idle: none of the fight's)
     // Body stage 2: her pose from the lab's figure (after step_figure); springs: false only when the pose is made
     // outside a step (set_body, a restart): the coat's springs and the braid are stepped once per lab step.
     void step_body(bool springs);
@@ -1166,6 +1199,8 @@ private:
     BreathShow show_;                                       // pass M-2: presentation only
     // stage 2 (the kit), per strike point: the kit piece world_view draws there (-1: the shapes), and for a post
     // or a bollard the piece's index again on every point whose strike makes it answer (its bar, crown, bracket)
+    std::vector<std::uint8_t> ground_port_;     // the integration (engineer B): strike point i is a ground lamp's port
+    bool view_cull_ = true;                     // world_view culls to the camera's reach (set_view_cull)
     std::vector<std::int16_t> kit_at_point_;
     std::vector<std::int16_t> kit_answer_of_point_;
     std::vector<std::int16_t> kit_post_;          // kit index of each standing piece (post, bollard) drawn as a mesh

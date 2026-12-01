@@ -241,7 +241,8 @@ ST_TEST(boss_5_7_the_five_keepers_and_five_guardians) {
         ST_EXPECT(v[i].kind == (i < 5 ? KeeperKind::Keeper : KeeperKind::Guardian));
         ST_EXPECT(v[i].idea == ideas[i]);
         ST_EXPECT_EQ(v[i].reward_sparks, i < 5 ? 40 : 25);   // 5.7: a core and 40 sparks; 8.1: a guardian 25
-        ST_EXPECT_EQ(v[i].reward_cores, 1);
+        // a keeper's core; a guardian's dungeon gives its core by the Memory Bell (the director, 2026-12-01)
+        ST_EXPECT_EQ(v[i].reward_cores, i < 5 ? 1 : 0);
         ST_EXPECT(!v[i].name_tr.empty() && !v[i].name_en.empty());
         // two or three attacks for a guardian (10), more for a keeper
         ST_EXPECT(v[i].attacks.size() >= (i < 5 ? 3u : 2u) && (i < 5 || v[i].attacks.size() <= 3u));

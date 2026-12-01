@@ -80,6 +80,17 @@ DIGEST_SHOWPIECE := a497135f402f0e0f
 DIGEST_PLAY_FIRST := c43c834bfb2b6dff
 PLAY_RECORD := play_first_record.txt
 PLAY_PROBE := probe_play_test.json
+# The integration (engineer B, 2026-12-01): the combat test chapter (Content/Sunturn/Data/probe_combat_lab.json, written by
+# make_probe_combat_lab.py) and its six records played through the lab's real loop (test_combat_lab.cpp: the foes, the
+# keeper, Lokum's acts, the forge, a death and a wake, the memory dungeon), committed as
+# Content/Sunturn/Data/combat_lab_<name>_replay.txt and pinned here and in test_combat_lab.cpp.
+COMBAT_LAB_RECORDS := foes keeper lokum forge death dungeon
+DIGEST_LAB_FOES := 12b9f61ab39320b8
+DIGEST_LAB_KEEPER := edfb2726b63c6292
+DIGEST_LAB_LOKUM := 3843236d0bfed623
+DIGEST_LAB_FORGE := ec66d89d7fe848a7
+DIGEST_LAB_DEATH := 53ecae4ea9175513
+DIGEST_LAB_DUNGEON := 28f46c662a41fde6
 
 DEMO_SRC := $(sort $(wildcard $(DEMO_DIR)/*.cpp))
 CORE_SRC := $(CORE_DIR)/st_math.cpp $(CORE_DIR)/st_str.cpp $(CORE_DIR)/st_json.cpp \
@@ -169,13 +180,24 @@ $(BUILD)/$(1)/play_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_play.o
 	@echo "  LD  [$(1)] play_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
+# the combat test chapter's tests and records (engineer B, 2026-12-01): the play check's players
+# (native/sandbox/play_check_players.h) name the core's headers by their own names
+$(BUILD)/$(1)/tools/test_combat_lab.o: test_combat_lab.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] test_combat_lab"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) $(INC) -I../sandbox -I$(CORE_DIR) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/combat_lab_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_combat_lab.o
+	@echo "  LD  [$(1)] combat_lab_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
 $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
 	@echo "  LD  [$(1)] feel_tool"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_tests $(BUILD)/$(1)/rumble_tests \
           $(BUILD)/$(1)/feel_tests $(BUILD)/$(1)/feel_tool $(BUILD)/$(1)/feel_b_tests $(BUILD)/$(1)/body_tests \
-          $(BUILD)/$(1)/wear_tests $(BUILD)/$(1)/play_tests
+          $(BUILD)/$(1)/wear_tests $(BUILD)/$(1)/play_tests $(BUILD)/$(1)/combat_lab_tests
 	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'

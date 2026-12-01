@@ -265,7 +265,7 @@ bool read_takes(Fields& f, std::int32_t& from, std::int32_t& to, std::string_vie
     return true;
 }
 
-void read_ground_lamps(const Value& arr, st::StrikeWorld& world, Diag& diag) {
+void read_ground_lamps(const Value& arr, st::StrikeWorld& world, std::vector<std::string>& ids, Diag& diag) {
     if (!arr.is_array()) {
         diag.error(arr, "combat.ground_lamps must be an array");
         return;
@@ -292,6 +292,7 @@ void read_ground_lamps(const Value& arr, st::StrikeWorld& world, Diag& diag) {
             if (l.id == id) diag.error(arr.at(i), st::cat({"combat.ground_lamps[]: the lamp id '", id, "' is taken"}));
         }
         st::add_ground_lamp(world, id, x, ground_y, lamp, port);
+        ids.push_back(id);
     }
 }
 
@@ -655,7 +656,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
                 st::CombatLayout tmp;
                 if (st::parse_combat_layout(one, tmp, diag) && tmp.has_arena) out.arenas.push_back(tmp.arena);
             }
-            if (const Value* v = f.opt("ground_lamps")) play_detail::read_ground_lamps(*v, world, diag);
+            if (const Value* v = f.opt("ground_lamps")) play_detail::read_ground_lamps(*v, world, out.ground_lamps, diag);
             if (const Value* v = f.opt("plates")) {
                 std::vector<std::string> ids;
                 std::vector<st::Box2> boxes;
@@ -913,6 +914,7 @@ void LabPlay::set_gear(const st::Gear& g) {
     gear_ = g;
     refresh_mods();
     geometry_dirty_ = true;   // a door opened or a bridge woken by an ability follows at the next step
+    sparks_seen_ = g.wallet.sparks;   // (presentation: a gear set from outside is no change to show)
 }
 
 std::uint64_t LabPlay::seed() const { return seed_override_ != 0 ? seed_override_ : chapter_.seed; }
@@ -1022,6 +1024,11 @@ void LabPlay::begin(const PlayChapter& chapter, st::Collision& collision, st::Ve
     engaged_ = false;
     forge_lamp_ = -1;
     report_ = PlayStepReport{};
+    fx_ = {};
+    fx_next_ = 0;
+    sparks_seen_ = gear_.wallet.sparks;
+    sparks_changed_at_ = 0;
+    chapter_steps_ = 0;
     begun_ = true;
     const std::int32_t r = region_at(start.x);
     region_ = r >= 0 ? r : 0;
@@ -1134,9 +1141,20 @@ bool LabPlay::holds(const PlayKeys& keys) const {
     return keys.screen || forge_.open;
 }
 
+void LabPlay::remember_fx(PlayFxKind kind, st::Vec2 at, st::Vec2 dir, float size) {
+    PlayFx& f = fx_[static_cast<std::size_t>(fx_next_)];
+    f.kind = kind;
+    f.at = at;
+    f.dir = dir;
+    f.size = size;
+    f.step = world_steps_;
+    fx_next_ = (fx_next_ + 1) % play_fx_max;
+}
+
 void LabPlay::hold(PlayStepIo& io) {
     report_ = PlayStepReport{};
     report_.held = true;
+    ++chapter_steps_;
     const bool down_edge = io.body_in.down && !down_before_;
     down_before_ = io.body_in.down;
     if (!forge_.open) return;
@@ -1269,6 +1287,7 @@ st::FeelFeedback LabPlay::feedback_numbers(const st::FeelFeedback& base) const {
 void LabPlay::step(PlayStepIo& io, bool frozen) {
     report_ = PlayStepReport{};
     report_.frozen = frozen;
+    ++chapter_steps_;
     st::BodyMotion& body = *io.body;
     const st::BodyTuning& bt = *io.tuning;
     st::Collision& collision = *io.collision;
@@ -1479,6 +1498,22 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     // REWORK 15.12: the fight's hit-stop on the same step as the strike's contacts: one freeze, the longest
     if (out_.hitstop > 0) st::feedback_request_hitstop(*io.fb, out_.hitstop, out_.hitstop_vertical, -1, out_.hitstop_at);
 
+    // presentation memory (the world view; no rule reads it)
+    for (std::int32_t i = 0; i < out_.events.count; ++i) {
+        const st::CombatEvent& e = out_.events.items[static_cast<std::size_t>(i)];
+        switch (e.kind) {
+            case st::CombatEventKind::LampRing: remember_fx(PlayFxKind::LampRing, e.at, e.dir, data_.her.lamp_ring_radius); break;
+            case st::CombatEventKind::Parried: remember_fx(PlayFxKind::Parry, e.at, e.dir, 0.9f); break;
+            case st::CombatEventKind::Reflected: remember_fx(PlayFxKind::Reflect, e.at, e.dir, 0.7f); break;
+            case st::CombatEventKind::SlamLanded: remember_fx(PlayFxKind::Slam, e.at, e.dir, data_.abilities.slam_radius); break;
+            case st::CombatEventKind::FoeDied: remember_fx(PlayFxKind::FoeDied, e.at, e.dir, 0.0f); break;
+            case st::CombatEventKind::Hit:
+                if (e.target != st::TargetKind::Her) remember_fx(e.flag ? PlayFxKind::Kill : PlayFxKind::Hit, e.at, e.dir, 0.0f);
+                break;
+            default: break;
+        }
+    }
+
     // ---- the loop's side of what the fight hands back ----
     const st::Gear before = gear_;
     st::gear_add_loot(gear_, gear_t_, out_.sparks + out_.sparks_by_lokum, out_.cores, out_.fragments);
@@ -1497,6 +1532,10 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     if (!st::gear_equal(before, gear_)) {
         report_.gear_changed = true;
         refresh_mods();
+    }
+    if (gear_.wallet.sparks != sparks_seen_) {
+        sparks_seen_ = gear_.wallet.sparks;   // the HUD shows the count for 3 s after it changes
+        sparks_changed_at_ = world_steps_;
     }
     if (out_.gates_changed) {
         for (std::size_t s = 0; s < 2; ++s) {

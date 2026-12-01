@@ -519,7 +519,7 @@
     "bulb_swing_steps": 60
   },
   "keeper_framework": {
-    "about": "The keepers' framework (5.7, tuned by the balance pass below): poise +0.1 a hit, +0.2 a finisher or the wave, +3 a parry (+8 a parried lunge), Lokum's shell 3 - 6 by its level, x1.45 with Agir Cekic Carki; it drains 1.5 a second after 2 s = 240 steps without poise damage; full poise: it kneels 2.4 s = 288 steps, takes x1.25 damage, does not attack, the bar empties; a phase change lasts 1.2 s = 144 (invulnerable), later phases' tells x0.85 (a phase's own tell_mult wins). [arch]: the gates (rise 0.5 s, sink 0.75 s, 4.5 m tall, 0.4 m wide; the wall stands from the rise's first step), the intro, the idle between attacks (rolled 6 - 18 steps), the defeat's 1 s, the idle turn (she 0.15 s behind it), the idle approach (a walker closes to 3 m), the floating keeper's climb 2 m/s, a lifted keeper's fall 9 m/s, the hit's flash. Read by Core/st_boss parse_keeper_framework. The keepers and guardians below (parse_keeper_defs): steps at 120 Hz; a beat's box -> box_to is the weapon's path over the active beat in the keeper's facing frame (x ahead of its centre, y up from its feet), their union the design's box; tells x the phase's tell_mult; V's tolls quicken every beat and speed (integer thousandths); toll_phase -1 = no tolls. 05:17 Golge Bekcisi is the design's (5.7); II - V and the guardians are [arch] around each one's idea. The balance pass of 2026-12-01 (PROGRESS 'Balance with the owner's numbers'; native/sandbox/st_play_check.cpp and play_check.py): a parried lunge gives 8 (its large reward, 8 of 05:17's 10, no longer the whole bar; V's lunge likewise), the bar drains after 2 s (240), the idle between attacks is 6 - 18 steps; 05:17's pause between its slashes 0.25 s, its leap at any distance (weight 4, the halberd 2) and higher (5.5 m: out of reach sooner), punish windows 0.2 - 0.25 s; III - V and the guardians: recoveries 0.3 - 0.4 s; II keeps its own (its floating body is reached in them). It measured that the owner's healths (20 / 26 / 32 / 38 / 50, guardians 12 - 20) end the fights in 4 - 14 s against the staff's damage. Its second iteration (PROGRESS 'Balance, second iteration'; the director's ruling: the owner's goal - hard fights learned by their patterns - wins over his numbers, and the bars show none): health 160 / 62 / 480 / 275 / 1200, the guardians 135 / 95 / 235 / 295 / 460, so that the play check's competent player at the chapter's gear needs 50 - 80 s for I, 60 - 90 for II, 70 - 100 for III, 80 - 110 for IV, 100 - 150 for V and 30 - 50 for a guardian, while a player who presses whenever free or hammers the strike loses every fight (II floats out of reach most of its fight and IV's saws keep her jumping: their healths are below the staff's growth); the guardians' bars 10 - 14 (6 - 10 knelt them at two parries, a hammered button's accidental ones too); a hit 0.1 poise, a finisher or the wave 0.2, a parry 3 (0.25 / 0.5 / 0.5 / 4: with the scaled healths the kneels carried 43 % of the damage, now at most 34 %); readable tells: 05:17's halberd 0.55 s and leap 0.45 s again, none under 0.4 s but a combo's second strike (IV's paired saws and the guardians' hop, embers and spanners 0.4 s; II's embers, IV's spanners and the North's slash 0.48 s, 0.4 s in their phase 2); II and the Kapadokya guardian float toward above her through their columns' and embers' tells (4.5 m/s; with the short idle they hung over one spot); IV's and the Prag guardian's saws are not rolled again within 2 s (the arena held up to ten); the Saatli guardian hops at any distance (as 05:17 leaps). The integration's re-run after the body's dash became the only dash and phase 1's movement (integration PROGRESS, engineer B, 'The play check after the dash change'): the competent player took I 100.7 s, II 47.1, IV 116.2, the Kyoto guardian 56.9, the Prag 76.0, and both spammers beat the North's guardian once in 8; now I 100, II 105, IV 245, the Kyoto guardian 175 (its bar 16), the Prag 210 and the North's 430, the Prag guardian's press and the North's low slash heavy (2 flames: a guardian punishes whoever stands at its feet).",
+    "about": "The keepers' framework (5.7, tuned by the balance pass below): poise +0.1 a hit, +0.2 a finisher or the wave, +3 a parry (+8 a parried lunge), Lokum's shell 3 - 6 by its level, x1.45 with Agir Cekic Carki; it drains 1.5 a second after 2 s = 240 steps without poise damage; full poise: it kneels 2.4 s = 288 steps, takes x1.25 damage, does not attack, the bar empties; a phase change lasts 1.2 s = 144 (invulnerable), later phases' tells x0.85 (a phase's own tell_mult wins). [arch]: the gates (rise 0.5 s, sink 0.75 s, 4.5 m tall, 0.4 m wide; the wall stands from the rise's first step), the intro, the idle between attacks (rolled 6 - 18 steps), the defeat's 1 s, the idle turn (she 0.15 s behind it), the idle approach (a walker closes to 3 m), the floating keeper's climb 2 m/s, a lifted keeper's fall 9 m/s, the hit's flash. Read by Core/st_boss parse_keeper_framework. The keepers and guardians below (parse_keeper_defs): steps at 120 Hz; a beat's box -> box_to is the weapon's path over the active beat in the keeper's facing frame (x ahead of its centre, y up from its feet), their union the design's box; tells x the phase's tell_mult; V's tolls quicken every beat and speed (integer thousandths); toll_phase -1 = no tolls. 05:17 Golge Bekcisi is the design's (5.7); II - V and the guardians are [arch] around each one's idea. The balance pass of 2026-12-01 (PROGRESS 'Balance with the owner's numbers'; native/sandbox/st_play_check.cpp and play_check.py): a parried lunge gives 8 (its large reward, 8 of 05:17's 10, no longer the whole bar; V's lunge likewise), the bar drains after 2 s (240), the idle between attacks is 6 - 18 steps; 05:17's pause between its slashes 0.25 s, its leap at any distance (weight 4, the halberd 2) and higher (5.5 m: out of reach sooner), punish windows 0.2 - 0.25 s; III - V and the guardians: recoveries 0.3 - 0.4 s; II keeps its own (its floating body is reached in them). It measured that the owner's healths (20 / 26 / 32 / 38 / 50, guardians 12 - 20) end the fights in 4 - 14 s against the staff's damage. Its second iteration (PROGRESS 'Balance, second iteration'; the director's ruling: the owner's goal - hard fights learned by their patterns - wins over his numbers, and the bars show none): health 160 / 62 / 480 / 275 / 1200, the guardians 135 / 95 / 235 / 295 / 460, so that the play check's competent player at the chapter's gear needs 50 - 80 s for I, 60 - 90 for II, 70 - 100 for III, 80 - 110 for IV, 100 - 150 for V and 30 - 50 for a guardian, while a player who presses whenever free or hammers the strike loses every fight (II floats out of reach most of its fight and IV's saws keep her jumping: their healths are below the staff's growth); the guardians' bars 10 - 14 (6 - 10 knelt them at two parries, a hammered button's accidental ones too); a hit 0.1 poise, a finisher or the wave 0.2, a parry 3 (0.25 / 0.5 / 0.5 / 4: with the scaled healths the kneels carried 43 % of the damage, now at most 34 %); readable tells: 05:17's halberd 0.55 s and leap 0.45 s again, none under 0.4 s but a combo's second strike (IV's paired saws and the guardians' hop, embers and spanners 0.4 s; II's embers, IV's spanners and the North's slash 0.48 s, 0.4 s in their phase 2); II and the Kapadokya guardian float toward above her through their columns' and embers' tells (4.5 m/s; with the short idle they hung over one spot); IV's and the Prag guardian's saws are not rolled again within 2 s (the arena held up to ten); the Saatli guardian hops at any distance (as 05:17 leaps). The integration's re-run after the body's dash became the only dash and phase 1's movement (integration PROGRESS, engineer B, 'The play check after the dash change'): the competent player took I 100.7 s, II 47.1, IV 116.2, the Kyoto guardian 56.9, the Prag 76.0, and both spammers beat the North's guardian once in 8; now I 100, II 105, IV 245, the Kyoto guardian 175 (its bar 16), the Prag 210 and the North's 430, the Prag guardian's press and the North's low slash heavy (2 flames: a guardian punishes whoever stands at its feet). The director (2026-12-01, the Memory Bell): one core a dungeon, from the bell rung after its guardian falls (design 10's 'a core' and 8.1's 'a guardian 1' are that core), so a guardian's reward_cores is 0 (its 25 sparks stay); a keeper's stays 1.",
     "poise_per_hit": 0.1,
     "poise_per_finisher": 0.2,
     "poise_per_wave": 0.2,
@@ -1184,7 +1184,7 @@
       "toll_quicken_milli": 1080,
       "toll_max_milli": 1400,
       "toll_phase": -1,
-      "reward_cores": 1,
+      "reward_cores": 0,
       "reward_sparks": 25
     },
     {
@@ -1277,7 +1277,7 @@
       "toll_quicken_milli": 1080,
       "toll_max_milli": 1400,
       "toll_phase": -1,
-      "reward_cores": 1,
+      "reward_cores": 0,
       "reward_sparks": 25
     },
     {
@@ -1366,7 +1366,7 @@
       "toll_quicken_milli": 1080,
       "toll_max_milli": 1400,
       "toll_phase": -1,
-      "reward_cores": 1,
+      "reward_cores": 0,
       "reward_sparks": 25
     },
     {
@@ -1453,7 +1453,7 @@
       "toll_quicken_milli": 1080,
       "toll_max_milli": 1400,
       "toll_phase": -1,
-      "reward_cores": 1,
+      "reward_cores": 0,
       "reward_sparks": 25
     },
     {
@@ -1546,7 +1546,7 @@
       "toll_quicken_milli": 1080,
       "toll_max_milli": 1400,
       "toll_phase": -1,
-      "reward_cores": 1,
+      "reward_cores": 0,
       "reward_sparks": 25
     }
   ],
