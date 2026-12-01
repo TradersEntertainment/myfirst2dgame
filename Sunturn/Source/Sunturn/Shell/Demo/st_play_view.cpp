@@ -217,7 +217,7 @@ Key pose_key(std::string_view pose) {
     } else if (pose == "press") {
         k.arm_w = 60.0f; k.arm_o = 60.0f; k.lean = 20.0f; k.crouch = 0.10f;
     } else if (pose == "kneel") {
-        k.arm_w = 5.0f; k.arm_o = 5.0f; k.lean = 28.0f; k.crouch = 0.30f; k.cloak = 0.2f;
+        k.arm_w = 40.0f; k.arm_o = 30.0f; k.lean = 28.0f; k.crouch = 0.30f; k.cloak = 0.2f;
     } else if (pose == "phase_change") {
         k.arm_w = 125.0f; k.arm_o = 125.0f; k.lean = -10.0f; k.cloak = 1.0f;
     } else if (pose == "walk") {
@@ -520,15 +520,39 @@ void add_keeper(Out& o, const st::KeeperView& kv, const st::KeeperDef& kd, float
         key = lerp_key(pose_key(pose), pose_key("idle"), st::smoothstep(0.0f, 1.0f, k));
     }
     if (kv.kneeling && !copy) key = lerp_key(key, pose_key("kneel"), st::smoothstep(0.0f, 0.25f, kv.kneel));
-    const float crouch = key.crouch * h;
-    const st::Vec3 origin{feet.x, feet.y - crouch * scale, plane_z};
-    const st::Vec3 hips{0.0f, 0.46f * h, 0.0f};
-    const st::Vec3 neck{0.02f * h, 0.80f * h, 0.0f};
-    const st::Vec3 sh_w{0.03f * h, 0.70f * h, -0.14f * h};   // the weapon arm on the camera's side
-    const st::Vec3 sh_o{-0.02f * h, 0.70f * h, 0.14f * h};
-    const st::Vec3 cloak{0.0f, 0.42f * h, 0.0f};
-    const st::Vec3 tail{-0.12f * h, 0.45f * h, 0.0f};
-    const Quat body = q_roll(-key.lean);
+    // its feet stay on the floor. With a cloak (its legs inside) the crouch squashes the cloak down from its top and
+    // lowers everything above it, and the lean bends the body at its hips; with no cloak the whole body squashes over
+    // its feet and leans from them, at half the lean (a whole figure tipped by the key's angle reads as falling)
+    const st::Vec3 origin{feet.x, feet.y, plane_z};
+    const std::int32_t slot = n - 1;
+    const bool legs = !keeper_parts[static_cast<std::size_t>(slot)][4].empty();
+    const float cloak_top = 0.42f * h;
+    const float squash = legs ? st::max_of(0.3f, (cloak_top - key.crouch * h) / cloak_top) : st::max_of(0.6f, 1.0f - key.crouch);
+    const float drop = legs ? cloak_top * (1.0f - squash) : 0.0f;
+    const float sy = legs ? 1.0f : squash;
+    const st::Vec3 hips{0.0f, (0.46f * h - drop) * sy, 0.0f};
+    const st::Vec3 neck{0.02f * h, (0.80f * h - drop) * sy, 0.0f};
+    const st::Vec3 sh_w{0.03f * h, (0.70f * h - drop) * sy, -0.14f * h};   // the weapon arm on the camera's side
+    const st::Vec3 sh_o{-0.02f * h, (0.70f * h - drop) * sy, 0.14f * h};
+    const st::Vec3 cloak{0.0f, cloak_top * squash, 0.0f};
+    const st::Vec3 tail{-0.12f * h, (0.45f * h - drop) * sy, 0.0f};
+    const st::Vec3 turn_at = legs ? hips : st::Vec3{0.0f, 0.0f, 0.0f};
+    const float lean = legs ? key.lean : 0.5f * key.lean;
+    const Quat body = q_roll(-lean);
+    // the weapon (it hangs to the floor at rest: the stand-in's reach below the shoulder, 0.62 of its height) swings
+    // forward, just clear of the floor, rather than into it when the crouch and the lean lower its shoulder (its angle
+    // from straight down, `net`, is then inside the cone that reaches the floor: it leaves the cone on the forward side)
+    float arm_w = key.arm_w;
+    {
+        const st::Vec3 rel{sh_w.x - turn_at.x, sh_w.y - turn_at.y, sh_w.z - turn_at.z};
+        const float shoulder_y = turn_at.y + rotate(body, rel).y;
+        const float reach = 0.62f * h;
+        const float net = arm_w - lean;
+        if (shoulder_y - reach * std::cos(net * rad) < 0.01f * h) {
+            const float need = std::acos(st::clamp_of((shoulder_y - 0.01f * h) / reach, -1.0f, 1.0f)) / rad;
+            arm_w = need + lean;
+        }
+    }
     // the clock-head spins in the lunge's tell (a full turn every 0.5 s, faster as it brightens); III's bell sways
     const float head = key.head > 0.0f ? key.head * static_cast<float>(clock % 60u) * 6.0f * (1.0f + kv.tell) : 0.0f;
     const std::int32_t base = copy ? 410 : 400;
@@ -558,22 +582,23 @@ void add_keeper(Out& o, const st::KeeperView& kv, const st::KeeperDef& kd, float
         o.part(p);
     };
     const st::Vec3 one{1.0f, 1.0f, 1.0f};
-    const auto& parts = keeper_parts[static_cast<std::size_t>(n - 1)];
-    put(make_part(base + 0, parts[0], role, -1, origin, yaw, body, hips, hips, Quat{}, scale), one);
+    const auto& parts = keeper_parts[static_cast<std::size_t>(slot)];
+    put(make_part(base + 0, parts[0], role, -1, origin, yaw, body, turn_at, hips, Quat{}, scale), st::Vec3{1.0f, sy, 1.0f});
     if (n == 2) {
         // II: the tail sways under it; the sleeves are its arms
         const float sway = 12.0f * std::sin(static_cast<float>(clock) * 0.05f);
-        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, hips, tail, q_roll(sway), scale), one);
+        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, turn_at, tail, q_roll(sway), scale), one);
     } else {
-        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, hips, neck, q_pitch(head), scale), one);
+        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, turn_at, neck, q_pitch(head), scale), one);
     }
-    put(make_part(base + 2, parts[2], role, -1, origin, yaw, body, hips, sh_w, q_roll(key.arm_w), scale), one);
-    put(make_part(base + 3, parts[3], role, -1, origin, yaw, body, hips, sh_o, q_roll(key.arm_o), scale), one);
-    if (!parts[4].empty()) {
-        // the cloak opens by scaling it in x and z about its pivot (the parts spec), its hem swung by the lean
+    put(make_part(base + 2, parts[2], role, -1, origin, yaw, body, turn_at, sh_w, q_roll(arm_w), scale), one);
+    put(make_part(base + 3, parts[3], role, -1, origin, yaw, body, turn_at, sh_o, q_roll(key.arm_o), scale), one);
+    if (legs) {
+        // the cloak stays on its feet: it opens by scaling it in x and z about its pivot (the parts spec), squashes in y
+        // for the crouch, and its hem trails the lean a little
         const float open = 1.0f + 0.5f * key.cloak;
-        put(make_part(base + 4, parts[4], role, -1, origin, yaw, body, hips, cloak, q_roll(0.5f * key.lean * key.cloak), scale),
-            st::Vec3{open, 1.0f, open});
+        put(make_part(base + 4, parts[4], role, -1, origin, yaw, Quat{}, cloak, cloak, q_roll(-0.3f * key.lean * key.cloak), scale),
+            st::Vec3{open, squash, open});
     }
     if (!copy && kv.tell > 0.0f) {
         // its tell's light (the clock-head brightens; the longest tell the brightest): at its head
@@ -1106,7 +1131,10 @@ void build_view(const FeelLab& lab, PlayView& v) {
         hud.sparks_alpha = st::clamp01(left / 60.0f);
     }
     std::int32_t subject = -1;
-    hud.prompt.interact = play.interact_now(body, &subject);
+    // the key's pill shows only when E would act: she stands and her light is not out (LabPlay's E has the same test,
+    // so a jump past a door does not flash it)
+    const bool can_interact = st::body_grounded(body) && play.her().act != st::HerAct::LightOut;
+    hud.prompt.interact = can_interact ? play.interact_now(body, &subject) : PlayInteract::None;
     hud.prompt.subject = subject;
     hud.prompt.at = st::Vec3{body.pos.x, body.pos.y + 2.05f, plane_z};
     if (hud.prompt.interact == PlayInteract::Ring) {
@@ -1121,7 +1149,8 @@ void build_view(const FeelLab& lab, PlayView& v) {
     }
     const PlayTownsperson& t = ch.townsperson;
     hud.prompt.forge = play.forge_lamp() >= 0 || (t.present && std::fabs(t.x - body.pos.x) <= t.talk_range && play.region_def(play.region()).seam.empty());
-    hud.help_shown = clock < static_cast<std::uint32_t>(play_view_help_steps);
+    // the help strip in the first minute, but never over a keeper's bars or the forge's page
+    hud.help_shown = clock < static_cast<std::uint32_t>(play_view_help_steps) && !hud.keeper && !play.forge_open();
 }
 
 }  // namespace view_detail

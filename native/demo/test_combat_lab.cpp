@@ -187,6 +187,7 @@ struct Watch {
     std::int32_t elders_killed = 0;
     std::int32_t woke = 0;
     std::int32_t frozen = 0;
+    std::int32_t frozen_in_fight = 0;     // hit-stop steps between the keeper's beginning and its defeat
     std::int32_t steps = 0;
     std::int32_t keeper_began = -1;       // the step its fight began (from the watch's first step)
     std::int32_t keeper_beaten = -1;
@@ -218,6 +219,7 @@ void step(FeelLab& lab, const LabInput& in) {
     ++w.steps;
     const stdemo::PlayStepReport& r = lab.play().report();
     if (r.frozen) ++w.frozen;
+    if (r.frozen && w.keeper_began >= 0 && w.keeper_beaten < 0) ++w.frozen_in_fight;
     if (r.woke) ++w.woke;
     if (r.bell_rung >= 0 && w.bell_rung < 0) w.bell_rung = w.steps;
     if (r.forge_action == st::ForgeAction::Bought) ++w.forge_bought;
@@ -1214,7 +1216,7 @@ void test_record_death(Suite& s) {
     const Watch& w = a.w;
     s.expect(w.count(st::CombatEventKind::GoldenShell) >= 1, "Lokum's golden shell stops the blow that would put her light out");
     s.expect(w.count(st::CombatEventKind::LightOut) == 1 && w.woke == 1 && std::fabs(a.woke_x - 8.0f) < 0.6f,
-             "her light out once; she wakes at lamp_1's foot (x " + f1(a.woke_x) + ")");
+             "her light out once; she wakes at lamp_1's foot (x " + f1(static_cast<double>(a.woke_x)) + ")");
     check_record(s, "death", a, b, digest_death);
 }
 
@@ -1253,18 +1255,39 @@ void test_view_fights(Suite& s) {
     std::int32_t most_parts = 0;
     std::int32_t most_glows = 0;
     std::int32_t dropped = 0;
+    std::int32_t sunk = 0;
+    std::int32_t help_over_bars = 0;
+    std::int32_t pill_in_air = 0;
     stdemo::PlayView v;
+    st::CombatView cv;
     while (!rp.finished()) {
         rp.step(lab, nullptr);
         stdemo::play_view(lab, v);
+        st::combat_view(lab.play().world(), lab.play().her(), lab.play().data(), lab.play().mods(), cv);
         most_parts = st::max_of(most_parts, v.part_count);
         most_glows = st::max_of(most_glows, v.glow_count);
         dropped += v.dropped;
+        help_over_bars += v.hud.keeper && v.hud.help_shown ? 1 : 0;
+        pill_in_air += v.hud.prompt.interact != stdemo::PlayInteract::None && !st::body_grounded(lab.body()) ? 1 : 0;
         std::int32_t kp = 0;
         for (std::int32_t i = 0; i < v.part_count; ++i) {
             const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
-            kp += p.asset.substr(0, 11) == "pk_keeper1_" ? 1 : 0;
+            const bool keeper = p.asset.substr(0, 11) == "pk_keeper1_";
+            kp += keeper ? 1 : 0;
             gates = gates || p.asset == "pk_prop_arena_gate";
+            // its parts stand on its feet: the crouch squashes the cloak and bends it at the hips, never sinks it
+            const bool its = keeper && cv.keeper.shown && p.role == stdemo::PlayPartRole::Keeper;
+            const float floor_y = cv.keeper.feet.y + (p.asset == "pk_keeper1_body" ? 0.25f : -0.01f);
+            sunk += its && p.pos.y < floor_y ? 1 : 0;
+            if (its && p.asset == "pk_keeper1_arm_r") {
+                // the halberd's foot (the stand-in's reach: 0.62 of its 3.63 m below the shoulder) above the floor:
+                // the y of rot * (0, -reach, 0) is -reach * (1 - 2 (x^2 + z^2))
+                const float x = p.rot[0];
+                const float z = p.rot[2];
+                const float down = -0.62f * 3.63f * p.scale.y;
+                const float foot_y = p.pos.y + down * (1.0f - 2.0f * (x * x + z * z));
+                sunk += foot_y < cv.keeper.feet.y - 0.05f ? 1 : 0;
+            }
         }
         keeper_parts = keeper_parts || kp == 5;
         bars = bars || (v.hud.keeper && v.hud.keeper_health > 0.0f && v.hud.keeper_health < 1.0f && v.hud.keeper_name_tr == "05:17 G\xC3\xB6lge Bek\xC3\xA7isi");
@@ -1274,7 +1297,10 @@ void test_view_fights(Suite& s) {
         }
     }
     s.expect(keeper_parts && gates, "05:17 Golge Bekcisi as its five parts (pk_keeper1_*), the arena's gates risen");
+    s.expect(sunk == 0, "its parts stand on its feet in every frame (" + st::fmt_int(sunk) + " below)");
     s.expect(bars, "its health and name on the HUD while its fight is on");
+    s.expect(help_over_bars == 0 && pill_in_air == 0, "the help strip never over its bars (" + st::fmt_int(help_over_bars) +
+                                                          "); E's pill only while she stands (" + st::fmt_int(pill_in_air) + " frames)");
     s.expect(slash, "her slash: copper at staff level 1, 0 - 14 steps old");
     s.expect(dropped == 0 && most_parts < stdemo::play_view_max_parts && most_glows < stdemo::play_view_max_glows,
              "nothing dropped (the most parts in a frame " + st::fmt_int(most_parts) + ", glows " + st::fmt_int(most_glows) + ")");
@@ -1286,10 +1312,158 @@ void test_view_fights(Suite& s) {
     s.expect(ids && wv.glows_dropped == 0 && wv.parts_dropped == 0 && wv.lights_dropped == 0, "the lab's view: ids in their block, nothing dropped");
 }
 
+// ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
+// the lab's world view and the fight's view written as JSON (the draft draws them in the game's frame) ----
+
+std::string num(float v) { return st::fmt_fixed(static_cast<double>(v), 4); }
+std::string v3(st::Vec3 p) { return "[" + num(p.x) + ", " + num(p.y) + ", " + num(p.z) + "]"; }
+std::string quoted(std::string_view s) {
+    std::string o = "\"";
+    for (const char c : s) {
+        if (c == '"' || c == '\\') o += '\\';
+        o += c;
+    }
+    return o + "\"";
+}
+
+std::string frame_json(const FeelLab& lab, std::int32_t at) {
+    std::string j = "{\"step\": " + st::fmt_int(at);
+    const stdemo::LabCameraView& cam = lab.camera();
+    j += ", \"camera\": {\"pos\": " + v3(cam.pos) + ", \"target\": " + v3(cam.target) + ", \"fov_v\": " + num(cam.fov_v) +
+         ", \"distance\": " + num(cam.distance) + "}";
+    j += ", \"her\": {\"feet\": [" + num(lab.body().pos.x) + ", " + num(lab.body().pos.y) + "], \"facing\": " + st::fmt_int(lab.body().facing) +
+         ", \"pose\": " + quoted(stdemo::pose_kind_name(lab.pose().kind)) + ", \"parts\": [";
+    const stdemo::LabPose& pose = lab.pose();
+    for (std::int32_t i = 0; i < pose.count; ++i) {
+        const stdemo::LabPart& p = pose.parts[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"shape\": " + st::fmt_int(static_cast<std::int32_t>(p.shape)) + ", \"tint\": " +
+             st::fmt_int(static_cast<std::int32_t>(p.tint)) + ", \"base\": " + v3(p.base) + ", \"size\": " + v3(p.size) + ", \"roll\": " + num(p.roll_deg) + "}";
+    }
+    j += "]}";
+    stdemo::LabWorldView wv;
+    lab.world_view(wv);
+    j += ", \"lab_glows\": [";
+    for (std::int32_t i = 0; i < wv.glow_count; ++i) {
+        const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"pos\": " + v3(g.pos) + ", \"size\": " + num(g.size) + ", \"height\": " + num(g.height) +
+             ", \"angle\": " + num(g.angle_deg) + ", \"rgb\": [" + num(g.r) + ", " + num(g.g) + ", " + num(g.b) + "], \"i\": " + num(g.intensity) + "}";
+    }
+    j += "], \"lab_parts\": [";
+    for (std::int32_t i = 0; i < wv.part_count; ++i) {
+        const stdemo::LabPart& p = wv.parts[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"base\": " + v3(p.base) + ", \"size\": " + v3(p.size) + ", \"roll\": " + num(p.roll_deg) +
+             ", \"shape\": " + st::fmt_int(static_cast<std::int32_t>(p.shape)) + "}";
+    }
+    stdemo::PlayView v;
+    stdemo::play_view(lab, v);
+    j += "], \"view\": {\"culled\": " + st::fmt_int(v.culled) + ", \"dropped\": " + st::fmt_int(v.dropped) + ", \"parts\": [";
+    for (std::int32_t i = 0; i < v.part_count; ++i) {
+        const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"id\": " + st::fmt_int(p.id) + ", \"asset\": " + quoted(p.asset) + ", \"role\": " +
+             quoted(stdemo::play_part_role_name(p.role)) + ", \"pos\": " + v3(p.pos) + ", \"rot\": [" + num(p.rot[0]) + ", " + num(p.rot[1]) + ", " +
+             num(p.rot[2]) + ", " + num(p.rot[3]) + "], \"scale\": " + v3(p.scale) + ", \"fade\": " + num(p.fade) + ", \"flash\": " + num(p.flash) +
+             ", \"tint\": [" + num(p.tint_r) + ", " + num(p.tint_g) + ", " + num(p.tint_b) + ", " + num(p.tint) + "]}";
+    }
+    j += "], \"glows\": [";
+    for (std::int32_t i = 0; i < v.glow_count; ++i) {
+        const stdemo::PlayGlow& g = v.glows[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"pos\": " + v3(g.pos) + ", \"size\": " + num(g.size) + ", \"height\": " + num(g.height) +
+             ", \"angle\": " + num(g.angle_deg) + ", \"rgb\": [" + num(g.r) + ", " + num(g.g) + ", " + num(g.b) + "], \"i\": " + num(g.intensity) + "}";
+    }
+    j += "], \"slashes\": [";
+    for (std::int32_t i = 0; i < v.slash_count; ++i) {
+        const stdemo::PlaySlash& s = v.slashes[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"centre\": " + v3(s.centre) + ", \"angle\": " + num(s.angle_deg) + ", \"mirrored\": " +
+             (s.mirrored ? "true" : "false") + ", \"age\": " + st::fmt_int(s.age) + ", \"steps\": " + st::fmt_int(s.steps) + ", \"scale\": " +
+             num(s.scale) + ", \"rgb\": [" + num(s.r) + ", " + num(s.g) + ", " + num(s.b) + "], \"move\": " +
+             quoted(st::strike_move_name(s.move)) + "}";
+    }
+    j += "], \"rings\": [";
+    for (std::int32_t i = 0; i < v.ring_count; ++i) {
+        const stdemo::PlayRing& r = v.rings[static_cast<std::size_t>(i)];
+        j += std::string(i > 0 ? ", " : "") + "{\"at\": " + v3(r.at) + ", \"radius\": " + num(r.radius) + ", \"fade\": " + num(r.fade) + "}";
+    }
+    const stdemo::PlayHud& h = v.hud;
+    j += "], \"lokum\": {\"shown\": " + std::string(v.lokum.shown ? "true" : "false") + ", \"pose\": " + quoted(stdemo::play_lokum_pose_name(v.lokum.pose)) +
+         ", \"feet\": [" + num(v.lokum.feet.x) + ", " + num(v.lokum.feet.y) + "]}";
+    j += ", \"hud\": {\"flames\": " + st::fmt_int(h.flames) + ", \"max_flames\": " + st::fmt_int(h.max_flames) + ", \"energy\": " + num(h.energy) +
+         ", \"focus\": " + num(h.focus) + ", \"fade\": " + num(h.fade) + ", \"keeper\": " + (h.keeper ? "true" : "false") + ", \"keeper_health\": " +
+         num(h.keeper_health) + ", \"keeper_poise\": " + num(h.keeper_poise) + ", \"keeper_name_tr\": " + quoted(h.keeper_name_tr) +
+         ", \"keeper_name_en\": " + quoted(h.keeper_name_en) + ", \"sparks\": " + st::fmt_int(h.sparks) + ", \"sparks_shown\": " +
+         (h.sparks_shown ? "true" : "false") + ", \"cores\": " + st::fmt_int(h.cores) + ", \"fragments\": " + st::fmt_int(h.fragments) +
+         ", \"prompt\": " + quoted(stdemo::play_interact_name(h.prompt.interact)) + ", \"prompt_at\": " + v3(h.prompt.at) + ", \"forge_prompt\": " +
+         (h.prompt.forge ? "true" : "false") + ", \"help_shown\": " + (h.help_shown ? "true" : "false") + "}";
+    j += ", \"forge\": [";
+    std::vector<stdemo::PlayLine> lines;
+    stdemo::play_forge_lines(lab.play().forge(), lines);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        j += std::string(i > 0 ? ", " : "") + "{\"role\": " + st::fmt_int(static_cast<std::int32_t>(lines[i].role)) + ", \"tr\": " + quoted(lines[i].tr) +
+             ", \"en\": " + quoted(lines[i].en) + ", \"can\": " + (lines[i].can_act ? "true" : "false") + "}";
+    }
+    j += "], \"help\": [";
+    std::vector<stdemo::PlayLine> help;
+    if (h.help_shown) stdemo::play_help_lines(help);
+    for (std::size_t i = 0; i < help.size(); ++i) {
+        j += std::string(i > 0 ? ", " : "") + "{\"tr\": " + quoted(help[i].tr) + ", \"en\": " + quoted(help[i].en) + "}";
+    }
+    j += "]}}";
+    return j;
+}
+
+// dump_view <record> <steps a,b,...> <out.json> <data dir>: the committed Content/Sunturn/Data/combat_lab_<record>_replay.txt
+// replayed to those steps (steps counted from the replay's first).
+bool dump_view(const std::string& record, const std::string& steps_list, const std::string& out_path) {
+    std::string text;
+    if (!read_file(g_data_dir + "/combat_lab_" + record + "_replay.txt", text)) return false;
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    if (!stdemo::parse_feel_record(text, r, err)) return false;
+    std::vector<std::int32_t> at;
+    std::size_t pos = 0;
+    while (pos < steps_list.size()) {
+        const std::size_t comma = steps_list.find(',', pos);
+        const std::string part = steps_list.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
+        std::int32_t v = 0;
+        for (const char c : part) {
+            if (c >= '0' && c <= '9') v = v * 10 + (c - '0');
+        }
+        at.push_back(v);
+        if (comma == std::string::npos) break;
+        pos = comma + 1;
+    }
+    FeelLab lab;
+    make_lab(lab, st::Vec2{2.0f, 0.0f}, st::Gear{});
+    stdemo::FeelReplay rp;
+    std::string why;
+    if (!rp.begin(r, lab, 0.0f, why)) return false;
+    std::string j = "{\"record\": " + quoted(record) + ", \"frames\": [";
+    std::int32_t n = 0;
+    std::size_t next = 0;
+    bool first = true;
+    while (!rp.finished() && next < at.size()) {
+        rp.step(lab, nullptr);
+        ++n;
+        while (next < at.size() && at[next] == n) {
+            j += std::string(first ? "" : ",\n") + frame_json(lab, n);
+            first = false;
+            ++next;
+        }
+    }
+    j += "]}\n";
+    return write_file(out_path, j);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     std::string filter;
+    if (argc >= 6 && std::string_view(argv[1]) == "dump_view") {
+        // combat_lab_tests dump_view <record> <steps> <out.json> <data dir>
+        g_data_dir = argv[5];
+        const bool ok = dump_view(argv[2], argv[3], argv[4]);
+        out(ok ? std::string("wrote ") + argv[4] + "\n" : std::string("dump_view failed\n"));
+        return ok ? 0 : 1;
+    }
     for (int i = 1; i < argc; ++i) {
         const std::string_view a(argv[i]);
         if (a == "--data" && i + 1 < argc) {
@@ -1334,7 +1508,8 @@ int main(int argc, char** argv) {
             out("  seed " + st::fmt_int(static_cast<std::int64_t>(seed)) + ": " + (p.w.keeper_beaten >= 0 ? "WON" : "LOST") + " " + f1(p.fight_s) +
                 " s, hurt " + st::fmt_int(p.w.count(st::CombatEventKind::Hurt)) + ", parried " + st::fmt_int(p.w.count(st::CombatEventKind::Parried)) +
                 ", kneels " + st::fmt_int(p.w.count(st::CombatEventKind::KeeperKneel)) + ", light out " +
-                st::fmt_int(p.w.count(st::CombatEventKind::LightOut)) + "\n");
+                st::fmt_int(p.w.count(st::CombatEventKind::LightOut)) + ", hit-stop " +
+                f1(static_cast<double>(p.w.frozen_in_fight) / 120.0) + " s of it\n");
         }
     }
     if (filter.rfind("explore_", 0) == 0 && filter != "explore_keeper_seeds") {
@@ -1354,7 +1529,7 @@ int main(int argc, char** argv) {
             play_keeper(p, 1u);
         }
         out("  bounced " + st::fmt_int(p.w.count(st::CombatEventKind::Bounced)) + ", flipped " + st::fmt_int(p.w.count(st::CombatEventKind::FoeFlipped)) +
-            ", golden " + st::fmt_int(p.w.count(st::CombatEventKind::GoldenShell)) + ", woke " + st::fmt_int(p.w.woke) + " at " + f1(p.woke_x) +
+            ", golden " + st::fmt_int(p.w.count(st::CombatEventKind::GoldenShell)) + ", woke " + st::fmt_int(p.w.woke) + " at " + f1(static_cast<double>(p.woke_x)) +
             ", forge opened " + (p.forge_opened ? "1" : "0") + " person " + (p.forge_at_person ? "1" : "0") + ", bought " +
             st::fmt_int(p.w.forge_bought) + " wore " + st::fmt_int(p.w.forge_wore) + ", staff " + st::fmt_int(p.gear.levels[0]) + " sparks " +
             st::fmt_int(p.gear.wallet.sparks) + " cores " + st::fmt_int(p.gear.wallet.cores) + " abilities " +

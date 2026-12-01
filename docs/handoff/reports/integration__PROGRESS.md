@@ -431,3 +431,118 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
   where its move goes (the up-slash overhead, the pogo under her feet, combo 2 back low, combo 3 long and down). Ruling
   29: `LabBodyView::scale_x / scale_y` (about her feet): a hard landing 0.92 for 4 steps and back over 4, a take-off 1.06
   gone in 10, x widening by half of what y loses; the shell multiplies them into her 0.78 picture scale (the staff never).
+- **21:35** The combat test chapter (item 7): `Content/Sunturn/Data/probe_combat_lab.json`, written by
+  `native/demo/make_probe_combat_lab.py` (`make -C native/demo probe_combat_lab`; the lab suite fails when the file differs
+  from what the script writes). A white test rig like `probe_lab.json`, never a chapter of the game. The street (x 0 -
+  124, floor y 0): ground lamps (`lamp_start` 4 and `lamp_forge` 13 lit at 18:30, `lamp_1` 8, `lamp_2` 45, `lamp_3` 81
+  lit, `lamp_tower` 120: the chapter's end), the townsperson at 17 (the forge's second door), two seam houses (the
+  Clockmaker's House at 21: the dungeon; the Bakery at 30: a memory room), a moth (27), two beetles on patrol (30, 41.5),
+  a crow (55) and the marked elder moth (58) over a one-way balcony (47 - 61), two crates, the weight plate (34.5 - 35.5)
+  and its 7 m door at 38, the pit (66 - 78, 2.6 m deep) with the pogo chain's four bulbs over it and the Time Bridge (the
+  bell's), 05:17 Golge Bekcisi's arena (86 - 114). The memory dungeon (x 200 - 264): its door, a lamp, the turning gear
+  platform (a circle about (212, 3.4), 600 steps a turn), the guardian `muhafiz_saatli`'s arena (220 - 248) and the
+  Memory Bell at (256, 2.2) (Kor Atilmasi, one core, the Time Bridge). Lokum at 0.8 with his 18:30. Tests:
+  `native/demo/test_combat_lab.cpp` (new; `combat_lab_tests`, in every configuration of the lab suite).
+- **21:35** Its six records through the real loop (`FeelLab::step`), each played twice to the same text, the committed
+  file compared with what each configuration writes and replayed by `feel_tool` byte for byte (it loads their probe),
+  the digests pinned (`test_combat_lab.cpp` and `DIGEST_LAB_*` in `native/demo/Makefile`; `make -C native/demo
+  combat_lab_records` rewrites them):
+
+  | record | steps (s) | digest | what it shows |
+  |---|---:|---|---|
+  | foes | 12263 (102.2) | `12b9f61ab39320b8` | a competent scripted player (it sees each foe's next steps on a copy) lights `lamp_1` and breaks both moths, both beetles, the crow and the marked elder (its fragment); hurt 2, parried 3, a reflection, 12 sparks gathered, her light never out |
+  | keeper | 10706 (89.2) | `edfb2726b63c6292` | the play check's own competent player (`native/sandbox/play_check_players.h`, now shared) wins 05:17 Golge Bekcisi at staff level 1 with five flames: **the fight 82.2 s**, hurt once, 6 parries, 2 kneels; the tower lamp after it (the chapter's end) |
+  | lokum | 3332 (27.8) | `3843236d0bfed623` | his shell flips `beetle_1` and she breaks it on its back; the springboard bounces her; his shell on the plate holds the door open and she walks through |
+  | forge | 352 (2.9) | `ec66d89d7fe848a7` | U at the lit forge lamp: the staff's second level (60) and Kivilcim Miknatisi (90) bought, worn, taken off and worn again; U at the townsperson opens the same forge (50 sparks left) |
+  | death | 1837 (15.3) | `53ecae4ea9175513` | Lokum's golden shell stops one blow; then her light goes out and she wakes at `lamp_1`'s foot (x 8.0, the last lamp she lit) |
+  | dungeon | 8667 (72.2) | `28f46c662a41fde6` | E into the Clockmaker's House, past the turning platform, the guardian beaten by the competent player (**52.0 s**, hurt 6, her light never out), the Memory Bell rung (Kor Atilmasi for good, one core, the guardian's 25 sparks, the Time Bridge over the pit), back out through its door |
+
+  The old records replay unchanged in every configuration: the four lab records at `d7c27cca8c3a693b`,
+  `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`, the first combat record at `c43c834bfb2b6dff`.
+- **21:35** The keeper in the lab's loop against the sandbox: the same competent player, staff 1, five flames, seeds 1 -
+  8 (`combat_lab_tests explore_keeper_seeds`): won 8 of 8 in **74.2 - 91.0 s** (median 83.3 s; hurt 0 - 4 times, 3 - 7
+  parries, 1 - 2 kneels, her light never out), against the sandbox's 65.2 s median (above). Inside the brief's 60 - 120
+  s; above `DIRECTOR_NOTES.md` 69's 50 - 80 s for keeper I. The lab's hit-stop holds 3.6 - 4.8 s of each fight (the
+  sandbox has none); the other 14 s or so are not explained yet (not measured: the lab's strike timing and reach against
+  the sandbox's, the walk into the arena, Lokum). The guardian in the dungeon record: 52.0 s (69: 30 - 50; the sandbox's
+  median 46.9).
+- **21:50** The drafts (`native/demo/draw_play.py`, new: a committed record replayed by the lab's loop to chosen steps,
+  each frame dumped by `combat_lab_tests dump_view` and drawn in the game's frame, 1920 x 1080 from `FeelLab::project`;
+  parts as stand-in boxes named by their asset ids, the HUD as the shell is to draw it). What I saw and fixed:
+  - the keeper's stand-in rig tipped its whole body about its hips and sank its origin by the crouch: in a kneel its
+    cloak and its halberd went a metre into the floor. Now its feet stay on the floor: the crouch squashes the cloak from
+    its top and lowers what is above it, the lean bends the body at its hips (a keeper without a cloak squashes over its
+    feet and leans from them at half the angle), the cloak's hem trails the lean a little, and the weapon arm swings
+    forward rather than into the floor when the crouch lowers its shoulder (the stand-in's reach below the shoulder: 0.62
+    of its height); the kneel's arms 40 / 30 (were 5 / 5). `view_fights` checks every keeper part's pivot and the
+    halberd's foot above its feet in every frame of the keeper record;
+  - the help strip lay over the keeper's bars (and would over the forge's page): `help_shown` is now false while either
+    shows (checked in every frame of the keeper record);
+  - E's pill flashed over her mid-jump past a door: it now shows only when E would act (she stands, her light not out:
+    LabPlay's own test for E; checked in every frame of the keeper record);
+  - the draft drew only the help strip's Turkish lines: it draws each English line under its Turkish one (design 2).
+
+  The four moments kept (in my scratch folder; `draw_play.py <combat_lab_tests> <record> <steps> <dir>` draws them
+  again from the committed records): **foes 1300** (10.8 s: her strike landing on a beetle, the copper slash arc,
+  the hit's sparks along the blow, the beetle's flash, four flames of five, the help strip); **keeper 6000** (50.0 s:
+  05:17 Golge Bekcisi kneeling with its poise broken, its halberd lowered to the floor ahead of it, her third combo
+  blow at its head, its name and bars at the bottom centre, no help strip); **lokum 3140** (26.2 s: Lokum on the weight
+  plate with his candle, the door open beyond, the help strip in both languages); **forge 120** (1.0 s: the forge's page:
+  Atolye / The Forge, the wallet, the slots, the staff's next level greyed for the core it lacks, the charms and where
+  the unfound ones are found, the selection's bar).
+
+### For engineer C (the view's contract: `Shell/Demo/st_play_view.h`)
+
+- **When:** every frame of a combat chapter, after `lab.step(...)`: `stdemo::play_view(lab, view)` into one kept
+  `PlayView` (fixed arrays: 320 parts, 256 glows, 8 lights, 2 slashes, 8 rings); draw none of it while `view.on` is
+  false. Log `view.dropped` when it is not 0 (never a silent cap); `view.culled` is what lay beyond the camera.
+- **Parts** (`view.parts`): the dynamics map at `play_view_dynamic_base + id` (30000+); a static mesh by `asset`
+  (design 16's ids: until a generated piece is imported, the shell's stand-in shape and one log line per missing id);
+  location `100 (x, -z, y)` of `pos` (the part's pivot); rotation **from `rot`** (a quaternion in scene axes: in Unreal
+  `(x, -z, y, w)`), not from the three angles (a posed part turns about more axes than they name); `scale` multiplies
+  the mesh's own size; `flash` 0 - 1 the hit's white-gold emissive add; `tint_r/g/b` mixed in by `tint`; `fade` 1 - 0
+  (a keeper gathering out of the stopped time, breaking into light; a slash's last steps). The slash (`pk_fx_slash_arc`,
+  id 600) and the rings (`pk_fx_shock_ring`, 610+) are parts too; `view.slashes` / `view.rings` carry what their
+  materials need (the arc's age of its 14 steps, the staff level's colour, whether it landed; a ring's radius and fade).
+- **Glows** (`view.glows`): glow quads at `play_view_glow_base + id` (26000+): `size` (and `height` for a line),
+  `angle_deg` (a streak), colour x `intensity` (already at the lab's gain and ceiling). **The lab's own glows** now carry
+  `lab_glow_id_base` (20000) + index, so the shell's existing `600 + G.id` puts them at 20600+ (clear of its hand-picked
+  690 - 1451); nothing in the shell needs to change for that.
+- **Lights** (`view.lights`): point lights at `play_view_light_base + id` (5400+), `candela`, `radius`.
+- **Lokum** (`view.lokum`): his pose (walk, wait, withdrawn, sliding, on a plate), feet, facing, `withdraw`, the walk
+  cycle, the slide's spin, the golden shell's flash; his part `pk_lokum_tortoise` (id 430) is in `parts`, his candle and
+  its trail in `glows`.
+- **HUD** (`view.hud`): flames of `max_flames` and the energy bar top left; `focus`, `aura`, `kneel`, `slow`; `fade`
+  (the screen to black when her light goes out); the keeper's or guardian's bars (`keeper_health`, `keeper_poise`) and
+  its name Turkish · English at the bottom centre while `keeper`; the spark count while `sparks_shown` at
+  `sparks_alpha` (3 s after it changes); cores and fragments; `prompt`: E's pill (`interact`: talk, enter, room, leave,
+  **ring**; `at` in scene metres; only while E would act) and `forge` (U opens the forge here); `help_shown`: draw
+  `play_help_lines(...)` at the bottom right (each verb's Turkish line, its English under it).
+- **The forge's page:** while `lab.play().forge_open()`, `play_forge_lines(lab.play().forge(), lines)`: a role a line
+  (title, wallet, slots, row, the selected row, detail, reason), Turkish first and English under it, `can_act` for
+  greying a row.
+- **Her figure:** the new `PoseKind`s (ruling 31: hurt, focus, light out, up-slash, pogo, combo 2 and 3, the wave, the
+  parry) come through `read_pose_kind` as before; `LabBodyView::scale_x / scale_y` (ruling 29) multiply into her picture
+  scale about her feet (never the staff).
+- **The bell:** `PlayInteract::Ring` (the pill hangs at the bell), `report().bell_rung` (the region: its sound and words;
+  the gear changed, so save it) and `report().bell_waits` (rung before its guardian fell: it only sings).
+- **The lab's world view** now culls beyond the camera's half width at 21:9 plus 8 m (`LabWorldView::culled`) and counts
+  what a full list could not hold (`parts_dropped`, `glows_dropped`, `lights_dropped`); its moving parts' ids are
+  stable (`lab_part_id_base` 40000 + ...); a tool that wants the whole strip calls `set_view_cull(false)`.
+- No new Unreal name came from me (no `docs/ue_api_facts.json` entry): all of the above is portable lab code.
+
+### What is left or weak (engineer B)
+
+- **Every part is a stand-in rig.** The pivots are the parts specs' fractions (keeper I's is the only keeper spec;
+  the foes' are theirs) applied to each kind's size in the game; the real pivots come with the generated pieces'
+  sidecars. Keepers II - IV have no cloak part, so they lean from their feet at half the angle; the weapon's reach
+  (0.62 of the height) is a guess until the halberd's piece exists. The drafts draw boxes, not the meshes or the light.
+- **The keeper in the lab's loop is slower than in the sandbox** (median about 83 s against 65 s, same player and
+  seeds); inside the brief's 60 - 120 s, above 69's 50 - 80 s. The hit-stop explains about 4 s of the 18; the rest is
+  not explained. If 69's band is to hold in the game's own loop, the keeper's health wants measuring there, not in
+  the sandbox. The guardian in the dungeon record took 52.0 s (one seed; 69: 30 - 50).
+- **The help strip in both languages is tall** (11 verbs, two lines each: about a third of the screen's height at the
+  right, over the way she walks in the first minute). The shell may want two columns or a smaller face; the director may
+  want it shorter.
+- The play check's remaining edges (above): the Prag guardian on its band's edge, the North's guardian beating the
+  competent player once in 8, the Kapadokya guardian falling to the masher 3 times in 24 on the robustness seeds.

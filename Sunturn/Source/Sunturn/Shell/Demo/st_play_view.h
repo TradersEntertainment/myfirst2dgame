@@ -18,10 +18,12 @@
 //   * GLOWS only for light and flame (REWORK 12): sparks of light, embers, a tell's light, the fire columns, Lokum's
 //     candle and its trail, the golden shell, her aura; at the lab's glow gain and ceiling;
 //   * the HUD's numbers (her flames and their maximum, the sun energy, focus, the keeper's health and poise and name,
-//     the spark count for 3 s after it changes, cores, fragments, the fade, what E and U would do here).
+//     the spark count for 3 s after it changes, cores, fragments, the fade, what E and U would do here: E's pill only
+//     while E would act, that is while she stands with her light not out, as LabPlay's E asks).
 // - play_forge_lines(page, out): the forge page as the panel's lines, Turkish first and English under it.
 // - play_help_lines(out): the help strip's lines (design 2's keys), Turkish first and English under it; drawn at the
-//   bottom right for the first minute of a chapter (PlayHud::help_shown) and on the pause screen (ruling 22).
+//   bottom right for the first minute of a chapter (PlayHud::help_shown: never over a keeper's bars or the forge's
+//   page) and on the pause screen (ruling 22).
 //
 // Culling and caps: everything farther than the camera's half width (at 21:9, the widest screen) plus a margin from the
 // camera's x is left out (counted in `culled`); a list that is full counts what it could not hold in `dropped` (never a
@@ -38,7 +40,8 @@
 // quaternion (x, y, z, w) in scene axes (yaw, then pitch, then roll in the part's frame), so a part posed about two
 // axes at once needs no Euler composition in the shell.
 //
-// Portable C++17/20 (TECH_SPEC 4.1), like st_play.h. Tests: native/demo/test_play.cpp (view_*).
+// Portable C++17/20 (TECH_SPEC 4.1), like st_play.h. Tests: native/demo/test_combat_lab.cpp (view, view_fights); drafts
+// of it in the game's frame: native/demo/draw_play.py.
 #pragma once
 
 #include <array>
@@ -81,10 +84,10 @@ struct PlayPart {
     PlayPartRole role = PlayPartRole::Foe;
     std::int32_t owner = -1;              // a foe's or a projectile's slot, a geometry row, -1 none
     st::Vec3 pos;                         // the part's pivot (its mesh's origin), scene metres
-    float yaw_deg = 0.0f;                 // see the header: the shell's MakeRotation's angles
-    float pitch_deg = 0.0f;
-    float roll_deg = 0.0f;
-    std::array<float, 4> rot = {0.0f, 0.0f, 0.0f, 1.0f};   // the same as a quaternion x, y, z, w (scene axes)
+    float yaw_deg = 0.0f;                 // its facing (the shell's MakeRotation's angles, see the header); a posed part
+    float pitch_deg = 0.0f;               // (a wing, a claw, a keeper's arm) is turned about more axes than these name:
+    float roll_deg = 0.0f;                // draw every part from `rot`
+    std::array<float, 4> rot = {0.0f, 0.0f, 0.0f, 1.0f};   // the whole rotation as a quaternion x, y, z, w (scene axes)
     st::Vec3 scale{1.0f, 1.0f, 1.0f};
     float flash = 0.0f;                   // 0 .. 1 the white-gold flash of a hit (an emissive add, ruling 30)
     float tint_r = 1.0f;                  // the elders' purple-gold, a guardian's own, the slash's level (linear)
@@ -162,7 +165,7 @@ struct PlayLokum {
 
 // What E and U would do where she stands (the shell's prompts).
 struct PlayPrompt {
-    PlayInteract interact = PlayInteract::None;
+    PlayInteract interact = PlayInteract::None;   // what E would do now (None while she is off the ground or her light is out)
     std::int32_t subject = -1;
     st::Vec3 at;                          // where the pill hangs (scene metres)
     bool forge = false;                   // U opens the forge's page here (a lit lamp within reach, the townsperson)
@@ -195,7 +198,7 @@ struct PlayHud {
     std::int32_t fragments = 0;
     std::int32_t fragments_per_core = 3;
     PlayPrompt prompt;
-    bool help_shown = false;              // the help strip (ruling 22: the first minute of a chapter)
+    bool help_shown = false;              // the help strip (ruling 22: the first minute of a chapter; not over the bars or the forge)
 };
 
 struct PlayView {

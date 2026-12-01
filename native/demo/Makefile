@@ -122,7 +122,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -343,20 +343,41 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	@$(BUILD)/$(1)/feel_tool replay $(PLAY_RECORD) --data . > $(BUILD)/$(1)/play_replay.log 2>&1 || \
 	  (cat $(BUILD)/$(1)/play_replay.log; echo "*** the committed first combat record does not replay in configuration $(1)"; exit 1)
 	@echo "        [$(1)] first combat record: identical to native/demo/play_first_record.txt (digest $(DIGEST_PLAY_FIRST)); feel_tool loads its probe and replays it byte for byte"
+	@$(BUILD)/$(1)/combat_lab_tests --data $(DATA) --records $(BUILD)/$(1) > $(BUILD)/$(1)/combat_lab_test.log 2>&1 || \
+	  (cat $(BUILD)/$(1)/combat_lab_test.log; echo "*** the combat test chapter's tests (engineer B) FAILED in configuration $(1)"; exit 1)
+	@grep "  record \|  keeper: " $(BUILD)/$(1)/combat_lab_test.log | sed 's/^  /        [$(1)] combat lab /'
+	@tail -n 1 $(BUILD)/$(1)/combat_lab_test.log | sed 's/^/        [$(1)] /'
+	@grep -q "record foes: .*digest $(DIGEST_LAB_FOES)" $(BUILD)/$(1)/combat_lab_test.log && \
+	  grep -q "record keeper: .*digest $(DIGEST_LAB_KEEPER)" $(BUILD)/$(1)/combat_lab_test.log && \
+	  grep -q "record lokum: .*digest $(DIGEST_LAB_LOKUM)" $(BUILD)/$(1)/combat_lab_test.log && \
+	  grep -q "record forge: .*digest $(DIGEST_LAB_FORGE)" $(BUILD)/$(1)/combat_lab_test.log && \
+	  grep -q "record death: .*digest $(DIGEST_LAB_DEATH)" $(BUILD)/$(1)/combat_lab_test.log && \
+	  grep -q "record dungeon: .*digest $(DIGEST_LAB_DUNGEON)" $(BUILD)/$(1)/combat_lab_test.log || \
+	  (echo "*** a combat lab record's digest in configuration $(1) is not the one DIGEST_LAB_* pins (native/demo/Makefile)"; exit 1)
+	@for r in $(COMBAT_LAB_RECORDS); do \
+	  cmp -s $(BUILD)/$(1)/combat_lab_$$$$r""_replay.txt $(DATA)/combat_lab_$$$$r""_replay.txt || \
+	    { diff $(DATA)/combat_lab_$$$$r""_replay.txt $(BUILD)/$(1)/combat_lab_$$$$r""_replay.txt | head -n 20; \
+	      echo "*** the combat lab record '$$$$r' of $(1) differs from Content/Sunturn/Data/combat_lab_$$$$r""_replay.txt (make -C native/demo combat_lab_records)"; exit 1; }; \
+	  $(BUILD)/$(1)/feel_tool replay $(DATA)/combat_lab_$$$$r""_replay.txt --data $(DATA) > $(BUILD)/$(1)/combat_lab_replay_$$$$r.log 2>&1 || \
+	    { cat $(BUILD)/$(1)/combat_lab_replay_$$$$r.log; echo "*** the committed combat lab record '$$$$r' does not replay in configuration $(1)"; exit 1; }; \
+	done
+	@echo "        [$(1)] combat lab records ($(COMBAT_LAB_RECORDS)): identical to Content/Sunturn/Data/combat_lab_*_replay.txt; feel_tool loads their probe and replays each byte for byte"
+	@cd $(REPO) && $(PY) native/demo/make_probe_combat_lab.py --check > /dev/null || \
+	  (echo "*** Content/Sunturn/Data/probe_combat_lab.json differs from what native/demo/make_probe_combat_lab.py writes (make -C native/demo probe_combat_lab)"; exit 1)
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
          $(BUILD)/$(1)/tools/test_feel_lab.d $(BUILD)/$(1)/tools/feel_script.d $(BUILD)/$(1)/tools/feel_tool.d \
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
          $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
-         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d
+         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d $(BUILD)/$(1)/tools/test_combat_lab.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
 
 all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
      $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests \
-     $(BUILD)/$(c)/play_tests)
+     $(BUILD)/$(c)/play_tests $(BUILD)/$(c)/combat_lab_tests)
 
 lint:
 	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
@@ -392,6 +413,14 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
 play_record: $(BUILD)/gcc20/play_tests
 	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record
 	@echo "wrote native/demo/play_first_record.txt and probe_play_test.json (the first combat record and the probe it names)"
+
+# the combat test chapter (engineer B): its probe from its generator, and its six records (gcc20)
+probe_combat_lab:
+	@cd $(REPO) && $(PY) native/demo/make_probe_combat_lab.py
+
+combat_lab_records: $(BUILD)/gcc20/combat_lab_tests
+	@$(BUILD)/gcc20/combat_lab_tests --data $(DATA) --records $(DATA) record_ > /dev/null || true
+	@echo "wrote Content/Sunturn/Data/combat_lab_{$(shell echo $(COMBAT_LAB_RECORDS) | tr ' ' ',')}_replay.txt (pin their digests: test_combat_lab.cpp and DIGEST_LAB_* here)"
 
 probe_lab: $(BUILD)/gcc20/feel_tool
 	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(FEEL_PROBE)
