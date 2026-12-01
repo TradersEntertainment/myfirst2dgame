@@ -1151,6 +1151,8 @@ bool read_probe_feel_value(const st::json::Value& root, Strip& strip, LabCameraP
             st::json::Fields f(*cv, diag, "lab.camera");
             cam.distance = f.num("distance", cam.distance);
             cam.zone_distance = f.num("zone_distance", cam.zone_distance);
+            cam.dead_up = f.num("dead_up", cam.dead_up);
+            cam.dead_down = f.num("dead_down", cam.dead_down);
             cam.height = f.num("height", cam.height);
             cam.target_height = f.num("target_height", cam.target_height);
             cam.fov_v = f.num("fov_v", cam.fov_v);
@@ -2114,10 +2116,8 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
         pk.play = keys.confirm || in.jump_pressed;
         pk.play_all = keys.nav_up;
         pk.floor = keys.nav_down;
-    } else if (keys.nav_up) {
-        zone_cam_ = !zone_cam_;
-        camera_switched_ = true;
     }
+    // rework 15.4: no key changes the camera (the old nav-up toggle cut between two distances on every W jump)
     const float frame_dt = std::isfinite(dt) ? st::clamp_of(dt, 0.0f, 0.25f) : 0.0f;
     rumble_ = page_.update(frame_dt, pk);
     if (page_.is_playing() && (page_.current_item() != page_last_item_ || !page_last_playing_)) {
@@ -3494,17 +3494,19 @@ void FeelLab::step_camera(bool snap, bool frozen) {
         frame_y = b.pos.y;
     } else if (b.phase == st::BodyPhase::VoidCut) {
         frame_y = st::max_of(b.pos.y + 0.5f, -2.0f);
-    } else if (b.phase == st::BodyPhase::Airborne) {
-        if (b.pos.y > cam_y_ + 0.85f) {
-            frame_y = b.pos.y - 0.85f;
-        } else if (b.pos.y < cam_y_ - 0.35f) {
-            frame_y = st::max_of(b.pos.y + 0.35f, -2.0f);
+    } else if (b.phase != st::BodyPhase::Grounded) {
+        // rework 15.4: airborne (and dashing), the frame holds while her feet stay within the dead zone above and below
+        // the ground she left, so a normal jump moves the camera not at all and the ground stays in view
+        if (b.pos.y > cam_y_ + cp.dead_up) {
+            frame_y = b.pos.y - cp.dead_up;
+        } else if (b.pos.y < cam_y_ - cp.dead_down) {
+            frame_y = st::max_of(b.pos.y + cp.dead_down, -2.0f);
         }
     }
     // pass M-2 (6.3): in a breath of three links or more the frame rises to hold her apex (switchable off)
     const bool breath_cam = strike_on_ && breath_style_ == LabBreathStyle::On && breath_camera_;
     if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
-        frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - 0.6f), st::clamp01(show_.camera_rise() / 0.55f));
+        frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - cp.dead_up), st::clamp01(show_.camera_rise() / 0.55f));
     }
     const float x_target = st::clamp_of(b.pos.x + look_target, strip_.camera_x_lo, strip_.camera_x_hi);
     if (snap) {
@@ -3520,7 +3522,7 @@ void FeelLab::step_camera(bool snap, bool frozen) {
         lab_detail::smooth_damp(cam_y_, cam_vy_, frame_y, cp.smooth_s, lab_step_s);
     }
     // pass M-2 (A7.9, 6.3): the breath dolly, 2 % a link from link 3, 4 % at most (switchable off)
-    const float dist = (zone_cam_ ? cp.zone_distance : cp.distance) * (breath_cam ? show_.camera_dolly() : 1.0f);
+    const float dist = cp.distance * (breath_cam ? show_.camera_dolly() : 1.0f);
     LabCameraView& v = camera_;
     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
@@ -4719,7 +4721,7 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
     state.push_back(s);
     s = "kamera / camera ";
     put_fixed(s, camera_.distance, 0);
-    s += " m (yukar\xC4\xB1 ok: 21 / 15 m)   pelvis drop ";
+    s += " m (tek geni\xC5\x9F kamera)   pelvis drop ";
     put_fixed(s, pose_.pelvis_drop, 3);
     state.push_back(s);
     s = "z\xC4\xB1pla / jumps ";

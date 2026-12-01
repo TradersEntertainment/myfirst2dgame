@@ -2253,10 +2253,12 @@
       ]
     },
     "camera": {
-      "distance": 16.0,
-      "zone_distance": 12.8,
-      "height": 2.38,
-      "target_height": 1.92,
+      "distance": 19.0,
+      "zone_distance": 21.0,
+      "dead_up": 2.3,
+      "dead_down": 0.4,
+      "height": 2.63,
+      "target_height": 2.15,
       "fov_v": 25.4,
       "look_walk": 1.2,
       "look_run": 2.4,
@@ -2272,9 +2274,9 @@
     "not_game_en": "A test rig, not the look of the game.",
     "help": [
       "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
-      "Shift yürü · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 yenile"
+      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
     ],
-    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift walk · hold R restart · Esc quit",
+    "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
     "preset_changed": "ayar seçildi",
     "preset_changed_en": "setting chosen",
     "zone2": "Bölge 2",

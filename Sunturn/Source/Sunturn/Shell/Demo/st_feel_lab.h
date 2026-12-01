@@ -166,10 +166,13 @@ constexpr float zone2_z = 0.35f;     // the iron stands just behind her plane (s
 
 // Presentation numbers (probe_feel.json "lab"; never part of a digest, F5 reloads them).
 struct LabCameraParams {
-    float distance = 15.5f;        // closer, more readable side-scroller framing
-    float zone_distance = 12.5f;   // action zone camera (Up / d-pad up switch)
-    float height = 2.0f;           // camera above the framed path
-    float target_height = 1.45f;   // the point it looks at, above the framed path
+    float distance = 19.0f;        // rework 2026-12 (REWORK_2026_12.md 3, 15.4): one wide camera, always; her 0.78 figure
+                                   // (1.295 m) covers about 15 % of the screen height at fov_v 25
+    float zone_distance = 21.0f;   // the arena distance (17.20); no key changes the camera any more (15.4): read, not used yet
+    float height = 2.59f;          // camera above the framed path (aim + 0.48: today's tilt)
+    float target_height = 2.11f;   // the point it looks at: puts her feet 25 % from the bottom on the ground (V / 4)
+    float dead_up = 2.3f;          // 15.4: airborne, the frame holds until her feet are this far above the framed ground ...
+    float dead_down = 0.4f;        // ... or this far below it (then it follows at that offset)
     float fov_v = 25.0f;
     float look_walk = 1.2f;        // look-ahead walking / running (m)
     float look_run = 2.4f;

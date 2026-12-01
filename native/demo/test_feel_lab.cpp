@@ -521,31 +521,46 @@ void test_rumble_page_mode(Suite& s) {
 }
 
 void test_camera(Suite& s) {
+    // rework 2026-12 (REWORK_2026_12.md 3, 15.4): one wide camera, always; feet a quarter from the bottom; a dead zone
     FeelLab lab = make_lab(st::Vec2{32.9f, 0.54f});
-    s.expect(lab.camera().distance == 21.0f && lab.camera().fov_v == 24.7f, "the real game camera: 21 m, FOV 24.7");
-    s.expect(std::fabs(lab.camera().pos.y - (0.54f + 2.6f)) < 1.0e-4f && std::fabs(lab.camera().target.y - (0.54f + 1.9f)) < 1.0e-4f,
-             "2.6 m above the path, aimed 1.9 m above it (TECH_SPEC 8)");
+    const stdemo::LabCameraParams cp;
+    s.expect(lab.camera().distance == 19.0f && lab.camera().fov_v == 25.0f, "the one wide camera: 19 m, FOV 25");
+    s.expect(std::fabs(lab.camera().pos.y - (0.54f + cp.height)) < 1.0e-4f &&
+                 std::fabs(lab.camera().target.y - (0.54f + cp.target_height)) < 1.0e-4f,
+             "2.59 m above the path, aimed 2.11 m above it (her feet a quarter from the bottom)");
     LabFrameKeys up;
     up.nav_up = true;
     lab.update(1.0f / 60.0f, LabInput(), up);
-    s.expect(lab.camera_switched() && lab.camera().distance == 15.0f && lab.camera().zone, "Up: the 14-16 m action zone (15 m)");
-    lab.update(1.0f / 60.0f, LabInput(), up);
-    s.expect(lab.camera().distance == 21.0f, "Up again: back to 21 m");
-    // never follow the arc: a jump on the terrace keeps the frame's height
+    s.expect(!lab.camera_switched() && lab.camera().distance == 19.0f && !lab.camera().zone, "W / Up never change the camera");
+    // a tap jump stays inside the dead zone: the frame does not move at all
     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
-    const float y0 = lab.camera().target.y;
+    float y0 = lab.camera().target.y;
     LabInput j;
     j.jump_pressed = true;
     j.jump_held = true;
     lab.step(j);
     j.jump_pressed = false;
+    j.jump_held = false;
     float drift = 0.0f;
     while (lab.body().phase == st::BodyPhase::Airborne) {
         lab.step(j);
         drift = st::max_of(drift, std::fabs(lab.camera().target.y - y0));
     }
-    s.expect(drift < 1.0e-4f, "during a jump the frame does not follow the arc (" + f3(static_cast<double>(drift)) + ")");
-    // re-centre on landing: after the mantle onto P the frame rises toward 1.74
+    s.expect(drift < 1.0e-4f, "a tap jump: the frame does not move (" + f3(static_cast<double>(drift)) + ")");
+    // a full jump (2.4 m) passes the 2.3 m dead zone by a hand: the frame moves at most a little
+    for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
+    y0 = lab.camera().target.y;
+    j.jump_pressed = true;
+    j.jump_held = true;
+    lab.step(j);
+    j.jump_pressed = false;
+    drift = 0.0f;
+    while (lab.body().phase == st::BodyPhase::Airborne) {
+        lab.step(j);
+        drift = st::max_of(drift, std::fabs(lab.camera().target.y - y0));
+    }
+    s.expect(drift < 0.12f, "a full jump: the frame moves at most 0.12 m (" + f3(static_cast<double>(drift)) + ")");
+    // re-centre on the ground she stands on after a run and a jump
     FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});
     for (std::int32_t i = 0; i < 300; ++i) {
         LabInput in = mv(i < 120 ? 1.0f : 0.0f);
@@ -553,20 +568,22 @@ void test_camera(Suite& s) {
         in.jump_held = i >= 25 && i < 80;
         m.step(in);
     }
-    s.expect(std::fabs(m.camera().target.y - (1.74f + 1.9f)) < 0.05f, "after landing higher the frame re-centres on her new ground");
+    s.expect(m.body().phase == st::BodyPhase::Grounded &&
+                 std::fabs(m.camera().target.y - (m.body().pos.y + cp.target_height)) < 0.05f,
+             "on the ground the frame re-centres on her ground");
     float sx = 0.0f;
     float sy = 0.0f;
     s.expect(m.project(st::Vec3{m.camera().target.x, m.camera().target.y, 0.0f}, sx, sy) && std::fabs(sx - 960.0f) < 0.5f &&
                  std::fabs(sy - 540.0f) < 0.5f,
              "the aim point projects to the centre of the 1920 x 1080 canvas");
     s.expect(!m.project(st::Vec3{0.0f, 0.0f, -40.0f}, sx, sy), "a point behind the camera does not project");
-    // 117 px per metre at 21 m (TECH_SPEC 8): one metre across the play plane
+    // about 128 px per metre at 19 m and FOV 25: her 1.295 m figure is about 15 % of the 1080 px height
     float ax = 0.0f;
     float bx = 0.0f;
     float ay = 0.0f;
     m.project(st::Vec3{m.camera().target.x, m.camera().target.y, 0.0f}, ax, ay);
     m.project(st::Vec3{m.camera().target.x + 1.0f, m.camera().target.y, 0.0f}, bx, ay);
-    s.expect(std::fabs((bx - ax) - 117.0f) < 2.0f, "about 117 px per metre at 21 m (" + f3(static_cast<double>(bx - ax)) + ")");
+    s.expect(std::fabs((bx - ax) - 128.2f) < 2.0f, "about 128 px per metre at 19 m (" + f3(static_cast<double>(bx - ax)) + ")");
 }
 
 // The director's decision 2 (2026-11-27): keys 1 / 2 switch the run-up only, keys 3 / 4 / 5 the

@@ -222,7 +222,8 @@ namespace
 	{
 		stdemo::LabInput In;
 		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
-		In.walk = Input.bHurry;   // Left Shift (the garden's hurry key) walks; the pad walks below 0.6 deflection
+		In.walk = Input.bPadWalk;   // rework 15.6: the right trigger walks (and the pad below 0.6 deflection); Shift dashes
+		In.dash_pressed = Input.bDashPressed;
 		In.down = Input.bDown;
 		In.jump_held = Input.bJumpHeld;
 		In.jump_pressed = Input.bJumpPressed;
