@@ -2114,3 +2114,45 @@ Four things from the owner within an hour, in his words and what was done.
 build, the five replays at their digests, the help lines whole in the engine, and `Paketle.bat oyna` right on its
 first run: the owner's Desktop shortcut starts build `0.1.0+796197e` with the new keys. The two jobs he named are
 done; nothing runs on this machine or on his; the break begins here.
+
+## 67. The owner's rework order of 1 December: from a quiet journey to an action game with a soul (2026-12-01)
+
+**The order** (`docs/handoff/briefs/rework_2026_12_order.md`, verbatim): after playing the v1.0 build he asked for a
+permanent wide camera (W must never change it), Lale at 14–17 % of the screen, the staff locked in her hand, a
+crisp feel (coyote time, a jump buffer, cancels), **real fights** (a three-hit combo, up-slash, pogo, dash, parry,
+health and a focus heal, foes with behaviour, five keepers with poise), **a forge with charms**, **Lokum as a
+partner in fights, jumps and puzzles**, **playable memory dungeons** inside the Time Seams, and **chapters three
+times longer on three storeys**. The binding reading is `docs/design/REWORK_2026_12.md`; his summary
+`docs/design/SAVAS_TR.md`.
+
+**What I found before starting.**
+1. The PC session's v1.0 sprint (2026-12-01, commits `cd4a7bd`..`75d53b1`, pushed on his word) changed the movement
+   defaults (run 6.0 m/s, jump apex 2.1 m, a double jump, softer gravity) without running the Linux suites: **39 of
+   397 core tests fail, the lab suite does not compile, the mock compile fails 44 runs.** The safety net is being
+   repaired first (workflow `wf_c45946d5-a04`, `/home/user/wt/stubs`).
+2. **There is no combat code on the branch.** The order speaks of `SunturnProbeCombat.cpp`, `use_enemies.py`, mobs
+   that "slide like statues" and "cheap neon balls": none of it is in git. It exists only on his PC, uncommitted, or it
+   was described from elsewhere. I asked him to have it pushed; until then the combat is built new, in the portable
+   core, and the PC's copy will be replaced by it.
+3. The PC session recorded his rule **"no git push without his word"**. I asked him whether it binds this session for
+   this order; until he answers, the rework lives in `/home/user/wt/*` and nothing is pushed.
+
+**My rulings (the director's part of the design).**
+1. **The fiction holds the fight.** The foes are what gathers where hours stopped: ash, rust and smoke in the shapes
+   of moths, beetles and crows. They are not alive; cut through, they break into sparks of light, which are the
+   forge's currency. **Each carries its place's hour: cutting one, or parrying it, kindles her capped staff with that
+   hour**, so the fight feeds the game's one rule instead of sitting beside it. Health is shown as small flames in her
+   vessel. The karaltılar of A11 (halves of named people) are never fought.
+2. **One button strikes, meets and lights.** The strike that lights lamps is the strike that hits foes; a strike that
+   meets a blow is the parry; a down strike in the air is a plant over iron and a pogo elsewhere. No key is added for
+   the parry; W becomes "up" and stops jumping; the cap stays on the right button; F heals, R sends the wave, Shift
+   dashes, Q is Lokum, U the forge.
+3. **Lokum stays a tortoise.** He withdraws; Lale sends the shell with her staff; his candle trails fire. He is never
+   harmed.
+4. **The proportion is the goal, the numbers are the means:** 15 % of the screen; 0.78 × her size and 18.5–20 m are
+   used as far as they reach it.
+5. **Old records keep replaying;** new features are gated by data the old records do not carry; the movement pass may
+   re-pin the four lab records once, with the reason beside each digest.
+6. **Order of work:** safety net → (in parallel) the movement/camera/scale pass, the combat core, the forge and Lokum
+   core → their integration into the playable loop and the shell → the level builder, five chapters, five dungeons →
+   the PC: build, the seven verification stills, `Paketle.bat oyna`, a smoke test.
