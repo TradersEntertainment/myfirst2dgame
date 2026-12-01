@@ -2156,3 +2156,17 @@ times longer on three storeys**. The binding reading is `docs/design/REWORK_2026
 6. **Order of work:** safety net → (in parallel) the movement/camera/scale pass, the combat core, the forge and Lokum
    core → their integration into the playable loop and the shell → the level builder, five chapters, five dungeons →
    the PC: build, the seven verification stills, `Paketle.bat oyna`, a smoke test.
+
+## 68. The rework stopped half-way on the weekly usage limit (2026-12-01, 15:10 UTC)
+
+Five workflows ran in parallel on this machine (the code map, the safety net, the gameplay core, phase 1, the effect
+meshes). At about 15:00 UTC every agent still running failed with the account's weekly usage limit (it resets on
+2026-12-05 at 00:00 UTC). What finished: the code map (eight agents), the safety net (three), the gameplay core's
+architecture, phase 1's movement and its body and grip. What did not: the camera and input stage, the four records,
+every review and repair, the four gameplay builders, the assets engineer. **Lesson:** five workflows at once spent the
+week's allowance in an afternoon; the ultracode setting does not lift the account's limit. After the reset, run them
+one or two at a time, and push each finished stage at once, so that a stop costs nothing.
+
+The owner answered "devam et" to my questions (may I push; the Tripo round). I took it as the go-ahead for this
+session's branch: the design, the safety net and three text patches of the unfinished work were pushed so that the
+cloud machine's end cannot lose them; nothing half-built entered the game's code.
