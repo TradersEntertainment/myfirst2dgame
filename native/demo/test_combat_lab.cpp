@@ -1499,6 +1499,104 @@ void test_view_fights(Suite& s) {
     s.expect(ids && wv.glows_dropped == 0 && wv.parts_dropped == 0 && wv.lights_dropped == 0, "the lab's view: ids in their block, nothing dropped");
 }
 
+// Engineer C (the shell): the committed keeper and dungeon records replayed with the view and the lab's camera every step.
+// (1) Every part the view emits has a stand-in box (play_part_box: what the shell draws in grey while its generated piece
+// is not imported) or is one of the three light effects the shell leaves undrawn when missing. (2) The arena camera
+// (ruling 20, design 3.1 and 3.3): 19 m on the street; once a fight has been on for 0.6 s, the arena distance (21 m) and
+// the arena framed (its middle when it fits the view, else her look clamped inside it); back to 19 m a second after it.
+// (3) The frame's report and events equal the steps' own when a replay steps one at a time.
+void test_shell_view(Suite& s) {
+    std::int32_t missing_box = 0;
+    std::string first_missing;
+    std::int32_t parts_seen = 0;
+    float street_most = 0.0f;
+    float arena_least = 100.0f;
+    float arena_most = 0.0f;
+    std::int32_t framed_bad = 0;
+    std::int32_t arena_frames = 0;
+    float after_dist = 0.0f;
+    std::int32_t report_bad = 0;
+    for (const char* name : {"keeper", "dungeon"}) {
+        std::string text;
+        stdemo::FeelRecord r;
+        stdemo::ReplayError err;
+        if (!read_file(g_data_dir + "/combat_lab_" + std::string(name) + "_replay.txt", text) ||
+            !stdemo::parse_feel_record(text, r, err)) {
+            s.expect(false, std::string("the committed ") + name + " record reads");
+            continue;
+        }
+        FeelLab lab;
+        make_lab(lab, st::Vec2{2.0f, 0.0f}, st::Gear{});
+        stdemo::FeelReplay rp;
+        std::string why;
+        if (!rp.begin(r, lab, 0.0f, why)) {
+            s.expect(false, std::string("the ") + name + " record begins: " + why);
+            continue;
+        }
+        stdemo::PlayView v;
+        std::int32_t on_steps = 0;
+        std::int32_t off_steps = 1000;
+        bool was_on = false;
+        while (!rp.finished()) {
+            rp.step(lab, nullptr);
+            stdemo::play_view(lab, v);
+            for (std::int32_t i = 0; i < v.part_count; ++i) {
+                const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
+                ++parts_seen;
+                st::Vec3 lo;
+                st::Vec3 hi;
+                const bool light = p.asset == "pk_fx_slash_arc" || p.asset == "pk_fx_shock_ring" || p.asset == "pk_fx_sun_crescent";
+                const bool box = stdemo::play_part_box(lab.play().data(), p.asset, lo, hi);
+                if (light == box || (box && !(lo.x < hi.x && lo.y < hi.y && lo.z < hi.z))) {
+                    ++missing_box;
+                    if (first_missing.empty()) first_missing = std::string(p.asset);
+                }
+            }
+            const bool on = lab.play().out().arena_on;
+            on_steps = on ? on_steps + 1 : 0;
+            off_steps = on ? 0 : off_steps + 1;
+            const stdemo::LabCameraView& cam = lab.camera();
+            if (!on && !was_on && off_steps > 200) street_most = st::max_of(street_most, cam.distance);
+            if (on && on_steps > 80 && !lab.frozen()) {
+                ++arena_frames;
+                arena_least = st::min_of(arena_least, cam.distance);
+                arena_most = st::max_of(arena_most, cam.distance);
+                const float x0 = st::min_of(lab.play().out().arena_x0, lab.play().out().arena_x1);
+                const float x1 = st::max_of(lab.play().out().arena_x0, lab.play().out().arena_x1);
+                const float half = 21.0f * std::tan(0.5f * cam.fov_v * 3.14159265f / 180.0f) * (16.0f / 9.0f);
+                // the camera follows the framed x with its smoothing (0.28 s): allow it 2.5 m of lag behind a dash
+                const bool fits = x1 - x0 <= 2.0f * half;
+                const float want_lo = fits ? 0.5f * (x0 + x1) - 2.5f : x0 + half - 2.5f;
+                const float want_hi = fits ? 0.5f * (x0 + x1) + 2.5f : x1 - half + 2.5f;
+                framed_bad += (cam.target.x < want_lo || cam.target.x > want_hi) ? 1 : 0;
+            }
+            if (was_on && !on) after_dist = 0.0f;
+            if (!on && off_steps == 140) after_dist = st::max_of(after_dist, cam.distance);
+            was_on = on;
+            // one step a call: the frame's report is this step's own
+            const stdemo::PlayStepReport& a = lab.play().report();
+            const stdemo::PlayStepReport& b = lab.play_frame_report();
+            report_bad += (a.talk != b.talk || a.room != b.room || a.gear_changed != b.gear_changed || a.bell_rung != b.bell_rung ||
+                           a.woke != b.woke || a.world_step != b.world_step || a.region_to != b.region_to)
+                              ? 1
+                              : 0;
+            if (a.world_step) {
+                report_bad += lab.play_frame_events().count == lab.play().out().events.count ? 0 : 1;
+            } else {
+                report_bad += lab.play_frame_events().count == 0 ? 0 : 1;
+            }
+        }
+    }
+    s.expect(parts_seen > 0 && missing_box == 0, "every part has its stand-in box, the three light effects none (" + st::fmt_int(parts_seen) +
+                                                     " parts; first wrong: " + (first_missing.empty() ? std::string("-") : first_missing) + ")");
+    s.expect(street_most > 18.9f && street_most < 19.1f, "the street camera at 19 m (" + f1(street_most) + ")");
+    s.expect(arena_frames > 0 && arena_least > 20.95f && arena_most < 21.05f,
+             "in a fight the arena camera at 21 m (" + f1(arena_least) + " - " + f1(arena_most) + ", " + st::fmt_int(arena_frames) + " frames)");
+    s.expect(framed_bad == 0, "the arena framed: its middle or her look inside it (" + st::fmt_int(framed_bad) + " frames off)");
+    s.expect(after_dist > 18.9f && after_dist < 19.1f, "back to 19 m after the fight (" + f1(after_dist) + ")");
+    s.expect(report_bad == 0, "a replay's frame report and events are its step's own (" + st::fmt_int(report_bad) + " differ)");
+}
+
 // ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
 // the lab's world view and the fight's view written as JSON (the draft draws them in the game's frame) ----
 
@@ -1678,6 +1776,7 @@ int main(int argc, char** argv) {
         {"record_dungeon", test_record_dungeon},
         {"view_fights", test_view_fights},
         {"help_moments", test_help_moments},
+        {"shell_view", test_shell_view},
     };
     Suite s;
     std::int32_t run_count = 0;

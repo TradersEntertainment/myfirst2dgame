@@ -4596,6 +4596,15 @@
      "python": "",
      "confidence": "VERIFIED",
      "note": "VERIFIED call form: compiled by MSVC against UE 5.8.4 in the v1.0 sprint (editor build and Shipping package, 2026-12-01), commit a7e4c95, Shell/SunturnPlayerController.cpp:545 - WasInputKeyJustPressed(EKeys::V): the living diorama, with E (live play only, never in a replay). Bound by letter, not by physical position (a Turkish F keyboard moves the letters). [real build 2026-12-01, v1.0 sprint]"
+    },
+    {
+     "cpp": "static const FKey U",
+     "name": "U",
+     "kind": "property",
+     "type": "FKey",
+     "python": "",
+     "confidence": "KNOWN",
+     "note": "The rework (docs/design/REWORK_2026_12.md 2): the forge's page at a lit lamp or the townsperson (SunturnPlayerController.cpp PollInput, WasInputKeyJustPressed(EKeys::U)). Name stable since UE4 (InputCoreTypes.h declares the letters A..Z as EKeys members, as for R and F). Not yet used by a build the PC compiled: unverified until rework PC round 1 builds it. Bound by letter, not by physical position (a Turkish F keyboard moves the letters). [integration C, 2026-12-01]"
     }
    ],
    "class_confidence": "KNOWN",

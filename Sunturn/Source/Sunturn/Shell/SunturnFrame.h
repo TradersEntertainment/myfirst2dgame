@@ -39,30 +39,38 @@ struct FSunturnInput
 	// ---- feel lab, phases 0 and A (docs/design/ACTION.md 2.2; brief docs/handoff/briefs/feel_lab.md) ----
 	// Added for the lab; nothing in the garden reads them (pad X and E still drive bInteract above).
 	// Held = level this frame; Pressed = went down since the last ConsumeInput (kept until consumed).
-	bool bJumpHeld = false;         // pad A / Space / W (W: the lab's jump only; the garden's W stays MoveY)
+	// The rework of 2026-12-01 (REWORK_2026_12.md 2, the one layout; rulings 5, 6, 35): W is "up" and never a jump, F is
+	// focus, R the wave, U the forge; the pad follows design 2's column (A jump, X strike, RB dash, LB cap, Y focus,
+	// B wave, LT Lokum, D-pad up interact, View the book, Menu pause); the rumble test page left the pad and Shipping.
+	bool bJumpHeld = false;         // pad A / Space
 	bool bJumpPressed = false;
 	bool bStrikeHeld = false;       // pad X / J / left mouse button / the vault key (Left Ctrl, middle mouse button)
 	bool bStrikePressed = false;
 	bool bDown = false;             // stick within 35 deg of straight down (y <= -0.5 and |x| <= 0.7*|y|) / S / the vault key
-	bool bCapHeld = false;          // pad LB while the astrolabe is NOT raised / K / right mouse button / F
+	bool bCapHeld = false;          // pad LB / K / right mouse button (F no longer: it is focus)
 	bool bCapPressed = false;
-	bool bHandsHeld = false;        // pad B (E no longer: keys_defaults; the lab's R is bBackKeyHeld below)
-	bool bHandsPressed = false;
-	bool bBackKeyHeld = false;      // R held (level; false under -SunturnDemoReplayKeys): the director's
-	                                // stdemo::HoldToFire makes it the lab's hands press after 0.33 s
+	bool bHandsHeld = false;        // only a replay of keys (-SunturnDemoReplayKeys) sets it: the lab's hands are E in a
+	bool bHandsPressed = false;     // combat chapter and the pause screen's "Son fenere don" elsewhere (the probe decides)
+	bool bBackKeyHeld = false;      // retired with R's hold (R is the wave): always false
+	bool bUpHeld = false;           // W / the stick in the up cone (y >= 0.5 and |x| <= 0.7*y): "up" (the up-slash's aim)
+	bool bUpPressed = false;        // (edge)
+	bool bFocusHeld = false;        // F / pad Y held: focus, the heal
+	bool bWavePressed = false;      // R / pad B (edge): the sun-crescent wave
+	bool bForgePressed = false;     // U (edge): the forge's page at a lit lamp or the townsperson
+	bool bPadBackPressed = false;   // pad B (edge): "back" on a screen, as Esc
 	bool bActionGamepad = false;    // the last jump / strike / cap / hands press came from the pad
 	int32 PresetPressed = 0;        // 1-5 when that number key went down (edge), else 0: the lab's blind choices
-	bool bToggleRumblePage = false; // T / pad View (edge): the rumble test page (phase 0)
+	bool bToggleRumblePage = false; // T (edge, never in Shipping): the rumble test page (phase 0)
 	bool bNavLeftPressed = false;   // left arrow / d-pad left (edges; the rumble page's "previous")
 	bool bNavRightPressed = false;  // right arrow / d-pad right ("next")
-	bool bNavUpPressed = false;     // up arrow / d-pad up ("play all")
-	bool bNavDownPressed = false;   // down arrow / d-pad down ("floor")
+	bool bNavUpPressed = false;     // up arrow / W / d-pad up ("play all")
+	bool bNavDownPressed = false;   // down arrow / S / d-pad down ("floor")
 	bool bConfirmPressed = false;   // Enter (edge); confirms menu items / starts from title
 	bool bSwitchChapter = false;    // N / F6 (edge): cycle chapters I -> II -> III -> IV -> V -> I
-	bool bBookPressed = false;      // B / Tab (edge): toggle Book of Hours (Saat Defteri & World Atlas)
-	bool bLokumCallPressed = false; // Q / pad Y (edge): call Lokum for musical chime & guiding firefly hint
-	bool bDioramaPressed = false;   // E / V (edge): part Living Diorama building or step into Z-depth sanctuary!
-	bool bMenuEscapePressed = false;// Esc (edge): routed to pause/menu overlay in live game (quits only on quit item)
+	bool bBookPressed = false;      // Tab / B / pad View (edge): toggle Book of Hours (Saat Defteri & World Atlas)
+	bool bLokumCallPressed = false; // Q / pad LT (edge): Lokum (his shell in a combat chapter; the chime elsewhere)
+	bool bDioramaPressed = false;   // E / V / pad D-pad up (edge): interact (talk, a seam house, a door, the bell)
+	bool bMenuEscapePressed = false;// Esc / pad Menu (edge): routed to pause/menu overlay in live game (quits only on quit item)
 	int32 MenuChapterChoice = 0;    // 1..5 (edge): direct chapter jump while Title / Book / Pause menu is open
 	// The lab's move (ACTION 2.2): the raw stick (no per-axis deadzone; the lab's portable
 	// stdemo::StickShaper applies the circular 0.30 deadzone, the length clamp and the 3-step blowback
@@ -166,6 +174,16 @@ struct FSunturnDynamicState
 	float Emissive = 1.0f;    // multiplier on the asset's authored emit_* strength
 	FString TintHex;
 	bool bCastShadows = true;
+	// The rework (ruling 30; SunturnProbeCombat.cpp): a foe's or a keeper's part. Flash 0..1: the hit's white-gold
+	// emissive add; Tint with TintAmount 0..1: the elders' purple-gold, a guardian's own; GlowColor (bGlowColor): the
+	// colour of its emit_* slots (the slash's staff level). On an imported mesh the scenery drives them through one
+	// dynamic material instance per slot (the glTF material's EmissiveFactor, EmissiveStrength and BaseColorFactor; the
+	// editor setup gives every part's opaque slot its emissive add at import); a stand-in box shows them in its tint.
+	float Flash = 0.0f;
+	FLinearColor Tint = FLinearColor(1.0f, 1.0f, 1.0f);
+	float TintAmount = 0.0f;
+	bool bGlowColor = false;
+	FLinearColor GlowColor = FLinearColor(1.0f, 1.0f, 1.0f);
 };
 
 // A local light (point or spot), addressed by a stable id. Intensity in candela.

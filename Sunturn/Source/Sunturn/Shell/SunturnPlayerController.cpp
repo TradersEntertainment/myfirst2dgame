@@ -419,7 +419,8 @@ void ASunturnPlayerController::PollInput()
 	// rework 15.6: in the feel lab the keyboard's Shift is the dash and only the right trigger walks; a replay of keys
 	// gives its recorded walk level here (the records store the lab's inputs, so they never see a key).
 	Pending.bPadWalk = bReplayKeys ? ReplayKeys.bHurry : (RightTrigger > 0.5f);
-	if (!bReplayKeys && WasInputKeyJustPressed(EKeys::LeftShift)) { Pending.bDashPressed = true; }
+	// the dash: Left Shift, the pad's RB (design 2)
+	if (!bReplayKeys && (WasInputKeyJustPressed(EKeys::LeftShift) || WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder))) { Pending.bDashPressed = true; }
 
 	// ---- astrolabe: hold Tab or the left trigger; then A/D or the stick turns the hour ----
 	Pending.bAstrolabe = bTabDown || LeftTrigger > 0.5f;
@@ -460,48 +461,51 @@ void ASunturnPlayerController::PollInput()
 	const float RawStickX = GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
 	const float RawStickY = GetInputAnalogKeyState(EKeys::Gamepad_LeftY);
 	// Down: the stick within 35 degrees of straight down (tan 35 = 0.70), and at least half way: the core's
-	// function, whose numbers the native tests pin (a 45-degree stick never plants).
+	// function, whose numbers the native tests pin (a 45-degree stick never plants). Up (ruling 5): the mirror cone.
 	const bool bStickDown = st::stick_in_down_cone(RawStickX, RawStickY);
-	// The cap's LB counts only while the astrolabe is not raised (LB turns the sky then).
-	const bool bCapPadAllowed = !Pending.bAstrolabe;
-	// The default keys (docs/handoff/briefs/keys_defaults.md): one hand on W A S D and round it, the other on
-	// the mouse. W jumps too (the lab's jump only: the garden's W stays MoveY above). The vault key (Left Ctrl,
-	// the middle mouse button) is S held with a strike: it holds down and strike while held, and its press is a
-	// strike press. J and K keep working unshown.
+	const bool bStickUp = st::stick_in_down_cone(RawStickX, -RawStickY);
+	// The one layout (REWORK_2026_12.md 2; docs/handoff/briefs/keys_defaults.md): one hand on W A S D and round it, the
+	// other on the mouse. W is "up" and never a jump (ruling 5); Space jumps. The vault key (Left Ctrl, the middle mouse
+	// button) is S held with a strike: it holds down and strike while held, and its press is a strike press. J and K keep
+	// working unshown. The cap is the right mouse button (F is focus now) and the pad's LB (design 2: LB is the cap only).
 	const bool bVaultKeyNow = IsInputKeyDown(EKeys::LeftControl) || IsInputKeyDown(EKeys::MiddleMouseButton);
-	bool bJumpNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || IsInputKeyDown(EKeys::SpaceBar) ||
-		IsInputKeyDown(EKeys::W);
+	bool bJumpNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom) || IsInputKeyDown(EKeys::SpaceBar);
 	bool bStrikeNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Left) || IsInputKeyDown(EKeys::J) ||
 		IsInputKeyDown(EKeys::LeftMouseButton) || bVaultKeyNow;
 	bool bDownNow = bStickDown || IsInputKeyDown(EKeys::S) || bVaultKeyNow;
-	bool bCapNow = (IsInputKeyDown(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) || IsInputKeyDown(EKeys::K) ||
-		IsInputKeyDown(EKeys::RightMouseButton) || IsInputKeyDown(EKeys::F);
-	// Back to the start: pad B as before; on the keyboard R held (the director's stdemo::HoldToFire waits 0.33 s).
-	// E no longer does it in the lab (E stays the garden's interact above).
-	bool bHandsNow = IsInputKeyDown(EKeys::Gamepad_FaceButton_Right);
-	bool bBackKeyNow = IsInputKeyDown(EKeys::R);
+	bool bCapNow = IsInputKeyDown(EKeys::Gamepad_LeftShoulder) || IsInputKeyDown(EKeys::K) || IsInputKeyDown(EKeys::RightMouseButton);
+	// The lab's hands come from a replay of keys only: live, E is a combat chapter's interact and the pause screen's
+	// "Son fenere don" is the old back to the start (the probe builds both); R and pad B are the wave (design 2).
+	bool bHandsNow = false;
 	bool bPadActionPressed = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) ||
-		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) ||
-		(WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) ||
-		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
-	bool bJumpEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) || WasInputKeyJustPressed(EKeys::SpaceBar) ||
-		WasInputKeyJustPressed(EKeys::W);
+		WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) || WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder);
+	bool bJumpEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom) || WasInputKeyJustPressed(EKeys::SpaceBar);
 	bool bStrikeEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left) || WasInputKeyJustPressed(EKeys::J) ||
 		WasInputKeyJustPressed(EKeys::LeftMouseButton) || WasInputKeyJustPressed(EKeys::LeftControl) ||
 		WasInputKeyJustPressed(EKeys::MiddleMouseButton);
-	bool bCapEdge = (WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) && bCapPadAllowed) ||
-		WasInputKeyJustPressed(EKeys::K) || WasInputKeyJustPressed(EKeys::RightMouseButton) ||
-		WasInputKeyJustPressed(EKeys::F);
-	bool bHandsEdge = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
+	bool bCapEdge = WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder) || WasInputKeyJustPressed(EKeys::K) ||
+		WasInputKeyJustPressed(EKeys::RightMouseButton);
+	bool bHandsEdge = false;
+	// The rework's verbs (design 2): up (W, the stick up), focus (F, pad Y held), the wave (R, pad B), Lokum (Q, pad LT),
+	// the forge (U). The trigger and the stick give edges from their last level.
+	const bool bLeftTriggerNow = LeftTrigger > 0.5f;
+	bool bUpNow = IsInputKeyDown(EKeys::W) || bStickUp;
+	bool bUpEdge = WasInputKeyJustPressed(EKeys::W) || (bStickUp && !bStickUpBefore);
+	bool bFocusNow = IsInputKeyDown(EKeys::F) || IsInputKeyDown(EKeys::Gamepad_FaceButton_Top);
+	bool bWaveEdge = WasInputKeyJustPressed(EKeys::R) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
+	bool bLokumEdge = WasInputKeyJustPressed(EKeys::Q) || (bLeftTriggerNow && !bLeftTriggerBefore);
+	bool bForgeEdge = WasInputKeyJustPressed(EKeys::U);
+	bStickUpBefore = bStickUp;
+	bLeftTriggerBefore = bLeftTriggerNow;
 	if (bReplayKeys)
 	{
-		// -SunturnDemoReplayKeys: the recorded levels stand in; edges come from their changes.
+		// -SunturnDemoReplayKeys: the recorded levels stand in; edges come from their changes. The rework's verbs are not
+		// in a replay of keys (a combat record replays without it: docs/handoff/briefs/rework_pc_round1.md).
 		bJumpNow = ReplayKeys.bJump;
 		bStrikeNow = ReplayKeys.bStrike;
 		bDownNow = ReplayKeys.bDown;
 		bCapNow = ReplayKeys.bCap;
 		bHandsNow = ReplayKeys.bHands;
-		bBackKeyNow = false;
 		bJumpEdge = bJumpNow && !bReplayJumpPrev;
 		bStrikeEdge = bStrikeNow && !bReplayStrikePrev;
 		bCapEdge = bCapNow && !bReplayCapPrev;
@@ -511,6 +515,12 @@ void ASunturnPlayerController::PollInput()
 		bReplayStrikePrev = bStrikeNow;
 		bReplayCapPrev = bCapNow;
 		bReplayHandsPrev = bHandsNow;
+		bUpNow = false;
+		bUpEdge = false;
+		bFocusNow = false;
+		bWaveEdge = false;
+		bLokumEdge = false;
+		bForgeEdge = false;
 	}
 	Pending.LabStickX = bReplayKeys ? 0.0f : RawStickX;
 	Pending.LabStickY = bReplayKeys ? 0.0f : RawStickY;
@@ -520,11 +530,17 @@ void ASunturnPlayerController::PollInput()
 	Pending.bDown = bDownNow;
 	Pending.bCapHeld = bCapNow;
 	Pending.bHandsHeld = bHandsNow;
-	Pending.bBackKeyHeld = bBackKeyNow;
+	Pending.bBackKeyHeld = false;
+	Pending.bUpHeld = bUpNow;
+	Pending.bFocusHeld = bFocusNow;
 	if (bJumpEdge) { Pending.bJumpPressed = true; }
 	if (bStrikeEdge) { Pending.bStrikePressed = true; }
 	if (bCapEdge) { Pending.bCapPressed = true; }
 	if (bHandsEdge) { Pending.bHandsPressed = true; }
+	if (bUpEdge) { Pending.bUpPressed = true; }
+	if (bWaveEdge) { Pending.bWavePressed = true; }
+	if (bLokumEdge) { Pending.bLokumCallPressed = true; }
+	if (bForgeEdge) { Pending.bForgePressed = true; }
 	if (bJumpEdge || bStrikeEdge || bCapEdge || bHandsEdge)
 	{
 		Pending.bActionGamepad = bPadActionPressed;
@@ -537,16 +553,22 @@ void ASunturnPlayerController::PollInput()
 		if (WasInputKeyJustPressed(EKeys::Three)) { Pending.MenuChapterChoice = 3; }
 		if (WasInputKeyJustPressed(EKeys::Four))  { Pending.MenuChapterChoice = 4; }
 		if (WasInputKeyJustPressed(EKeys::Five))  { Pending.MenuChapterChoice = 5; }
-		if (WasInputKeyJustPressed(EKeys::T) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) { Pending.bToggleRumblePage = true; }
 		if (WasInputKeyJustPressed(EKeys::Left) || WasInputKeyJustPressed(EKeys::A) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)) { Pending.bNavLeftPressed = true; }
 		if (WasInputKeyJustPressed(EKeys::Right) || WasInputKeyJustPressed(EKeys::D) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)) { Pending.bNavRightPressed = true; }
 		if (WasInputKeyJustPressed(EKeys::Up) || WasInputKeyJustPressed(EKeys::W) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up)) { Pending.bNavUpPressed = true; }
 		if (WasInputKeyJustPressed(EKeys::Down) || WasInputKeyJustPressed(EKeys::S) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)) { Pending.bNavDownPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::Enter) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)) { Pending.bConfirmPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Enter)) { Pending.bConfirmPressed = true; }
 		if (WasInputKeyJustPressed(EKeys::N) || WasInputKeyJustPressed(EKeys::F6)) { Pending.bSwitchChapter = true; }
-		if (WasInputKeyJustPressed(EKeys::B) || WasInputKeyJustPressed(EKeys::Tab)) { Pending.bBookPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::Q) || WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)) { Pending.bLokumCallPressed = true; }
-		if (WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::V)) { Pending.bDioramaPressed = true; }
+		// design 2 (ruling 35): the book is Tab and the pad's View (B as before, unshown); pause is Esc and the pad's Menu;
+		// interact is E and the pad's D-pad up (V as before, unshown); pad B is also "back" on a screen
+		if (WasInputKeyJustPressed(EKeys::B) || WasInputKeyJustPressed(EKeys::Tab) || WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) { Pending.bBookPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)) { Pending.bMenuEscapePressed = true; }
+		if (WasInputKeyJustPressed(EKeys::E) || WasInputKeyJustPressed(EKeys::V) || WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up)) { Pending.bDioramaPressed = true; }
+		if (WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)) { Pending.bPadBackPressed = true; }
+#if !UE_BUILD_SHIPPING
+		// the rumble test page (phase 0): the keyboard's T only, never the pad and never in Shipping (ruling 35)
+		if (WasInputKeyJustPressed(EKeys::T)) { Pending.bToggleRumblePage = true; }
+#endif
 	}
 
 	// ---- shell debug keys (non-shipping builds only: B-002) ----
@@ -691,6 +713,10 @@ FSunturnInput ASunturnPlayerController::ConsumeInput()
 	Pending.bDioramaPressed = false;
 	Pending.bMenuEscapePressed = false;
 	Pending.bDashPressed = false;
+	Pending.bUpPressed = false;
+	Pending.bWavePressed = false;
+	Pending.bForgePressed = false;
+	Pending.bPadBackPressed = false;
 	Pending.MenuChapterChoice = 0;
 	// The latch has been seen once; from now on the key's real level decides.
 	bInteractLatch = false;

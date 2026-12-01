@@ -207,6 +207,40 @@ void ASunturnDirector::BeginPlay()
 			Diagnostics.Warn(FString::Printf(TEXT("-SunturnDemoReplayDelay=%s is not a number"), *ReplayDelayText));
 		}
 	}
+#if !UE_BUILD_SHIPPING
+	// -SunturnReplayStills=<step>:<name>,... (the rework's PC round): during a replay, a still after that many recorded
+	// steps, held and captured as a mark's is, copied to <name>.png (names: A-Z, a-z, 0-9, _)
+	FString StillsText;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnReplayStills="), StillsText))
+	{
+		TArray<FString> Items;
+		StillsText.ParseIntoArray(Items, TEXT(","), true);
+		for (const FString& Item : Items)
+		{
+			TArray<FString> Pair;
+			Item.ParseIntoArray(Pair, TEXT(":"), true);
+			float StepValue = -1.0f;
+			bool bNameOk = Pair.Num() == 2 && !Pair[1].IsEmpty();
+			if (Pair.Num() == 2)
+			{
+				for (const TCHAR Ch : Pair[1])
+				{
+					bNameOk = bNameOk && (FChar::IsAlnum(Ch) || Ch == TEXT('_'));
+				}
+			}
+			if (bNameOk && SunturnFiles::ParseFloat(Pair[0], StepValue) && StepValue >= 0.0f)
+			{
+				ReplayStillSteps.Add(FMath::RoundToInt(StepValue));
+				ReplayStillNames.Add(Pair[1]);
+				Diagnostics.Info(FString::Printf(TEXT("-SunturnReplayStills: a still at step %d as %s.png"), FMath::RoundToInt(StepValue), *Pair[1]));
+			}
+			else
+			{
+				Diagnostics.Warn(FString::Printf(TEXT("-SunturnReplayStills: '%s' ignored (<step>:<name>, the name A-Z, a-z, 0-9, _)"), *Item));
+			}
+		}
+	}
+#endif
 	if ((bForceDemo || bDemoStateGiven || bReplayNameOk) && !bProbeFileGiven)
 	{
 		ProbeFile = TEXT("probe_demo");
@@ -552,7 +586,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 				ProbeFile = NextProbeStem;
 				if (Audio != nullptr)
 				{
-					Audio->PlayOneShot(TEXT("tun_bell_town_quarter"), 0.85f, 1.0f);
+					Audio->PlayOneShot(TEXT("tun_wind_gust_4"), 0.60f, 1.0f);   // ruling 32: the old town bell is retired
 				}
 				ReloadData();
 				Probe.Update(0.0f, FSunturnInput(), Frame);

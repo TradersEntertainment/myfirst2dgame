@@ -17,6 +17,7 @@ import re
 import shutil
 import struct
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -1485,6 +1486,37 @@ class ReworkSetTests(SetupTestBase):
         # the generator's material arrives as the contract's slot (cozykit.parts renames it into the vocabulary)
         self.assertEqual(m["meshes"]["pk_foe_moth_body"]["slots"], ["opaque"])
         self.assertEqual(m["meshes"]["pk_foe_moth_wing_l"]["slots"], ["opaque"])
+        # ruling 30: every part's opaque slot gets its emissive add at import (the factor black at rest; this fake's glTF
+        # instance has no emissive picture parameter, so only the factor is set, and the line says so)
+        for aid in ids:
+            self.assertRegex(log, r"foes emissive add %s: opaque \(EmissiveFactor black\)" % aid)
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"]["pk_foe_moth_body"]["path"])
+        mi = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+        black = mi._vector_params["EmissiveFactor"]
+        self.assertEqual(black, unreal.LinearColor(0.0, 0.0, 0.0, 1.0))
+
+    def test_the_emissive_add_sets_the_white_picture_where_the_instance_has_one(self):
+        """Ruling 30, the other branch: an instance whose parent has the EmissiveTexture parameter gets the engine's white
+        square there (the shell's factor then adds light alone); a missing white square is said in the line."""
+        unreal._Texture2D()._place("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture")
+        lib = unreal.MaterialEditingLibrary
+        before = lib.get_texture_parameter_names
+        lib.get_texture_parameter_names = staticmethod(lambda material: [unreal._Name("BaseColorTexture"), unreal._Name("EmissiveTexture")])
+        try:
+            dst = self.path("SourceAssets", "meshes", "foes")
+            os.makedirs(dst)
+            _write_dummy_glb(os.path.join(dst, "pk_foe_crow_head.glb"), ["opaque", "emit_glow"])
+            m = self.run_setup()
+        finally:
+            lib.get_texture_parameter_names = before
+        log = self.log_text()
+        self.assertRegex(log, r"foes emissive add pk_foe_crow_head: opaque \(EmissiveFactor black, EmissiveTexture white\); "
+                              r"emit_glow \(an emit slot: kept\)")
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"]["pk_foe_crow_head"]["path"])
+        mats = mesh.get_editor_property("static_materials")
+        self.assertIs(mats[0].get_editor_property("material_interface")._texture_params["EmissiveTexture"],
+                      unreal.EditorAssetLibrary.load_asset("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"))
+        self.assertFalse(hasattr(mats[1].get_editor_property("material_interface"), "_vector_params"))
 
     def test_manifest_check_knows_the_new_roots(self):
         man = importlib.import_module("sunturn_setup.manifest")
@@ -1650,6 +1682,128 @@ class BackdropCardTests(SetupTestBase):
         self.assertEqual(cards.use_imported_cards(), 1)
         back = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
         self.assertIs(back, imported)
+
+
+class UnderscoreFolderTests(SetupTestBase):
+    """The PC's phase 1 round (2026-12-01): the setup's discovery walked into the git-ignored raw Tripo folder
+    meshes/tripo_enemies/_raw/<task>/model.glb, logged three "mesh id 'model' appears twice" errors and imported one
+    "model" into Gen/Meshes. A folder whose name starts with "_" (or ".") is never entered: meshes and audio alike (the
+    audio's _archive_storybook holds the retired sounds, docs/audio/TRIAGE.md)."""
+
+    def _raw_round(self):
+        for task in ("a1b2", "c3d4", "e5f6", "g7h8"):
+            folder = self.path("SourceAssets", "meshes", "tripo_enemies", "_raw", task)
+            os.makedirs(folder)
+            _write_dummy_glb(os.path.join(folder, "model.glb"), ["tripo_material_0"])
+        tools = self.path("SourceAssets", "meshes", "tripo_enemies", "_tools")
+        os.makedirs(tools)
+        _write_dummy_glb(os.path.join(tools, "helper_preview.glb"), ["opaque"])
+        archive = self.path("SourceAssets", "audio", "_archive_storybook", "sfx")
+        os.makedirs(archive)
+        with open(os.path.join(archive, "sfx_cmn_hop.wav"), "wb") as fh:
+            fh.write(b"RIFF....WAVEfmt retired")
+
+    def test_scan_skips_underscore_folders(self):
+        self._raw_round()
+        scan = importlib.import_module("sunturn_setup.scan")
+        log = importlib.import_module("sunturn_setup.log").LOG
+        paths = self.cfg.Paths(self.project, self.path("Saved"), self.path("Saved", "Logs"))
+        files, errors = scan.scan_sources(paths, log)
+        ids = sorted(f.id for f in files)
+        self.assertEqual(errors, [])
+        self.assertNotIn("model", ids)
+        self.assertNotIn("helper_preview", ids)
+        self.assertNotIn("sfx_cmn_hop", ids)
+        self.assertEqual(sorted(f.id for f in files if f.kind == "mesh"), self.mesh_ids)
+
+    def test_setup_run_skips_underscore_folders(self):
+        self._raw_round()
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(self.summary(), (len(self.mesh_ids), len(self.audio_ids), 0))
+        log = self.log_text()
+        self.assertNotIn("appears twice", log)
+        self.assertFalse(any("/model" in p for p in SIM.assets if p.startswith("/Game/Sunturn/Gen/Meshes/")))
+
+
+class UseEnemiesTests(unittest.TestCase):
+    """The packaging guard for the four combat creatures' parts (the owner's order: use_enemies.py --check beside
+    use_hero_buildings.py and use_npcs.py; Paketle.bat runs it before packaging): 0 errors when every part of the moth, the
+    beetle, the crow and keeper I is in gen_manifest.json under /Game/Sunturn/Gen/Foes/<id>/ and on disk; a clear Turkish
+    line (and exit 2) when one is not."""
+
+    TOOL = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "tripo_enemies", "_tools", "use_enemies.py")
+    PARTS = ("pk_foe_moth_body", "pk_foe_moth_wing_l", "pk_foe_moth_wing_r", "pk_foe_beetle_body", "pk_foe_beetle_claw_l",
+             "pk_foe_beetle_claw_r", "pk_foe_beetle_legs_l", "pk_foe_beetle_legs_r", "pk_foe_crow_body", "pk_foe_crow_wing_l",
+             "pk_foe_crow_wing_r", "pk_foe_crow_head", "pk_keeper1_body", "pk_keeper1_head", "pk_keeper1_arm_r",
+             "pk_keeper1_arm_l", "pk_keeper1_cloak")
+
+    def setUp(self):
+        os.makedirs(SCRATCH, exist_ok=True)
+        self.tmp = tempfile.mkdtemp(prefix="e_", dir=SCRATCH)
+        self.project = os.path.join(self.tmp, "Sunturn")
+        tools = os.path.join(self.project, "SourceAssets", "meshes", "tripo_enemies", "_tools")
+        os.makedirs(tools)
+        shutil.copyfile(self.TOOL, os.path.join(tools, "use_enemies.py"))
+        self.tool = os.path.join(tools, "use_enemies.py")
+        os.makedirs(os.path.join(self.project, "Content", "Sunturn", "Data"))
+        os.makedirs(os.path.join(self.project, "SourceAssets", "meshes", "foes"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _place(self, part, split=True, imported=True, listed=True):
+        if split:
+            with open(os.path.join(self.project, "SourceAssets", "meshes", "foes", part + ".glb"), "wb") as fh:
+                fh.write(b"glTF")
+        path = "/Game/Sunturn/Gen/Foes/%s/%s.%s" % (part, part, part)
+        if imported:
+            folder = os.path.join(self.project, "Content", "Sunturn", "Gen", "Foes", part)
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, part + ".uasset"), "wb") as fh:
+                fh.write(b"uasset")
+        return (part, {"path": path, "slots": ["opaque"], "bounds_cm": [0, 0, 0, 1, 1, 1]}) if listed else None
+
+    def _run(self, entries):
+        man = {"version": 1, "meshes": dict(e for e in entries if e is not None), "audio": {}, "enhancements": {}, "errors": []}
+        with io.open(os.path.join(self.project, "Content", "Sunturn", "Data", "gen_manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(man, fh)
+        r = subprocess.run([sys.executable, "-I", self.tool, "--check"], capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    def test_every_part_in_place(self):
+        rc, out = self._run([self._place(p) for p in self.PARTS])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("17 creature parts checked", out)
+        self.assertIn("0 errors", out)
+
+    def test_a_part_not_imported_or_not_split(self):
+        entries = [self._place(p) for p in self.PARTS[1:-1]]
+        entries.append(self._place(self.PARTS[0], listed=False))                         # split, not imported
+        entries.append(self._place(self.PARTS[-1], split=False, imported=False, listed=False))   # not split at all
+        rc, out = self._run(entries)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("HATA pk_foe_moth_body: oyunun listesinde yok: editor kurulumunu bir kez calistirin", out)
+        self.assertIn("HATA pk_keeper1_cloak: henuz parcalara bolunmedi (pk_boss_warden, tur keeper1)", out)
+        self.assertIn("2 / 17 yaratik parcasi", out)
+
+    def test_a_part_listed_elsewhere_or_not_on_disk(self):
+        entries = [self._place(p) for p in self.PARTS[2:]]
+        wrong = self._place(self.PARTS[0])
+        entries.append((wrong[0], {"path": "/Game/Sunturn/Gen/Meshes/x/x.x", "slots": [], "bounds_cm": [0, 0, 0, 1, 1, 1]}))
+        entries.append(self._place(self.PARTS[1], imported=False))
+        rc, out = self._run(entries)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("pk_foe_moth_body: yanlis yeri gosteriyor", out)
+        self.assertIn("pk_foe_moth_wing_l: parcanin dosyasi diskte yok", out)
+
+    def test_no_manifest_is_a_file_error(self):
+        r = subprocess.run([sys.executable, "-I", self.tool, "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gen_manifest.json okunamadi", r.stdout)
 
 
 class StaticChecks(unittest.TestCase):

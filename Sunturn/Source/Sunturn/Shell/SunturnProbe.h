@@ -17,6 +17,7 @@
 #include "Shell/Demo/st_demo_replay.h"   // its replay records (no Unreal headers)
 #include "Shell/Demo/st_feel_lab.h"      // the feel lab strip, phase A (no Unreal headers)
 #include "Shell/Demo/st_lab_wear.h"      // body stage 2: which figure the lab wears (no Unreal headers)
+#include "Shell/Demo/st_play_view.h"     // the rework: what the shell draws of a combat chapter (no Unreal headers)
 
 class FSunturnDiagnostics;
 class USunturnAssetLibrary;
@@ -301,6 +302,22 @@ private:
 	void BuildFeelFinaleUi(TArray<FSunturnUiCmd>& Ui) const;
 	void AddDemoPart(const FSunturnDemoPart& Part, int32 Id, const FSunturnVecS& Origin, float PartFacing, float Weight,
 		float Kneel, TArray<FSunturnDynamicState>& Out) const;
+	// ---- the rework: a combat chapter's fight on the screen (SunturnProbeCombat.cpp; the integration's engineer C) ----
+	bool IsFeelCombat() const;                       // a combat chapter whose fight has begun (the lab's switch is on)
+	void LoadFeelCombatData(FSunturnDiagnostics& Diag);   // combat.json and gear.json into the lab; the gear from the file
+	void StartFeelCombat(FSunturnDiagnostics& Diag);      // after the lab's init: her gear into the lab, the log
+	void PlaceFeelCombat(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag);   // which combat meshes are imported
+	void UpdateFeelCombat(bool bLive);               // after the lab's step(s): sounds, E's talk and room, the bell, saving
+	void DrawFeelCombat(FSunturnFrame& Out);         // the fight's parts, glows and lights (stdemo::play_view)
+	void BuildFeelCombatHeader(TArray<FSunturnUiCmd>& Ui) const;   // ruling 22: flames and energy; lamps; the staff
+	void BuildFeelCombatHud(TArray<FSunturnUiCmd>& Ui) const;      // the keeper's bars, the prompts, the help strip
+	void BuildFeelForgeUi(TArray<FSunturnUiCmd>& Ui) const;        // the forge's page (the menus' pattern)
+	void BuildFeelCombatCurtain(TArray<FSunturnUiCmd>& Ui) const;  // ruling 34: her light out, the chapter kept
+	void BuildFeelPauseHelp(TArray<FSunturnUiCmd>& Ui) const;      // ruling 22: every verb's keys on the pause screen
+	void SaveFeelGear();                             // the gear's section of Saved/SunturnProgress.json (never in a replay)
+	bool WriteFeelProgressText(const FString& Text) const;   // the progress file through a temp file and a rename
+	bool IsFeelForgeHere() const;                    // U (or Tab) opens the forge's page where she stands
+	bool IsFeelChapterDone() const;                  // ruling 16: a combat chapter's tower lamp after its keeper; else every lamp
 
 	// ---- scene description (from probe.json) ----
 	TArray<FSunturnPlacement> Statics;
@@ -408,7 +425,6 @@ private:
 	int32 FeelBellCycle = 0;                         // cycles bronze bell strikes 1..3
 	bool bFeelStaffMesh = false;                     // true when pk_staff_r3 is listed in gen_manifest.json
 	stdemo::StickShaper FeelStick;       // ACTION 2.2: circular deadzone 0.30, length clamp, blowback filter
-	stdemo::HoldToFire FeelBackHold;     // keys_defaults: R held 0.33 s = back to the start (the lab's hands press)
 	stdemo::FeelRecorder FeelSession;    // the owner's session, written to Saved/ every 10 s
 	bool bFeelRecording = false;
 	FString FeelSessionPath;
@@ -489,6 +505,7 @@ private:
 		bool bSanctuaryRung = false;
 		float BridgeLight = 0.0f;        // v1.0: the bridge rises after the Memory Bell (0 .. 1)
 		bool bBridgeWakePending = false; // the bridge woke while she was inside: sparks when she steps out
+		bool bDungeon = false;           // the integration: its door leads to the chapter's memory dungeon (the lab's region)
 		float BellSwingAmp = 0.0f;       // live damped pendulum swing (deg) when Memory Bell is rung
 		float BellSwingPhase = 0.0f;
 		FString AssetPrefix;             // e.g. "pk_dio_ege" -> _L, _R, _in
@@ -588,4 +605,19 @@ private:
 	float FinaleMeetZ = 8.0f;
 	float ForcedFinaleTime = -1.0f;
 	float ForcedStartX = -1.0e9f;        // -SunturnStartX (non-shipping): her start x on this chapter's ground
+
+	// ---- the rework: a combat chapter's fight (SunturnProbeCombat.cpp) ----
+	stdemo::PlayView FeelPlayView;       // this frame's view of the fight (parts, glows, lights, the HUD's numbers)
+	st::Gear FeelGear;                   // what she owns: the progress file's "gear" (8.4), kept across chapters
+	bool bFeelGearLoaded = false;        // read once a session (a broken or missing file: a fresh start, one log line)
+	uint64 FeelGearSavedDigest = 0;      // st::gear_digest of what the file holds (a change is saved at once)
+	TSet<FString> FeelCombatMeshes;      // the combat asset ids gen_manifest.json lists (decided in PlaceFeelCombat)
+	TSet<FString> FeelStandinLogged;     // the missing ones already named in the log as stand-ins
+	bool bFeelCombatMeshesKnown = false;
+	bool bFeelBackRequest = false;       // the pause screen's "Son fenere don" (the next lab step's back / hands press)
+	bool bFeelForgeRequest = false;      // Tab where U opens the forge (the next lab step's forge press)
+	stdemo::PlayLokumPose FeelLokumPoseBefore = stdemo::PlayLokumPose::Hidden;   // his sounds come from his pose's changes
+	int32 FeelCombatDroppedLogged = 0;   // view.dropped already logged (never a silent cap)
+	int32 FeelCombatBellCycle = 0;       // the struck bells' round robin (Lokum's bell, lower)
+	float FeelSparkSoundCooldown = 0.0f; // gathered sparks: one soft pickup at most every 0.12 s
 };

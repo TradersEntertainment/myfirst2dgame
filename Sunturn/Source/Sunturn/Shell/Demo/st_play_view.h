@@ -279,4 +279,12 @@ std::string_view play_keeper_part_asset(std::int32_t keeper, std::int32_t part);
 std::string_view play_part_role_name(PlayPartRole r);
 std::string_view play_lokum_pose_name(PlayLokumPose p);
 
+// The stand-in box of an asset this view emits (engineer C: metres, in the part's own frame about its pivot, before
+// PlayPart::scale; x toward its head, y up, z away from the camera): what the shell draws in grey, named in its log as a
+// stand-in, while the generated piece is not imported (design 12: never a glowing sphere). The creatures' from the parts
+// specs' sizes (keeper n at its height in the data), the props' and the solid projectiles' from their sidecars
+// (native/demo/draw_play.py draws the same boxes). False: not an asset of this view, or an effect of light (the slash arc,
+// the shock ring, the sun crescent: a missing light effect is not drawn at all).
+bool play_part_box(const st::CombatData& d, std::string_view asset, st::Vec3& lo, st::Vec3& hi);
+
 }  // namespace stdemo

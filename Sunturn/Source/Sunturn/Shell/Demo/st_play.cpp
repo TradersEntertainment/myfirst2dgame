@@ -1819,6 +1819,31 @@ std::string_view play_geometry_kind_name(PlayGeometryKind k) {
     return "?";
 }
 
+void play_report_merge(PlayStepReport& into, const PlayStepReport& step) {
+    into.held = into.held || step.held;
+    into.frozen = into.frozen || step.frozen;
+    into.world_step = into.world_step || step.world_step;
+    if (step.interact != PlayInteract::None) {
+        into.interact = step.interact;
+        into.interact_subject = step.interact_subject;
+    }
+    into.talk = into.talk || step.talk;
+    if (step.room) {
+        into.room = true;
+        into.room_seam = step.room_seam;
+    }
+    into.forge_opened = into.forge_opened || step.forge_opened;
+    if (step.forge_action != st::ForgeAction::None) into.forge_action = step.forge_action;
+    into.gear_changed = into.gear_changed || step.gear_changed;
+    into.woke = into.woke || step.woke;
+    into.back = into.back || step.back;
+    if (step.region_from >= 0 && into.region_from < 0) into.region_from = step.region_from;   // where the frame began
+    if (step.region_to >= 0) into.region_to = step.region_to;                                 // where it ended
+    if (step.bell_rung >= 0) into.bell_rung = step.bell_rung;
+    if (step.bell_waits >= 0) into.bell_waits = step.bell_waits;
+    if (step.charm_found >= 0) into.charm_found = step.charm_found;
+}
+
 std::string_view play_interact_name(PlayInteract i) {
     switch (i) {
         case PlayInteract::None: return "none";

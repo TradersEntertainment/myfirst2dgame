@@ -69,11 +69,11 @@ namespace
 		{ 1, TEXT("G\u00DCND\u00D6ND\u00DC"), TEXT("SUNTURN") },
 		{ 2, TEXT("Zaman, kay\u0131p ve b\u0131rakmak \u00FCzerine bir yolculuk"), TEXT("A journey about time, loss and letting go") },
 		{ 0, TEXT(""), TEXT("") },
-		{ 3, TEXT("Saatli\u2019den Kuzey\u2019e"), TEXT("From Saatli to the North") },
+		{ 3, TEXT("Saatli'den Kuzey'e"), TEXT("From Saatli to the North") },
 		{ 4, TEXT("Lale"), TEXT("Lale") },
 		{ 4, TEXT("Sabri Efendi, an\u0131larda"), TEXT("Sabri Efendi, in memory") },
 		{ 4, TEXT("Lokum, kaplumba\u011Fa"), TEXT("Lokum, the tortoise") },
-		{ 4, TEXT("Rahmi Usta  \u00B7  H\u0131d\u0131r  \u00B7  Sh\u014Dkei  \u00B7  Marenka  \u00B7  Signe"), TEXT("Rahmi Usta  \u00B7  H\u0131d\u0131r  \u00B7  Sh\u014Dkei  \u00B7  Marenka  \u00B7  Signe") },
+		{ 4, TEXT("Rahmi Usta  \u00B7  H\u0131d\u0131r  \u00B7  Shokei  \u00B7  Marenka  \u00B7  Signe"), TEXT("Rahmi Usta  \u00B7  H\u0131d\u0131r  \u00B7  Shokei  \u00B7  Marenka  \u00B7  Signe") },
 		{ 0, TEXT(""), TEXT("") },
 		{ 3, TEXT("Be\u015F \u00DClke"), TEXT("Five Countries") },
 		{ 4, TEXT("Saatli, Ege K\u0131y\u0131s\u0131  \u00B7  Kapadokya  \u00B7  Kyoto  \u00B7  Prag  \u00B7  Kuzey"), TEXT("Saatli on the Aegean  \u00B7  Cappadocia  \u00B7  Kyoto  \u00B7  Prague  \u00B7  The North") },
@@ -84,12 +84,12 @@ namespace
 		{ 4, TEXT("Sesler ve m\u00FCzik ElevenLabs ile \u00FCretildi, d\u00FCzenlendi"), TEXT("Sound and music generated with ElevenLabs, then edited") },
 		{ 4, TEXT("Yaz\u0131 tipleri: Cormorant Garamond, Nunito, Patrick Hand (SIL OFL 1.1)"), TEXT("Typefaces: Cormorant Garamond, Nunito, Patrick Hand (SIL OFL 1.1)") },
 		{ 0, TEXT(""), TEXT("") },
-		{ 5, TEXT("Unreal Engine, Epic Games, Inc.\u2019in ticari markas\u0131d\u0131r."), TEXT("Unreal Engine is a trademark of Epic Games, Inc.") },
+		{ 5, TEXT("Unreal Engine, Epic Games, Inc.'in ticari markas\u0131d\u0131r."), TEXT("Unreal Engine is a trademark of Epic Games, Inc.") },
 		{ 5, TEXT("Lisans ayr\u0131nt\u0131lar\u0131: oyun klas\u00F6r\u00FCndeki THIRD_PARTY.txt"), TEXT("Licence details: THIRD_PARTY.txt in the game folder") },
 		{ 0, TEXT(""), TEXT("") },
 		{ 0, TEXT(""), TEXT("") },
 		{ 3, TEXT("Oynad\u0131\u011F\u0131n i\u00E7in te\u015Fekk\u00FCrler."), TEXT("Thank you for playing.") },
-		{ 6, TEXT("Saatli\u2019de saat yine i\u015Fliyor."), TEXT("In Saatli, the clock is running again.") },
+		{ 6, TEXT("Saatli'de saat yine i\u015Fliyor."), TEXT("In Saatli, the clock is running again.") },
 	};
 	const int32 FinRowCount = int32(sizeof(FinRows) / sizeof(FinRows[0]));
 
@@ -261,7 +261,7 @@ void FSunturnProbe::UpdateFeelFinale(float Dt, const FSunturnInput& Input)
 		if (FinaleTime < FinCreditsStart)
 		{
 			FinaleTime = FinCreditsStart;
-			AddFeelUiCue(TEXT("ui_page_turn"), 0.45f, 0.95f);
+			AddFeelUiCue(TEXT("sfx_cmn_page_turn"), 0.45f, 0.95f);
 		}
 		else
 		{
@@ -273,14 +273,13 @@ void FSunturnProbe::UpdateFeelFinale(float Dt, const FSunturnInput& Input)
 	if (FinaleCueStage == 0 && FinaleTime >= FinLightsStart)
 	{
 		FinaleCueStage = 1;
-		AddFeelUiCue(TEXT("tun_chime_glass_g5"), 0.40f, 0.85f);
+		AddFeelUiCue(TEXT("tun_wind_gust_1"), 0.40f, 0.85f);   // ruling 32: the glass chime is retired
 	}
 	if (FinaleCueStage == 1 && FinaleTime >= FinLightsMeet)
 	{
 		FinaleCueStage = 2;
-		AddFeelUiCue(TEXT("tun_bell_bronze_strike_1"), 0.95f, 0.80f);
-		AddFeelUiCue(TEXT("tun_lens_caught"), 0.80f, 0.95f);
-		AddFeelUiCue(TEXT("tun_chime_glass_c6"), 0.55f, 1.00f);
+		AddFeelUiCue(TEXT("tun_bell_lokum_4"), 0.95f, 0.50f);   // the theme's bells will take this (GAP_PLAN)
+		AddFeelUiCue(TEXT("tun_clock_tick"), 0.60f, 0.90f);
 	}
 	if (FinaleCueStage == 2 && FinaleTime >= FinLineIn)
 	{

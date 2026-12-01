@@ -66,6 +66,14 @@ PROPS_SETS = ("props",)
 # pk_foe_<kind>_<part> and pk_keeper<n>_<part>, set "foes"): cooked like the rest of Gen, never into Gen/Meshes.
 FOES_ROOT = GEN_ROOT + "/Foes"
 FOES_SETS = ("foes",)
+# Ruling 30: every foe or keeper part's opaque slot gets an emissive add at import (cards._foe_emissive_add): the glTF
+# material instance's emissive factor set to black and its emissive picture to the engine's white square, so the shell's
+# dynamic instance lights the part by the factor alone (the hit's flash, the elders' tint). The names are the glTF
+# importer's (EmissiveFactor is VERIFIED by round 5's cards; EmissiveTexture is UNSURE: the PC round's log line says
+# whether the instance has it); the white square is an engine texture (UNSURE path; a missing one is logged).
+FOES_EMISSIVE_FACTOR = "EmissiveFactor"
+FOES_EMISSIVE_TEXTURE = "EmissiveTexture"
+FOES_EMISSIVE_WHITE = "/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"
 # set folders -> their content root, for every set that is not imported into MESH_ROOT
 SET_ROOTS = (
     (BACKDROP_SETS, BACKDROP_ROOT),

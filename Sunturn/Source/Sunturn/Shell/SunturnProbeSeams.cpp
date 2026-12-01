@@ -147,14 +147,13 @@ void FSunturnProbe::OnFeelBellRung(float X, float Y)
 	FeelBellEchoPos = FSunturnVecS(X, Y, 0.0f);
 	if (bFresh)
 	{
-		AddFeelUiCue(TEXT("tun_incense_chime_e6"), 0.50f, 1.0f);
-		AddFeelUiCue(TEXT("tun_chime_glass_g5"), 0.42f, 0.90f);
+		AddFeelUiCue(TEXT("tun_wind_gust_1"), 0.42f, 0.90f);   // ruling 32: the incense and glass chimes are retired
 	}
 	if (!bBellEchoWhispered)
 	{
 		bBellEchoWhispered = true;
 		FeelWhisperText = TEXT("\u00C7an\u0131n yank\u0131s\u0131 soka\u011Fa yay\u0131ld\u0131 \u2014 her fener bekledi\u011Fi saatin rengiyle parl\u0131yor.");
-		FeelWhisperTextEn = TEXT("The bell\u2019s echo runs down the street \u2014 each lamp glows the colour of the hour it waits for.");
+		FeelWhisperTextEn = TEXT("The bell's echo runs down the street \u2014 each lamp glows the colour of the hour it waits for.");
 		FeelWhisperMax = 6.0f;
 		FeelWhisperTimer = 6.0f;
 	}
@@ -164,23 +163,32 @@ void FSunturnProbe::UpdateFeelSeams(float Dt)
 {
 	SeamTime += Dt;
 
-	// ---- II: the warm column (never in a replay: the lab then steps exactly as it was recorded) ----
-	const bool bUpdraft = (FeelChapter == 2) && !bReplayStarted && !bReplayLoaded && FeelUiMode == 0 && FeelDepthLayer == 0
+	// ---- II: the warm column. Ruling 28 (the integration): a chapter that carries its column in its data
+	// ("updrafts": stdemo::PlayChapter::updrafts) has the lab step it, live and in a replay alike, recorded and in the
+	// digest; the shell then only shows it (its whisper and embers read the data's column). A chapter file without it
+	// keeps v1.0's live column (never in a replay: the lab then steps exactly as it was recorded).
+	const std::vector<st::ArenaUpdraft>& DataColumns = FeelLab.strip().play.updrafts;
+	const bool bDataColumn = (FeelChapter == 2) && !DataColumns.empty();
+	const bool bLiveColumn = (FeelChapter == 2) && !bDataColumn && !bReplayStarted && !bReplayLoaded && FeelUiMode == 0 && FeelDepthLayer == 0
 		&& !bFinaleActive && !bNpcTalkOpen;
-	FeelLab.set_updraft(bUpdraft, UpdraftX0, UpdraftX1, UpdraftTopY, UpdraftUpSpeed, UpdraftAccel);
+	FeelLab.set_updraft(bLiveColumn, UpdraftX0, UpdraftX1, UpdraftTopY, UpdraftUpSpeed, UpdraftAccel);
+	const bool bUpdraft = bLiveColumn || (bDataColumn && FeelUiMode == 0 && FeelDepthLayer == 0 && !bFinaleActive);
 	if (bUpdraft)
 	{
+		const float ColumnX0 = bDataColumn ? DataColumns[0].x0 : UpdraftX0;
+		const float ColumnX1 = bDataColumn ? DataColumns[0].x1 : UpdraftX1;
+		const float ColumnTop = bDataColumn ? DataColumns[0].top_y : UpdraftTopY;
 		const float Bx = FeelLab.body().pos.x;
 		const float By = FeelLab.body().pos.y;
-		const bool bIn = FeelLab.body().phase == st::BodyPhase::Airborne && Bx > UpdraftX0 && Bx < UpdraftX1 && By < UpdraftTopY;
+		const bool bIn = FeelLab.body().phase == st::BodyPhase::Airborne && Bx > ColumnX0 && Bx < ColumnX1 && By < ColumnTop;
 		if (bIn && !bUpdraftWasIn)
 		{
 			AddFeelUiCue(TEXT("tun_wind_gust_2"), 0.62f, 0.78f);
 			if (!bUpdraftWhispered)
 			{
 				bUpdraftWhispered = true;
-				FeelWhisperText = TEXT("Vadiden \u0131l\u0131k bir hava y\u00FCkseliyor \u2014 H\u0131d\u0131r\u2019\u0131n balonlar\u0131n\u0131 kald\u0131ran sabah r\u00FCzg\u00E2r\u0131.");
-				FeelWhisperTextEn = TEXT("Warm air rises from the valley \u2014 the morning wind that lifted H\u0131d\u0131r\u2019s balloons.");
+				FeelWhisperText = TEXT("Vadiden \u0131l\u0131k bir hava y\u00FCkseliyor \u2014 H\u0131d\u0131r'\u0131n balonlar\u0131n\u0131 kald\u0131ran sabah r\u00FCzg\u00E2r\u0131.");
+				FeelWhisperTextEn = TEXT("Warm air rises from the valley \u2014 the morning wind that lifted H\u0131d\u0131r's balloons.");
 				FeelWhisperMax = 5.5f;
 				FeelWhisperTimer = 5.5f;
 			}
@@ -221,8 +229,7 @@ void FSunturnProbe::UpdateFeelSeams(float Dt)
 			static const float StrikeAt[3] = { 0.5f, 1.7f, 2.9f };
 			while (PragueChimeStrikes < 3 && PragueChimeTime >= StrikeAt[PragueChimeStrikes])
 			{
-				AddFeelUiCue(TEXT("tun_bell_bronze_strike_1"), 0.95f, 0.72f + 0.04f * float(PragueChimeStrikes));
-				AddFeelUiCue(TEXT("tun_chime_glass_c6"), 0.34f, 0.50f);
+				AddFeelUiCue(TEXT("tun_bell_lokum_4"), 0.95f, 0.40f + 0.03f * float(PragueChimeStrikes));
 				++PragueChimeStrikes;
 			}
 		}
@@ -237,11 +244,9 @@ void FSunturnProbe::UpdateFeelSeams(float Dt)
 		{
 			bAuroraOn = true;
 			AuroraTime = bForcedSeamFx ? 6.0f : 0.0f;
-			AddFeelUiCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.80f, 0.80f);
-			AddFeelUiCue(TEXT("tun_chime_glass_c6"), 0.55f, 0.75f);
-			AddFeelUiCue(TEXT("tun_lens_caught"), 0.70f, 0.90f);
-			FeelWhisperText = TEXT("Signe\u2019nin feneri yand\u0131 \u2014 kuzey \u0131\u015F\u0131klar\u0131 bat\u0131ya, Saatli\u2019ye do\u011Fru e\u011Filiyor.");
-			FeelWhisperTextEn = TEXT("Signe\u2019s lamp is lit \u2014 the northern lights bend west, toward Saatli.");
+			AddFeelUiCue(TEXT("tun_wind_gust_4"), 0.70f, 0.70f);
+			FeelWhisperText = TEXT("Signe'nin feneri yand\u0131 \u2014 kuzey \u0131\u015F\u0131klar\u0131 bat\u0131ya, Saatli'ye do\u011Fru e\u011Filiyor.");
+			FeelWhisperTextEn = TEXT("Signe's lamp is lit \u2014 the northern lights bend west, toward Saatli.");
 			FeelWhisperMax = 6.5f;
 			FeelWhisperTimer = 6.5f;
 		}
@@ -273,9 +278,13 @@ void FSunturnProbe::DrawFeelSeams(FSunturnFrame& Out)
 	const float CamY = FeelLab.camera().target.y;
 
 	// ---- II: embers riding the warm column, a faint heat shimmer, a low warm light in the gully ----
-	if (FeelChapter == 2 && FMath::Abs(CamX - 0.5f * (UpdraftX0 + UpdraftX1)) < 24.0f && !bFinaleActive)
+	// (the chapter's column when its data carries one: ruling 28)
+	const bool bColumnData = !FeelLab.strip().play.updrafts.empty();
+	const float ColumnX0 = bColumnData ? FeelLab.strip().play.updrafts[0].x0 : UpdraftX0;
+	const float ColumnX1 = bColumnData ? FeelLab.strip().play.updrafts[0].x1 : UpdraftX1;
+	if (FeelChapter == 2 && FMath::Abs(CamX - 0.5f * (ColumnX0 + ColumnX1)) < 24.0f && !bFinaleActive)
 	{
-		const float Cx = 0.5f * (UpdraftX0 + UpdraftX1);
+		const float Cx = 0.5f * (ColumnX0 + ColumnX1);
 		FSunturnMoteGroup& Embers = DemoMotes[0];
 		Embers.Color = FLinearColor(1.00f, 0.46f, 0.12f);
 		Embers.Intensity = 16.0f;
@@ -285,7 +294,7 @@ void FSunturnProbe::DrawFeelSeams(FSunturnFrame& Out)
 			const float Phase = std::fmod(SeamTime / Life + SeamHash(I, 2), 1.0f);
 			const float Y = -1.9f + Phase * 6.6f;
 			const float Sway = 0.20f * std::sin(SeamTime * (1.2f + SeamHash(I, 3)) + 6.2832f * SeamHash(I, 4));
-			const float X = FMath::Lerp(UpdraftX0 + 0.15f, UpdraftX1 - 0.15f, SeamHash(I, 5)) + Sway;
+			const float X = FMath::Lerp(ColumnX0 + 0.15f, ColumnX1 - 0.15f, SeamHash(I, 5)) + Sway;
 			const float Z = FMath::Lerp(-0.45f, 0.85f, SeamHash(I, 6));
 			const float Fade = std::sin(Phase * PI);
 			Embers.Pos.Add(FSunturnVecS(X, Y, Z));

@@ -11,10 +11,12 @@
 // real keys are read, so everything after the key read runs the real path.
 //
 // Feel lab (docs/handoff/briefs/feel_lab.md, phases 0 and A):
-//   - input: the lab's fields of FSunturnInput (jump, strike, down, cap, hands, presets 1-3, the rumble
-//     page key and the page's navigation edges; ACTION 2.2) are polled here too;
-//     the default keys (docs/handoff/briefs/keys_defaults.md): W also jumps, Left Ctrl / the middle mouse button
-//     is the one-key vault (down + strike), R held is back to the start (bBackKeyHeld; E no longer in the lab);
+//   - input: the lab's fields of FSunturnInput (jump, strike, down, cap, up, the dash, focus, the wave, Lokum, the
+//     forge, interact, the menus' edges; ACTION 2.2) are polled here too, in the one layout of
+//     docs/design/REWORK_2026_12.md 2 (rulings 5, 6, 35): W is "up" and never a jump, Space jumps, Left Shift / RB dash,
+//     the right mouse button / LB cap, F / Y focus, R / B the wave, Q / LT Lokum, E / D-pad up interact, U the forge,
+//     Tab / View the book, Esc / Menu pause; Left Ctrl / the middle mouse button is the one-key vault (down + strike);
+//     the rumble test page is T only, outside Shipping;
 //   - rumble: SetMotorLevels(Low, High) once per frame and StopMotors(). The force-feedback call is chosen
 //     at compile time by a C++20 requires-check (TECH_SPEC 9.6) between two UNVERIFIED candidates:
 //     (a) APlayerController::PlayDynamicForceFeedback (native overload, two handles), (b) the platform
@@ -120,6 +122,8 @@ private:
 	bool bReplayStrikePrev = false;
 	bool bReplayCapPrev = false;
 	bool bReplayHandsPrev = false;
+	bool bStickUpBefore = false;    // the rework (design 2): the stick's up cone and the left trigger at the last poll
+	bool bLeftTriggerBefore = false; // (their edges are "up" pressed and Lokum)
 
 	// ---- rumble ----
 	uint64 RumbleLowHandle = 0;     // candidate (a): the action on the large motors (0: none)

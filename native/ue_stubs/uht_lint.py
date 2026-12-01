@@ -30,6 +30,13 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   facts-evidence     every build-evidence line in docs/ue_api_facts.json ("... commit <hash>, Shell/<file>:<line>")
                      is true in git history: that line of that commit holds the member's name (check_evidence.py).
                      A commit that is not in this repository is a WARN; outside a git checkout the check is skipped.
+  retired-sound      every sound id a shell .cpp names (TEXT("sfx_...") and the tun_, ui_, amb_, mus_, loop_, fol_ ids)
+                     is an active entry of Sunturn/SourceAssets/audio/audio_manifest.json, never a retired or held
+                     one (docs/design/REWORK_2026_12.md ruling 32; docs/audio/TRIAGE.md). A variant id "<base>_NN"
+                     counts by its base.
+  glyph              the player's text keeps the owner's glyph rule (ruling 36): a TEXT("...") literal of a shell .cpp
+                     escapes only Turkish and English Latin letters and the middle dot, the em dash, the ellipsis and
+                     the curly double quotes (the files are ASCII: every other letter is written as a backslash-u escape).
   name-collision     our members / locals / parameters must not reuse a member name of an engine
                      base class (MSVC C4458/C4456 are errors in Unreal; UHT rejects a UPROPERTY that
                      shadows an inherited one). Names come from Epic's Python reference pages, cached in
@@ -674,8 +681,47 @@ class Lint:
                     self.flag_name(cpp, body_start_line + off, ident, "local in %s::%s" % (cname, m.group(1)), inherited)
 
     # ------------------------------------------------------------------------------------------
+    # ------------------------------------------------------------------------------------------
+    SOUND_RE = re.compile(r'TEXT\("((?:sfx|tun|ui|amb|mus|loop|fol)_[a-z0-9_]+)"\)')
+    TEXT_RE = re.compile(r'TEXT\("((?:\\.|[^"\\])*)"\)')
+    # ruling 36: Turkish and English Latin (ASCII; c g i I o s u with their marks; a i u with a circumflex) and
+    # the middle dot, the em dash, the ellipsis and the curly double quotes
+    GLYPHS = set(range(0x20, 0x7F)) | {0xE7, 0xC7, 0x11F, 0x11E, 0x131, 0x130, 0xF6, 0xD6, 0x15F, 0x15E, 0xFC, 0xDC,
+                                       0xE2, 0xC2, 0xEE, 0xCE, 0xFB, 0xDB, 0xB7, 0x2014, 0x2026, 0x201C, 0x201D}
+
+    def check_sounds(self):
+        path = os.path.join(self.repo, "Sunturn", "SourceAssets", "audio", "audio_manifest.json")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                manifest = json.load(fh)
+        except (OSError, ValueError) as e:
+            self.warn("retired-sound", self.rel(path), "the audio catalogue could not be read (%s): not checked" % e)
+            return
+        active = {e.get("id") for e in manifest.get("sounds", []) if e.get("status") != "held"}
+        for cpp in self.files(".cpp"):
+            text = self.strip_comments(self.read(cpp).decode("utf-8", "replace"), strings=False)
+            for n, line in enumerate(text.split("\n"), 1):
+                for m in self.SOUND_RE.finditer(line):
+                    sid = m.group(1)
+                    if sid not in active and re.sub(r"_\d+$", "", sid) not in active:
+                        self.err("retired-sound", "%s:%d" % (self.rel(cpp), n),
+                                 "%s is not an active sound of the catalogue (retired or held; ruling 32)" % sid)
+
+    def check_glyphs(self):
+        for cpp in self.files(".cpp"):
+            text = self.strip_comments(self.read(cpp).decode("utf-8", "replace"), strings=False)
+            for n, line in enumerate(text.split("\n"), 1):
+                for m in self.TEXT_RE.finditer(line):
+                    for u in re.findall(r"\\u([0-9A-Fa-f]{4})", m.group(1)):
+                        if int(u, 16) not in self.GLYPHS:
+                            self.err("glyph", "%s:%d" % (self.rel(cpp), n),
+                                     "U+%s is outside the owner's glyph rule (ruling 36: Turkish and English Latin and "
+                                     "the middle dot, the em dash, the ellipsis, the curly double quotes)" % u.upper())
+
     def run(self, refresh):
         self.check_ascii()
+        self.check_sounds()
+        self.check_glyphs()
         self.check_headers()
         self.check_cpp_and_modules()
         self.check_result_includes()

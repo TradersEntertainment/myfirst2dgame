@@ -375,6 +375,95 @@ std::string_view play_lokum_pose_name(PlayLokumPose p) {
 
 namespace view_detail {
 
+// The stand-in boxes (engineer C; native/demo/draw_play.py's BOXES and keeper_box, the same numbers): lo x, y, z, hi x,
+// y, z about the part's pivot in its own frame.
+struct StandinBox {
+    std::string_view asset;
+    float lx, ly, lz, hx, hy, hz;
+};
+
+constexpr std::array<StandinBox, 24> standin_boxes = {{
+    {"pk_foe_moth_body", -0.18f, -0.08f, -0.05f, 0.20f, 0.08f, 0.05f},
+    {"pk_foe_moth_wing_l", -0.14f, -0.01f, 0.0f, 0.12f, 0.01f, 0.34f},
+    {"pk_foe_moth_wing_r", -0.14f, -0.01f, -0.34f, 0.12f, 0.01f, 0.0f},
+    {"pk_foe_beetle_body", -0.48f, -0.20f, -0.26f, 0.34f, 0.20f, 0.26f},
+    {"pk_foe_beetle_claw_l", 0.0f, -0.06f, -0.03f, 0.40f, 0.06f, 0.07f},
+    {"pk_foe_beetle_claw_r", 0.0f, -0.06f, -0.07f, 0.40f, 0.06f, 0.03f},
+    {"pk_foe_beetle_legs_l", -0.32f, -0.29f, 0.0f, 0.30f, 0.0f, 0.14f},
+    {"pk_foe_beetle_legs_r", -0.32f, -0.29f, -0.14f, 0.30f, 0.0f, 0.0f},
+    {"pk_foe_crow_body", -0.36f, -0.11f, -0.08f, 0.28f, 0.11f, 0.08f},
+    {"pk_foe_crow_wing_l", -0.22f, -0.01f, 0.0f, 0.16f, 0.01f, 0.53f},
+    {"pk_foe_crow_wing_r", -0.22f, -0.01f, -0.53f, 0.16f, 0.01f, 0.0f},
+    {"pk_foe_crow_head", -0.02f, -0.07f, -0.06f, 0.20f, 0.10f, 0.06f},
+    {"pk_lokum_tortoise", -0.36f, 0.0f, -0.30f, 0.36f, 0.46f, 0.30f},
+    {"pk_prop_arena_gate", -0.60f, 0.0f, -0.125f, 0.60f, 4.50f, 0.125f},
+    {"pk_prop_ground_lamp", -0.17f, 0.0f, -0.17f, 0.17f, 0.79f, 0.17f},
+    {"pk_prop_crate", -0.385f, 0.0f, -0.385f, 0.385f, 0.76f, 0.385f},
+    {"pk_prop_weight_plate", -0.60f, 0.0f, -0.60f, 0.60f, 0.08f, 0.60f},
+    {"pk_prop_plate_door", -0.155f, 0.0f, -0.62f, 0.155f, 2.99f, 0.62f},
+    {"pk_prop_pogo_bulb", -0.11f, -1.43f, -0.10f, 0.11f, 0.0f, 0.10f},
+    {"pk_prop_gear_platform", -1.19f, -0.32f, -1.19f, 1.19f, 0.0f, 1.19f},
+    {"pk_fx_ember", -0.055f, -0.04f, -0.045f, 0.055f, 0.04f, 0.045f},
+    {"pk_fx_feather", -0.225f, -0.045f, -0.015f, 0.225f, 0.045f, 0.015f},
+    {"pk_fx_smoke_orb", -0.24f, -0.25f, -0.24f, 0.24f, 0.25f, 0.24f},
+    {"pk_fx_spanner", -0.24f, -0.05f, -0.01f, 0.24f, 0.05f, 0.01f},
+}};
+
+}  // namespace view_detail
+
+bool play_part_box(const st::CombatData& d, std::string_view asset, st::Vec3& lo, st::Vec3& hi) {
+    for (const view_detail::StandinBox& b : view_detail::standin_boxes) {
+        if (b.asset == asset) {
+            lo = st::Vec3{b.lx, b.ly, b.lz};
+            hi = st::Vec3{b.hx, b.hy, b.hz};
+            return true;
+        }
+    }
+    if (asset == "pk_fx_saw_wheel") {
+        lo = st::Vec3{-0.70f, -0.70f, -0.05f};
+        hi = st::Vec3{0.70f, 0.70f, 0.05f};
+        return true;
+    }
+    // a keeper's parts: "pk_keeper<n>_<part>" about its pivots, fractions of its height (the view's rig)
+    constexpr std::string_view prefix = "pk_keeper";
+    if (asset.size() < prefix.size() + 3 || asset.substr(0, prefix.size()) != prefix) return false;
+    const char digit = asset[prefix.size()];
+    if (digit < '1' || digit > '5' || asset[prefix.size() + 1] != '_') return false;
+    const std::int32_t n = digit - '0';
+    const std::string_view part = asset.substr(prefix.size() + 2);
+    float h = 3.63f;   // keeper I: 2.8 x her 1.295 m (the view's mesh height)
+    if (n != 1) {
+        h = 3.7f;
+        for (const st::KeeperDef& k : d.keepers) {
+            if (k.kind == st::KeeperKind::Keeper && k.chapter == n) {
+                h = k.height;
+                break;
+            }
+        }
+    }
+    if (part == "body") {
+        lo = st::Vec3{-0.13f * h, -0.04f * h, -0.11f * h};
+        hi = st::Vec3{0.13f * h, 0.36f * h, 0.11f * h};
+    } else if (part == "head" || part == "tail") {
+        lo = st::Vec3{-0.07f * h, 0.0f, -0.07f * h};
+        hi = st::Vec3{0.07f * h, 0.16f * h, 0.07f * h};
+    } else if (part == "arm_r" || part == "sleeve_r" || part == "arm_saw") {
+        lo = st::Vec3{-0.03f * h, -0.62f * h, -0.03f * h};   // the arm and its weapon
+        hi = st::Vec3{0.03f * h, 0.03f * h, 0.03f * h};
+    } else if (part == "arm_l" || part == "sleeve_l" || part == "arm_hammer") {
+        lo = st::Vec3{-0.03f * h, -0.36f * h, -0.03f * h};
+        hi = st::Vec3{0.03f * h, 0.03f * h, 0.03f * h};
+    } else if (part == "cloak") {
+        lo = st::Vec3{-0.16f * h, -0.42f * h, -0.14f * h};
+        hi = st::Vec3{0.16f * h, 0.0f, 0.14f * h};
+    } else {
+        return false;
+    }
+    return true;
+}
+
+namespace view_detail {
+
 // The foes (5.6) as parts. Ids: slot x 8 + part.
 void add_foes(Out& o, const st::CombatWorld& w, const st::CombatData& d, float plane_z) {
     for (std::int32_t i = 0; i < w.foe_count; ++i) {

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Find source files and decide which ones need (re)importing.
 
-SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension
+SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension (folders named "_*" or ".*" skipped)
 SourceAssets/audio/**/*.wav|*.ogg     -> sound, id = file name without extension
 SourceAssets/bodies/<id>.fbx|.glb     -> body (body stage 2): one skinned figure, its files are its routes
 
@@ -53,11 +53,15 @@ def sha1_of(path):
 
 
 def _walk(root, exts):
-    """Yield absolute paths of files under root with one of exts (sorted, stable)."""
+    """Yield absolute paths of files under root with one of exts (sorted, stable). A folder whose name starts with
+    "_" or "." is never entered: a round's working folders (the git-ignored raw downloads of a generator such as
+    meshes/tripo_enemies/_raw/<task>/model.glb, whose every file is called "model"; a round's _tools and _cfg) and the
+    audio's _archive_storybook of retired sounds (docs/audio/TRIAGE.md) are not game assets (the PC's phase 1 round,
+    2026-12-01: three "mesh id 'model' appears twice" errors and one "model" imported into Gen/Meshes)."""
     if not os.path.isdir(root):
         return
     for folder, dirs, files in os.walk(root):
-        dirs.sort()
+        dirs[:] = sorted(d for d in dirs if not d.startswith(("_", ".")))
         for name in sorted(files):
             if name.startswith("."):
                 continue

@@ -2216,6 +2216,8 @@ void FeelLab::update(float dt, const LabInput& in, const LabFrameKeys& keys) {
     sev_dropped_ = 0;
     cue_count_ = 0;
     contact_clicks_ = 0;
+    play_frame_report_ = PlayStepReport{};
+    play_frame_events_.clear();
     for (std::int32_t& f : flash_left_) {
         if (f > 0) --f;   // 6.5: the flash lasts flash_frames rendered frames
     }
@@ -2330,6 +2332,8 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         sev_dropped_ = 0;
         cue_count_ = 0;
         brev_count_ = 0;
+        play_frame_report_ = PlayStepReport{};
+        play_frame_events_.clear();
     }
     const bool was_grounded = st::body_grounded(body_);
     st::BodyEvents ev;
@@ -3737,7 +3741,28 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     if (breath_cam && show_.camera_rise() > 0.001f && b.phase == st::BodyPhase::Airborne) {
         frame_y = st::lerp(frame_y, st::max_of(frame_y, b.pos.y - cp.dead_up), st::clamp01(show_.camera_rise() / 0.55f));
     }
-    const float x_target = st::clamp_of(b.pos.x + look_target, camera_lo(), camera_hi());
+    // the integration (engineer C; ruling 20, design 3.1 and 3.3): while a keeper's or guardian's fight is on the camera
+    // eases out to the arena distance (0.6 s; back over 1.0 s) and frames the arena: its middle when the arena fits the
+    // view at that distance (16:9), else her look clamped inside it. Presentation only (no digest reads the camera).
+    float x_follow = b.pos.x + look_target;
+    const bool arena = strike_on_ && strip_.combat && play_.begun() && play_.out().arena_on;
+    if (arena) {
+        arena_lo_ = st::min_of(play_.out().arena_x0, play_.out().arena_x1);
+        arena_hi_ = st::max_of(play_.out().arena_x0, play_.out().arena_x1);
+    }
+    if (snap) {
+        arena_mix_ = arena ? 1.0f : 0.0f;
+    } else if (!frozen) {
+        arena_mix_ = arena ? st::min_of(1.0f, arena_mix_ + lab_step_s / 0.6f) : st::max_of(0.0f, arena_mix_ - lab_step_s / 1.0f);
+    }
+    const float arena_k = st::smoothstep(0.0f, 1.0f, arena_mix_);
+    if (arena_k > 0.0f && arena_hi_ > arena_lo_) {
+        const float half = cp.zone_distance * std::tan(0.5f * cp.fov_v * 3.14159265f / 180.0f) * (16.0f / 9.0f);
+        const float framed = (arena_hi_ - arena_lo_ <= 2.0f * half) ? 0.5f * (arena_lo_ + arena_hi_)
+                                                                    : st::clamp_of(x_follow, arena_lo_ + half, arena_hi_ - half);
+        x_follow = st::lerp(x_follow, framed, arena_k);
+    }
+    const float x_target = st::clamp_of(x_follow, camera_lo(), camera_hi());
     if (snap) {
         look_ = look_target;
         look_v_ = 0.0f;
@@ -3751,7 +3776,7 @@ void FeelLab::step_camera(bool snap, bool frozen) {
         lab_detail::smooth_damp(cam_y_, cam_vy_, frame_y, cp.smooth_s, lab_step_s);
     }
     // pass M-2 (A7.9, 6.3): the breath dolly, 2 % a link from link 3, 4 % at most (switchable off)
-    const float dist = cp.distance * (breath_cam ? show_.camera_dolly() : 1.0f);
+    const float dist = st::lerp(cp.distance, cp.zone_distance, arena_k) * (breath_cam ? show_.camera_dolly() : 1.0f);
     LabCameraView& v = camera_;
     // ACTION 6.3: the kicks and the bell's trauma shake (st_feedback, capped), presentation only.
     st::Vec2 kick = strike_on_ ? fb_out_.camera_offset : st::Vec2{0.0f, 0.0f};
@@ -4216,6 +4241,13 @@ void FeelLab::step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, boo
         play_.step(io, frozen);
     }
     returned = io.placed;
+    // engineer C: the frame's report and fight events for the shell (presentation and its routing only)
+    play_report_merge(play_frame_report_, play_.report());
+    if (play_.report().world_step) {
+        const st::CombatEvents& ce = play_.out().events;
+        for (std::int32_t i = 0; i < ce.count; ++i) play_frame_events_.push(ce.items[static_cast<std::size_t>(i)]);
+        play_frame_events_.dropped += ce.dropped;
+    }
 }
 
 void FeelLab::set_kit(const LabKit& kit, const std::vector<bool>& present) {

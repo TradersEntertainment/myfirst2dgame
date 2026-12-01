@@ -216,26 +216,38 @@ namespace
 
 	// ---- the feel lab (ACTION 2.2): the pending input as the lab reads it, and the shell's keys ----
 	// ShapedStickX: the stick after stdemo::StickShaper (ACTION 2.2), 0 when the stick is not read.
-	// bBackHoldDone: stdemo::HoldToFire says R has just been held 0.33 s (keys_defaults): the lab's hands press,
-	// the same input pad B gives (false when the key is not read).
-	stdemo::LabInput FeelToLabInput(const FSunturnInput& Input, float ShapedStickX, bool bBackHoldDone)
+	// The rework (REWORK_2026_12.md 2, rulings 5, 6, 23, 35): W is "up", F focus, R the wave, Q Lokum, U the forge. bCombat: a
+	// combat chapter, where E (and the pad's D-pad up) is the lab's interact (its hands) and the pause screen's "Son fenere
+	// don" is its back to the last lamp; elsewhere that pause row is the old back to where the session began (the lab's
+	// hands). bForgeOpen: the forge's page is open and reads W / S or the arrows, Enter or a left click, Esc or a right
+	// click (or pad B, Tab) as its own keys. bBack, bForge: the shell's requests of this frame (the pause row; Tab where U
+	// opens the forge).
+	stdemo::LabInput FeelToLabInput(const FSunturnInput& Input, float ShapedStickX, bool bCombat, bool bForgeOpen, bool bBack, bool bForge)
 	{
 		stdemo::LabInput In;
 		In.move = stdemo::lab_move(Input.LabKeysX, ShapedStickX);
 		In.walk = Input.bPadWalk;   // rework 15.6: the right trigger walks (and the pad below 0.6 deflection); Shift dashes
 		In.dash_pressed = Input.bDashPressed;
-		In.down = Input.bDown;
+		In.down = Input.bDown || (bForgeOpen && Input.bNavDownPressed);
 		In.jump_held = Input.bJumpHeld;
 		In.jump_pressed = Input.bJumpPressed;
 		In.strike_held = Input.bStrikeHeld;
-		In.strike_pressed = Input.bStrikePressed;
+		In.strike_pressed = Input.bStrikePressed || (bForgeOpen && Input.bConfirmPressed);
 		In.cap_held = Input.bCapHeld;
-		In.cap_pressed = Input.bCapPressed;
-		In.hands_held = Input.bHandsHeld || bBackHoldDone;
-		In.hands_pressed = Input.bHandsPressed || bBackHoldDone;
-		In.pad = Input.bActionGamepad && !bBackHoldDone;   // an R hold is a keyboard press
+		In.cap_pressed = Input.bCapPressed || (bForgeOpen && (Input.bMenuEscapePressed || Input.bPadBackPressed || Input.bBookPressed));
+		const bool bInteract = bCombat && !bForgeOpen && Input.bDioramaPressed;
+		In.hands_pressed = Input.bHandsPressed || bInteract || (!bCombat && bBack);
+		In.hands_held = Input.bHandsHeld || In.hands_pressed;
+		In.pad = Input.bActionGamepad;
 		In.stick_x = Input.LabStickX;   // R5: the raw pad stick (0 in keys mode); a format-3 record keeps it at each strike press
 		In.stick_y = Input.LabStickY;
+		In.up_held = Input.bUpHeld;
+		In.up_pressed = Input.bUpPressed || (bForgeOpen && Input.bNavUpPressed);
+		In.focus_held = bCombat && Input.bFocusHeld;
+		In.wave_pressed = bCombat && !bForgeOpen && Input.bWavePressed;
+		In.lokum_pressed = bCombat && !bForgeOpen && Input.bLokumCallPressed;
+		In.forge_pressed = bCombat && (Input.bForgePressed || bForge);
+		In.back_pressed = bCombat && bBack;
 		return In;
 	}
 
@@ -257,7 +269,9 @@ namespace
 		return A.move == B.move && A.walk == B.walk && A.down == B.down && A.jump_held == B.jump_held &&
 			A.jump_pressed == B.jump_pressed && A.strike_held == B.strike_held && A.strike_pressed == B.strike_pressed &&
 			A.cap_held == B.cap_held && A.cap_pressed == B.cap_pressed && A.hands_held == B.hands_held &&
-			A.hands_pressed == B.hands_pressed;
+			A.hands_pressed == B.hands_pressed && A.up_held == B.up_held && A.up_pressed == B.up_pressed &&
+			A.dash_pressed == B.dash_pressed && A.focus_held == B.focus_held && A.wave_pressed == B.wave_pressed &&
+			A.lokum_pressed == B.lokum_pressed && A.forge_pressed == B.forge_pressed && A.back_pressed == B.back_pressed;
 	}
 
 	FString FeelInputText(const stdemo::LabInput& In)
@@ -986,7 +1000,7 @@ void FSunturnProbe::StepDemoReplay(const FSunturnInput& Input, bool bUseInput, F
 		if (bUseInput)
 		{
 			// -SunturnDemoReplayKeys: the levels came through the player controller; say where they differ.
-			const stdemo::LabInput In = FeelToLabInput(Input, 0.0f, false);   // keys mode: no stick, no R hold
+			const stdemo::LabInput In = FeelToLabInput(Input, 0.0f, FeelLab.combat(), false, false, false);   // keys mode: no stick
 			if (!FeelSameInput(In, Recorded))
 			{
 				++ReplayKeyDiffs;
@@ -1003,6 +1017,7 @@ void FSunturnProbe::StepDemoReplay(const FSunturnInput& Input, bool bUseInput, F
 			FeelReplayer.step(FeelLab, nullptr);
 		}
 		TimeSeconds += stdemo::lab_step_s;
+		UpdateFeelCombat(false);   // the rework: the fight's sounds and words (a replay never saves, never opens a screen)
 		LogFeelLab();
 		DrawFeelLab(Out);
 		while (FeelMismatchesLogged < FeelReplayer.mismatch_lines())
@@ -1383,13 +1398,13 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 		(FeelChapter == 2) ? TEXT("Anatolian Dawn \u00B7 Part the fairy chimneys, light the balloon plateau") :
 		(FeelChapter == 3) ? TEXT("Japan \u00B7 Part the temple gates, wake the mountain with emerald and amber fire") :
 		(FeelChapter == 4) ? TEXT("Europe \u00B7 Part the canal palazzos, unite the fire of four clocks") :
-		(FeelChapter == 5) ? TEXT("North Sea \u00B7 Part the boathouses, light Signe\u2019s lighthouse under the northern lights") :
+		(FeelChapter == 5) ? TEXT("North Sea \u00B7 Part the boathouses, light Signe's lighthouse under the northern lights") :
 		TEXT("Aegean Coast \u00B7 Part the houses, open the hidden rooms and wake the six lamps"));
 	FeelChapterSubtitle = SunturnFiles::GetString(Root, "chapter_subtitle",
 		(FeelChapter == 2) ? TEXT("Anadolu \u015Eafa\u011F\u0131 \u00B7 Peribacalar\u0131n\u0131 yar, balon platosunu ayd\u0131nlat") :
 		(FeelChapter == 3) ? TEXT("Japonya \u00B7 Tap\u0131nak kap\u0131lar\u0131n\u0131 yar, z\u00FCmr\u00FCt ve kehribar ate\u015Flerle da\u011F\u0131 uyand\u0131r") :
 		(FeelChapter == 4) ? TEXT("Avrupa \u00B7 Kanal palazzolar\u0131n\u0131 yar, d\u00F6rt saatin ate\u015Fini birle\u015Ftir") :
-		(FeelChapter == 5) ? TEXT("Kuzey Denizi \u00B7 Kay\u0131khaneleri yar, kuzey \u0131\u015F\u0131klar\u0131 alt\u0131nda Signe\u2019nin fenerini yak") :
+		(FeelChapter == 5) ? TEXT("Kuzey Denizi \u00B7 Kay\u0131khaneleri yar, kuzey \u0131\u015F\u0131klar\u0131 alt\u0131nda Signe'nin fenerini yak") :
 		TEXT("Ege K\u0131y\u0131s\u0131 \u00B7 Evleri yar, gizli odalar\u0131 a\u00E7 ve alt\u0131 feneri uyand\u0131r"));
 	FeelNextProbeStem = SunturnFiles::GetString(Root, "next_chapter", ChapterProbeStem((FeelChapter % 5) + 1));
 	if (bFirst)
@@ -1471,6 +1486,12 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	{
 		Diag.Error(TEXT("feel lab: probe_feel.json has errors - the compiled-in strip and camera are used"));
 	}
+	// The rework (ruling 33): a combat chapter's records name the probe they were made on by its stem (the packaged game
+	// loads chapter I as probe.json: probe_feel.json staged under that name)
+	{
+		const FString Stem = (LoadedFileStem.IsEmpty() || LoadedFileStem == TEXT("probe")) ? FString(ChapterProbeStem(FeelChapter)) : LoadedFileStem;
+		Strip.probe = std::string(TCHAR_TO_UTF8(*Stem));
+	}
 
 	// ---- feel.json: every tunable of the body (st_feel.h); F5 reads it again ----
 	const FString FeelPath = SunturnFiles::DataDir() / TEXT("feel.json");
@@ -1539,8 +1560,10 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 			}
 		}
 #endif
+		LoadFeelCombatData(Diag);   // the rework: combat.json and gear.json before the lab's start; her gear from the file
 		FeelLab.init(Strip, Feel, FeelText);
 		FeelLab.set_camera_params(Camera);
+		StartFeelCombat(Diag);
 		SetupFeelDioramas();
 		// Seat Lokum gracefully beside Lale at chapter spawn!
 		FeelLokumX = FeelLab.body().pos.x - 1.25f;
@@ -1768,10 +1791,12 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 	bFeelLokumMesh = Library.HasManifestMesh(TEXT("pk_lokum_tortoise"));
 	bFeelCatMesh = Library.HasManifestMesh(TEXT("pk_saatli_cat"));
 	{
-		// v1.0: this country's townsperson (SourceAssets/meshes/tripo_npcs; SunturnProbeNpcs.cpp places it)
-		static const TCHAR* NpcIds[5] = { TEXT("pk_npc_ege"), TEXT("pk_npc_kap"), TEXT("pk_npc_jpn"), TEXT("pk_npc_prg"), TEXT("pk_npc_kzy") };
-		bFeelNpcMesh = Library.HasManifestMesh(NpcIds[FMath::Clamp(FeelChapter, 1, 5) - 1]);
+		// v1.0: this country's townsperson (SourceAssets/meshes/tripo_npcs; SunturnProbeNpcs.cpp places it). The integration:
+		// who stands there is the chapter's data ("townsperson", stdemo::PlayTownsperson), no longer a table of the shell.
+		const stdemo::PlayTownsperson& Person = FeelLab.strip().play.townsperson;
+		bFeelNpcMesh = Person.present && Library.HasManifestMesh(SunturnFiles::Utf8ToString(Person.asset));
 	}
+	PlaceFeelCombat(Library, Diag);   // the rework: which of the fight's meshes are imported (the others: grey stand-ins)
 	bFeelLightBridgeMesh = Library.HasManifestMesh(TEXT("pk_light_bridge"));
 	bFeelGearMesh = Library.HasManifestMesh(TEXT("pk_dio_gear"));
 	bFeelBellMesh = Library.HasManifestMesh(TEXT("pk_dio_bell"));
@@ -1908,12 +1933,16 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 	}
 
 	// ---- Menu / Overlay State Machine (0=Playing, 1=Title, 2=Book of Hours, 3=Pause) ----
+	// a screen used this frame's keys (a menu, the talk's last line, a small memory room): the lab must not see them
+	bool bScreenUsedKeys = FeelUiMode != 0;
 	if (!bReplayStarted && FeelFadeDir != 1)
 	{
-		// W is both "up" and "jump": a jump edge confirms only when no navigation edge came with it, or one W
-		// press would move the cursor and then pick the new row (from the first row: the last one, quit).
+		// Enter or a jump (Space, pad A) confirms (W is "up" only since the rework, ruling 5: a jump edge never comes with a
+		// navigation edge any more; the guard stays for a pad whose A and D-pad come together). Esc, the pad's Menu or its B
+		// go back.
 		const bool bNavEdge = Input.bNavUpPressed || Input.bNavDownPressed;
 		const bool bMenuConfirm = Input.bConfirmPressed || (Input.bJumpPressed && !bNavEdge);
+		const bool bMenuBack = Input.bMenuEscapePressed || Input.bPadBackPressed;
 		if (FeelUiMode == 1) // Living Studio-Ghibli Title Curtain
 		{
 			const int32 TitleRows = 5;   // play, book, next country, settings, quit
@@ -1930,7 +1959,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 			else if (Input.bBookPressed)
 			{
 				FeelUiMode = 2;
-				PushUiCue(TEXT("ui_page_turn"), 0.72f, 1.0f);
+				PushUiCue(TEXT("sfx_cmn_page_turn"), 0.72f, 1.0f);
 			}
 			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
 			{
@@ -1966,7 +1995,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 				else if (FeelMenuCursor == 1)
 				{
 					FeelUiMode = 2; // Open Book of Hours & World Atlas
-					PushUiCue(TEXT("ui_page_turn"), 0.75f, 1.0f);
+					PushUiCue(TEXT("sfx_cmn_page_turn"), 0.75f, 1.0f);
 				}
 				else if (FeelMenuCursor == 2)
 				{
@@ -1984,7 +2013,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 					bFeelQuitPending = true;
 				}
 			}
-			else if (Input.bMenuEscapePressed)
+			else if (bMenuBack)
 			{
 				FeelUiMode = 0;
 				FeelChapterBannerTime = 4.6f;
@@ -1998,10 +2027,10 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 		}
 		else if (FeelUiMode == 2) // Book of Hours (Saat Defteri & World Atlas)
 		{
-			if (Input.bBookPressed || Input.bMenuEscapePressed)
+			if (Input.bBookPressed || bMenuBack)
 			{
 				FeelUiMode = 0;
-				PushUiCue(TEXT("ui_page_turn"), 0.70f, 0.94f);
+				PushUiCue(TEXT("sfx_cmn_page_turn"), 0.70f, 0.94f);
 			}
 			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
 			{
@@ -2018,7 +2047,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 		}
 		else if (FeelUiMode == 3) // Pause Menu
 		{
-			const int32 PauseRows = 7;   // resume, book, next, restart, title, settings, quit
+			const int32 PauseRows = 8;   // resume, back to the last lamp, book, next, restart, title, settings, quit
 			if (Input.bNavUpPressed)
 			{
 				FeelMenuCursor = (FeelMenuCursor + PauseRows - 1) % PauseRows;
@@ -2029,7 +2058,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 				FeelMenuCursor = (FeelMenuCursor + 1) % PauseRows;
 				PushUiCue(TEXT("ui_menu_move"), 0.55f, 1.0f);
 			}
-			else if (Input.bMenuEscapePressed)
+			else if (bMenuBack)
 			{
 				FeelUiMode = 0;
 				PushUiCue(TEXT("ui_back"), 0.65f, 1.0f);
@@ -2037,7 +2066,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 			else if (Input.bBookPressed)
 			{
 				FeelUiMode = 2;
-				PushUiCue(TEXT("ui_page_turn"), 0.72f, 1.0f);
+				PushUiCue(TEXT("sfx_cmn_page_turn"), 0.72f, 1.0f);
 			}
 			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
 			{
@@ -2060,25 +2089,32 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 				}
 				else if (FeelMenuCursor == 1)
 				{
-					FeelUiMode = 2;
-					PushUiCue(TEXT("ui_page_turn"), 0.72f, 1.0f);
+					// "Son fenere don" (design 2: the lab's back to the start moved here): a combat chapter places her at the
+					// last lamp she lit; elsewhere where the session began (the lab's hands). The next lab step reads it.
+					FeelUiMode = 0;
+					bFeelBackRequest = true;
 				}
 				else if (FeelMenuCursor == 2)
 				{
-					TriggerChapterFade(ChapterProbeStem((FeelChapter % 5) + 1));
+					FeelUiMode = 2;
+					PushUiCue(TEXT("sfx_cmn_page_turn"), 0.72f, 1.0f);
 				}
 				else if (FeelMenuCursor == 3)
+				{
+					TriggerChapterFade(ChapterProbeStem((FeelChapter % 5) + 1));
+				}
+				else if (FeelMenuCursor == 4)
 				{
 					FeelUiMode = 0;
 					bRestartRequested = true;   // the same file again, but from its start (Load() reads it)
 					TriggerChapterFade(ChapterProbeStem(FeelChapter));
 				}
-				else if (FeelMenuCursor == 4)
+				else if (FeelMenuCursor == 5)
 				{
 					FeelUiMode = 1;
 					FeelMenuCursor = 0;
 				}
-				else if (FeelMenuCursor == 5)
+				else if (FeelMenuCursor == 6)
 				{
 					FeelUiMode = 4;   // AYARLAR
 					FeelSettingsReturnMode = 3;
@@ -2097,9 +2133,14 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 			{
 				// the Saatli morning owns the keys (UpdateFeelFinale: Esc / Enter skip ahead)
 			}
+			else if (IsFeelCombat() && FeelLab.play().forge_open())
+			{
+				// the forge's page owns the keys (FeelToLabInput hands W / S, Enter, Esc, Tab and pad B to the lab's page)
+			}
 			else if (UpdateFeelNpcTalk(Input))
 			{
 				// the townsperson's talk used this frame's keys (E / Enter / Space next line, Esc closes)
+				bScreenUsedKeys = true;
 			}
 			else if (Input.bMenuEscapePressed)
 			{
@@ -2107,10 +2148,14 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 				FeelMenuCursor = 0;
 				PushUiCue(TEXT("ui_back"), 0.65f, 1.05f);
 			}
+			else if (Input.bBookPressed && IsFeelForgeHere())
+			{
+				bFeelForgeRequest = true;   // design 2: Tab at a lit lamp or the townsperson opens the forge's page
+			}
 			else if (Input.bBookPressed)
 			{
 				FeelUiMode = 2;
-				PushUiCue(TEXT("ui_page_turn"), 0.75f, 1.0f);
+				PushUiCue(TEXT("sfx_cmn_page_turn"), 0.75f, 1.0f);
 			}
 			else if (Input.bSwitchChapter)
 			{
@@ -2127,12 +2172,17 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 
 	// v1.0: the townsperson's talk and the Saatli morning hold the lab like a menu does
 	const bool bGameplayPaused = (FeelUiMode != 0) || (FeelFadeDir == 1) || bNpcTalkOpen || bFinaleActive;
+	// Ruling 23: every screen stops the fight (the title, the book, the pause and settings screens, the townsperson's talk,
+	// the finale, a small memory room and the chapter's fade; the forge's page holds it by itself and her light going out
+	// is the fight's own curtain). The lab records it as M on each step of the frame; a replay carries its own.
+	FeelLab.set_screen(!bReplayStarted && (bGameplayPaused || FeelDepthLayer == 1));
+	const bool bCombat = IsFeelCombat();
 	if (bGameplayPaused)
 	{
 		// Keep the world alive and breathing gently behind Title / Book / Pause (idle input only)
 		const FSunturnInput Idle;
 		UpdateFeelSeams(Dt);   // first: it switches the warm column off before the lab steps
-		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, false), FeelToLabKeys(Idle));
+		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, bCombat, false, false, false), FeelToLabKeys(Idle));
 		TimeSeconds += Dt;
 		UpdateFeelLokum(Dt, Idle);
 		UpdateFeelDioramas(Dt, Idle);
@@ -2145,28 +2195,44 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 	}
 
 	// Update Living Diorama parting, Golden Light-Bridges, and Z-Depth Sanctuary stepping!
+	// (a frame that began inside a small memory room used its keys there: E or S leaves the room, never the street's E)
+	bScreenUsedKeys = bScreenUsedKeys || FeelDepthLayer == 1;
 	UpdateFeelDioramas(Dt, Input);
 	UpdateFeelSeams(Dt);   // v1.0: before the lab steps (Kapadokya's warm column is set here)
 	UpdateFeelNpc(Dt);
 
 	const float StickX = FeelStick.shape(Input.LabStickX, Input.LabStickY, Dt);
-	const bool bBackHoldDone = FeelBackHold.update(Input.bBackKeyHeld, Dt);
+	const bool bForgeOpen = bCombat && FeelLab.play().forge_open();
 	if (FeelDepthLayer == 1)
 	{
 		// While exploring inside a parted 3D background house, hold front-plane physics safely idle!
 		const FSunturnInput Idle;
-		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, false), FeelToLabKeys(Idle));
+		FeelLab.update(Dt, FeelToLabInput(Idle, 0.0f, bCombat, false, false, false), FeelToLabKeys(Idle));
 	}
 	else
 	{
-		FeelLab.update(Dt, FeelToLabInput(Input, StickX, bBackHoldDone), FeelToLabKeys(Input));
+		FSunturnInput LabKeysIn = Input;
+		if (bScreenUsedKeys)
+		{
+			// the keys that closed a screen this frame are not the play's (one E, one meaning)
+			LabKeysIn.bDioramaPressed = false;
+			LabKeysIn.bConfirmPressed = false;
+			LabKeysIn.bJumpPressed = false;
+			LabKeysIn.bMenuEscapePressed = false;
+			LabKeysIn.bPadBackPressed = false;
+		}
+		FeelLab.update(Dt, FeelToLabInput(LabKeysIn, StickX, bCombat, bForgeOpen, bFeelBackRequest, bFeelForgeRequest), FeelToLabKeys(LabKeysIn));
+		bFeelBackRequest = false;
+		bFeelForgeRequest = false;
 	}
+	UpdateFeelCombat(true);   // the rework: the fight's sounds, E's talk and room, the bell, a found charm, the gear's save
 	TimeSeconds += Dt;
 	ChapterPlayTimer += Dt;
 	FeelChapterBannerTime = FMath::Max(0.0f, FeelChapterBannerTime - Dt);
 
 	// Track chapter completion & save progress permanently to Saved/SunturnProgress.json (5 countries)!
-	if (!bReplayStarted && !bChapterCompletedThisRun && FeelLab.goal().stage == stdemo::GoalStage::Done)
+	// (ruling 16: a combat chapter ends at its tower lamp after its keeper; the others when every lamp burns)
+	if (!bReplayStarted && !bChapterCompletedThisRun && IsFeelChapterDone())
 	{
 		bChapterCompletedThisRun = true;
 		const int32 ChIdx = FMath::Clamp(FeelChapter - 1, 0, 4);
@@ -2191,21 +2257,12 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
 	}
 
 	// Automatic East Chapter Portal transition across ALL 4 countries (I -> II -> III -> IV -> I)!
-	if (!bReplayStarted && !bFeelPortalTriggered && FeelLab.goal().stage == stdemo::GoalStage::Done && !FeelNextProbeStem.IsEmpty())
+	// The gate is the strip's (stdemo::play_gate_point: lab.strip.gate, else the rightmost low safe floor; the old x < 160 m
+	// limit is gone): she reaches it within 1.35 m in x and 2.5 m in height.
+	st::Vec2 GatePoint;
+	if (!bReplayStarted && !bFeelPortalTriggered && IsFeelChapterDone() && !FeelNextProbeStem.IsEmpty() && FeelLab.gate_point(GatePoint))
 	{
-		float PortalX = -1.0e9f;
-		for (const st::CollisionSegment& Seg : FeelLab.strip().collision.segments)
-		{
-			if (Seg.kind == st::SegmentKind::Ground && Seg.safe && Seg.a.y < 3.5f && std::fabs(Seg.a.y - Seg.b.y) < 0.08f)
-			{
-				const float Mx = FMath::Max(Seg.a.x, Seg.b.x);
-				if (Mx > PortalX && Mx < 160.0f)
-				{
-					PortalX = Mx - 0.85f;
-				}
-			}
-		}
-		if (PortalX > -1.0e8f && FeelLab.body().pos.x >= PortalX - 1.35f)
+		if (FeelLab.body().pos.x >= GatePoint.x - 1.35f && FMath::Abs(FeelLab.body().pos.y - GatePoint.y) < 2.5f)
 		{
 			bFeelPortalTriggered = true;
 			bFinalePending = IsFinaleGate();   // v1.0: chapter V's gate with all five done leads to the Saatli morning
@@ -2242,26 +2299,14 @@ void FSunturnProbe::LogFeelLab()
 		}
 	};
 
-	static const TCHAR* CobbleSteps[4] = {
-		TEXT("sfx_cmn_step_cobble_01"),
-		TEXT("sfx_cmn_step_cobble_02"),
-		TEXT("sfx_cmn_step_cobble_03"),
-		TEXT("sfx_cmn_step_cobble_04")
-	};
-	static const TCHAR* BronzeBells[3] = {
-		TEXT("tun_bell_bronze_strike_1"),
-		TEXT("tun_bell_bronze_strike_2"),
-		TEXT("tun_bell_bronze_strike_3")
-	};
-	static const TCHAR* ChainNotes[8] = {
-		TEXT("tun_bell_small_c5"),
-		TEXT("tun_bell_small_d5"),
-		TEXT("tun_bell_small_e5"),
-		TEXT("tun_bell_small_g5"),
-		TEXT("tun_bell_small_a5"),
-		TEXT("tun_bell_small_c6"),
-		TEXT("tun_bell_small_d6"),
-		TEXT("tun_bell_small_e6")
+	// Ruling 32: only sounds the audio catalogue keeps (docs/audio/TRIAGE.md). Retired and unwired here: every footstep
+	// (a child's boots), the hop and the landing, the bronze street bells and the small bells' chain of notes, the glass and
+	// incense chimes, the lens swells, the reward chime. A struck bell is Lokum's small bell an octave down until the theme's
+	// bells come; what is missing is listed in docs/quality/GAP_PLAN.md.
+	static const TCHAR* StruckBells[3] = {
+		TEXT("tun_bell_lokum_4"),
+		TEXT("tun_bell_lokum_5"),
+		TEXT("tun_bell_lokum_6")
 	};
 
 	for (int32 Index = 0; Index < FeelLab.event_count(); ++Index)
@@ -2270,26 +2315,17 @@ void FSunturnProbe::LogFeelLab()
 		switch (Ev.e.kind)
 		{
 		case st::BodyEventKind::Footstep:
-		{
-			const int32 StepIdx = FeelStepCycle % 4;
-			const float PitchJitter = 0.94f + 0.045f * float((FeelStepCycle * 3) % 4);
 			++FeelStepCycle;
-			const float SpeedNorm = FMath::Clamp(Ev.e.speed / 6.0f, 0.25f, 1.0f);
-			AddCue(CobbleSteps[StepIdx], 0.28f + 0.30f * SpeedNorm, PitchJitter);
-			continue;   // don't spam the text log with every footstep
-		}
+			continue;   // no footstep sound until her own foley exists (GAP_PLAN); and no log line for every step
 		case st::BodyEventKind::TookOff:
 		{
 			const st::TakeoffKind Tk = static_cast<st::TakeoffKind>(Ev.e.detail);
 			if (Tk == st::TakeoffKind::DoubleJump)
 			{
 				AddCue(TEXT("tun_wind_gust_1"), 0.88f, 1.28f);
-				AddCue(TEXT("tun_chime_glass_g5"), 0.52f, 1.15f);
-				AddCue(TEXT("sfx_cmn_hop"), 0.48f, 1.26f);
 			}
 			else if (Tk == st::TakeoffKind::Jump || Tk == st::TakeoffKind::CoyoteJump)
 			{
-				AddCue(TEXT("sfx_cmn_hop"), 0.72f, 0.96f);
 				AddCue(TEXT("tun_wind_gust_2"), 0.30f, 1.28f);
 			}
 			break;
@@ -2297,32 +2333,14 @@ void FSunturnProbe::LogFeelLab()
 		case st::BodyEventKind::Landed:
 		{
 			const st::LandingClass Lc = static_cast<st::LandingClass>(Ev.e.detail);
-			if (Lc == st::LandingClass::Hard)
+			if (Lc == st::LandingClass::Roll)
 			{
-				AddCue(TEXT("sfx_cmn_land"), 0.90f, 0.82f);
-			}
-			else if (Lc == st::LandingClass::Roll)
-			{
-				AddCue(TEXT("sfx_cmn_land"), 0.62f, 0.95f);
 				AddCue(TEXT("tun_wind_gust_2"), 0.42f, 1.22f);
-			}
-			else
-			{
-				AddCue(TEXT("sfx_cmn_land"), 0.46f, 1.06f);
 			}
 			break;
 		}
-		case st::BodyEventKind::TurnSkid:
-			AddCue(TEXT("sfx_cmn_step_stone_01"), 0.42f, 1.18f);
-			break;
-		case st::BodyEventKind::Mantled:
-			AddCue(TEXT("sfx_cmn_step_stone_03"), 0.52f, 0.95f);
-			break;
 		case st::BodyEventKind::VoidCut:
 			AddCue(TEXT("tun_wind_gust_3"), 0.85f, 0.70f);
-			break;
-		case st::BodyEventKind::Respawned:
-			AddCue(TEXT("ui_checkpoint"), 0.55f, 1.0f);
 			break;
 		default:
 			break;
@@ -2342,22 +2360,10 @@ void FSunturnProbe::LogFeelLab()
 			{
 			case st::StrikeContact::FlameGives:
 			{
-				if (FeelChapter == 3)
-				{
-					static const TCHAR* KyotoChimes[5] = {
-						TEXT("tun_incense_chime_g5"), TEXT("tun_incense_chime_a5"),
-						TEXT("tun_incense_chime_c6"), TEXT("tun_incense_chime_d6"), TEXT("tun_incense_chime_e6")
-					};
-					AddCue(TEXT("sfx_jpn_incense_catch"), 0.85f, 1.0f);
-					const int32 CIdx = FMath::Clamp(static_cast<int32>(FeelLab.breath().links), 0, 4);
-					AddCue(KyotoChimes[CIdx], 0.72f, 1.0f);
-				}
-				else
-				{
-					AddCue(TEXT("sfx_prg_gas_lamp_ignite"), 0.88f, 1.0f);
-					const int32 NoteIdx = FMath::Clamp(static_cast<int32>(FeelLab.breath().links), 0, 7);
-					AddCue(ChainNotes[NoteIdx], 0.58f, 1.0f);
-				}
+				// the flame catches (the held gas-lamp ignite's catalogue replacement, TRIAGE 5); a longer breath lights it
+				// a little higher
+				const float Rise = 0.04f * float(FMath::Clamp(static_cast<int32>(FeelLab.breath().links), 0, 7));
+				AddCue(TEXT("sfx_cmn_candle_catch"), 0.88f, 1.0f + Rise);
 				// Trigger rising celebratory jewel spark fountain at the newly kindled lamp!
 				FeelSparkBurstTime = 1.45f;
 				FeelSparkBurstPos = FSunturnVecS(Ev.e.at.x, Ev.e.at.y, FeelLab.strip().collision.plane_z + stdemo::zone2_z - 0.08f);
@@ -2370,7 +2376,7 @@ void FSunturnProbe::LogFeelLab()
 				AddCue(TEXT("sfx_cmn_candle_catch"), 0.84f, 1.04f);
 				break;
 			case st::StrikeContact::Bell:
-				AddCue(BronzeBells[FeelBellCycle % 3], 0.95f, 1.0f);
+				AddCue(StruckBells[FeelBellCycle % 3], 0.95f, 0.55f);
 				++FeelBellCycle;
 				OnFeelBellRung(Ev.e.at.x, Ev.e.at.y);   // v1.0: Kyoto's echo
 				break;
@@ -2399,27 +2405,19 @@ void FSunturnProbe::LogFeelLab()
 			AddCue(TEXT("sfx_prg_gear_click"), 0.68f, 1.0f);
 			break;
 		case st::StrikeEventKind::PlantResolve:
-			AddCue(TEXT("sfx_cmn_rope_release"), 0.78f, 1.08f);
-			if (Ev.e.perfect)
-			{
-				AddCue(TEXT("tun_chime_glass_c6"), 0.65f, 1.0f);
-			}
+			AddCue(TEXT("sfx_cmn_lever"), 0.78f, Ev.e.perfect ? 1.18f : 1.08f);
 			break;
 		case st::StrikeEventKind::VaultPlant:
 			AddCue(TEXT("sfx_prg_clockwork_ratchet"), 0.75f, 1.05f);
 			break;
 		case st::StrikeEventKind::VaultRelease:
-			AddCue(TEXT("tun_wind_gust_1"), 0.75f, 1.30f);
-			if (Ev.e.perfect)
-			{
-				AddCue(TEXT("tun_lens_caught_short"), 0.70f, 1.0f);
-			}
+			AddCue(TEXT("tun_wind_gust_1"), 0.75f, Ev.e.perfect ? 1.40f : 1.30f);
 			break;
 		case st::StrikeEventKind::Cap:
 			AddCue(TEXT("sfx_kzy_shutter_clack"), 0.75f, 1.02f);
 			break;
 		case st::StrikeEventKind::PutOut:
-			AddCue(TEXT("sfx_jpn_snow_melt"), 0.68f, 1.15f);
+			AddCue(TEXT("tun_wind_gust_2"), 0.55f, 0.60f);
 			break;
 		case st::StrikeEventKind::CheckSwing:
 			AddCue(TEXT("sfx_cmn_pigeon_flurry"), 0.82f, 1.0f);
@@ -2432,8 +2430,8 @@ void FSunturnProbe::LogFeelLab()
 	{
 		if (GoalEv->done)
 		{
-			AddCue(TEXT("tun_bell_town_quarter"), 0.90f, 1.0f);
-			AddCue(TEXT("tun_lens_caught"), 0.75f, 1.0f);
+			AddCue(TEXT("tun_clock_tock"), 0.90f, 0.80f);
+			AddCue(TEXT("tun_wind_gust_4"), 0.60f, 1.0f);
 		}
 	}
 	for (int32 Index = 0; Index < FeelLab.cue_count(); ++Index)
@@ -2629,36 +2627,21 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Bed.Gain = Gain;
 		Out.Ambience.Add(Bed);
 	};
-	if (FeelChapter == 2)
+	// Ruling 32: only beds the audio catalogue keeps (docs/audio/TRIAGE.md: every journey place and the storybook beds are
+	// retired; the held dawn chorus gives way to the town's hush, the held evening city to nothing). One bed for every
+	// country until each has its own (docs/quality/GAP_PLAN.md).
+	AddBed(TEXT("amb_pro_town_hush"), FeelChapter == 1 ? 0.24f : 0.20f);
+	if (FeelChapter == 1)
 	{
-		AddBed(TEXT("amb_kap_dawn_chorus"), 0.26f);
-		AddBed(TEXT("amb_kap_valley_wind"), 0.22f);
-		AddBed(TEXT("amb_kap_launch_field"), 0.20f);
+		AddBed(TEXT("amb_pro_crickets"), 0.14f);
 	}
 	else if (FeelChapter == 3)
 	{
-		AddBed(TEXT("amb_jpn_bamboo_snow"), 0.26f);
-		AddBed(TEXT("amb_jpn_hot_spring"), 0.20f);
-		AddBed(TEXT("loop_jpn_steam_vent"), 0.14f);
+		AddBed(TEXT("loop_cmn_stream"), 0.10f);
 	}
 	else if (FeelChapter == 4)
 	{
-		AddBed(TEXT("amb_prg_evening_city"), 0.24f);
-		AddBed(TEXT("amb_prg_river_bridge"), 0.24f);
-		AddBed(TEXT("loop_prg_gears_turning"), 0.14f);
-	}
-	else if (FeelChapter == 5)
-	{
-		AddBed(TEXT("amb_kzy_arctic_wind"), 0.26f);
-		AddBed(TEXT("amb_kzy_fjord_boats"), 0.20f);
-		AddBed(TEXT("loop_kzy_pier_lapping"), 0.18f);
-		AddBed(TEXT("tun_aurora_pad"), 0.24f);
-	}
-	else
-	{
-		AddBed(TEXT("amb_prg_evening_city"), 0.18f);
-		AddBed(TEXT("amb_pro_town_hush"), 0.24f);
-		AddBed(TEXT("amb_pro_crickets"), 0.14f);
+		AddBed(TEXT("loop_cmn_fountain"), 0.08f);
 	}
 	AddBed(TEXT("loop_cmn_lantern_flame"), FeelLab.strike().pole.lit ? 0.18f : 0.0f);
 	DemoGlows.Reset();
@@ -2774,6 +2757,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		Out.Lights.Add(PathLight);
 	}
 	DrawFeelLokumAndFx(Out);
+	DrawFeelCombat(Out);   // the rework: a combat chapter's fight (parts, glows, lights; SunturnProbeCombat.cpp)
 	DrawFeelDioramasAndScenery(Out);
 	DrawFeelNpc(Out);      // v1.0: the townsperson
 	DrawFeelSeams(Out);    // v1.0: each country's Time Seam moment (also sets up the lab's mote groups)
@@ -2977,29 +2961,39 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 
 	// ---- 1. Studio-Ghibli Minimalist Top-Left Header (Lantern Emblem + Chapter Title + Brass Rule + Color Pips) ----
 	{
+		// Ruling 22 (a combat chapter): her flames and the energy bar take the top-left row (SunturnProbeCombat.cpp); the
+		// lamp pips and the staff's hour move to the rows under them; the chapter's title is the banner's and the pause
+		// screen's. Nothing overlaps.
+		const bool bCombatHud = IsFeelCombat() && FeelPlayView.on;
 		// Soft translucent readability plate behind the corner title (fits both Saatli and Kapadokya titles cleanly)
-		UiRoundRect(Ui, 26.0f, 20.0f, 650.0f, 128.0f, 16.0f, FColor(16, 15, 22, 148));
-
-		// Stylized hand-crafted brass lantern emblem (left of title, inspired by IX THE WATER CITY / XI THOUSAND GATES)
-		const float Lx = 58.0f;
-		const float Ly = 54.0f;
+		UiRoundRect(Ui, 26.0f, 20.0f, 650.0f, bCombatHud ? 156.0f : 128.0f, 16.0f, FColor(16, 15, 22, 148));
 		const bool bPoleLit = FeelLab.strike().pole.lit;
-		const FColor EmblemGlow = bPoleLit ? HourBandUiColor(FeelLab.strike().pole.hour_min, 240) : FColor(255, 212, 130, 215);
-		UiCircle(Ui, Lx, Ly, 18.0f, 2.0f, Brass);
-		UiCircle(Ui, Lx, Ly + 1.0f, 11.0f, 0.0f, FColor(EmblemGlow.R, EmblemGlow.G, EmblemGlow.B, 95));
-		UiCircle(Ui, Lx, Ly + 1.0f, 5.5f, 0.0f, EmblemGlow);
-		UiLine(Ui, Lx - 9.0f, Ly - 19.0f, Lx + 9.0f, Ly - 19.0f, 2.2f, Brass);
-		UiLine(Ui, Lx - 10.0f, Ly + 19.0f, Lx + 10.0f, Ly + 19.0f, 2.2f, Brass);
+		if (bCombatHud)
+		{
+			BuildFeelCombatHeader(Ui);
+		}
+		else
+		{
+			// Stylized hand-crafted brass lantern emblem (left of title, inspired by IX THE WATER CITY / XI THOUSAND GATES)
+			const float Lx = 58.0f;
+			const float Ly = 54.0f;
+			const FColor EmblemGlow = bPoleLit ? HourBandUiColor(FeelLab.strike().pole.hour_min, 240) : FColor(255, 212, 130, 215);
+			UiCircle(Ui, Lx, Ly, 18.0f, 2.0f, Brass);
+			UiCircle(Ui, Lx, Ly + 1.0f, 11.0f, 0.0f, FColor(EmblemGlow.R, EmblemGlow.G, EmblemGlow.B, 95));
+			UiCircle(Ui, Lx, Ly + 1.0f, 5.5f, 0.0f, EmblemGlow);
+			UiLine(Ui, Lx - 9.0f, Ly - 19.0f, Lx + 9.0f, Ly - 19.0f, 2.2f, Brass);
+			UiLine(Ui, Lx - 10.0f, Ly + 19.0f, Lx + 10.0f, Ly + 19.0f, 2.2f, Brass);
 
-		// Poetic Roman-numeral chapter title + delicate brass hairline rule
-		ShadowedText(SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), 90.0f, 32.0f, ESunturnFont::Title, 27.0f, Cream, ESunturnAlign::Left);
-		UiLine(Ui, 90.0f, 67.0f, 646.0f, 67.0f, 1.5f, BrassSoft);
-		UiCircle(Ui, 652.0f, 67.0f, 3.0f, 0.0f, Brass);
+			// Poetic Roman-numeral chapter title + delicate brass hairline rule
+			ShadowedText(SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), 90.0f, 32.0f, ESunturnFont::Title, 27.0f, Cream, ESunturnAlign::Left);
+			UiLine(Ui, 90.0f, 67.0f, 646.0f, 67.0f, 1.5f, BrassSoft);
+			UiCircle(Ui, 652.0f, 67.0f, 3.0f, 0.0f, Brass);
+		}
 
 		// Color-coded lamp progress pips (one glowing orb per lamp in its exact jewel hour-band color!)
 		const std::vector<st::StrikeLamp>& Lamps = FeelLab.world().lamps;
-		float PipX = 98.0f;
-		const float PipY = 86.0f;
+		float PipX = bCombatHud ? 58.0f : 98.0f;
+		const float PipY = bCombatHud ? 102.0f : 86.0f;
 		int32 CountedIdx = 0;
 		for (const st::StrikeLamp& L : Lamps)
 		{
@@ -3036,26 +3030,27 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		const FString CountStr = SunturnLoc::IsEnglish()
 			? FString::Printf(TEXT("%d / %d Lamps  \u00B7  %d / 10 Memories"), FeelLab.goal().lit, FeelLab.goal().total, CollectedMemCount)
 			: FString::Printf(TEXT("%d / %d Fener  \u00B7  %d / 10 Hat\u0131ra"), FeelLab.goal().lit, FeelLab.goal().total, CollectedMemCount);
-		ShadowedText(CountStr, CountTextX, 75.0f, ESunturnFont::Ui, 16.5f, CreamSoft, ESunturnAlign::Left);
+		ShadowedText(CountStr, CountTextX, PipY - 11.0f, ESunturnFont::Ui, 16.5f, CreamSoft, ESunturnAlign::Left);
 
 		// Live Staff Fire Pill directly underneath the lamp pips
-		const float StaffY = 114.0f;
+		const float StaffY = bCombatHud ? 130.0f : 114.0f;
+		const float StaffX = bCombatHud ? 58.0f : 98.0f;
 		if (bPoleLit)
 		{
 			const int32 PoleMin = FeelLab.strike().pole.hour_min;
 			const FColor PoleCol = HourBandUiColor(PoleMin, 255);
-			UiCircle(Ui, 98.0f, StaffY + 9.0f, 9.0f, 0.0f, FColor(PoleCol.R, PoleCol.G, PoleCol.B, 90));
-			UiCircle(Ui, 98.0f, StaffY + 9.0f, 5.5f, 0.0f, PoleCol);
+			UiCircle(Ui, StaffX, StaffY + 9.0f, 9.0f, 0.0f, FColor(PoleCol.R, PoleCol.G, PoleCol.B, 90));
+			UiCircle(Ui, StaffX, StaffY + 9.0f, 5.5f, 0.0f, PoleCol);
 			const FString StaffStr = SunturnLoc::IsEnglish()
 				? FString::Printf(TEXT("Staff: %s \u00B7 %s"), *FormatHourMin(PoleMin), *HourBandNameEn(PoleMin))
 				: FString::Printf(TEXT("Asa: %s \u00B7 %s"), *FormatHourMin(PoleMin), *HourBandNameTr(PoleMin));
-			ShadowedText(StaffStr, 116.0f, StaffY - 1.0f, ESunturnFont::Ui, 18.0f, PoleCol, ESunturnAlign::Left);
+			ShadowedText(StaffStr, StaffX + 18.0f, StaffY - 1.0f, ESunturnFont::Ui, 18.0f, PoleCol, ESunturnAlign::Left);
 		}
 		else
 		{
-			UiCircle(Ui, 98.0f, StaffY + 9.0f, 5.5f, 1.8f, CreamFaint);
+			UiCircle(Ui, StaffX, StaffY + 9.0f, 5.5f, 1.8f, CreamFaint);
 			ShadowedText(SunturnLoc::Tx(TEXT("Asa: S\u00F6n\u00FCk \u00B7 Yanan bir fenere vurup ate\u015F al"),
-				TEXT("Staff: Unlit \u00B7 Strike a lit lamp to take its flame")), 116.0f, StaffY - 1.0f,
+				TEXT("Staff: Unlit \u00B7 Strike a lit lamp to take its flame")), StaffX + 18.0f, StaffY - 1.0f,
 				ESunturnFont::Ui, 17.0f, CreamFaint, ESunturnAlign::Left);
 		}
 	}
@@ -3127,7 +3122,8 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		}
 
 		// Living Diorama Interactive World-Space Badges ([E] Evin Kalbini Yar / [E] Derinlik Odasina Gir!)
-		if (FeelUiMode == 0 && !bReplayStarted)
+		// (in a combat chapter E's one pill is the lab's prompt: SunturnProbeCombat.cpp BuildFeelCombatHud)
+		if (FeelUiMode == 0 && !bReplayStarted && !IsFeelCombat())
 		{
 			for (int32 Di = 0; Di < FeelDioramas.Num(); ++Di)
 			{
@@ -3214,7 +3210,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		const FString SwitchLabel = FString::Printf(TEXT("N \u00B7 %s"), ChapterShortName(NextCh));
 		ShadowedText(SwitchLabel, 1882.0f, RightY, ESunturnFont::Ui, 15.0f, CreamSoft, ESunturnAlign::Right);
 		RightY += 24.0f;
-		ShadowedText(SunturnLoc::Tx(TEXT("B \u00B7 SAAT DEFTER\u0130  \u00B7  Q \u00B7 LOKUM"), TEXT("B \u00B7 BOOK OF HOURS  \u00B7  Q \u00B7 LOKUM")),
+		ShadowedText(SunturnLoc::Tx(TEXT("Tab \u00B7 SAAT DEFTER\u0130  \u00B7  Q \u00B7 LOKUM"), TEXT("Tab \u00B7 BOOK OF HOURS  \u00B7  Q \u00B7 LOKUM")),
 			1882.0f, RightY, ESunturnFont::Ui, 13.5f, Brass, ESunturnAlign::Right);
 		RightY += 22.0f;
 		if (FeelLab.goal().clock_steps > 0)
@@ -3255,11 +3251,11 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 				TEXT("III \u00B7 KYOTO WAKES \u2014 GOLDEN LIGHT FILLS THE THOUSAND GATES")) :
 			(FeelChapter == 4) ? SunturnLoc::Tx(TEXT("IV \u00B7 PRAG UYANDI \u2014 ASTRONOM\u0130K SAAT D\u00D6RT ATE\u015E\u0130 B\u0130RLE\u015ET\u0130RD\u0130"),
 				TEXT("IV \u00B7 PRAGUE WAKES \u2014 THE ASTRONOMICAL CLOCK JOINS FOUR FIRES")) :
-			SunturnLoc::Tx(TEXT("V \u00B7 KUZEY UYANDI \u2014 KUZEY I\u015EIKLARI S\u0130GNE\u2019N\u0130N FENER\u0130YLE PARLIYOR"),
-				TEXT("V \u00B7 THE NORTH WAKES \u2014 SIGNE\u2019S LIGHT JOINS THE NORTHERN LIGHTS"));
+			SunturnLoc::Tx(TEXT("V \u00B7 KUZEY UYANDI \u2014 KUZEY I\u015EIKLARI S\u0130GNE'N\u0130N FENER\u0130YLE PARLIYOR"),
+				TEXT("V \u00B7 THE NORTH WAKES \u2014 SIGNE'S LIGHT JOINS THE NORTHERN LIGHTS"));
 		const int32 NextCh = (FeelChapter % 5) + 1;
 		const FString DoneSub = IsFinaleGate()
-			? FString(SunturnLoc::Tx(TEXT("Do\u011Fudaki Alt\u0131n Kap\u0131 seni Saatli\u2019deki sabaha g\u00F6t\u00FCr\u00FCr  \u00B7  veya N tu\u015Funa bas"),
+			? FString(SunturnLoc::Tx(TEXT("Do\u011Fudaki Alt\u0131n Kap\u0131 seni Saatli'deki sabaha g\u00F6t\u00FCr\u00FCr  \u00B7  veya N tu\u015Funa bas"),
 				TEXT("The Golden Gate in the east leads to the morning in Saatli  \u00B7  or press N")))
 			: SunturnLoc::IsEnglish()
 			? FString::Printf(TEXT("Go through the Golden Gate in the east to %s  \u00B7  or press N"), ChapterShortName(NextCh))
@@ -3297,8 +3293,10 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 			const uint8 BgA = static_cast<uint8>(FMath::RoundToInt(148.0f * Alpha));
 			const uint8 TxA = static_cast<uint8>(FMath::RoundToInt(248.0f * Alpha));
 			const float W = FMath::Clamp(float(Whisper.Len()) * 11.2f + 64.0f, 420.0f, 1080.0f);
-			UiRoundRect(Ui, 960.0f - 0.5f * W, 948.0f, W, 46.0f, 18.0f, FColor(16, 15, 22, BgA));
-			UiText(Ui, Whisper, 960.0f, 956.0f, ESunturnFont::Hand, 24.0f, FColor(250, 238, 208, TxA), ESunturnAlign::Center);
+			// above the keeper's bars while its fight is on (ruling 22: nothing overlaps)
+			const float WhisperY = (IsFeelCombat() && FeelPlayView.hud.keeper) ? 852.0f : 948.0f;
+			UiRoundRect(Ui, 960.0f - 0.5f * W, WhisperY, W, 46.0f, 18.0f, FColor(16, 15, 22, BgA));
+			UiText(Ui, Whisper, 960.0f, WhisperY + 8.0f, ESunturnFont::Hand, 24.0f, FColor(250, 238, 208, TxA), ESunturnAlign::Center);
 		}
 	}
 
@@ -3383,11 +3381,17 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 	}
 
 	// ---- 6. Compact Whisper-Thin Controls Strip (bottom right, 1 clean line including E Zaman Dikisi!) ----
-	if (FeelUiMode == 0)
+	// A combat chapter draws the help strip of the moment instead (the director's ruling: SunturnProbeCombat.cpp), and its
+	// HUD: the keeper's bars, the pills of E and U, the forge's page, the curtain of her light going out.
+	if (IsFeelCombat())
+	{
+		BuildFeelCombatHud(Ui);
+	}
+	else if (FeelUiMode == 0)
 	{
 		const FString CompactControls = SunturnLoc::Tx(
-			TEXT("A/D Ko\u015F  \u00B7  Bo\u015Fluk/W Z\u0131pla  \u00B7  E Zaman Diki\u015Fi / An\u0131 Odas\u0131  \u00B7  Sol T\u0131k Vur  \u00B7  Sa\u011F T\u0131k Kapa  \u00B7  Q Lokum  \u00B7  B Defter  \u00B7  N \u00DClke"),
-			TEXT("A/D Run  \u00B7  Space/W Jump  \u00B7  E Time Seam / Memory Room  \u00B7  Left-Click Strike  \u00B7  Right-Click Snuff  \u00B7  Q Lokum  \u00B7  B Book  \u00B7  N Country"));
+			TEXT("A/D Ko\u015F  \u00B7  Bo\u015Fluk Z\u0131pla  \u00B7  Shift At\u0131l  \u00B7  E Zaman Diki\u015Fi / An\u0131 Odas\u0131  \u00B7  Sol T\u0131k Vur  \u00B7  Sa\u011F T\u0131k Kapa  \u00B7  Q Lokum  \u00B7  Tab Defter  \u00B7  N \u00DClke"),
+			TEXT("A/D Run  \u00B7  Space Jump  \u00B7  Shift Dash  \u00B7  E Time Seam / Memory Room  \u00B7  Left-Click Strike  \u00B7  Right-Click Snuff  \u00B7  Q Lokum  \u00B7  Tab Book  \u00B7  N Country"));
 		const float W = 1360.0f;
 		const float X = 1920.0f - 28.0f - W;
 		const float Y = 1080.0f - 54.0f;
@@ -3401,6 +3405,13 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 		BuildFeelNpcUi(Ui);
 	}
 
+	// ---- the rework: the forge's page (a modal of the play) and the curtain of her light going out (ruling 34) ----
+	if (FeelUiMode == 0)
+	{
+		BuildFeelForgeUi(Ui);
+	}
+	BuildFeelCombatCurtain(Ui);
+
 	// ---- 7. Modal Overlays (Book of Hours / Pause Menu) & Golden Transition Curtain ----
 	if (FeelUiMode == 2)
 	{
@@ -3409,6 +3420,10 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 	else if (FeelUiMode == 3)
 	{
 		BuildFeelPauseUi(Ui);
+		if (IsFeelCombat())
+		{
+			BuildFeelPauseHelp(Ui);   // ruling 22: every verb's keys on the pause screen
+		}
 	}
 	else if (FeelUiMode == 4)
 	{
@@ -3456,7 +3471,6 @@ void FSunturnProbe::SaveFeelProgress() const
 	{
 		return;
 	}
-	const FString SavePath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SunturnProgress.json"));
 	const FString Json = FString::Printf(
 		TEXT("{\n  \"last_chapter\": %d,\n  \"completed_mask\": %u,\n  \"memories_mask\": %u,\n  \"finale_seen\": %d,\n  \"best_sec\": [%.1f, %.1f, %.1f, %.1f, %.1f]\n}\n"),
 		FMath::Clamp(SavedLastChapter, 1, 5),
@@ -3466,7 +3480,10 @@ void FSunturnProbe::SaveFeelProgress() const
 		double(BestChapterSeconds[0]), double(BestChapterSeconds[1]),
 		double(BestChapterSeconds[2]), double(BestChapterSeconds[3]),
 		double(BestChapterSeconds[4]));
-	FFileHelper::SaveStringToFile(Json, *SavePath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	// The rework (8.4): the file also keeps her gear ("gear": st::gear_progress_text keeps every other member as it is);
+	// written through a temp file and a rename (SunturnProbeCombat.cpp WriteFeelProgressText), never in a replay.
+	const std::string WithGear = bFeelGearLoaded ? st::gear_progress_text(std::string(TCHAR_TO_UTF8(*Json)), FeelGear) : std::string(TCHAR_TO_UTF8(*Json));
+	WriteFeelProgressText(SunturnFiles::Utf8ToString(WithGear));
 }
 
 // =================================================================================================
@@ -3509,6 +3526,12 @@ void FSunturnProbe::UpdateFeelLokum(float Dt, const FSunturnInput& Input)
 {
 	FeelLokumHintTime = FMath::Max(0.0f, FeelLokumHintTime - Dt);
 	FeelSparkBurstTime = FMath::Max(0.0f, FeelSparkBurstTime - Dt);
+	if (IsFeelCombat())
+	{
+		// ruling 13: in a combat chapter Lokum is the lab's (st_lokum: he follows, Q sends his shell); the view draws him
+		FeelLokumHintTime = 0.0f;
+		return;
+	}
 
 	const st::BodyMotion& BM = FeelLab.body();
 	const float LaleXNow = BM.pos.x;
@@ -3708,13 +3731,13 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
 
 	if (FeelChapter == 1)
 	{
-		TryWhisper(0, 30.0f, TEXT("\u201CGece otob\u00FCs\u00FC tepeden indi\u2026 kasaban\u0131n saati h\u00E2l\u00E2 05:17\u2019de duruyor.\u201D"),
+		TryWhisper(0, 30.0f, TEXT("\u201CGece otob\u00FCs\u00FC tepeden indi\u2026 kasaban\u0131n saati h\u00E2l\u00E2 05:17'de duruyor.\u201D"),
 			TEXT("\u201CThe night bus came down the hill\u2026 the town clock still reads 05:17.\u201D"));
 		TryWhisper(1, 54.0f, TEXT("\u201CDedemin f\u0131r\u0131n soka\u011F\u0131ndaki feneri h\u00E2l\u00E2 yan\u0131k; ak\u015Fam ate\u015Fi s\u00F6nmeden sabah gelmez.\u201D"),
-			TEXT("\u201CGrandfather\u2019s lamp still burns by the bakery. No dawn till the evening fire is out.\u201D"));
+			TEXT("\u201CGrandfather's lamp still burns by the bakery. No dawn till the evening fire is out.\u201D"));
 		TryWhisper(2, 72.0f, TEXT("\u201CSabah mavisiyle ak\u015Fam kehribar\u0131\u2026 her ate\u015F yak\u0131ld\u0131\u011F\u0131 saati hat\u0131rlar.\u201D"),
 			TEXT("\u201CMorning blue and evening amber\u2026 every fire remembers the hour it was lit.\u201D"));
-		TryWhisper(3, 95.0f, TEXT("\u201CLiman saati k\u0131m\u0131ldad\u0131. Do\u011Fu kap\u0131s\u0131 Anadolu\u2019ya a\u00E7\u0131l\u0131yor.\u201D"),
+		TryWhisper(3, 95.0f, TEXT("\u201CLiman saati k\u0131m\u0131ldad\u0131. Do\u011Fu kap\u0131s\u0131 Anadolu'ya a\u00E7\u0131l\u0131yor.\u201D"),
 			TEXT("\u201CThe harbour clock stirred. The east gate opens onto Anatolia.\u201D"));
 
 		// Sleeping ginger bakery cat purrs warmly when Lale passes by x=64.8!
@@ -3730,14 +3753,14 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
 	}
 	else if (FeelChapter == 2)
 	{
-		TryWhisper(0, 44.0f, TEXT("\u201CH\u0131d\u0131r\u2019\u0131n dikti\u011Fi balonlar \u015Fafak r\u00FCzg\u00E2r\u0131n\u0131 bekliyor\u2026\u201D"),
+		TryWhisper(0, 44.0f, TEXT("\u201CH\u0131d\u0131r'\u0131n dikti\u011Fi balonlar \u015Fafak r\u00FCzg\u00E2r\u0131n\u0131 bekliyor\u2026\u201D"),
 			TEXT("\u201CThe balloons H\u0131d\u0131r sewed are waiting for the dawn wind\u2026\u201D"));
 		TryWhisper(1, 57.0f, TEXT("\u201C\u015Eafak moru kayalara sinmi\u015F; mavi ate\u015Fle vadi uyanacak.\u201D"),
 			TEXT("\u201CDawn violet lies in the rocks; blue fire will wake the valley.\u201D"));
 		TryWhisper(2, 80.5f, TEXT("\u201CT\u00FCf rampadan yukar\u0131 \u2014 \u00F6\u011Fle alt\u0131n\u0131 \u00FCst terasta parl\u0131yor.\u201D"),
 			TEXT("\u201CUp the tuff ramp \u2014 noon gold shines on the upper terrace.\u201D"));
-		TryWhisper(3, 99.0f, TEXT("\u201C\u0130ki balon \u015Fafakla y\u00FCkseliyor. H\u0131d\u0131r\u2019\u0131n eldivenleri art\u0131k hafif.\u201D"),
-			TEXT("\u201CTwo balloons rise with the dawn. H\u0131d\u0131r\u2019s gloves are light now.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201C\u0130ki balon \u015Fafakla y\u00FCkseliyor. H\u0131d\u0131r'\u0131n eldivenleri art\u0131k hafif.\u201D"),
+			TEXT("\u201CTwo balloons rise with the dawn. H\u0131d\u0131r's gloves are light now.\u201D"));
 	}
 	else if (FeelChapter == 3)
 	{
@@ -3745,32 +3768,32 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
 			TEXT("\u201CNot rain in the bamboo grove \u2014 the sound of an old incense clock.\u201D"));
 		TryWhisper(1, 58.0f, TEXT("\u201CBin kap\u0131dan ge\u00E7en her ad\u0131m z\u00FCmr\u00FCt geceyi alt\u0131n ak\u015Fama yakla\u015Ft\u0131r\u0131r.\u201D"),
 			TEXT("\u201CEach step through the gates draws emerald night toward golden evening.\u201D"));
-		TryWhisper(2, 82.0f, TEXT("\u201CYosunlu basamaklar\u0131n sonunda Sh\u014Dkei\u2019nin da\u011F tap\u0131na\u011F\u0131 bekliyor.\u201D"),
-			TEXT("\u201CAt the top of the mossy steps, Sh\u014Dkei\u2019s mountain temple waits.\u201D"));
-		TryWhisper(3, 99.0f, TEXT("\u201C\u00C7an yine be\u015F dakika erken \u00E7ald\u0131; Sh\u014Dkei g\u00FCl\u00FCmsedi, hi\u00E7 d\u00FCzeltmeye gerek yoktu.\u201D"),
-			TEXT("\u201CThe bell rang five minutes early again; Sh\u014Dkei smiled. It never needed fixing.\u201D"));
+		TryWhisper(2, 82.0f, TEXT("\u201CYosunlu basamaklar\u0131n sonunda Shokei'nin da\u011F tap\u0131na\u011F\u0131 bekliyor.\u201D"),
+			TEXT("\u201CAt the top of the mossy steps, Shokei's mountain temple waits.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201C\u00C7an yine be\u015F dakika erken \u00E7ald\u0131; Shokei g\u00FCl\u00FCmsedi, hi\u00E7 d\u00FCzeltmeye gerek yoktu.\u201D"),
+			TEXT("\u201CThe bell rang five minutes early again; Shokei smiled. It never needed fixing.\u201D"));
 	}
 	else if (FeelChapter == 4)
 	{
-		TryWhisper(0, 44.0f, TEXT("\u201CVltava\u2019n\u0131n sular\u0131 ak\u015Fam k\u0131z\u0131ll\u0131\u011F\u0131n\u0131 ayna gibi ta\u015F\u0131yor.\u201D"),
-			TEXT("\u201CThe Vltava carries the evening\u2019s red like a mirror.\u201D"));
+		TryWhisper(0, 44.0f, TEXT("\u201CVltava'n\u0131n sular\u0131 ak\u015Fam k\u0131z\u0131ll\u0131\u011F\u0131n\u0131 ayna gibi ta\u015F\u0131yor.\u201D"),
+			TEXT("\u201CThe Vltava carries the evening's red like a mirror.\u201D"));
 		TryWhisper(1, 58.0f, TEXT("\u201CD\u00F6rt kom\u015Fu, tek masa, bir k\u0131\u015F boyu kurulan saatler\u2026\u201D"),
 			TEXT("\u201CFour neighbours, one table, a winter of making clocks\u2026\u201D"));
-		TryWhisper(2, 80.5f, TEXT("\u201CKemerli k\u00F6pr\u00FCden Astronomik Saat Kulesi\u2019ne: d\u00F6rt saat bir arada.\u201D"),
+		TryWhisper(2, 80.5f, TEXT("\u201CKemerli k\u00F6pr\u00FCden Astronomik Saat Kulesi'ne: d\u00F6rt saat bir arada.\u201D"),
 			TEXT("\u201COver the arched bridge to the Astronomical Clock: four clocks in one.\u201D"));
-		TryWhisper(3, 99.0f, TEXT("\u201CD\u00F6rt ate\u015F birle\u015Fti. S\u0131ra en kuzeydeki fenerde, Signe\u2019nin fiyordunda.\u201D"),
-			TEXT("\u201CFour fires are one. Next, the northernmost lighthouse, in Signe\u2019s fjord.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201CD\u00F6rt ate\u015F birle\u015Fti. S\u0131ra en kuzeydeki fenerde, Signe'nin fiyordunda.\u201D"),
+			TEXT("\u201CFour fires are one. Next, the northernmost lighthouse, in Signe's fjord.\u201D"));
 	}
 	else
 	{
 		TryWhisper(0, 44.0f, TEXT("\u201CKuzey \u0131\u015F\u0131klar\u0131 karl\u0131 da\u011Flar\u0131n \u00FCzerinde ye\u015Fil ve mor perdeler a\u00E7\u0131yor\u2026\u201D"),
 			TEXT("\u201CThe northern lights open green and violet curtains over the snowy peaks\u2026\u201D"));
 		TryWhisper(1, 58.0f, TEXT("\u201CSigne, dedemin b\u0131rakt\u0131\u011F\u0131 pirin\u00E7 merce\u011Fi k\u0131rk y\u0131ld\u0131r fenerde sakl\u0131yor.\u201D"),
-			TEXT("\u201CFor forty years Signe has kept Grandfather\u2019s brass lens in the lighthouse.\u201D"));
+			TEXT("\u201CFor forty years Signe has kept Grandfather's brass lens in the lighthouse.\u201D"));
 		TryWhisper(2, 80.5f, TEXT("\u201CBuzlu burundan fener kayal\u0131\u011F\u0131na \u2014 t\u00FCm saatlerin ate\u015Fi burada bulu\u015Fuyor.\u201D"),
-			TEXT("\u201CFrom the icy cape to the lighthouse rocks \u2014 every hour\u2019s fire meets here.\u201D"));
-		TryWhisper(3, 99.0f, TEXT("\u201CSigne\u2019nin feneri yand\u0131. Be\u015F \u00FClkenin \u0131\u015F\u0131\u011F\u0131yla eve, Saatli\u2019ye d\u00F6nme vakti.\u201D"),
-			TEXT("\u201CSigne\u2019s lighthouse burns. Home to Saatli now, by the light of five lands.\u201D"));
+			TEXT("\u201CFrom the icy cape to the lighthouse rocks \u2014 every hour's fire meets here.\u201D"));
+		TryWhisper(3, 99.0f, TEXT("\u201CSigne'nin feneri yand\u0131. Be\u015F \u00FClkenin \u0131\u015F\u0131\u011F\u0131yla eve, Saatli'ye d\u00F6nme vakti.\u201D"),
+			TEXT("\u201CSigne's lighthouse burns. Home to Saatli now, by the light of five lands.\u201D"));
 	}
 
 	// Periodic soft regional world-life audio accents (never loud, always atmospheric)
@@ -3781,24 +3804,15 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
 		FSunturnSoundCue C;
 		C.Volume = 0.34f;
 		C.Pitch = 0.96f + 0.08f * float(FeelAmbientLifeIdx % 3) * 0.5f;
+		// ruling 32: only sounds the catalogue keeps (the journey places' life is retired: docs/audio/TRIAGE.md)
 		if (FeelChapter == 2)
 		{
-			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_kap_burner_ignite") : TEXT("sfx_kap_rooster_crow");
+			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("tun_wind_gust_4") : TEXT("sfx_kap_rooster_crow");
 		}
-		else if (FeelChapter == 3)
+		else if (FeelChapter >= 3)
 		{
-			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_jpn_bamboo_shake") : TEXT("tun_incense_chime_g5");
-			C.Volume = 0.28f;
-		}
-		else if (FeelChapter == 4)
-		{
-			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_prg_swans") : TEXT("sfx_prg_tram_pass");
-		}
-		else if (FeelChapter == 5)
-		{
-			C.Id = (FeelAmbientLifeIdx % 3 == 0) ? TEXT("sfx_kzy_boat_horn_far")
-				: (FeelAmbientLifeIdx % 3 == 1) ? TEXT("sfx_kzy_whale_blow") : TEXT("sfx_kzy_puffin");
-			C.Volume = 0.32f;
+			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("tun_wind_gust_1") : TEXT("sfx_cmn_pigeon_flurry");
+			C.Volume = 0.24f;
 		}
 		else
 		{
@@ -3819,8 +3833,9 @@ void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
 	const float CamX = FeelLab.camera().target.x;
 	const float CamY = FeelLab.camera().target.y;
 
-	// 1. Live 3D Lokum Tortoise + flickering brass shell candle glow & warm point light!
-	if (bFeelLokumMesh)
+	// 1. Live 3D Lokum Tortoise + flickering brass shell candle glow & warm point light! (a combat chapter's Lokum is the
+	// lab's: DrawFeelCombat draws him from his portable state)
+	if (bFeelLokumMesh && !IsFeelCombat())
 	{
 		const float WalkSpeedNorm = FMath::Clamp(FMath::Abs(FeelLokumVelX) / 1.5f, 0.0f, 1.0f);
 		const float Bob = 0.016f * FMath::Abs(std::sin(FeelLokumBobPhase * 3.14159f)) * WalkSpeedNorm;
@@ -3974,24 +3989,26 @@ void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
 		}
 	}
 
-	// 6. Radiant Golden East Portal Beacon once all chapter lamps burn!
-	if (FeelLab.goal().stage == stdemo::GoalStage::Done)
+	// 6. Radiant Golden East Portal Beacon once all chapter lamps burn! (the gate is the strip's: stdemo::play_gate_point,
+	// with no x limit; a combat chapter's way on is a warm light there, never a bar of light standing for it: REWORK 12)
+	st::Vec2 GateAt;
+	if (IsFeelChapterDone() && FeelLab.gate_point(GateAt))
 	{
-		float PortalX = -1.0e9f;
-		float PortalY = 0.14f;
-		for (const st::CollisionSegment& Seg : FeelLab.strip().collision.segments)
+		const float PortalX = GateAt.x;
+		const float PortalY = GateAt.y;
+		if (IsFeelCombat())
 		{
-			if (Seg.kind == st::SegmentKind::Ground && Seg.safe && Seg.a.y < 3.5f && std::fabs(Seg.a.y - Seg.b.y) < 0.08f)
-			{
-				const float Mx = FMath::Max(Seg.a.x, Seg.b.x);
-				if (Mx > PortalX && Mx < 160.0f)
-				{
-					PortalX = Mx - 0.85f;
-					PortalY = Seg.a.y;
-				}
-			}
+			FSunturnLightState GateLight;
+			GateLight.Id = 5196;
+			GateLight.Pos = FSunturnVecS(PortalX, PortalY + 2.2f, PlaneZ - 0.6f);
+			GateLight.Color = FLinearColor(1.00f, 0.84f, 0.50f);
+			GateLight.IntensityCd = 9.0f * (0.86f + 0.14f * std::sin(TimeSeconds * 3.2f));
+			GateLight.RadiusM = 6.0f;
+			GateLight.SourceRadiusM = 0.5f;
+			GateLight.bShadows = false;
+			Out.Lights.Add(GateLight);
 		}
-		if (PortalX > -1.0e8f)
+		else
 		{
 			const float Pulse = 0.86f + 0.14f * std::sin(TimeSeconds * 3.2f);
 			for (int32 Layer = 0; Layer < 3; ++Layer)
@@ -4127,7 +4144,7 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
 
 	// ---- LEFT PAGE: Grandfather Sabri Efendi's Book of Hours Ledger Entry ----
 	const bool bEn = SunturnLoc::IsEnglish();
-	UiText(Ui, SunturnLoc::Tx(TEXT("SABR\u0130 EFEND\u0130\u2019N\u0130N SAAT DEFTER\u0130"), TEXT("SABRI EFENDI\u2019S BOOK OF HOURS")),
+	UiText(Ui, SunturnLoc::Tx(TEXT("SABR\u0130 EFEND\u0130'N\u0130N SAAT DEFTER\u0130"), TEXT("SABRI EFENDI'S BOOK OF HOURS")),
 		599.0f, 162.0f, ESunturnFont::Title, 25.0f, Ink, ESunturnAlign::Center);
 	UiLine(Ui, 300.0f, 206.0f, 898.0f, 206.0f, 1.8f, GoldRule);
 
@@ -4139,10 +4156,10 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
 		SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm V \u00B7 Kuzey Fiyordu, Norve\u00E7 \u00B7 23:40"), TEXT("Chapter V \u00B7 Northern Fjord, Norway \u00B7 23:40"));
 	const TCHAR* LedgerTitle =
 		(FeelChapter == 1) ? SunturnLoc::Tx(TEXT("Duran Saat ve \u0130ki Bardak \u00C7ay"), TEXT("The Stopped Clock and Two Glasses of Tea")) :
-		(FeelChapter == 2) ? SunturnLoc::Tx(TEXT("H\u0131d\u0131r\u2019\u0131n Eldivenleri ve \u015Eafak Balonlar\u0131"), TEXT("H\u0131d\u0131r\u2019s Gloves and the Dawn Balloons")) :
-		(FeelChapter == 3) ? SunturnLoc::Tx(TEXT("Sh\u014Dkei\u2019nin T\u00FCts\u00FC Saati ve Bin Kap\u0131"), TEXT("Sh\u014Dkei\u2019s Incense Clock and a Thousand Gates")) :
+		(FeelChapter == 2) ? SunturnLoc::Tx(TEXT("H\u0131d\u0131r'\u0131n Eldivenleri ve \u015Eafak Balonlar\u0131"), TEXT("H\u0131d\u0131r's Gloves and the Dawn Balloons")) :
+		(FeelChapter == 3) ? SunturnLoc::Tx(TEXT("Shokei'nin T\u00FCts\u00FC Saati ve Bin Kap\u0131"), TEXT("Shokei's Incense Clock and a Thousand Gates")) :
 		(FeelChapter == 4) ? SunturnLoc::Tx(TEXT("D\u00F6rt Kom\u015Funun K\u0131\u015F\u0131 ve Astronomik Saat"), TEXT("Four Neighbours and the Astronomical Clock")) :
-		SunturnLoc::Tx(TEXT("Signe\u2019nin Feneri ve Kuzey I\u015F\u0131klar\u0131"), TEXT("Signe\u2019s Lighthouse and the Northern Lights"));
+		SunturnLoc::Tx(TEXT("Signe'nin Feneri ve Kuzey I\u015F\u0131klar\u0131"), TEXT("Signe's Lighthouse and the Northern Lights"));
 
 	UiText(Ui, PlaceHour, 300.0f, 230.0f, ESunturnFont::Ui, 19.0f, FColor(146, 52, 36, 255), ESunturnAlign::Left);
 	UiText(Ui, LedgerTitle, 300.0f, 262.0f, ESunturnFont::Title, 28.0f, Ink, ESunturnAlign::Left);
@@ -4163,7 +4180,7 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
 	const TCHAR* Lines3[4] = {
 		TEXT("Da\u011F tap\u0131na\u011F\u0131ndaki t\u00FCts\u00FC saati, ay do\u011Fmadan be\u015F dakika"),
 		TEXT("\u00F6nce \u00E7alar. \u201CGelecek k\u0131\u015F d\u00FCzeltirim,\u201D demi\u015Fti dedem."),
-		TEXT("Sh\u014Dkei k\u0131rk y\u0131ld\u0131r g\u00FCl\u00FCmseyerek bekliyor: bin kap\u0131y\u0131"),
+		TEXT("Shokei k\u0131rk y\u0131ld\u0131r g\u00FCl\u00FCmseyerek bekliyor: bin kap\u0131y\u0131"),
 		TEXT("z\u00FCmr\u00FCt, mor ve kehribar ate\u015Flerle ayd\u0131nlat.")
 	};
 	const TCHAR* Lines4[4] = {
@@ -4188,24 +4205,24 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
 	const TCHAR* Lines2En[4] = {
 		TEXT("Three mornings they waited for the wind to drop; H\u0131d\u0131r"),
 		TEXT("gave him the second pair of gloves he had sewn."),
-		TEXT("\u201CI\u2019ll be back one morning,\u201D Grandfather had said."),
+		TEXT("\u201CI'll be back one morning,\u201D Grandfather had said."),
 		TEXT("Dawn violet, morning blue, noon gold: wake the valley.")
 	};
 	const TCHAR* Lines3En[4] = {
-		TEXT("The temple\u2019s incense clock rings five minutes before"),
-		TEXT("moonrise. \u201CI\u2019ll fix it next winter,\u201D Grandfather said."),
-		TEXT("Sh\u014Dkei has waited forty years, smiling: light the"),
+		TEXT("The temple's incense clock rings five minutes before"),
+		TEXT("moonrise. \u201CI'll fix it next winter,\u201D Grandfather said."),
+		TEXT("Shokei has waited forty years, smiling: light the"),
 		TEXT("thousand gates with emerald, violet and amber fire.")
 	};
 	const TCHAR* Lines4En[4] = {
 		TEXT("A whole winter at one table with four neighbours"),
-		TEXT("by the Vltava\u2026 \u201CI\u2019ll be back in spring,\u201D he promised."),
+		TEXT("by the Vltava\u2026 \u201CI'll be back in spring,\u201D he promised."),
 		TEXT("Under the Astronomical Clock Tower, join the four"),
-		TEXT("clocks\u2019 fire; open the secret of the canal palazzos.")
+		TEXT("clocks' fire; open the secret of the canal palazzos.")
 	};
 	const TCHAR* Lines5En[4] = {
 		TEXT("The sun does not rise for a month in the fjord; Signe"),
-		TEXT("keeps Grandfather\u2019s brass lens on the snowy cape."),
+		TEXT("keeps Grandfather's brass lens on the snowy cape."),
 		TEXT("Join aurora green with gold, so the clocks of five"),
 		TEXT("countries ring together and the way home opens.")
 	};
@@ -4225,22 +4242,22 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
 	UiRoundRect(Ui, 296.0f, 588.0f, 604.0f, 268.0f, 14.0f, FColor(224, 206, 170, 215));
 	UiText(Ui, SunturnLoc::Tx(TEXT("ZAMAN D\u0130K\u0130\u015E\u0130 (G\u00DCND\u00D6ND\u00DC YARI\u011EI) & ATE\u015E"), TEXT("TIME SEAM (THE SUNTURN RIFT) & FIRE")),
 		324.0f, 608.0f, ESunturnFont::Title, 18.0f, Ink, ESunturnAlign::Left);
-	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 E (Zaman Diki\u015Fi): Saatli\u2019de 18:47 ak\u015Fam\u0131n\u0131, di\u011Fer \u00FClkelerde an\u0131 odas\u0131n\u0131 a\u00E7!"),
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u00B7 E (Zaman Diki\u015Fi): Saatli'de 18:47 ak\u015Fam\u0131n\u0131, di\u011Fer \u00FClkelerde an\u0131 odas\u0131n\u0131 a\u00E7!"),
 			TEXT("\u00B7 E (Time Seam): open the 18:47 evening in Saatli, a memory room elsewhere")),
 		324.0f, 646.0f, ESunturnFont::Ui, 15.5f, FColor(126, 48, 22, 255), ESunturnAlign::Left);
-	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 E (Tekrar): Donmu\u015F An\u0131 Odas\u0131na gir, \u00E7an\u0131 \u00E7al ve Zaman Hat\u0131ras\u0131n\u0131 topla!"),
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u00B7 E (Tekrar): Donmu\u015F An\u0131 Odas\u0131na gir, \u00E7an\u0131 \u00E7al ve Zaman Hat\u0131ras\u0131n\u0131 topla!"),
 			TEXT("\u00B7 E (again): enter the frozen Memory Room, ring the bell, keep its memory")),
 		324.0f, 680.0f, ESunturnFont::Ui, 15.5f, FColor(34, 96, 62, 255), ESunturnAlign::Left);
-	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Sol T\u0131k: Yanan fenerden ate\u015F al / s\u00F6n\u00FCk feneri yak."),
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u00B7 Sol T\u0131k: Yanan fenerden ate\u015F al / s\u00F6n\u00FCk feneri yak."),
 			TEXT("\u00B7 Left-click: take fire from a lit lamp / light a dark one.")),
 		324.0f, 714.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
-	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Sa\u011F T\u0131k: Asadaki eski ate\u015Fi kapat\u0131p yeni saat rengine haz\u0131rlan."),
-			TEXT("\u00B7 Right-click: snuff the staff\u2019s old fire, ready for a new hour.")),
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u00B7 Sa\u011F T\u0131k: Asadaki eski ate\u015Fi kapat\u0131p yeni saat rengine haz\u0131rlan."),
+			TEXT("\u00B7 Right-click: snuff the staff's old fire, ready for a new hour.")),
 		324.0f, 748.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
-	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Q (Lokum): Kaplumba\u011Fa zili \u00E7alar, s\u0131radaki hedefi \u0131\u015F\u0131kla g\u00F6sterir."),
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u00B7 Q (Lokum): Kaplumba\u011Fa zili \u00E7alar, s\u0131radaki hedefi \u0131\u015F\u0131kla g\u00F6sterir."),
 			TEXT("\u00B7 Q (Lokum): the tortoise rings his bell and lights the next goal.")),
 		324.0f, 782.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
-	UiText(Ui, SunturnLoc::Tx(TEXT("\u2022 Ctrl + Z\u0131pla: Demir babalardan s\u0131r\u0131kla geni\u015F u\u00E7urumlar\u0131 a\u015F."),
+	UiText(Ui, SunturnLoc::Tx(TEXT("\u00B7 Ctrl + Z\u0131pla: Demir babalardan s\u0131r\u0131kla geni\u015F u\u00E7urumlar\u0131 a\u015F."),
 			TEXT("\u00B7 Ctrl + Jump: vault off iron bollards across wide gaps.")),
 		324.0f, 816.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
 
@@ -4321,16 +4338,20 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
 void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
 {
 	UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(12, 12, 18, 156));
-	const float Px = 670.0f;
-	const float Py = 250.0f;
+	// 8 rows since the rework: "Son fenere don" (design 2: the lab's back to the start moved here) under "devam et"
+	const float Px = IsFeelCombat() ? 640.0f : 670.0f;   // a combat chapter shows every verb's keys beside it (ruling 22)
+	const float Py = 222.0f;
 	const float Pw = 580.0f;
-	UiRoundRect(Ui, Px, Py, Pw, 576.0f, 24.0f, FColor(20, 18, 26, 232));
+	UiRoundRect(Ui, Px, Py, Pw, 636.0f, 24.0f, FColor(20, 18, 26, 232));
 	UiLine(Ui, Px + 54.0f, Py + 96.0f, Px + Pw - 54.0f, Py + 96.0f, 1.5f, FColor(228, 190, 114, 180));
-	UiText(Ui, SunturnLoc::Tx(TEXT("DURAKLATILDI"), TEXT("PAUSED")), 960.0f, Py + 34.0f, ESunturnFont::Title, 34.0f, FColor(252, 242, 218, 255), ESunturnAlign::Center);
-	UiText(Ui, SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), 960.0f, Py + 108.0f, ESunturnFont::Ui, 16.0f, FColor(228, 190, 114, 235), ESunturnAlign::Center);
+	const float Cx = Px + 0.5f * Pw;
+	UiText(Ui, SunturnLoc::Tx(TEXT("DURAKLATILDI"), TEXT("PAUSED")), Cx, Py + 34.0f, ESunturnFont::Title, 34.0f, FColor(252, 242, 218, 255), ESunturnAlign::Center);
+	UiText(Ui, SunturnLoc::Pick(FeelChapterTitle, FeelChapterTitleEn), Cx, Py + 108.0f, ESunturnFont::Ui, 16.0f, FColor(228, 190, 114, 235), ESunturnAlign::Center);
 
-	const FString Items[7] = {
+	const FString Items[8] = {
 		SunturnLoc::Tx(TEXT("DEVAM ET  (Esc)"), TEXT("RESUME  (Esc)")),
+		IsFeelCombat() ? FString(SunturnLoc::Tx(TEXT("SON FENERE D\u00D6N"), TEXT("BACK TO THE LAST LAMP")))
+			: FString(SunturnLoc::Tx(TEXT("BA\u015ELADI\u011EIN YERE D\u00D6N"), TEXT("BACK TO WHERE YOU BEGAN"))),
 		SunturnLoc::Tx(TEXT("SAAT DEFTER\u0130 & \u00DCLKELER  (B)"), TEXT("BOOK OF HOURS & COUNTRIES  (B)")),
 		FString::Printf(TEXT("%s  (%s)"), SunturnLoc::Tx(TEXT("SONRAK\u0130 \u00DCLKE"), TEXT("NEXT COUNTRY")), ChapterShortName((FeelChapter % 5) + 1)),
 		SunturnLoc::Tx(TEXT("B\u00D6L\u00DCM\u00DC BA\u015ETAN BA\u015ELAT"), TEXT("RESTART THIS CHAPTER")),
@@ -4338,7 +4359,7 @@ void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
 		SunturnLoc::Tx(TEXT("AYARLAR"), TEXT("SETTINGS")),
 		SunturnLoc::Tx(TEXT("OYUNDAN \u00C7IK"), TEXT("QUIT THE GAME"))
 	};
-	for (int32 I = 0; I < 7; ++I)
+	for (int32 I = 0; I < 8; ++I)
 	{
 		const float Ry = Py + 150.0f + float(I) * 56.0f;
 		const bool bSel = (FeelMenuCursor == I);
@@ -4347,13 +4368,13 @@ void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
 			UiRoundRect(Ui, Px + 32.0f, Ry - 4.0f, Pw - 64.0f, 44.0f, 12.0f, FColor(228, 190, 114, 52));
 			UiCircle(Ui, Px + 56.0f, Ry + 18.0f, 5.5f, 0.0f, FColor(232, 192, 114, 245));
 		}
-		UiText(Ui, Items[I], 960.0f, Ry + 6.0f, ESunturnFont::Ui, bSel ? 21.0f : 18.5f,
+		UiText(Ui, Items[I], Cx, Ry + 6.0f, ESunturnFont::Ui, bSel ? 21.0f : 18.5f,
 			bSel ? FColor(255, 232, 174, 255) : FColor(236, 224, 200, 215), ESunturnAlign::Center);
 	}
 	UiText(Ui, SunturnLoc::Tx(
 			TEXT("W / S Se\u00E7  \u00B7  Enter Onayla  \u00B7  1-5 \u00DClkeye Git  \u00B7  Esc Devam"),
 			TEXT("W / S Select  \u00B7  Enter Confirm  \u00B7  1-5 Go to a Country  \u00B7  Esc Resume")),
-		960.0f, Py + 544.0f, ESunturnFont::Ui, 15.0f, FColor(218, 204, 180, 190), ESunturnAlign::Center);
+		Cx, Py + 604.0f, ESunturnFont::Ui, 15.0f, FColor(218, 204, 180, 190), ESunturnAlign::Center);
 }
 
 // =================================================================================================
@@ -4373,7 +4394,7 @@ namespace
 		case 3:
 			return (S.WindowMode == 0) ? FString(SunturnLoc::Tx(TEXT("Tam Ekran"), TEXT("Full Screen")))
 				: (S.WindowMode == 1) ? FString(SunturnLoc::Tx(TEXT("\u00C7er\u00E7evesiz Pencere"), TEXT("Borderless Window")))
-				: FString(SunturnLoc::Tx(TEXT("Pencereli 1600 \u00D7 900"), TEXT("Windowed 1600 \u00D7 900")));
+				: FString(SunturnLoc::Tx(TEXT("Pencereli 1600 x 900"), TEXT("Windowed 1600 x 900")));
 		case 4:
 			return (S.Quality == 0) ? FString(TEXT("Epic + Lumen"))
 				: (S.Quality == 1) ? FString(SunturnLoc::Tx(TEXT("Y\u00FCksek + Lumen"), TEXT("High + Lumen")))
@@ -4426,23 +4447,9 @@ FString FSunturnProbe::GetDesiredMusic() const
 	{
 		return FString();
 	}
-	const bool bTitle = (FeelUiMode == 1) || (FeelUiMode == 4 && FeelSettingsReturnMode == 1);
-	if (bTitle)
-	{
-		return TEXT("mus_cmn_menu");
-	}
-	if (bFinaleActive || bFinalePending)
-	{
-		return TEXT("mus_fin_theme");   // v1.0: from the gate in the North to the end of the credits
-	}
-	switch (FeelChapter)
-	{
-	case 2: return TEXT("mus_kap_theme");
-	case 3: return TEXT("mus_jpn_theme");
-	case 4: return TEXT("mus_prg_theme");
-	case 5: return TEXT("mus_kzy_theme");
-	default: return TEXT("mus_pro_theme");
-	}
+	// Ruling 32: every music piece the v1.0 sprint wired was retired by the audio triage (storybook prompts; the theme is
+	// composed, never generated: docs/audio/TRIAGE.md 2, S-2), so none plays until the theme exists (docs/quality/GAP_PLAN.md).
+	return FString();
 }
 
 void FSunturnProbe::ChangeUserSetting(int32 Row, int32 Step)
@@ -4479,6 +4486,9 @@ void FSunturnProbe::ResetSavedProgress()
 	}
 	SavedLastChapter = 1;
 	bChapterCompletedThisRun = false;
+	FeelGear = st::Gear();   // the rework: what she owns starts over too (8.4)
+	FeelLab.set_gear(FeelGear);
+	FeelGearSavedDigest = st::gear_digest(FeelGear);
 	SaveFeelProgress();
 	FeelSettingsNoticeTime = 6.0f;   // counts through the fade and shows on the new title
 	// A fresh start: chapter I from its beginning, ending on the title screen.
@@ -4591,7 +4601,7 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
 		{
 			UiText(Ui, Labels[I], Px + 82.0f, Ry + 6.0f, ESunturnFont::Ui, Size, TextCol, ESunturnAlign::Left);
 			const FString Value = SettingsValueText(UserSettings, I);
-			const FString Shown = bSel ? FString::Printf(TEXT("\u2039  %s  \u203A"), *Value) : Value;
+			const FString Shown = bSel ? FString::Printf(TEXT("<  %s  >"), *Value) : Value;
 			UiText(Ui, Shown, Px + Pw - 70.0f, Ry + 6.0f, ESunturnFont::Ui, Size, bSel ? Cream : CreamSoft, ESunturnAlign::Right);
 			if (I <= 2)
 			{
@@ -4614,8 +4624,8 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
 			960.0f, Py + Ph - 86.0f, ESunturnFont::Ui, 17.0f, Warn, ESunturnAlign::Center);
 	}
 	UiText(Ui, SunturnLoc::Tx(
-			TEXT("W / S Se\u00E7  \u00B7  A / D veya \u2039 \u203A De\u011Fi\u015Ftir  \u00B7  Enter Onayla  \u00B7  Esc Geri"),
-			TEXT("W / S Select  \u00B7  A / D or \u2039 \u203A Change  \u00B7  Enter Confirm  \u00B7  Esc Back")),
+			TEXT("W / S Se\u00E7  \u00B7  A / D veya < > De\u011Fi\u015Ftir  \u00B7  Enter Onayla  \u00B7  Esc Geri"),
+			TEXT("W / S Select  \u00B7  A / D or < > Change  \u00B7  Enter Confirm  \u00B7  Esc Back")),
 		960.0f, Py + Ph - 48.0f, ESunturnFont::Ui, 15.0f, FColor(218, 204, 180, 190), ESunturnAlign::Center);
 }
 
@@ -4633,105 +4643,35 @@ void FSunturnProbe::SetupFeelDioramas()
 	FeelDepthRoomFacing = 1;
 	FeelDioramaPulseTime = 0.0f;
 
-	auto AddDio = [this](float X, float Y, float SeamOff, float BX0, float BX1, float BY,
-		const TCHAR* Prefix, const TCHAR* TitleTr, const TCHAR* HourTagTr, const TCHAR* MemTitleTr, const TCHAR* SecretTr,
-		const TCHAR* TitleEn, const TCHAR* HourTagEn, const TCHAR* MemTitleEn, const TCHAR* SecretEn)
+	// The chapter's two seam houses (ruling 21) are its data since the integration ("seams": stdemo::PlaySeam, the same
+	// numbers and words the v1.0 table here held; chapter I's stand on its new street): the shell reads them from the lab.
+	for (const stdemo::PlaySeam& Seam : FeelLab.strip().play.seams)
 	{
 		FSunturnDioramaSlot S;
-		S.X = X;
-		S.Y = Y;
-		S.Z = 4.60f;
-		S.SeamDepthOffset = SeamOff;
-		S.BridgeX0 = BX0;
-		S.BridgeX1 = BX1;
-		S.BridgeY = BY;
-		S.AssetPrefix = Prefix;
-		S.TitleTr = TitleTr;
-		S.HourTagTr = HourTagTr;
-		S.MemoryTitleTr = MemTitleTr;
-		S.SecretWhisperTr = SecretTr;
-		S.TitleEn = TitleEn;
-		S.HourTagEn = HourTagEn;
-		S.MemoryTitleEn = MemTitleEn;
-		S.SecretWhisperEn = SecretEn;
-		const int32 BitIdx = FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + FeelDioramas.Num();
+		S.X = Seam.at.x;
+		S.Y = Seam.at.y;
+		S.Z = Seam.z;
+		S.SeamDepthOffset = Seam.depth_offset;
+		S.BridgeX0 = Seam.bridge_x0;
+		S.BridgeX1 = Seam.bridge_x1;
+		S.BridgeY = Seam.bridge_y;
+		S.bDungeon = !Seam.dungeon.empty();
+		S.AssetPrefix = SunturnFiles::Utf8ToString(Seam.asset);
+		S.TitleTr = SunturnFiles::Utf8ToString(Seam.title.tr);
+		S.HourTagTr = SunturnFiles::Utf8ToString(Seam.hour_tag.tr);
+		S.MemoryTitleTr = SunturnFiles::Utf8ToString(Seam.memory_title.tr);
+		S.SecretWhisperTr = SunturnFiles::Utf8ToString(Seam.secret.tr);
+		S.TitleEn = SunturnFiles::Utf8ToString(Seam.title.en);
+		S.HourTagEn = SunturnFiles::Utf8ToString(Seam.hour_tag.en);
+		S.MemoryTitleEn = SunturnFiles::Utf8ToString(Seam.memory_title.en);
+		S.SecretWhisperEn = SunturnFiles::Utf8ToString(Seam.secret.en);
+		const int32 BitIdx = FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + FMath::Min(FeelDioramas.Num(), 1);
 		S.bSanctuaryRung = (CollectedMemoriesMask & (1u << uint32(BitIdx))) != 0u;
 		FeelDioramas.Add(S);
-	};
-
-	if (FeelChapter == 1)
-	{
-		// Chapter I Saatli - "Iki Ruh" (05:17 Sabah Kabugu / 18:47 Dedenin Aksam Ruhu)
-		AddDio(55.4f, -0.46f, 1.02f, 49.8f, 52.4f, -0.46f, TEXT("pk_dio_ege"),
-			TEXT("Dedenin At\u00F6lyesi"), TEXT("18:47 \u00B7 Ak\u015Fam Ruhu"), TEXT("\u0130ki Bardak \u00C7ay"),
-			TEXT("\u201C05:17 kabu\u011Fu araland\u0131 \u2014 18:47 ak\u015Fam\u0131 h\u00E2l\u00E2 s\u0131cak. Tezgahta iki bardak \u00E7ay, bat\u0131da Zaman K\u00F6pr\u00FCs\u00FC!\u201D"),
-			TEXT("Grandfather\u2019s Workshop"), TEXT("18:47 \u00B7 Evening Soul"), TEXT("Two Glasses of Tea"),
-			TEXT("\u201CThe 05:17 shell parts \u2014 18:47 is still warm. Two glasses of tea; a Time Bridge to the west.\u201D"));
-		AddDio(94.0f, 0.14f, 1.02f, 97.6f, 100.2f, 0.14f, TEXT("pk_dio_ege"),
-			TEXT("Liman F\u0131r\u0131n\u0131"), TEXT("05:17 \u00B7 \u0130lk Ekmek"), TEXT("S\u0131cak \u00C7\u00F6rek Buhar\u0131"),
-			TEXT("\u201C05:17\u2019de donan f\u0131r\u0131n\u0131n ak\u015Fam ruhu uyand\u0131 \u2014 Liman Kulesi\u2019ne Zaman K\u00F6pr\u00FCs\u00FC kuruldu!\u201D"),
-			TEXT("Harbour Bakery"), TEXT("05:17 \u00B7 First Bread"), TEXT("Steam of Warm Rolls"),
-			TEXT("\u201CThe evening soul of the 05:17 bakery wakes \u2014 a Time Bridge to the Harbour Tower.\u201D"));
-	}
-	else if (FeelChapter == 2)
-	{
-		// Chapter II Kapadokya - "Donmus Ani Odalari" (Hidir'in 1946 Safagi)
-		AddDio(43.2f, -0.46f, 1.50f, 46.6f, 48.9f, -0.46f, TEXT("pk_dio_kap"),
-			TEXT("H\u0131d\u0131r\u2019\u0131n Balon Odas\u0131"), TEXT("1946 \u015Eafak \u00B7 An\u0131"), TEXT("\u0130kinci \u00C7ift Eldiven"),
-			TEXT("\u201CT\u00FCf kayadaki Zaman Diki\u015Fi a\u00E7\u0131ld\u0131 \u2014 H\u0131d\u0131r\u2019\u0131n 1946 \u015Fafa\u011F\u0131nda dikti\u011Fi eldivenler h\u00E2l\u00E2 rafta!\u201D"),
-			TEXT("H\u0131d\u0131r\u2019s Balloon Room"), TEXT("1946 Dawn \u00B7 Memory"), TEXT("Second Pair of Gloves"),
-			TEXT("\u201CThe Time Seam in the tuff opens \u2014 gloves H\u0131d\u0131r sewed at dawn in 1946, still on the shelf.\u201D"));
-		AddDio(92.4f, 0.14f, 1.50f, 95.6f, 98.8f, 0.14f, TEXT("pk_dio_kap"),
-			TEXT("R\u00FCzg\u00E2r Ma\u011Faras\u0131"), TEXT("\u00DC\u00E7\u00FCnc\u00FC Sabah \u00B7 An\u0131"), TEXT("\u015Eafak R\u00FCzg\u00E2r\u0131 Haritas\u0131"),
-			TEXT("\u201C\u2018Bir sabah d\u00F6nerim\u2019 s\u00F6z\u00FC ma\u011Farada donmu\u015Ftu \u2014 ta\u015Fan \u0131\u015F\u0131k balon platosuna k\u00F6pr\u00FC oldu!\u201D"),
-			TEXT("The Wind Cave"), TEXT("Third Morning \u00B7 Memory"), TEXT("Map of the Dawn Wind"),
-			TEXT("\u201C\u2018I\u2019ll be back one morning\u2019 froze in the cave \u2014 its light now bridges to the plateau.\u201D"));
-	}
-	else if (FeelChapter == 3)
-	{
-		// Chapter III Kyoto - "Donmus Ani Odalari" (Shokei'nin Dolunay Tutsu Tapinagi)
-		AddDio(43.8f, -0.46f, 1.32f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_jpn"),
-			TEXT("T\u00FCts\u00FC Tap\u0131na\u011F\u0131"), TEXT("Dolunay \u00B7 An\u0131 Odas\u0131"), TEXT("T\u00FCts\u00FC Saati K\u00FCl\u00FC"),
-			TEXT("\u201CTap\u0131nak kap\u0131s\u0131ndaki Zaman Diki\u015Fi araland\u0131 \u2014 k\u0131rk y\u0131l \u00F6nceki dolunay t\u00FCts\u00FCs\u00FC \u015Felaleye k\u00F6pr\u00FC oldu!\u201D"),
-			TEXT("Incense Temple"), TEXT("Full Moon \u00B7 Memory"), TEXT("Ash of the Incense Clock"),
-			TEXT("\u201CThe temple gate\u2019s Time Seam opens \u2014 full-moon incense from forty years ago bridges to the falls.\u201D"));
-		AddDio(92.2f, 0.14f, 1.32f, 95.6f, 98.5f, 0.14f, TEXT("pk_dio_jpn"),
-			TEXT("Sh\u014Dkei\u2019nin \u00C7an Odas\u0131"), TEXT("Be\u015F Dakika Erken"), TEXT("Erken \u00C7alan Bronz \u00C7an"),
-			TEXT("\u201CDedemin \u2018gelecek k\u0131\u015F d\u00FCzeltirim\u2019 dedi\u011Fi \u00E7an odas\u0131 \u2014 zirveye Zaman K\u00F6pr\u00FCs\u00FC uzand\u0131!\u201D"),
-			TEXT("Sh\u014Dkei\u2019s Bell Room"), TEXT("Five Minutes Early"), TEXT("The Early Bronze Bell"),
-			TEXT("\u201CGrandfather\u2019s \u2018I\u2019ll fix it next winter\u2019 bell room \u2014 a Time Bridge to the summit.\u201D"));
-	}
-	else if (FeelChapter == 4)
-	{
-		// Chapter IV Prag - "Donmus Ani Odalari" (Dort Komsunun Kis Sofrasi)
-		AddDio(43.6f, -0.46f, 1.52f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_prg"),
-			TEXT("D\u00F6rt Kom\u015Funun Odas\u0131"), TEXT("K\u0131\u015F Ak\u015Fam\u0131 \u00B7 An\u0131"), TEXT("Tek Masada D\u00F6rt Fincan"),
-			TEXT("\u201CKanal palazzosunun Zaman Diki\u015Fi a\u00E7\u0131ld\u0131 \u2014 d\u00F6rt kom\u015Funun k\u0131\u015F ak\u015Fam\u0131 Vltava\u2019ya k\u00F6pr\u00FC oldu!\u201D"),
-			TEXT("Four Neighbours\u2019 Room"), TEXT("Winter Evening \u00B7 Memory"), TEXT("Four Cups at One Table"),
-			TEXT("\u201CThe palazzo\u2019s Time Seam opens \u2014 four neighbours\u2019 winter evening bridges to the Vltava.\u201D"));
-		AddDio(92.2f, 0.14f, 1.52f, 95.6f, 98.6f, 0.14f, TEXT("pk_dio_prg"),
-			TEXT("Saat\u00E7i Kona\u011F\u0131"), TEXT("20:00 \u00B7 Bahar S\u00F6z\u00FC"), TEXT("Astronomik Di\u015Fli"),
-			TEXT("\u201C\u2018Baharda d\u00F6nerim\u2019 yazan defter sayfas\u0131 parlad\u0131 \u2014 d\u00F6nen \u00E7arklar Saat Kulesi\u2019ne k\u00F6pr\u00FC kurdu!\u201D"),
-			TEXT("Clockmaker\u2019s House"), TEXT("20:00 \u00B7 Spring Promise"), TEXT("Astronomical Gear"),
-			TEXT("\u201CA page reading \u2018I\u2019ll be back in spring\u2019 glows \u2014 turning gears bridge to the Clock Tower.\u201D"));
-	}
-	else
-	{
-		// Chapter V Kuzey - "Donmus Ani Odalari" (Signe'nin Firtina Gecesi ve 40 Yillik Mercek)
-		AddDio(43.6f, -0.46f, 1.20f, 46.8f, 49.1f, -0.46f, TEXT("pk_dio_kzy"),
-			TEXT("Fiyort Kay\u0131khanesi"), TEXT("F\u0131rt\u0131na Gecesi \u00B7 An\u0131"), TEXT("Kuzey Y\u0131ld\u0131z\u0131 Pusulas\u0131"),
-			TEXT("\u201CKay\u0131khanedeki Zaman Diki\u015Fi araland\u0131 \u2014 o f\u0131rt\u0131na gecesinin ocak \u0131\u015F\u0131\u011F\u0131 buzlu bo\u011Faz\u0131 k\u00F6pr\u00FCledi!\u201D"),
-			TEXT("Fjord Boathouse"), TEXT("Stormy Night \u00B7 Memory"), TEXT("North Star Compass"),
-			TEXT("\u201CThe boathouse\u2019s Time Seam opens \u2014 the hearth-light of that stormy night bridges the icy strait.\u201D"));
-		AddDio(92.2f, 0.14f, 1.20f, 95.6f, 98.6f, 0.14f, TEXT("pk_dio_kzy"),
-			TEXT("Signe\u2019nin Mercek Odas\u0131"), TEXT("23:40 \u00B7 K\u0131rk Y\u0131ll\u0131k Mercek"), TEXT("Pirin\u00E7 Fener Merce\u011Fi"),
-			TEXT("\u201CSigne\u2019nin k\u0131rk y\u0131ld\u0131r saklad\u0131\u011F\u0131 pirin\u00E7 mercek parlad\u0131 \u2014 fener burnuna Zaman K\u00F6pr\u00FCs\u00FC kuruldu!\u201D"),
-			TEXT("Signe\u2019s Lens Room"), TEXT("23:40 \u00B7 Forty-Year Lens"), TEXT("Brass Lighthouse Lens"),
-			TEXT("\u201CThe brass lens Signe kept for forty years glows \u2014 a Time Bridge to the lighthouse point.\u201D"));
 	}
 
 	// Non-shipping verification switches (-SunturnPartDiorama / -SunturnEnterDiorama)
-	if (ForcedDioramaMode >= 1 && FeelDioramas.Num() > 0)
+	if (ForcedDioramaMode >= 1 && FeelDioramas.Num() > 0 && !FeelLab.combat())
 	{
 		FeelDioramas[0].bOpen = true;
 		FeelDioramas[0].OpenProgress = 1.0f;
@@ -4788,7 +4728,8 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 		}
 		// v1.0: the Time Bridge wakes with the Memory Bell (rung now, or on an earlier visit), not with the parting alone
 		Dio.BridgeLight = FMath::FInterpTo(Dio.BridgeLight, Dio.bBridgeInjected ? 1.0f : 0.0f, Dt, 2.2f);
-		if (Dio.bOpen && Dio.OpenProgress >= 0.55f && !Dio.bBridgeInjected && Dio.bSanctuaryRung)
+		// (a combat chapter's collision is the lab's alone: its Time Bridge is the Memory Bell's geometry row, ruling 25)
+		if (Dio.bOpen && Dio.OpenProgress >= 0.55f && !Dio.bBridgeInjected && Dio.bSanctuaryRung && !FeelLab.combat())
 		{
 			Dio.bBridgeInjected = true;
 			Dio.bBridgeWakePending = (FeelDepthLayer == 1);
@@ -4835,8 +4776,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 			Dio.BellSwingPhase = 0.0f;
 			CollectedMemoriesMask |= MemBit;
 			SaveFeelProgress();
-			PushCue(TEXT("tun_bell_bronze_strike_1"), 0.92f, 1.08f);
-			PushCue(TEXT("tun_lens_caught"), 0.85f, 1.06f);
+			PushCue(TEXT("tun_bell_lokum_4"), 0.92f, 0.55f);   // ruling 32: Lokum's small bell an octave down (the bronze bell is retired)
 			FeelSparkBurstTime = 1.45f;
 			FeelSparkBurstPos = FSunturnVecS(Dio.X, Dio.Y + 2.35f, Dio.Z + 0.42f);
 			FeelSparkBurstColor = FLinearColor(1.0f, 0.88f, 0.40f);
@@ -4851,7 +4791,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 		{
 			Dio.BellSwingAmp = 18.0f;
 			Dio.BellSwingPhase = 0.0f;
-			PushCue(TEXT("tun_bell_bronze_strike_2"), 0.78f, 1.12f);
+			PushCue(TEXT("tun_bell_lokum_5"), 0.78f, 0.60f);
 			FeelSparkBurstTime = 1.15f;
 			FeelSparkBurstPos = FSunturnVecS(Dio.X, Dio.Y + 2.55f, Dio.Z + 0.45f);
 			FeelSparkBurstColor = FLinearColor(1.0f, 0.88f, 0.44f);
@@ -4862,8 +4802,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 		{
 			FeelDepthLayer = 0;
 			FeelDepthRoomVelX = 0.0f;
-			PushCue(TEXT("sfx_cmn_step_stone_02"), 0.55f, 0.96f);
-			PushCue(TEXT("tun_chime_glass_g5"), 0.48f, 0.95f);
+			PushCue(TEXT("sfx_cmn_door_wood"), 0.50f, 0.96f);
 			if (Dio.bBridgeWakePending)
 			{
 				// v1.0: the bridge her bell woke rises as she comes back out
@@ -4871,7 +4810,6 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 				FeelSparkBurstTime = 1.45f;
 				FeelSparkBurstPos = FSunturnVecS(0.5f * (Dio.BridgeX0 + Dio.BridgeX1), Dio.BridgeY + 0.6f, 0.0f);
 				FeelSparkBurstColor = FLinearColor(1.0f, 0.86f, 0.36f);
-				PushCue(TEXT("tun_lens_caught_short"), 0.80f, 1.0f);
 				PushCue(TEXT("sfx_prg_clockwork_ratchet"), 0.62f, 1.05f);
 			}
 		}
@@ -4879,7 +4817,8 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 	}
 
 	// Front-street interaction: press E near any Zaman Dikisi building to PART IT OPEN or STEP INSIDE!
-	if (Input.bDioramaPressed && FeelUiMode == 0 && !bReplayStarted)
+	// (in a combat chapter E is the lab's: a seam house's dungeon, its small memory room - SunturnProbeCombat.cpp)
+	if (Input.bDioramaPressed && FeelUiMode == 0 && !bReplayStarted && !IsFeelCombat())
 	{
 		const float PlayerX = FeelLab.body().pos.x;
 		int32 BestIdx = -1;
@@ -4908,9 +4847,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 				FeelSparkBurstPos = FSunturnVecS(0.5f * (Dio.BridgeX0 + Dio.BridgeX1), Dio.BridgeY + 0.6f, 0.0f);
 				FeelSparkBurstColor = FLinearColor(1.0f, 0.86f, 0.36f);
 				PushCue(TEXT("sfx_prg_clockwork_ratchet"), 0.90f, 0.92f);
-				PushCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.82f, 0.88f);
-				PushCue(TEXT("tun_lens_caught_short"), 0.85f, 1.0f);
-				PushCue(TEXT("tun_bell_bronze_strike_2"), 0.72f, 1.05f);
+				PushCue(TEXT("sfx_cmn_door_wood"), 0.70f, 0.85f);
 				FeelWhisperText = Dio.SecretWhisperTr;
 				FeelWhisperTextEn = Dio.SecretWhisperEn;
 				FeelWhisperMax = 6.2f;
@@ -4924,8 +4861,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
 				FeelDepthRoomX = FMath::Clamp(PlayerX, Dio.X - 1.35f, Dio.X + 1.35f);
 				FeelDepthRoomVelX = 0.0f;
 				FeelDepthRoomFacing = (FeelLab.body().facing < 0) ? -1 : 1;
-				PushCue(TEXT("tun_chime_glass_c6"), 0.65f, 1.0f);
-				PushCue(TEXT("sfx_cmn_step_stone_01"), 0.55f, 1.05f);
+				PushCue(TEXT("sfx_cmn_door_wood"), 0.55f, 1.05f);
 			}
 		}
 	}

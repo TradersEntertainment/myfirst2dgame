@@ -135,6 +135,58 @@ def after_rework_import(asset_id, folder, set_name):
         # the generated creatures' parts carry their normal and ORM maps (cozykit.parts names them NormalGL_* and
         # ORM_* like the kit's): data, not colour
         _kit_data_textures(asset_id, tex, "foes")
+        if mesh is not None:
+            _foe_emissive_add(asset_id, mesh)
+
+
+def _foe_emissive_add(asset_id, mesh):
+    """Ruling 30 (docs/design/REWORK_2026_12.md): the hit's white-gold flash and the elders' tint reach a generated part
+    through an emissive add that every part's material gets at import, driven by the shell's dynamic material instances
+    (SunturnScenery.cpp ApplyPartLook: EmissiveFactor, EmissiveStrength, BaseColorFactor). The glTF importer's material
+    instance already has the emissive factor; on each opaque slot (an emit_* slot keeps its own light) the factor is set
+    to black, so the part shows nothing at rest, and the emissive picture, when the instance has that parameter, to the
+    engine's white square, so the factor alone adds light. One log line per part (the PC round reports it):
+
+        foes emissive add pk_foe_moth_body: opaque (EmissiveFactor black, EmissiveTexture white); ...
+    """
+    lib = unreal.MaterialEditingLibrary
+    white = load(config.FOES_EMISSIVE_WHITE)
+    parts = []
+    for sm in _slot_materials(mesh):
+        slot = to_str(getp(sm, "material_slot_name", default="", quiet=True))
+        mi = getp(sm, "material_interface", default=None, quiet=True)
+        if slot.startswith("emit_"):
+            parts.append("%s (an emit slot: kept)" % slot)
+            continue
+        if mi is None or not isinstance(mi, unreal.MaterialInstanceConstant):
+            parts.append("%s (not a material instance: no emissive add, the flash will not show)" % slot)
+            continue
+        try:
+            vectors = [to_str(n) for n in (lib.get_vector_parameter_names(mi) or [])]
+            textures = [to_str(n) for n in (lib.get_texture_parameter_names(mi) or [])]
+        except Exception as exc:
+            parts.append("%s (parameters unreadable: %s)" % (slot, exc))
+            continue
+        if config.FOES_EMISSIVE_FACTOR not in vectors:
+            parts.append("%s (no %s: the flash will not show; vectors %s)" % (slot, config.FOES_EMISSIVE_FACTOR,
+                                                                             ", ".join(vectors) or "none"))
+            continue
+        done = []
+        try:
+            lib.set_material_instance_vector_parameter_value(mi, config.FOES_EMISSIVE_FACTOR, unreal.LinearColor(0.0, 0.0, 0.0, 1.0))
+            done.append("%s black" % config.FOES_EMISSIVE_FACTOR)
+            if config.FOES_EMISSIVE_TEXTURE in textures and white is not None:
+                lib.set_material_instance_texture_parameter_value(mi, config.FOES_EMISSIVE_TEXTURE, white)
+                done.append("%s white" % config.FOES_EMISSIVE_TEXTURE)
+            elif config.FOES_EMISSIVE_TEXTURE in textures:
+                done.append("%s unchanged (%s not loadable)" % (config.FOES_EMISSIVE_TEXTURE, config.FOES_EMISSIVE_WHITE))
+            lib.update_material_instance(mi)
+            unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+        except Exception as exc:
+            parts.append("%s (failed: %s)" % (slot, exc))
+            continue
+        parts.append("%s (%s)" % (slot, ", ".join(done)))
+    LOG.info("foes emissive add %s: %s" % (asset_id, "; ".join(parts) or "no slots"))
 
 
 def _short(value):

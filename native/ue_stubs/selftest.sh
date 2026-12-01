@@ -50,7 +50,11 @@ mkdir -p "$WORK"
 # FAnimExtractContext, the time form of GetBoneTransform, EWindowMode::Type{int}, a key outside the facts; and three of
 # rounds 9 and 11 that had none: Join over another range, FTransform * FQuat, FTransform * a scalar), and a wrong use of
 # every other member fails (an argument too many or too few, a result of the wrong type or constness, a header left out).
+# The integration's shell (engineer C, 2026-12-01): two lint cases for the rework's rulings 32 and 36 (retired-sound-wired:
+# a retired sound wired again; player-glyph-outside-the-rule: a glyph outside the owner's rule in the player's text).
 CASES=$(cat <<'EOF'
+retired-sound-wired ||| SunturnProbeCombat.cpp ||| 			Cue(TEXT("sfx_cmn_shell_hide"), 0.70f, 1.0f); ||| 			Cue(TEXT("sfx_cmn_hop"), 0.70f, 1.0f); ||| 1 ||| \[retired-sound\].*sfx_cmn_hop
+player-glyph-outside-the-rule ||| SunturnProbeCombat.cpp ||| TEXT("Ring the Memory Bell") ||| TEXT("Ring the Memory Bell \u00D7 2") ||| 1 ||| \[glyph\].*U\+00D7
 api-not-in-facts ||| SunturnSkyRig.cpp ||| 		SunLight->SetIntensity(10.0f); ||| 		SunLight->SetIntensity(10.0f);\n		SunLight->SetLightFunctionMaterial(nullptr); ||| 0 ||| no member named 'SetLightFunctionMaterial'
 wrong-arg-count ||| SunturnSkyRig.cpp ||| SunLight->SetAtmosphereSunLightIndex(0); ||| SunLight->SetAtmosphereSunLightIndex(0, true); ||| 0 ||| (too many arguments|no matching member function|no matching function)
 missing-include ||| SunturnSkyRig.cpp ||| #include "Components/ExponentialHeightFogComponent.h" ||| // (include removed by self-test) ||| 0 ||| (incomplete type|member access into incomplete|invalid use of incomplete)
