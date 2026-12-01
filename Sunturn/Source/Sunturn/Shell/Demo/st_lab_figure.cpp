@@ -570,7 +570,8 @@ struct LabFigure::Situation {
     bool mantle = false;
     bool roll = false;
     bool void_cut = false;
-    std::int32_t mode = 0;       // 0 ground, 1 air, 2 mantle, 3 roll, 4 void cut
+    bool dash = false;           // the rework (ruling 31): the body's dash, on the ground or in the air
+    std::int32_t mode = 0;       // 0 ground, 1 air, 2 mantle, 3 roll, 4 void cut, 5 dash
     float vx = 0.0f;
     float vy = 0.0f;
     float speed = 0.0f;          // |vx|
@@ -698,7 +699,9 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
     s.mantle = b.phase == st::BodyPhase::Mantle;
     s.roll = b.phase == st::BodyPhase::Roll;
     s.void_cut = b.phase == st::BodyPhase::VoidCut;
-    s.mode = s.grounded ? 0 : (s.air ? 1 : (s.mantle ? 2 : (s.roll ? 3 : 4)));
+    s.dash = b.phase == st::BodyPhase::Dash;
+    // (the rework, ruling 31: a dash is a state of its own, 5; before, it fell into 4, the void cut's key)
+    s.mode = s.grounded ? 0 : (s.air ? 1 : (s.mantle ? 2 : (s.roll ? 3 : (s.dash ? 5 : 4))));
     s.vx = b.vel.x;
     s.vy = b.vel.y;
     s.speed = std::fabs(b.vel.x);
@@ -1347,7 +1350,11 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
             }
             post_at_.y = foot_ground(f.collision, post_at_.x, b.pos.y);
             post_from_ = right_x * turn_dir_ > 0.0f ? 6 : 14;
-            post_set_ = true;
+            // (the rework SWITCHED THE POST OFF: it is dug in at a point of the ground for her to turn about, and the
+            // rework's body is round in 4 steps and away the new way at 6 m/s: it was 1.2 m behind her, or under her feet,
+            // before she stood square. The pole is carried over the top as in any other turn. The post's code is kept
+            // for the animation pass to re-author: docs/quality/GAP_PLAN.md)
+            post_set_ = false;
             if (post_from_ > 8) arm_quick_ = 14;
         }
     };
@@ -1439,9 +1446,9 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
             if (turn_age_ < 1000) {
                 const FigureFoot& brake_foot = feet_[static_cast<std::size_t>(turn_foot_)];
                 // (she goes when the braking foot's ground is nearly out of her leg's reach: her hips are never pulled
-                // down after it)
+                // down after it. The rework: 3 cm, not 6: at 6 m/s the body takes 5 cm a step from under that foot)
                 const bool far_gone = (brake_foot.plant_x - root_x) * turn_dir_ > 0.68f || brake_foot.overreach || (!brake_foot.planted && pivot_age_ >= 9) ||
-                                      brake_foot.need > 0.06f;
+                                      brake_foot.need > 0.03f;
                 if (!s.reversing && (pivot_age_ >= 20 || (far_gone && pivot_age_ >= 12))) {
                     post_set_ = false;
                     if (s.speed > 0.05f) {
@@ -2434,6 +2441,32 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
         arm(1, 56.0f, 8.0f, 80.0f);
         at(ch_pole) = 168.0f * deg;
         at(ch_rot) = two_pi * k;
+    } else if (s.dash) {
+        // the rework (ruling 31): the dash, 15 steps at 18 m/s. Low and long, thrown along the ground: her trunk
+        // pitched far over, her head up and on the lane, the front knee driven through, the back leg long behind
+        // her, the pole trailing level in her right hand, the left arm swept back; in the air the front knee comes
+        // higher and the back leg folds a little. Her feet skim: nothing of her stands on the ground at that speed.
+        const float k = st::clamp01(static_cast<float>(b.phase_steps) / static_cast<float>(st::max_of(p.dash_steps, 1)));
+        const float in_air = b.support >= 0 ? 0.0f : 1.0f;
+        const float out = st::smoothstep(0.70f, 1.0f, k);   // (the last steps open toward the run she goes on in)
+        at(ch_hip_h) = st::lerp(st::lerp(0.80f, 0.86f, in_air), 0.90f, out);
+        at(ch_hip_x) = 0.05f * (1.0f - out);
+        at(ch_pitch) = st::lerp(30.0f, 16.0f, out) * deg;
+        at(ch_bend_lo) = 6.0f * deg;
+        at(ch_bend_hi) = st::lerp(9.0f, 5.0f, out) * deg;
+        at(ch_twist) = -6.0f * deg;
+        at(ch_ctwist) = 10.0f * deg;
+        at(ch_roll) = 0.0f;
+        at(ch_croll) = 0.0f;
+        at(ch_neck) = -0.45f * (at(ch_bend_lo) + at(ch_bend_hi));
+        at(ch_head_p) = st::lerp(-18.0f, -8.0f, out) * deg;
+        at(ch_head_y) = 0.0f;
+        leg(lead_, st::lerp(52.0f, 68.0f, in_air), st::lerp(72.0f, 96.0f, in_air), -12.0f);
+        leg(1 - lead_, st::lerp(-32.0f, -24.0f, in_air), st::lerp(24.0f, 44.0f, in_air), -48.0f);
+        arm(0, -38.0f, 18.0f, 26.0f);
+        arm(1, 16.0f, 14.0f, 34.0f);
+        at(ch_pole) = 192.0f * deg;
+        at(ch_hand2) = 0.0f;
     }
 
     // pass M-2, the exhale (A7.9): 3 to 5 links, her shoulders drop and her head and chest come down; 6 and more, she
@@ -2660,7 +2693,10 @@ void LabFigure::blend_channels(const Situation& s, const Rig& t) {
         }
         target_prev_[k] = target;
         if (ch == ch_hand2) {
-            decay(offset_[k], offset_v_[k], 0.035f);
+            // (the rework: her fall, 107 m/s^2, brings her down onto the iron within 8 latched steps of a plant: there her
+            // left hand takes the pole in a half-life of 0.017 s, not pass L's 0.035, or the latch is over before she
+            // holds the pole in both hands)
+            decay(offset_[k], offset_v_[k], s.strike_phase == 3 ? 0.017f : 0.035f);
         } else if (ch >= ch_arm && ch < ch_arm + 6) {
             // (an arm is thrown, never placed: a take-off opens her arms a little slower than her spine)
             decay(offset_[k], offset_v_[k], quick_steps_ > 0 ? 0.7f * blend_halflife : (arm_quick_ > 0 ? 0.55f * blend_halflife : blend_halflife));
@@ -2999,7 +3035,9 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
     // the pivot's post (pass L2)
     // (planted ahead of her old way it is dug in at once, as at a stop; planted on the side of the new way it is
     // carried on through the brake, where it trails clear of her, and comes down as she comes round)
-    const bool brake_carry = post_set_ && s.grounded && ground_state_ == ground_brake && post_from_ > 8 && pivot_age_ < 4;
+    // (the rework: with the post switched off, every pivot carries the pole on in its old plane through the brake's first
+    // 4 steps, as pass L2 did when the post was to be on the side of the new way; then it swings over the top)
+    const bool brake_carry = s.grounded && ground_state_ == ground_brake && turn_age_ < 1000 && pivot_age_ < 4;
     const bool post_left = post_set_ && post_from_ < 8 && pivot_age_ >= 19;
     if (post_set_ && s.grounded && ground_state_ == ground_brake && hand_down_.x < 0.3f && !brake_carry && !post_left) mode = pole_post;
     // a flame passed in this sweep: when its aim lets go (three steps past the contact and its freeze), the

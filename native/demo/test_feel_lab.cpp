@@ -472,7 +472,7 @@ void test_takeoff_and_poses(Suite& s) {
 
 void test_pose_kinds(Suite& s) {
     // Drive through each body verb and collect the pose kinds seen.
-    bool seen[12] = {};
+    bool seen[13] = {};
     auto note = [&seen](const FeelLab& l) { seen[static_cast<std::size_t>(l.pose().kind)] = true; };
     FeelLab a = make_lab(st::Vec2{27.4f, 0.0f});
     note(a);
@@ -509,8 +509,24 @@ void test_pose_kinds(Suite& s) {
     }
     FeelLab v = make_lab(st::Vec2{49.2f, -0.46f});   // the void (the v1.0 chasm from x 49.8)
     for (std::int32_t i = 0; i < 120; ++i) { LabInput w = mv(1.0f); w.walk = true; v.step(w); note(v); }
-    const char* names[12] = {"idle", "walk", "run", "skid", "rise", "apex", "fall", "land_light", "land_hard", "roll", "mantle", "void_cut"};
-    for (std::int32_t k = 0; k < 12; ++k) {
+    // the rework (ruling 31): the dash is a pose of its own, on the ground and in the air
+    FeelLab d = make_lab(st::Vec2{60.0f, figure_floor});
+    std::int32_t dash_steps = 0;
+    for (std::int32_t i = 0; i < 240; ++i) {
+        LabInput in = mv(1.0f);
+        in.dash_pressed = i == 40 || i == 130;
+        in.jump_pressed = i == 100;
+        in.jump_held = i >= 100 && i < 136;
+        d.step(in);
+        note(d);
+        if (d.body().phase == st::BodyPhase::Dash) {
+            ++dash_steps;
+            s.expect(d.pose().kind == stdemo::PoseKind::Dash, "a dash shows the dash pose (step " + st::fmt_int(i) + ")");
+        }
+    }
+    s.expect(dash_steps >= 20, "two dashes, on the ground and in the air (" + st::fmt_int(dash_steps) + " steps)");
+    const char* names[13] = {"idle", "walk", "run", "skid", "rise", "apex", "fall", "land_light", "land_hard", "roll", "mantle", "void_cut", "dash"};
+    for (std::int32_t k = 0; k < 13; ++k) {
         // land_light is a pose of the light landing's recovery, and since the v1.0 sprint (ruling 1) a light landing has
         // none (light_recovery_steps 0: a jump or a run goes on from its first step, REWORK 4's cancels); its landing
         // squash still shows it
@@ -3005,7 +3021,12 @@ void test_figure_pivot(Suite& s) {
             least_lean = st::min_of(least_lean, lean);
             highest_low = st::max_of(highest_low, low);
             least_spread = st::min_of(least_spread, spread);
-            s.expect(std::fabs(std::fabs(lab.figure().skeleton().pelvis_yaw - yaw0) - 3.14159f) < 0.4f && lab.body().facing == (dir > 0.0f ? -1 : 1),
+            // (the rework MOVED what this is measured from: from her hips' yaw at the turn's first step to the way she ran, 0
+            // or pi. That first step carries the run's hip twist, up to 13 degrees, and so does the last: the 0.4 was
+            // meant for one of them, and with the rework's turn her drive's stride falls a step later, where the two met
+            // at 0.40)
+            const float ran = std::round(yaw0 / 3.14159265f) * 3.14159265f;
+            s.expect(std::fabs(std::fabs(lab.figure().skeleton().pelvis_yaw - ran) - 3.14159f) < 0.4f && lab.body().facing == (dir > 0.0f ? -1 : 1),
                      "(she has turned round: footing " + st::fmt_int(at) + (way == 0 ? ", east to west)" : ", west to east)"));
         }
     }
@@ -3019,8 +3040,9 @@ void test_figure_pivot(Suite& s) {
     s.expect(least_spread >= 8, "the turn is spread over the steps: her hips are between a fifth and four fifths of the way round for " +
                                     st::fmt_int(least_spread) + " steps at least (never a snap)");
     s.expect(shortest_pole > 1.72f, "the carried pole keeps to the lane: it is never seen end on (" + f3(static_cast<double>(shortest_pole)) + " m of its 1.8 at least)");
-    // (pass L2: in the pivot's middle beat the pole now stands planted at her side as her post; the bounds are the
-    // ones they were: it stands upright at some step of every turn, and never turns 12 degrees in a step)
+    // (pass L2: in the pivot's middle beat the pole stood planted at her side as her post; the rework switched the post
+    // off (st_lab_figure.cpp, enter_brake) and the pole is carried over the top again. The bounds are the ones they
+    // were: it stands upright at some step of every turn, and never turns 12 degrees in a step)
     s.expect(over_top == turns && fastest_pole < 12.0f, "and stands upright in every turn on its way into its new carry, " + f3(static_cast<double>(fastest_pole)) +
                                                            " deg in a step at most (never a flip)");
     s.expect(pelvis_leap < 0.075f && hand_leap < 0.10f, "nothing leaps (the pelvis " + f3(static_cast<double>(pelvis_leap)) + " m in a step at most; a hand's pace changes by " +
@@ -3583,14 +3605,19 @@ void test_figure_run_lives(Suite& s) {
 void test_figure_pivot_beats(Suite& s) {
     // The turn at a run in three beats, each long enough for two cells of a strip (8 steps), on eight footings and
     // both ways: the brake (her hips in their old profile, the braking foot out ahead), the pivot (her hips square
-    // to the camera, her front or her back; both feet down, wide apart; low; the pole's butt on the ground at her
-    // right hand's side, clear of her; her hands out on either side of her trunk), the drive (she has come round
-    // and leans into the new way).
+    // to the camera, her front or her back; low; her hands out on either side of her trunk), the drive (she has come
+    // round and leans into the new way); and as she comes round, both her feet down wide apart.
+    // (The rework CHANGED two of pass L2's measures of the middle beat. Its body is round in 4 steps and away the new
+    // way at 6 m/s, 0.6 m in that beat: (1) both feet down more than 0.6 m apart for 6 steps while she is square cannot
+    // be: the braking foot was put out ahead of her old way and is out of her leg's reach when her hips come square
+    // (the 12th step), so they are measured where they are, from the other foot's plant to the braking foot's lift,
+    // 4 steps in a row at least; (2) the post, the pole's butt dug in at her side, is switched off (the body passed
+    // it before she stood square, st_lab_figure.cpp): the pole is carried over the top, test_figure_pivot. Both are
+    // for the animation pass to re-author, docs/quality/GAP_PLAN.md.)
     std::int32_t turns = 0;
     std::int32_t least_brake = 1000;
     std::int32_t least_square = 1000;
     std::int32_t least_wide = 1000;
-    std::int32_t least_post = 1000;
     std::int32_t least_arms = 1000;
     float least_drive = 10.0f;
     float highest = 0.0f;
@@ -3603,7 +3630,7 @@ void test_figure_pivot_beats(Suite& s) {
             std::int32_t brake = 0;
             std::int32_t square = 0;
             std::int32_t wide = 0;
-            std::int32_t post = 0;
+            std::int32_t run_wide = 0;
             std::int32_t arms = 0;
             std::int32_t run_brake = 0;
             std::int32_t run_square = 0;
@@ -3623,15 +3650,12 @@ void test_figure_pivot_beats(Suite& s) {
                 const bool is_square = std::fabs(turned - 1.5708f) < 0.35f;
                 run_square = is_square ? run_square + 1 : 0;
                 square = st::max_of(square, run_square);
+                // her feet wide as she comes round (the rework: wherever her hips are, see above)
+                run_wide = (f0.planted && f1.planted && std::fabs(f0.plant_x - f1.plant_x) > 0.6f) ? run_wide + 1 : 0;
+                wide = st::max_of(wide, run_wide);
                 if (is_square) {
                     low = st::min_of(low, k.hip_height);
-                    if (f0.planted && f1.planted && std::fabs(f0.plant_x - f1.plant_x) > 0.6f) ++wide;
-                    // the post: its butt on the ground, on her right hand's side, outside her feet or beside them;
-                    // and upright enough to be a post
                     const float right = std::sin(k.pelvis_yaw) > 0.0f ? 1.0f : -1.0f;
-                    const bool grounded = std::fabs(k.pole_foot.y - figure_floor) < 0.04f;
-                    const bool beside = (k.pole_foot.x - k.pelvis.x) * right > 0.3f && (k.pole_tip.x - k.head.x) * right > 0.15f;
-                    if (lab.figure().pole_mode() == 8 && grounded && beside) ++post;
                     if ((k.hand[1].x - k.chest.x) * right > 0.3f && (k.hand[0].x - k.chest.x) * right < -0.3f) ++arms;
                 }
                 if (i >= 30 && i < 44) drive = st::max_of(drive, (k.pelvis.x - k.neck.x) * dir);
@@ -3640,7 +3664,6 @@ void test_figure_pivot_beats(Suite& s) {
             least_brake = st::min_of(least_brake, brake);
             least_square = st::min_of(least_square, square);
             least_wide = st::min_of(least_wide, wide);
-            least_post = st::min_of(least_post, post);
             least_arms = st::min_of(least_arms, arms);
             least_drive = st::min_of(least_drive, drive);
             highest = st::max_of(highest, low);
@@ -3649,9 +3672,8 @@ void test_figure_pivot_beats(Suite& s) {
     s.expect(turns == 16 && least_brake >= 8, "the brake: her hips keep their profile over a foot planted out ahead for " + st::fmt_int(least_brake) + " steps at least");
     s.expect(least_square >= 8 && highest < 0.80f, "the pivot: her hips stand square to the camera for " + st::fmt_int(least_square) + " steps at least, low (" +
                                                       f3(static_cast<double>(highest)) + " m at most)");
-    s.expect(least_wide >= 6, "there both her feet are down, more than 0.6 m apart, for " + st::fmt_int(least_wide) + " steps at least");
-    s.expect(least_post >= 4 && least_arms >= 5, "the pole is planted at her right hand's side as her post, clear of her head (" + st::fmt_int(least_post) +
-                                                    " steps at least), her hands out on either side of her trunk (" + st::fmt_int(least_arms) + ")");
+    s.expect(least_wide >= 4, "as she comes round both her feet are down, more than 0.6 m apart, for " + st::fmt_int(least_wide) + " steps in a row at least");
+    s.expect(least_arms >= 5, "square, her hands are out on either side of her trunk (" + st::fmt_int(least_arms) + " steps at least)");
     s.expect(least_drive > 0.1f, "the drive: she has come round and leans into the new way (her neck " + f3(static_cast<double>(least_drive)) + " m past her hips at least)");
 }
 

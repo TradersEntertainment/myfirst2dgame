@@ -310,12 +310,6 @@ float land_envelope(std::int32_t age) {
     return e;
 }
 
-// The rework's dash (ruling 6) drawn by the poses as what it looks like: the run along the ground, the air in the air.
-st::BodyPhase shown_phase(const st::BodyMotion& b) {
-    if (b.phase != st::BodyPhase::Dash) return b.phase;
-    return b.support >= 0 ? st::BodyPhase::Grounded : st::BodyPhase::Airborne;
-}
-
 std::string_view arc_name(st::ArcKind a) {
     switch (a) {
         case st::ArcKind::None: return "-";
@@ -2882,7 +2876,7 @@ void FeelLab::step_coat() {
 PoseKind FeelLab::read_pose_kind() const {
     const st::BodyMotion& b = body_;
     const st::FeelBody& p = tuning_.p;
-    switch (lab_detail::shown_phase(b)) {
+    switch (b.phase) {
         case st::BodyPhase::Airborne:
             if (b.vel.y > 0.8f) return PoseKind::Rise;
             if (b.vel.y < -0.8f) return PoseKind::Fall;
@@ -2890,8 +2884,8 @@ PoseKind FeelLab::read_pose_kind() const {
         case st::BodyPhase::Mantle: return PoseKind::Mantle;
         case st::BodyPhase::Roll: return PoseKind::Roll;
         case st::BodyPhase::VoidCut: return PoseKind::VoidCut;
+        case st::BodyPhase::Dash: return PoseKind::Dash;   // the rework, ruling 31: a pose of its own, on the ground or in the air
         case st::BodyPhase::Grounded: break;
-        case st::BodyPhase::Dash: break;   // never: shown_phase draws a dash as the ground or the air
     }
     if (b.recovery_left > 0) {
         return b.recovery_class == st::LandingClass::Hard ? PoseKind::LandHard : PoseKind::LandLight;
@@ -3059,8 +3053,16 @@ void FeelLab::build_pose() {
     float whole_rot = 0.0f;
     float hip_lift = 0.0f;   // airborne: the hip above the feet
 
-    switch (lab_detail::shown_phase(b)) {
-        case st::BodyPhase::Dash:   // never: shown_phase draws a dash as the ground or the air
+    switch (b.phase) {
+        case st::BodyPhase::Dash: {
+            // the rework, ruling 31: the dash as a pose of its own (the Mannequin style's: low and long, the trunk far
+            // over, the front knee through, the back leg long behind; the feet skim the ground she dashes along)
+            grounded_feet = false;
+            out.kind = PoseKind::Dash;
+            d = pose_def(30.0f, 55.0f, 75.0f, -30.0f, 25.0f, 20.0f, 30.0f, -40.0f, 25.0f);
+            hip_lift = b.support >= 0 ? 0.80f * lab_detail::hip_height : lab_detail::hip_height;
+            break;
+        }
         case st::BodyPhase::Airborne: {
             grounded_feet = false;
             const float vy = b.vel.y;
@@ -5262,6 +5264,7 @@ std::string_view pose_kind_name(PoseKind k) {
         case PoseKind::Roll: return "roll";
         case PoseKind::Mantle: return "mantle";
         case PoseKind::VoidCut: return "void_cut";
+        case PoseKind::Dash: return "dash";
     }
     return "?";
 }
