@@ -163,6 +163,45 @@ class TestChapterOne(unittest.TestCase):
             hw, _, _ = build.view_box(cam, 22.0, z, 21.0 / 9.0)
             self.assertGreater(dlo - hw, x1, 'the dungeon\'s view stays clear of the row at %s' % z)
 
+    def test_charms(self):
+        # chapter I has no found charm (REWORK 8.3: II, III, IV); a niche's charm is checked against gear.json
+        self.assertEqual(self.rep['charms'], [])
+        self.assertFalse(any('charm' in b for b in self.root['combat']['breakables']))
+        gear = build.load_data_json(build.DATA, 'gear.json')
+        found = {k: c['found_in'] for k, c in gear['charms'].items() if c.get('source') == 'found'}
+        self.assertNotIn(1, found.values())
+        def with_charm(key, cid='2', kind='niche'):
+            d = copy.deepcopy(self.desc)
+            d['id'] = cid
+            ch = build.assemble(d)[2]
+            b = [x for x in ch.breakables if x['kind'] == kind][0]
+            b['charm'] = key
+            return d, ch
+        d, ch = with_charm('mirror_gear')
+        self.assertEqual(build.check_charms(d, ch, gear), {'mirror_gear': [b for b in ch.breakables if 'charm' in b][0]['id']})
+        for key, cid, kind in (('mirror_gear', '1', 'niche'),        # found in II, not I
+                               ('quick_mainspring', '2', 'niche'),   # bought
+                               ('no_such_charm', '2', 'niche'),
+                               ('mirror_gear', '2', 'crate')):       # only in a niche
+            d, ch = with_charm(key, cid, kind)
+            with self.assertRaises(ValueError, msg='%s in a %s of chapter %s' % (key, kind, cid)):
+                build.check_charms(d, ch, gear)
+        d = copy.deepcopy(self.desc)
+        d['id'] = '3'
+        with self.assertRaises(ValueError, msg="chapter III's found charm lies nowhere"):
+            build.check_charms(d, build.assemble(d)[2], gear)
+
+    def test_arenas_stand_on_their_floor(self):
+        # integration B wakes a keeper only while her feet are within 2.5 m of its arena's floor_y
+        for a in (self.root['combat']['arena'], self.root['combat']['guardian']):
+            segs = [g for g in self.root['collision']['segments'] + self.root['collision']['one_way']
+                    if g['a'][1] == g['b'][1] == a['floor_y'] and g['a'][0] <= a['enter_x'] <= g['b'][0]]
+            self.assertTrue(segs, '%s: a floor at its floor_y under its enter_x' % a['keeper'])
+        ch = build.assemble(copy.deepcopy(self.desc))[2]
+        ch.guardian = dict(ch.guardian, floor_y=0.0)
+        with self.assertRaises(ValueError):
+            build.check_arenas(ch)
+
     def test_dungeon_too_close_is_refused(self):
         d = copy.deepcopy(self.desc)
         d['dungeon']['x0'] = 200.0

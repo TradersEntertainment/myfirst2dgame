@@ -26,7 +26,7 @@ BODY_H = 1.326
 
 # stand-in tints (code-built shapes are stand-ins and are called so: DIRECTOR_NOTES 54)
 TINT = {
-    'facade': '#9C8A76', 'facade_top': '#8E5B43', 'balcony': '#6C5542', 'stair': '#A49480',
+    'facade': '#9C8A76', 'facade_top': '#8E5B43', 'balcony': '#6C5542', 'stair': '#A49480', 'house': '#B39C7E',
     'tower': '#8F8577', 'tower_top': '#7A6E62', 'arcade': '#857868', 'arena': '#7C7064',
     'dungeon_wall': '#3E3222', 'dungeon_floor': '#5A4628', 'dungeon_gear': '#8A6A2E', 'dungeon_gallery': '#6B5230',
     'niche': '#6F6458', 'channel': '#5F6A70',

@@ -46,7 +46,7 @@
       {"type": "stair_up", "name": "stair", "length": 11.0, "stair": [1.5, 6.5], "landing_y": 3.0,
        "lamp": {"id": "lamp_2", "thing": "post_2", "at": 8.5}, "crates": [[10.2, 4]]},
       {"type": "balcony_run", "name": "balconies", "length": 14.0,
-       "balconies": [[-1.0, 2.6, 4.4], [4.2, 7.4, 4.4], [9.0, 12.4, 4.6]],
+       "balconies": [[-1.0, 2.6, 4.4], [4.2, 7.4, 4.4], [9.0, 12.4, 4.6]], "houses": [[0.2, 4.6, 7.8]],
        "balcony_crates": [[11.4, 5, 4.6]], "moths": [[6.0, 6.4], [9.6, 6.8]],
        "niche": {"at": 6.6, "y": 4.4, "loot": 20},
        "lane": {"crates": [[1.5, 3], [5.0, 4]], "channel": [10.6, 12.6], "ledges": [[5.6, 7.6, 2.3]],

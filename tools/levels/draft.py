@@ -184,13 +184,16 @@ def draw_schematic(cv, root, chapter, x0, x1, reach=None, waypoints=None):
         cv.text(x, y + (0.35 if f['kind'] == 'beetle' else 0.0) + 0.05, letter + ('e' if f.get('elder') else ''), fill=(255, 255, 255))
         if 'patrol' in f:
             cv.line((f['patrol'][0], y + 0.05), (f['patrol'][1], y + 0.05), c, 1)
+    labels = []
     for b in cb.get('breakables', []):
         x, y = b['at']
         if b['kind'] == 'crate':
             cv.rect(x - 0.4, y, x + 0.4, y + 0.8, fill=(190, 140, 80), outline=(120, 80, 40))
         elif b['kind'] == 'niche':
             cv.rect(x - 0.5, y, x + 0.5, y + 1.2, fill=(250, 215, 80), outline=(160, 110, 0), width=2)
-            cv.text(x, y + 1.6, 'niche %d' % b.get('loot', 0), fill=(140, 90, 0), small=True)
+            labels.append((x, y, 'niche %d%s' % (b.get('loot', 0), (' + ' + b['charm']) if 'charm' in b else '')))
+    for x, y, t in labels:                 # beside the niche, over a crate there (above it: a house's title)
+        cv.text(x + 1.7, y + 0.6, t, fill=(140, 90, 0), small=True)
     for b in cb.get('bulbs', []):
         cv.circle(b['at'][0], b['at'][1], 6, fill=(120, 210, 230), outline=(40, 120, 150))
     if 'lokum' in cb:
@@ -212,7 +215,7 @@ def draw_schematic(cv, root, chapter, x0, x1, reach=None, waypoints=None):
     if 'gate' in lab:
         gx, gy = lab['gate']
         cv.rect(gx - 0.3, gy, gx + 0.3, gy + 2.2, outline=(20, 120, 20), width=3)
-        cv.text(gx, gy + 2.6, 'gate', fill=(20, 120, 20))
+        cv.text(gx, gy - 0.8, 'gate', fill=(20, 120, 20))
     sx, sy = st['start']
     cv.rect(sx - 0.18, sy, sx + 0.18, sy + 1.3, fill=(20, 60, 160))
     cv.text(sx, sy + 1.7, 'start', fill=(20, 60, 160), small=True)

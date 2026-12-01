@@ -118,10 +118,17 @@ def crate(pc, cid, x, y, loot):
     pc.breakables.append({'id': cid, 'kind': 'crate', 'at': [round(x, 4), round(y, 4)], 'loot': int(loot)})
 
 
-def niche(pc, nid, x, y, loot, storey):
-    """A hidden niche (a breakable that holds 15 - 30 sparks, REWORK 8.1): she breaks it with the staff."""
-    pc.breakables.append({'id': nid, 'kind': 'niche', 'at': [round(x, 4), round(y, 4)], 'loot': int(loot)})
-    pc.reach_niches.append({'id': nid, 'x': round(x, 4), 'y': round(y, 4), 'storey': storey, 'module': pc.name})
+def niche(pc, nid, x, y, loot, storey, charm=None):
+    """A hidden niche (a breakable that holds 15 - 30 sparks, REWORK 8.1): she breaks it with the staff. `charm`: the key
+    of a found charm it also holds, given once when it breaks (REWORK 8.3: Ayna Dislisi in II, Agir Cekic Carki in III,
+    Son Nefes Cani in IV; integration B's `breakables[].charm`; build.py checks the key against gear.json)."""
+    b = {'id': nid, 'kind': 'niche', 'at': [round(x, 4), round(y, 4)], 'loot': int(loot)}
+    r = {'id': nid, 'x': round(x, 4), 'y': round(y, 4), 'storey': storey, 'module': pc.name}
+    if charm:
+        b['charm'] = charm
+        r['charm'] = charm
+    pc.breakables.append(b)
+    pc.reach_niches.append(r)
 
 
 def bulb(pc, bid, x, y):
@@ -146,6 +153,29 @@ def balcony(pc, x0, x1, y, what='a balcony', storey=2, depth=(0.0, 1.3)):
     pc.standin_box(x0, x1, y - 0.22, y, depth[0], depth[1], TINT['balcony'], what, storey,
                    'a wooden balcony with its brackets and its underside (generated)')
     pc.platform(what, x0, x1, y, storey)
+
+
+HOUSE_NEEDS = 'a house front of the street a balcony hangs on: wall, windows, a door, eaves (generated)'
+HOUSE_Z = (1.45, 2.3)    # behind the planters and parapets (z <= 1.38), before the seam houses (z 4.1 - 5.1)
+
+
+def house_front(pc, x0, x1, y0, y1, what, storey=1.5):
+    """A house front behind the walking plane that a street balcony hangs on (so no balcony floats): no collision (she
+    never touches it), a stand-in until its piece is generated."""
+    pc.standin_box(x0, x1, y0, y1 - 0.3, HOUSE_Z[0], HOUSE_Z[1], TINT['house'], what, storey, HOUSE_NEEDS)
+    pc.standin_box(x0 - 0.15, x1 + 0.15, y1 - 0.3, y1, HOUSE_Z[0] - 0.1, HOUSE_Z[1] + 0.1, TINT['facade_top'],
+                   what + ' (eaves)', storey, HOUSE_NEEDS)
+
+
+def street_balcony(pc, name, x0, y0, b):
+    """A street module's balcony {x0, x1, y, crate [dx, loot], house (default true), house_top}: the ledge, its crate,
+    and the house front it hangs on (0.8 m wider each side, up to house_top, default 3.4 m over the balcony)."""
+    balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
+    if 'crate' in b:
+        crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
+    if b.get('house', True):
+        house_front(pc, x0 + b['x0'] - 0.8, x0 + b['x1'] + 0.8, y0, y0 + float(b.get('house_top', b['y'] + 3.4)),
+                    '%s house' % name)
 
 
 def building(pc, x0, x1, y0, y1, what, storey=2, roof_needs='a house of the street: facade, roof edge (generated)'):
@@ -176,10 +206,10 @@ def crow_gap(pc, prefix, x_lip, x_far, y, crow_x, crow_y, hour='05:17'):
     pc.note(0.5 * (x_lip + x_far), y + 1.0, 'crow gap %.1f m' % (x_far - x_lip))
 
 
-def hidden_niche(pc, prefix, x0, x1, y, niche_x, loot, storey, what='a hidden passage'):
-    """A passage on a top storey (a one-way ledge) ending in a niche she breaks for sparks."""
+def hidden_niche(pc, prefix, x0, x1, y, niche_x, loot, storey, what='a hidden passage', charm=None):
+    """A passage on a top storey (a one-way ledge) ending in a niche she breaks for sparks (and a found charm)."""
     balcony(pc, x0, x1, y, what=what, storey=storey)
-    niche(pc, prefix + '_niche', niche_x, y, loot, storey)
+    niche(pc, prefix + '_niche', niche_x, y, loot, storey, charm=charm)
 
 
 def gear_climb(pc, prefix, x0, y_low, y_high, period=240, phase=0, width=1.6):
@@ -228,10 +258,7 @@ def street_run(ctx, name, x0, y0, p):
     if 'signs' in p:
         signs(pc, '%s_sign' % name, x0 + p['signs']['at'], y0, [('pk_board_sign_1', -0.75), ('pk_board_sign_2', 0.75)])
     if 'balcony' in p:
-        b = p['balcony']
-        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-        if 'crate' in b:
-            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
+        street_balcony(pc, name, x0, y0, p['balcony'])
     pc.platform(name + ' street', x0, x0 + L, y0, 1)
     pc.exit_y = y0
     return pc
@@ -268,10 +295,7 @@ def moth_lamp_square(ctx, name, x0, y0, p):
     for i, b in enumerate(p.get('bulbs', [])):
         bulb(pc, '%s_bulb_%d' % (name, i + 1), x0 + b[0], y0 + b[1])
     if 'balcony' in p:
-        b = p['balcony']
-        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-        if 'crate' in b:
-            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
+        street_balcony(pc, name, x0, y0, p['balcony'])
     pc.platform(name + ' square', x0, x0 + L, y0, 1)
     pc.note(x0 + 0.5 * L, y0 + 3.6, 'moths hunt the lit lamp')
     pc.exit_y = y0
@@ -340,10 +364,7 @@ def lokum_plate_door(ctx, name, x0, y0, p):
     if 'bell' in p:
         bell(pc, '%s_bell' % name, x0 + p['bell']['at'], y0, p['bell'].get('kind', 'lane'))
     if 'balcony' in p:
-        b = p['balcony']
-        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-        if 'crate' in b:
-            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
+        street_balcony(pc, name, x0, y0, p['balcony'])
     send = float(p.get('send_from', p0 - 2.5))
     pc.waypoint('send the shell (Q) at the plate', x0 + send, y0, note='lokum_plate:' + pid)
     pc.waypoint('through the door', x0 + dx + 1.0, y0, stage=1, note='door_open:' + did)
@@ -393,7 +414,8 @@ def balcony_run(ctx, name, x0, y0, p):
     seam house (the small memory room), a short channel the house's Time Bridge spans (a presentation bridge the shell
     adds in live play: never needed), the landing's east face to climb back. p: length, landing_y (the level she
     comes from: y0), balconies [[dx0, dx1, y]], lane {crates, seam {...}, channel [dx0, dx1]}, moths [[dx, y]],
-    balcony_crates [[dx, loot, y]]."""
+    balcony_crates [[dx, loot, y]], niche {at, y, loot, charm}, houses [[dx0, dx1, top]] (the house fronts behind
+    the balconies)."""
     L = float(p.get('length', 14.0))
     pc = Piece(name, x0, x0 + L)
     street = float(p.get('street_y', STREET))
@@ -426,13 +448,16 @@ def balcony_run(ctx, name, x0, y0, p):
         pc.seams.append(s)
     for i, b in enumerate(p.get('balconies', [])):
         balcony(pc, x0 + b[0], x0 + b[1], y0 + b[2] if p.get('relative', False) else b[2], what='%s balcony %d' % (name, i + 1))
+    # the house fronts the balconies hang on, where no seam house stands behind (it must stay in view)
+    for i, h in enumerate(p.get('houses', [])):
+        house_front(pc, x0 + h[0], x0 + h[1], street, h[2], '%s house %d' % (name, i + 1))
     for i, c in enumerate(p.get('balcony_crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
     pair = ctx.n('pair')
     for i, m in enumerate(p.get('moths', [])):
         foe(pc, '%s_moth_%d' % (name, i + 1), 'moth', x0 + m[0], m[1], pair=pair if len(p['moths']) == 2 else None)
     if 'niche' in p:
-        niche(pc, name + '_niche', x0 + p['niche']['at'], p['niche']['y'], p['niche']['loot'], 2)
+        niche(pc, name + '_niche', x0 + p['niche']['at'], p['niche']['y'], p['niche']['loot'], 2, charm=p['niche'].get('charm'))
     last = p['balconies'][-1]
     pc.waypoint('the last balcony', x0 + 0.5 * (last[0] + last[1]), last[2])
     pc.exit_y = last[2]
@@ -444,7 +469,7 @@ def roof_run(ctx, name, x0, y0, p):
     crow gap (the chapter's one smoke crow over a long jump), the dash gap (wider than a jump and its double jump: the
     dash teaches itself, the water only sends her back) - and over them a hidden passage (storey 3) to a niche. The
     water: a void (the void cut sets her back on the last roof). East of the last roof she drops to the street.
-    p: length, roofs [[dx0, dx1, y]], water_y, crow {at [dx, y]}, passage {x0, x1, y, niche, loot}, moth [dx, y]."""
+    p: length, roofs [[dx0, dx1, y]], water_y, crow {at [dx, y]}, passage {x0, x1, y, niche, loot, charm}, moth [dx, y]."""
     L = float(p.get('length', 24.0))
     pc = Piece(name, x0, x0 + L)
     roofs = p['roofs']
@@ -456,9 +481,10 @@ def roof_run(ctx, name, x0, y0, p):
     pc.voids.append({'min': [round(x0, 4), round(water - 4.0, 4)], 'max': [round(x0 + L, 4), round(water, 4)]})
     pc.standin_box(x0, x0 + L, water - 0.6, water, -1.0, 6.0, TINT['channel'], name + ' water', 1,
                    'the harbour inlet\'s water surface and quay walls (generated)')
+    crow_lip = p['crow']['lip'] if 'crow' in p else None
     for i, r in enumerate(roofs):
         building(pc, x0 + r[0], x0 + r[1], water - 4.0, r[2], '%s roof %d' % (name, i + 1))
-        if i + 1 < len(roofs):
+        if i + 1 < len(roofs) and r[1] != crow_lip:            # (the crow's gap is noted by crow_gap)
             gap = roofs[i + 1][0] - r[1]
             kind = 'dash gap' if gap > 4.2 else ('crow gap' if gap > 3.0 else 'gap')
             pc.note(x0 + r[1] + 0.5 * gap, max(r[2], roofs[i + 1][2]) + 0.6, '%s %.1f m' % (kind, gap))
@@ -472,7 +498,7 @@ def roof_run(ctx, name, x0, y0, p):
     if 'passage' in p:
         ps = p['passage']
         hidden_niche(pc, name, x0 + ps['x0'], x0 + ps['x1'], ps['y'], x0 + ps['niche'], ps['loot'], 3,
-                     what=name + ' hidden passage')
+                     what=name + ' hidden passage', charm=ps.get('charm'))
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
     # the way down to the next square: the body cuts back any drop deeper than 4 m (A14.2), so a roof steps down by
@@ -523,10 +549,7 @@ def forge_square(ctx, name, x0, y0, p):
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], y0, c[1])
     if 'balcony' in p:
-        b = p['balcony']
-        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-        if 'crate' in b:
-            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
+        street_balcony(pc, name, x0, y0, p['balcony'])
     if 'pigeon' in p:
         pc.pigeon = [x0 + p['pigeon'][0], x0 + p['pigeon'][1], y0]
     if 'signs' in p:
@@ -542,7 +565,7 @@ def forge_square(ctx, name, x0, y0, p):
 def seam_house(ctx, name, x0, y0, p):
     """The seam house that opens the memory dungeon (E at its door), the chasm east of it that only its Time Bridge
     spans (woken by the dungeon's Memory Bell: integration B's bell data, emitted when the lab reads it), and the
-    street's hidden niche. p: length, seam {...texts, at, dungeon}, chasm [dx0, dx1], niche {at, loot}, crates,
+    street's hidden niche. p: length, seam {...texts, at, dungeon}, chasm [dx0, dx1], niche {at, loot, charm}, crates,
     bollards, lamp_west (unused)."""
     L = float(p.get('length', 16.0))
     pc = Piece(name, x0, x0 + L)
@@ -562,7 +585,7 @@ def seam_house(ctx, name, x0, y0, p):
     pc.time_bridge = {'id': bid, 'kind': 'bridge', 'a': [round(x0 + c0 - 0.15, 4), round(y0, 4)],
                       'b': [round(x0 + c1 + 0.15, 4), round(y0, 4)]}
     if 'niche' in p:
-        niche(pc, name + '_niche', x0 + p['niche']['at'], y0, p['niche']['loot'], 1)
+        niche(pc, name + '_niche', x0 + p['niche']['at'], y0, p['niche']['loot'], 1, charm=p['niche'].get('charm'))
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], y0, c[1])
     for i, b in enumerate(p.get('bollards', [])):
@@ -574,7 +597,7 @@ def seam_house(ctx, name, x0, y0, p):
         bell(pc, '%s_bell' % name, x0 + p['bell']['at'], y0, p['bell'].get('kind', 'high'))
     pc.waypoint('the seam house (E: the memory dungeon)', s['at'][0], y0, note='enter:' + s['id'])
     pc.waypoint('over the Time Bridge', x0 + c1 + 1.0, y0, stage=2, note='bridge:' + bid)
-    pc.note(x0 + 0.5 * (c0 + c1), y0 + 0.8, 'Time Bridge (after the bell)')
+    pc.note(x0 + 0.5 * (c0 + c1), y0 + 1.6, 'Time Bridge (after the bell)')
     pc.platform(name + ' west', x0, x0 + c0, y0, 1)
     pc.platform(name + ' east', x0 + c1, x0 + L, y0, 1)
     pc.exit_y = y0
@@ -658,7 +681,7 @@ def keeper_arena(ctx, name, x0, y0, p):
                 'floor_y': round(y0, 4), 'enter_x': round(x0 + p['enter'], 4), 'home': [round(x0 + p['home'], 4), round(y0, 4)]}
     pc.waypoint('the keeper beaten', x0 + 0.5 * (g0 + g1), y0, stage=2, note='keeper')
     pc.waypoint('through the east gate', x0 + g1 + 1.0, y0, stage=3, note='gates_down')
-    pc.note(x0 + 0.5 * (g0 + g1), y0 + 5.0, "keeper's arena (21 m camera)")
+    pc.note(x0 + 0.5 * (g0 + g1), y0 + 3.6, "keeper's arena (21 m camera)")
     pc.platform(name + ' hall', x0, x0 + L, y0, 1)
     pc.exit_y = y0
     return pc
@@ -725,14 +748,17 @@ def _dungeon_slab(pc, x0, x1, y, what, storey, one_way=False, thick=0.45):
 
 def dungeon_hall(ctx, name, x0, y0, p):
     """Storey A of the dungeon (y0): the west wall, the entry and its lamp (dying in the dungeon wakes her at its
-    entry), the first fight (a beetle and a pair of moths), crates, and at the east end the gear climb to storey B
-    (a fixed gear and a moving one). p: length, entry, lamp {id, at}, fight {beetle {at, patrol}, moths}, crates,
-    gears {ledge [dx0, dx1, y], lift {at, low, high, period, phase}}, ceiling_y."""
+    entry), Lokum's plate and the door it holds, the first fight (a beetle and a pair of moths), crates, and at the east
+    end the gear climb to storey B (a fixed gear and a moving one); storey A ends at a_x1 against the machine block
+    that carries storey C. p: length, a_x1, base_top (the block's top), entry, lamp {id, at}, plate [dx0, dx1], door dx,
+    door_h, door_wall_top, send_off, fight {beetle {at, patrol}, moths}, crates, gears {ledge [dx0, dx1, y], lift {at,
+    low, high, period, phase}}, ceiling_y, wall_gears [[dx, y, r]]."""
     L = float(p.get('length', 65.0))
     pc = Piece(name, x0, x0 + L)
     top = float(p.get('ceiling_y', 14.5))
-    # storey A ends at a_x1 against the machine block that carries storey C over the guardian's arena: an arena's fight
-    # begins when her feet pass its enter line whatever their height (st_boss), so nothing she walks lies under it
+    # storey A ends at a_x1 against the machine block that carries storey C and the guardian's arena: nothing she walks
+    # lies under the arena (built so while an arena's fight began at its enter line whatever her height; integration B
+    # now wakes a keeper only near its floor, so this is the dungeon's shape, no longer a need)
     ax1 = float(p.get('a_x1', L))
     pc.floor(x0, x0 + ax1, y0)
     pc.wall(x0, y0 - 2.0, y0 + top + 1.0)
@@ -810,11 +836,11 @@ def dungeon_hall(ctx, name, x0, y0, p):
 
 
 def dungeon_gallery(ctx, name, x0, y0, p):
-    """Storey B (y0 + by): a gallery west of the gear's top; a hole in it over storey A (the drop) with the pogo chain
-    of hanging bulbs (only the pogo crosses it); west of the hole Lokum's plate and the door it holds, beyond the door
-    the climb to storey C. Lokum cannot follow her over the bulbs: out of view and far behind he is simply there at her
-    next stop (REWORK 9). p: by, east [dx0, dx1] (the gallery east of the lift), hole [dx0, dx1], bulbs (count,
-    bulb_y), west [dx0, dx1], plate [dx0, dx1], door dx, climb ledges [[dx0, dx1, y]], crates."""
+    """Storey B (y0 + by): a gallery by the gear's top; west of it a hole over storey A (the drop) with the pogo chain
+    of hanging bulbs (only the pogo crosses it); west of the hole the west gallery and the climb to storey C. Lokum
+    cannot follow her over the bulbs: out of view and far behind he is simply there at her next stop (REWORK 9).
+    p: by, by_gear [dx0, dx1], east [dx0, dx1] (optional), hole [dx0, dx1], bulbs (count), bulb_y, west [dx0, dx1],
+    climb ledges [[dx0, dx1, y]], crates [[dx, loot]]."""
     pc = Piece(name, x0, x0 + float(p.get('length', 65.0)))
     by = y0 + float(p['by'])
     h0, h1 = p['hole']
@@ -842,7 +868,7 @@ def dungeon_crown(ctx, name, x0, y0, p):
     guardian's arena between its gates, the Memory Bell (after the guardian it gives a core, Kor Atilmasi and wakes the
     Time Bridge outside: integration B), the exit door back to the house, a niche. p: cy, floor [dx0, dx1], entry ledge
     [dx0, dx1] (one-way, where the climb arrives), fight {elder [dx, y], moth [dx, y]}, lamp {id, at}, guardian
-    {keeper, gates, enter, home}, bell {at, y}, door dx, niche {at, loot}, crates."""
+    {keeper, gates, enter, home}, bell {at, y}, door dx, niche {at, loot, charm}, crates."""
     pc = Piece(name, x0, x0 + float(p.get('length', 65.0)))
     cy = y0 + float(p['cy'])
     f0, f1 = p['floor']
@@ -875,13 +901,15 @@ def dungeon_crown(ctx, name, x0, y0, p):
                'bridge': p.get('bridge_id', 'time_bridge'), 'reach': float(b.get('reach', 1.5)),
                'reach_up': float(b.get('reach_up', 3.0))}
     pc.waypoint('the Memory Bell (rung)', x0 + b['at'] - 1.0, cy, stage=1, note='bell')
+    pc.note(x0 + b['at'], cy + b['y'] + 0.8, 'the Memory Bell')
     door = [round(x0 + p['door'], 4), round(cy, 4)]
     pc.dungeon_door = door
     pc.standin_box(x0 + p['door'] - 0.7, x0 + p['door'] + 0.7, cy, cy + 2.4, 1.6, 2.0, '#2E241A', name + ' exit door', 3,
                    'the workshop\'s door back to the street (generated)')
     pc.waypoint('the exit door (E: back to the house)', door[0], cy, stage=1, note='leave')
+    pc.note(door[0], cy + 2.9, 'exit door (E)')
     if 'niche' in p:
-        niche(pc, name + '_niche', x0 + p['niche']['at'], cy, p['niche']['loot'], 3)
+        niche(pc, name + '_niche', x0 + p['niche']['at'], cy, p['niche']['loot'], 3, charm=p['niche'].get('charm'))
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], cy, c[1])
     pc.note(x0 + 0.5 * (g0 + g1), cy + 3.6, "the guardian's arena")

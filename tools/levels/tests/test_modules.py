@@ -123,6 +123,18 @@ class ModuleChecks(unittest.TestCase):
         self.assertEqual(pc.reach_niches[0]['storey'], 3)
         self.assertEqual(len(pc.voids), 1, 'the water under the roofs')
         self.assertTrue(any(w['label'] == 'lamp lr' for w in pc.waypoints))
+        self.assertNotIn('charm', pc.breakables[0], 'no charm unless the description names one')
+
+    def test_niche_with_a_charm(self):
+        # integration B's breakables[].charm: the charm's key, given once when the niche breaks (stage 2: II - IV)
+        pc = self.well_formed(M.roof_run(ctx(), 'rr', 0.0, 0.0, {
+            'length': 27, 'roofs': [[0.6, 4.6, 5.2], [7.0, 10.6, 5.6], [14.2, 17.8, 5.2], [23.0, 27.0, 5.2]],
+            'passage': {'x0': 8.0, 'x1': 13.0, 'y': 8.8, 'niche': 12.4, 'loot': 25, 'charm': 'mirror_gear'}}))
+        n = [b for b in pc.breakables if b['kind'] == 'niche']
+        self.assertEqual(len(n), 1)
+        self.assertEqual(n[0]['charm'], 'mirror_gear')
+        self.assertEqual(n[0]['loot'], 25, 'its sparks as well')
+        self.assertEqual(pc.reach_niches[0]['charm'], 'mirror_gear', 'reach.py proves it reachable like any niche')
 
     def test_forge_square(self):
         pc = self.well_formed(M.forge_square(ctx(), 'fs', 100.0, 0.0, {
@@ -195,26 +207,36 @@ class ModuleChecks(unittest.TestCase):
     def test_dungeon(self):
         c = ctx()
         a = self.well_formed(M.dungeon_hall(c, 'da', 280.0, 0.0, {
-            'length': 65, 'entry': 3, 'lamp': {'id': 'd1', 'at': 5.5}, 'wall_gears': [[6, 3, 1.5]],
-            'fight': {'beetle': {'at': 14, 'patrol': [10, 18]}, 'moths': [[11, 2.6], [16.5, 2.4]]},
-            'gears': {'ledge': [23, 24.6, 1.9], 'lift': {'at': 26, 'low': 1.9, 'high': 5.0}}}), slack=7.0)
+            'length': 65, 'a_x1': 24, 'base_top': 9.55, 'entry': 3, 'ceiling_y': 14.5, 'lamp': {'id': 'd1', 'at': 5.0},
+            'wall_gears': [[6, 3, 1.5]], 'plate': [7, 8], 'door': 10,
+            'fight': {'beetle': {'at': 14.5, 'patrol': [12, 17]}, 'moths': [[13, 2.6], [16.5, 2.4]]},
+            'gears': {'ledge': [17.4, 19.0, 1.9], 'lift': {'at': 20, 'low': 1.9, 'high': 5.0}}}), slack=7.0)
         self.assertEqual(a.dungeon_entry, [283.0, 0.0])
         self.assertEqual(len(a.ground_lamps), 1)
+        self.assertEqual(a.geometry[0]['plate'], a.plates[0]['id'], 'the door is held by Lokum\'s plate')
+        self.assertTrue(any(w.get('note', '').startswith('lokum_plate:') for w in a.waypoints))
+        floors = [g for g in a.ground if g['kind'] == 'ground']
+        self.assertEqual(max(g['b'][0] for g in floors), 304.0, 'storey A ends at the machine block')
+        self.assertTrue(any(g['kind'] == 'wall' and g['a'][0] == 304.0 and g['b'][1] == 9.55 for g in a.ground))
+        self.assertEqual(len(a.platforms), 1, 'the moving gear')
         b = self.well_formed(M.dungeon_gallery(c, 'db', 280.0, 0.0, {
-            'by': 5.0, 'cy': 10.0, 'east': [30, 40], 'hole': [10, 20], 'west': [0, 10], 'plate': [6.5, 7.5], 'door': 4.5,
-            'climb': [[0.6, 3.4, 7.0]]}), slack=7.0)
+            'by': 5.0, 'by_gear': [18, 19.6], 'hole': [8, 18], 'west': [0, 8], 'climb': [[0.3, 2.2, 7.0]],
+            'crates': [[6.6, 3]]}), slack=7.0)
         self.assertEqual(len(b.bulbs), 4)
-        self.assertEqual(b.geometry[0]['plate'], b.plates[0]['id'])
+        self.assertTrue(all(280 + 8 < x['at'][0] < 280 + 18 for x in b.bulbs), 'the bulbs hang over the hole')
         cc = self.well_formed(M.dungeon_crown(c, 'dc', 280.0, 0.0, {
-            'cy': 10.0, 'floor': [4.15, 65], 'fight': {'elder': [12, 2.6], 'moth': [16, 2.2]}, 'lamp': {'id': 'd2', 'at': 19.5},
-            'guardian': {'gates': [21, 39], 'enter': 23.5, 'home': 33}, 'bell': {'at': 43, 'y': 1.6}, 'door': 50}), slack=7.0)
+            'cy': 10.0, 'floor': [4.15, 65], 'entry_ledge': [0, 4.15], 'fight': {'elder': [10, 2.6], 'moth': [15, 2.2]},
+            'lamp': {'id': 'd2', 'at': 21.5}, 'guardian': {'gates': [26, 44], 'enter': 28.5, 'home': 38},
+            'bell': {'at': 48, 'y': 1.6}, 'door': 54, 'niche': {'at': 61, 'loot': 20}}), slack=7.0)
         self.assertTrue(any(f.get('elder') for f in cc.foes))
         self.assertEqual(cc.guardian['keeper'], 'muhafiz_saatli')
+        self.assertEqual(cc.guardian['floor_y'], 10.0, 'the arena\'s floor is the crown\'s (integration B\'s start check)')
         self.assertEqual(cc.bell['ability'], 'ember_dash')
         self.assertEqual(cc.bell['cores'], 1, 'the dungeon\'s one core is the bell\'s (the director\'s ruling)')
         bell_pt = [p for p in cc.points if p['id'] == cc.bell['point']][0]
         self.assertEqual(bell_pt['kind'], 'bell')
         self.assertTrue(cc.guardian['x1'] < bell_pt['at'][0] < cc.dungeon_door[0], 'the bell after the guardian, the door after it')
+        self.assertEqual(len(cc.reach_niches), 1)
 
 
 class Determinism(unittest.TestCase):

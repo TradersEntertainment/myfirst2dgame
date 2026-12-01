@@ -21,8 +21,14 @@ same kept members give the same bytes.
 The Memory Bell (integration B's data, fixed by the director on 2026-12-01: regions[].bell = {point, ability, cores,
 bridge, reach, reach_up}, the Time Bridge a "geometry" bridge row with its own a and b and no plate) is written when the
 description's "emit_bell" is true (chapter I: yes). A lab that does not read it yet (this copy before B's code is merged)
-refuses the file; `--no-bell --out <file>` writes a variant without the bell and the bridge for such a lab (scratch
-only: never the chapter file).
+refuses the file; `--no-bell --out <file>` writes a variant without the bell and the bridge for such a lab (never the
+chapter file; native/demo/probe_chapter1_stage1.json is the one the stage-1 record plays on).
+
+What the builder refuses (ValueError, nothing written): a backdrop whose edge the dungeon's view would see; a charm in a
+breakable that is not a niche, or not a found charm of gear.json found in this chapter, or twice, or a found charm of
+this chapter placed nowhere (REWORK 8.3; integration B's `breakables[].charm`); an arena whose "floor_y" is not the
+floor under its gates (integration B wakes a keeper only while her feet are within 2.5 m of that floor, so an arena may
+stand over or under walkable ground).
 """
 import argparse
 import json
@@ -119,6 +125,53 @@ def region_defs(desc, street, dungeon):
             r['bell'] = dict(dungeon.bell)
         regs.append(r)
     return regs
+
+
+# =================================================================================================
+# What the builder refuses to write
+# =================================================================================================
+
+def check_charms(desc, chapter, gear):
+    """A charm lies in a niche (integration B's `breakables[].charm`: given once when it breaks): a found charm of
+    gear.json found in this chapter (REWORK 8.3: II Ayna Dislisi, III Agir Cekic Carki, IV Son Nefes Cani), once; and
+    the chapter's found charm lies somewhere."""
+    charms = gear.get('charms', {})
+    placed = {}
+    for b in chapter.breakables:
+        key = b.get('charm')
+        if key is None:
+            continue
+        c = charms.get(key)
+        if b['kind'] != 'niche':
+            raise ValueError("%s: a charm lies only in a niche (this is a %s)" % (b['id'], b['kind']))
+        if c is None:
+            raise ValueError("%s: no charm '%s' in gear.json" % (b['id'], key))
+        if c.get('source') != 'found' or str(c.get('found_in')) != str(desc['id']):
+            raise ValueError("%s: '%s' is not found in chapter %s (gear.json: %s%s)" % (
+                b['id'], key, desc['id'], c.get('source'), (', chapter %s' % c['found_in']) if 'found_in' in c else ''))
+        if key in placed:
+            raise ValueError("%s: the charm '%s' already lies in %s" % (b['id'], key, placed[key]))
+        placed[key] = b['id']
+    for key, c in sorted(charms.items()):
+        if c.get('source') == 'found' and str(c.get('found_in')) == str(desc['id']) and key not in placed:
+            raise ValueError("chapter %s's found charm '%s' lies in no niche (give a niche \"charm\": \"%s\")"
+                             % (desc['id'], key, key))
+    return placed
+
+
+def check_arenas(chapter):
+    """Each arena's floor_y is the floor under it (at its enter_x and its keeper's home): integration B's start check
+    wakes a keeper only while her feet are within 2.5 m of that floor."""
+    floors = [g for g in chapter.ground + chapter.one_way
+              if g.get('kind', 'ground') == 'ground' and abs(g['a'][1] - g['b'][1]) < 1e-6]
+    for name, a in (('arena', chapter.arena), ('guardian', chapter.guardian)):
+        if a is None:
+            continue
+        for what, x in (('enter_x', a['enter_x']), ('home', a['home'][0])):
+            if not any(min(g['a'][0], g['b'][0]) <= x <= max(g['a'][0], g['b'][0]) and abs(g['a'][1] - a['floor_y']) < 1e-3
+                       for g in floors):
+                raise ValueError('the %s of %s: no floor at y %s under its %s (x %s)'
+                                 % (name, a['keeper'], jsonw.num(a['floor_y']), what, jsonw.num(x)))
 
 
 # =================================================================================================
@@ -347,6 +400,8 @@ def build_sections(desc, data=DATA, file_text=None):
     statics = chapter.statics
     combat = load_data_json(data, 'combat.json')
     loot = combat['loot']
+    charms = check_charms(desc, chapter, load_data_json(data, 'gear.json'))
+    check_arenas(chapter)
     owned = [
         ('about', about_text(desc)),
         ('backdrop', list_block(cards, 2)),
@@ -363,6 +418,7 @@ def build_sections(desc, data=DATA, file_text=None):
         owned.append((k, None))
     lab_owned = [('strip', strip_section(chapter, regions, street)), ('combat', 'true')]
     rep = report(desc, street, dungeon, chapter, combat, cards, spans, frame, regions)
+    rep['charms'] = sorted(charms.items())
     return street, dungeon, chapter, owned, lab_owned, rep
 
 
