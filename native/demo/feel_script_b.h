@@ -60,6 +60,19 @@ public:
     const std::vector<stdemo::LabStrikeEvent>& strike_events() const { return sevents_; }
 
 private:
+    // A silent copy for a trial (no text, no record, no trace): the rework's re-authoring planned take-offs on such copies.
+    void detach();
+    // The middle of the stretch of floor (feet at the zone's floor) from where `point` is in her ground arc facing `dir`.
+    float stand_for(std::int32_t point, float dir) const;
+    // Frames until the pigeon is at least `clear` metres (beyond its radius and the check-swing margin) from the ground arc
+    // she would sweep from feet x facing dir (A10.3: a sweep that has it in the arc gathers the pole instead).
+    void wait_for_pigeon(float feet_x, float dir, std::int32_t max_frames);
+    // The rework (2026-12-01): the moments its faster arcs made narrow are found as a fluent player finds them, by eye:
+    // each frame the press is first tried on a silent copy of the play. plant_when presses down + strike (pad or keys)
+    // on the first frame whose press resolves on `point` with the wanted grade; sweep_when presses strike on the first
+    // frame whose sweep makes contact with `point`. Otherwise the frame runs with the stick at move. True: pressed.
+    bool plant_when(std::int32_t point, bool perfect, bool pad, float move, std::int32_t max_frames);
+    bool sweep_when(std::int32_t point, float move, std::int32_t max_frames);
     // A beat of a breath line: strike this point (a sweep, or a plant with down when plant is set).
     struct Beat {
         std::int32_t point = -1;

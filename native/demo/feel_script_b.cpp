@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -48,6 +49,114 @@ PlaythroughB::PlaythroughB(bool quiet, stdemo::FeelRecorder* recorder, std::stri
         recorder_->begin(lab_, "script");
         lab_.set_recorder(recorder_, false);
     }
+}
+
+void PlaythroughB::detach() {
+    quiet_ = true;
+    recorder_ = nullptr;
+    lab_.set_recorder(nullptr, false);
+    lab_.set_trace(nullptr);
+}
+
+float PlaythroughB::stand_for(std::int32_t point, float dir) const {
+    if (point < 0) {
+        return x();
+    }
+    const st::Vec2 at = lab_.world().points[static_cast<std::size_t>(point)].at;
+    const float floor_y = lab_.strip().start_b.y;
+    float lo = 1.0e9f;
+    float hi = -1.0e9f;
+    for (std::int32_t k = -60; k <= 60; ++k) {
+        const float fx = at.x + 0.05f * static_cast<float>(k);
+        const st::SweepArc a = st::make_sweep_arc(st::Vec2{fx, floor_y}, dir < 0.0f ? -1 : 1, false, 0.0f, lab_.strike_numbers());
+        if (st::point_in_arc(a, at)) {
+            lo = st::min_of(lo, fx);
+            hi = st::max_of(hi, fx);
+        }
+    }
+    return lo <= hi ? 0.5f * (lo + hi) : x();
+}
+
+void PlaythroughB::wait_for_pigeon(float feet_x, float dir, std::int32_t max_frames) {
+    const st::FeelStrike& sp = lab_.strike_numbers();
+    const st::SweepArc a = st::make_sweep_arc(st::Vec2{feet_x, lab_.strip().start_b.y}, dir < 0.0f ? -1 : 1, false, 0.0f, sp);
+    for (std::int32_t i = 0; i < max_frames; ++i) {
+        bool clear = true;
+        for (const st::StrikeLiving& l : lab_.world().living) {
+            if (l.present && st::distance_to_arc(a, l.at) - l.radius <= sp.check_swing_margin + 0.05f) clear = false;
+        }
+        if (clear) {
+            return;
+        }
+        frame(stdemo::LabInput());
+    }
+}
+
+bool PlaythroughB::plant_when(std::int32_t point, bool perfect, bool pad, float move, std::int32_t max_frames) {
+    if (point < 0) {
+        return false;
+    }
+    const st::StrikeContact want = perfect ? st::StrikeContact::PlantPerfect : st::StrikeContact::PlantOrdinary;
+    for (std::int32_t k = 0; k < max_frames; ++k) {
+        if (lab_.body().phase == st::BodyPhase::Airborne && lab_.strike().phase == st::StrikePhase::Idle) {
+            PlaythroughB c(*this);
+            c.detach();
+            const std::size_t seen = c.sevents_.size();
+            c.strike(move, true, pad);
+            bool resolved = false;
+            for (std::int32_t i = 0; i < 60 && !resolved && c.lab_.body().phase != st::BodyPhase::Grounded; ++i) {
+                for (std::size_t e = seen; e < c.sevents_.size(); ++e) {
+                    const st::StrikeEvent& ev = c.sevents_[e].e;
+                    if (ev.kind == st::StrikeEventKind::PlantResolve) resolved = true;
+                    if (ev.kind == st::StrikeEventKind::PlantResolve && ev.point == point && ev.contact == want) {
+                        strike(move, true, pad);
+                        return true;
+                    }
+                }
+                if (!resolved) c.frame(move_in(move));
+            }
+        }
+        if (grounded() && k > 0) {
+            return false;
+        }
+        frame(move_in(move));
+    }
+    return false;
+}
+
+bool PlaythroughB::sweep_when(std::int32_t point, float move, std::int32_t max_frames) {
+    if (point < 0) {
+        return false;
+    }
+    for (std::int32_t k = 0; k < max_frames; ++k) {
+        if (lab_.strike().phase == st::StrikePhase::Idle) {
+            PlaythroughB c(*this);
+            c.detach();
+            const std::size_t seen = c.sevents_.size();
+            c.strike(move, false, false);
+            for (std::int32_t i = 0; i < 20; ++i) {
+                for (std::size_t e = seen; e < c.sevents_.size(); ++e) {
+                    const st::StrikeEvent& ev = c.sevents_[e].e;
+                    if (ev.kind == st::StrikeEventKind::Contact && ev.point == point) {
+                        strike(move, false, false);
+                        return true;
+                    }
+                }
+                c.frame(move_in(move));
+            }
+            if (std::getenv("FEEL_DEBUG") != nullptr) {
+                std::string t;
+                for (std::size_t e = seen; e < c.sevents_.size(); ++e) t += stdemo::lab_strike_event_text(c.sevents_[e], c.lab_.world()) + "; ";
+                std::fprintf(stderr, "sweep_when k %d at x %.2f y %.2f vy %.2f phase %d: %s\n", k, static_cast<double>(x()), static_cast<double>(y()),
+                             static_cast<double>(lab_.body().vel.y), static_cast<int>(lab_.strike().phase), t.c_str());
+            }
+        }
+        if (grounded() && k > 0) {
+            return false;
+        }
+        frame(move_in(move));
+    }
+    return false;
 }
 
 void PlaythroughB::line(std::string_view text) {
@@ -339,6 +448,27 @@ std::int32_t PlaythroughB::count(st::StrikeEventKind k, st::StrikeContact c) con
 }
 
 std::int32_t PlaythroughB::play() {
+    // TEMPORARY (the rework's re-authoring): tries take-offs and holds on silent copies, prints the ones that work
+    const bool planning = std::getenv("FEEL_PLAN") != nullptr;
+    auto pick = [&](const char* name, float r, float t, float h, float* out) {   // TEMPORARY: FEEL_<NAME>=run,take_off,hold
+        out[0] = r; out[1] = t; out[2] = h;
+        const char* v = std::getenv(name);
+        if (v != nullptr) std::sscanf(v, "%f,%f,%f", &out[0], &out[1], &out[2]);
+    };
+    auto plan = [&](const char* name, float run_x, auto sec) {
+        if (!planning) return;
+        const float holds[] = {0.30f, 0.25f, 0.20f, 0.16f, 0.12f, 0.09f};
+        for (const float h : holds) {
+            std::string hits;
+            for (std::int32_t k = 0; k <= 64; ++k) {
+                const float t = run_x + 0.2f + 0.05f * static_cast<float>(k);
+                PlaythroughB c(*this);
+                c.detach();
+                if (sec(c, run_x, t, h)) hits += fixed(static_cast<double>(t), 2) + " ";
+            }
+            std::fprintf(stderr, "plan %s run %.2f hold %.2f: %s\n", name, static_cast<double>(run_x), static_cast<double>(h), hits.c_str());
+        }
+    };
     line("Sunturn - the feel lab strip (his laboratuvari), phase B: the scripted play-through of zone 2");
     line("driven only through stdemo::LabInput at 60 frames per second (2 steps a frame); times are lab time");
     line("(steps of 1/120 s, hit-stop steps included); positions are her feet or the strike point in metres.");
@@ -359,24 +489,27 @@ std::int32_t PlaythroughB::play() {
     // ---------------------------------------------------------------------------------------------
     heading("2. bollard 1: a running jump, a plant (ordinary), and post 2 lit from the air (the flame gives)", "b2_bounce_give");
     {
-        const std::int32_t bollard = point_index("bollard_1.top");
-        const std::int32_t port = point_index("post_2.port");
-        go_to(52.9f, true);   // a step back for a run-up (the start stands 0.7 m from post 1)
-        face(1.0f);
-        running_jump(53.9f, 0.3f);
-        // an early press at her apex: well before the resolve (ordinary, A3.5)
-        if (wait_for_apex(bollard, 1.0f)) {
-            strike(1.0f, true, false);
-        }
-        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 1; });
-        line("  spring: feet " + fixed(static_cast<double>(y()), 2) + " rising (apex target: bollard top + 1.00 = " +
-             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bollard)].at.y + 1.0f), 2) + ")");
-        until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle && in_air_arc(port); });
-        strike(1.0f, false, false);
-        wait_grounded(2.0f);
-        stop_and_settle();
-        line("  stands at x " + fixed(static_cast<double>(x()), 2) + "; post 2 lit: " +
-             (lab_.world().lamps[1].lit ? "yes, kindled at step " + st::fmt_int(static_cast<std::int64_t>(lab_.world().lamps[1].kindled)) : std::string("NO")));
+        auto sec = [](PlaythroughB& p, float run_x, float take_off, float hold_s) {
+            const std::int32_t bollard = p.point_index("bollard_1.top");
+            const std::int32_t port = p.point_index("post_2.port");
+            p.go_to(run_x, true);   // a step back for a run-up (the start stands 0.7 m from post 1)
+            p.face(1.0f);
+            p.running_jump(take_off, hold_s);
+            // an early press, well before the resolve (ordinary, A3.5): the first that lands the plant on the bollard
+            p.plant_when(bollard, false, false, 1.0f, 60);
+            p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) >= 1; });
+            p.line("  spring: feet " + fixed(static_cast<double>(p.y()), 2) + " rising (apex target: bollard top + 1.00 = " +
+                   fixed(static_cast<double>(p.lab_.world().points[static_cast<std::size_t>(bollard)].at.y + 1.0f), 2) + ")");
+            p.sweep_when(port, 1.0f, 60);
+            p.wait_grounded(2.0f);
+            p.stop_and_settle();
+            p.line("  stands at x " + fixed(static_cast<double>(p.x()), 2) + "; post 2 lit: " +
+                   (p.lab_.world().lamps[1].lit ? "yes, kindled at step " + st::fmt_int(static_cast<std::int64_t>(p.lab_.world().lamps[1].kindled))
+                                                : std::string("NO")));
+            return p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantOrdinary) == 1 && p.lab_.world().lamps[1].lit;
+        };
+        plan("b2", 52.9f, sec);
+        { float v[3]; pick("FEEL_B2", 52.9f, 53.9f, 0.3f, v); sec(*this, v[0], v[1], v[2]); }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -422,6 +555,8 @@ std::int32_t PlaythroughB::play() {
     {
         go_to(59.4f, true);
         face(1.0f);
+        // the rework: her shoulder at 1.076 m (ruling 3) brings the pigeon's walk into this arc; she waits for it to walk off
+        wait_for_pigeon(x(), 1.0f, 600);
         strike(0.0f, false, false);
         stop_and_settle();
     }
@@ -429,7 +564,7 @@ std::int32_t PlaythroughB::play() {
     // ---------------------------------------------------------------------------------------------
     heading("7. the cold bell (it sings; the trauma shake of 6.3)", "b7_bell");
     {
-        go_to(61.3f, true);
+        go_to(stand_for(point_index("bell.bell"), 1.0f), true);   // the rework: the lower shoulder's arc (61.30 - 62.00)
         face(1.0f);
         strike(0.0f, false, false);
         stop_and_settle();
@@ -447,26 +582,31 @@ std::int32_t PlaythroughB::play() {
     // ---------------------------------------------------------------------------------------------
     heading("9. bollard 3: a perfect plant (the press a few steps before the resolve; pad X); then post 5 refuses the pole's hour", "b9_perfect_refused");
     {
-        const std::int32_t bollard = point_index("bollard_3.top");
-        go_to(63.35f, true);
-        // pass J: held 0.3 s (36 steps, past the apex on step 33); the old 0.5 s (58 steps) held on past the
-        // moment the plant has to be pressed (the resolve comes about 47 steps after the take-off now)
-        running_jump(63.8f, 0.3f);
-        if (wait_for_plant(bollard, 4, 1.0f)) {
-            strike(1.0f, true, true);
-        }
-        until(1.0f, 40, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 2; });
-        float top = y();
-        until(1.0f, 80, [&]() {
-            top = st::max_of(top, y());
-            return lab_.body().vel.y <= 0.0f;
-        });
-        line("  apex: feet " + fixed(static_cast<double>(top), 2) + " (perfect: bollard top + 1.35 = " +
-             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bollard)].at.y + 1.35f), 2) + ")");
-        wait_grounded(2.0f);
-        stop_and_settle();
-        // post 5 takes only a morning hour; the pole carries 18:30 (A6's last row: the dry "no")
-        go_to(65.8f, true);
+        auto sec = [](PlaythroughB& p, float run_x, float take_off, float hold_s) {
+            const std::int32_t bollard = p.point_index("bollard_3.top");
+            const std::int32_t before = p.count(st::StrikeEventKind::PlantResolve);
+            p.go_to(run_x, true);
+            p.face(1.0f);
+            p.running_jump(take_off, hold_s);
+            p.plant_when(bollard, true, true, 1.0f, 60);   // a few steps before the resolve: perfect
+            p.until(1.0f, 40, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before; });
+            float top = p.y();
+            p.until(1.0f, 80, [&]() {
+                top = st::max_of(top, p.y());
+                return p.lab_.body().vel.y <= 0.0f;
+            });
+            p.line("  apex: feet " + fixed(static_cast<double>(top), 2) + " (perfect: bollard top + 1.35 = " +
+                   fixed(static_cast<double>(p.lab_.world().points[static_cast<std::size_t>(bollard)].at.y + 1.35f), 2) + ")");
+            p.wait_grounded(2.0f);
+            p.stop_and_settle();
+            return p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect) == 1 &&
+                   p.count(st::StrikeEventKind::PlantResolve) == before + 1;
+        };
+        plan("b9", 62.6f, sec);
+        { float v[3]; pick("FEEL_B9", 62.6f, 63.8f, 0.3f, v); sec(*this, v[0], v[1], v[2]); }
+        // post 5 takes only a morning hour; the pole carries 18:30 (A6's last row: the dry "no"). The rework: from the
+        // lower shoulder her arc reaches the port from x 65.9 - 67.0 (the old stand at 65.8 is out of it)
+        go_to(stand_for(point_index("post_5.port"), 1.0f), true);
         face(1.0f);
         strike(0.0f, false, false);
         stop_and_settle();
@@ -491,7 +631,7 @@ std::int32_t PlaythroughB::play() {
     // ---------------------------------------------------------------------------------------------
     heading("11. a tap of the cap (K): the pole's hood closes", "b11_cap");
     {
-        go_to(65.8f, true);
+        go_to(stand_for(point_index("post_5.port"), 1.0f), true);
         face(1.0f);
         stdemo::LabInput in;
         in.cap_pressed = true;
@@ -512,75 +652,78 @@ std::int32_t PlaythroughB::play() {
     // ---------------------------------------------------------------------------------------------
     heading("13. the high bell: bollard 3, then post 5's bar with a perfect press, and from that apex the bell no ordinary bounce reaches", "b13_high_bell");
     {
-        const std::int32_t bollard = point_index("bollard_3.top");
-        const std::int32_t bar = point_index("post_5.bar");
-        const std::int32_t bell = point_index("high_bell.bell");
-        go_to(63.35f, true);
-        face(1.0f);
-        running_jump(63.8f, 0.3f);
-        if (wait_for_apex(bollard, 1.0f)) {
-            strike(1.0f, true, false);
-        }
-        const std::int32_t before = count(st::StrikeEventKind::PlantResolve);
-        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) > before; });
-        until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle; });
-        if (wait_for_plant(bar, 4, 1.0f)) {
-            strike(1.0f, true, true);
-        }
-        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) > before + 1; });
-        float top = y();
-        float top_x = x();
-        bool rang = false;
-        for (std::int32_t i = 0; i < 90 && !grounded(); ++i) {
-            if (!rang && y() > top) {
-                top = y();
-                top_x = x();
+        auto sec = [](PlaythroughB& p, float run_x, float take_off, float hold_s) {
+            const std::int32_t bollard = p.point_index("bollard_3.top");
+            const std::int32_t bar = p.point_index("post_5.bar");
+            const std::int32_t bell = p.point_index("high_bell.bell");
+            p.go_to(run_x, true);
+            p.face(1.0f);
+            p.running_jump(take_off, hold_s);
+            const std::int32_t before = p.count(st::StrikeEventKind::PlantResolve);
+            const std::int32_t perfect_before = p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect);
+            const char* mv = std::getenv("FEEL_B13M");
+            const float m1 = mv != nullptr ? static_cast<float>(std::atof(mv)) : 1.0f;
+            p.plant_when(bollard, false, false, 1.0f, 60);   // ordinary: an early press
+            p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before; });
+            p.plant_when(bar, true, true, m1, 60);         // the bar: a press a few steps before its resolve
+            p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before + 1; });
+            const bool perfect_bar = p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect) == perfect_before + 1;
+            const float top_x = p.x();
+            float top = p.y();
+            const std::int32_t contacts_before = p.count(st::StrikeEventKind::Contact);
+            // the bell passes through the air arc for a few steps of the rise, the stick held forward (zone2_layout)
+            p.sweep_when(bell, 1.0f, 40);
+            std::int32_t rang = 0;
+            for (std::size_t e = 0; e < p.sevents_.size(); ++e) {
+                rang += p.sevents_[e].e.kind == st::StrikeEventKind::Contact && p.sevents_[e].e.point == bell ? 1 : 0;
             }
-            // pass J: pressed when the bell will be in the arc 6 steps on (the sweep's arc acts from step 4): at
-            // the faster spring the bell passes through the arc in under 4 steps
-            if (!rang && lab_.strike().phase == st::StrikePhase::Idle && in_air_arc_ahead(bell, 6)) {
-                strike(1.0f, false, false);
-                rang = true;
-            } else {
-                frame(move_in(1.0f));
-            }
-        }
-        line("  off the bar (perfect): highest feet before the bell x " + fixed(static_cast<double>(top_x), 2) + " y " + fixed(static_cast<double>(top), 2) +
-             " (bar top + 1.35 = " + fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bar)].at.y + 1.35f), 2) + "); the high bell rang: " +
-             (rang ? "yes" : "NO"));
-        wait_grounded(2.0f);
-        stop_and_settle();
+            rang = p.count(st::StrikeEventKind::Contact) > contacts_before ? rang : 0;
+            top = st::max_of(top, p.y());
+            p.line("  off the bar (" + std::string(perfect_bar ? "perfect" : "NOT perfect") + ", from x " + fixed(static_cast<double>(top_x), 2) +
+                   "): the bell struck with her feet at y " + fixed(static_cast<double>(top), 2) + " (bar top + 1.35 = " +
+                   fixed(static_cast<double>(p.lab_.world().points[static_cast<std::size_t>(bar)].at.y + 1.35f), 2) + "); the high bell rang: " +
+                   (rang > 0 ? "yes" : "NO"));
+            p.wait_grounded(2.0f);
+            p.stop_and_settle();
+            return perfect_bar && rang > 0;
+        };
+        plan("b13", 62.6f, sec);
+        { float v[3]; pick("FEEL_B13", 62.6f, 63.8f, 0.3f, v); sec(*this, v[0], v[1], v[2]); }
     }
 
     // ---------------------------------------------------------------------------------------------
     heading("14. bollard 4, then post 6's bar: a staircase of iron (ordinary, ordinary; ACTION 2.6)", "b14_staircase");
     {
-        const std::int32_t bollard = point_index("bollard_4.top");
-        const std::int32_t bar = point_index("post_6.bar");
-        go_to(66.68f, true);
-        running_jump(67.13f, 0.3f);
-        if (wait_for_apex(bollard, 1.0f)) {
-            strike(1.0f, true, false);
-        }
-        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 5; });
-        until(1.0f, 60, [&]() { return lab_.strike().phase == st::StrikePhase::Idle; });
-        if (wait_for_apex(bar, 1.0f, 2.0f)) {
-            strike(1.0f, true, false);
-        }
-        until(1.0f, 60, [&]() { return count(st::StrikeEventKind::PlantResolve) >= 6; });
-        float top = y();
-        bool bell_seen = false;
-        const std::int32_t high_bell = point_index("high_bell.bell");
-        until(1.0f, 80, [&]() {
-            top = st::max_of(top, y());
-            bell_seen = bell_seen || in_air_arc(high_bell);
-            return lab_.body().vel.y <= 0.0f;
-        });
-        line(std::string("  the high bell in the air arc at any step of this ordinary rise: ") + (bell_seen ? "YES" : "no"));
-        line("  off the bar: apex feet " + fixed(static_cast<double>(top), 2) + " (bar top + 1.00 = " +
-             fixed(static_cast<double>(lab_.world().points[static_cast<std::size_t>(bar)].at.y + 1.0f), 2) + ")");
-        wait_grounded(2.0f);
-        stop_and_settle();
+        auto sec = [](PlaythroughB& p, float run_x, float take_off, float hold_s) {
+            const std::int32_t bollard = p.point_index("bollard_4.top");
+            const std::int32_t bar = p.point_index("post_6.bar");
+            const std::int32_t before = p.count(st::StrikeEventKind::PlantResolve);
+            const std::int32_t perfect_before = p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect);
+            p.go_to(run_x, true);
+            p.face(1.0f);
+            p.running_jump(take_off, hold_s);
+            p.plant_when(bollard, false, false, 1.0f, 60);   // ordinary: an early press
+            p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before; });
+            p.plant_when(bar, false, false, 1.0f, 60);       // ordinary again: pressed early in the bollard's rise
+            p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before + 1; });
+            float top = p.y();
+            bool bell_seen = false;
+            const std::int32_t high_bell = p.point_index("high_bell.bell");
+            p.until(1.0f, 80, [&]() {
+                top = st::max_of(top, p.y());
+                bell_seen = bell_seen || p.in_air_arc(high_bell);
+                return p.lab_.body().vel.y <= 0.0f;
+            });
+            p.line(std::string("  the high bell in the air arc at any step of this ordinary rise: ") + (bell_seen ? "YES" : "no"));
+            p.line("  off the bar: apex feet " + fixed(static_cast<double>(top), 2) + " (bar top + 1.00 = " +
+                   fixed(static_cast<double>(p.lab_.world().points[static_cast<std::size_t>(bar)].at.y + 1.0f), 2) + ")");
+            p.wait_grounded(2.0f);
+            p.stop_and_settle();
+            return p.count(st::StrikeEventKind::PlantResolve) == before + 2 &&
+                   p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect) == perfect_before && !bell_seen;
+        };
+        plan("b14", 66.0f, sec);
+        { float v[3]; pick("FEEL_B14", 66.0f, 67.13f, 0.3f, v); sec(*this, v[0], v[1], v[2]); }
     }
 
     // ---------------------------------------------------------------------------------------------
