@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "The feel lab strip (his laboratuvari), phases A and B: a white test rig for the body (ACTION 2.3, A1) and the strike and the plant (ACTION 2.5, 2.6, A2, A3, A8, A9, A10.3, 6), never a demo of the game. Written by native/demo/feel_tool probe-json (make -C native/demo probe_feel); the test fails when this file differs. collision = CORE_DELTA 10.2 (st::parse_collision); statics = the strip's blocks and zone 2's still iron as engine shapes; strike = zone 2's strike points, lamps and the pigeon (st_strike.h); lab = the strip's numbers and the camera (TECH_SPEC 8, ACTION 6.3); texts = the HUD, Turkish first. Pass K: backdrop = the dusk street's picture tiles as flat cards behind the strip (cozykit/cards.py assets, made from pipeline/backdrop/gurup/backdrop.json; the strip's faces (pass S) from pipeline/backdrop/serit/lab_cards.json; x / y = the middle of a card's lower edge, z = depth behind the lane, nits = its emit_card EmissiveStrength: tune them here and press F5), the strip dressed for dusk, goal_end_hour = where the goal's end slides the sky; pass K2: look = the street's look over the hour's sky (fog, grade, the key light), tune it here and press F5.",
+  "about": "Chapter I (Saatli), the feel lab's first chapter: the chapter's own data, hand-edited since the v1.0 sprint (collision, statics, kit, backdrop, look, texts, strip and camera are the chapter's). Of it the generator (native/demo/feel_tool probe-json, which writes the lab's own strip as probe_lab.json) owns only version, demo, looks and strike: make -C native/demo test fails when those differ (feel_tool probe-owned). backdrop: x / y = the middle of a card's lower edge, z = depth behind the lane, nits = its emit_card EmissiveStrength; scale [x, y] and offset [x, y] (the rework's ruling 4) draw the card larger about that point and move it, so no edge shows at the widest camera.",
   "demo": "feel_lab",
   "start_hour": 17.85,
   "goal_end_hour": 19.35,
@@ -10,8 +10,8 @@
     "not_game": "Bir deneme düzeneği; oyunun görüntüsü değildir.",
     "not_game_en": "A test rig, not the look of the game.",
     "help": [
-      "A / D koş · Boşluk / W zıpla (2× çift zıpla) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
-      "Shift atıl · R uzun bas: baştan · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · F5 yenile"
+      "A / D koş · Boşluk / W zıpla (havada bir kez daha) · sol tık vur · sağ tık kapa · Ctrl / S+tık sırıkla atla",
+      "Shift atıl · R uzun bas: baştan · Esc çıkış · T titreşim · F1 sayılar · F5 yenile"
     ],
     "help_en": "A/D run · Space/W jump (2x air jump) · LMB strike · RMB cap · Ctrl vault · Shift dash · hold R restart · Esc quit",
     "preset_changed": "ayar seçildi",
@@ -92,7 +92,15 @@
       "z": 78.0,
       "width": 160.0,
       "height": 90.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.12,
+        1.12
+      ],
+      "offset": [
+        0.0,
+        0.0
+      ]
     },
     {
       "asset": "bkd_ch1_west",
@@ -101,7 +109,15 @@
       "z": 17.8,
       "width": 32.0,
       "height": 18.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.35,
+        1.35
+      ],
+      "offset": [
+        -11.2,
+        -3.09
+      ]
     },
     {
       "asset": "bkd_ch1_mid",
@@ -110,7 +126,15 @@
       "z": 17.8,
       "width": 32.0,
       "height": 18.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.35,
+        1.35
+      ],
+      "offset": [
+        0.0,
+        -3.09
+      ]
     },
     {
       "asset": "bkd_ch1_east",
@@ -119,7 +143,15 @@
       "z": 17.8,
       "width": 32.0,
       "height": 18.0,
-      "nits": 0.94
+      "nits": 0.94,
+      "scale": [
+        1.35,
+        1.35
+      ],
+      "offset": [
+        11.2,
+        -3.09
+      ]
     }
   ],
   "statics": [
@@ -1769,7 +1801,7 @@
         "role": "gallows",
         "pos": [
           71.2,
-          -0.46,
+          -0.74,
           0.35
         ],
         "stand_in": [
@@ -1782,7 +1814,7 @@
             ],
             "scale": [
               0.1,
-              5.76,
+              5.48,
               0.1
             ],
             "tint": "#CFC9BD"
@@ -1791,7 +1823,7 @@
             "asset": "shape_cube",
             "pos": [
               70.54,
-              5.24,
+              4.96,
               0.35
             ],
             "scale": [
@@ -1809,7 +1841,7 @@
         "role": "bell",
         "pos": [
           70,
-          5.07,
+          4.79,
           0.35
         ],
         "point": "high_bell.bell",
@@ -2886,7 +2918,7 @@
         "kind": "bell",
         "at": [
           70,
-          4.79
+          4.51
         ],
         "sweep": true,
         "plant": false,

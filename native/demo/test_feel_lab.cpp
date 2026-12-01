@@ -120,6 +120,29 @@ FeelLab make_lab(st::Vec2 start) {
     return lab;
 }
 
+// The default strip with a 3.5 m roof (x 84 - 86 on zone 3's floor): the rework's hard landing needs a drop deeper than
+// 2.5 m below the ground she left, which no part of the strip has (tests of the hard landing and the roll stand on it).
+FeelLab make_roof_lab(st::Vec2 start) {
+    stdemo::Strip strip = stdemo::default_strip();
+    stdemo::StripBlock roof;
+    roof.x0 = 84.0f;
+    roof.x1 = 86.0f;
+    roof.y0 = -0.46f;
+    roof.y1 = 3.04f;
+    strip.blocks.push_back(roof);
+    stdemo::build_strip_collision(strip);
+    strip.start = start;
+    const std::string text = feel_text();
+    st::Feel feel = st::feel_defaults();
+    st::FeelReport rep;
+    if (!text.empty() && !st::parse_feel(text, stdemo::lab_start_choices, feel, rep)) {
+        feel = st::feel_defaults();
+    }
+    FeelLab lab;
+    lab.init(strip, feel, text);
+    return lab;
+}
+
 LabInput mv(float m) {
     LabInput in;
     in.move = m;
@@ -173,30 +196,43 @@ void test_strip_measures(Suite& s) {
     s.expect(near(floor_at(c, 38.0f, 10.0f) - floor_at(c, 38.0f, 1.0f), 2.2f), "F: 1.74 over the lower path -0.46");
     s.expect(near(floor_at(c, 41.5f, 10.0f) - floor_at(c, 41.5f, 1.0f), 2.2f), "the 2.2 m drop (R 1.74 over the lower path -0.46)");
     s.expect(near(floor_at(c, 47.5f, 10.0f) - floor_at(c, 48.5f, 10.0f), 1.6f), "the 1.6 m drop (H 1.14 -> -0.46)");
-    s.expect(c.voids.size() == 1 && near(c.voids[0].lo.x, 51.4f) && near(c.voids[0].hi.x, 52.4f), "the void channel x 51.4 - 52.4");
-    s.expect(floor_at(c, 51.9f, 10.0f) < -5.0f, "no floor across the void channel");
+    // ruling 1 (REWORK_2026_12.md 15.1): the v1.0 sprint's strip is the baseline: the void is a 2.6 m chasm (x 49.8 - 52.4,
+    // the foothold x 48.6 - 49.8 before it) and a second, 3.0 m, lies under the vault gap (x 97.5 - 100.5)
+    s.expect(c.voids.size() == 2 && near(c.voids[0].lo.x, 49.8f) && near(c.voids[0].hi.x, 52.4f) && near(c.voids[1].lo.x, 97.5f) &&
+                 near(c.voids[1].hi.x, 100.5f),
+             "the chasms x 49.8 - 52.4 and x 97.5 - 100.5");
+    s.expect(floor_at(c, 51.1f, 10.0f) < -5.0f && floor_at(c, 99.0f, 10.0f) < -5.0f, "no floor across either chasm");
     bool foothold_safe = false;
     for (const st::CollisionSegment& g : c.segments) {
-        if (g.a.y == g.b.y && near(g.a.y, -0.46f) && g.a.x <= 50.8f && g.b.x >= 50.8f) {
+        if (g.a.y == g.b.y && near(g.a.y, -0.46f) && st::min_of(g.a.x, g.b.x) <= 49.2f && st::max_of(g.a.x, g.b.x) >= 49.2f) {
             foothold_safe = g.safe;
         }
     }
-    s.expect(foothold_safe, "the foothold before the void is safe ground");
+    s.expect(foothold_safe, "the foothold before the chasm is safe ground");
     // F is a slab: the lower path passes under it with room for the 1.70 m box
     s.expect(near(floor_at(c, 41.5f, 1.4f), -0.46f) && near(floor_at(c, 41.5f, 1.6f), 1.5f),
              "under F: the lower path at -0.46 and F's underside at 1.50 (1.96 m clear for the 1.70 m box)");
 }
 
 void test_strip_seamless(Suite& s) {
-    // Run east along the lower path across every block joint of the same height: never airborne.
-    FeelLab lab = make_lab(st::Vec2{49.0f, -0.46f});
+    // Run east along the lower path across every block joint of the same height: never airborne (ruling 1: the v1.0
+    // strip's floor / foothold joint is at x 48.6; the chasm begins at 49.8; and the street's joint at x 93.0)
+    FeelLab lab = make_lab(st::Vec2{48.1f, -0.46f});
     bool air = false;
     for (std::int32_t i = 0; i < 70; ++i) {
         lab.step(mv(1.0f));
         air = air || lab.body().phase != st::BodyPhase::Grounded;
-        if (lab.body().pos.x > 51.2f) break;
+        if (lab.body().pos.x > 49.3f) break;
     }
-    s.expect(!air && lab.body().pos.x > 50.9f, "running across the floor / foothold joint stays on the ground (no seam)");
+    s.expect(!air && lab.body().pos.x > 49.2f, "running across the floor / foothold joint stays on the ground (no seam)");
+    FeelLab street = make_lab(st::Vec2{92.3f, -0.46f});
+    bool street_air = false;
+    for (std::int32_t i = 0; i < 70; ++i) {
+        street.step(mv(1.0f));
+        street_air = street_air || street.body().phase != st::BodyPhase::Grounded;
+        if (street.body().pos.x > 93.25f) break;
+    }
+    s.expect(!street_air && street.body().pos.x > 93.2f, "and across the street's joint at x 93.0 (no seam)");
     // Walking up the garden steps at a run never leaves the ground and ends on the terrace.
     FeelLab up = make_lab(st::Vec2{31.4f, 0.0f});
     bool up_air = false;
@@ -296,7 +332,8 @@ void test_update_loop(Suite& s) {
         t.update(1.0f / 60.0f, LabInput(), keys);
         top = st::max_of(top, t.body().pos.y);
     }
-    s.expect(std::fabs(top - 0.40f) <= 0.02f, "a tap inside one frame is a minimum jump (pass J: 0.40 m): apex " + f3(static_cast<double>(top)));
+    // REWORK_2026_12.md section 4: "a tap (released at once) ~ 0.9 m" (pass J's minimum jump was 0.40 m)
+    s.expect(std::fabs(top - 0.90f) <= 0.02f, "a tap inside one frame is the tap's jump (section 4: 0.9 m): apex " + f3(static_cast<double>(top)));
 }
 
 // ACTION 2.2 Move: the circular deadzone 0.30, the length clamp, the 3-step blowback filter.
@@ -433,19 +470,23 @@ void test_pose_kinds(Suite& s) {
     note(a);
     j.jump_pressed = false;
     for (std::int32_t i = 0; i < 120; ++i) { a.step(j); note(a); }
-    FeelLab h = make_lab(st::Vec2{35.3f, 1.74f});   // walk off P: a hard landing
+    FeelLab l = make_lab(st::Vec2{35.3f, 1.74f});   // walk off P: the 2.2 m drop lands light (the rework's hard drop is 2.5 m)
+    for (std::int32_t i = 0; i < 200; ++i) { LabInput w = mv(1.0f); w.walk = true; l.step(w); note(l); }
+    // The rework (REWORK_2026_12.md 4; the movement pass's hard_landing_drop 2.5 m): a landing is hard only deeper than
+    // her own full jump below the ground she left, and no drop of the strip is; a test strip with a 3.5 m roof shows both
+    FeelLab h = make_roof_lab(st::Vec2{85.6f, 3.04f});   // walk off the roof: a hard landing
     for (std::int32_t i = 0; i < 200; ++i) { LabInput w = mv(1.0f); w.walk = true; h.step(w); note(h); }
-    FeelLab r = make_lab(st::Vec2{41.3f, 1.74f});   // run off R: a roll
+    FeelLab r = make_roof_lab(st::Vec2{84.4f, 3.04f});   // run off it: a roll
     for (std::int32_t i = 0; i < 200; ++i) { r.step(mv(1.0f)); note(r); }
-    FeelLab m = make_lab(st::Vec2{32.9f, 0.54f});   // the ledge: a mantle
+    FeelLab m = make_lab(st::Vec2{33.55f, 0.54f});   // the ledge: a hop (the jump held 2 steps) comes up short of P: a mantle
     for (std::int32_t i = 0; i < 200; ++i) {
         LabInput in = mv(1.0f);
         in.jump_pressed = i == 25;
-        in.jump_held = i >= 25 && i < 80;
+        in.jump_held = i >= 25 && i < 27;
         m.step(in);
         note(m);
     }
-    FeelLab v = make_lab(st::Vec2{50.9f, -0.46f});  // the void
+    FeelLab v = make_lab(st::Vec2{49.2f, -0.46f});   // the void (the v1.0 chasm from x 49.8)
     for (std::int32_t i = 0; i < 120; ++i) { LabInput w = mv(1.0f); w.walk = true; v.step(w); note(v); }
     const char* names[12] = {"idle", "walk", "run", "skid", "rise", "apex", "fall", "land_light", "land_hard", "roll", "mantle", "void_cut"};
     for (std::int32_t k = 0; k < 12; ++k) {
@@ -599,29 +640,30 @@ void test_presets_and_reload(Suite& s) {
     st::FeelReport rep;
     s.expect(lab.preset() == "1+4" && lab.runup_choice() == 1 && lab.length_choice() == 4, "the lab starts on 1 + 4");
     const st::FeelBody base = lab.numbers();
-    // pass J: run-up 0.09 / 0.12 s; keys 3 / 4 / 5 = apex on step 29 / 33 / 38 (about 2.1 / 2.4 / 2.7 m)
-    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.12 s run-up");
-    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.12f) < 1.0e-6f, "key 2: run-up 0.12 s, length kept (" + lab.preset() + ")");
+    // the rework (feel.json's presets since 2026-12-01; ruling 18 keeps them for the lab): run-up 0.04 / 0.065 s; keys
+    // 3 / 4 / 5 = the same 2.4 m jump with its apex on step 32 / 36 / 40 (pass J's were 0.09 / 0.12 s, steps 29 / 33 / 38)
+    s.expect(lab.select_preset(2, rep), "key 2 selects the 0.065 s run-up");
+    s.expect(lab.preset() == "2+4" && std::fabs(lab.numbers().run_accel_time - 0.065f) < 1.0e-6f, "key 2: run-up 0.065 s, length kept (" + lab.preset() + ")");
     {
         st::FeelBody back = lab.numbers();
         back.run_accel_time = base.run_accel_time;
         s.expect(st::feel_body_diff(back, base).empty(), "key 2 changes nothing but the run-up: " + st::feel_body_diff(back, base));
     }
     s.expect(lab.preset_flash(), "a short 'setting chosen' shows (without a number)");
-    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 29 &&
-                 std::fabs(lab.numbers().run_accel_time - 0.12f) < 1.0e-6f,
-             "key 3: length 2.1 m (apex at step 29), the run-up choice kept (" + lab.preset() + ")");
-    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 38, "key 5: length 2.7 m (apex at step 38)");
-    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.09f) < 1.0e-6f &&
-                 lab.numbers().jump_apex_steps == 38,
-             "key 1: run-up back to 0.09 s, length 5 kept");
+    s.expect(lab.select_preset(3, rep) && lab.preset() == "2+3" && lab.numbers().jump_apex_steps == 32 &&
+                 std::fabs(lab.numbers().run_accel_time - 0.065f) < 1.0e-6f,
+             "key 3: the quicker jump (apex at step 32), the run-up choice kept (" + lab.preset() + ")");
+    s.expect(lab.select_preset(5, rep) && lab.preset() == "2+5" && lab.numbers().jump_apex_steps == 40, "key 5: the slower jump (apex at step 40)");
+    s.expect(lab.select_preset(1, rep) && lab.preset() == "1+5" && std::fabs(lab.numbers().run_accel_time - 0.04f) < 1.0e-6f &&
+                 lab.numbers().jump_apex_steps == 40,
+             "key 1: run-up back to 0.04 s, length 5 kept");
     s.expect(!lab.select_preset(6, rep) && !lab.select_preset(0, rep) && lab.preset() == "1+5", "keys outside 1-5 do nothing");
     std::vector<std::string> state;
     std::vector<std::string> tun;
     lab.overlay_lines(state, tun);
     bool named = false;
     for (const std::string& l : state) {
-        if (l.find("run-up 1 (0.09 s)") != std::string::npos && l.find("length 5 (2.7 m)") != std::string::npos) named = true;
+        if (l.find("run-up 1 (0.04 s)") != std::string::npos && l.find("length 5 (apex step 40)") != std::string::npos) named = true;
     }
     s.expect(named, "the F1 overlay (and only it) names both choices");
     st::FeelReport bad;
@@ -631,7 +673,7 @@ void test_presets_and_reload(Suite& s) {
     s.expect(lab.numbers().jump_apex_steps == before, "and changes nothing");
     st::FeelReport ok;
     s.expect(lab.reload_feel(text, ok), "F5 with the real feel.json reloads (keeping the choices)");
-    s.expect(lab.numbers().jump_apex_steps == 38 && lab.preset() == "1+5", "the choices stay across F5");
+    s.expect(lab.numbers().jump_apex_steps == 40 && lab.preset() == "1+5", "the choices stay across F5");
     s.expect(lab.measures().retunes == 5, "every change of numbers is counted (" + st::fmt_int(lab.measures().retunes) + ")");
     FeelLab none;
     none.init(stdemo::default_strip(), st::feel_defaults(), "");
@@ -661,7 +703,10 @@ void test_measures(Suite& s) {
         w.walk = true;
         fall.step(w);
     }
-    s.expect(fall.measures().gap_falls == 1 && fall.measures().landings[1] == 1, "walking off P: one fall into the gap, a hard landing");
+    // the rework (the movement pass's hard_landing_drop 2.5 m: hard only deeper than her own full jump below the ground she
+    // left): the 2.2 m drop off P lands light now
+    s.expect(fall.measures().gap_falls == 1 && fall.measures().landings[0] == 1 && fall.measures().landings[1] == 0,
+             "walking off P: one fall into the gap, a light landing (2.2 m; hard is deeper than 2.5 m)");
     s.expect(fall.measures().gap_falls_after_jump == 0, "a walk-off is not a missed jump");
     // a running tap from P's lip falls short: a fall after a jump (the gate's reading, kept apart)
     FeelLab miss = make_lab(st::Vec2{34.3f, 1.74f});
@@ -689,10 +734,12 @@ void test_measures(Suite& s) {
     std::vector<std::string> tun;
     cross.overlay_lines(state, tun);
     bool landing_line = false;
+    // the class and the speed of the landing on F (pass J's 10.7 m/s; the rework's arc lands faster), as the body has them
+    const std::string want = "last landing: light " + st::fmt_fixed(static_cast<double>(cross.body().last_landing_speed), 2) + " m/s";
     for (const std::string& l : state) {
-        if (l.find("last landing: light 10.7") != std::string::npos) landing_line = true;  // pass J: P to F lands at 10.7 m/s
+        if (l.find(want) != std::string::npos) landing_line = true;
     }
-    s.expect(landing_line, "the F1 overlay shows the last landing's class and speed");
+    s.expect(landing_line, "the F1 overlay shows the last landing's class and speed (" + want + ")");
     s.expect(tun.size() == st::feel_body_field_count() + 1u, "the F1 overlay lists every live tunable (" + st::fmt_int(static_cast<std::int64_t>(tun.size())) + ")");
 }
 
@@ -1239,47 +1286,91 @@ void test_no_teaching_text(Suite& s) {
             s.expect(text.find(w) == std::string::npos, where + " teaches nothing (found '" + std::string(w) + "')");
         }
     };
-    // Cuts the line that holds "key": ... out of text and returns it.
+    // Cuts the value of "key": ... out of text and returns it: to the end of its line, or for a list to its closing bracket
+    // (chapter I's file, hand-edited since the v1.0 sprint, writes "help" as a list over three lines).
     auto cut_key_line = [](std::string& text, const std::string& key) {
         const std::size_t a = text.find("\"" + key + "\":");
         if (a == std::string::npos) return std::string();
-        const std::size_t e = text.find('\n', a);
-        const std::size_t b = e == std::string::npos ? text.size() : e;
+        std::size_t v = a + key.size() + 3;
+        while (v < text.size() && text[v] == ' ') ++v;
+        std::size_t b = std::string::npos;
+        if (v < text.size() && text[v] == '[') {
+            b = text.find(']', v);
+            b = b == std::string::npos ? text.size() : b + 1;
+        } else {
+            b = text.find('\n', a);
+            if (b == std::string::npos) b = text.size();
+        }
         std::string line = text.substr(a, b - a);
         text.erase(a, b - a);
         return line;
     };
-    std::string probe;
-    s.expect(read_file(g_data_dir + "/probe_feel.json", probe), "probe_feel.json exists");
-    const std::size_t t0 = probe.find("\"texts\"");
-    const std::size_t t1 = probe.find("\"looks\"");
-    s.expect(t0 != std::string::npos && t1 != std::string::npos && t0 < t1, "probe_feel.json has texts");
-    if (t0 != std::string::npos && t1 != std::string::npos && t0 < t1) {
+    // The owner's glyph rule (REWORK_2026_12.md ruling 36): player text holds Turkish and English Latin letters, ASCII and
+    // only these four marks besides: · — … “ ”. The first code point outside it, or 0.
+    auto bad_glyph = [](const std::string& t) -> std::uint32_t {
+        const std::uint32_t extra[] = {0xE7, 0xC7, 0x11F, 0x11E, 0x131, 0x130, 0xF6, 0xD6, 0x15F, 0x15E, 0xFC, 0xDC, 0xE2, 0xC2, 0xEE, 0xCE,
+                                       0xFB, 0xDB, 0xB7, 0x2014, 0x2026, 0x201C, 0x201D};
+        for (std::size_t i = 0; i < t.size();) {
+            const unsigned char c = static_cast<unsigned char>(t[i]);
+            std::uint32_t cp = c;
+            std::size_t n = 1;
+            if (c >= 0xF0 && i + 3 < t.size()) {
+                cp = ((c & 0x07u) << 18) | ((static_cast<unsigned char>(t[i + 1]) & 0x3Fu) << 12) | ((static_cast<unsigned char>(t[i + 2]) & 0x3Fu) << 6) |
+                     (static_cast<unsigned char>(t[i + 3]) & 0x3Fu);
+                n = 4;
+            } else if (c >= 0xE0 && i + 2 < t.size()) {
+                cp = ((c & 0x0Fu) << 12) | ((static_cast<unsigned char>(t[i + 1]) & 0x3Fu) << 6) | (static_cast<unsigned char>(t[i + 2]) & 0x3Fu);
+                n = 3;
+            } else if (c >= 0xC0 && i + 1 < t.size()) {
+                cp = ((c & 0x1Fu) << 6) | (static_cast<unsigned char>(t[i + 1]) & 0x3Fu);
+                n = 2;
+            }
+            i += n;
+            if (cp == '\n' || cp == '\r' || cp == '\t' || (cp >= 0x20 && cp < 0x7F)) continue;
+            bool ok = false;
+            for (const std::uint32_t e : extra) ok = ok || cp == e;
+            if (!ok) return cp;
+        }
+        return 0;
+    };
+    // chapter I's own file (the player's) and the lab's own probe (feel_tool probe-json): both carry the HUD's words
+    for (const char* name : {"probe_feel.json", "probe_lab.json"}) {
+        const std::string file(name);
+        std::string probe;
+        s.expect(read_file(g_data_dir + "/" + file, probe), file + " exists");
+        const std::size_t t0 = probe.find("\"texts\"");
+        const std::size_t t1 = probe.find("\"looks\"");
+        s.expect(t0 != std::string::npos && t1 != std::string::npos && t0 < t1, file + " has texts");
+        if (t0 == std::string::npos || t1 == std::string::npos || t0 >= t1) continue;
         const std::string texts = probe.substr(t0, t1 - t0);
         std::string rest = texts;
         const std::string help = cut_key_line(rest, "help");
         const std::string help_en = cut_key_line(rest, "help_en");
-        check("probe_feel.json texts", rest, false);
-        check("probe_feel.json help", help, true);
-        check("probe_feel.json help_en", help_en, true);
-        s.expect(texts.find("Boşluk zıpla") != std::string::npos && texts.find("Esc çıkış") != std::string::npos &&
+        check(file + " texts", rest, false);
+        check(file + " help", help, true);
+        check(file + " help_en", help_en, true);
+        const std::uint32_t g = bad_glyph(texts);
+        s.expect(g == 0, file + ": the HUD's words keep the owner's glyph rule (U+" + st::fmt_int(static_cast<std::int64_t>(g)) + ")");
+        s.expect(texts.find("Boşluk") != std::string::npos && texts.find("zıpla") != std::string::npos && texts.find("Esc çıkış") != std::string::npos &&
                      texts.find("oyunun görüntüsü değildir") != std::string::npos,
-                 "the HUD names the keys, how to quit, and that it is not the game's picture");
-        // keys_defaults: one layout (W A S D and round it, the mouse), every verb named, Turkish and English
-        const char* const help_names[] = {"A / D koş", "Boşluk zıpla", "sol tık vur", "sağ tık kapa", "koşarken S + sol tık",
-                                          "Ctrl", "sırıkla atla", "Shift yürü", "R'ye uzun bas: başa dön", "Esc çıkış"};
+                 file + ": the HUD names the keys, how to quit, and that it is not the game's picture");
+        // the keys of today (REWORK_2026_12.md 2, rulings 4, 6 and 18; the director's camera pass): Space (and W, until
+        // the integration makes it "up") jumps, the left click strikes, the right click caps, S with a click or Ctrl
+        // vaults, Left Shift dashes, R held starts again; no camera key, no blind-choice keys
+        const char* const help_names[] = {"A / D koş", "Boşluk", "zıpla", "sol tık vur", "sağ tık kapa", "Ctrl", "sırıkla atla", "Shift atıl",
+                                          "uzun bas", "Esc çıkış"};
         for (const char* n : help_names) {
-            s.expect(help.find(n) != std::string::npos, "the key line names '" + std::string(n) + "'");
+            s.expect(help.find(n) != std::string::npos, file + ": the key line names '" + std::string(n) + "'");
         }
-        const char* const help_en_names[] = {"A/D run", "Space jump", "left click strike", "right click cap", "S + left click",
-                                             "Ctrl", "vault", "Shift walk", "hold R restart", "Esc quit"};
+        const char* const help_en_names[] = {"A/D run", "Space", "jump", "strike", "cap", "vault", "Shift dash", "hold R restart", "Esc quit"};
         for (const char* n : help_en_names) {
-            s.expect(help_en.find(n) != std::string::npos, "the English key line names '" + std::string(n) + "'");
+            s.expect(help_en.find(n) != std::string::npos, file + ": the English key line names '" + std::string(n) + "'");
         }
-        // the old layout is gone from the screen: E is the garden's, J and K work unshown
+        // the old layout is gone from the screen: E is the garden's, J and K work unshown; no camera key, no blind choices
         s.expect(help.find("E başa") == std::string::npos && help.find(" J ") == std::string::npos &&
-                     help.find(" K ") == std::string::npos && help_en.find("E back") == std::string::npos,
-                 "the key line no longer shows E, J or K");
+                     help.find(" K ") == std::string::npos && help_en.find("E back") == std::string::npos && help.find("kamera") == std::string::npos &&
+                     help.find("ayar") == std::string::npos,
+                 file + ": the key line shows no E, J, K, camera key or blind choice");
     }
     std::string bat;
     s.expect(read_file(g_data_dir + "/../../../Hisset.bat", bat), "Hisset.bat exists");

@@ -1816,6 +1816,7 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 		FSunturnPlacement Placement;
 		Placement.AssetId = SunturnFiles::Utf8ToString(Card.asset);
 		Placement.Xform.Pos = ToS(Card.pos);
+		Placement.Xform.Scale = ToS(Card.scale);   // the rework (ruling 4): a card's scale for the wider camera, as the kit's pieces do
 		Placement.bCastShadows = Card.shadows;
 		Statics.Add(Placement);
 		FSunturnSlotEmission Emission;

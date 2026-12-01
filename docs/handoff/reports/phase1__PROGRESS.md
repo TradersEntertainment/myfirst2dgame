@@ -194,3 +194,41 @@ input and digest rules. NOT touched: the four lab records and their pins (the re
   hurt through `impulse_body` + `lock_body_control` (the combat draft's hurt uses `launch_body`, which now also gives
   the air dash back), the Ember Cloak's x0.7 cooldown by the tuning or `dash_cooldown_left`, combat.json's own dash
   numbers dropped for the body's.
+
+## Records and finish (the four lab records, every red lab test, the cards at the wider camera, the checks)
+
+Scope: the director's brief of 2026-12-01 evening (items 1-5). Files: `native/demo/feel_script*.{h,cpp}`, the four records
+and texts, `native/demo/Makefile`, `native/demo/test_*.cpp`, `Shell/Demo/st_feel_lab.{h,cpp}`, `Shell/Demo/st_lab_figure.*`,
+the five chapter files, `Shell/SunturnProbeDemo.cpp` (the cards only), the playkit's two high-bell placements.
+
+- [16:20 UTC] base measured (gcc20): feel_tests 55 tests / 57 failing checks; feel_b_tests aborted at
+  `test_feel_b.cpp:842` (a replace at npos). **Fixed the abort**: the check now fails as a check ("the record has no
+  round's result to break"); the binary then reported 24 tests / 32 failing checks (13 red tests).
+- [16:30 UTC] **the high bell is 0.28 m lower** (`default_strip()` world, G+5.25 -> G+4.97): ruling 3's 1.076 m shoulder
+  put it out of every arc, so finding 25's "a perfect spring off post 5's bar rings it" was false (0 of 50). Measured with
+  zone2_layout's own springs (a scratch copy of the test, every height): G+5.03 .. G+4.91 keep both halves (no ordinary
+  spring, sweep or ideal hitch reaches it: 0 of 37 620; a perfect spring rings it: 30-39 of 50); G+4.97 is the middle.
+  The kit's two high-bell pieces moved with it by data (`pipeline/playkit/out/lab_kit.json` and `manifest.json`: the bell
+  0.28 m lower, the gallows' foot sunk 0.28 m into the lane so its arm stays over the bell; a later playkit rebuild refits
+  the gallows to the new arm height).
+- [16:50 UTC] **the four scripts re-authored** (`feel_script.cpp`, `feel_script_b.cpp`), all four now see every verb:
+  - A: the tap (0.90 m) clears the 0.6 m blocks, so the three mantles are a hop at P (from the terrace) and two taps at
+    block H from S (one cancelled from step 8); the drops of this strip are all light now (hard only deeper than 2.5 m
+    below the ground she left: none on today's strip is, so the hard landing and the roll left A's verb list); new
+    section 15: the double jump (+1.60 m) and the dash on the floor and in the air; the buffered press is under 0.35 m
+    (ruling 8); the blind choices' labels follow feel.json (run-up 0.04 / 0.065 s, apex step 32 / 36 / 40).
+  - B: the plants' take-offs planned on silent copies of the play (B: 53.75 / 63.65 / 63.35 / 66.4 m), the presses
+    whose moment the new arcs made narrow found the same way (`plant_when`, `sweep_when`: a fluent player's timing);
+    she waits for the pigeon before post 3 (ruling 3's shoulder brings its walk into her arc) and stands inside post 5's
+    arc (x 65.9 - 67.0) for the refusal and the dry tock; the high bell rings from a perfect spring off post 5's bar.
+  - the goal: the same two stands (post 3 after the pigeon, post 5 inside its arc).
+  - the showpiece: the vault onto post 2's bar planned (press at x 53.4), the upper route by the bracket; the long line
+    decides its take-offs and presses by trial on silent copies (13 links in one breath; pass J's line had 16: under
+    the 2.4 m jump bollards 2 and 3 come too soon after a landing to be planted at a run); the stick held forward
+    through the vault's flight (v1.0's air control drags her to a stop when it is let go); back over the east chasm
+    from the lower landing's lip (the v1.0 strip has no street under the gap); the stills' steps come from the play's
+    own events now (the first contact + 2 / 8 / 16, the vault's plant + 20, a bollard's resolve + 2, the line's landing
+    + 2 / 10 / 30).
+- [16:52 UTC] records and texts written (`make -C native/demo feel_playthrough`), the four digests pinned once with the
+  reason beside them (`native/demo/Makefile` DIGEST_*, `test_wear.cpp`): A `d7c27cca8c3a693b` (5568 steps), B
+  `49e19c47460284cd` (3942), the goal `3b3a1a6e86e4e6de` (2774), the showpiece `a497135f402f0e0f` (3102).

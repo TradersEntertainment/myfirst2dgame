@@ -1,3 +1,10 @@
+# Sunturn - the feel lab strip (his laboratuvari): a record. Format 4 (the rework of 2026-12-01).
+#
+# Format 3 as written below, plus three button letters after P, in this order:
+#   U / u                          up pressed / held (W, the stick up: ruling 5; no rule reads it yet)
+#   A                              the dash pressed (Left Shift in a combat chapter: ruling 6)
+# A record is made with the chapter's combat switch off (ruling 2) and replays so.
+#
 # Sunturn - the feel lab strip (his laboratuvari): a record. Format 3 (B.1: the stick at every press).
 #
 # Format 2 as written below, plus (R5, the designer 2026-11-28):
@@ -51,117 +58,129 @@
 # natively: native/demo feel_tool replay <file>; in the engine: -SunturnProbeFile=probe_feel
 # -SunturnDemoReplay=<file>.
 
-sunturn_feel_replay 3
+sunturn_feel_replay 4
 strip defaults
 hitstop on
 session script
-feel 8ad66e329df63af0
+feel c43753aa807b04bc
 preset 1+4
 start x42553333 xbeeb851f
 tunes 0
-counts 2974 8 36 0 13 6
-mark 0 g0_start 18954420f9e03c3d
+counts 2774 8 48 0 13 6
+mark 0 g0_start 620de018fc093fcc
 in 60 0 -
-mark 60 g1_copy f379f3fb2ab24a2d
+mark 60 g1_copy 849ffe2a3172f7d8
 in 1 0 Ss
 stick 60 0 0 0 0
 in 1 0 s
 in 42 0 -
 sev 63 contact port pole_takes_copy 1 0 54 x3fdeb852
 sev 63 kindle pole none -1 0 54 x3fdeb852
-mark 104 g2_post2 d41decc8dcd1ed22
-in 228 1 w
-ev 161 footstep 0 x3fc00000 x42580a00 xbeeb851f 37
-ev 217 footstep 1 x3fc00000 x425ad6d8 xbeeb851f 37
-ev 273 footstep 0 x3fc00000 x425da3b0 xbeeb851f 37
-ev 329 footstep 1 x3fc00000 x42607088 xbeeb851f 37
-in 18 0 -
+mark 104 g2_post2 1dde24448994d363
+in 190 1 w
+ev 140 footstep 0 x3fe66666 x425766ce xbeeb851f 37
+ev 177 footstep 1 x3fe66666 x42599f1a xbeeb851f 37
+ev 213 footstep 0 x3fe66666 x425bc80a xbeeb851f 37
+ev 249 footstep 1 x3fe66666 x425df0fa xbeeb851f 37
+ev 286 footstep 0 x3fe66666 x42602946 xbeeb851f 37
+in 16 0 -
 in 1 0 Ss
-stick 350 0 0 0 0
+stick 310 0 0 0 0
 in 1 0 s
 in 42 0 -
-sev 353 contact port flame_gives 6 0 x42653333 x3fdeb852
-sev 353 kindle port none 6 0 x42653333 x3fdeb852
-mark 394 g3_post3 794f2c65677b1be6
-in 264 1 w
-ev 446 footstep 0 x3fc00000 x426334fe xbeeb851f 37
-ev 502 footstep 1 x3fc00000 x426601d6 xbeeb851f 37
-ev 558 footstep 0 x3fc00000 x4268ceae xbeeb851f 37
-ev 614 footstep 1 x3fc00000 x426b9b86 xbeeb851f 37
-in 18 0 -
+sev 313 contact port flame_gives 6 0 x42653333 x3fdeb852
+sev 313 kindle port none 6 0 x42653333 x3fdeb852
+mark 354 g3_post3 49a6123313bf8d9e
+in 214 1 w
+ev 382 footstep 1 x3fe66666 x4262545d xbeeb851f 37
+ev 418 footstep 0 x3fe66666 x42647d4d xbeeb851f 37
+ev 455 footstep 1 x3fe66666 x4266b599 xbeeb851f 37
+ev 491 footstep 0 x3fe66666 x4268de89 xbeeb851f 37
+ev 528 footstep 1 x3fe66666 x426b16d5 xbeeb851f 37
+ev 564 footstep 0 x3fe66666 x426d3fc5 xbeeb851f 37
+in 132 0 -
 in 1 0 Ss
-stick 676 0 0 0 0
+stick 700 0 0 0 0
 in 1 0 s
 in 42 0 -
-sev 679 contact port flame_gives 11 0 x42726666 x3fdeb852
-sev 679 kindle port none 11 0 x42726666 x3fdeb852
-mark 720 g4_post6 bebb785982a43d27
-in 792 1 w
-ev 732 footstep 0 x3fc00000 x426e6cc9 xbeeb851f 37
-ev 788 footstep 1 x3fc00000 x427139a1 xbeeb851f 37
-ev 844 footstep 0 x3fc00000 x42740679 xbeeb851f 37
-ev 900 footstep 1 x3fc00000 x4276d351 xbeeb851f 37
-ev 956 footstep 0 x3fc00000 x4279a029 xbeeb851f 37
-ev 1012 footstep 1 x3fc00000 x427c6d01 xbeeb851f 37
-ev 1068 footstep 0 x3fc00000 x427f39d9 xbeeb851f 37
-ev 1124 footstep 1 x3fc00000 x42810344 xbeeb851f 37
-ev 1180 footstep 0 x3fc00000 x42826994 xbeeb851f 37
-ev 1236 footstep 1 x3fc00000 x4283cfe4 xbeeb851f 37
-ev 1292 footstep 0 x3fc00000 x42853634 xbeeb851f 37
-ev 1348 footstep 1 x3fc00000 x42869c84 xbeeb851f 37
-ev 1404 footstep 0 x3fc00000 x428802d4 xbeeb851f 37
-ev 1460 footstep 1 x3fc00000 x42896924 xbeeb851f 37
-in 18 0 -
+sev 703 contact port flame_gives 11 0 x42726666 x3fdeb852
+sev 703 kindle port none 11 0 x42726666 x3fdeb852
+mark 744 g4_post6 e1c22445918d21ee
+in 666 1 w
+ev 776 footstep 1 x3fe66666 x426f6adc xbeeb851f 37
+ev 813 footstep 0 x3fe66666 x4271a328 xbeeb851f 37
+ev 849 footstep 1 x3fe66666 x4273cc18 xbeeb851f 37
+ev 886 footstep 0 x3fe66666 x42760464 xbeeb851f 37
+ev 922 footstep 1 x3fe66666 x42782d54 xbeeb851f 37
+ev 958 footstep 0 x3fe66666 x427a5644 xbeeb851f 37
+ev 995 footstep 1 x3fe66666 x427c8e90 xbeeb851f 37
+ev 1031 footstep 0 x3fe66666 x427eb780 xbeeb851f 37
+ev 1068 footstep 1 x3fe66666 x428077e6 xbeeb851f 37
+ev 1104 footstep 0 x3fe66666 x42818c5e xbeeb851f 37
+ev 1140 footstep 1 x3fe66666 x4282a0d6 xbeeb851f 37
+ev 1177 footstep 0 x3fe66666 x4283bcfc xbeeb851f 37
+ev 1213 footstep 1 x3fe66666 x4284d174 xbeeb851f 37
+ev 1250 footstep 0 x3fe66666 x4285ed9a xbeeb851f 37
+ev 1286 footstep 1 x3fe66666 x42870212 xbeeb851f 37
+ev 1322 footstep 0 x3fe66666 x4288168a xbeeb851f 37
+ev 1359 footstep 1 x3fe66666 x428932b0 xbeeb851f 37
+ev 1395 footstep 0 x3fe66666 x428a4728 xbeeb851f 37
+in 16 0 -
 in 1 0 Ss
-stick 1530 0 0 0 0
+stick 1426 0 0 0 0
 in 1 0 s
 in 42 0 -
-sev 1533 contact port flame_gives 24 0 x428d0000 x3fdeb852
-sev 1533 kindle port none 24 0 x428d0000 x3fdeb852
-mark 1574 g5_cap_copy c40d107309326301
-in 222 -1 w
-ev 1578 footstep 0 x3fc00000 x428aa152 xbeeb851f 37
-ev 1634 footstep 1 x3fc00000 x42893b02 xbeeb851f 37
-ev 1690 footstep 0 x3fc00000 x4287d4b2 xbeeb851f 37
-ev 1746 footstep 1 x3fc00000 x42866e62 xbeeb851f 37
-in 18 0 -
+sev 1429 contact port flame_gives 24 0 x428d0000 x3fdeb852
+sev 1429 kindle port none 24 0 x428d0000 x3fdeb852
+mark 1470 g5_cap_copy 6ec37f3413ed124c
+in 184 -1 w
+ev 1491 footstep 1 x3fe66666 x428a0f7c xbeeb851f 37
+ev 1528 footstep 0 x3fe66666 x4288f356 xbeeb851f 37
+ev 1564 footstep 1 x3fe66666 x4287dede xbeeb851f 37
+ev 1601 footstep 0 x3fe66666 x4286c2b8 xbeeb851f 37
+ev 1637 footstep 1 x3fe66666 x4285ae40 xbeeb851f 37
+in 16 0 -
 in 1 0 Cc
-sev 1814 cap pole none -1 0 x42852ad4 x3f6b851e
+sev 1670 cap pole none -1 0 x42852ff5 x3f1db22c
 in 1 0 c
 in 26 0 -
-in 304 -1 w
-ev 1847 footstep 0 x3fc00000 x42850c42 xbeeb851f 37
-ev 1903 footstep 1 x3fc00000 x4283a5f2 xbeeb851f 37
-ev 1959 footstep 0 x3fc00000 x42823fa2 xbeeb851f 37
-ev 2015 footstep 1 x3fc00000 x4280d952 xbeeb851f 37
-ev 2071 footstep 0 x3fc00000 x427ee5ed xbeeb851f 37
-ev 2127 footstep 1 x3fc00000 x427c1915 xbeeb851f 37
-in 18 0 -
+in 252 -1 w
+ev 1717 footstep 0 x3fe66666 x428498b6 xbeeb851f 37
+ev 1754 footstep 1 x3fe66666 x42837c90 xbeeb851f 37
+ev 1790 footstep 0 x3fe66666 x42826818 xbeeb851f 37
+ev 1826 footstep 1 x3fe66666 x428153a0 xbeeb851f 37
+ev 1863 footstep 0 x3fe66666 x4280377a xbeeb851f 37
+ev 1899 footstep 1 x3fe66666 x427e4604 xbeeb851f 37
+ev 1936 footstep 0 x3fe66666 x427c0db8 xbeeb851f 37
+in 16 0 -
 in 2 1 w
 in 16 0 -
 in 1 0 Ss
-stick 2182 0 0 0 0
+stick 1984 0 0 0 0
 in 1 0 s
 in 42 0 -
-sev 2185 contact port pole_takes_copy 16 0 x427f999a x3fdeb852
-sev 2185 kindle pole none -1 0 x427f999a x3fdeb852
-mark 2226 g6_all_lit a3c336a3b7785a40
+sev 1987 contact port pole_takes_copy 16 0 x427f999a x3fdeb852
+sev 1987 kindle pole none -1 0 x427f999a x3fdeb852
+mark 2028 g6_all_lit 2ee0bc779f54934f
 in 240 1 w
-ev 2261 footstep 0 x3fc00000 x427cefa4 xbeeb851f 37
-ev 2317 footstep 1 x3fc00000 x427fbc7c xbeeb851f 37
-ev 2373 footstep 0 x3fc00000 x42814491 xbeeb851f 37
-ev 2429 footstep 1 x3fc00000 x4282aae1 xbeeb851f 37
-in 18 0 -
+ev 2048 footstep 1 x3fe66666 x427c9dee xbeeb851f 37
+ev 2084 footstep 0 x3fe66666 x427ec6de xbeeb851f 37
+ev 2121 footstep 1 x3fe66666 x42807f95 xbeeb851f 37
+ev 2157 footstep 0 x3fe66666 x4281940d xbeeb851f 37
+ev 2193 footstep 1 x3fe66666 x4282a885 xbeeb851f 37
+ev 2230 footstep 0 x3fe66666 x4283c4ab xbeeb851f 37
+ev 2266 footstep 1 x3fe66666 x4284d923 xbeeb851f 37
+in 16 0 -
 in 1 0 Ss
-stick 2484 0 0 0 0
+stick 2284 0 0 0 0
 in 1 0 s
 in 426 0 -
-sev 2487 contact port flame_gives 21 0 x42866666 x3fdeb852
-sev 2487 kindle port none 21 0 x42866666 x3fdeb852
-mark 2912 g7_again 5c612f36feb4da5c
+sev 2287 contact port flame_gives 21 0 x42866666 x3fdeb852
+sev 2287 kindle port none 21 0 x42866666 x3fdeb852
+mark 2712 g7_again 80c9ea8f59802d3b
 in 1 0 Hh
 in 1 0 h
 in 60 0 -
 # J5 (pass J-2): the goal's rounds: round <step> done|left <clock steps> <lamps lit> <lamps that count>
-round 2487 done 2428 6 6
-end 2974 34c1bfed92fb8254
+round 2287 done 2228 6 6
+end 2774 3b3a1a6e86e4e6de

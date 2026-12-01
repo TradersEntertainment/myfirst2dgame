@@ -209,6 +209,14 @@ struct LabCard {
     //       height = its depth along +z). "west" / "east": upright side-on, facing -x / +x (a flank: x = its
     //       plane, y = its foot, z = its near edge; width = its depth along +z, height along y).
     std::string facing = "front";
+    // The rework (REWORK_2026_12.md 3.5, ruling 4): the wider camera sees past the cards' edges, so a card is drawn scaled
+    // about its origin (scale x along its width, y along its height; 1 = the mesh as built, whose size the probe's width
+    // and height name) and its origin moved by an offset (scene metres along x and y). Probe "scale": [x, y] and
+    // "offset": [x, y], both optional. Presentation only.
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
+    float offset_x = 0.0f;
+    float offset_y = 0.0f;
 };
 
 // One static of the lab's frame placed by asset id (what the shell turns into a placement + a slot emission).

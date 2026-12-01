@@ -6,7 +6,6 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -528,27 +527,6 @@ std::int32_t PlaythroughB::count(st::StrikeEventKind k, st::StrikeContact c) con
 }
 
 std::int32_t PlaythroughB::play() {
-    // TEMPORARY (the rework's re-authoring): tries take-offs and holds on silent copies, prints the ones that work
-    const bool planning = std::getenv("FEEL_PLAN") != nullptr;
-    auto pick = [&](const char* name, float r, float t, float h, float* out) {   // TEMPORARY: FEEL_<NAME>=run,take_off,hold
-        out[0] = r; out[1] = t; out[2] = h;
-        const char* v = std::getenv(name);
-        if (v != nullptr) std::sscanf(v, "%f,%f,%f", &out[0], &out[1], &out[2]);
-    };
-    auto plan = [&](const char* name, float run_x, auto sec) {
-        if (!planning) return;
-        const float holds[] = {0.30f, 0.25f, 0.20f, 0.16f, 0.12f, 0.09f};
-        for (const float h : holds) {
-            std::string hits;
-            for (std::int32_t k = 0; k <= 64; ++k) {
-                const float t = run_x + 0.2f + 0.05f * static_cast<float>(k);
-                PlaythroughB c(*this);
-                c.detach();
-                if (sec(c, run_x, t, h)) hits += fixed(static_cast<double>(t), 2) + " ";
-            }
-            std::fprintf(stderr, "plan %s run %.2f hold %.2f: %s\n", name, static_cast<double>(run_x), static_cast<double>(h), hits.c_str());
-        }
-    };
     line("Sunturn - the feel lab strip (his laboratuvari), phase B: the scripted play-through of zone 2");
     line("driven only through stdemo::LabInput at 60 frames per second (2 steps a frame); times are lab time");
     line("(steps of 1/120 s, hit-stop steps included); positions are her feet or the strike point in metres.");
@@ -588,8 +566,7 @@ std::int32_t PlaythroughB::play() {
                                                 : std::string("NO")));
             return p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantOrdinary) == 1 && p.lab_.world().lamps[1].lit;
         };
-        plan("b2", 52.9f, sec);
-        { float v[3]; pick("FEEL_B2", 52.9f, 53.75f, 0.16f, v); sec(*this, v[0], v[1], v[2]); }
+        sec(*this, 52.9f, 53.75f, 0.16f);   // the take-off and the hold were planned on silent copies (the rework)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -682,8 +659,7 @@ std::int32_t PlaythroughB::play() {
             return p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect) == 1 &&
                    p.count(st::StrikeEventKind::PlantResolve) == before + 1;
         };
-        plan("b9", 62.6f, sec);
-        { float v[3]; pick("FEEL_B9", 62.6f, 63.65f, 0.16f, v); sec(*this, v[0], v[1], v[2]); }
+        sec(*this, 62.6f, 63.65f, 0.16f);   // the take-off and the hold were planned on silent copies (the rework)
         // post 5 takes only a morning hour; the pole carries 18:30 (A6's last row: the dry "no"). The rework: from the
         // lower shoulder her arc reaches the port from x 65.9 - 67.0 (the old stand at 65.8 is out of it)
         go_to(stand_for(point_index("post_5.port"), 1.0f), true);
@@ -741,11 +717,11 @@ std::int32_t PlaythroughB::play() {
             p.running_jump(take_off, hold_s);
             const std::int32_t before = p.count(st::StrikeEventKind::PlantResolve);
             const std::int32_t perfect_before = p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect);
-            const char* mv = std::getenv("FEEL_B13M");
-            const float m1 = mv != nullptr ? static_cast<float>(std::atof(mv)) : 1.0f;
             p.plant_when(bollard, false, false, 1.0f, 60);   // ordinary: an early press
             p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before; });
-            p.plant_when(bar, true, true, m1, 60);         // the bar: a press a few steps before its resolve
+            // the bar: a press a few steps before its resolve. A perfect spring rings the bell only from x 67.0 - 67.5
+            // (measured with zone2_layout's springs); the take-off puts the bar's resolve there
+            p.plant_when(bar, true, true, 1.0f, 60);
             p.until(1.0f, 60, [&]() { return p.count(st::StrikeEventKind::PlantResolve) > before + 1; });
             const bool perfect_bar = p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect) == perfect_before + 1;
             const float top_x = p.x();
@@ -767,8 +743,7 @@ std::int32_t PlaythroughB::play() {
             p.stop_and_settle();
             return perfect_bar && rang > 0;
         };
-        plan("b13", 62.6f, sec);
-        { float v[3]; pick("FEEL_B13", 62.6f, 63.35f, 0.16f, v); sec(*this, v[0], v[1], v[2]); }
+        sec(*this, 62.6f, 63.35f, 0.16f);   // the take-off and the hold were planned on silent copies (the rework)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -802,8 +777,7 @@ std::int32_t PlaythroughB::play() {
             return p.count(st::StrikeEventKind::PlantResolve) == before + 2 &&
                    p.count(st::StrikeEventKind::PlantResolve, st::StrikeContact::PlantPerfect) == perfect_before && !bell_seen;
         };
-        plan("b14", 66.0f, sec);
-        { float v[3]; pick("FEEL_B14", 66.0f, 66.4f, 0.25f, v); sec(*this, v[0], v[1], v[2]); }
+        sec(*this, 66.0f, 66.4f, 0.25f);   // the take-off and the hold were planned on silent copies (the rework)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -1176,24 +1150,10 @@ std::int32_t PlaythroughB::play_breath() {
             p.wait_grounded(3.0f);
             p.stop_and_settle();
         };
-        if (std::getenv("FEEL_PLAN") != nullptr) {   // TEMPORARY
-            std::string hits;
-            for (std::int32_t k = 0; k <= 50; ++k) {
-                const float px = 53.0f + 0.05f * static_cast<float>(k);
-                PlaythroughB c(*this);
-                c.detach();
-                bool v = false;
-                bool u = false;
-                sec(c, px, v, u);
-                if (v && u) hits += fixed(static_cast<double>(px), 2) + " ";
-            }
-            std::fprintf(stderr, "plan s2: %s\n", hits.c_str());
-        }
         // full speed, then down + X where the vault's flight comes down onto the bar (it passes over bollard 1). The
         // rework: at 6.0 m/s the plant and the pivot carry her 1.6 m (32 steps) and the flight is the rework's (apex
         // 2.08 m)
-        const char* ev = std::getenv("FEEL_S2");
-        sec(*this, ev != nullptr ? static_cast<float>(std::atof(ev)) : 53.6f, vaulted, upper);
+        sec(*this, 53.4f, vaulted, upper);   // planned on silent copies: the bar's plant works from x 53.0 to 53.8
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -1315,7 +1275,7 @@ std::int32_t PlaythroughB::play_breath() {
         go_to(vs.vault_upper_x - 0.25f, true);   // her box stops 0.18 m short of the upper landing's 0.35 m riser
         face(-1.0f);
         {
-            const float target = vs.vault_far_x + 0.15f;
+            const float target = vs.vault_far_x - 0.05f;   // the lip itself (her box still on it): the widest jump back
             std::int32_t guard = 0;
             while (x() > target && guard++ < 200) frame(move_in(-1.0f));
             stdemo::LabInput in = move_in(-1.0f);

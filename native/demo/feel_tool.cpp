@@ -32,7 +32,10 @@
 //                                                     byte: a failure for the script record, information only
 //                                                     for a session. Exit 0 only when every check that counts
 //                                                     passes.
-//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] [--kit <lab_kit.json>] writes Content/Sunturn/Data/probe_feel.json to stdout; pass K:
+//   feel_tool probe-owned <generated> <chapter>       the rework: what chapter I's hand-edited probe_feel.json still takes
+//                                                     from the generator (version, demo, looks, strike) equals it
+//   feel_tool probe-json [--backdrop <backdrop.json> [--strip <lab_cards.json>]] [--kit <lab_kit.json>] writes Content/Sunturn/Data/probe_lab.json
+//                                                     (the lab's own strip; probe_feel.json until the v1.0 sprint) to stdout; pass K:
 //                                                     with the street's backdrop.json (the Makefile passes
 //                                                     pipeline/backdrop/gurup/backdrop.json) the file gains the
 //                                                     "backdrop" cards and the strip is dressed for dusk; pass S:
@@ -412,8 +415,11 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     std::string s = "{\n";
     s += "  \"version\": 1,\n";
     s += "  \"about\": \"The feel lab strip (his laboratuvari), phases A and B: a white test rig for the body (ACTION 2.3, A1) and the "
-         "strike and the plant (ACTION 2.5, 2.6, A2, A3, A8, A9, A10.3, 6), never a demo of the game. Written by native/demo/feel_tool "
-         "probe-json (make -C native/demo probe_feel); the test fails when this file differs. collision = CORE_DELTA 10.2 "
+         "strike and the plant (ACTION 2.5, 2.6, A2, A3, A8, A9, A10.3, 6), never a demo of the game; the strip every record of the lab "
+         "replays on (-SunturnProbeFile=probe_lab). Written by native/demo/feel_tool probe-json (make -C native/demo probe_lab) as "
+         "Content/Sunturn/Data/probe_lab.json; the test fails when this file differs. Chapter I's probe_feel.json is the chapter's own "
+         "hand-edited data since the v1.0 sprint: of it the generator owns only version, demo, looks and strike (feel_tool probe-owned). "
+         "collision = CORE_DELTA 10.2 "
          "(st::parse_collision); statics = the strip's blocks and zone 2's still iron as engine shapes; strike = zone 2's strike points, "
          "lamps and the pigeon (st_strike.h); lab = the strip's numbers and the camera (TECH_SPEC 8, ACTION 6.3); texts = the HUD, "
          "Turkish first." +
@@ -448,10 +454,13 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     // (cap), J, K, the arrows (run), the middle mouse button (the vault key, like Ctrl). R must be held 0.33 s
     // ("uzun bas", not "basılı tut", which the test keeps banned). Each line fits the 1000-pixel panel: measured
     // with ui.ttf, the Turkish lines 711 and 852 px at 17 px, the English 967 px at 13 px (968 inside the panel).
-    s += "    \"help\": [\"A / D koş · Boşluk zıpla · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da Ctrl) sırıkla atla\", "
-         "\"Shift yürü · R'ye uzun bas: başa dön · Esc çıkış · 1–5 ayar · T titreşim · F1 sayılar · Yukarı ok kamera · F5 feel.json\"],\n";
-    s += "    \"help_en\": \"A/D run · Space jump · left click strike · right click cap · running, S + left click (or Ctrl) vault · "
-         "Shift walk · hold R restart · Esc quit · 1–5 setting · T rumble · F1 numbers\",\n";
+    // The rework (2026-12-01, REWORK_2026_12.md 2 and rulings 4, 6, 18): Left Shift dashes (the pad's right trigger walks), no
+    // key changes the camera, the blind choices left the game (its keys 1-5 pick chapters in the menus). W still jumps until
+    // the integration makes it "up" (REWORK 2). The owner's glyph rule: Turkish and English Latin and · — … “ ” only.
+    s += "    \"help\": [\"A / D koş · Boşluk / W zıpla (havada bir kez daha) · sol tık vur · sağ tık kapa · koşarken S + sol tık (ya da "
+         "Ctrl) sırıkla atla\", \"Shift atıl · R'ye uzun bas: başa dön · Esc çıkış · T titreşim · F1 sayılar · F5 feel.json\"],\n";
+    s += "    \"help_en\": \"A/D run · Space/W jump (once more in the air) · left click strike · right click cap · running, S + left click "
+         "(or Ctrl) vault · Shift dash · hold R restart · Esc quit · T rumble · F1 numbers\",\n";
     s += "    \"preset_changed\": \"ayar seçildi\",\n";
     s += "    \"preset_changed_en\": \"setting chosen\",\n";
     s += "    \"zone2\": \"Bölge 2\",\n";
@@ -459,8 +468,6 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     // (pass N: the long line and the vault gap stand in zone 3; its old "not built in this phase" line is gone)
     s += "    \"zone3\": \"Bölge 3\",\n";
     s += "    \"zone3_en\": \"Zone 3\",\n";
-    s += "    \"camera_zone\": \"kamera 15 m (aksiyon bölgesi)\",\n";
-    s += "    \"camera_zone_en\": \"camera 15 m (action zone)\",\n";
     s += "    \"replay\": \"kayıt oynatılıyor — dokunma\",\n";
     s += "    \"replay_en\": \"a record is playing — hands off\",\n";
     s += "    \"recording\": \"oturum kaydediliyor\",\n";
@@ -606,9 +613,10 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     s += "  \"collision\": " + collision_json(strip.collision, "  ") + ",\n";
     s += "  \"strike\": " + strike_json(strip) + ",\n";
     s += "  \"lab\": {\n";
-    s += "    \"about\": \"strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: TECH_SPEC 8 "
-         "(21 m, FOV 24.7, 2.6 m high, aim 1.9 m above the path, f/1.4 on 64 mm) and ACTION 6.3 (look-ahead 1.0 / 2.0 m; the "
-         "14-16 m action zone). Presentation only: F5 reloads it; records do not depend on the camera.\",\n";
+    s += "    \"about\": \"strip: start feet, zone extents, the first gap (1.9 m, the gate's measure) and the reach (2.3 m), the camera's x range; camera: "
+         "the rework of 2026-12-01 (REWORK_2026_12.md 3, ruling 4): one wide camera at 19 m (her 0.78 figure about 15 % of the screen), "
+         "the arenas' 21 m read and not used yet, her feet a quarter from the bottom on the ground, the dead zone 2.3 m up and 0.4 m "
+         "down from the ground she left. Presentation only: F5 reloads it; records do not depend on the camera.\",\n";
     s += "    \"strip\": {\"start\": " + xy(strip.start) + ", \"zone1\": [" + num(static_cast<double>(strip.zone1_x0)) + ", " +
          num(static_cast<double>(strip.zone1_x1)) + "], \"zone2_x1\": " + num(static_cast<double>(strip.zone2_x1)) + ", \"zone3_x1\": " +
          num(static_cast<double>(strip.zone3_x1)) + ", \"gap\": [" + num(static_cast<double>(strip.gap_x0)) + ", " +
@@ -617,7 +625,8 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
          ", \"gap_low_y\": " + num(static_cast<double>(strip.gap_low_y)) + ", \"camera_x\": [" +
          num(static_cast<double>(strip.camera_x_lo)) + ", " + num(static_cast<double>(strip.camera_x_hi)) + "]},\n";
     s += "    \"camera\": {\"distance\": " + num(static_cast<double>(cam.distance)) + ", \"zone_distance\": " +
-         num(static_cast<double>(cam.zone_distance)) + ", \"height\": " + num(static_cast<double>(cam.height)) +
+         num(static_cast<double>(cam.zone_distance)) + ", \"dead_up\": " + num(static_cast<double>(cam.dead_up)) + ", \"dead_down\": " +
+         num(static_cast<double>(cam.dead_down)) + ", \"height\": " + num(static_cast<double>(cam.height)) +
          ", \"target_height\": " + num(static_cast<double>(cam.target_height)) + ", \"fov_v\": " + num(static_cast<double>(cam.fov_v)) +
          ", \"look_walk\": " + num(static_cast<double>(cam.look_walk)) + ", \"look_run\": " + num(static_cast<double>(cam.look_run)) +
          ", \"smooth_s\": " + num(static_cast<double>(cam.smooth_s)) + ", \"fstop\": " + num(static_cast<double>(cam.fstop)) +
@@ -625,6 +634,85 @@ std::string probe_json(const std::vector<stdemo::LabCard>& cards, const std::str
     s += "  }\n";
     s += "}\n";
     return s;
+}
+
+// The rework (2026-12-01): chapter I's probe_feel.json is the chapter's own hand-edited data since the v1.0 sprint (its
+// strip, collision, backdrop, statics, kit, look, texts and chapter fields are the chapter's). Of it the generator still
+// owns what must be the lab's own: "version", "demo" (the shell loads a feel lab by it), "looks" (the mannequin's tints)
+// and "strike" (zone 2's points, lamps and the pigeon: the compiled world every phase B record checks). Equal values, the
+// numbers compared as numbers (the chapter's file is written by another writer).
+bool same_json(const st::json::Value& a, const st::json::Value& b, const std::string& at, std::string& why) {
+    if (a.is_object() != b.is_object() || a.is_array() != b.is_array() || a.is_number() != b.is_number() ||
+        a.is_string() != b.is_string() || a.is_bool() != b.is_bool() || a.is_null() != b.is_null()) {
+        why = at + ": not the same kind of value";
+        return false;
+    }
+    if (a.is_number()) {
+        if (a.as_double(0.0) != b.as_double(0.0)) {
+            why = at + ": " + st::fmt_num(a.as_double(0.0), 6) + " vs " + st::fmt_num(b.as_double(0.0), 6);
+            return false;
+        }
+        return true;
+    }
+    if (a.is_string() || a.is_bool()) {
+        if (a.as_string() != b.as_string() || a.as_bool(false) != b.as_bool(false)) {
+            why = at + ": \"" + std::string(a.as_string()) + "\" vs \"" + std::string(b.as_string()) + "\"";
+            return false;
+        }
+        return true;
+    }
+    if (a.size() != b.size()) {
+        why = at + ": " + st::fmt_int(static_cast<std::int64_t>(a.size())) + " vs " + st::fmt_int(static_cast<std::int64_t>(b.size())) + " entries";
+        return false;
+    }
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (a.is_array()) {
+            if (!same_json(a.at(i), b.at(i), at + "[" + st::fmt_int(static_cast<std::int64_t>(i)) + "]", why)) return false;
+        } else {
+            const st::json::Member& ma = a.member(i);
+            const st::json::Member& mb = b.member(i);
+            if (ma.key != mb.key) {
+                why = at + ": key \"" + std::string(ma.key) + "\" vs \"" + std::string(mb.key) + "\"";
+                return false;
+            }
+            if (!same_json(ma.value, mb.value, at + "." + std::string(ma.key), why)) return false;
+        }
+    }
+    return true;
+}
+
+int cmd_probe_owned(int argc, char** argv) {
+    if (argc < 4) {
+        std::fprintf(stderr, "usage: feel_tool probe-owned <the generator's probe> <a chapter's probe>\n");
+        return 2;
+    }
+    st::json::Value ga;
+    st::json::Value cb;
+    st::json::ParseError pa;
+    st::json::ParseError pb;
+    std::string ta;
+    std::string tb;
+    if (!read_file(argv[2], ta) || !st::json::parse(ta, ga, pa) || !read_file(argv[3], tb) || !st::json::parse(tb, cb, pb)) {
+        std::fprintf(stderr, "feel_tool probe-owned: cannot read both files\n");
+        return 2;
+    }
+    const char* const owned[4] = {"version", "demo", "looks", "strike"};
+    std::int32_t bad = 0;
+    for (const char* k : owned) {
+        const st::json::Value* a = ga.find(k);
+        const st::json::Value* b = cb.find(k);
+        std::string why;
+        if (a == nullptr || b == nullptr) {
+            out(std::string("  ") + k + ": missing in " + (a == nullptr ? "the generator's probe" : "the chapter") + "\n");
+            ++bad;
+        } else if (!same_json(*a, *b, k, why)) {
+            out("  " + why + "\n");
+            ++bad;
+        }
+    }
+    out(bad == 0 ? "the chapter carries the lab's own version, demo, looks and strike\n"
+                 : "the chapter's " + st::fmt_int(bad) + " owned value(s) differ from the generator's\n");
+    return bad == 0 ? 0 : 1;
 }
 
 std::string arg_value(int argc, char** argv, const char* key, const std::string& fallback) {
@@ -2216,6 +2304,7 @@ int main(int argc, char** argv) {
         out(probe_json(cards, source, kit.empty() ? nullptr : &kit, kit_src));
         return 0;
     }
+    if (cmd == "probe-owned") return cmd_probe_owned(argc, argv);
     if (cmd == "dump-strip") return cmd_dump_strip();
     if (cmd == "dump-route") return cmd_dump_route(data);
     if (cmd == "dump-arcs") return cmd_dump_arcs(data);

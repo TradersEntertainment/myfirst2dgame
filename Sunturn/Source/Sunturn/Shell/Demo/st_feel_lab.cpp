@@ -1297,6 +1297,14 @@ bool read_probe_feel_backdrop(const st::json::Value& root, std::vector<LabCard>&
                 c.height = f.req_num("height");
                 c.nits = f.num("nits", c.nits);
                 c.facing = f.str("facing", "front");
+                float scale[2] = {1.0f, 1.0f};
+                float offset[2] = {0.0f, 0.0f};
+                if (f.has("scale")) f.floats("scale", scale, 2, false);
+                if (f.has("offset")) f.floats("offset", offset, 2, false);
+                c.scale_x = scale[0];
+                c.scale_y = scale[1];
+                c.offset_x = offset[0];
+                c.offset_y = offset[1];
                 f.finish();
                 if (c.facing != "front" && c.facing != "up" && c.facing != "west" && c.facing != "east") {
                     one.error(list->at(i), "backdrop[]: facing must be front, up, west or east");
@@ -1306,6 +1314,10 @@ bool read_probe_feel_backdrop(const st::json::Value& root, std::vector<LabCard>&
                 }
                 if (!(c.width > 0.0f) || !(c.height > 0.0f) || c.nits < 0.0f) {
                     one.error(list->at(i), "backdrop[]: width and height must be > 0, nits >= 0");
+                }
+                if (!(c.scale_x >= 0.25f && c.scale_x <= 4.0f) || !(c.scale_y >= 0.25f && c.scale_y <= 4.0f) ||
+                    !(std::fabs(c.offset_x) <= 100.0f) || !(std::fabs(c.offset_y) <= 100.0f)) {
+                    one.error(list->at(i), "backdrop[]: scale must be 0.25 - 4 and offset at most 100 m");
                 }
                 for (const std::string& w : one.warnings()) {
                     messages.push_back(w);
@@ -1349,7 +1361,15 @@ void backdrop_frame_statics(const std::vector<LabCard>& cards, const std::vector
         }
         LabStatic item;
         item.asset = c.asset;
-        item.pos = st::Vec3{c.x, c.y, c.z};
+        item.pos = st::Vec3{c.x + c.offset_x, c.y + c.offset_y, c.z};
+        // the card's own width / height axes: x / y for a front card, x / z for a top, z / y for a flank
+        if (c.facing == "up") {
+            item.scale = st::Vec3{c.scale_x, 1.0f, c.scale_y};
+        } else if (c.facing == "west" || c.facing == "east") {
+            item.scale = st::Vec3{1.0f, c.scale_y, c.scale_x};
+        } else {
+            item.scale = st::Vec3{c.scale_x, c.scale_y, 1.0f};
+        }
         item.slot = "emit_card";
         item.nits = c.nits;
         item.shadows = false;
