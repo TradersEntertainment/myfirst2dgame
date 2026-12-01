@@ -800,7 +800,10 @@ void LabFigure::read_situation(const FigureFrame& f, Situation& s) {
         const float k = st::smoothstep(-1.0f, 4.0f, t) * (1.0f - st::smoothstep(22.0f, 36.0f, t)) * st::smoothstep(2.0f, 4.4f, pivot_speed_);
         // (square to the camera she stands nearly upright between her feet: both stay within her legs' reach while
         // the body carries her across; then she leans into the drive)
-        const float much = 0.36f - 0.26f * st::smoothstep(6.0f, 10.5f, t) + 0.30f * st::smoothstep(18.5f, 28.0f, t);
+        // (the rework: the body is round in 4 steps and away the new way at 6 m/s, 5 cm a step, so whatever the lean adds
+        // to her hips comes on top of that: the brake's lean is 0.20, not pass L2's 0.36, and the drive's comes over 13
+        // steps, not 9.5; her hips never cover more than 7.5 cm in a step)
+        const float much = 0.20f - 0.10f * st::smoothstep(6.0f, 10.5f, t) + 0.30f * st::smoothstep(17.0f, 30.0f, t);
         lean_target = st::lerp(lean_target, -turn_dir_ * much, k);
         spring_to(lean_, lean_target, 46.0f, 0.7f);
     } else {
@@ -1317,7 +1320,10 @@ void LabFigure::step_feet(const FigureFrame& f, const Situation& s) {
             if (i == pl) {
                 // (a foot that stands under her cannot brake her: it is put out ahead in one quick, low step, heel first)
                 if (!ft.planted || (ft.ankle.x - root_x) * turn_dir_ < 0.24f || (pivoting && (ft.ankle.x - root_x) * turn_dir_ > 0.42f)) {
-                    begin_timed_swing(i, turn_dir_ * (pivoting ? 0.30f : 0.40f), 4, 0.03f, swing_place);
+                    // (the rework: a pivot's braking foot goes 0.18 m ahead, not 0.30: the body is away the new way at 6 m/s
+                    // from the brake's 4th step, and a foot put further out leaves her leg's reach before she is round,
+                    // pulling her hips down 5 cm a step after it)
+                    begin_timed_swing(i, turn_dir_ * (pivoting ? 0.18f : 0.40f), 4, 0.03f, swing_place);
                     ft.swing_pitch = 14.0f * deg;
                     if (pivoting) ft.yaw_to = turn_from_ + 0.28f * span;
                 }
@@ -2007,8 +2013,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
     // planted leg while she comes round), by the steps since the plant; shallower out of a jog
     const float pvt = static_cast<float>(pivot_age_);
     const float pv_on = (pivot_age_ < 60 && s.grounded) ? st::smoothstep(2.0f, 4.4f, pivot_speed_) : 0.0f;
-    const float pv_brake = pv_on * st::smoothstep(0.0f, 3.0f, pvt) * (1.0f - st::smoothstep(6.0f, 10.5f, pvt));
-    const float pv = pv_on * st::smoothstep(0.0f, 8.0f, pvt) * (1.0f - st::smoothstep(20.0f, 34.0f, pvt));
+    // (the rework: the body is round in 4 steps, pass L2's turn in 12, and is away the new way at 6 m/s while the pivot is
+    // still drawn: the brake's arms come on over 5 steps, not 3, and the dip over 11, not 8, so that nothing of her
+    // changes its pace at a stroke on top of the body's own)
+    const float pv_brake = pv_on * st::smoothstep(0.0f, 5.0f, pvt) * (1.0f - st::smoothstep(6.0f, 10.5f, pvt));
+    const float pv = pv_on * st::smoothstep(0.0f, 11.0f, pvt) * (1.0f - st::smoothstep(20.0f, 34.0f, pvt));
     // (the pivot's middle beat: she stands square to the camera, low, her legs wide, her arms out to her sides:
     // her right hand on the pole planted there, her left low and wide; nothing of them crosses her trunk)
     const float pv_square = turn_age_ < 1000 ? pv_on * st::smoothstep(8.5f, 13.0f, pvt) * (1.0f - st::smoothstep(19.5f, 25.0f, pvt)) : 0.0f;
@@ -2043,7 +2052,11 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
     const float vary_a = wander(0.31f, 0x51u) * g;
     const float vary_b = wander(0.47f, 0xA7u) * g;
     // (pass L2: she runs with a bounce, more at a sprint: nothing of her glides level)
-    const float bob = -(st::lerp(0.042f, 0.046f, r) + 0.010f * sp) * (1.0f + 0.12f * vary_b) * std::cos(two_pi * (phs - low_at));
+    // (the rework: a brake holds no bounce. Its cycle stands still while the body's speed goes from 6 m/s through 0 to 6
+    // the other way in 4 steps, and the low point of the bounce, which follows that speed, would drop her hips 5 cm
+    // in a step: the bounce goes out over the brake's first 3 steps and comes back as she drives)
+    const float bob = -(st::lerp(0.042f, 0.046f, r) + 0.010f * sp) * (1.0f + 0.12f * vary_b) * std::cos(two_pi * (phs - low_at)) *
+                      (1.0f - pv_on * st::smoothstep(0.0f, 3.0f, pvt) * (1.0f - st::smoothstep(14.0f, 24.0f, pvt)));
 
     // ---- on the ground: standing, the cycle, the start, the stop, the turn, the landing's fold ----
     // (walking, the pelvis is lowest just after a foot takes the weight and highest as she passes over it; running,
@@ -3302,7 +3315,8 @@ void LabFigure::solve(const FigureFrame& f, const Situation& s) {
                 post_a0_ = std::atan2(std::sin(pole_angle_), std::cos(pole_angle_) * (std::cos(pole_yaw_) >= 0.0f ? 1.0f : -1.0f));
             }
             const float t = static_cast<float>(pivot_age_);
-            hand = st::lerp(root + post_h0_, hand, st::smoothstep(3.0f, 10.0f, t));
+            // (the rework: over 13 steps, not pass L2's 7: the body is round in 4 and her hand must not be flung on top of it)
+            hand = st::lerp(root + post_h0_, hand, st::smoothstep(1.0f, 14.0f, t));
             const st::Vec3 standing = hand - planted;
             // (upright, a little toward the side it trailed on: its hooded end never crosses over her)
             const float a1 = post_a0_ > 0.5f * pi ? st::max_of(std::atan2(standing.y, standing.x), 94.0f * deg) : st::min_of(std::atan2(standing.y, standing.x), 86.0f * deg);
