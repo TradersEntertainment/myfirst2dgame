@@ -266,7 +266,8 @@ test-all: $(BUILD)/st_combat_sandbox
 # numbers"): reactive players (competent, naive, masher) for every keeper and guardian on the sandbox, each fight
 # written as a replayable sandbox script. Built with the gcc20 objects; not part of `make` or `make test`.
 #   make play-check && build/st_play_check golge_bekcisi competent 1 [--staff 1 --vessel 1] [--out fight.txt]
-#   sh sandbox/play_check.sh            (every keeper and guardian, both players, several seeds: the report's tables)
+#   python3 sandbox/play_check.py [--seeds 8] [--scripts <dir>]   (every keeper and guardian, the three players, the
+#                                                                    report's tables; --scripts replays every fight)
 PLAY_CHECK_OBJ := $(BUILD)/gcc20/sandbox_main/st_play_check.o
 $(PLAY_CHECK_OBJ): sandbox/st_play_check.cpp
 	@mkdir -p $(@D)

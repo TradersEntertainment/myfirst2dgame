@@ -1,25 +1,24 @@
 # Builder 2 (REWORK 5.7 IV): Cark Ustasi, the gear master, rolls brass saw wheels along the floor from both gates
-# (pogo them or jump them) and throws spanners she can send back. She jumps the first saw, strikes the two spanners
-# as they come (one is met and flies back at 1.5 x: 3 damage and 3 poise on it), and jumps the saw from the far gate.
-seed 4
+# (pogo them or jump them) and throws spanners she can send back. She strikes the spanners as they come (one is met
+# and flies back at 1.5 x: 3 damage and 3 poise on it) and jumps the saws rolling in from both gates. The balance pass
+# (2026-12-01) shortened its recoveries and the idle between attacks: the saws come soon after the spanners. Seed 2:
+# its first attack is the spanners.
+seed 2
 arena 0 40
 start 3
 keeper cark_ustasi 6 34 28
 run 100 r
 expect keeper_stage == intro
-run 100 r
-run 215 -
-# step 416: over the saw from the near gate
-run 1 J
-run 60 j
-run 193 -
-# step 670: the spanners
+run 160 r
+run 156 -
+# step 417: the spanners (thrown on step 286) are met; one flies back
 run 1 X
-run 37 -
-# step 708: over the saw from the far gate
+run 102 -
+# step 520: over the two saws (rolled on step 385 from both gates)
 run 1 J
 run 60 j
-run 21 -
+run 20 -
 expect flames == 5
+expect energy >= 35
 expect keeper_health < 38
 mark sent_back

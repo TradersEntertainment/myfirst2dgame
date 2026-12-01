@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <initializer_list>
 #include <string>
+#include <vector>
 
 #include "../sandbox/combat_sandbox.h"
 #include "st_body.h"
@@ -656,6 +657,158 @@ ST_TEST(combat_5_2_hit_feel_freeze_6_energy_14_recoil_kick_and_8_on_a_kill) {
     ST_EXPECT_EQ(combat_test::until(kill, CombatEventKind::FoeDied, 20), 4);
     ST_EXPECT_EQ(kill.last_out().hitstop, 8);
     ST_EXPECT(combat_test::has(kill.last_out(), CombatEventKind::SparksDropped));   // she breaks it into sparks
+}
+
+// ---- 5.5 the parry: timing, not pressing often (the balance pass of 2026-12-01) ----
+
+namespace combat_test {
+
+// 05:17 Golge Bekcisi with its double halberd alone; she stands still 3 m in front of it (inside the arena: the fight
+// begins at once). The sandbox is played to the first step of the halberd's tell; `contact` is how many steps later its
+// first slash reaches her body when she does nothing (found on a copy).
+struct HalberdDuel {
+    stsandbox::CombatSandbox sb;
+    std::int32_t contact = -1;
+};
+
+HalberdDuel halberd_duel(bool mirror = false) {
+    HalberdDuel h;
+    stsandbox::CombatSandbox& sb = h.sb;
+    sb.set_arena(0.0f, 40.0f);
+    sb.set_start(25.0f);
+    sb.set_keeper("golge_bekcisi", 6.0f, 34.0f, 28.0f);
+    for (KeeperDef& d : sb.data_mut().keepers) {
+        if (d.id == "golge_bekcisi") d.attacks.resize(1);   // the double halberd alone
+    }
+    if (mirror) sb.wear_charm("mirror_gear");
+    run(sb, 2, "r");   // she faces it
+    if (until(sb, CombatEventKind::KeeperTell, 2000) < 0) return h;
+    stsandbox::CombatSandbox probe = sb;
+    h.contact = until(probe, CombatEventKind::Hurt, 400);
+    return h;
+}
+
+// The duel played with one strike pressed `press` steps after the tell's first step (1 = the next step): the step of
+// its Parried event and of the first Hurt (-1 when none), within 60 steps of the press.
+void play_press(const HalberdDuel& h, std::int32_t press, std::int32_t& parried_at, std::int32_t& hurt_at) {
+    stsandbox::CombatSandbox sb = h.sb;
+    parried_at = -1;
+    hurt_at = -1;
+    for (std::int32_t i = 1; i <= press + 60; ++i) {
+        sb.step(keys(i == press ? "X" : "", true));
+        if (parried_at < 0 && has(sb.last_out(), CombatEventKind::Parried)) parried_at = i;
+        if (hurt_at < 0 && has(sb.last_out(), CombatEventKind::Hurt)) hurt_at = i;
+    }
+}
+
+// Every press from `lo` to `hi` that meets the slash (a Parried event and no Hurt); `hurts` counts the others that hurt.
+std::vector<std::int32_t> parrying_presses(const HalberdDuel& h, std::int32_t lo, std::int32_t hi, std::int32_t& hurts,
+                                           std::int32_t& parry_step) {
+    std::vector<std::int32_t> out;
+    hurts = 0;
+    parry_step = -1;
+    for (std::int32_t p = lo; p <= hi; ++p) {
+        std::int32_t parried = -1;
+        std::int32_t hurt = -1;
+        play_press(h, p, parried, hurt);
+        if (parried > 0 && hurt < 0) {
+            out.push_back(p);
+            parry_step = parried;
+        } else if (hurt > 0) {
+            ++hurts;
+        }
+    }
+    return out;
+}
+
+bool contiguous(const std::vector<std::int32_t>& v) {
+    for (std::size_t i = 1; i < v.size(); ++i) {
+        if (v[i] != v[i - 1] + 1) return false;
+    }
+    return !v.empty();
+}
+
+}  // namespace combat_test
+
+ST_TEST(combat_5_5_a_strike_parries_only_when_it_is_out_as_the_blow_reaches_her) {
+    // a press makes her strike come out `startup` steps later and stay out `active` steps; the slash meets her strike
+    // only when it is out on the step the slash reaches her body: of all the presses before and after, exactly `active`
+    // neighbouring ones parry, the last of them makes her strike come out on that very step, and every other press
+    // (too early: her strike in its recovery; too late: the slash already on her) gets her hurt
+    const combat_test::HalberdDuel h = combat_test::halberd_duel();
+    ST_EXPECT(h.contact > 20);
+    if (h.contact <= 20) return;
+    const MoveTuning c1 = move_tuning(h.sb.data().moves, StrikeMove::Combo1);
+    ST_EXPECT_EQ(h.sb.data().her.parry_window_steps, 8);   // the data's window (her 6 active steps bound it first)
+    std::int32_t hurts = 0;
+    std::int32_t parry_step = -1;
+    const std::vector<std::int32_t> ok = combat_test::parrying_presses(h, h.contact - 16, h.contact + 4, hurts, parry_step);
+    ST_EXPECT(combat_test::contiguous(ok));
+    ST_EXPECT_EQ(static_cast<std::int32_t>(ok.size()), c1.active);
+    ST_EXPECT_EQ(hurts, 21 - c1.active);   // every other press: hurt
+    if (ok.empty()) return;
+    ST_EXPECT_EQ(parry_step, ok.back() + c1.startup);   // the latest press: out on the step the slash arrives (age 0)
+    std::int32_t parried = -1;
+    std::int32_t hurt = -1;
+    combat_test::play_press(h, ok.front() - 1, parried, hurt);   // a step earlier: in its recovery when it arrives
+    ST_EXPECT_EQ(parried, -1);
+    ST_EXPECT(hurt > 0);
+    combat_test::play_press(h, ok.back() + 1, parried, hurt);    // a step later: the slash reached her first
+    ST_EXPECT_EQ(parried, -1);
+    ST_EXPECT(hurt > 0);
+}
+
+ST_TEST(combat_5_5_a_blow_that_reached_her_is_never_met_later) {
+    // invulnerable, she lets the slash reach her and strikes into it while it is still out (14 active steps): the old
+    // rule (any overlap of her active box with an active blow) parried it; the timing rule does not, the blow has
+    // already met her
+    combat_test::HalberdDuel h = combat_test::halberd_duel();
+    ST_EXPECT(h.contact > 20);
+    if (h.contact <= 20) return;
+    std::int32_t hurts = 0;
+    std::int32_t parry_step = -1;
+    const std::vector<std::int32_t> ok = combat_test::parrying_presses(h, h.contact - 16, h.contact + 4, hurts, parry_step);
+    ST_EXPECT(!ok.empty());
+    if (ok.empty()) return;
+    h.sb.her_mut().invulnerable_left = 400;
+    for (std::int32_t late = 1; late <= 6; ++late) {
+        std::int32_t parried = -1;
+        std::int32_t hurt = -1;
+        combat_test::play_press(h, ok.back() + late, parried, hurt);
+        ST_EXPECT_EQ(parried, -1);
+        ST_EXPECT_EQ(hurt, -1);   // invulnerable: no hurt either
+    }
+    std::int32_t parried = -1;
+    std::int32_t hurt = -1;
+    combat_test::play_press(h, ok.back(), parried, hurt);   // out as it arrives: met
+    ST_EXPECT(parried > 0);
+}
+
+ST_TEST(combat_5_5_the_window_is_data_and_ayna_dislisi_widens_it_by_4) {
+    const MoveTuning c1 = move_tuning(combat_defaults().moves, StrikeMove::Combo1);
+    std::int32_t hurts = 0;
+    std::int32_t parry_step = -1;
+    {
+        // parry_window_steps 2: only a strike at most 2 steps old when the slash arrives meets it (3 presses)
+        combat_test::HalberdDuel h = combat_test::halberd_duel();
+        ST_EXPECT(h.contact > 20);
+        if (h.contact <= 20) return;
+        h.sb.data_mut().her.parry_window_steps = 2;
+        const std::vector<std::int32_t> ok = combat_test::parrying_presses(h, h.contact - 16, h.contact + 4, hurts, parry_step);
+        ST_EXPECT(combat_test::contiguous(ok));
+        ST_EXPECT_EQ(ok.size(), 3u);
+    }
+    {
+        // Ayna Dislisi (8.3): her box parries 4 steps past its active ones and the window is 8 + 4: active + 4 presses
+        combat_test::HalberdDuel mirror = combat_test::halberd_duel(true);
+        ST_EXPECT(mirror.contact > 20);
+        if (mirror.contact <= 20) return;
+        ST_EXPECT_EQ(mirror.sb.mods().parry_window_add, 4);
+        const std::vector<std::int32_t> ok =
+            combat_test::parrying_presses(mirror, mirror.contact - 20, mirror.contact + 4, hurts, parry_step);
+        ST_EXPECT(combat_test::contiguous(ok));
+        ST_EXPECT_EQ(static_cast<std::int32_t>(ok.size()), c1.active + 4);
+    }
 }
 
 // ---- 5.3 the pogo and the plant ----

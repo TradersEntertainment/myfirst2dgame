@@ -99,6 +99,19 @@ Use `make combat-test`, never `make test`, to judge your work. No state-changing
     "Builders 3 and 4: what else changed". `test_combat.cpp`: the 15.9 test's heights.
   - `st_boss.cpp`, combat.json `keepers` (builder 2's): 05:17 Gölge Bekçisi's health 300 (the play check);
     `test_boss.cpp`: its mechanics tests at the design's 20.
+- 2026-12-01 night, the combat-balance engineer (the balance pass; additions unless said):
+  - `st_combat.h`: `HerTuning::parry_window_steps` (8, combat.json `her`); `CombatWorld::foe_blow_met`,
+    `keeper_blow_met`, `copy_blow_met` (the blow each attacker holds that has already reached her; folded into
+    `combat_digest`, cleared by `combat_reset_after_light_out`); the pure helper `her_parry_age`.
+  - `st_combat.cpp` (behaviour): the parry of section 6 is the timing rule of "Balance with the owner's numbers" below;
+    projectiles are still struck back by her box as before.
+  - `st_boss.h` / `st_boss.cpp` / combat.json (data and comments only): `KeeperFramework` poise and idle defaults, 05:17
+    Gölge Bekçisi back at 20 and its beats, the recoveries of III - V and the guardians, V's lunge no longer fills the bar.
+  - The sandbox: `feedback()`, `dash_left()`, `dash_dir()` accessors and the `keeper_poise` expect; the play check
+    `native/sandbox/st_play_check.cpp` (`make play-check`) and `native/sandbox/play_check.py`.
+  - Tests: `test_combat.cpp` gains three parry tests (5.5); `test_boss.cpp`'s numbers follow the data; five keeper
+    scripts re-timed for the timing rule (`keeper_golge`, `_parry_lunge`, `keeper_can_golgesi`, `keeper_cark_ustasi`,
+    `keeper_gundondu`), `keeper_muhafiz_saatli`'s check reads the health.
 ---
 
 ## Builder 1 — st_combat + st_foes + their tests + the sandbox
@@ -383,6 +396,9 @@ next blow not stopped, ready again); never a living target; the view; the seven 
 
 ## Play check (05:17 Gölge Bekçisi, 2026-12-01 evening)
 
+*Superseded by "Balance with the owner's numbers" below: the director kept the owner's 20; 05:17 has 20 again and the
+causes found here are fixed there (the parry's timing, the lunge's poise, the windows).*
+
 A reactive player (`/tmp/play_check/bot.cpp`, built against the gcc20 core and sandbox objects) reads each step what a
 player sees (the keeper's beat and pose, the projectiles, her state) and chooses the keys; it writes the keys it played
 as a sandbox script, and `build/st_combat_sandbox /tmp/play_check/<player>_<seed>.txt` replays the same fight (same
@@ -404,6 +420,106 @@ Why the design's numbers miss: about 85 % of the damage is dealt in kneels (2.4 
 hits' energy pays for: +14 a hit, a wave 2.5 x for 33), and the lunge's parry fills the poise at once. Only the keeper's
 health was changed (no structure, no shared number). Not measured: keepers II - V and the guardians (their healths are
 probably short by the same economy: a play check each before they ship); a human will be slower than this player.
+
+---
+
+## Balance with the owner's numbers (the combat-balance engineer, 2026-12-01 night)
+
+The director's order: keep the owner's numbers (keepers 20 / 26 / 32 / 38 / 50, the 2.4 s kneel at x1.25, the parry's
++35 energy, the staff 1.0 ... 3.2, five flames) and fix the causes the play check found, then measure every keeper and
+guardian. Keeper I's 300 is gone: 20 again in combat.json, the compiled defaults, the tests and the scripts.
+
+**The rules changed.**
+- **The parry is timing, not pressing often (REWORK 5.5, in st_combat.cpp section 6, the window in combat.json
+  `her.parry_window_steps`).** In 5.5's words: *a strike meets a blow only on the step the blow first reaches her body,
+  and only if her strike's box meets it there, is still out (its active steps, or Ayna Dişlisi's four more) and came out
+  at most 8 steps before (12 with Ayna Dişlisi). A strike pressed too early (in its recovery) or too late (after the blow
+  has reached her: it hurt her, or found her invulnerable) does not meet it, and that blow can no longer be met; a blow
+  that never reaches her body is not met at all (she was out of its reach). Projectiles are struck back by her box as
+  before.* With her 6 active steps the window that binds is her strike's: a press meets a blow in 6 of the steps before
+  it lands (10 with Ayna Dişlisi). Under the old rule any overlap of her active box with an active blow was a parry, so
+  pressing often met nearly every 14-step halberd slash, and a strike made while invulnerable met the blow that had just
+  hurt her.
+- **A parried lunge gives a large poise, not the whole bar:** 05:17's lunge (and V's, which borrows it)
+  `parry_fills_poise` false: the lunge's own 8 (`poise_per_parry_lunge`, of 05:17's 10). A kneel needs a parry plus hits.
+- One thing to know when reading fights: a lunging keeper's body comes within her reach before its blade reaches her
+  body, so a strike timed for the lunge first hits the keeper (1 health, 0.25 poise), then meets the blade (the parry).
+
+**Numbers changed (data; the compiled defaults equal the file).** Before -> after, with what each was for.
+| where | number | before | after | why |
+|---|---|---:|---:|---|
+| her | parry_window_steps (new) | - | 8 | the rule above |
+| keeper_framework | poise_per_hit / finisher / wave | 1 / 2 / 2 | 0.25 / 0.5 / 0.5 | spammers knelt keepers with hits alone |
+| keeper_framework | poise_per_parry | 6 | 4 | two halberd parries knelt 05:17 (12 of 10) |
+| keeper_framework | poise_drain_delay_steps | 300 | 240 | sloppy play loses the bar sooner |
+| keeper_framework | idle_lo / idle_hi_steps ([arch]) | 30 / 72 | 6 / 18 | the idle was a free window |
+| 05:17 | health | 300 | 20 | the owner's |
+| 05:17 | double_halberd weight; tell; pause; recovery | 3; 66; 48; 108 | 2; 42; 30; 24 | windows (a spammer hit through the tell and the pause) |
+| 05:17 | leap_crack weight; range; tell; height; recovery | 2; 3-30; 54; 3.0; 132 | 4; 0-30; 42; 5.5; 24 | it leaps at any distance (a heavy landing on whoever stands still); out of reach sooner in the air |
+| 05:17 | lunge recovery; parry_fills_poise | 144; true | 30; false | the second rule |
+| 05:17 | shadow_orbs recovery | 96 | 24 | window |
+| III | chime_arrival / bell_slam / ring_wave recovery | 96 / 100 / 90 | 42 / 42 / 42 | punish windows |
+| IV | saw_wheels / spanner_throw / gear_press / saw_pairs recovery | 60 / 72 / 120 / 60 | 36 / 36 / 48 / 36 | punish windows |
+| V | halberd / lunge / columns / chime / orbs recovery; lunge fills | 108 / 144 / 90 / 96 / 96; true | 36 / 42 / 42 / 42 / 36; false | windows; the second rule |
+| guardians | every recovery (swipe 72, hop 90, ember 72, columns 90, chime 96, ring 90, saws 72, spanner 72, press 110, slash 90, lunge 144, orbs 96) | as listed | 36 - 42 | punish windows |
+Not changed: II's recoveries (90 / 72 / 120: its floating body is reached in them; at 48 / 42 / 60 the competent player
+lost all 8 fights), every tell but 05:17's halberd and leap, every blow, box and damage, her strikes, the energy (+14 a
+hit, the wave's 33: they are the owner's order too, and the waves were 0 - 9 % of the damage at these healths).
+
+**How it was measured.** `native/sandbox/st_play_check.cpp` (`make play-check`), `native/sandbox/play_check.py`: each
+fight on the sandbox with her real body and strike, written as a sandbox script that replays to the same digest (all 240
+fights of the table: replays ok; 60 checked also with `--data`: same digests). Gear by chapter: keeper or guardian n at
+staff n, vessel min(n, 4), shell 1, no charms; keepers in a 28 m arena, guardians in 18 m; 8 seeds each.
+- *competent* ("steady"): reads an attack once it has been under way a human's reaction (16 - 28 steps, drawn per
+  attack) and knows it from then on (it steps a copy of the keeper ahead), never what comes next; parries each parryable
+  blow that reaches it, aiming its strike to be 2 steps old when the blow lands, with an error drawn per blow (normal,
+  sigma 2 steps: about 85 % land); dodges the rest by trying standing, running, jumping and dashing in her real body;
+  strikes back reflectable projectiles; punishes only in recoveries, the idle and kneels, and only when it will be free
+  again before the next blow; pours combos and waves into a kneel; heals with focus when no blow can come for its length;
+  jumps and up-slashes at a floating keeper. `--greedy` also strikes into tells it can prove safe.
+- *naive*: walks up and presses the strike whenever her strike is free (the old bot's naive). *masher*: presses it on
+  every step (a hammered button: presses are buffered and chain the combo).
+
+**Fight lengths (seconds from the gates rising; "lost" = her light went out).** Before = the old rule and the old data
+with 05:17 at 20 (measured with the same bot on commit 10e1c6e's code); after = now.
+| fight (staff, vessel) | competent before | competent after | naive before | naive after | masher before | masher after |
+|---|---|---|---|---|---|---|
+| I 05:17 Gölge Bekçisi (1, 1) | won 8/8, 5.4-8.5 (5.8) | won 8/8, 6.8-13.8 (11.2), flames lost 0.8 | won 8/8, 7.0-8.4 | won 2/8 (lost 6/8 at 6.6-10.8) | won 8/8, 5.8-6.5 | won 6/8 |
+| II Kızıl Rüzgâr (2, 2) | won 8/8, 26.5-95.4 (45.4) | won 8/8, 38.5-93.7 (50.6), flames lost 2.4 | lost 8/8 | lost 8/8 | lost 8/8 | lost 8/8 |
+| III Çan Gölgesi (3, 3) | won 8/8, 4.8-5.2 (5.0) | won 8/8, 4.9-11.9 (8.2), 0.2 | won 8/8, 6.0-7.5 | won 8/8, 7.6-8.5 | won 8/8 | won 8/8 |
+| IV Çark Ustası (4, 4) | won 8/8, 6.7-18.0 (8.3) | won 7/8, 9.7-52.7 (42.2), 3.8 | won 8/8, 7.0-8.5 | won 8/8, 7.8-8.8 | won 8/8 | won 8/8 |
+| V Gündöndü'nün Gölgesi (5, 4) | won 8/8, 4.7-7.5 (5.0) | won 8/8, 8.6-12.6 (10.1), 0.6 | won 8/8, 5.8-6.0 | won 8/8, 8.8-9.1 | won 8/8 | won 8/8 |
+| g. Saatli (1, 1) | won, 3.7-4.2 | won, 4.7-5.8 (5.8), 0.0 | won, 3.9-4.5 | won, 4.4-5.2 | won | won |
+| g. Kapadokya (2, 2) | won, 3.6-8.0 | won, 8.2-71.8 (26.1), 1.2 | won, 3.6-4.2 | won, 4.5-5.5 | won | won |
+| g. Kyoto (3, 3) | won, 3.1-4.6 | won, 4.1-9.4 (5.1), 0.1 | won, 3.4-4.0 | won, 3.7-4.2 | won | won |
+| g. Prag (4, 4) | won, 3.0-3.3 | won, 3.5-7.2 (5.1), 0.0 | won, 3.1-3.6 | won, 3.1-3.6 | won | won |
+| g. Kuzey (5, 4) | won, 3.7-4.3 | won, 4.2-7.5 (4.5), 0.5 | won, 4.2-4.7 | won, 4.6-5.4 | won | won |
+Medians in brackets; "flames lost" = flames the competent player lost per fight on average. Accidental parries in 8
+fights, naive / masher: against 05:17 5 / 5 before, 1 / 1 after; against V 8 / 8 before, 3 / 3 after. Kneel share of the damage, competent, 05:17: 82 %
+before, 25 % after. With the old data and only the new rule (05:17 at 20): the spammers' parries go to 0, they still win
+in 7 s by chip. A weaker competent player (sigma 3) takes 05:17 in 7.8-17.3 s (13.1), losing 1.1 flames; the greedy one
+in 5.8-14.4 s.
+
+**What the numbers say, and what is still weak.** The targets (05:17 60 - 120 s with 1 - 3 flames lost and the spammer
+losing; II - V 60 - 150 s; guardians 30 - 60 s) are not reached with data alone, and cannot be at these healths: her
+staff deals about 6.7 health a second while she can hit (a three-hit combo, 3.5, every 0.53 s at level 1; x1.4 ... x3.2
+later), so 05:17's 20 is three seconds of hitting, and a keeper is hittable in every tell, idle and recovery it has.
+The chip a disciplined player takes in the first 0.2 s of each tell (before it is read) and in 0.2 s recoveries already
+ends 05:17 in about 11 s; one kneel (2.4 s x1.25) is 12 - 17 health at staff 1, 75 % of it. The staff grows faster than
+the healths (x3.2 against x2.5), so III - V and every guardian are shorter still; II alone is long, because its body
+floats out of reach. Measured alternatives for the director (not applied: they change the owner's numbers or the
+design's structure):
+- 05:17 at 120 / 160 health with this pass's data: the competent player wins in 38-53 s / 57-67 s (losing 2.1 / 3.1
+  flames, healing 0.9 / 1.6 times); the naive and the masher lose 8/8 (they deal 16 - 24 before their light goes out).
+  The spammers' damage before they fall (16 - 24) is why 20 sits on the edge for them.
+- A guard rule (a keeper takes x0.25 outside its kneel, the kneel's damage as now; emulated with the staff x0.25 and the
+  kneel x5): 05:17 8-25 s (the masher loses 6/8), III 6-14 s, V 9-21 s, the Kyoto guardian 7-16 s - the kneel then
+  carries 55 - 75 % and still ends each fight early; it would need a smaller kneel or more health as well.
+- Remaining weak points: the masher still wins 05:17 6 times in 8 and every later fight; III - V and the guardians end
+  in 4 - 12 s for the competent player (IV 42 s: its saws, with one loss in 8); keeper I's tells are now 0.35 s for the
+  halberd and the leap (the design's 0.55 / 0.45 s) - fast for a human; the bot's dodges are exact once an attack is
+  read (a human's would not be), so a human loses more flames than the table says; II - V's own ideas were not tuned
+  beyond their recoveries.
 
 ---
 
@@ -438,3 +554,18 @@ Run in `/home/user/wt/combat/native` (2 jobs, `nice -n 10`):
 - Not run: the full `make test` (the movement pass's known red tests), `native/demo` (the lab: not touched), anything
   Unreal-side. The working copy's backup loop committed snapshots ("wip: pass Gameplay (snapshot n)") during the pass;
   no git command was run by this pass.
+
+## Verification (the balance pass, 2026-12-01 night)
+
+Run in `/home/user/wt/combat/native` (2 jobs, `nice -n 10`):
+- `make combat-test CONFIG=<c>` for gcc20, gcc17, clang20, clang17, asan (clang ASan + UBSan) and libcxx: **147 tests,
+  0 failed** in each (144 before, plus the three 5.5 parry tests). `make headers`: 50 core headers compile on their
+  own. `python3 lint_core.py ../Sunturn/Source/Sunturn/Core`: 96 files, 0 findings.
+- `build/st_combat_sandbox sandbox/scripts/<s>.txt`: all 24 scripts pass; each run twice gives one digest, and with
+  `--data ../Sunturn/Content/Sunturn/Data` the same digest.
+- `make play-check && python3 sandbox/play_check.py --seeds 8 --scripts <dir>`: the table of "Balance with the owner's
+  numbers"; every one of its 240 fights written as a script replays to the player's own digest (60 of them also checked
+  with `--data`: the same digests). The "before" column: the same bot built against commit `10e1c6e`'s code and data
+  (05:17 set to 20 in a copy of its combat.json).
+- Not run: the full `make test` (the movement pass's known red tests), `native/demo`, anything Unreal-side. No
+  state-changing git command was run by this pass (the backup loop's "wip" snapshots are the director's).

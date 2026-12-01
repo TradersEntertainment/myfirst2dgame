@@ -1,7 +1,8 @@
 # Builder 2 (REWORK 10): the memory guardian of Saatli (12 health, poise 6: a swipe and a hop-and-slam) fought to its
-# end with steady combos: its hop lands on her once and a swipe once, her hits fill its poise (it kneels), it breaks
-# into light (25 sparks, a mainspring core: the world's core_gained event; the wallet shows it once st_gear's
-# gear_add_loot is in) and its gates sink a second later.
+# end with steady combos: its hop lands on her once, it breaks into light (25 sparks, a mainspring core: the world's
+# core_gained event; the wallet shows it once st_gear's gear_add_loot is in) and its gates sink a second later. Since
+# the balance pass (2026-12-01) her hits alone no longer kneel it (0.25 poise a hit; a kneel takes a parry) and its
+# recoveries are short; it still falls to steady combos at staff level 1 - before the old check's step (PROGRESS).
 seed 8
 arena 0 30
 start 3
@@ -69,7 +70,7 @@ run 1 X
 run 21 -
 run 1 X
 run 21 -
-expect keeper_stage == defeated
+expect keeper_health == 0
 expect flames >= 3
 mark broken
 run 140 -

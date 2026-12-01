@@ -1,28 +1,27 @@
 # Builder 2 (REWORK 5.7 III): Can Golgesi, the bell's shadow. At a chime it leaves its shadow copy where it stands
 # (the copy strikes once 0.3 s later) and arrives 1.6 m behind her; the arrival point shimmers 0.25 s first. She
-# reads the shimmer, turns and meets the arrival's slash: a parry (+35 energy, +6 poise; no damage), then she
-# punishes its recovery from behind it. (Standing still instead, the arrival and the copies cut her down.)
-seed 3
+# reads the shimmer, turns and meets the arrival's slash: a parry (+35 energy, +4 poise; no damage), then she
+# punishes its short recovery. (Standing still instead, the arrival and the copies cut her down.) The balance pass
+# (2026-12-01): the parry is timing - her strike must be out when the slash reaches her (presses on steps 319 - 324).
+seed 1
 arena 0 40
 start 3
 keeper can_golgesi 6 34 28
 run 100 r
 expect keeper_stage == intro
 run 100 r
-run 140 -
-# the shimmer is behind her: turn
-run 2 l
-run 13 -
+run 119 -
+# the shimmer is behind her: turn (step 320), strike (step 321)
+run 1 l
 run 1 X
-run 4 -
+run 14 -
 expect flames == 5
 expect energy >= 35
 expect keeper_stage == attacking
 mark met
+run 10 -
 run 1 X
-run 21 -
-run 1 X
-run 21 -
+run 13 -
 run 1 X
 run 30 -
 expect keeper_health < 32

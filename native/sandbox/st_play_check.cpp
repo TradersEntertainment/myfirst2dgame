@@ -4,14 +4,17 @@
 // written as a sandbox script, so `build/st_combat_sandbox <script>` replays the very fight (the same digest).
 //
 // Players:
-//   competent  reads the keeper as a practised human does: it knows each attack's timing (it steps a copy of the
-//              keeper ahead with her standing where she is) and the flight of every projectile. It parries a parryable
-//              blow by pressing the strike so that her strike is out when the blow reaches her body; the timing of
-//              each press carries an error drawn per blow (--sigma steps, a human's spread). It dodges what it does not
-//              parry (it tries standing, running, jumping and dashing ahead in her real body and takes a plan that is
-//              not hit), sends reflectable projectiles back, punishes only when no blow can reach her before her
-//              strike is done, pours combos and the sun-crescent wave into a kneel, heals with focus when no blow can
-//              come for the focus's length, and jumps at a floating keeper with the up-slash.
+//   competent  reads the keeper as a practised human does: an attack is read a reaction time after it begins (--react,
+//              16 - 28 steps, drawn per attack) and known from then on (it steps a copy of the keeper ahead with her
+//              standing where she is), never an attack that has not begun; projectiles in flight are seen. It parries a
+//              parryable blow by pressing the strike so that her strike is out when the blow reaches her body; the
+//              timing of each press carries an error drawn per blow (--sigma steps, a human's spread). It dodges what it
+//              does not parry (it tries standing, running, jumping and dashing ahead in her real body and takes a plan
+//              that is not hit), sends reflectable projectiles back, punishes only when no blow can reach her before her
+//              strike is done (the steady style, the default: only in recoveries, the idle and kneels, never into a tell
+//              it has read; --greedy: in any window it can prove safe), pours combos and the sun-crescent wave into a
+//              kneel, heals with focus when no blow can come for the focus's length, and jumps at a floating keeper with
+//              the up-slash.
 //   naive      walks up to the keeper and presses the strike whenever her strike is idle (the up-slash when the keeper
 //              is above her reach).
 //   masher     the same, pressing the strike on every step (a held, hammered button: presses are buffered and chained).
@@ -20,6 +23,8 @@
 //   --staff n --vessel n --shell n   gear levels (default 1 1 1)
 //   --charm <key>                    wear a charm (repeatable)
 //   --sigma s                        the competent player's parry timing spread in steps (default 2.0)
+//   --react lo hi                    its reaction to a new attack in steps (default 16 28)
+//   --greedy                         it also strikes into tells it can prove safe
 //   --max n                          steps to play at most (default 36000 = 5 minutes)
 //   --data <dir>                     feel.json, combat.json, gear.json from this directory (default: the compiled data)
 //   --out <script>                   write the played keys as a sandbox script

@@ -1,29 +1,34 @@
 # Builder 2 (REWORK 5.7, 5.5): 05:17 Golge Bekcisi's lunge - the clock-head spins and brightens 0.7 s (its longest
-# tell), then 15 m/s to a gate or 10 m. Her strike whose active box meets the lunge's box is a parry, and a parried
-# lunge fills its poise at once: it kneels 2.4 s (no attacks, x1.25 damage) and she punishes it. Seed 11: its first
-# attack from 10 m is the lunge (rolled by weight among those whose range holds her distance).
-seed 11
+# tell), then 15 m/s to a gate or 10 m. The balance pass (2026-12-01) made the parry a matter of timing: her strike
+# meets the lunge only if it is out (became active at most 8 steps before) on the step the lunge's box reaches her
+# body, and a parried lunge gives a large poise (8 of its 10, no longer the whole bar): the attack ends in its short
+# recovery and she punishes it. Seed 2: its first attack from 11 m is the lunge (rolled by weight among those whose
+# range holds her distance); it reaches her near its 10 m.
+seed 2
 arena 0 40
 start 3
 keeper golge_bekcisi 6 34 28
 run 100 r
 expect keeper_stage == intro
 run 180 r
-run 155 -
-# step 436: her strike; its active box meets the lunge (any press from 432 to 444 does)
+run 112 -
+# step 393: her strike, out on steps 397 - 402. The lunging keeper's body comes within her reach first (step 397: a
+# hit, 1 health, 0.25 poise, then the hit's 6-step freeze); its blade reaches her body on step 406, her strike still out
+# (3 steps old): the parry (+35 energy, +8 poise). Only a press on steps 392 - 395 meets it.
 run 1 X
-run 4 -
-expect keeper_stage == kneeling
-expect energy >= 35
+run 13 -
+expect keeper_poise >= 8.24
+expect keeper_poise <= 8.26
+expect keeper_stage == attacking
+expect energy >= 49
 expect flames == 5
 mark parried
-run 45 r
+run 10 -
 run 1 X
-run 21 -
+run 13 -
 run 1 X
-run 21 -
-run 1 X
-run 40 -
-expect keeper_health < 297      # 3 of its health or more gone (the play check of 2026-12-01 gave it 300; the design had 20: < 17)
+run 30 -
+expect keeper_health < 19
+expect keeper_poise > 8.25
 expect flames == 5
 mark punished
