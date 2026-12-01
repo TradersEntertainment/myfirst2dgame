@@ -2248,3 +2248,28 @@ guardians' low blows made heavy so that a masher at their feet dies). In the gam
 competent bot 74–91 s (median 83 s), the sandbox 65 s: the gap is not fully explained (hit-stop is 4 s of it). I accept
 the loop's numbers as the truth: the target stays a hard, learnable fight of about a minute and a half for keeper I;
 the play review measures it in the loop, never in the sandbox again.
+
+## 72. Three chapters in one skeleton; the PC's first look at phase 1 (2026-12-02, after midnight)
+
+**Content stage 2a** rebuilt Kapadokya and Kyoto on the builder (177 m streets, three storeys, their dungeons; reach
+157/157 and 151/151; 408 and 432 sparks; the warm column retuned so that it truly lifts her: a jump in it peaks at
+9.4 m against 2.4 m, and the gully cannot be crossed without it; II's record has one death at Kızıl Rüzgâr). Looking at
+the three chapters' frames side by side I saw what a player would feel in the second chapter: **one skeleton in three
+colours** — the same order of set pieces at nearly the same distances (a street, a stair near 45 m, roofs over a gap
+near 70-90 m, a forge square near 110 m, a hall near 150 m, a tower), and three memory dungeons with the same gears at
+the same places. Each works; together they are a template. **Ruling:** the drafts stay as the working base (they are
+proved and recorded), chapters IV and V are each planned first on a page of their own (shape, signature set piece,
+how the storeys are used, where the chapter breathes and where it presses), their dungeons get layouts of their own,
+and then the dungeons of I-III are rebuilt from their own memories (the grandfather's workshop, the balloon room's
+shaft of warm air, the belfry of hanging bells) and the streets' shared sequence is broken. Stage 2b does this.
+
+**The PC's phase 1 round** (the owner approved it; installed as `0.1.0+27e869c`; the old build with the prototype's
+fights is kept under `Saved/Builds`): she stands about 140 px of a 900 px frame (15.5 %, inside the order's 14-17 %);
+the four records exact; the Shipping start silent and clean. Found: her feet creep forward about a quarter of her
+speed in the run (the run clips' measured ground speeds go into `Data/body.json` when the report is on the branch);
+in a macro the staff sinks into the glove (not visible at game size); and **the editor setup breaks what it does not
+import** — it rewrote `gen_manifest.json` (dropped the townspeople, moved hero and kit ids into a never-cooked folder,
+picked up a raw Tripo file as an asset) and replaced the 17 chapter cards' 2K materials, so the helper repaired by hand
+and packaged twice. Engineer C makes a targeted setup mode that imports only the named sets and merges, with tests;
+round 1 uses only that mode and stops if anything outside its sets changed. The helper also advised the owner to
+renew the Tripo key he once pasted into a chat; I agree and told him.
