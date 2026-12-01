@@ -20,6 +20,7 @@
 #include "Misc/Parse.h"
 #include "ReferenceSkeleton.h"
 #include "UObject/UObjectGlobals.h"
+#include "UObject/WeakObjectPtrTemplates.h"
 
 #include "Shell/SunturnAssetLibrary.h"
 #include "Shell/SunturnDiagnostics.h"
