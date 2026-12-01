@@ -14,7 +14,10 @@
 //   CombatMods m = gear_mods(g, t); ShellStats s = gear_shell(g, t);   again after every change
 //   every step: gear_add_loot(g, t, out.sparks + out.sparks_by_lokum, out.cores, out.fragments)
 //   E at a townsperson / U within 2 m of a lit lamp: forge_open(page, g, t, place, language); keys: forge_key(...)
+//   (Tab's gear page away from a forge: forge_open(..., ForgePlace::Book, ...): it shows, every change is refused)
 //   saving (never in a replay): text = gear_progress_text(old_text, g) -> the platform writes it
+//   a combat record names its gear: gear_record_text(g) in its header; its replay: gear_from_record_text (never the file)
+//   after a purchase step_combat sees the larger vessel: its new flames come lit
 //
 // Contract: tolerant of broken input (a broken or missing progress file is a fresh start, said in one log line);
 // no exceptions; deterministic (gear_digest). The forge's strings are UTF-8 (Turkish letters in the data; the compiled

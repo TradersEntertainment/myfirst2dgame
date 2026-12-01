@@ -83,6 +83,22 @@ Use `make combat-test`, never `make test`, to judge your work. No state-changing
   - Builder 1 follows builder 2's note: `KeeperStepIn::projectiles = &data.projectiles`, `step_keeper` on every world
     step while `keeper.def >= 0`, `keeper_attack_boxes` on a step the slow does not step the keeper.
 
+
+- 2026-12-01 evening, builders 3 and 4 (the finishing pass after the usage limit; additions unless said):
+  - `st_gear.h`: `GearRefusal` gains `NeedBoth`, `NotAtForge`; `GearTexts` gains `price_one_core`, `next_staff`,
+    `next_vessel`, `next_shell`, `why_need_both`, `why_owned`, `why_not_at_forge`; `ForgeRow` gains `next`; new
+    `gear_tuning_diff`, `gear_line_levels`, `gear_refusal_text`, `gear_number`, `gear_roman`, `forge_action_name`,
+    `gear_record_text`, `gear_from_record_text`, `gear_equal`. `ForgePlace::Book` is now the book's gear page away
+    from a forge (read-only); the forge itself is `Townsperson` or `Lamp`.
+  - `st_lokum.h`: `LokumTuning` gains `step_up`, `gravity`, `lost_fall_speed`, `walk_stride` (`view_margin` now counts
+    beyond the view's edge); `LokumState` gains `prev_feet`, `walked`, `shell_blocked`, `shell_hits`, `golden_pending`;
+    `LokumOut` gains `gather`; new `lokum_tuning_diff`, `lokum_candle`, `add_ground_lamp`, `lokum_out_of_view`. No
+    signature another builder calls changed; `LokumStepIn::body_tuning` is now required (her box: the springboard).
+  - `st_combat.cpp` (builder 1's, behaviour): a larger vessel's new flames come lit; one bounce a step (the springboard
+    not on a step her pogo bounced her). The sandbox (builder 1's): commands, expects and accessors listed under
+    "Builders 3 and 4: what else changed". `test_combat.cpp`: the 15.9 test's heights.
+  - `st_boss.cpp`, combat.json `keepers` (builder 2's): 05:17 Gölge Bekçisi's health 300 (the play check);
+    `test_boss.cpp`: its mechanics tests at the design's 20.
 ---
 
 ## Builder 1 — st_combat + st_foes + their tests + the sandbox
@@ -210,31 +226,66 @@ The sandbox's `keeper <id> <x0> <x1> <home_x>` places an arena for you.
 **Owns:** `Core/st_gear.{h,cpp}`, `native/tests/test_gear.cpp`, `Content/Sunturn/Data/gear.json`,
 `native/sandbox/scripts/forge_*.txt`.
 
-**Status:** stubs (architecture pass). Done already: `gear_defaults()` (every number and word, generated from the same
-table as `gear.json`), `gear_mods`, `gear_shell`, `gear_owns`, `gear_wears`, `gear_grant_ability`,
-`gear_has_ability`, `gear_text`, `gear_format`, names, `gear_digest`; `parse_gear`'s stub returns the defaults;
-`forge_mods.txt` passes.
+**Status (2026-12-01, evening): done.** `st_gear.cpp` no longer says STUB. Done by the engineer who finished builders 3
+and 4 after the usage limit stopped them (one session, both sections).
 
-**To do:**
-1. `parse_gear` (from the defaults; every key of gear.json; a test "gear defaults equal gear.json").
-2. `gear_add_loot` (three fragments make a core), purchases with refusals (`gear_upgrade_refusal`,
-   `gear_buy_upgrade`: level 3+ needs cores; `gear_charm_refusal`, `gear_buy_charm`: found charms are not sold),
-   `gear_find_charm`, `gear_wear_charm` (three slots), `gear_take_off_charm`, chapter progress (`gear_set_checkpoint`,
-   `gear_mark_keeper`, `gear_mark_guardian`, `gear_mark_niche`).
-3. The forge's page: `forge_open`, `forge_refresh`, `forge_key` (W / S wrap, Enter buys / wears / takes off / closes,
-   Esc closes); every row's name, sentence, level, price, state and the one-line reason when it cannot act; Turkish first
-   (`ForgeLanguage::TurkishFirst`: "TR · EN"), English only when chosen. A test renders the page's lines.
-4. The save: `gear_to_json`, `gear_from_json` (tolerant: unknown keys ignored, levels clamped, a worn charm not owned
-   taken off), `gear_from_progress_text` (a missing / broken file: a fresh start, one log line),
-   `gear_progress_text` (keeps every other member of the progress file); fuzz it like `test_save.cpp`.
+- **The data.** `parse_gear` reads every key of gear.json from the defaults (`TuningReader`; a missing key warns and keeps
+  its default; an unknown key, a wrong type, a value out of range, a level 1 that is not free, a line with the wrong
+  number of levels, a found charm with a price or a bought one without, a text that is not `[tr, en]` are errors and
+  nothing is applied). A charm's effect keys are optional (left out: the compiled value, with a warning when that is not
+  the neutral one). `gear_tuning_diff` compares two tunings field by field and word by word (the defaults-equal-file test).
+- **What she gathers (8.1).** `gear_add_loot`: sparks, cores, fragments (every `fragments_per_core` = 3 make a core),
+  never negative, capped at 999 999 999.
+- **The forge (8.2) and the charms (8.3).** Every price of the three lines and its refusal (`MaxLevel`, `NeedSparks`,
+  `NeedCores`, `NeedBoth`); charms bought (120 / 150 / 90) or found (II, III, IV: `FoundOnly`), owned once (`Owned`),
+  worn in the data's slots (3: `SlotsFull`, `NotOwned`), taken off; `gear_mods` now counts a worn charm only when it is
+  owned and only once; the abilities; chapter progress (checkpoint, keeper, guardian, niches).
+- **The forge's page as a text model.** `forge_open / forge_refresh / forge_key`: ten rows (three lines, six charms,
+  Close), W/S wrapping, Enter buys a level, buys a charm (and puts it on when a slot is free), wears or takes off, closes
+  on Close; Esc closes; a closed page does nothing. Each row: name, sentence, level, price, **what the next level brings**
+  (a line nobody asked for: "Sonraki seviye: vuruş 1,9, erim +0,3 m · Next level: damage 1.9, reach +0.3 m"), the state
+  of a charm, and the one-line reason when it cannot act (`gear_refusal_text`, e.g. "Kıvılcım yetmiyor: 60 gerekli, 0
+  var. · Not enough sparks: 60 needed, you have 0."). Turkish first ("TR · EN"), English alone when chosen; numbers with
+  a decimal comma in Turkish (`gear_number`, locale-free); chapters as Roman numerals ("II. bölümde bulunur"). The book's
+  gear page away from a forge (`ForgePlace::Book`) only shows: every change is refused with "Bunu yalnız atölyede
+  yapabilirsin ..." (8.3: charms change at the forge).
+- **Kept between sittings (8.4).** `gear_to_json / gear_from_json` (tolerant: unknown keys ignored, broken values
+  defaulted with a warning each, levels clamped, a charm worn but not owned or worn twice taken off, niches deduplicated),
+  `gear_from_progress_text` (missing, empty, broken, not an object or no "gear": a fresh start in exactly one log line),
+  `gear_progress_text` (the progress file the shell writes today — `last_chapter`, `completed_mask`, `memories_mask`,
+  `finale_seen`, `best_sec`, Shell/SunturnProbeDemo.cpp `SaveFeelProgress` — with "gear" set and every other member kept
+  in its order). A replay never reads or writes the file: `gear_record_text / gear_from_record_text` give the one line of
+  gear a combat record names (REWORK 1.3, 15.33) for the integration's record header. `gear_equal`, `gear_digest`.
 
-**Tests to add:** `gear_8_1_three_fragments_make_a_core`, `gear_8_2_level_3_needs_a_core`,
-`gear_8_2_max_level_refused`, `gear_8_3_three_slots`, `gear_8_3_found_charms_are_not_sold`,
-`gear_8_4_round_trip`, `gear_8_4_broken_file_is_a_fresh_start`, `gear_8_4_other_members_kept`,
-`gear_forge_reason_line_says_what_is_missing`.
+**gear.json** (mine): the texts grow by `price_one_core` (English "1 core"), `next_staff / next_vessel / next_shell`,
+`why_need_both`, `why_owned`, `why_not_at_forge`; the English wallet line reads "Sparks 60, cores 1, fragments 2/3" and
+both languages separate a line's parts with commas or semicolons so that " · " only ever joins the two languages; the
+help line names the mouse ("W/S: seç; Enter ya da sol tık: al, tak ya da çıkar; Esc ya da sağ tık: kapat"); every
+"Üç yuva" became "Bütün yuvalar" (the slot count is data). Numbers unchanged.
+
+**Tests (test_gear.cpp, 26):** the design's numbers; defaults equal the file (no warnings) and the diff sees a changed
+number, price, flame, word and effect; 21 kinds of bad data each refused with nothing applied; a missing key warns and
+keeps its default; three fragments make a core (and four with the data's 4); **every price of every line one spark and
+one core short, both short, exact, and at the top**; every level's damage, reach, flames, focus, shell damage, poise,
+cooldown and shield; **every charm alone is exactly its effect and nothing else**; the three slots (and two from the
+data); found charms not sold, bought ones cost their price; abilities and chapter progress; the digest sees every
+field; the page's lines in both languages and in English (exact strings); selection, buying, wearing, taking off,
+refusals, closing; the book's page refuses; the round trip (and 300 random gears); other members kept in order and the
+gear replaced in place; ten broken files are each a fresh start in one log line; unknown and broken values tolerated
+with each warning said; a 1500-round corruption fuzz never crashes and always writes back what it read (ASan clean); the
+forge scripts pass, repeat and equal their data.
+
+**Scripts:** `forge_buy.txt` (every line's first price, `need_both`, `need_cores`, three fragments make a core, level
+3, a charm bought then worn, a found charm not sold and not wearable until found), `forge_page.txt` (the page used with
+W/S/Enter/Esc at a lamp; the book's page refuses), `forge_loot.txt` (an elder moth marked with a fragment: one fragment
+at once, its 12 sparks gathered by walking over them, three fragments a core, the forge takes them). `forge_mods.txt`
+(the architect's) and `crate_combo.txt` (builder 1's, waiting on `gear_add_loot`) pass.
 
 **Log:**
-- (empty)
+- 2026-12-01 evening: implemented as above. Contract changes listed above (all additions). Readings where the design is
+  silent: a bought charm is put on at once when a slot is free (one Enter: "buy or wear"); a larger vessel comes with its
+  new flame lit (st_combat, see below); the book away from a forge is read-only; when both sparks and cores are short the
+  reason names both.
 
 ---
 
@@ -243,38 +294,116 @@ table as `gear.json`), `gear_mods`, `gear_shell`, `gear_owns`, `gear_wears`, `ge
 **Owns:** `Core/st_lokum.{h,cpp}`, `native/tests/test_lokum.cpp`, `combat.json` section `lokum`,
 `native/sandbox/scripts/lokum_*.txt`.
 
-**Status:** stubs (architecture pass). Done already: `lokum_defaults` (with REWORK 15.13's candle hour 18:30 and ground
-lamps), `init_lokum`, `place_lokum`, `lokum_shell_top`, `lokum_holding_plate`, `hold_lokum`, a minimal
-`lokum_allies`, names, trace, `lokum_digest`; `parse_lokum`'s stub returns the defaults.
+**Status (2026-12-01, evening): done.** `st_lokum.cpp` no longer says STUB.
 
-**To do:**
-1. `parse_lokum` (the `lokum` member of combat.json only, its `candle_hour` "HH:MM" into `candle_hour_min`; a test
-   "Lokum defaults equal combat.json").
-2. `step_lokum`: follow 2 - 6 m behind at his walk, hurry beyond `hurry_from` (5 m/s), the hidden catch-up (out of the
-   view `[view_x0, view_x1]` and more than 16 m behind: placed `catch_up_offset` behind her, out of view when it can be,
-   at her next stop; never seen teleporting); walking on the terrain (`terrain_floor_below`, `terrain_sweep_x` with
-   `TerrainUser::Lokum`; the highest floor is NOT his: the floor under his own feet, code map surprise 11).
-3. The springboard: her feet coming down onto his shell's top from above faster than 2 m/s → `out.springboard`
-   (st_combat bounces her 2.6 m through `CombatAllies::springboard_bounce`); his shell's top as a pogo target
-   (`CombatAllies::shell_pogo`, `shell_top`). He is never a living target (REWORK 15.13).
-4. Q: within 12 m: withdraw 24 steps, then the slide (12.5 m/s from where he is, in her facing, up to 12 m or a wall:
-   `TerrainUser::Shell`), the hit box in `CombatAllies` (`shell_active`, `shell_box`, `shell_slide` id, damage and poise
-   from `ShellStats`), ground lamps it passes (ports at 0.45 m) lit with his candle (`apply_meeting`; append only a
-   `Kindle` event on the port to the step's strike events), buttons pressed, a weight plate stops it (`OnPlate`,
-   `plates_changed`) until Q; cooldown `ShellStats::cooldown_steps`.
-5. Gathering (`CombatAllies::gather` when no foe within 3 m of him; radius 6 m or `ShellStats::gather_radius`), the
-   golden shell (`golden_ready` when `golden_left == 0`; `lokum_after_combat` starts `shield_steps` when
-   `CombatOut::golden_used`), `lokum_view`.
-6. `native/sandbox/scripts/lokum_shell.txt` passes once builder 1 applies the flip (copy it to a `lokum_*.txt` of your
-   own and extend: the springboard, a plate, the golden shell).
+- **Data.** `parse_lokum` reads the `lokum` member of combat.json (`TuningReader`; `candle_hour` "HH:MM"; follow_near <=
+  follow_far <= hurry_from; boxes with a height), `lokum_tuning_diff`, `lokum_candle` (the chapter's lokum_hour or the
+  tuning's 18:30, kindled 0: the oldest flame), `add_ground_lamp` (REWORK 15.13: a lamp and one port 0.45 m up).
+- **Following (9).** He waits while she is within 6 m of him, walks at 1.1 m/s until 2 m from her beyond it, hurries at
+  5 m/s beyond 9 m until he is within 6 m; he keeps to his side of her and faces her; he walks on the floor under his
+  own feet (steps of 0.2 m, walls stop him, off an edge he falls; a fall with no floor below: lost, hidden).
+- **The never-seen catch-up.** Out of the camera's view (his shell `view_margin` beyond its edge) and more than 16 m
+  from her: Hidden (not drawn, no springboard, no gathering, Q does nothing). At her next stop (grounded and slower than
+  0.5 m/s for 30 steps) he is placed behind her on her floor: just out of view when a clear floor leads from there to her
+  (then he hurries in: a placement is never seen), else 3 m behind her, else at her feet.
+- **The springboard.** Her feet came down through his shell's top this step from above it, airborne, falling faster than
+  2 m/s, her box over his: `out.springboard` → the fight bounces her 2.6 m and gives back the double jump (and the air
+  dash, the sandbox's stand-in). A pogo on his shell (the fight's `shell_pogo`, `shell_top`) bounces the same 2.6 m.
+- **Q, the shell.** Within 12 m, grounded, cooldown over: he withdraws 24 steps, then the shell slides from where he is
+  in her facing at the press at 12.5 m/s, along its floor, up to 12 m or a wall (a lokum-only barrier stops it too); its
+  hit box is swept over the step (`CombatAllies::shell_box`, a new slide id each time: each foe once a slide); the fight
+  flips beetles and hits foes and the keeper by the shell's level (2 / 3 / 4 / 5, poise 3 - 6) and gives +10 energy a
+  hit. An **unlit** ground lamp it passes takes his candle's hour through the meeting rule (a lamp that refuses the hour
+  stays dark, a lit one keeps its own, a lamp post's high port is not his); the Kindle on the port is appended to the
+  step's strike events, so the fight saves her checkpoint (+2 flames once a life). Buttons it passes are pressed. On a
+  weight plate it stops on its middle and he stays, holding it (`plates_changed`, `lokum_holding_plate`) however far she
+  goes, until Q calls him back from anywhere. A stopped shell: he comes out in 24 steps. Cooldown by level 2.8 / 2.3 /
+  1.9 / 1.5 s from the press.
+- **Gathering.** While he is out of his shell (Follow, Hurry, Wait, on a plate) and no live foe (or a fighting keeper)
+  is within 3 m of him: sparks within 6 m (14 m with the magnet) are drawn to him.
+- **The golden shell.** Ready (`golden_ready`) whenever its cooldown is over, wherever he is (hidden too: it is his, not
+  his presence); the fight stops the blow; `lokum_after_combat` starts 25 / 22 / 19 / 16 s by level; GoldenUsed after the
+  gold flash's freeze, GoldenReady when it is over. He is never harmed and never a living target (15.13).
+- `lokum_view` (withdraw 0 .. 1, walk phase, the candle's trail in the slide, the gold flash, visible), trace, digest.
 
-**Tests to add:** `lokum_9_follows_2_to_6_m_behind`, `lokum_9_hurries_when_far`, `lokum_9_never_seen_teleporting`,
-`lokum_9_springboard_needs_2_m_s`, `lokum_9_shell_slides_12_m_or_to_a_wall`, `lokum_9_plate_holds_until_q`,
-`lokum_15_13_ground_lamp_takes_his_candle_hour`, `lokum_9_gathers_only_without_foes_near`,
-`lokum_9_golden_shell_cooldown`.
+**combat.json "lokum"** gains `step_up` 0.2, `gravity` 30, `lost_fall_speed` 60, `walk_stride` 0.36 (all [arch], named in
+its about); `view_margin` now reads "beyond the view's edge".
+
+**Tests (test_lokum.cpp, 21):** the design's numbers and the candle; defaults equal the file; bad data refused with
+nothing applied, a changed hour read, a missing key warned; placing; Q kept over a hit-stop; following at 1.1 m/s to 2 m
+and waiting within 6 m, on her other side after she passes him; hurrying at 5 m/s until 6 m; **the never-seen catch-up
+over 1700 steps of her running (one placement, he was hidden before it and is out of the camera's view after it, then he
+walks in to 2 - 6 m)**; the catch-up 3 m behind her when a wall bars the way in, and from her right when she faces left;
+the springboard (2.6 m, the double jump back), no bounce from a slow hop or a landing beside him; a pogo on his shell
+bounces 2.6 m, not 1.25; the shell's withdraw (24 steps), speed, 12 m in 116 steps, a wall, Q in the cooldown and beyond
+12 m, her facing left; the cooldown and the hit by each of the four levels, a beetle flipped, +10 energy, once a slide; a
+button, a plate held on its middle, the door open while held and shut when Q calls him back from 14 m off, a bridge
+there only while held; ground lamps (lit 18:30, refused, a lit one kept, a lamp post not his, her checkpoint, his
+candle unchanged, the chapter's hour, an unlit candle lights nothing); gathering within 6 m, not at 7, 14 m with the
+magnet, not with a foe within 3 m, not in his shell; the golden shell at levels 1 and 4 (stopped, 3000 / 1920 steps, the
+next blow not stopped, ready again); never a living target; the view; the seven scripts pass, repeat and equal their data.
+
+**Scripts:** `lokum_shell.txt` (the architect's: the wait is 120 steps, it was 60 — 24 to withdraw and 73 to slide the
+7.6 m to the beetle at the design's numbers; the expect is unchanged, an energy expect added), `lokum_springboard.txt`,
+`lokum_plate.txt`, `lokum_lamp.txt`, `lokum_follow.txt` (hidden, caught up out of view, walks in), `lokum_golden.txt`,
+`lokum_gather.txt`.
 
 **Log:**
-- (empty)
+- 2026-12-01 evening: implemented as above (readings in st_lokum.h's header comment). Requests for the integration:
+  pass the camera's view at the play plane as `LokumStepIn::view_x0 / view_x1` (else he is never hidden); on
+  `plates_changed` collapse or restore each plate's door or bridge segments (REWORK 15.25; the sandbox's `apply_plates`
+  is the pattern); place ground lamps with `add_ground_lamp`; build his candle with `lokum_candle(tuning, chapter's
+  lokum_hour)`.
+
+---
+
+## Builders 3 and 4: what else changed (the finishing pass, 2026-12-01 evening)
+
+- **The one red test (`combat_15_9_the_window_is_asked_every_step_and_ends_with_the_plants`).** The code was right
+  against ruling 15.9: on every step of st_strike's plant window (the press and 31 more) `step_combat` asks
+  `down_strike_now`, iron first, a pogo target from the pogo's startup on, and the window ends with neither. The test
+  was wrong: it lifted her to a fixed 3.2 m, and with the v1.0 body's apex hang (gravity x 0.42 while |vy| < 2.4 m/s)
+  she falls only 0.6 m in the whole window, so the crate never came into the 1.4 m box. The test now places the crate
+  from the body's own fall (it comes into the box on the 24th step: the bounce is on that step) and its "late" case four
+  steps after the window (no bounce, the strike idle).
+- **st_combat.cpp (builder 1's, two lines):** a larger vessel comes with its new flames lit (a vessel bought at the
+  forge gives its flame at once; a smaller one keeps what fits); the springboard does not bounce her a second time on a
+  step her pogo already bounced her off his shell.
+- **The sandbox (builder 1's, additions):** `door`, `bridge` (an id -> segment table, collapsed never erased), `button`,
+  `groundlamp`, `view`, and the gear at any time: `wallet`, `loot`, `buy`, `find`, `wear` (st_gear's rule), `takeoff`,
+  `forge`, `forgekey`; expects `fragments level:<line> owned:<c> worn:<c> refusal forge_open forge_selected forge_action
+  reach_add focus_steps parry_window spark_mult poise_mult dash_cooldown lokum_y lokum_visible lokum_cooldown
+  lokum_golden lokum_sparks plate_held:<i> button:<i> door_open:<i> lamp_hour:<i>`; `lokum <x>` lights his candle with
+  combat.json's 18:30 (REWORK 15.13; `candle off` for none); `charm` wears through st_gear; the digest folds Lokum's
+  plates, buttons and gathered sparks (only where there is a Lokum or a plate: the other scripts' digests are unchanged).
+- **05:17 Gölge Bekçisi's health 20 -> 300** (combat.json and st_boss.cpp `keeper_defaults`, the reason in
+  `keeper_framework.about`): the play check below. test_boss.cpp's mechanics tests run at the design's 20
+  (`boss_test::at_design_health`), its table expects 300; `keeper_golge_parry_lunge.txt` expects `keeper_health < 297`
+  (3 health gone, as `< 17` said at 20); `keeper_muhafiz_saatli.txt` also expects the guardian's core in the wallet.
+
+## Play check (05:17 Gölge Bekçisi, 2026-12-01 evening)
+
+A reactive player (`/tmp/play_check/bot.cpp`, built against the gcc20 core and sandbox objects) reads each step what a
+player sees (the keeper's beat and pose, the projectiles, her state) and chooses the keys; it writes the keys it played
+as a sandbox script, and `build/st_combat_sandbox /tmp/play_check/<player>_<seed>.txt` replays the same fight (same
+digest, with and without `--data`). Arena 0 - 40, gates at 6 and 34, keeper home 28, staff 1, vessel 1 (five flames),
+shell 1, no charms, no abilities.
+- **competent**: dashes through the keeper on the first halberd slash (16 steps before it), stands 4.3 m off and
+  strikes three or four steps before the rising slash (a parry), stands 6 m off for the lunge and strikes as its box
+  comes within reach (a parry: it kneels), runs 3.4 m from the leap's landing and jumps each shock wave, strikes the
+  orbs back (the up-slash for one coming from above), punishes recoveries and kneels with combos and the sun-crescent
+  wave, heals with focus when it can.
+- **naive**: walks up to the keeper and presses the strike whenever it can.
+
+| keeper health | competent (8 seeds) | naive (8 seeds) |
+|---|---|---|
+| 20 (the design) | wins in 8.7 - 11.2 s, never hurt; one parried lunge's kneel takes 13.5 - 18.75 of its 20 | **wins** in 7.4 - 8.4 s, hurt once or twice (her strikes meet nearly every halberd slash: parries; hits and parries fill the poise) |
+| 300 (now) | wins in 67.2 - 73.9 s (median 70.8), hurt 0 - 3 times, her light never out; 10 - 13 parries, 11 - 12 kneels; damage strike 111 - 130, waves 150 - 166, orbs sent back 3 - 38 | loses in 24.9 - 33.3 s, the keeper at 164 - 206 of 300 |
+
+Why the design's numbers miss: about 85 % of the damage is dealt in kneels (2.4 s at x1.25, combos and the waves the
+hits' energy pays for: +14 a hit, a wave 2.5 x for 33), and the lunge's parry fills the poise at once. Only the keeper's
+health was changed (no structure, no shared number). Not measured: keepers II - V and the guardians (their healths are
+probably short by the same economy: a play check each before they ship); a human will be slower than this player.
 
 ---
 
@@ -290,3 +419,22 @@ lamps), `init_lokum`, `place_lokum`, `lokum_shell_top`, `lokum_holding_plate`, `
   `light_out`, `keeper_golge`, `lokum_shell` fail as expected (stubs): they are the builders' targets.
 - Not run: the full `make test` (39 known red movement tests, another pass) and `native/demo` (does not compile yet,
   another agent); nothing Unreal-side.
+
+## Verification (builders 3 and 4, 2026-12-01 evening)
+
+Run in `/home/user/wt/combat/native` (2 jobs, `nice -n 10`):
+- `make combat-test CONFIG=<c>` for gcc20, gcc17, clang20, asan (clang ASan + UBSan), clang17 and libcxx: **144 tests,
+  0 failed** in each (30 combat, 30 foes, 37 boss, 26 gear, 21 lokum). Before this pass: 106 tests, 1 failed.
+- `make headers`: 50 core headers compile on their own. `python3 lint_core.py ../Sunturn/Source/Sunturn/Core`: 96
+  files, 0 findings. No `STUB` left in st_gear or st_lokum.
+- `build/st_combat_sandbox sandbox/scripts/<s>.txt`: all 24 scripts pass (exit 0); each run twice gives one digest, and
+  with `--data ../Sunturn/Content/Sunturn/Data` the same digest (the files equal the compiled defaults). The sandbox's
+  additions leave the digest of a script without a Lokum or a plate as it was; `crate_combo`'s moved with the wallet
+  (`gear_add_loot`, it passes now) and the three of 05:17 Gölge Bekçisi with its health; `lokum_shell` passes with its
+  wait at 120.
+- The play check's 16 scripts (`/tmp/play_check/<competent|naive>_<1-8>.txt`, regenerated by `sh /tmp/play_check/run.sh`)
+  replay to the reactive player's own digests; the defaults-equal-file tests fail when a price, a word or one of Lokum's
+  numbers is changed in a copy of the data (checked by hand with `ST_DATA_DIR`).
+- Not run: the full `make test` (the movement pass's known red tests), `native/demo` (the lab: not touched), anything
+  Unreal-side. The working copy's backup loop committed snapshots ("wip: pass Gameplay (snapshot n)") during the pass;
+  no git command was run by this pass.

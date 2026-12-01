@@ -24,6 +24,6 @@ run 1 X
 run 21 -
 run 1 X
 run 40 -
-expect keeper_health < 17
+expect keeper_health < 297      # 3 of its health or more gone (the play check of 2026-12-01 gave it 300; the design had 20: < 17)
 expect flames == 5
 mark punished

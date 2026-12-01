@@ -144,8 +144,8 @@ void catch_up(LokumState& s, const LokumTuning& t, const LokumStepIn& in, LokumO
     if (in.view_x0 > -unbounded && in.view_x1 < unbounded) {
         const float ex = behind < 0 ? in.view_x0 - t.view_margin - t.body.x1 : in.view_x1 + t.view_margin - t.body.x0;
         float fy = 0.0f;
-        // nearer than catch_up_behind, or he would be hidden again at once (a very wide view)
-        if (std::fabs(ex - her.pos.x) < t.catch_up_behind - 1.0f && floor_at(in.terrain, t, ex, her.pos.y, fy) &&
+        // nearer than catch_up_behind by the margin, or he would be hidden again at once (a very wide view)
+        if (std::fabs(ex - her.pos.x) < t.catch_up_behind - t.view_margin && floor_at(in.terrain, t, ex, her.pos.y, fy) &&
             walkable(t, in.terrain, ex, dest, fy)) {
             x = ex;
             y = fy;

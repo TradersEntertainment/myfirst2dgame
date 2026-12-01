@@ -611,8 +611,8 @@ ST_TEST(gear_text_is_turkish_first) {
     ST_EXPECT_STR(gear_text(b, ForgeLanguage::TurkishFirst), "Kapat \xC2\xB7 Close");
     ST_EXPECT_STR(gear_text(b, ForgeLanguage::English), "Close");
     ST_EXPECT_STR(gear_format("{n} / {max}", {{"n", "2"}, {"max", "5"}}), "2 / 5");
-    ST_EXPECT_STR(gear_number(1.4f, 2, true), "1,4");
-    ST_EXPECT_STR(gear_number(1.4f, 2, false), "1.4");
+    ST_EXPECT_STR(gear_number(static_cast<double>(1.4f), 2, true), "1,4");   // a float of the data, as the page writes it
+    ST_EXPECT_STR(gear_number(static_cast<double>(1.4f), 2, false), "1.4");
     ST_EXPECT_STR(gear_number(94.0 / 120.0, 2, true), "0,78");
     ST_EXPECT_STR(gear_number(22.0, 1, true), "22");
     ST_EXPECT_STR(gear_roman(2), "II");

@@ -64,6 +64,14 @@ Box2 box_union(const Box2& a, const Box2& b) {
 }
 
 // The keeper and a test double of her on a flat arena (floor y = 0, gates at x0 and x1).
+// 05:17 Golge Bekcisi at the design's health 20. The data's 300 comes from the play check of 2026-12-01 (combat.json
+// keeper_framework.about; builders 3 and 4): the tests of the framework's mechanics (phases at a fraction, the defeat,
+// a reflected orb's damage, the view's fractions) keep the design's arithmetic.
+KeeperDef at_design_health(KeeperDef d) {
+    if (d.id == "golge_bekcisi") d.health = 20.0f;
+    return d;
+}
+
 struct Duel {
     KeeperDef d;
     KeeperFramework fw = keeper_framework_defaults();
@@ -209,7 +217,7 @@ ST_TEST(boss_5_7_the_five_keepers_and_five_guardians) {
     ST_EXPECT_EQ(v.size(), 10u);
     const char* ids[] = {"golge_bekcisi",  "kizil_ruzgar",      "can_golgesi",   "cark_ustasi",  "gundondunun_golgesi",
                          "muhafiz_saatli", "muhafiz_kapadokya", "muhafiz_kyoto", "muhafiz_prag", "muhafiz_kuzey"};
-    const float health[] = {20.0f, 26.0f, 32.0f, 38.0f, 50.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f};
+    const float health[] = {300.0f, 26.0f, 32.0f, 38.0f, 50.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f};   // I: the play check's 300
     const float poise[] = {10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 6.0f, 7.0f, 8.0f, 9.0f, 10.0f};
     const KeeperIdea ideas[] = {KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies, KeeperIdea::Saws,
                                 KeeperIdea::Composite, KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies,
@@ -809,7 +817,7 @@ ST_TEST(boss_5_7_parry_poise_takes_the_heavy_hammer) {
 
 ST_TEST(boss_5_7_golge_orbs_in_phase_2) {
     const std::vector<KeeperDef> v = keeper_defaults();
-    Duel duel(boss_test::one_attack(v[0], 3));   // the shadow orbs only
+    Duel duel(boss_test::one_attack(boss_test::at_design_health(v[0]), 3));   // the shadow orbs only
     duel.her = Vec2{14.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
@@ -857,7 +865,7 @@ ST_TEST(boss_5_7_golge_orbs_in_phase_2) {
 
 ST_TEST(boss_5_7_orbs_struck_back_hit_for_3_and_2_poise) {
     const std::vector<KeeperDef> v = keeper_defaults();
-    Duel duel(v[0]);
+    Duel duel(boss_test::at_design_health(v[0]));
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
     // a reflected orb carries its kind's numbers back (st_foes projectile_reflect: reflected_damage / _poise)
@@ -978,7 +986,7 @@ ST_TEST(boss_5_7_poise_drains_after_2_5_s) {
 
 ST_TEST(boss_5_7_phase_change_is_invulnerable) {
     const std::vector<KeeperDef> v = keeper_defaults();
-    Duel duel(v[0]);
+    Duel duel(boss_test::at_design_health(v[0]));
     duel.her = Vec2{12.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
@@ -1010,7 +1018,7 @@ ST_TEST(boss_5_7_phase_change_is_invulnerable) {
 
 ST_TEST(boss_5_7_a_threshold_crossed_while_it_kneels_waits) {
     const std::vector<KeeperDef> v = keeper_defaults();
-    Duel duel(v[0]);
+    Duel duel(boss_test::at_design_health(v[0]));
     duel.her = Vec2{12.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Idle) > 0);
@@ -1036,7 +1044,7 @@ ST_TEST(boss_5_7_a_threshold_crossed_while_it_kneels_waits) {
 
 ST_TEST(boss_5_7_gates_rise_and_sink) {
     const std::vector<KeeperDef> v = keeper_defaults();
-    Duel duel(v[0]);
+    Duel duel(boss_test::at_design_health(v[0]));
     duel.begin(3);
     bool began = false;
     bool rising = false;
@@ -1106,7 +1114,7 @@ ST_TEST(boss_5_7_gates_rise_and_sink) {
 
 ST_TEST(boss_5_1_her_light_out_starts_the_fight_over) {
     const std::vector<KeeperDef> v = keeper_defaults();
-    Duel duel(v[0]);
+    Duel duel(boss_test::at_design_health(v[0]));
     duel.her = Vec2{16.0f, 0.0f};
     duel.begin();
     ST_EXPECT(duel.to_stage(KeeperStage::Attacking) > 0);
@@ -1739,7 +1747,7 @@ ST_TEST(boss_view_reports_health_and_poise_fractions) {
     k.health = 10.0f;
     k.poise = 5.0f;
     KeeperView view;
-    keeper_view(k, v[0], keeper_framework_defaults(), view);
+    keeper_view(k, boss_test::at_design_health(v[0]), keeper_framework_defaults(), view);
     ST_EXPECT(view.shown);
     ST_EXPECT_NEAR(view.health, 0.5f, 1e-6);
     ST_EXPECT_NEAR(view.poise, 0.5f, 1e-6);

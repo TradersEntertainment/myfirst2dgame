@@ -75,3 +75,5 @@ mark broken
 run 140 -
 expect keeper_stage == done
 mark gates_down
+# builders 3 and 4: the guardian's mainspring core reaches her wallet (st_gear gear_add_loot; builder 2's note)
+expect cores == 1
