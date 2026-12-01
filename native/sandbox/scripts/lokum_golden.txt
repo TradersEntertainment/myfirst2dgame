@@ -1,0 +1,16 @@
+# Builder 4 (REWORK 9): at her last flame a bed of spikes would put her light out: Lokum's shell flashes gold and the
+# blow is stopped; its 25 s cooldown starts (the shell's level 1), so the next blow puts her light out; she wakes with a
+# full vessel at her start (no lamp lit).
+seed 1
+arena 0 40
+start 4
+lokum 2
+hazard 8 30 0.3
+flames 1
+run 80 r                  # she reaches the spikes on step 79
+expect flames == 1
+expect act != light_out
+expect lokum_golden > 2900
+run 270 r                 # the next blow (step 209): her light goes out; she wakes (step 341)
+expect flames == 5
+expect lokum_golden > 2600

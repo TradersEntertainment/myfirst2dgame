@@ -1,0 +1,23 @@
+# Builder 3 (REWORK 8.1, 5.6): what she breaks in a fight goes into her wallet through gear_add_loot: an elder marked
+# with a fragment gives one mainspring fragment at once and its twelve sparks fly, settle and are gathered by walking
+# over them; three fragments make a core, and the forge takes what she gathered.
+seed 6
+arena 0 30
+start 4
+foe moth 4.3 2.0 elder fragment health 1
+run 1 UX                  # an up-slash under it
+run 40 -
+expect foes_alive == 0
+expect fragments == 1
+expect cores == 0
+run 60 l                  # the sparks flew both ways: she walks over them
+run 140 r
+run 20 -
+expect sparks >= 12
+loot 0 0 2                # two more fragments: a core
+expect fragments == 0
+expect cores == 1
+wallet 140 1 0
+buy staff
+expect refusal == none
+expect level:staff == 2

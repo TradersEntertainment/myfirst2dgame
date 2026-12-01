@@ -1,0 +1,19 @@
+# Builder 1's target (5.5, 5.6): meet the smoke crow's dive with a strike: a parry (no damage to her, +35 energy, a
+# 10-step freeze, the crow crashes and lies stunned 2.0 s taking x1.5 damage). The crow circles 4 - 6 m over her, throws
+# two feathers 0.25 s apart after a 0.4 s tell, dives 0.8 s later after a 0.5 s tell: find the step counts of the
+# waits with --trace (the crow's tell shows in the trace) and keep the expects, which are the design's.
+seed 9
+arena 0 30
+start 10
+foe crow 14 5
+# builder 1 (deviation, beyond the waits): the crow's two feathers come before its dive (5.6), aimed at her, so standing
+# still she is hit by them; she steps aside while they fly (run 40 r), then faces the crow (run 1 l) for the dive.
+run 200 -         # it notices her, circles; the feathers' tell begins at step 145, the first feather leaves at 193
+run 40 r          # aside: both feathers miss
+run 168 -         # the dive's tell (60 steps) aims at where she stands; the dive leaves at step 379
+run 1 l           # she faces it
+run 1 X           # her active box (steps 5 - 10 after the press) meets the dive: a parry
+run 40 -
+expect flames == 5
+expect energy >= 35
+expect foe_mode:0 == stunned
