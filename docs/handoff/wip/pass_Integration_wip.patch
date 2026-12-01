@@ -25211,10 +25211,10 @@ index 0000000..0971b44
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
 new file mode 100644
-index 0000000..dfa015b
+index 0000000..4fa5edd
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
-@@ -0,0 +1,1232 @@
+@@ -0,0 +1,1261 @@
 +// st_play_view.cpp - see st_play_view.h. What the shell draws of a combat chapter: foes and keepers as parts, projectiles,
 +// props, Lokum, slash arcs, rings, sparks of light, the HUD's numbers, the forge's lines and the help strip.
 +// Presentation only (std::sin / std::cos are fine here: nothing of this reaches a rule, a record or a digest).
@@ -25434,7 +25434,7 @@ index 0000000..dfa015b
 +    } else if (pose == "press") {
 +        k.arm_w = 60.0f; k.arm_o = 60.0f; k.lean = 20.0f; k.crouch = 0.10f;
 +    } else if (pose == "kneel") {
-+        k.arm_w = 5.0f; k.arm_o = 5.0f; k.lean = 28.0f; k.crouch = 0.30f; k.cloak = 0.2f;
++        k.arm_w = 40.0f; k.arm_o = 30.0f; k.lean = 28.0f; k.crouch = 0.30f; k.cloak = 0.2f;
 +    } else if (pose == "phase_change") {
 +        k.arm_w = 125.0f; k.arm_o = 125.0f; k.lean = -10.0f; k.cloak = 1.0f;
 +    } else if (pose == "walk") {
@@ -25737,15 +25737,39 @@ index 0000000..dfa015b
 +        key = lerp_key(pose_key(pose), pose_key("idle"), st::smoothstep(0.0f, 1.0f, k));
 +    }
 +    if (kv.kneeling && !copy) key = lerp_key(key, pose_key("kneel"), st::smoothstep(0.0f, 0.25f, kv.kneel));
-+    const float crouch = key.crouch * h;
-+    const st::Vec3 origin{feet.x, feet.y - crouch * scale, plane_z};
-+    const st::Vec3 hips{0.0f, 0.46f * h, 0.0f};
-+    const st::Vec3 neck{0.02f * h, 0.80f * h, 0.0f};
-+    const st::Vec3 sh_w{0.03f * h, 0.70f * h, -0.14f * h};   // the weapon arm on the camera's side
-+    const st::Vec3 sh_o{-0.02f * h, 0.70f * h, 0.14f * h};
-+    const st::Vec3 cloak{0.0f, 0.42f * h, 0.0f};
-+    const st::Vec3 tail{-0.12f * h, 0.45f * h, 0.0f};
-+    const Quat body = q_roll(-key.lean);
++    // its feet stay on the floor. With a cloak (its legs inside) the crouch squashes the cloak down from its top and
++    // lowers everything above it, and the lean bends the body at its hips; with no cloak the whole body squashes over
++    // its feet and leans from them, at half the lean (a whole figure tipped by the key's angle reads as falling)
++    const st::Vec3 origin{feet.x, feet.y, plane_z};
++    const std::int32_t slot = n - 1;
++    const bool legs = !keeper_parts[static_cast<std::size_t>(slot)][4].empty();
++    const float cloak_top = 0.42f * h;
++    const float squash = legs ? st::max_of(0.3f, (cloak_top - key.crouch * h) / cloak_top) : st::max_of(0.6f, 1.0f - key.crouch);
++    const float drop = legs ? cloak_top * (1.0f - squash) : 0.0f;
++    const float sy = legs ? 1.0f : squash;
++    const st::Vec3 hips{0.0f, (0.46f * h - drop) * sy, 0.0f};
++    const st::Vec3 neck{0.02f * h, (0.80f * h - drop) * sy, 0.0f};
++    const st::Vec3 sh_w{0.03f * h, (0.70f * h - drop) * sy, -0.14f * h};   // the weapon arm on the camera's side
++    const st::Vec3 sh_o{-0.02f * h, (0.70f * h - drop) * sy, 0.14f * h};
++    const st::Vec3 cloak{0.0f, cloak_top * squash, 0.0f};
++    const st::Vec3 tail{-0.12f * h, (0.45f * h - drop) * sy, 0.0f};
++    const st::Vec3 turn_at = legs ? hips : st::Vec3{0.0f, 0.0f, 0.0f};
++    const float lean = legs ? key.lean : 0.5f * key.lean;
++    const Quat body = q_roll(-lean);
++    // the weapon (it hangs to the floor at rest: the stand-in's reach below the shoulder, 0.62 of its height) swings
++    // forward, just clear of the floor, rather than into it when the crouch and the lean lower its shoulder (its angle
++    // from straight down, `net`, is then inside the cone that reaches the floor: it leaves the cone on the forward side)
++    float arm_w = key.arm_w;
++    {
++        const st::Vec3 rel{sh_w.x - turn_at.x, sh_w.y - turn_at.y, sh_w.z - turn_at.z};
++        const float shoulder_y = turn_at.y + rotate(body, rel).y;
++        const float reach = 0.62f * h;
++        const float net = arm_w - lean;
++        if (shoulder_y - reach * std::cos(net * rad) < 0.01f * h) {
++            const float need = std::acos(st::clamp_of((shoulder_y - 0.01f * h) / reach, -1.0f, 1.0f)) / rad;
++            arm_w = need + lean;
++        }
++    }
 +    // the clock-head spins in the lunge's tell (a full turn every 0.5 s, faster as it brightens); III's bell sways
 +    const float head = key.head > 0.0f ? key.head * static_cast<float>(clock % 60u) * 6.0f * (1.0f + kv.tell) : 0.0f;
 +    const std::int32_t base = copy ? 410 : 400;
@@ -25775,22 +25799,23 @@ index 0000000..dfa015b
 +        o.part(p);
 +    };
 +    const st::Vec3 one{1.0f, 1.0f, 1.0f};
-+    const auto& parts = keeper_parts[static_cast<std::size_t>(n - 1)];
-+    put(make_part(base + 0, parts[0], role, -1, origin, yaw, body, hips, hips, Quat{}, scale), one);
++    const auto& parts = keeper_parts[static_cast<std::size_t>(slot)];
++    put(make_part(base + 0, parts[0], role, -1, origin, yaw, body, turn_at, hips, Quat{}, scale), st::Vec3{1.0f, sy, 1.0f});
 +    if (n == 2) {
 +        // II: the tail sways under it; the sleeves are its arms
 +        const float sway = 12.0f * std::sin(static_cast<float>(clock) * 0.05f);
-+        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, hips, tail, q_roll(sway), scale), one);
++        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, turn_at, tail, q_roll(sway), scale), one);
 +    } else {
-+        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, hips, neck, q_pitch(head), scale), one);
++        put(make_part(base + 1, parts[1], role, -1, origin, yaw, body, turn_at, neck, q_pitch(head), scale), one);
 +    }
-+    put(make_part(base + 2, parts[2], role, -1, origin, yaw, body, hips, sh_w, q_roll(key.arm_w), scale), one);
-+    put(make_part(base + 3, parts[3], role, -1, origin, yaw, body, hips, sh_o, q_roll(key.arm_o), scale), one);
-+    if (!parts[4].empty()) {
-+        // the cloak opens by scaling it in x and z about its pivot (the parts spec), its hem swung by the lean
++    put(make_part(base + 2, parts[2], role, -1, origin, yaw, body, turn_at, sh_w, q_roll(arm_w), scale), one);
++    put(make_part(base + 3, parts[3], role, -1, origin, yaw, body, turn_at, sh_o, q_roll(key.arm_o), scale), one);
++    if (legs) {
++        // the cloak stays on its feet: it opens by scaling it in x and z about its pivot (the parts spec), squashes in y
++        // for the crouch, and its hem trails the lean a little
 +        const float open = 1.0f + 0.5f * key.cloak;
-+        put(make_part(base + 4, parts[4], role, -1, origin, yaw, body, hips, cloak, q_roll(0.5f * key.lean * key.cloak), scale),
-+            st::Vec3{open, 1.0f, open});
++        put(make_part(base + 4, parts[4], role, -1, origin, yaw, Quat{}, cloak, cloak, q_roll(-0.3f * key.lean * key.cloak), scale),
++            st::Vec3{open, squash, open});
 +    }
 +    if (!copy && kv.tell > 0.0f) {
 +        // its tell's light (the clock-head brightens; the longest tell the brightest): at its head
@@ -26323,7 +26348,10 @@ index 0000000..dfa015b
 +        hud.sparks_alpha = st::clamp01(left / 60.0f);
 +    }
 +    std::int32_t subject = -1;
-+    hud.prompt.interact = play.interact_now(body, &subject);
++    // the key's pill shows only when E would act: she stands and her light is not out (LabPlay's E has the same test,
++    // so a jump past a door does not flash it)
++    const bool can_interact = st::body_grounded(body) && play.her().act != st::HerAct::LightOut;
++    hud.prompt.interact = can_interact ? play.interact_now(body, &subject) : PlayInteract::None;
 +    hud.prompt.subject = subject;
 +    hud.prompt.at = st::Vec3{body.pos.x, body.pos.y + 2.05f, plane_z};
 +    if (hud.prompt.interact == PlayInteract::Ring) {
@@ -26338,7 +26366,8 @@ index 0000000..dfa015b
 +    }
 +    const PlayTownsperson& t = ch.townsperson;
 +    hud.prompt.forge = play.forge_lamp() >= 0 || (t.present && std::fabs(t.x - body.pos.x) <= t.talk_range && play.region_def(play.region()).seam.empty());
-+    hud.help_shown = clock < static_cast<std::uint32_t>(play_view_help_steps);
++    // the help strip in the first minute, but never over a keeper's bars or the forge's page
++    hud.help_shown = clock < static_cast<std::uint32_t>(play_view_help_steps) && !hud.keeper && !play.forge_open();
 +}
 +
 +}  // namespace view_detail
@@ -26449,10 +26478,10 @@ index 0000000..dfa015b
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h
 new file mode 100644
-index 0000000..428da4e
+index 0000000..273095c
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h
-@@ -0,0 +1,251 @@
+@@ -0,0 +1,254 @@
 +// st_play_view.h - what the shell draws of a combat chapter (the rework of 2026-12-01: docs/design/REWORK_2026_12.md 12
 +// and 16; the integration brief docs/handoff/briefs/rework_integration.md item 5; engineer B). Presentation only: no
 +// rule, record or digest reads it. The shell draws each list with a pattern it already has: parts as static meshes by
@@ -26473,10 +26502,12 @@ index 0000000..428da4e
 +//   * GLOWS only for light and flame (REWORK 12): sparks of light, embers, a tell's light, the fire columns, Lokum's
 +//     candle and its trail, the golden shell, her aura; at the lab's glow gain and ceiling;
 +//   * the HUD's numbers (her flames and their maximum, the sun energy, focus, the keeper's health and poise and name,
-+//     the spark count for 3 s after it changes, cores, fragments, the fade, what E and U would do here).
++//     the spark count for 3 s after it changes, cores, fragments, the fade, what E and U would do here: E's pill only
++//     while E would act, that is while she stands with her light not out, as LabPlay's E asks).
 +// - play_forge_lines(page, out): the forge page as the panel's lines, Turkish first and English under it.
 +// - play_help_lines(out): the help strip's lines (design 2's keys), Turkish first and English under it; drawn at the
-+//   bottom right for the first minute of a chapter (PlayHud::help_shown) and on the pause screen (ruling 22).
++//   bottom right for the first minute of a chapter (PlayHud::help_shown: never over a keeper's bars or the forge's
++//   page) and on the pause screen (ruling 22).
 +//
 +// Culling and caps: everything farther than the camera's half width (at 21:9, the widest screen) plus a margin from the
 +// camera's x is left out (counted in `culled`); a list that is full counts what it could not hold in `dropped` (never a
@@ -26493,7 +26524,8 @@ index 0000000..428da4e
 +// quaternion (x, y, z, w) in scene axes (yaw, then pitch, then roll in the part's frame), so a part posed about two
 +// axes at once needs no Euler composition in the shell.
 +//
-+// Portable C++17/20 (TECH_SPEC 4.1), like st_play.h. Tests: native/demo/test_play.cpp (view_*).
++// Portable C++17/20 (TECH_SPEC 4.1), like st_play.h. Tests: native/demo/test_combat_lab.cpp (view, view_fights); drafts
++// of it in the game's frame: native/demo/draw_play.py.
 +#pragma once
 +
 +#include <array>
@@ -26536,10 +26568,10 @@ index 0000000..428da4e
 +    PlayPartRole role = PlayPartRole::Foe;
 +    std::int32_t owner = -1;              // a foe's or a projectile's slot, a geometry row, -1 none
 +    st::Vec3 pos;                         // the part's pivot (its mesh's origin), scene metres
-+    float yaw_deg = 0.0f;                 // see the header: the shell's MakeRotation's angles
-+    float pitch_deg = 0.0f;
-+    float roll_deg = 0.0f;
-+    std::array<float, 4> rot = {0.0f, 0.0f, 0.0f, 1.0f};   // the same as a quaternion x, y, z, w (scene axes)
++    float yaw_deg = 0.0f;                 // its facing (the shell's MakeRotation's angles, see the header); a posed part
++    float pitch_deg = 0.0f;               // (a wing, a claw, a keeper's arm) is turned about more axes than these name:
++    float roll_deg = 0.0f;                // draw every part from `rot`
++    std::array<float, 4> rot = {0.0f, 0.0f, 0.0f, 1.0f};   // the whole rotation as a quaternion x, y, z, w (scene axes)
 +    st::Vec3 scale{1.0f, 1.0f, 1.0f};
 +    float flash = 0.0f;                   // 0 .. 1 the white-gold flash of a hit (an emissive add, ruling 30)
 +    float tint_r = 1.0f;                  // the elders' purple-gold, a guardian's own, the slash's level (linear)
@@ -26617,7 +26649,7 @@ index 0000000..428da4e
 +
 +// What E and U would do where she stands (the shell's prompts).
 +struct PlayPrompt {
-+    PlayInteract interact = PlayInteract::None;
++    PlayInteract interact = PlayInteract::None;   // what E would do now (None while she is off the ground or her light is out)
 +    std::int32_t subject = -1;
 +    st::Vec3 at;                          // where the pill hangs (scene metres)
 +    bool forge = false;                   // U opens the forge's page here (a lit lamp within reach, the townsperson)
@@ -26650,7 +26682,7 @@ index 0000000..428da4e
 +    std::int32_t fragments = 0;
 +    std::int32_t fragments_per_core = 3;
 +    PlayPrompt prompt;
-+    bool help_shown = false;              // the help strip (ruling 22: the first minute of a chapter)
++    bool help_shown = false;              // the help strip (ruling 22: the first minute of a chapter; not over the bars or the forge)
 +};
 +
 +struct PlayView {
@@ -27858,10 +27890,10 @@ index 0000000..1dfff62
 +verified: anything Unreal-side (nothing of this pass touches the shell); the fight's behaviour (stubs).
 diff --git a/docs/handoff/reports/integration__PROGRESS.md b/docs/handoff/reports/integration__PROGRESS.md
 new file mode 100644
-index 0000000..43a6e32
+index 0000000..cb0a6e8
 --- /dev/null
 +++ b/docs/handoff/reports/integration__PROGRESS.md
-@@ -0,0 +1,433 @@
+@@ -0,0 +1,548 @@
 +# The rework's integration — progress (started 2026-12-01)
 +
 +Brief: `docs/handoff/briefs/rework_integration.md`. Binding: `docs/design/REWORK_2026_12.md` (§15 and §17 win). Working
@@ -28295,6 +28327,121 @@ index 0000000..43a6e32
 +  where its move goes (the up-slash overhead, the pogo under her feet, combo 2 back low, combo 3 long and down). Ruling
 +  29: `LabBodyView::scale_x / scale_y` (about her feet): a hard landing 0.92 for 4 steps and back over 4, a take-off 1.06
 +  gone in 10, x widening by half of what y loses; the shell multiplies them into her 0.78 picture scale (the staff never).
++- **21:35** The combat test chapter (item 7): `Content/Sunturn/Data/probe_combat_lab.json`, written by
++  `native/demo/make_probe_combat_lab.py` (`make -C native/demo probe_combat_lab`; the lab suite fails when the file differs
++  from what the script writes). A white test rig like `probe_lab.json`, never a chapter of the game. The street (x 0 -
++  124, floor y 0): ground lamps (`lamp_start` 4 and `lamp_forge` 13 lit at 18:30, `lamp_1` 8, `lamp_2` 45, `lamp_3` 81
++  lit, `lamp_tower` 120: the chapter's end), the townsperson at 17 (the forge's second door), two seam houses (the
++  Clockmaker's House at 21: the dungeon; the Bakery at 30: a memory room), a moth (27), two beetles on patrol (30, 41.5),
++  a crow (55) and the marked elder moth (58) over a one-way balcony (47 - 61), two crates, the weight plate (34.5 - 35.5)
++  and its 7 m door at 38, the pit (66 - 78, 2.6 m deep) with the pogo chain's four bulbs over it and the Time Bridge (the
++  bell's), 05:17 Golge Bekcisi's arena (86 - 114). The memory dungeon (x 200 - 264): its door, a lamp, the turning gear
++  platform (a circle about (212, 3.4), 600 steps a turn), the guardian `muhafiz_saatli`'s arena (220 - 248) and the
++  Memory Bell at (256, 2.2) (Kor Atilmasi, one core, the Time Bridge). Lokum at 0.8 with his 18:30. Tests:
++  `native/demo/test_combat_lab.cpp` (new; `combat_lab_tests`, in every configuration of the lab suite).
++- **21:35** Its six records through the real loop (`FeelLab::step`), each played twice to the same text, the committed
++  file compared with what each configuration writes and replayed by `feel_tool` byte for byte (it loads their probe),
++  the digests pinned (`test_combat_lab.cpp` and `DIGEST_LAB_*` in `native/demo/Makefile`; `make -C native/demo
++  combat_lab_records` rewrites them):
++
++  | record | steps (s) | digest | what it shows |
++  |---|---:|---|---|
++  | foes | 12263 (102.2) | `12b9f61ab39320b8` | a competent scripted player (it sees each foe's next steps on a copy) lights `lamp_1` and breaks both moths, both beetles, the crow and the marked elder (its fragment); hurt 2, parried 3, a reflection, 12 sparks gathered, her light never out |
++  | keeper | 10706 (89.2) | `edfb2726b63c6292` | the play check's own competent player (`native/sandbox/play_check_players.h`, now shared) wins 05:17 Golge Bekcisi at staff level 1 with five flames: **the fight 82.2 s**, hurt once, 6 parries, 2 kneels; the tower lamp after it (the chapter's end) |
++  | lokum | 3332 (27.8) | `3843236d0bfed623` | his shell flips `beetle_1` and she breaks it on its back; the springboard bounces her; his shell on the plate holds the door open and she walks through |
++  | forge | 352 (2.9) | `ec66d89d7fe848a7` | U at the lit forge lamp: the staff's second level (60) and Kivilcim Miknatisi (90) bought, worn, taken off and worn again; U at the townsperson opens the same forge (50 sparks left) |
++  | death | 1837 (15.3) | `53ecae4ea9175513` | Lokum's golden shell stops one blow; then her light goes out and she wakes at `lamp_1`'s foot (x 8.0, the last lamp she lit) |
++  | dungeon | 8667 (72.2) | `28f46c662a41fde6` | E into the Clockmaker's House, past the turning platform, the guardian beaten by the competent player (**52.0 s**, hurt 6, her light never out), the Memory Bell rung (Kor Atilmasi for good, one core, the guardian's 25 sparks, the Time Bridge over the pit), back out through its door |
++
++  The old records replay unchanged in every configuration: the four lab records at `d7c27cca8c3a693b`,
++  `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`, the first combat record at `c43c834bfb2b6dff`.
++- **21:35** The keeper in the lab's loop against the sandbox: the same competent player, staff 1, five flames, seeds 1 -
++  8 (`combat_lab_tests explore_keeper_seeds`): won 8 of 8 in **74.2 - 91.0 s** (median 83.3 s; hurt 0 - 4 times, 3 - 7
++  parries, 1 - 2 kneels, her light never out), against the sandbox's 65.2 s median (above). Inside the brief's 60 - 120
++  s; above `DIRECTOR_NOTES.md` 69's 50 - 80 s for keeper I. The lab's hit-stop holds 3.6 - 4.8 s of each fight (the
++  sandbox has none); the other 14 s or so are not explained yet (not measured: the lab's strike timing and reach against
++  the sandbox's, the walk into the arena, Lokum). The guardian in the dungeon record: 52.0 s (69: 30 - 50; the sandbox's
++  median 46.9).
++- **21:50** The drafts (`native/demo/draw_play.py`, new: a committed record replayed by the lab's loop to chosen steps,
++  each frame dumped by `combat_lab_tests dump_view` and drawn in the game's frame, 1920 x 1080 from `FeelLab::project`;
++  parts as stand-in boxes named by their asset ids, the HUD as the shell is to draw it). What I saw and fixed:
++  - the keeper's stand-in rig tipped its whole body about its hips and sank its origin by the crouch: in a kneel its
++    cloak and its halberd went a metre into the floor. Now its feet stay on the floor: the crouch squashes the cloak from
++    its top and lowers what is above it, the lean bends the body at its hips (a keeper without a cloak squashes over its
++    feet and leans from them at half the angle), the cloak's hem trails the lean a little, and the weapon arm swings
++    forward rather than into the floor when the crouch lowers its shoulder (the stand-in's reach below the shoulder: 0.62
++    of its height); the kneel's arms 40 / 30 (were 5 / 5). `view_fights` checks every keeper part's pivot and the
++    halberd's foot above its feet in every frame of the keeper record;
++  - the help strip lay over the keeper's bars (and would over the forge's page): `help_shown` is now false while either
++    shows (checked in every frame of the keeper record);
++  - E's pill flashed over her mid-jump past a door: it now shows only when E would act (she stands, her light not out:
++    LabPlay's own test for E; checked in every frame of the keeper record);
++  - the draft drew only the help strip's Turkish lines: it draws each English line under its Turkish one (design 2).
++
++  The four moments kept (in my scratch folder; `draw_play.py <combat_lab_tests> <record> <steps> <dir>` draws them
++  again from the committed records): **foes 1300** (10.8 s: her strike landing on a beetle, the copper slash arc,
++  the hit's sparks along the blow, the beetle's flash, four flames of five, the help strip); **keeper 6000** (50.0 s:
++  05:17 Golge Bekcisi kneeling with its poise broken, its halberd lowered to the floor ahead of it, her third combo
++  blow at its head, its name and bars at the bottom centre, no help strip); **lokum 3140** (26.2 s: Lokum on the weight
++  plate with his candle, the door open beyond, the help strip in both languages); **forge 120** (1.0 s: the forge's page:
++  Atolye / The Forge, the wallet, the slots, the staff's next level greyed for the core it lacks, the charms and where
++  the unfound ones are found, the selection's bar).
++
++### For engineer C (the view's contract: `Shell/Demo/st_play_view.h`)
++
++- **When:** every frame of a combat chapter, after `lab.step(...)`: `stdemo::play_view(lab, view)` into one kept
++  `PlayView` (fixed arrays: 320 parts, 256 glows, 8 lights, 2 slashes, 8 rings); draw none of it while `view.on` is
++  false. Log `view.dropped` when it is not 0 (never a silent cap); `view.culled` is what lay beyond the camera.
++- **Parts** (`view.parts`): the dynamics map at `play_view_dynamic_base + id` (30000+); a static mesh by `asset`
++  (design 16's ids: until a generated piece is imported, the shell's stand-in shape and one log line per missing id);
++  location `100 (x, -z, y)` of `pos` (the part's pivot); rotation **from `rot`** (a quaternion in scene axes: in Unreal
++  `(x, -z, y, w)`), not from the three angles (a posed part turns about more axes than they name); `scale` multiplies
++  the mesh's own size; `flash` 0 - 1 the hit's white-gold emissive add; `tint_r/g/b` mixed in by `tint`; `fade` 1 - 0
++  (a keeper gathering out of the stopped time, breaking into light; a slash's last steps). The slash (`pk_fx_slash_arc`,
++  id 600) and the rings (`pk_fx_shock_ring`, 610+) are parts too; `view.slashes` / `view.rings` carry what their
++  materials need (the arc's age of its 14 steps, the staff level's colour, whether it landed; a ring's radius and fade).
++- **Glows** (`view.glows`): glow quads at `play_view_glow_base + id` (26000+): `size` (and `height` for a line),
++  `angle_deg` (a streak), colour x `intensity` (already at the lab's gain and ceiling). **The lab's own glows** now carry
++  `lab_glow_id_base` (20000) + index, so the shell's existing `600 + G.id` puts them at 20600+ (clear of its hand-picked
++  690 - 1451); nothing in the shell needs to change for that.
++- **Lights** (`view.lights`): point lights at `play_view_light_base + id` (5400+), `candela`, `radius`.
++- **Lokum** (`view.lokum`): his pose (walk, wait, withdrawn, sliding, on a plate), feet, facing, `withdraw`, the walk
++  cycle, the slide's spin, the golden shell's flash; his part `pk_lokum_tortoise` (id 430) is in `parts`, his candle and
++  its trail in `glows`.
++- **HUD** (`view.hud`): flames of `max_flames` and the energy bar top left; `focus`, `aura`, `kneel`, `slow`; `fade`
++  (the screen to black when her light goes out); the keeper's or guardian's bars (`keeper_health`, `keeper_poise`) and
++  its name Turkish · English at the bottom centre while `keeper`; the spark count while `sparks_shown` at
++  `sparks_alpha` (3 s after it changes); cores and fragments; `prompt`: E's pill (`interact`: talk, enter, room, leave,
++  **ring**; `at` in scene metres; only while E would act) and `forge` (U opens the forge here); `help_shown`: draw
++  `play_help_lines(...)` at the bottom right (each verb's Turkish line, its English under it).
++- **The forge's page:** while `lab.play().forge_open()`, `play_forge_lines(lab.play().forge(), lines)`: a role a line
++  (title, wallet, slots, row, the selected row, detail, reason), Turkish first and English under it, `can_act` for
++  greying a row.
++- **Her figure:** the new `PoseKind`s (ruling 31: hurt, focus, light out, up-slash, pogo, combo 2 and 3, the wave, the
++  parry) come through `read_pose_kind` as before; `LabBodyView::scale_x / scale_y` (ruling 29) multiply into her picture
++  scale about her feet (never the staff).
++- **The bell:** `PlayInteract::Ring` (the pill hangs at the bell), `report().bell_rung` (the region: its sound and words;
++  the gear changed, so save it) and `report().bell_waits` (rung before its guardian fell: it only sings).
++- **The lab's world view** now culls beyond the camera's half width at 21:9 plus 8 m (`LabWorldView::culled`) and counts
++  what a full list could not hold (`parts_dropped`, `glows_dropped`, `lights_dropped`); its moving parts' ids are
++  stable (`lab_part_id_base` 40000 + ...); a tool that wants the whole strip calls `set_view_cull(false)`.
++- No new Unreal name came from me (no `docs/ue_api_facts.json` entry): all of the above is portable lab code.
++
++### What is left or weak (engineer B)
++
++- **Every part is a stand-in rig.** The pivots are the parts specs' fractions (keeper I's is the only keeper spec;
++  the foes' are theirs) applied to each kind's size in the game; the real pivots come with the generated pieces'
++  sidecars. Keepers II - IV have no cloak part, so they lean from their feet at half the angle; the weapon's reach
++  (0.62 of the height) is a guess until the halberd's piece exists. The drafts draw boxes, not the meshes or the light.
++- **The keeper in the lab's loop is slower than in the sandbox** (median about 83 s against 65 s, same player and
++  seeds); inside the brief's 60 - 120 s, above 69's 50 - 80 s. The hit-stop explains about 4 s of the 18; the rest is
++  not explained. If 69's band is to hold in the game's own loop, the keeper's health wants measuring there, not in
++  the sandbox. The guardian in the dungeon record took 52.0 s (one seed; 69: 30 - 50).
++- **The help strip in both languages is tall** (11 verbs, two lines each: about a third of the screen's height at the
++  right, over the way she walks in the first minute). The shell may want two columns or a smaller face; the director may
++  want it shorter.
++- The play check's remaining edges (above): the Prag guardian on its band's edge, the North's guardian beating the
++  competent player once in 8, the Kapadokya guardian falling to the masher 3 times in 24 on the robustness seeds.
 diff --git a/native/INTEGRATION_NOTES.md b/native/INTEGRATION_NOTES.md
 index 19cad37..8f081c6 100644
 --- a/native/INTEGRATION_NOTES.md
@@ -28454,7 +28601,7 @@ index 9c1eec6..75d6e50 100644
  # Linux gate builds the working tree (CORE_SRC is a wildcard) while the owner's PC builds the
  # commit. Before any commit or push that names a PC round:
 diff --git a/native/demo/Makefile b/native/demo/Makefile
-index 850345d..f5f3498 100644
+index 850345d..09ed7d0 100644
 --- a/native/demo/Makefile
 +++ b/native/demo/Makefile
 @@ -75,11 +75,31 @@ DIGEST_A := d7c27cca8c3a693b
@@ -28495,7 +28642,7 @@ index 850345d..f5f3498 100644
  asan_LDFLAGS := -fsanitize=address,undefined
  
 -.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
-+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
++.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean $(foreach c,$(CONFIGS),run-$(c))
  .DEFAULT_GOAL := all
  
  define CONFIG_RULES
@@ -28529,7 +28676,7 @@ index 850345d..f5f3498 100644
  	@$(BUILD)/$(1)/demo_tests --data $(DATA) > $(BUILD)/$(1)/test.log 2>&1 || \
  	  (cat $(BUILD)/$(1)/test.log; echo "*** demo tests FAILED in configuration $(1)"; exit 1)
  	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
-@@ -297,19 +332,31 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
+@@ -297,19 +332,52 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
  	@$(BUILD)/$(1)/wear_tests --data $(DATA) --repo $(REPO) --test-rest $(BODY_REST) > $(BUILD)/$(1)/wear_test.log 2>&1 || \
  	  (cat $(BUILD)/$(1)/wear_test.log; echo "*** body stage 2 tests FAILED in configuration $(1)"; exit 1)
  	@tail -n 1 $(BUILD)/$(1)/wear_test.log | sed 's/^/        [$(1)] body stage 2 (the figure the game wears, Data\/body.json): /'
@@ -28544,6 +28691,27 @@ index 850345d..f5f3498 100644
 +	@$(BUILD)/$(1)/feel_tool replay $(PLAY_RECORD) --data . > $(BUILD)/$(1)/play_replay.log 2>&1 || \
 +	  (cat $(BUILD)/$(1)/play_replay.log; echo "*** the committed first combat record does not replay in configuration $(1)"; exit 1)
 +	@echo "        [$(1)] first combat record: identical to native/demo/play_first_record.txt (digest $(DIGEST_PLAY_FIRST)); feel_tool loads its probe and replays it byte for byte"
++	@$(BUILD)/$(1)/combat_lab_tests --data $(DATA) --records $(BUILD)/$(1) > $(BUILD)/$(1)/combat_lab_test.log 2>&1 || \
++	  (cat $(BUILD)/$(1)/combat_lab_test.log; echo "*** the combat test chapter's tests (engineer B) FAILED in configuration $(1)"; exit 1)
++	@grep "  record \|  keeper: " $(BUILD)/$(1)/combat_lab_test.log | sed 's/^  /        [$(1)] combat lab /'
++	@tail -n 1 $(BUILD)/$(1)/combat_lab_test.log | sed 's/^/        [$(1)] /'
++	@grep -q "record foes: .*digest $(DIGEST_LAB_FOES)" $(BUILD)/$(1)/combat_lab_test.log && \
++	  grep -q "record keeper: .*digest $(DIGEST_LAB_KEEPER)" $(BUILD)/$(1)/combat_lab_test.log && \
++	  grep -q "record lokum: .*digest $(DIGEST_LAB_LOKUM)" $(BUILD)/$(1)/combat_lab_test.log && \
++	  grep -q "record forge: .*digest $(DIGEST_LAB_FORGE)" $(BUILD)/$(1)/combat_lab_test.log && \
++	  grep -q "record death: .*digest $(DIGEST_LAB_DEATH)" $(BUILD)/$(1)/combat_lab_test.log && \
++	  grep -q "record dungeon: .*digest $(DIGEST_LAB_DUNGEON)" $(BUILD)/$(1)/combat_lab_test.log || \
++	  (echo "*** a combat lab record's digest in configuration $(1) is not the one DIGEST_LAB_* pins (native/demo/Makefile)"; exit 1)
++	@for r in $(COMBAT_LAB_RECORDS); do \
++	  cmp -s $(BUILD)/$(1)/combat_lab_$$$$r""_replay.txt $(DATA)/combat_lab_$$$$r""_replay.txt || \
++	    { diff $(DATA)/combat_lab_$$$$r""_replay.txt $(BUILD)/$(1)/combat_lab_$$$$r""_replay.txt | head -n 20; \
++	      echo "*** the combat lab record '$$$$r' of $(1) differs from Content/Sunturn/Data/combat_lab_$$$$r""_replay.txt (make -C native/demo combat_lab_records)"; exit 1; }; \
++	  $(BUILD)/$(1)/feel_tool replay $(DATA)/combat_lab_$$$$r""_replay.txt --data $(DATA) > $(BUILD)/$(1)/combat_lab_replay_$$$$r.log 2>&1 || \
++	    { cat $(BUILD)/$(1)/combat_lab_replay_$$$$r.log; echo "*** the committed combat lab record '$$$$r' does not replay in configuration $(1)"; exit 1; }; \
++	done
++	@echo "        [$(1)] combat lab records ($(COMBAT_LAB_RECORDS)): identical to Content/Sunturn/Data/combat_lab_*_replay.txt; feel_tool loads their probe and replays each byte for byte"
++	@cd $(REPO) && $(PY) native/demo/make_probe_combat_lab.py --check > /dev/null || \
++	  (echo "*** Content/Sunturn/Data/probe_combat_lab.json differs from what native/demo/make_probe_combat_lab.py writes (make -C native/demo probe_combat_lab)"; exit 1)
  
  -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
           $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
@@ -28551,7 +28719,7 @@ index 850345d..f5f3498 100644
           $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
           $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
 -         $(BUILD)/$(1)/tools/feel_tool_feel.d
-+         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d
++         $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d $(BUILD)/$(1)/tools/test_combat_lab.d
  endef
  
  $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
@@ -28559,17 +28727,25 @@ index 850345d..f5f3498 100644
  all: $(foreach c,$(CONFIGS),$(BUILD)/$(c)/demo_tests $(BUILD)/$(c)/demo_tool $(BUILD)/$(c)/replay_tests $(BUILD)/$(c)/rumble_tests \
 -     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests)
 +     $(BUILD)/$(c)/feel_tests $(BUILD)/$(c)/feel_tool $(BUILD)/$(c)/feel_b_tests $(BUILD)/$(c)/body_tests $(BUILD)/$(c)/wear_tests \
-+     $(BUILD)/$(c)/play_tests)
++     $(BUILD)/$(c)/play_tests $(BUILD)/$(c)/combat_lab_tests)
  
  lint:
  	@python3 $(REPO)/native/lint_core.py $(DEMO_DIR)
-@@ -342,6 +389,10 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
+@@ -342,6 +410,18 @@ feel_playthrough: $(BUILD)/gcc20/feel_tool
  	@$(BUILD)/gcc20/feel_tool play-breath --data $(DATA) --record $(FEEL_REPLAY_BREATH) > feel_playthrough_breath.txt
  	@echo "wrote native/demo/feel_playthrough_breath.txt and Sunturn/Content/Sunturn/Data/feel_playthrough_breath_replay.txt (pass M)"
  
 +play_record: $(BUILD)/gcc20/play_tests
 +	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record
 +	@echo "wrote native/demo/play_first_record.txt and probe_play_test.json (the first combat record and the probe it names)"
++
++# the combat test chapter (engineer B): its probe from its generator, and its six records (gcc20)
++probe_combat_lab:
++	@cd $(REPO) && $(PY) native/demo/make_probe_combat_lab.py
++
++combat_lab_records: $(BUILD)/gcc20/combat_lab_tests
++	@$(BUILD)/gcc20/combat_lab_tests --data $(DATA) --records $(DATA) record_ > /dev/null || true
++	@echo "wrote Content/Sunturn/Data/combat_lab_{$(shell echo $(COMBAT_LAB_RECORDS) | tr ' ' ',')}_replay.txt (pin their digests: test_combat_lab.cpp and DIGEST_LAB_* here)"
 +
  probe_lab: $(BUILD)/gcc20/feel_tool
  	@$(BUILD)/gcc20/feel_tool probe-json --backdrop $(BACKDROP) --strip $(STRIP_CARDS) --kit $(KIT) > $(FEEL_PROBE)
@@ -28586,6 +28762,385 @@ index 7a88326..5ec04fd 100644
  | `draw_feel.py` | the side-view diagrams of phase A (`make feel_previews` -> `previews/feel_lab/`): `strip.png` the strip with its collision; `arcs.png` the running jump of each jump-length choice (keys 3 / 4 / 5) and a running tap; `landings.png` the landing classes on the strip's real drops; `route.png` the route of the play-through. The brief's "capsules" diagram belongs to phase B (the director's decision 8, 2026-11-27): for phase A this set is complete, nothing is missing |
  
  ## The replay record
+diff --git a/native/demo/draw_play.py b/native/demo/draw_play.py
+new file mode 100644
+index 0000000..f6bc6fc
+--- /dev/null
++++ b/native/demo/draw_play.py
+@@ -0,0 +1,373 @@
++#!/usr/bin/env python3
++"""draw_play.py - drafts of a combat chapter in the game's frame (the integration's engineer B, 2026-12-01): a committed
++record of the combat test chapter (Content/Sunturn/Data/combat_lab_<name>_replay.txt) replayed by the lab's real loop to
++chosen steps, and each frame drawn as the engine camera sees it (1920 x 1080, the lab's camera: FeelLab::project's
++projection), from the lab's own data only:
++
++  - the chapter's statics (probe_combat_lab.json "statics": the floor, the ledges, the walls) as their front faces;
++  - her figure (the lab's pose parts) as boxes in the body's tint, the lab's glows (lamp flames, her pole's flame, dust);
++  - the fight's view (Shell/Demo/st_play_view.h): every PART as the box of its asset's size (a stand-in: the generated
++    pieces do not exist yet; the box is turned by the part's own rotation and named by its asset id), the slash arc in
++    its staff level's tint, the rings, the fight's glows (sparks of light, embers, the candle), and the HUD as the shell
++    is to draw it (her flames and the energy bar top left, the keeper's health and poise bars at the bottom centre, the
++    spark count for 3 s after it changes, E's prompt, the forge's panel, the help strip).
++
++A sketch of what the shell must draw and where, NOT a lighting prediction.
++
++  /opt/sunturn/venv/bin/python native/demo/draw_play.py <combat_lab_tests> <record> <steps a,b,...> <out dir> [--name n,n,...]
++
++writes <out dir>/<record>_<step>.png (or the given names).
++"""
++import json
++import math
++import os
++import subprocess
++import sys
++
++from PIL import Image, ImageDraw, ImageFilter, ImageFont
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = os.path.dirname(os.path.dirname(HERE))
++DATA = os.path.join(REPO, 'Sunturn', 'Content', 'Sunturn', 'Data')
++W, H = 1920, 1080
++
++
++def font(size, bold=False):
++    name = 'DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf'
++    path = os.path.join('/usr/share/fonts/truetype/dejavu', name)
++    return ImageFont.truetype(path, size) if os.path.exists(path) else ImageFont.load_default()
++
++
++F12, F14, F16, F18, F22, F26 = font(12), font(14), font(16), font(18), font(22, True), font(26, True)
++
++# the boxes of the assets (metres, in the part's own frame about its pivot: x toward its head, y up, z away from the
++# camera): the effects' and props' from their sidecars' sizes, the creatures' from the parts specs' sizes (stand-ins)
++BOXES = {
++    'pk_foe_moth_body': ((-0.18, 0.20), (-0.08, 0.08), (-0.05, 0.05)),
++    'pk_foe_moth_wing_l': ((-0.14, 0.12), (-0.01, 0.01), (0.0, 0.34)),
++    'pk_foe_moth_wing_r': ((-0.14, 0.12), (-0.01, 0.01), (-0.34, 0.0)),
++    'pk_foe_beetle_body': ((-0.48, 0.34), (-0.20, 0.20), (-0.26, 0.26)),
++    'pk_foe_beetle_claw_l': ((0.0, 0.40), (-0.06, 0.06), (-0.03, 0.07)),
++    'pk_foe_beetle_claw_r': ((0.0, 0.40), (-0.06, 0.06), (-0.07, 0.03)),
++    'pk_foe_beetle_legs_l': ((-0.32, 0.30), (-0.29, 0.0), (0.0, 0.14)),
++    'pk_foe_beetle_legs_r': ((-0.32, 0.30), (-0.29, 0.0), (-0.14, 0.0)),
++    'pk_foe_crow_body': ((-0.36, 0.28), (-0.11, 0.11), (-0.08, 0.08)),
++    'pk_foe_crow_wing_l': ((-0.22, 0.16), (-0.01, 0.01), (0.0, 0.53)),
++    'pk_foe_crow_wing_r': ((-0.22, 0.16), (-0.01, 0.01), (-0.53, 0.0)),
++    'pk_foe_crow_head': ((-0.02, 0.20), (-0.07, 0.10), (-0.06, 0.06)),
++    'pk_lokum_tortoise': ((-0.36, 0.36), (0.0, 0.46), (-0.30, 0.30)),
++    'pk_prop_arena_gate': ((-0.60, 0.60), (0.0, 4.50), (-0.125, 0.125)),
++    'pk_prop_ground_lamp': ((-0.17, 0.17), (0.0, 0.79), (-0.17, 0.17)),
++    'pk_prop_crate': ((-0.385, 0.385), (0.0, 0.76), (-0.385, 0.385)),
++    'pk_prop_weight_plate': ((-0.60, 0.60), (0.0, 0.08), (-0.60, 0.60)),
++    'pk_prop_plate_door': ((-0.155, 0.155), (0.0, 2.99), (-0.62, 0.62)),
++    'pk_prop_pogo_bulb': ((-0.11, 0.11), (-1.43, 0.0), (-0.10, 0.10)),
++    'pk_prop_gear_platform': ((-1.19, 1.19), (-0.32, 0.0), (-1.19, 1.19)),
++    'pk_fx_ember': ((-0.055, 0.055), (-0.04, 0.04), (-0.045, 0.045)),
++    'pk_fx_feather': ((-0.225, 0.225), (-0.045, 0.045), (-0.015, 0.015)),
++    'pk_fx_smoke_orb': ((-0.24, 0.24), (-0.25, 0.25), (-0.24, 0.24)),
++    'pk_fx_spanner': ((-0.24, 0.24), (-0.05, 0.05), (-0.01, 0.01)),
++    'pk_fx_saw_wheel': ((-0.70, 0.70), (-0.70, 0.70), (-0.05, 0.05)),
++    'pk_fx_shock_ring': ((-1.0, 1.0), (0.0, 0.06), (-1.0, 1.0)),
++    'pk_fx_sun_crescent': ((-0.31, 0.31), (0.0, 1.20), (-0.045, 0.045)),
++}
++KEEPER_H = 3.63
++
++
++def keeper_box(asset):
++    """keeper1's parts about their pivots (fractions of its height: st_play_view.cpp's rig)"""
++    h = KEEPER_H
++    part = asset.split('_', 2)[-1]
++    if part == 'body':
++        # the torso and the upper cloak above the cloak's top (0.42 h): its pivot at the hips (0.46 h)
++        return ((-0.13 * h, 0.13 * h), (-0.04 * h, 0.36 * h), (-0.11 * h, 0.11 * h))
++    if part in ('head', 'tail'):
++        return ((-0.07 * h, 0.07 * h), (0.0, 0.16 * h), (-0.07 * h, 0.07 * h))
++    if part in ('arm_r', 'sleeve_r', 'arm_saw'):
++        return ((-0.03 * h, 0.03 * h), (-0.62 * h, 0.03 * h), (-0.03 * h, 0.03 * h))   # the arm and its halberd
++    if part in ('arm_l', 'sleeve_l', 'arm_hammer'):
++        return ((-0.03 * h, 0.03 * h), (-0.36 * h, 0.03 * h), (-0.03 * h, 0.03 * h))
++    if part == 'cloak':
++        return ((-0.16 * h, 0.16 * h), (-0.42 * h, 0.0), (-0.14 * h, 0.14 * h))
++    return ((-0.2, 0.2), (-0.2, 0.2), (-0.2, 0.2))
++
++
++def qrot(q, v):
++    x, y, z, w = q
++    vx, vy, vz = v
++    # v' = q v q*
++    ix = w * vx + y * vz - z * vy
++    iy = w * vy + z * vx - x * vz
++    iz = w * vz + x * vy - y * vx
++    iw = -x * vx - y * vy - z * vz
++    return (ix * w + iw * -x + iy * -z - iz * -y,
++            iy * w + iw * -y + iz * -x - ix * -z,
++            iz * w + iw * -z + ix * -y - iy * -x)
++
++
++class Camera:
++    def __init__(self, c):
++        self.c = c['pos']
++        t = c['target']
++        fw = [t[i] - self.c[i] for i in range(3)]
++        n = math.sqrt(sum(a * a for a in fw))
++        self.fw = [a / n for a in fw]
++        r = [self.fw[2], 0.0, -self.fw[0]]
++        rl = math.sqrt(r[0] * r[0] + r[2] * r[2])
++        self.r = [a / rl for a in r]
++        f, r = self.fw, self.r
++        self.u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]
++        self.th = math.tan(0.5 * c['fov_v'] * math.pi / 180.0)
++
++    def p(self, v):
++        d = [v[i] - self.c[i] for i in range(3)]
++        zc = sum(d[i] * self.fw[i] for i in range(3))
++        if zc < 0.01:
++            return None
++        xc = sum(d[i] * self.r[i] for i in range(3))
++        yc = sum(d[i] * self.u[i] for i in range(3))
++        return (960.0 + xc / (zc * self.th * 16.0 / 9.0) * 960.0, 540.0 - yc / (zc * self.th) * 540.0)
++
++    def scale_at(self, v):
++        """pixels per metre at the point's depth"""
++        d = [v[i] - self.c[i] for i in range(3)]
++        zc = sum(d[i] * self.fw[i] for i in range(3))
++        return 540.0 / (zc * self.th) if zc > 0.01 else 0.0
++
++
++def hull(pts):
++    pts = sorted(set(pts))
++    if len(pts) <= 2:
++        return pts
++
++    def cross(o, a, b):
++        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
++    lo, hi = [], []
++    for p in pts:
++        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
++            lo.pop()
++        lo.append(p)
++    for p in reversed(pts):
++        while len(hi) >= 2 and cross(hi[-2], hi[-1], p) <= 0:
++            hi.pop()
++        hi.append(p)
++    return lo[:-1] + hi[:-1]
++
++
++def hexrgb(h):
++    h = h.lstrip('#')
++    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
++
++
++def draw_frame(fr, probe, out_path, title):
++    cam = Camera(fr['camera'])
++    img = Image.new('RGB', (W, H))
++    # dusk: a plain gradient (the cards are not drawn: a test rig)
++    px = img.load()
++    for y in range(H):
++        k = y / H
++        col = (int(58 + 50 * k), int(52 + 40 * k), int(70 + 22 * k))
++        for x in range(W):
++            px[x, y] = col
++    d = ImageDraw.Draw(img, 'RGBA')
++    # the statics' front faces
++    for s in probe.get('statics', []):
++        x, y, z = s['pos']
++        sx, sy, sz = s['scale']
++        zf = z - 0.5 * sz
++        corners = [cam.p((x - sx / 2, y, zf)), cam.p((x + sx / 2, y, zf)), cam.p((x + sx / 2, y + sy, zf)), cam.p((x - sx / 2, y + sy, zf))]
++        if None in corners:
++            continue
++        d.polygon(corners, fill=hexrgb(s.get('tint', '#555555')) + (255,))
++        top = [cam.p((x - sx / 2, y + sy, zf)), cam.p((x + sx / 2, y + sy, zf)), cam.p((x + sx / 2, y + sy, z + 0.5 * sz)),
++               cam.p((x - sx / 2, y + sy, z + 0.5 * sz))]
++        if None not in top:
++            d.polygon(top, fill=(120, 112, 100, 255))
++    # glows go on a layer of their own, added (they are light)
++    glow = Image.new('RGB', (W, H))
++    gd = ImageDraw.Draw(glow)
++
++    def add_glow(g, gain=1.0):
++        c = cam.p(g['pos'])
++        if c is None:
++            return
++        ppm = cam.scale_at(g['pos'])
++        rx = max(1.0, 0.5 * g['size'] * ppm)
++        ry = max(1.0, 0.5 * (g['height'] if g['height'] > 0 else g['size']) * ppm)
++        lv = min(1.0, g['i'] * gain)
++        col = tuple(int(255 * min(1.0, ch * lv)) for ch in g['rgb'])
++        if g.get('angle', 0.0):
++            a = math.radians(g['angle'])
++            dx, dy = math.cos(a) * rx, -math.sin(a) * rx
++            gd.line([(c[0] - dx, c[1] - dy), (c[0] + dx, c[1] + dy)], fill=col, width=max(1, int(2 * ry)))
++        else:
++            gd.ellipse([c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry], fill=col)
++    for g in fr['lab_glows']:
++        add_glow(g, 0.9)
++    for g in fr['view']['glows']:
++        add_glow(g, 0.9)
++    glow = glow.filter(ImageFilter.GaussianBlur(4))
++    # the parts (stand-in boxes turned by their rotation, named)
++    labels = []
++    for p in sorted(fr['view']['parts'], key=lambda q: -q['pos'][2]):
++        a = p['asset']
++        if a == 'pk_fx_slash_arc':
++            continue
++        box = BOXES.get(a) or (keeper_box(a) if a.startswith('pk_keeper') else ((-0.2, 0.2), (-0.2, 0.2), (-0.2, 0.2)))
++        s = p['scale']
++        pts = []
++        for xi in box[0]:
++            for yi in box[1]:
++                for zi in box[2]:
++                    v = qrot(p['rot'], (xi * s[0], yi * s[1], zi * s[2]))
++                    q = cam.p((p['pos'][0] + v[0], p['pos'][1] + v[1], p['pos'][2] + v[2]))
++                    if q is not None:
++                        pts.append((round(q[0], 1), round(q[1], 1)))
++        poly = hull(pts)
++        if len(poly) < 3:
++            continue
++        role = p['role']
++        base = {'foe': (150, 146, 138), 'keeper': (96, 92, 104), 'keeper_copy': (48, 52, 74), 'projectile': (170, 120, 80),
++                'gate': (70, 70, 74), 'prop': (150, 120, 84), 'lokum': (110, 128, 96), 'ring': (240, 200, 120)}.get(role, (140, 140, 140))
++        t = p['tint']
++        col = tuple(int(base[i] * (1 - t[3]) + 255 * t[i] * t[3]) for i in range(3))
++        if p['flash'] > 0:
++            col = tuple(int(c + (255 - c) * p['flash']) for c in col)
++        alpha = int(255 * max(0.15, min(1.0, p['fade'])))
++        d.polygon(poly, fill=col + (alpha,), outline=(30, 28, 26, 255))
++        if role in ('foe', 'keeper', 'gate', 'lokum') and a.endswith(('_body', '_gate', '_tortoise')):
++            cx = sum(q[0] for q in poly) / len(poly)
++            cy = min(q[1] for q in poly)
++            labels.append((cx, cy - 18, a.replace('pk_', '')))
++    # her figure (the lab's pose parts: boxes in the play plane)
++    for part in fr['her']['parts']:
++        bx, by, bz = part['base']
++        sx, sy, sz = part['size']
++        a = math.radians(part['roll'])
++        ux, uy = -math.sin(a), math.cos(a)
++        rx, ry = math.cos(a), math.sin(a)
++        cs = [(bx - rx * sx / 2, by - ry * sx / 2), (bx + rx * sx / 2, by + ry * sx / 2),
++              (bx + rx * sx / 2 + ux * sy, by + ry * sx / 2 + uy * sy), (bx - rx * sx / 2 + ux * sy, by - ry * sx / 2 + uy * sy)]
++        q = [cam.p((c[0], c[1], bz)) for c in cs]
++        if None in q:
++            continue
++        tint = [(236, 230, 220), (214, 208, 198), (127, 135, 145), (139, 111, 78), (200, 160, 80), (207, 201, 189), (94, 90, 85),
++                (233, 238, 240), (154, 120, 64), (142, 140, 143), (74, 66, 58), (146, 43, 47)][min(part['tint'], 11)]
++        d.polygon(q, fill=tint + (255,))
++    # the slash arc (its tint, fading over its 14 steps)
++    for sl in fr['view']['slashes']:
++        r = 1.75 * sl['scale']
++        n = 24
++        pts = []
++        half = 36.0
++        for i in range(n + 1):
++            ang = math.radians(sl['angle'] - half + 2 * half * i / n)
++            pts.append(cam.p((sl['centre'][0] + r * math.cos(ang), sl['centre'][1] + r * math.sin(ang), sl['centre'][2])))
++        pts = [q for q in pts if q is not None]
++        fade = 1.0 - sl['age'] / max(1, sl['steps'])
++        col = tuple(int(255 * min(1.0, c * 1.4)) for c in sl['rgb'])
++        if len(pts) > 1:
++            d.line(pts, fill=col + (int(255 * max(0.3, fade)),), width=9)
++            d.line(pts, fill=(255, 250, 235, int(200 * max(0.3, fade))), width=3)
++    for rg in fr['view']['rings']:
++        c = cam.p(rg['at'])
++        if c is None:
++            continue
++        rr = rg['radius'] * cam.scale_at(rg['at'])
++        d.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], outline=(255, 220, 140, int(255 * rg['fade'])), width=4)
++    # compose the light
++    img = Image.composite(img, img, Image.new('L', (W, H), 255))
++    base = img.load()
++    gl = glow.load()
++    for y in range(0, H):
++        for x in range(0, W):
++            g = gl[x, y]
++            if g != (0, 0, 0):
++                b = base[x, y]
++                base[x, y] = (min(255, b[0] + g[0]), min(255, b[1] + g[1]), min(255, b[2] + g[2]))
++    d = ImageDraw.Draw(img, 'RGBA')
++    for (x, y, t) in labels:
++        d.text((x - 4 * len(t), y), t, fill=(250, 246, 236, 230), font=F14)
++    # ---- the HUD (as the shell is to draw it: ruling 22) ----
++    h = fr['view']['hud']
++    for i in range(h['max_flames']):
++        x0 = 40 + i * 34
++        lit = i < h['flames']
++        d.ellipse([x0, 36, x0 + 22, 64], fill=((255, 170, 70, 255) if lit else (70, 60, 56, 200)), outline=(40, 30, 24, 255))
++        if lit:
++            d.ellipse([x0 + 6, 46, x0 + 16, 62], fill=(255, 236, 190, 255))
++    d.rectangle([40, 76, 40 + 220, 84], fill=(30, 28, 26, 200))
++    d.rectangle([40, 76, 40 + int(220 * h['energy']), 84], fill=(255, 214, 120, 255))
++    if h['sparks_shown']:
++        d.text((1700, 36), '%d kıvılcım · sparks' % h['sparks'], fill=(255, 226, 160, 255), font=F18)
++    if h['keeper']:
++        x0, w0 = 560, 800
++        d.text((x0, 952), '%s · %s' % (h['keeper_name_tr'], h['keeper_name_en']), fill=(240, 232, 220, 255), font=F18)
++        d.rectangle([x0, 980, x0 + w0, 996], fill=(20, 18, 18, 220))
++        d.rectangle([x0, 980, x0 + int(w0 * h['keeper_health']), 996], fill=(214, 206, 196, 255))
++        d.rectangle([x0, 1002, x0 + w0, 1008], fill=(20, 18, 18, 220))
++        d.rectangle([x0, 1002, x0 + int(w0 * h['keeper_poise']), 1008], fill=(228, 186, 76, 255))
++    if h['prompt'] != 'none':
++        c = cam.p(h['prompt_at'])
++        if c is not None:
++            word = {'talk': 'E Konuş · Talk', 'enter': 'E Gir · Enter', 'room': 'E Gir · Enter', 'leave': 'E Çık · Leave',
++                    'ring': 'E Çal · Ring'}.get(h['prompt'], h['prompt'])
++            d.rounded_rectangle([c[0] - 80, c[1] - 16, c[0] + 80, c[1] + 16], 10, fill=(20, 18, 16, 190))
++            d.text((c[0] - 70, c[1] - 11), word, fill=(255, 240, 210, 255), font=F16)
++    if h['fade'] > 0:
++        d.rectangle([0, 0, W, H], fill=(12, 8, 6, int(255 * h['fade'])))
++    if fr['view']['forge']:
++        d.rounded_rectangle([600, 150, 1320, 930], 16, fill=(24, 20, 18, 236), outline=(200, 160, 80, 255), width=2)
++        y = 172
++        for ln in fr['view']['forge']:
++            role = ln['role']
++            fnt = F22 if role == 0 else (F18 if role in (3, 4) else F14)
++            col = (255, 214, 120, 255) if role == 4 else ((240, 232, 220, 255) if ln['can'] else (170, 160, 150, 255))
++            if role == 4:
++                d.rectangle([612, y - 2, 1308, y + 22], fill=(80, 62, 30, 200))
++            d.text((630 if role not in (5,) else 660, y), ln['tr'], fill=col, font=fnt)
++            y += 22 if role not in (0,) else 30
++            if ln['en'] and role in (0, 3, 4):
++                d.text((630, y), ln['en'], fill=(190, 182, 170, 255), font=F14)
++                y += 18
++            if y > 910:
++                break
++    if fr['view']['help']:
++        # design 2's one layout: each verb's Turkish line, its English under it (dimmer)
++        y = 1080 - 31 * len(fr['view']['help']) - 20
++        d.rounded_rectangle([1300, y - 10, 1905, 1072], 10, fill=(16, 14, 12, 170))
++        for ln in fr['view']['help']:
++            d.text((1312, y), ln['tr'], fill=(236, 228, 214, 255), font=F14)
++            d.text((1330, y + 15), ln['en'], fill=(168, 160, 148, 255), font=F12)
++            y += 31
++    # the draft's own caption (not the HUD)
++    d.text((40, 1040), title, fill=(255, 255, 255, 200), font=F16)
++    img.save(out_path)
++
++
++def main(argv):
++    if len(argv) < 4:
++        print(__doc__)
++        return 2
++    tool, record, steps, out_dir = argv[:4]
++    names = argv[argv.index('--name') + 1].split(',') if '--name' in argv else None
++    os.makedirs(out_dir, exist_ok=True)
++    dump = os.path.join(out_dir, '%s_dump.json' % record)
++    r = subprocess.run([tool, 'dump_view', record, steps, dump, DATA], capture_output=True, text=True)
++    if r.returncode != 0:
++        print(r.stdout, r.stderr)
++        return 1
++    frames = json.load(open(dump, encoding='utf-8'))['frames']
++    probe = json.load(open(os.path.join(DATA, 'probe_combat_lab.json'), encoding='utf-8'))
++    for i, fr in enumerate(frames):
++        name = names[i] if names and i < len(names) else '%s_%d' % (record, fr['step'])
++        path = os.path.join(out_dir, name + '.png')
++        title = 'draft: combat_lab_%s, step %d (%.1f s) - parts are stand-in boxes named by their asset ids; pose %s; culled %d, dropped %d' % (
++            record, fr['step'], fr['step'] / 120.0, fr['her']['pose'], fr['view']['culled'], fr['view']['dropped'])
++        draw_frame(fr, probe, path, title)
++        print('wrote ' + path)
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main(sys.argv[1:]))
 diff --git a/native/demo/feel_tool.cpp b/native/demo/feel_tool.cpp
 index ef1c771..87e7fa7 100644
 --- a/native/demo/feel_tool.cpp
@@ -29311,10 +29866,10 @@ index 0000000..2cf4439
 +}
 diff --git a/native/demo/test_combat_lab.cpp b/native/demo/test_combat_lab.cpp
 new file mode 100644
-index 0000000..3a697a5
+index 0000000..8412901
 --- /dev/null
 +++ b/native/demo/test_combat_lab.cpp
-@@ -0,0 +1,1373 @@
+@@ -0,0 +1,1548 @@
 +// test_combat_lab.cpp - the rework's combat test chapter (Content/Sunturn/Data/probe_combat_lab.json, written by
 +// native/demo/make_probe_combat_lab.py) played through the feel lab's real loop (FeelLab::step: the body, the strike, the
 +// fight, Lokum, the breath, the feedback), the integration brief's item 7 (engineer B, 2026-12-01):
@@ -29504,6 +30059,7 @@ index 0000000..3a697a5
 +    std::int32_t elders_killed = 0;
 +    std::int32_t woke = 0;
 +    std::int32_t frozen = 0;
++    std::int32_t frozen_in_fight = 0;     // hit-stop steps between the keeper's beginning and its defeat
 +    std::int32_t steps = 0;
 +    std::int32_t keeper_began = -1;       // the step its fight began (from the watch's first step)
 +    std::int32_t keeper_beaten = -1;
@@ -29535,6 +30091,7 @@ index 0000000..3a697a5
 +    ++w.steps;
 +    const stdemo::PlayStepReport& r = lab.play().report();
 +    if (r.frozen) ++w.frozen;
++    if (r.frozen && w.keeper_began >= 0 && w.keeper_beaten < 0) ++w.frozen_in_fight;
 +    if (r.woke) ++w.woke;
 +    if (r.bell_rung >= 0 && w.bell_rung < 0) w.bell_rung = w.steps;
 +    if (r.forge_action == st::ForgeAction::Bought) ++w.forge_bought;
@@ -30531,7 +31088,7 @@ index 0000000..3a697a5
 +    const Watch& w = a.w;
 +    s.expect(w.count(st::CombatEventKind::GoldenShell) >= 1, "Lokum's golden shell stops the blow that would put her light out");
 +    s.expect(w.count(st::CombatEventKind::LightOut) == 1 && w.woke == 1 && std::fabs(a.woke_x - 8.0f) < 0.6f,
-+             "her light out once; she wakes at lamp_1's foot (x " + f1(a.woke_x) + ")");
++             "her light out once; she wakes at lamp_1's foot (x " + f1(static_cast<double>(a.woke_x)) + ")");
 +    check_record(s, "death", a, b, digest_death);
 +}
 +
@@ -30570,18 +31127,39 @@ index 0000000..3a697a5
 +    std::int32_t most_parts = 0;
 +    std::int32_t most_glows = 0;
 +    std::int32_t dropped = 0;
++    std::int32_t sunk = 0;
++    std::int32_t help_over_bars = 0;
++    std::int32_t pill_in_air = 0;
 +    stdemo::PlayView v;
++    st::CombatView cv;
 +    while (!rp.finished()) {
 +        rp.step(lab, nullptr);
 +        stdemo::play_view(lab, v);
++        st::combat_view(lab.play().world(), lab.play().her(), lab.play().data(), lab.play().mods(), cv);
 +        most_parts = st::max_of(most_parts, v.part_count);
 +        most_glows = st::max_of(most_glows, v.glow_count);
 +        dropped += v.dropped;
++        help_over_bars += v.hud.keeper && v.hud.help_shown ? 1 : 0;
++        pill_in_air += v.hud.prompt.interact != stdemo::PlayInteract::None && !st::body_grounded(lab.body()) ? 1 : 0;
 +        std::int32_t kp = 0;
 +        for (std::int32_t i = 0; i < v.part_count; ++i) {
 +            const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
-+            kp += p.asset.substr(0, 11) == "pk_keeper1_" ? 1 : 0;
++            const bool keeper = p.asset.substr(0, 11) == "pk_keeper1_";
++            kp += keeper ? 1 : 0;
 +            gates = gates || p.asset == "pk_prop_arena_gate";
++            // its parts stand on its feet: the crouch squashes the cloak and bends it at the hips, never sinks it
++            const bool its = keeper && cv.keeper.shown && p.role == stdemo::PlayPartRole::Keeper;
++            const float floor_y = cv.keeper.feet.y + (p.asset == "pk_keeper1_body" ? 0.25f : -0.01f);
++            sunk += its && p.pos.y < floor_y ? 1 : 0;
++            if (its && p.asset == "pk_keeper1_arm_r") {
++                // the halberd's foot (the stand-in's reach: 0.62 of its 3.63 m below the shoulder) above the floor:
++                // the y of rot * (0, -reach, 0) is -reach * (1 - 2 (x^2 + z^2))
++                const float x = p.rot[0];
++                const float z = p.rot[2];
++                const float down = -0.62f * 3.63f * p.scale.y;
++                const float foot_y = p.pos.y + down * (1.0f - 2.0f * (x * x + z * z));
++                sunk += foot_y < cv.keeper.feet.y - 0.05f ? 1 : 0;
++            }
 +        }
 +        keeper_parts = keeper_parts || kp == 5;
 +        bars = bars || (v.hud.keeper && v.hud.keeper_health > 0.0f && v.hud.keeper_health < 1.0f && v.hud.keeper_name_tr == "05:17 G\xC3\xB6lge Bek\xC3\xA7isi");
@@ -30591,7 +31169,10 @@ index 0000000..3a697a5
 +        }
 +    }
 +    s.expect(keeper_parts && gates, "05:17 Golge Bekcisi as its five parts (pk_keeper1_*), the arena's gates risen");
++    s.expect(sunk == 0, "its parts stand on its feet in every frame (" + st::fmt_int(sunk) + " below)");
 +    s.expect(bars, "its health and name on the HUD while its fight is on");
++    s.expect(help_over_bars == 0 && pill_in_air == 0, "the help strip never over its bars (" + st::fmt_int(help_over_bars) +
++                                                          "); E's pill only while she stands (" + st::fmt_int(pill_in_air) + " frames)");
 +    s.expect(slash, "her slash: copper at staff level 1, 0 - 14 steps old");
 +    s.expect(dropped == 0 && most_parts < stdemo::play_view_max_parts && most_glows < stdemo::play_view_max_glows,
 +             "nothing dropped (the most parts in a frame " + st::fmt_int(most_parts) + ", glows " + st::fmt_int(most_glows) + ")");
@@ -30603,10 +31184,158 @@ index 0000000..3a697a5
 +    s.expect(ids && wv.glows_dropped == 0 && wv.parts_dropped == 0 && wv.lights_dropped == 0, "the lab's view: ids in their block, nothing dropped");
 +}
 +
++// ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
++// the lab's world view and the fight's view written as JSON (the draft draws them in the game's frame) ----
++
++std::string num(float v) { return st::fmt_fixed(static_cast<double>(v), 4); }
++std::string v3(st::Vec3 p) { return "[" + num(p.x) + ", " + num(p.y) + ", " + num(p.z) + "]"; }
++std::string quoted(std::string_view s) {
++    std::string o = "\"";
++    for (const char c : s) {
++        if (c == '"' || c == '\\') o += '\\';
++        o += c;
++    }
++    return o + "\"";
++}
++
++std::string frame_json(const FeelLab& lab, std::int32_t at) {
++    std::string j = "{\"step\": " + st::fmt_int(at);
++    const stdemo::LabCameraView& cam = lab.camera();
++    j += ", \"camera\": {\"pos\": " + v3(cam.pos) + ", \"target\": " + v3(cam.target) + ", \"fov_v\": " + num(cam.fov_v) +
++         ", \"distance\": " + num(cam.distance) + "}";
++    j += ", \"her\": {\"feet\": [" + num(lab.body().pos.x) + ", " + num(lab.body().pos.y) + "], \"facing\": " + st::fmt_int(lab.body().facing) +
++         ", \"pose\": " + quoted(stdemo::pose_kind_name(lab.pose().kind)) + ", \"parts\": [";
++    const stdemo::LabPose& pose = lab.pose();
++    for (std::int32_t i = 0; i < pose.count; ++i) {
++        const stdemo::LabPart& p = pose.parts[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"shape\": " + st::fmt_int(static_cast<std::int32_t>(p.shape)) + ", \"tint\": " +
++             st::fmt_int(static_cast<std::int32_t>(p.tint)) + ", \"base\": " + v3(p.base) + ", \"size\": " + v3(p.size) + ", \"roll\": " + num(p.roll_deg) + "}";
++    }
++    j += "]}";
++    stdemo::LabWorldView wv;
++    lab.world_view(wv);
++    j += ", \"lab_glows\": [";
++    for (std::int32_t i = 0; i < wv.glow_count; ++i) {
++        const stdemo::LabGlow& g = wv.glows[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"pos\": " + v3(g.pos) + ", \"size\": " + num(g.size) + ", \"height\": " + num(g.height) +
++             ", \"angle\": " + num(g.angle_deg) + ", \"rgb\": [" + num(g.r) + ", " + num(g.g) + ", " + num(g.b) + "], \"i\": " + num(g.intensity) + "}";
++    }
++    j += "], \"lab_parts\": [";
++    for (std::int32_t i = 0; i < wv.part_count; ++i) {
++        const stdemo::LabPart& p = wv.parts[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"base\": " + v3(p.base) + ", \"size\": " + v3(p.size) + ", \"roll\": " + num(p.roll_deg) +
++             ", \"shape\": " + st::fmt_int(static_cast<std::int32_t>(p.shape)) + "}";
++    }
++    stdemo::PlayView v;
++    stdemo::play_view(lab, v);
++    j += "], \"view\": {\"culled\": " + st::fmt_int(v.culled) + ", \"dropped\": " + st::fmt_int(v.dropped) + ", \"parts\": [";
++    for (std::int32_t i = 0; i < v.part_count; ++i) {
++        const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"id\": " + st::fmt_int(p.id) + ", \"asset\": " + quoted(p.asset) + ", \"role\": " +
++             quoted(stdemo::play_part_role_name(p.role)) + ", \"pos\": " + v3(p.pos) + ", \"rot\": [" + num(p.rot[0]) + ", " + num(p.rot[1]) + ", " +
++             num(p.rot[2]) + ", " + num(p.rot[3]) + "], \"scale\": " + v3(p.scale) + ", \"fade\": " + num(p.fade) + ", \"flash\": " + num(p.flash) +
++             ", \"tint\": [" + num(p.tint_r) + ", " + num(p.tint_g) + ", " + num(p.tint_b) + ", " + num(p.tint) + "]}";
++    }
++    j += "], \"glows\": [";
++    for (std::int32_t i = 0; i < v.glow_count; ++i) {
++        const stdemo::PlayGlow& g = v.glows[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"pos\": " + v3(g.pos) + ", \"size\": " + num(g.size) + ", \"height\": " + num(g.height) +
++             ", \"angle\": " + num(g.angle_deg) + ", \"rgb\": [" + num(g.r) + ", " + num(g.g) + ", " + num(g.b) + "], \"i\": " + num(g.intensity) + "}";
++    }
++    j += "], \"slashes\": [";
++    for (std::int32_t i = 0; i < v.slash_count; ++i) {
++        const stdemo::PlaySlash& s = v.slashes[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"centre\": " + v3(s.centre) + ", \"angle\": " + num(s.angle_deg) + ", \"mirrored\": " +
++             (s.mirrored ? "true" : "false") + ", \"age\": " + st::fmt_int(s.age) + ", \"steps\": " + st::fmt_int(s.steps) + ", \"scale\": " +
++             num(s.scale) + ", \"rgb\": [" + num(s.r) + ", " + num(s.g) + ", " + num(s.b) + "], \"move\": " +
++             quoted(st::strike_move_name(s.move)) + "}";
++    }
++    j += "], \"rings\": [";
++    for (std::int32_t i = 0; i < v.ring_count; ++i) {
++        const stdemo::PlayRing& r = v.rings[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"at\": " + v3(r.at) + ", \"radius\": " + num(r.radius) + ", \"fade\": " + num(r.fade) + "}";
++    }
++    const stdemo::PlayHud& h = v.hud;
++    j += "], \"lokum\": {\"shown\": " + std::string(v.lokum.shown ? "true" : "false") + ", \"pose\": " + quoted(stdemo::play_lokum_pose_name(v.lokum.pose)) +
++         ", \"feet\": [" + num(v.lokum.feet.x) + ", " + num(v.lokum.feet.y) + "]}";
++    j += ", \"hud\": {\"flames\": " + st::fmt_int(h.flames) + ", \"max_flames\": " + st::fmt_int(h.max_flames) + ", \"energy\": " + num(h.energy) +
++         ", \"focus\": " + num(h.focus) + ", \"fade\": " + num(h.fade) + ", \"keeper\": " + (h.keeper ? "true" : "false") + ", \"keeper_health\": " +
++         num(h.keeper_health) + ", \"keeper_poise\": " + num(h.keeper_poise) + ", \"keeper_name_tr\": " + quoted(h.keeper_name_tr) +
++         ", \"keeper_name_en\": " + quoted(h.keeper_name_en) + ", \"sparks\": " + st::fmt_int(h.sparks) + ", \"sparks_shown\": " +
++         (h.sparks_shown ? "true" : "false") + ", \"cores\": " + st::fmt_int(h.cores) + ", \"fragments\": " + st::fmt_int(h.fragments) +
++         ", \"prompt\": " + quoted(stdemo::play_interact_name(h.prompt.interact)) + ", \"prompt_at\": " + v3(h.prompt.at) + ", \"forge_prompt\": " +
++         (h.prompt.forge ? "true" : "false") + ", \"help_shown\": " + (h.help_shown ? "true" : "false") + "}";
++    j += ", \"forge\": [";
++    std::vector<stdemo::PlayLine> lines;
++    stdemo::play_forge_lines(lab.play().forge(), lines);
++    for (std::size_t i = 0; i < lines.size(); ++i) {
++        j += std::string(i > 0 ? ", " : "") + "{\"role\": " + st::fmt_int(static_cast<std::int32_t>(lines[i].role)) + ", \"tr\": " + quoted(lines[i].tr) +
++             ", \"en\": " + quoted(lines[i].en) + ", \"can\": " + (lines[i].can_act ? "true" : "false") + "}";
++    }
++    j += "], \"help\": [";
++    std::vector<stdemo::PlayLine> help;
++    if (h.help_shown) stdemo::play_help_lines(help);
++    for (std::size_t i = 0; i < help.size(); ++i) {
++        j += std::string(i > 0 ? ", " : "") + "{\"tr\": " + quoted(help[i].tr) + ", \"en\": " + quoted(help[i].en) + "}";
++    }
++    j += "]}}";
++    return j;
++}
++
++// dump_view <record> <steps a,b,...> <out.json> <data dir>: the committed Content/Sunturn/Data/combat_lab_<record>_replay.txt
++// replayed to those steps (steps counted from the replay's first).
++bool dump_view(const std::string& record, const std::string& steps_list, const std::string& out_path) {
++    std::string text;
++    if (!read_file(g_data_dir + "/combat_lab_" + record + "_replay.txt", text)) return false;
++    stdemo::FeelRecord r;
++    stdemo::ReplayError err;
++    if (!stdemo::parse_feel_record(text, r, err)) return false;
++    std::vector<std::int32_t> at;
++    std::size_t pos = 0;
++    while (pos < steps_list.size()) {
++        const std::size_t comma = steps_list.find(',', pos);
++        const std::string part = steps_list.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
++        std::int32_t v = 0;
++        for (const char c : part) {
++            if (c >= '0' && c <= '9') v = v * 10 + (c - '0');
++        }
++        at.push_back(v);
++        if (comma == std::string::npos) break;
++        pos = comma + 1;
++    }
++    FeelLab lab;
++    make_lab(lab, st::Vec2{2.0f, 0.0f}, st::Gear{});
++    stdemo::FeelReplay rp;
++    std::string why;
++    if (!rp.begin(r, lab, 0.0f, why)) return false;
++    std::string j = "{\"record\": " + quoted(record) + ", \"frames\": [";
++    std::int32_t n = 0;
++    std::size_t next = 0;
++    bool first = true;
++    while (!rp.finished() && next < at.size()) {
++        rp.step(lab, nullptr);
++        ++n;
++        while (next < at.size() && at[next] == n) {
++            j += std::string(first ? "" : ",\n") + frame_json(lab, n);
++            first = false;
++            ++next;
++        }
++    }
++    j += "]}\n";
++    return write_file(out_path, j);
++}
++
 +}  // namespace
 +
 +int main(int argc, char** argv) {
 +    std::string filter;
++    if (argc >= 6 && std::string_view(argv[1]) == "dump_view") {
++        // combat_lab_tests dump_view <record> <steps> <out.json> <data dir>
++        g_data_dir = argv[5];
++        const bool ok = dump_view(argv[2], argv[3], argv[4]);
++        out(ok ? std::string("wrote ") + argv[4] + "\n" : std::string("dump_view failed\n"));
++        return ok ? 0 : 1;
++    }
 +    for (int i = 1; i < argc; ++i) {
 +        const std::string_view a(argv[i]);
 +        if (a == "--data" && i + 1 < argc) {
@@ -30651,7 +31380,8 @@ index 0000000..3a697a5
 +            out("  seed " + st::fmt_int(static_cast<std::int64_t>(seed)) + ": " + (p.w.keeper_beaten >= 0 ? "WON" : "LOST") + " " + f1(p.fight_s) +
 +                " s, hurt " + st::fmt_int(p.w.count(st::CombatEventKind::Hurt)) + ", parried " + st::fmt_int(p.w.count(st::CombatEventKind::Parried)) +
 +                ", kneels " + st::fmt_int(p.w.count(st::CombatEventKind::KeeperKneel)) + ", light out " +
-+                st::fmt_int(p.w.count(st::CombatEventKind::LightOut)) + "\n");
++                st::fmt_int(p.w.count(st::CombatEventKind::LightOut)) + ", hit-stop " +
++                f1(static_cast<double>(p.w.frozen_in_fight) / 120.0) + " s of it\n");
 +        }
 +    }
 +    if (filter.rfind("explore_", 0) == 0 && filter != "explore_keeper_seeds") {
@@ -30671,7 +31401,7 @@ index 0000000..3a697a5
 +            play_keeper(p, 1u);
 +        }
 +        out("  bounced " + st::fmt_int(p.w.count(st::CombatEventKind::Bounced)) + ", flipped " + st::fmt_int(p.w.count(st::CombatEventKind::FoeFlipped)) +
-+            ", golden " + st::fmt_int(p.w.count(st::CombatEventKind::GoldenShell)) + ", woke " + st::fmt_int(p.w.woke) + " at " + f1(p.woke_x) +
++            ", golden " + st::fmt_int(p.w.count(st::CombatEventKind::GoldenShell)) + ", woke " + st::fmt_int(p.w.woke) + " at " + f1(static_cast<double>(p.woke_x)) +
 +            ", forge opened " + (p.forge_opened ? "1" : "0") + " person " + (p.forge_at_person ? "1" : "0") + ", bought " +
 +            st::fmt_int(p.w.forge_bought) + " wore " + st::fmt_int(p.w.forge_wore) + ", staff " + st::fmt_int(p.gear.levels[0]) + " sparks " +
 +            st::fmt_int(p.gear.wallet.sparks) + " cores " + st::fmt_int(p.gear.wallet.cores) + " abilities " +
