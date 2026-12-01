@@ -541,7 +541,10 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
 - `make -C native test` (six configurations): 561 tests, 0 failed each. `make -C native combat-test`: 148, 0 failed.
 - `native/lint_core.py` on Core (96 files) and on Shell/Demo (21 files): 0 findings.
 - `native/mock_compile.sh`: every shell file compiles in every mode; its lint found two non-ASCII bytes of mine (the
-  middle dot in two comments of `st_play_view.{h,cpp}`), now written as words. MOCKRESULT
+  middle dot in two comments of `st_play_view.{h,cpp}`), now written as words: run again, all passed (its lint 0
+  errors; the 11 warnings are older than this work). `native/mock_compile.sh --selftest`: 105 / 105 injected errors
+  caught, the unmodified baseline passing. (The fix touched comments only; the suites above ran on the same code.)
+- My scratch builds are deleted; the four drafts are kept outside the repository (the final report names them).
 
 ### For engineer C (the view's contract: `Shell/Demo/st_play_view.h`)
 
