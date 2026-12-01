@@ -25,6 +25,12 @@ Nothing was moved or deleted to make this file.*
   denemede tuttu, yedek çağrı yapılmadı), 5 figür. Dosyalar `Sunturn/SourceAssets/meshes/tripo_npcs/` altında, **yalnızca
   sizin PC'nizde; henüz git'te ve ikinci bir kopyada değil.** Studio aracı kredi göstermiyor (kural hesabıyla çağrı
   başına ~30).
+- **1 Aralık 2026 öğleni, savaş prototipinin dört yaratığı (§9):** 4 Tripo çağrısı, 08:55–09:06 UTC (sizin saatinizle
+  11:55–12:06). Kayıtlara göre 20'şer kredi, toplam 80; büyük olasılıkla API cüzdanından. Çağrıları kimin gönderdiği bu
+  depoda kayıtlı değil; v1.0 emrinin Tripo izninin (yalnız beş kasabalı) dışında kaldılar ve yönetmenin isteğiyle aynı
+  gün geriye dönük buraya işlendiler. 4 model: kül güvesi, pas böceği, duman kargası ve 05:17 Gölge Bekçisi. Ham
+  dosyalar (~180 MB) `Sunturn/SourceAssets/meshes/tripo_enemies/_raw/` altında, **yalnızca sizin PC'nizde; git'e hiç
+  girmeyecek** (`.gitignore`). Prototipin kodu metin olarak `docs/handoff/wip/combat_prototype_pc.patch` dosyasında.
 
 ## 1. What counts as a paid generation
 
@@ -294,3 +300,36 @@ code (not generations): `.pk_npc_<cc>.glb` in the set's folder (`_tools/fit_npc.
 one uniform scale to the figure's height, the feet on the ground; mesh, UVs, the three 2K pictures and the generator's
 normals unchanged; 5.8–6.8 MB each), imported into `/Game/Sunturn/Gen/TripoNpcs/`. **Nothing of it is in git or in a
 second durable copy yet** (rules 2 and 3 above).
+
+## 9. Tripo, 2026-12-01: `Sunturn/SourceAssets/meshes/tripo_enemies/` (4 calls)
+
+*Added 2026-12-01, after the fact, by the PC session at the director's request. The calls were made on the owner's PC
+between 08:55 and 09:06 UTC by a session or tool this repository has no record of, outside the v1.0 order's Tripo
+allowance (the five townspeople only). The director keeps the four models as the art of the moth, the rust beetle, the
+smoke crow and keeper I.*
+
+Four creatures for the combat prototype (`docs/handoff/wip/combat_prototype_pc.patch`), drawn by it as
+`pk_enemy_moth`, `pk_enemy_crab`, `pk_enemy_crow` and `pk_boss_warden`. Each call's own record (task id, parameters, the
+full prompt and negative prompt, created and completed times, credits) is `_raw/<id>/task.json` on the PC; the set's
+`manifest.json` holds the fit and the Unreal entry but not those, so rule 1 of §6 is met by this section and those
+records. The task ids are random UUIDs and every record carries `credits_consumed: 20`, which points to the OpenAPI
+wallet rather than the Studio MCP; which channel sent them is not recorded. Parameters of all four: `text_to_model`,
+model `v3.1-20260211` (not hd), texture `v3.5-20260815`, standard geometry and texture quality, PBR, delight, UV export.
+The prompts carry no name of the game, the owner, a town, a character or a studio (each ends "… animated film creature
+art … in gouache and watercolour washes …"; checked against those names on 2026-12-01). **Seed:** none sent.
+**Credits:** 4 × 20 = 80 (from the records).
+
+| # | asset | step / tool | task_id | model version | created (UTC) | file | on disk | in git |
+|---|---|---|---|---|---|---|---|---|
+| 1 | pk_enemy_moth | generate / text_to_model (probably OpenAPI) | `e34f5ef7-5f0a-4303-aff5-0f3d52f0fb00` | v3.1-20260211 | 2026-12-01T08:55:58 | `_raw/pk_enemy_moth/model.glb` (44.7 MB) | yes | no |
+| 2 | pk_enemy_crab | generate / text_to_model (probably OpenAPI) | `a64b4e9c-a940-4638-8b53-be2fccadfae3` | v3.1-20260211 | 2026-12-01T08:58:50 | `_raw/pk_enemy_crab/model.glb` (46.8 MB) | yes | no |
+| 3 | pk_enemy_crow | generate / text_to_model (probably OpenAPI) | `9e04fafb-253d-4baa-a514-b7bc93e66abd` | v3.1-20260211 | 2026-12-01T09:01:46 | `_raw/pk_enemy_crow/model.glb` (43.1 MB) | yes | no |
+| 4 | pk_boss_warden | generate / text_to_model (probably OpenAPI) | `f3b38c7d-6248-40ef-aaf5-089d81025134` | v3.1-20260211 | 2026-12-01T09:04:28 | `_raw/pk_boss_warden/model.glb` (44.9 MB) | yes | no |
+
+Completed (UTC): 08:57:28, 09:00:58, 09:03:45 and 09:06:15. Each `_raw/<id>/` also holds the generator's intermediate
+image and its render (JPEG, WebP). Made from them by code (not generations): the fitted `pk_enemy_moth.glb` (55,000
+triangles, 5.4 MB), `pk_enemy_crab.glb` (60,000, 6.1 MB), `pk_enemy_crow.glb` (54,999, 3.9 MB) and `pk_boss_warden.glb`
+(84,999, 5.9 MB, 2.65 m tall) in the set's folder (`_tools/fit_enemies.py`, Blender, decimated to those caps), imported
+into `/Game/Sunturn/Gen/TripoEnemies/` (`_tools/import_tripo_enemies.py`) and kept in `gen_manifest.json` by
+`_tools/use_enemies.py`. `_raw/` is git-ignored (about 180 MB). **No GLB of this set is in git or in a second durable
+copy yet** (rules 2 and 3 above).
