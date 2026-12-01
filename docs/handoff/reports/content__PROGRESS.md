@@ -108,7 +108,14 @@ Brief: the director's prompt of 2026-12-01 (stage 2a). Working copy `/home/user/
 gameplay core, the effects and props, integrations A and B, content stage 1 merged). The director commits. Scratch:
 the session's `scratchpad/content2a/` only.
 
-**Sahip için (Türkçe):** (yazılacak: bölümler bitince)
+**Stage 2a is done: the report is `content__stage2a.md`.**
+
+**Sahip için (Türkçe):** Bölüm II (Kapadokya) ve Bölüm III (Kyoto) baştan kuruldu: ikisi de 177 m, üç kat, üç perde,
+birer anı zindanı (II: Hıdır'ın Balon Odası, III: Shokei'nin Çan Odası), bekçinin arenası ve tepedeki fener. Kapadokya'nın
+sıcak hava sütunu artık seni kaldırıyor (saniyede 5 m, 9,4 m'ye kadar): ilk peri bacasına ancak onunla çıkılıyor. II'nin
+üçüncü perdesi Güneş Çakılması'nı (çatlak taşı kırıp yeraltı geçidine inmek), III'ünkü Yankı Kesmesi'ni (galerinin
+sonundaki kapı) istiyor. Her platform hesapla kanıtlandı; bir bot iki bölümü de gerçek laboratuvarda baştan tepe fenere
+kadar oynadı, kayıtlar beş derlemede birebir oynuyor. Bölüm I'e yardım şeridinin "öğret" satırları eklendi.
 
 ## Plan (22:50)
 
@@ -148,3 +155,30 @@ the session's `scratchpad/content2a/` only.
 - **23:28** `chapters/3.json` (Kyoto, 177 m + a 60 m dungeon): reach 152 / 152 (after moving the cellar's step under its
   hole). Sparks 432. The bot: start to the summit lamp, 135 s of play, no death.
 - **23:30** The generalized bot replays chapter I to its pinned record byte for byte (`6b356f0139d8d0dc`).
+- **23:35** Chapter I's `combat.teach` rows (the parry in the moth square, under the crow and in the keeper's hall; the
+  dash at the beetle's alley and the dash gap): its record still replays to `6b356f0139d8d0dc` (teach rows are not in a
+  record's hash), so it is not re-made.
+- **23:38** Drafts looked at: the gully drawn as chapter I's slate water, the passage and the cellar hanging in the sky
+  card, the dungeon's title. Fixed: each chapter's `tints` for its stand-ins, the rock under the passage, the ground the
+  cellar is cut into, the dungeon's name; the frames outline the warm columns.
+- **23:40** `test_chapters.cpp` (chapters II and III, II's column measured: 9.438 m with it, 2.400 m without; III's gate;
+  the two records), the Makefile's chapter targets, `test_play.cpp`'s two checks that pinned II and III's old data.
+  Records made and pinned: II `3e63f0578093cfd9` (19253 steps, one death at the keeper), III `9f9510c9dfcfcf56`
+  (16247 steps, none).
+- **23:45** `tests/test_stage2a.py` (27 tests). Found by it: the far layer was skipped where a chapter has no lane
+  dressing (fixed), and III's cellar step sat too high under the slab (the conservative box could not stand on it; the
+  step went: she jumps out through the hole). III's record re-made on the final file: the same digest (her path never
+  enters the cellar; the record's probe hash changed with the collision).
+- **23:50** `make -C native/demo test JOBS=2`: all five configurations pass (the three chapter records replayed by
+  `chapter_tests` and `feel_tool` in each; every older record at its digest); 72 Python tests pass.
+- **23:55** `content__stage2a.md` written (the owner's lines, the chapters, the column's numbers, the reach tables, the
+  economy, the records, the drafts read, the bare places, the requests).
+
+## Requests to the integration (stage 2a)
+
+1. `combat.buttons[].echo: true`: a button her echo presses (never Lokum's shell), so Kyoto's gate can name a gong
+   (`geometry[].button`) instead of `"ability": "echo_cut"`.
+2. `PlayVerb` `slam` and `echo` for `combat.teach` (II's and III's act 3).
+3. The view draws cracked floors (`pk_prop_cracked_slab` while not broken) and niches.
+4. The shell's shimmer for the arena's columns (`chapter().arenas[k].updrafts`), not only the chapter's.
+5. III's dungeon opens from house 1 (`seam_2`): the shell takes it from `seams[].dungeon`.

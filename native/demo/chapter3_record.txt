@@ -75,7 +75,7 @@
 sunturn_feel_replay 5
 strip probe
 hitstop on
-probe probe_chapter3 7aef0bb8f87925da
+probe probe_chapter3 a44c0681d2239b8a
 combat 000000000000000d
 gear {"wallet":{"sparks":0,"cores":0,"fragments":0},"levels":{"staff":3,"vessel":3,"shell":1},"charms":[],"worn":[null,null,null],"abilities":["ember_dash","sun_slam"],"chapters":[{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]},{"checkpoint":"","keeper":false,"guardian":false,"niches":[]}]}
 abilities ember_dash sun_slam
@@ -752,7 +752,7 @@ ev 4107 dashed 1 18 x439d31e1 x401e841f -1
 in 19 1 j
 ev 4121 dash_ended 0 x40c0aaab x439e51de x401e841f -1
 in 36 1 -
-ev 4142 landed 0 18 x439ed8ba 1 106
+ev 4142 landed 0 18 x439ed8ba 1 105
 ev 4152 took_off 2 0 x439f18ca 1 -1
 in 11 0 -
 ev 4169 landed 0 x416e40da x439f7c5d 0 70
@@ -767,7 +767,7 @@ ev 4460 took_off 4 x415cbd76 x43a05eb2 x400b06ab -1
 in 15 1 j
 in 10 0 j
 in 16 0 -
-ev 4499 landed 0 x412e62fa x43a0ff55 x404a0b0b 112
+ev 4499 landed 0 x412e62fa x43a0ff55 x404a0b0b 111
 in 1 -1 Jj
 ev 4502 took_off 0 x4186dc57 x43a0fdd3 x4047214b -1
 in 13 -1 j
@@ -839,16 +839,16 @@ ev 4974 took_off 0 x4186dc57 x439864af 5 -1
 in 35 -1 j
 in 4 0 j
 in 145 0 -
-ev 5029 landed 0 x41892e64 x439744aa x40c0f402 113
+ev 5029 landed 0 x41892e64 x439744aa x40c0f402 112
 in 1 -1 Jj
 ev 5159 took_off 0 x4192d6c9 x4398c5e4 x40b018f9 -1
 in 37 -1 j
 in 1 -1 Jj
 ev 5197 took_off 4 x415cbd76 x4397d91e x4105adb9 -1
 in 29 -1 j
-ev 5226 landed 0 x3c9b29e0 x4397192a 10 107
+ev 5226 landed 0 x3c9b29e0 x4397192a 10 106
 in 12 -1 -
-ev 5236 footstep 1 6 x4396d92e 10 107
+ev 5236 footstep 1 6 x4396d92e 10 106
 in 4 0 -
 in 1 1 Jj
 ev 5243 took_off 0 x4186dc57 x4396c6a0 10 -1
@@ -861,7 +861,7 @@ in 18 1 -
 in 1 x3e99999a -
 in 1 0 R
 in 10 0 -
-ev 5315 landed 0 18 x43989421 10 107
+ev 5315 landed 0 18 x43989421 10 106
 in 1 1 Jj
 in 17 1 j
 ev 5337 took_off 0 x4186dc57 x43987df6 10 -1
@@ -878,7 +878,7 @@ in 9 1 j
 in 1 1 jSs
 stick 5397 0 0 0 0
 in 29 1 j
-ev 5402 landed 0 18 x439950f6 10 107
+ev 5402 landed 0 18 x439950f6 10 106
 ev 5407 took_off 0 x4186dc57 x439950f6 10 -1
 sev 5416 whiff none none -1 0 x439a79bf x413b0899
 in 10 1 -
@@ -1570,7 +1570,7 @@ in 19 1 j
 ev 9139 dash_ended 0 6 x42f9b0f0 x40543570 -1
 in 12 1 -
 in 18 0 -
-ev 9172 landed 0 18 x42fc486f 0 111
+ev 9172 landed 0 18 x42fc486f 0 110
 in 1 1 Jj
 ev 9175 took_off 0 x4186dc57 x42fc497a 0 -1
 in 37 1 j
@@ -1583,7 +1583,7 @@ in 19 1 j
 ev 9237 dash_ended 0 6 x4302c9fa x40543570 -1
 in 12 1 -
 in 18 0 -
-ev 9270 landed 0 18 x430415b7 0 111
+ev 9270 landed 0 18 x430415b7 0 110
 in 1 0 Jj
 ev 9273 took_off 0 x4186dc57 x4304163d 0 -1
 in 19 0 j
@@ -1683,7 +1683,7 @@ ev 9752 dashed 0 18 x43076c0c 0 52
 in 19 -1 -
 ev 9766 dash_ended 0 6 x43052c12 0 51
 in 4 0 -
-ev 9773 footstep 1 x3fc9fc3c x4304e1ce 0 111
+ev 9773 footstep 1 x3fc9fc3c x4304e1ce 0 110
 in 6 x3e99999a -
 in 4 0 -
 in 6 x3e99999a -
@@ -1693,7 +1693,7 @@ stick 9796 0 0 0 0
 in 29 0 -
 sev 9800 contact port flame_gives 42 0 x43064ccd x400ccccd
 sev 9800 kindle port none 42 0 x43064ccd x400ccccd
-mark 9826 lamp_4 1ae288232d623fd4
+mark 9826 lamp_4 c3f532b7d904716d
 in 1 1 Jj
 ev 9826 took_off 0 x4186dc57 x4304d9ef 0 -1
 in 15 1 j
@@ -2863,8 +2863,8 @@ ev 15689 took_off 0 x4186dc57 x4327c874 0 -1
 in 19 0 j
 in 20 1 j
 in 20 1 -
-ev 15732 landed 0 x40ce532c x4328e323 x400ccccd 101
-ev 15742 footstep 0 6 x43296325 x400ccccd 101
+ev 15732 landed 0 x40ce532c x4328e323 x400ccccd 100
+ev 15742 footstep 0 6 x43296325 x400ccccd 100
 in 4 0 -
 in 1 1 Jj
 ev 15753 took_off 0 x4186dc57 x4329bb78 x400ccccd -1
@@ -2874,7 +2874,7 @@ ev 15783 took_off 4 x415cbd76 x432b3a51 x4091c754 -1
 in 29 1 j
 in 20 1 -
 in 8 0 -
-ev 15836 landed 0 18 x432de6e3 x40866666 102
+ev 15836 landed 0 18 x432de6e3 x40866666 101
 in 1 -1 Jj
 ev 15841 took_off 0 x4186dc57 x432def4b x40866666 -1
 in 13 -1 j
@@ -2882,8 +2882,8 @@ in 1 -1 Jj
 ev 15855 took_off 4 x415cbd76 x432d3d42 x40b7e74f -1
 in 29 -1 j
 in 36 -1 -
-ev 15902 landed 0 x4175b090 x432ad6d2 x40c66666 103
-ev 15912 footstep 1 6 x432a56d0 x40c66666 103
+ev 15902 landed 0 x4175b090 x432ad6d2 x40c66666 102
+ev 15912 footstep 1 6 x432a56d0 x40c66666 102
 in 4 0 -
 in 1 1 Jj
 ev 15925 took_off 0 x4186dc57 x4329e4e3 x40c66666 -1
@@ -2892,8 +2892,8 @@ in 1 1 Jj
 ev 15939 took_off 4 x415cbd76 x432a96ec x40f7e74f -1
 in 29 1 j
 in 36 1 -
-ev 15986 landed 0 x4175b090 x432cfd5c x41033333 104
-ev 15996 footstep 0 6 x432d7d5e x41033333 104
+ev 15986 landed 0 x4175b090 x432cfd5c x41033333 103
+ev 15996 footstep 0 6 x432d7d5e x41033333 103
 in 4 0 -
 in 1 -1 Jj
 ev 16009 took_off 0 x4186dc57 x432def4b x41033333 -1
@@ -2904,7 +2904,7 @@ ev 16047 took_off 4 x415cbd76 x432c0a0a x41178dd3 -1
 in 29 -1 j
 in 12 -1 -
 in 8 0 -
-ev 16092 landed 0 x41592808 x4329c3e0 x41233333 105
+ev 16092 landed 0 x41592808 x4329c3e0 x41233333 104
 in 1 1 Jj
 ev 16097 took_off 0 x4186dc57 x4329bb78 x41233333 -1
 in 29 1 j

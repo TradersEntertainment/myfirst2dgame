@@ -133,7 +133,7 @@
        "pigeon": [6.0, 7.0], "signs": {"at": 2.0, "board": "pk_board_sign_3"}, "bulbs": [[4.4, 3.6], [7.4, 3.6]],
        "props": [["pk_jpn_temple_pavilion", 7.0, -0.3, 4.8]]},
       {"type": "street_run", "name": "store", "length": 6.0,
-       "cellar": {"slab": [2.0, 4.0], "depth": 2.8, "room": [0.8, 5.4], "ledge": [2.2, 3.8, 1.4], "niche": {"at": 1.6, "loot": 22}},
+       "cellar": {"slab": [2.0, 4.0], "depth": 2.8, "room": [0.8, 5.4], "niche": {"at": 1.6, "loot": 22}},
        "crates": [[0.4, 3], [5.6, 4]]},
       {"type": "seam_house", "name": "bellroom", "length": 17.5, "chasm": [8.4, 16.9],
        "seam": {"id": "seam_2", "at": 4.2, "z": 4.6, "depth_offset": 1.32, "asset": "pk_dio_jpn",

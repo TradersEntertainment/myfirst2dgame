@@ -8,6 +8,7 @@
   "foe_hour": "04:30",
   "assumes": ["ember_dash"],
   "record_gear": {"staff": 2, "vessel": 2, "shell": 1},
+  "dungeon_name": "Hidir's balloon room",
   "about_more": " Chapter II: her foes carry 04:30 (the dark before the dawn they waited three mornings for); the lit lamps 05:46; the night lamp takes 04:00 - 05:00 (a foe's hour on a capped staff lights it). updrafts: the gully's warm column, retuned by the content pass (stage 2a) so that it lifts her: 5.0 m/s up to 9.4 m, 180 m/s2 (integration A measured v1.0's 1.7 m/s at 30 m/s2 only slowing her fall).",
   "kit_about": "Chapter 2 Kapadokya: the play line's generated iron (posts with their lanterns, bollards, bells on their gallows, sign boards, door lamps) bound to the chapter's strike points, placed by tools/levels/build.py; the Memory Bell of the dungeon wears the memory rooms' bell (pk_dio_bell).",
   "scenery": {

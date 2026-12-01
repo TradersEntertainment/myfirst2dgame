@@ -25,6 +25,17 @@ Dungeon modules (a region of the same file; REWORK 10):
 
 The generic modules named by the brief are these functions too: `pogo_chain`, `crow_gap`, `hidden_niche`,
 `gear_climb` are helpers the modules above call (and the tests call directly).
+
+Stage 2a (chapters II and III):
+  slam_descent        act 3 of Gunes Cakilmasi: a rock too high to climb, a cracked slab before it the slam breaks, the
+                      passage under the rock (a low part with hot vents for Kor Atilmasi), the old stair out
+  echo_gallery        act 3 of Yanki Kesmesi: a long roofed gallery too low to jump in, foes coming down it, and the gate
+                      that stands until she owns the echo (a door by ability)
+and new parts of the old ones: the roof run from a lip with a warm column (an updraft), several crows (an elder), extra
+moths and a backing wall under the roofs; `gear_turn` (turning gear platforms: circle, arc) in the dungeon's hall
+("lift": {"path": ...}) and gallery ("turn"); the keeper's arena with its columns; `cracked_floor`; the street run's
+`cellar` (a cracked slab over a cellar and its niche); `extra_foes`; each chapter's names and colours for its stand-ins
+(the Piece's vocab and tints) and its far scenery layer.
 """
 from geom import (Piece, STREET, TINT, KIT_Z, vary, lamp_post, bollard, bell, signs, door_lamp, _point,
                   POSTS, LANTERNS, BOLLARDS)
@@ -96,8 +107,10 @@ def dress_walk(ctx, pc, x0, x1, y, edges=(False, False)):
 
 
 def dress_behind(ctx, pc, x0, x1, y, every=None):
-    """The lane's dressing behind her (parapets and planters, at their depth), in turn along [x0, x1]."""
+    """The lane's dressing behind her (parapets and planters, at their depth), in turn along [x0, x1]; and the deeper
+    layer (stage 2a: dress_far)."""
     if not ctx.behind or x1 - x0 < 1.5:
+        dress_far(ctx, pc, x0, x1, y)
         return
     step = every or ctx.behind_step
     x = x0 + 0.5 * step

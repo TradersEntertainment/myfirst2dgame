@@ -10,9 +10,15 @@ dungeon's), becomes the chapter's probe sections, merged into the chapter file.
     ... --out <file>    write there instead (the file is still read from the data folder)
 
 WHAT THE BUILDER OWNS in the chapter file (and writes whole): "about", "backdrop", "statics", "kit", "collision",
-"strike", "regions", "seams", "townsperson", "combat", and inside "lab" its "strip" and its "combat" switch; it removes
-"updrafts" (chapter I has none). EVERYTHING ELSE IS KEPT BYTE FOR BYTE: version, demo, start_hour, goal_end_hour, texts,
-looks, look, chapter, the titles and subtitles, next_chapter, lab.about and lab.camera (the owner's tuned values).
+"strike", "regions", "seams", "townsperson", "combat", and inside "lab" its "strip" and its "combat" switch; "updrafts"
+is written when the chapter has a warm column (stage 2a: Kapadokya's, retuned) and removed otherwise (chapters I, III).
+EVERYTHING ELSE IS KEPT BYTE FOR BYTE: version, demo, start_hour, goal_end_hour, texts, looks, look, chapter, the
+titles and subtitles, next_chapter, lab.about and lab.camera (the owner's tuned values).
+
+Stage 2a (chapters II and III): a description may also carry "vocab" and "tints" (the country's names and colours for
+its stand-ins), "foe_hour", "assumes" (the abilities the chapter starts with: reach.py's state and the route's header
+for the bot), "record_gear" (the forge levels the bot's record starts with), "shut" (what must need what: reach.py's
+"needs it" proofs), "combat.teach" (the help strip's rows) and, per module, "props" and "foes".
 The kept members' text is never parsed and written again (jsonw.merge_object_text keeps their bytes).
 
 Deterministic: no clock, no random source, numbers rounded to 4 decimals (jsonw.num); the same description and the
