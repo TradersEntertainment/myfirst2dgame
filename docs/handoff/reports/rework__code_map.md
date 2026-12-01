@@ -1071,3 +1071,315 @@ Core suite: 40 Core .cpp + 44 .h (84 lint files); 32 native/tests .cpp (31 test 
 6. After the movement-pass re-pin, the pops ceilings may have to rise with the new physics. pops_ceiling.awk says they only come down. Who rules on that?
 7. Combat and dungeon records cannot be made today (records require 'strip defaults'). Which record header and format version carries a probe/strip reference, and does the engine replay path (SunturnProbeDemo.cpp:1060-1183) accept it?
 
+## gaps
+
+The seven readers placed nearly every item of the order. What they left out is at the edges, where the new verbs meet existing plumbing that nobody mapped.
+
+1. **Input.** The pad has no pause, no book and no interact button today. Esc, B/Tab and E/V are keyboard-only. Pad View opens the rumble test page, even in Shipping. Pad Menu means "confirm", pad Y rings Lokum's bell, pad B is "back to start" and RT walks. REWORK §2's pad column is therefore a full rewiring. The forge's U key is not in the API facts, so the mock compile would fail on it.
+2. **Menus do not stop the world.** While the title, book, pause or settings screen, the chapter fade, the townsperson's talk or the finale is open, the lab keeps stepping with idle input. Inside a Time Seam room it does the same. With foes in the world, none of these screens would stop a fight.
+3. **Time.** FeelLab::update turns frame time into whole 120 Hz steps. Native replays call FeelLab::step directly, so frame pacing never reaches a record. That is where a whole-world slow-motion (chapter IV's parry ability) could sit without touching replays. A foes-only slow-down would have to be counted in steps.
+4. **Runtime geometry.** The caller owns the collision and may change it between steps. Moving supports carry a velocity and the caller moves their ends. However, the body stores its support as an index into the segment list, and lab_digest folds that index. Barrier ids are thrown away by the parser. set_strip copies the whole strip. No collision state reaches any digest. Gates, plate doors, cracked floors and gear platforms therefore need an in-place, index-stable way to change segments.
+5. **No ground or wall query is public** for foes, Lokum or bouncing sparks: every such query is internal to st_body.cpp. A second step_body for Lokum would walk through his own lokum_only barriers.
+6. **Deterministic rules.** Rules must use the strike's libm-free trig (det_atan2_deg, det_dir_from_deg), because records are compared across glibc and MSVC. They must also use st::Rng (PCG32). No rule uses it today, and the lab suite does not link it.
+7. **Missing presentation channels.** LabBodyView carries only bone rotations and the pelvis position, so squash and stretch cannot reach her Unreal mesh. A moving mesh's tint and emissive work only through a 'Color' parameter and emit_* slots, so a hit flash on a Tripo-made foe shows nothing. Her ten clips and the lab's pose kinds have no dash, hurt, kneel, up-slash, pogo, combo or wave pose.
+8. **No combat sound exists.**
+   - The shell already plays 91 sound ids. 57 of them are not in the active set, and 53 of those were retired by the audio triage for tone: all the music, the bells, and "a child's" hop and landing.
+   - They still play because the editor setup also imports the _archive_storybook folder.
+   - New sounds cost ElevenLabs credits, which is the owner's money.
+9. **Kapadokya's updraft** is switched on by the shell every frame, in live play only, outside every record and digest. A keeper duel built on it needs the updraft as chapter data.
+10. **Records.** The recorder writes 'strip custom' for every chapter file, and the parser accepts only 'strip defaults'. None of the owner's own session records can be replayed, and no record header can yet name a combat chapter.
+11. **Chapter files are strict.** An unknown key inside strike, lamps, lab or camera drops the whole chapter to the compiled white strip. Top-level keys are lenient.
+12. **Design conflicts a builder will hit:**
+    - REWORK §8.2 recolours 'the flame' by staff level, but the flame's hue is the hour cue.
+    - At the 21.5–22 m arena distance the 0.78× figure covers only 13.1–13.6 % of the screen.
+    - REWORK gives one dungeon per chapter, but two seam houses and "/10 memories" are hard-coded in the HUD, the book and the finale.
+    - Her health flames are meant for the top-left, which the lamp pips and the staff's hour indicator already fill.
+
+Most of the readers' open questions are already answered by REWORK §15 and the integration brief, both written after the code map.
+
+### Numbers
+**Frame size at 16:9**, by vertical field of view (25.0° in chapters I–II, 25.4° in III–V):
+
+| Distance | Visible height | Visible width | Her share (1.295 m figure) |
+|---|---|---|---|
+| 19 m | 8.42 / 8.56 m | 14.98 / 15.22 m | 15.4 / 15.1 % |
+| 21.5 m | 9.53 / 9.69 m | 16.95 / 17.23 m | 13.6 / 13.4 % |
+| 22 m | 9.75 / 9.92 m | — | 13.3 / 13.1 % |
+
+- At 21:9 the visible width is 19.66 m at 19 m and 22.24 m at 21.5 m.
+- The 1.66 m figure: 29.7 % at 12.6 m, 23.7 % at 15.8 m, 18.7 % at 20 m.
+- With her feet at 25 % from the bottom, the frame shows 6.32 m above her feet at 19 m and 7.15 m at 21.5 m. A third storey at 8–10 m (REWORK §11) is out of frame from the street.
+- An arena must be no wider than about 16.9 m to show both walls at 21.5 m.
+- All computed here with tan(fov/2).
+
+**Lab pacing and caps** (st_feel_lab.h:59-78):
+- 120 Hz steps, 1000 ticks per step, at most 30 steps per update; record format 3.
+- Per frame: 128 world parts, 448 glows (gain 0.12), 24 lights, 16 cues, 32 strike events.
+- Per step: 8 body events (st_body.h:272).
+- lit_before holds 32 lamps (st_feel_lab.cpp:2216).
+- 12 sound cues per frame (SunturnProbeDemo.cpp:1870, 2232).
+- JSON nesting depth 128 (st_json.h:82).
+
+**feel.json today:**
+- Buffers: jump 14 steps, strike 13 steps; coyote 14 steps.
+- Sweep: startup/active/recovery 3/8/14, re-arm 6, run multiplier 0.85.
+- Plant: startup 2 + seek 30, latch 60. Put-out: 72 steps.
+- Hit-stop: flame_gives 6, bell 8, iron 4, minimum 4, cap 16 per 120.
+
+**Commit a7e4c95:** 32 FeelBody defaults changed and 2 fields added (60 -> 62).
+
+**Ids:**
+- Glows: lab 600–1047, pole flames 690+; shell 696, 710+, 740+, 750+, 760+, 850–875, 900–924.
+- Dynamics: lab parts 300–427; shell 500+, 520+, 780, 781, 800+8·Di+k, 820+Di, 870, 880–889.
+- Lights: 5000+, 5100+id, 5185 (the staff light), 5190, 5192, 5194, 5200+Di.
+
+**Sound:**
+- The shell uses 91 ids; 57 are outside the active set, and 53 of those are retired.
+- 62 active manifest ids; 174 archived files.
+- ElevenLabs costs 12 credits/s for effects and 15 credits/s for music; the first round spent 29,606 credits.
+
+**Staff GLB:** model_retry.glb measures 0.180 × 1.000 × 0.155 units, centred; its export copy has its base at 0.
+
+**HUD:** brass rule at y 67 (x 90–646), lamp pips at y 86, staff hour at y 114.
+
+**Gate cap:** x < 160 m, hard-coded three times (SunturnProbeDemo.cpp:2199, 3980; st_feel_lab.cpp:4500).
+
+**REWORK numbers these hooks touch:**
+- slow-motion: 30 % for 0.65 s;
+- camera: 19.0 / 21.5 m;
+- dead zone: +2.3 / -0.4 m;
+- hit-stop: 6 / 8 / 10 steps.
+
+### Facts
+- On a gamepad nothing opens the pause, the book, a seam or the townsperson's talk today. bMenuEscapePressed comes only from Escape. The book is B or Tab. Seams and talk are E or V. Pad View (Special_Left) toggles the rumble test page, and this line is outside the Shipping guard. Pad Menu (Special_Right) means 'confirm'. — `SunturnPlayerController.cpp:331-335 (Escape only), 536 (T || Gamepad_Special_Left -> bToggleRumblePage; the #if !UE_BUILD_SHIPPING block starts only at 549), 541, 543, 545; SunturnProbeDemo.cpp:2101-2111 (pause only on bMenuEscapePressed, book only on bBookPressed); SunturnProbeNpcs.cpp:242 (talk opens only on bDioramaPressed)`
+- Pad roles that REWORK §2 reassigns, as they are today:
+- Y (FaceButton_Top) is Lokum's bell and the garden companion.
+- B (FaceButton_Right) is the lab's hands (back to start).
+- RT > 0.5 sets bHurry, which the lab reads as walk.
+- LB is the cap, but only while the astrolabe (Tab or LT > 0.5) is not raised.
+- LB/RB turn the garden astrolabe.
+- D-pad up is nav-up. — `SunturnPlayerController.cpp:377-379, 418, 421-436, 462, 473, 477, 539, 544; SunturnProbeDemo.cpp:224 (In.walk = Input.bHurry)`
+- EKeys::U (the forge key) is missing from docs/ue_api_facts.json and from the generated stub, so binding it fails the mock compile until a facts entry exists. Every other key that REWORK §2 names is already recorded: SpaceBar, W/S/A/D, Left/Right/Middle mouse, LeftShift, LeftControl, F, R, Q, E, Tab, Escape, and the pad keys Gamepad_RightShoulder/LeftShoulder, FaceButton_*, Gamepad_LeftTrigger, Special_Left/Right and DPad_Up. B, N, V and F6, used since v1.0, are missing too. — `docs/ue_api_facts.json classes[55] 'EKeys' member list; native/ue_stubs/include/InputCoreTypes.h:19-75`
+- Tab already opens the book today (together with B), so REWORK §2's Tab needs no new key. — `SunturnPlayerController.cpp:543 `if (WasInputKeyJustPressed(EKeys::B) || WasInputKeyJustPressed(EKeys::Tab)) { Pending.bBookPressed = true; }``
+- The engine's replay-through-the-controller path (used by the PC rounds) carries only these levels: MoveX, hurry, jump, strike, down, cap and hands. Up, dash, focus, wave, Lokum and interact have no field. — `SunturnPlayerController.h:38-54 (FSunturnReplayKeys); SunturnPlayerController.cpp:381-401, 492-510; SunturnDirectorDemo.cpp:420`
+- The lab keeps stepping with idle input in these cases, and those steps are recorded like any other:
+- while any menu is open (title, book, pause, settings);
+- during the chapter fade;
+- during the townsperson's talk;
+- during the finale;
+- inside a Time Seam room. — `SunturnProbeDemo.cpp:2126-2140 (bGameplayPaused -> FeelLab.update with an Idle input; comment 'Keep the world alive and breathing gently behind Title / Book / Pause'), 2151-2156 (FeelDepthLayer == 1); st_feel_lab.cpp:2431-2432 (record_step on every step)`
+- FeelLab::update works like this:
+- It turns frame time into integer ticks (1000 per step) and runs whole 1/120 s steps, at most 30 per frame.
+- It gives the frame's presses to the first step.
+- Native replays call FeelLab::step once per recorded step and never pass through update.
+
+Time pacing applied at the frame level is therefore invisible to records. — `st_feel_lab.cpp:2080, 2099-2124; st_feel_lab.cpp:6286-6299 (FeelReplay::step -> lab.step(in, false)); st_feel_lab.h:59-63`
+- Collision is owned by the caller and may change between steps. A moving support carries a velocity; the caller moves its ends a/b each step and the body rides it. — `st_body.h:46-49, 58-66 (CollisionSegment::velocity, comment at 64-65)`
+- The body stores its support as an index into Collision::segments, and lab_digest folds that index. parse_collision appends segments in the order: segments, then one_way, then barriers. — `st_body.h:185 (`std::int32_t support = -1; // index into Collision::segments while grounded`), 96; st_feel_lab.cpp:4832 (`d.put(b.support);`)`
+- step_body ignores a segment of zero length (or a non-finite one), so collapsing a segment disables it without shifting any index. parse_collision, however, drops such segments with a warning, so they cannot be authored in a chapter file. — `st_body.h:80-82; st_body.cpp:1187-1192 (collision_segment_usable), 1123-1126`
+- A barrier's 'id' is read and thrown away, and CollisionSegment has no id field. No runtime code can find a gate or door by name. — `st_body.cpp:1115-1118 (`f.str("id", "");`); st_body.h:58-66`
+- FeelLab::set_strip copies the whole Strip (collision, the strike-world template, the starts, the camera clamp) and resets nothing. It is today's only way to change collision at runtime. — `st_feel_lab.cpp:1944-1946`
+- lab_digest and lab_exact_digest fold no collision and no updraft state. — `st_feel_lab.cpp:4822-4944, 4946-4962`
+- No collision query is public:
+- sweep_x, find_support, find_ceiling, headroom_clear and box_free are internal to st_body.cpp.
+- st_body.h exposes only place_body, step_body, hold_body, launch_body, mark_body_spring and body_box.
+- blocks_body skips lokum_only barriers for any body that step_body moves, so a second st_body for Lokum would pass through his own barriers. — `st_body.cpp:51, 114-244; st_body.h:290-320`
+- Rules avoid libm transcendentals:
+- The strike uses det_atan2_deg and det_dir_from_deg, which use only +, -, *, / and floor, with their bits pinned. The reason given is that records are compared between glibc and MSVC's CRT.
+- st_body avoids std::pow and std::tan.
+- st_math's dir_from_deg and deg_from_dir call std::cos, std::sin and std::atan2, so they are not safe in a rule. — `st_strike.h:180-189; st_strike.cpp:690-797; st_body.cpp:307, 1303; st_math.cpp:91-92`
+- Core has a seeded PCG32 (st::Rng) and value_noise_1d. No lab rule uses it today: no hit in st_body, st_strike, st_breath, st_feedback or Shell/Demo. The lab suite's explicit Core source list does not link st_rng.cpp. — `Core/st_rng.h:1-37; grep for Rng in those files: no hit; native/demo/Makefile:60-62`
+- Kapadokya's updraft is switched every frame by the shell: chapter 2 only, never in a replay, a menu, a seam room or the talk. It changes the body's vertical speed inside FeelLab::step. It is not recorded and is in no digest. — `SunturnProbeSeams.cpp:163-170; st_feel_lab.cpp:3871-3892 (set_updraft, apply_updraft), 2157, 2225`
+- The Unreal body receives only per-bone rotation deltas, the pelvis position and the staff fields. There is no scale channel, and SunturnBody never scales its component (it only sets visibility). The lab's squash and stretch at st_feel_lab.cpp:3176-3189 belongs to build_pose, the old figure style; the game runs LabFigureStyle::Living. — `st_feel_lab.h:605-617 (LabBodyView), 1074; st_feel_lab.cpp:3949-3960, 3176-3189; SunturnBody.cpp (no SetRelativeScale3D; SetVisibility at 883, 936, 949, 1129, 1163, 1175)`
+- Engine calls in the facts file:
+- VERIFIED: SetRelativeScale3D, SetWorldScale3D, SetCustomPrimitiveDataFloat, CreateDynamicMaterialInstance, SetScalarParameterValueOnMaterials and SetVectorParameterValueOnMaterials.
+- UNSURE: SetBoneScaleByName.
+- Absent: SetOverlayMaterial and SetGlobalTimeDilation. — `docs/ue_api_facts.json (USceneComponent, UPrimitiveComponent, UMeshComponent, UPoseableMeshComponent members)`
+- A moving mesh can only be flashed or tinted through material parameters:
+- Emissive scales the emit_* slot parameters that the asset library discovered.
+- TintHex sets a 'Color' vector on a real asset, and the engine ignores unknown parameter names silently.
+- A Tripo-imported material has neither, so a white-gold hit flash on a generated foe shows nothing today. — `SunturnFrame.h:158-167; SunturnScenery.cpp:30, 75-113 (ApplyTint, 'Color' at 111-112), 316-347 (ApplyDynamics tint and emissive); SunturnAssetLibrary.cpp:419-455`
+- Her pose vocabulary today:
+- ten clips: Idle, Walk, Run, Sprint, Jump, DoubleJump, Fall, Land, Strike, Mantle;
+- the lab's PoseKind: Idle, Walk, Run, Skid, Rise, Apex, Fall, LandLight, LandHard, Roll, Mantle, VoidCut.
+
+There is nothing for a dash, a hurt or knockback, the focus kneel, the death kneel, an up-slash, a pogo, combo 2 or 3, or the wave. — `SunturnBody.cpp:32-58; st_lab_figure.h:95-97`
+- The sound path:
+- LogFeelLab turns lab body and strike events into cues.
+- At most 12 cues per frame are kept; the rest are dropped silently, and footsteps count toward the 12.
+- The director plays each cue with PlaySound2D.
+- An id resolves through gen_manifest 'audio' or /Game/Sunturn/Gen/Audio/<id>.<id>. A missing id logs one warning and then stays silent. — `SunturnProbeDemo.cpp:1868-1878, 2228-2420; SunturnDirector.cpp:470-475; SunturnAudio.cpp:87-103; SunturnAssetLibrary.cpp:463-496`
+- No combat sound exists:
+- The active catalogue has 62 ids, with no hit, clank, ting, caw, wing, slash or impact.
+- The shell already uses 91 sound ids. 57 have no file in the active set.
+- 53 of those 57 are on the triage's retired list: all 7 music tracks, the bronze and small bells, and sfx_cmn_hop/land ('a child's jump/landing').
+- All 57 still have files in _archive_storybook. The editor setup walks audio/** without skipping that folder, so they are imported and play. — `Sunturn/SourceAssets/audio/audio_manifest.json ('sounds' 62, 'retired' 153); docs/audio/TRIAGE.md:248, 256-257; Content/Python/sunturn_setup/scan.py:55-65, 104-134; config.py:144`
+- New sounds are generated with ElevenLabs on credits: effects cost 12 credits per second, music 15. The first round spent 29,606 credits in 107 requests. This is a money question for the owner. — `pipeline/audio/sounds.json 'service'; docs/legal/GENERATIONS.md:13-14, 39-40`
+- The session recorder starts on every chapter load in the shipped game. It writes 'strip custom' when the chapter's collision or strike world differs from the compiled default. The parser accepts only 'strip defaults', and FeelReplay::begin requires the default collision and world. As a result:
+- none of the owner's chapter sessions (Saved/SunturnFeel_*.txt) can be replayed;
+- no header can name a probe file. — `SunturnProbeDemo.cpp:1572-1582, 1589-1597; st_feel_lab.cpp:5556-5561, 5720, 5968-5973, 6236-6249`
+- How strictly a chapter file is read:
+- Top-level keys are read with find(), and unknown top-level keys are ignored.
+- Inside strike, strike.lamps[], strike.living[], strike.pigeon, lab, lab.strip and lab.camera, an unknown key is an error.
+- Any error makes the shell fall back to the compiled default strip and camera for that chapter. — `st_feel_lab.cpp:987-1154; st_json.cpp:794-801 (Fields::finish reports 'unknown field' as an error); SunturnProbeDemo.cpp:1453-1470`
+- A chapter's look is read once per load and applied every frame in DrawFeelLab. The exposure 'walk progress' comes from the chapter's camera_x range. — `SunturnProbeDemo.cpp:1701-1705, 2501-2537, 2178-2187`
+- The staff's flame colour is the pole's hour colour, which is the rule's visible cue. The PoleFlame glows and the staff light take hour_colour(strike_.pole.hour_min). — `st_feel_lab.cpp:4222-4246`
+- Today's HUD top-left is occupied: a brass rule at y 67 from x 90 to 646, the hour-coloured lamp pips at y 86, and the staff's hour at y 114 (on the 1920x1080 canvas). — `SunturnProbeDemo.cpp:2989, 2995-3019, 3035-3041`
+- The only fade is the chapter curtain. TriggerChapterFade needs a target stem, and the director reloads that file when the curtain closes. No fade keeps the chapter loaded. — `SunturnProbeDemo.cpp:1852-1861; SunturnDirector.cpp:457-467`
+- Statics are rebuilt only when the static revision changes (chapter load or F5). Anything that moves or changes is a dynamic, re-placed every frame by id. — `SunturnScenery.cpp:162 (ApplyStatics by Revision), 287-359 (ApplyDynamics)`
+- Cooking and staging:
+- Every /Game/Sunturn/Gen subfolder is cooked except Gen/Exp and Gen/Meshes, so TripoEnemies and CombatFx are cooked with no config change.
+- Content/Sunturn/Data is staged loose, so combat.json and gear.json ship automatically.
+- The editor setup sends every mesh set except the kit and backdrop sets to Gen/Meshes, which is never cooked. — `Sunturn/Config/DefaultGame.ini:5-15; Content/Python/sunturn_setup/config.py:64-68`
+- -SunturnProbeFile=<name> has no UE_BUILD_SHIPPING guard, so the installed exe can load a test chapter. — `SunturnDirector.cpp:86-104`
+- The chosen staff (model_retry.glb) is in git. It is normalised to a 1-unit box: centred, glTF y -0.5..0.5, 0.180 x 0.155 units across. Its export copy model_retry_export.glb stands on its base (y 0..1). Neither file puts the grip at the origin, which SunturnBody assumes. — `git ls-files pipeline/_explore/lale_round3/r3_staff (GLB accessor bounds read here); SunturnBody.cpp:1157-1169`
+- The PC had the glow material. The 27 Nov setup report lists 'glow' ok (M_Sunturn_Glow), and the 28 Nov package compiled its shaders. The owner's glows were therefore additive discs, not spheres, unless the v1.0 PC session lost the material. — `docs/handoff/pc_runs/2026-11-27/REPORT.md:124; 2026-11-27/SunturnSetup.log:548-549; 2026-11-28/m0f/package.log:607, 622`
+- The owner played combat code that is not in git. The director records two things on the PC: an untracked SunturnProbeCombat.cpp prototype, and four Tripo models (pk_enemy_moth, pk_enemy_crab, pk_enemy_crow, pk_boss_warden) imported into /Game/Sunturn/Gen/TripoEnemies on 1 Dec. — `docs/handoff/briefs/rework_integration.md:41-42; docs/design/REWORK_2026_12.md:445-447; docs/design/DIRECTOR_NOTES.md:2133-2136`
+- world_view culls by the camera only three decorative glow layers, all around camera_.target.x: the walk illumination (±16/15 m), the motes (±13 m) and the chasm mist (±22 m). Parts, lamps, strike points, flames and lights are never culled. — `st_feel_lab.cpp:4356-4401 (4375, 4380), 4402-4430 (4409), 4431-4438; no other camera test in 3942-4528`
+- Lab glow ids are 600 + i (i < 448, so up to 1047), and pole flames use 690 and up. The shell's own glows use 696, 710+, 740+, 750+, 760+, 850-875 and 900-924, so the overlap is real. — `SunturnProbeDemo.cpp:2702, 3834, 3917, 3940, 3960, 3993, 4977-5139, 5161-5330; st_feel_lab.h:73`
+- Commit a7e4c95 changed exactly 32 FeelBody default values and added 2 fields (60 -> 62 fields). It changed no FeelStrike default. — `git show a7e4c95^:Core/st_feel.h vs a7e4c95:Core/st_feel.h, FeelBody/FeelStrike parsed field by field here`
+- The jump buffer (14 steps) and the strike buffer (13 steps) are separate numbers, and coyote time is 14 steps. The '13-step buffer' and '14-step buffer' in the readers' text are both right. — `Content/Sunturn/Data/feel.json body: jump_buffer_steps 14, strike_buffer_steps 13, coyote_steps 14; st_body.h:211-212`
+- The pause menu has seven rows: continue, book, next country (skips the chapter gate), restart chapter, title, settings, quit. There is no 'back to the last lamp' row. — `SunturnProbeDemo.cpp:2051-2088`
+- Turkish text in the shell is written as \u escapes inside TEXT(), because Shell must be pure ASCII (uht_lint's 'ascii' check). Today SunturnProbeDemo.cpp has 15 lines with raw non-ASCII bytes and SunturnProbe.h has 3. — `SunturnProbeNpcs.cpp:315, 346; native/ue_stubs/uht_lint.py:163-170; byte count run here`
+- REWORK §15 rulings 1-18 already answer most readers' open questions:
+- records re-authored, re-pinned once, then folded from a frozen list (1);
+- combat is a chapter switch (2);
+- what scales (3);
+- camera 19.0 / 21.5 m, feet at 25 %, dead zone +2.3 / -0.4 m, breath and updraft only beyond it, void floor kept, kicks scaled by D/15.8, per-card scale and offset (4);
+- W is up (5);
+- the dash is a body phase (6);
+- the arc lock applies to plant, vault and pogo only (7);
+- a press near the ground (8);
+- pogo or plant decided each step (9);
+- a second pass for foes (10);
+- breath links (11);
+- hit-stop 6/8/10 with its own budget (12);
+- Lokum is not a target, lokum_hour 18:30, ground lamps (13);
+- moth guards (14);
+- checkpoints and a monotonic kindle clock (15);
+- the chapter ends at the tower lamp (16);
+- the staff file and grip (17);
+- presets retired (18).
+
+The integration brief places a dungeon in the same file as a region. — `docs/design/REWORK_2026_12.md:357-420; docs/handoff/briefs/rework_integration.md:22-28`
+- CLAUDE.md still says the 29 Nov break is in force and the autonomy is suspended. HANDOFF records that the owner ended the break on 1 Dec with the v1.0 order, then sent the rework order. — `CLAUDE.md:9-12; HANDOFF.md:912-925, 971`
+
+### Where each change goes
+- **(2 §2 keys) The pad column: RB dash, LB cap, Y focus (hold), B wave, LT Lokum, D-pad up interact, View book, Menu pause. In the forge: Enter or left click buys, Esc or right click closes.** — where: SunturnPlayerController.cpp:337-546 (PollInput) and 665-689 (ConsumeInput); SunturnFrame.h FSunturnInput; SunturnProbeDemo.cpp:2101-2111 (pause and book); SunturnProbeNpcs.cpp:242 (talk); SunturnProbeDemo.cpp:1913 and 4486 (menu confirm = Enter or a jump edge). How: Each pad button that changes role has a line today:
+- View raises bToggleRumblePage (536).
+- Menu raises bConfirmPressed (541).
+- Y raises bLokumCallPressed (544).
+- B is the hands (477).
+- RT > 0.5 is walk (418).
+
+Esc (331), B/Tab (543) and E/V (545) are keyboard-only. The menus read the mouse buttons only indirectly, through bStrikePressed and bCapPressed. Breaks if careless: - The pad cap is disabled while the astrolabe (Tab or LT) is raised (462), so LT as the Lokum button runs into it.
+- The rumble test page is reachable in Shipping.
+- FSunturnReplayKeys (SunturnPlayerController.h:38-54) carries only five lab levels, so PC replays driven through the controller cannot press the new verbs.
+- The four records store letters, not keys, so they are untouched.
+- **(6) U opens the forge page** — where: docs/ue_api_facts.json EKeys members; native/ue_stubs (generated InputCoreTypes.h); SunturnPlayerController.cpp:528-546. How: Add EKeys::U as a KNOWN member, as F, K and T were. Then add an edge field to FSunturnInput and clear it in ConsumeInput. Breaks if careless: The mock compile step and check_evidence.py fail. B, N, V and F6 already fail them the same way.
+- **(5) A fight must stop while she pauses, opens the book or forge, talks to the townsperson, or during the death fade** — where: SunturnProbeDemo.cpp:2126-2140 (bGameplayPaused branch: FeelLab.update with an Idle input); 2151-2156 (idle steps inside a seam room). How: These branches keep the lab stepping with idle input today. With combat on, foes, projectiles and combat timers would keep running unless these branches stop stepping the combat. Breaks if careless: - Session records hold these idle steps today.
+- UpdateFeelSeams switches the updraft off before the idle step (2130).
+- The playable dungeon replaces the seam-room idle path anyway.
+- **(8) Chapter IV ability: a perfect parry slows the world to 30 % for 0.65 s** — where: st_feel_lab.cpp:2080-2124 (frame_dt -> carry_ticks_ -> steps); FeelReplay::step at st_feel_lab.cpp:6286-6299; SunturnProbeDemo.cpp:1865 (Dt clamp). How: - A whole-world slow-down can be a pacing factor applied to frame_dt before the tick conversion. Replays drive steps directly, so this never touches a record.
+- A foes-only slow-down must be counted in steps inside the combat step. Breaks if careless: - The 30-steps-per-frame cap.
+- Rumble is mixed per frame (feedback_take_frame).
+- Shell presentation driven by Dt (Lokum today, the seams, the whispers) would not slow with the world.
+- **(5)(7)(8)(9) Runtime geometry: arena gates rise and sink, Lokum's plate doors and bridges, cracked floors broken by the slam, turning gear platforms, solid crates** — where: st_body.h:46-66 (caller-owned collision, moving supports) and 185 (support index); st_body.cpp:1115-1126 (barrier id dropped; zero-length segments dropped at parse) and 1187-1192; st_feel_lab.cpp:1944-1946 (set_strip), 2224-2226 (step_body and step_strike read strip_.collision), 4822-4944 (digest). How: - set_strip copies the whole Strip, so the lab needs a way to change segments in place inside FeelLab::step, before step_body.
+- The parser drops barrier ids, so gates and doors need an id -> segment table.
+- A segment can be disabled by collapsing it to zero length, which step_body ignores, instead of erasing it.
+- A platform sets its velocity and moves its ends each step. Breaks if careless: - Erasing or reordering segments shifts BodyMotion::support (folded by lab_digest at 4832) and the foothold's safe_start_seg.
+- Any collision state that can change must be folded into the digest under the combat switch.
+- collision_equal checks in the recorder and FeelReplay::begin (st_feel_lab.cpp:5561, 6236-6249) must still see the default strip for the four records.
+- **(5)(7) Foes walking, crows landing, beetles patrolling, Lokum sliding to a wall or plate, sparks bouncing and settling** — where: st_body.cpp:114-244 (internal queries); st_body.h:290-320 (public API); SunturnProbeDemo.cpp:3468-3499 (the shell's SampleFeelGroundY). How: No ground or wall query is public, so one must be exposed from st_body or written anew. A second BodyMotion stepped by step_body for Lokum would ignore his lokum_only barriers (blocks_body, st_body.cpp:51). Breaks if careless: - st_body's contract: no allocation, bit-equal steps, body_digest.
+- SampleFeelGroundY ignores one-way and unsafe ground and picks the highest floor, which is wrong on three storeys.
+- **(5) Foe behaviour with angles and chance: the crow circling, orbs turning at 40°/s, fans, aimed shots, pair dives** — where: st_strike.h:180-189 (det_atan2_deg, det_dir_from_deg); Core/st_rng.h; native/demo/Makefile:60-62. How: - Rules use the deterministic trig and st::Rng, seeded from the chapter or the record.
+- The Rng state is folded into the digest.
+- If the lab links the module, st_rng.cpp is added to the lab suite's CORE_SRC. Breaks if careless: Replays split between Linux (glibc) and the PC (MSVC CRT) if std::sin, cos, atan2, pow or tan, or st_math's dir_from_deg (st_math.cpp:91-92), enter a rule.
+- **(5 II) Kızıl Rüzgâr: ride the updrafts in the keeper duel** — where: SunturnProbeSeams.cpp:163-170 (the shell sets it every frame, never in a replay); st_feel_lab.cpp:3871-3892, 2157, 2225. How: Today the updraft is physics switched by presentation code, live only. A duel built on it needs the column as chapter data, stepped by the lab with combat on, recorded and folded into the digest. Breaks if careless: - Chapter II sessions are already not reproducible from their inputs, because the updraft is not recorded.
+- Ruling 4's camera dead zone names the updraft.
+- **(4) A slight squash on landing and stretch on take-off, on her body only, never on the staff** — where: st_feel_lab.h:605-617 (LabBodyView: rotations and pelvis only); st_feel_lab.cpp:3949-3960; SunturnBody.cpp Apply ~1116-1171 (the staff is a separate component). How: Add a body scale (x and y about the feet) to LabBodyView. Apply it as the component's relative scale (SetRelativeScale3D, VERIFIED), together with the 0.78 picture scale. The staff component stays unscaled. Breaks if careless: - SunturnBody computes the palm anchor and the 92 cm tip in component space (1133-1171); they drift if the scale is not folded into them.
+- In the Living style, today's 'squash' is only a pelvis dip in the pose.
+- **(5) A white-gold hit flash on the foe's material; the elders' purple-gold tint** — where: SunturnFrame.h:158-167 (Emissive, TintHex); SunturnScenery.cpp:75-113 and 316-347; SunturnAssetLibrary.cpp:419-455. How: A flash needs a material path that generated meshes actually have. Options:
+- emit_* slot names given at the fit;
+- custom primitive data (SetCustomPrimitiveDataFloat, VERIFIED) read by a material;
+- a dynamic material swap (CreateDynamicMaterialInstance, VERIFIED). Breaks if careless: - Tripo materials ignore 'Color' silently, so a flash can work in code and show nothing.
+- Each tint change creates dynamic material instances on every slot.
+- **(4)(5) Her poses for the new verbs: dash, hurt or knockback, focus kneel, death kneel, up-slash, pogo, combo 2 and 3, wave, parry** — where: SunturnBody.cpp:32-58 (ten clips) and the clip choice ~640-729; st_lab_figure.h:95-97 (PoseKind); st_feel_lab.cpp:2808-2834 (read_pose_kind). How: Neither body path has these poses. The clips have no source in git, so new clips are a PC and asset task, and the procedural path needs new pose kinds. Breaks if careless: - r3_e and its skeleton must not be remade.
+- The strike clip already lingers after a jump.
+- **(5) Combat sound: tells, hits, the parry 'ting', the armour clank, the caw, bell tolls, the kneel and fade** — where: SunturnProbeDemo.cpp:2228-2420 (LogFeelLab event -> cue) and 1868-1878; SunturnDirector.cpp:470-475; pipeline/audio/sounds.json; Sunturn/SourceAssets/audio/audio_manifest.json. How: - Cues come from lab events, so combat events need their own mapping.
+- The 12-cue frame cap is shared with footsteps.
+- No such sounds exist. They must be generated with ElevenLabs credits and imported (setup scan.py). Breaks if careless: - Adult tone: the v1.0 cues already point at sounds retired for tone.
+- A missing id is silent after one warning.
+- **(10) Records for combat, dungeons and gear (REWORK §1.3: 'a record names the gear and the abilities it was played with')** — where: st_feel_lab.cpp:5556-5579 (FeelRecorder::begin), 5712-5724 (writer), 5880-6217 (parser; 5968-5973 accept only 'strip defaults'), 6220-6249 (FeelReplay::begin); SunturnProbeDemo.cpp:1572-1597 (the engine's session record and the F5 warning). How: A new format number with:
+- a probe or strip reference;
+- gear and ability lines.
+
+FeelReplay::begin must then load that probe's strip instead of default_strip(). Breaks if careless: - Formats 1-3 and the four records' 'strip defaults' path must keep reading.
+- The engine replay path (-SunturnProbeFile plus -SunturnDemoReplay) must follow.
+- **(2)(5)(8)(9) New chapter data: the combat block, new lamp kinds (ground lamp, Lokum's candle), camera numbers (dead zone, arena distance), card scale and offset, regions** — where: st_feel_lab.cpp:987-1154 (strict Fields inside strike and lab) and 1231-1320 (backdrop); SunturnProbeDemo.cpp:1453-1470 (fallback). How: New keys inside the existing blocks need the parser change in the same commit. A new top-level block such as 'combat' is ignored by today's parser. Breaks if careless: A data file newer than the binary drops the whole chapter to the compiled white strip; the only sign is an error in the log.
+- **(5) Death: kneel 0.6 s, fade 0.5 s, wake at the last lamp without reloading the chapter** — where: SunturnProbeDemo.cpp:1852-1861 (TriggerChapterFade); SunturnDirector.cpp:457-467 (reload when the curtain closes). How: The only curtain reloads a file. A death fade needs a curtain mode that keeps the stem. Breaks if careless: FeelFadeDir == 1 also counts as 'gameplay paused' (SunturnProbeDemo.cpp:2126), so the lab idle-steps during the fade.
+- **(12) HUD: her flames top-left, the energy bar, the keeper's health and poise at the bottom centre, the spark count** — where: SunturnProbeDemo.cpp:2985-3060 (brass rule at y 67, lamp pips at y 86, staff hour at y 114). How: The top-left band is already used by the lamp pips and the staff's hour, so the flames need a place that keeps or moves them. Breaks if careless: The staff-hour indicator is the only HUD sign of the hour the pole carries.
+- **(2 §2) 'Help lines name every verb, Turkish first'** — where: SunturnProbeDemo.cpp:1620-1631 (FeelHelp read); SunturnProbe.h:421; probe_feel.json:12-15. How: The help lines are read and never drawn, so drawing them is new HUD code. Breaks if careless: no_teaching_text (native/demo/test_feel_lab.cpp:984ff) checks only the first help line; today's lines name 'Yukarı ok kamera' and '1–5 ayar'.
+- **(6) Staff level 1-5: 'strengthens the flame colour'; the slash arc goes copper -> gold -> sun-white** — where: st_feel_lab.cpp:4222-4246 (pole flame and staff light take the pole's hour colour); SunturnProbeDemo.cpp:2715 (light id 5185 for SyncStaffTip). How: The hue of the staff's flame is the rule's hour cue. A colour by level belongs on the slash arc, and at most on the flame's intensity. Breaks if careless: REWORK §8.2 recolours 'the flame' copper -> sun-white, which would hide which hour the pole carries.
+
+### Surprises
+**Reader claims I found wrong or imprecise:**
+1. Culling: the camera reader says world_view culls by the camera target (4361-4438); the chapters reader says it never culls. Both are partly wrong. Only three decorative glow layers are culled around camera_.target.x (st_feel_lab.cpp:4375, 4380, 4409, 4438). Parts, lamps, strike points, flames and lights are never culled.
+2. a7e4c95's changes: the feel reader (and REWORK §15.1) say '34 body defaults changed'. Exactly 32 FeelBody values changed and 2 fields were added (60 -> 62); the tests reader's 32 is right. No FeelStrike default changed.
+3. HEAD: the tests reader says 'HEAD = 75d53b1 plus two docs-only commits'. There are three: 6085ee7, 6777d0c and 2618594.
+4. Screen shares: the camera reader gives 29.5 % at 12.6 m and 23.6 % at 15.8 m. Its own formula gives 29.7 % and 23.7 % (fov 25.0). Negligible.
+5. Buffers: the '13-step buffer' (strike reader) and the '14-step jump buffer' (feel reader) do not contradict each other. They are two buffers (feel.json strike_buffer_steps 13, jump_buffer_steps 14).
+6. The shell reader's open question about glows: answered from the PC reports. M_Sunturn_Glow existed (27-28 Nov), so the owner's glows were additive discs, not spheres.
+7. The 'statues and neon balls' were treated as unknown by the readers and the order. The director's later documents say the PC holds an untracked SunturnProbeCombat.cpp prototype and four foe and keeper meshes in /Game/Sunturn/Gen/TripoEnemies (rework_integration.md:41-42; REWORK_2026_12.md:445-447).
+
+**Facts no reader stated:**
+- Pad: today the pad cannot pause, open the book, part a seam or talk. Pad View opens the rumble test page in Shipping.
+- The order's own numbers disagree: FAZ 1.1.2 asks for a 15.8–16.5 m default and 17.5–18.5 m in arenas, while EK KURAL 2 asks for 18.5–20 m and 21–22 m. REWORK takes the second pair.
+
+**Contradictions inside the design that a builder will hit:**
+- **Flame colour.** REWORK §8.2 recolours 'the flame' by staff level, although the pole flame's hue is the hour cue (st_feel_lab.cpp:4222-4246). The order's FAZ 3 says the level 'güçlendirir' (strengthens) the flame colour (order line 107); its copper -> gold -> sun-white is for the slash arc (line 61).
+- **Arena proportion.** 0.78 × 1.66 m at 21.5–22 m covers 13.1–13.6 % of the screen, below the order's 14–17 % band.
+- **Dungeon count.** REWORK §10-11 gives one dungeon per chapter. Two seam houses per chapter and '/10 memories' are hard-coded in the HUD (SunturnProbeDemo.cpp:3030-3031), the book (4274-4275) and the finale (SunturnProbeFinale.cpp:409).
+- **HUD space.** REWORK §12 puts her flames top-left, where the lamp pips and the staff's hour sit.
+
+**Audio.** The v1.0 sprint wired the shell to 53 sounds that the audio triage retired for tone: all the music, the bells, and 'a child's jump/landing' (docs/audio/TRIAGE.md:248, 256-257). They still play because the editor setup also imports _archive_storybook (scan.py:55-65).
+
+**Records.**
+- The owner's own session records of all five chapters say 'strip custom' and cannot be read back.
+- Chapter II sessions would not replay even on a matching strip, because the updraft is shell-driven and unrecorded.
+
+**Files the integration brief names that do not exist in this checkout:**
+- docs/handoff/reports/phase1__final.md
+- gameplay__architecture.md and gameplay__PROGRESS.md
+- docs/handoff/briefs/rework_pc_round1.md
+- Data/combat.json, gear.json and probe_combat_lab.json
+
+No branch has an st_combat commit yet.
+
+**Stale project rule.** CLAUDE.md:9-12 still says the 29 Nov break is in force and the autonomy suspended. HANDOFF.md:912-925 records that the owner ended it on 1 Dec and then gave the rework order.
+
+**Order claims checked here and true:**
+- SUNTURN_SETUP_DISABLE, ue_silent.ps1, use_npcs.py, use_hero_buildings.py, Paketle.bat, SunturnEditor.Target.cs and lint_core.py exist.
+- use_enemies.py, SunturnProbeCombat.cpp, SunturnProbeRpg.cpp, pk_slash_arc.glb and Gen/CombatFx do not exist on the branch.
+
+### Open questions (answered in REWORK_2026_12.md §15)
+1. Should the lab stop stepping (instead of idle-stepping) while the pause, book or forge, the townsperson's talk or a death fade is shown? What does the session record hold then?
+2. Chapter IV's slow-motion: whole-world pacing (record-neutral, slows her too) or foes-only step scheduling?
+3. The pad column of REWORK §2:
+   - Does the rumble test page (T / View, reachable in Shipping) go away?
+   - What happens to the pad-cap guard that LT (now Lokum) would trip?
+   - Do the menus take LMB/RMB as buy/close?
+4. Squash and stretch on the Unreal body: a component-scale channel (composed with 0.78), or accept that only the lab figure squashes?
+5. The hit flash on Tripo parts: which material route (emit_* slot naming at the fit, custom primitive data, a material swap)? This needs a PC check of the imported materials.
+6. Combat sounds: who generates them (ElevenLabs credits are the owner's money)? Should the v1.0 cues that play retired sounds (music, bells, the child's hop and landing) be re-pointed in the same pass?
+7. One dungeon per chapter (REWORK) against two seam houses and '/10 memories' (code): what happens to the second house, Prague's two-bell moment and the finale's count?
+8. Resuming at the saved checkpoint: nothing of a chapter's live state is saved, so the world is laid out fresh. Is the checkpoint lamp lit on load? Are the lamps before it?
+9. Staff level colour: the arc only, keeping the flame's hour hue?
+10. Arenas: accept 13.1–13.6 % at 21.5–22 m, or cap the arena distance near 20 m (14.6 %)?
+11. Gates and doors: an id table in the combat data, or an id in CollisionSegment? The second changes parse_collision and every collision_equal check.
+12. Not answerable from here:
+    - which body path the PC plays (the 'body anims: N/10' log line);
+    - pk_staff_r3's pivot and scale on the PC;
+    - the contents of the PC's untracked combat prototype;
+    - the true sizes of the bkd_ch* cards.
+
