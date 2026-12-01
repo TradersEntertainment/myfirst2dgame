@@ -909,6 +909,14 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
   small (`docs/handoff/briefs/feel_lab_passP_hang_or_bounce.md`): hang or bounce after a hit in the air as a
   blind choice on keys 6 and 7 for the owner's hand (§52 ruling 4). The machine has 4 cores: two passes at once
   at most, each told to use 2 jobs.
+- **1 Dec 2026, afternoon: THE OWNER'S REWORK ORDER (camera, scale, feel, combat, forge, Lokum, memory dungeons,
+  long chapters) IS IN THE DIRECTOR'S SESSION.** The order verbatim: `docs/handoff/briefs/rework_2026_12_order.md`;
+  the binding design: `docs/design/REWORK_2026_12.md`; his summary: `docs/design/SAVAS_TR.md`; the director's
+  reasons: `DIRECTOR_NOTES.md` §67. Found first: the v1.0 sprint left the Linux safety net red (39 core tests, the
+  lab compile, 44 mock-compile runs) — being repaired in `/home/user/wt/stubs`; **no combat code exists on the
+  branch** (the order names `SunturnProbeCombat.cpp` and `use_enemies.py`; only on his PC, if anywhere) — he was asked
+  to have it pushed. **He was asked whether his "no git push without his word" binds this session; until he
+  answers, the work lives in `/home/user/wt/rework` (branch `wt/rework`) and the other `/home/user/wt/*` copies.**
 - **1 Dec 2026: THE OWNER ENDED THE BREAK WITH ONE ORDER, THE v1.0 SPRINT ("GÜNDÖNDÜ · SUNTURN — TAM SÜRÜM (v1.0)
   TAMAMLAMA SPRINTİ"). IT WAS DONE IN ONE SESSION ON HIS PC (Opus 5.5, branch `claude/quirky-pascal-11u958`).** The order was the
   whole scope. After it, a new session again asks him before starting anything new (the break's rule, below,
