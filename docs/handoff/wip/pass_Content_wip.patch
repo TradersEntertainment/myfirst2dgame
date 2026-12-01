@@ -2183,7 +2183,7 @@ index 9d4ff01..67fdc8e 100644
  }
 \ No newline at end of file
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
-index dd8f2a1..d1dc368 100644
+index dd8f2a1..86f96bc 100644
 --- a/Sunturn/Content/Sunturn/Data/probe_feel.json
 +++ b/Sunturn/Content/Sunturn/Data/probe_feel.json
 @@ -1,6 +1,6 @@
@@ -2194,7 +2194,7 @@ index dd8f2a1..d1dc368 100644
    "demo": "feel_lab",
    "start_hour": 17.85,
    "goal_end_hour": 19.35,
-@@ -85,3071 +85,384 @@
+@@ -85,3071 +85,394 @@
      "key_azimuth_deg": -22
    },
    "backdrop": [
@@ -2646,6 +2646,8 @@ index dd8f2a1..d1dc368 100644
 +    {"asset": "pk_ege_planter", "pos": [2.2526, 0, 1.1]},
 +    {"asset": "pk_ege_planter", "pos": [6.6367, 0, 1.08]},
 +    {"asset": "shape_cube", "pos": [8.9, 2.78, 0.65], "scale": [3.8, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [8.9, 0, 1.875], "scale": [5.4, 6.1, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [8.9, 6.1, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_bridge_arch", "pos": [13.25, 0, 0]},
 +    {"asset": "pk_ege_bridge_arch", "pos": [17.75, 0, 0]},
 +    {"asset": "pk_ege_terrace_4m", "pos": [22.25, 0, 0]},
@@ -2655,6 +2657,8 @@ index dd8f2a1..d1dc368 100644
 +    {"asset": "pk_ege_parapet", "pos": [21.7657, 0, 1.16]},
 +    {"asset": "pk_ege_planter", "pos": [26.3782, 0, 1.1]},
 +    {"asset": "shape_cube", "pos": [25.3, 2.98, 0.65], "scale": [3, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [25.3, 0, 1.875], "scale": [4.6, 6.3, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [25.3, 6.3, 1.875], "scale": [4.9, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_bridge_arch", "pos": [31.25, 0, 0]},
 +    {"asset": "pk_ege_bridge_arch", "pos": [35.75, 0, 0]},
 +    {"asset": "shape_cube", "pos": [33.5, 2.2, 1.5], "scale": [6.6, 3.8, 3], "tint": "#857868"},
@@ -2664,6 +2668,8 @@ index dd8f2a1..d1dc368 100644
 +    {"asset": "pk_ege_parapet", "pos": [44.5178, 0, 1.16]},
 +    {"asset": "shape_cube", "pos": [46.5, 3, 2.1], "scale": [3.2, 4.5, 3], "tint": "#9C8A76"},
 +    {"asset": "shape_cube", "pos": [41, 3.08, 0.65], "scale": [3.2, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [41, 0, 1.875], "scale": [4.8, 6.4, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [41, 6.4, 1.875], "scale": [5.1, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_bridge_arch", "pos": [48.75, 0, 0]},
 +    {"asset": "shape_cube", "pos": [49.8125, 0, 0.6], "scale": [0.625, 0.375, 1.6], "tint": "#A49480"},
 +    {"asset": "shape_cube", "pos": [50.4375, 0, 0.6], "scale": [0.625, 0.75, 1.6], "tint": "#A49480"},
@@ -2686,6 +2692,8 @@ index dd8f2a1..d1dc368 100644
 +    {"asset": "shape_cube", "pos": [59.8, 4.18, 0.65], "scale": [3.6, 0.22, 1.3], "tint": "#6C5542"},
 +    {"asset": "shape_cube", "pos": [64.8, 4.18, 0.65], "scale": [3.2, 0.22, 1.3], "tint": "#6C5542"},
 +    {"asset": "shape_cube", "pos": [69.7, 4.38, 0.65], "scale": [3.4, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [61.4, 0, 1.875], "scale": [4.4, 7.5, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [61.4, 7.5, 1.875], "scale": [4.7, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "shape_cube", "pos": [86.5, -1.8, 2.5], "scale": [27, 0.6, 7], "tint": "#5F6A70"},
 +    {"asset": "shape_cube", "pos": [75.6, -5.2, 1.6], "scale": [4, 10.15, 2.8], "tint": "#9C8A76"},
 +    {"asset": "shape_cube", "pos": [75.6, 4.95, 1.55], "scale": [4.2, 0.25, 3.1], "tint": "#8E5B43"},
@@ -2704,6 +2712,8 @@ index dd8f2a1..d1dc368 100644
 +    {"asset": "pk_ege_planter", "pos": [106.872, 0, 1.1]},
 +    {"asset": "pk_ege_planter", "pos": [110.7436, 0, 1.1]},
 +    {"asset": "shape_cube", "pos": [111.5, 3.18, 0.65], "scale": [3.8, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [111.5, 0, 1.875], "scale": [5.4, 6.5, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [111.5, 6.5, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_terrace_4m", "pos": [117.5, 0, 0]},
 +    {"asset": "pk_ege_terrace_4m", "pos": [122.5, 0, 0]},
 +    {"asset": "pk_ege_cliff_end", "pos": [123.9, 0, 0]},
@@ -5618,7 +5628,7 @@ index dd8f2a1..d1dc368 100644
      },
      "camera": {
        "distance": 19.0,
-@@ -3164,12 +477,163 @@
+@@ -3164,12 +487,164 @@
        "smooth_s": 0.28,
        "fstop": 0.85,
        "sensor_mm": 138
@@ -5688,7 +5698,7 @@ index dd8f2a1..d1dc368 100644
 +  },
 +  "regions": [
 +    {"id": "street", "x": [0, 178.5], "camera_x": [7.3, 171.2], "look": "street", "entry": [3, 0]},
-+    {"id": "dungeon_1", "x": [280, 345], "camera_x": [287.3, 337.7], "look": "memory", "entry": [283, 0], "door": [334, 10], "seam": "seam_1"}
++    {"id": "dungeon_1", "x": [280, 345], "camera_x": [287.3, 337.7], "look": "memory", "entry": [283, 0], "door": [334, 10], "seam": "seam_1", "bell": {"point": "memory_bell", "ability": "ember_dash", "cores": 1, "bridge": "time_bridge", "reach": 1.5, "reach_up": 3}}
 +  ],
 +  "combat": {
 +    "seed": 11,
@@ -5778,7 +5788,8 @@ index dd8f2a1..d1dc368 100644
 +    ],
 +    "geometry": [
 +      {"id": "door_door", "kind": "door", "plate": "door_plate"},
-+      {"id": "hall_a_door", "kind": "door", "plate": "hall_a_plate"}
++      {"id": "hall_a_door", "kind": "door", "plate": "hall_a_plate"},
++      {"id": "time_bridge", "kind": "bridge", "a": [124.85, 0], "b": [133.65, 0]}
 +    ],
 +    "platforms": [
 +      {"id": "hall_a_gear", "a": [300, 1.9], "b": [301.6, 1.9], "travel": [0, 3.1], "period_steps": 300, "phase_steps": 0}
@@ -21677,19 +21688,20 @@ index 0000000..4bf7397
 +}  // namespace stdemo
 diff --git a/docs/handoff/reports/content__PROGRESS.md b/docs/handoff/reports/content__PROGRESS.md
 new file mode 100644
-index 0000000..7af8429
+index 0000000..d995bc1
 --- /dev/null
 +++ b/docs/handoff/reports/content__PROGRESS.md
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,101 @@
 +# The rework's content — progress (stage 1: the builder, the reachability check, chapter I and its memory dungeon)
 +
 +Brief: `docs/handoff/briefs/rework_content.md` (stage 1 of two). Binding: `docs/design/REWORK_2026_12.md` (§3, §4, §5,
 +§7, §8, §9, §10, §11, §15, §17 win). Working copy `/home/user/wt/content` (base `bde3390`). The director commits.
++**Stage 1 is done: the report is `content__stage1.md`.**
 +
-+**Sahip için (Türkçe):** Bölüm I (Saatli) baştan kuruluyor: kodla yazılan bir bölüm tarifinden (modüller) üretiliyor,
++**Sahip için (Türkçe):** Bölüm I (Saatli) baştan kuruldu: kodla yazılan bir bölüm tarifinden (modüller) üretiliyor,
 +üç kat (sokak, balkon ve damlar, gizli geçitler), üç perde, dedenin atölyesinin anı zindanı, bekçinin arenası ve
-+saat kulesinin tepesindeki fener. Her platformun erişilebilirliği hesapla kanıtlanıyor; bir bot bölümü gerçek
-+laboratuvardan oynuyor ve kaydı sabitleniyor.
++saat kulesinin tepesindeki fener. Her platformun erişilebilirliği hesapla kanıtlandı; bir bot bölümü gerçek
++laboratuvarda zindandaki Anı Çanı'na kadar oynadı ve kaydı sabitlendi (çanın ödülü B'nin kodu gelince sonuna kadar).
 +
 +## Plan (2026-12-01, evening)
 +
@@ -21707,31 +21719,53 @@ index 0000000..7af8429
 +5. Drafts under `previews/levels/` (schematics, frames at 19 m), looked at.
 +6. `content__stage1.md`.
 +
-+## Log
++## Log (times from the files' own clock; the first entries are approximate)
 +
-+- **21:10** Read the brief, the design, A's and B's progress (B announced the Memory Bell's data: `regions[].bell`),
-+  the code map. Found: four existing checks pin chapter I's old content (see "Edits outside my files" when made).
-+- **21:40** `tools/levels/` written: `geom.py` (the pieces, the shared kit's templates copied from chapter I's file),
-+  `modules.py` (15 modules + the dungeon's three storeys), `build.py` (assembly, sections, the span-keeping merge, the
-+  backdrop's cover, the spark count, `--check`, `--route`), `jsonw.py` (deterministic numbers; members kept byte for
-+  byte), `reach.py`, `draft.py` (schematics, frames at 19 m, a contact sheet), `chapters/1.json`.
-+- **22:10** The director fixed integration B's Memory Bell data (regions[].bell, the Time Bridge a bridge row with no
-+  plate): chapter I's description writes it (`"emit_bell": true`); `build.py --no-bell --out <scratch>` writes the
++- **20:45** Read the brief, the design, A's and B's progress (B announced the Memory Bell's data: `regions[].bell`),
++  the code map. Found the existing checks that pin chapter I's old content (see "Edits outside my files").
++- **21:00 - 21:40** `tools/levels/` written: `geom.py` (the pieces, the shared kit's templates copied from chapter I's
++  file), `modules.py` (15 modules + the dungeon's three storeys), `build.py` (assembly, sections, the span-keeping
++  merge, the backdrop's cover, the spark count, `--check`, `--route`), `jsonw.py` (deterministic numbers; members kept
++  byte for byte), `reach.py`, `draft.py` (schematics, frames at 19 m, a contact sheet), `chapters/1.json`.
++- **about 21:15** The director fixed integration B's Memory Bell data (regions[].bell, the Time Bridge a bridge row with
++  no plate): chapter I's description writes it (`"emit_bell": true`); `build.py --no-bell --out <file>` writes the
 +  variant this copy's lab reads until B's code is merged (the committed `probe_feel.json` carries the bell).
-+- **22:30** reach.py found and the chapter fixed: a lane under the balconies with no way out (an awning added); the
++- **21:33** The three edits outside my files (below).
++- **21:45** reach.py found and the chapter fixed: a lane under the balconies with no way out (an awning added); the
 +  dash gap sized from the envelopes (conservative jump + double + dash 5.74 m lip to lip; 5.2 m chosen); the chasm of the
 +  Time Bridge 8.5 m (the optimistic model, coyote and all, crosses about 7.3 m).
-+- **22:50** The bot (`native/demo/chapter_bot.cpp`) found two things the model and I had missed: (1) **the body cuts back
++- **21:55** The bot (`native/demo/chapter_bot.cpp`) found two things the model and I had missed: (1) **the body cuts back
 +  any drop deeper than `void_drop_depth` (4 m) below the ground she last left** (`st_body` check_void, A14.2): a roof at
 +  5.2 m cannot be left by dropping to the street. reach.py now models it; the roofs step down by an awning. (2) **an
 +  arena's fight begins when her feet pass its `enter_x` on any storey** (st_boss): the dungeon's guardian woke while she
 +  walked the storey below. The dungeon is rebuilt so nothing she walks lies under the arena (storeys A and B end at a
-+  machine block that carries the crown); see the requests.
-+- **23:00** Python tests: 42 (builder, modules, reach incl. the model against the lab's own arc), all pass (31 s).
++  machine block that carries the crown); see the requests. Python tests: 42, all pass.
++- **22:07** The stage-1 record pinned: `native/demo/chapter1_record.txt`, digest `d82aca1ff0be3468` (10447 steps, 87.1 s
++  of play: from the start lamp through the street and the dungeon to the Memory Bell, the guardian beaten), made on
++  `native/demo/probe_chapter1_stage1.json` (the variant); `test_chapters.cpp` and the Makefile's `chapter_tests`,
++  `levels` and `chapter_record` targets. With integration B's code (a read-only copy built in my scratch folder) the same
++  bot played the whole chapter: guardian, bell (Kor Atilmasi), exit, Time Bridge, the rusted teeth, the keeper, the
++  summit lamp, chapter end; 16577 steps, 138.1 s, no death (digest `049cf3007d53cb78` under B's code of that hour; not
++  pinned: B's code is not in this copy).
++- **22:10 - 22:18** All five configurations (`make -j2 run-gcc17 run-gcc20 run-clang17 run-clang20 run-asan`, under
++  nice) with the variant swapped in as chapter I for the run: everything passes but the one check that chapter I carries
++  the bell's data (by design); chapter I's record replays byte for byte to `d82aca1ff0be3468` in all five. **The
++  director's snapshot `fa8f613` (22:09) was taken while the variant stood in `Data/probe_feel.json`;** the working copy
++  holds chapter I again (with the bell; `build.py 1 --check` passes) - the next snapshot carries the right file.
++- **22:15** The director's answer on the requests (B adds the arena's height check and `breakables[].charm`): the
++  arenas' data is right for it (`floor_y` is the floor under each: the street hall 0, the guardian's crown 10;
++  `build.py` now refuses an arena whose `floor_y` is not the floor under its `enter_x` and home); the builder writes a
++  niche's `"charm"` when a description names one (checked against gear.json: a found charm of that chapter, in a niche,
++  once; a chapter's found charm must lie somewhere); chapter I has none (§8.3). Tests: 45, all pass.
++- **22:20** Drafts regenerated from the chapter file and looked at. Fixed what read wrong: the street balconies hung in
++  the air (house fronts added behind them: stand-ins, no collision, listed as bare places; the record's probe hash
++  does not cover statics, so the record stands); the schematics' labels (a doubled crow-gap note, the keeper's notes
++  over each other, the niche labels under crates; the Memory Bell and the dungeon's exit door named).
++- **22:35** `content__stage1.md` written; my scratch folder deleted.
 +
 +## Edits outside my files (minimal; why)
 +
-+The content pass makes chapter I a combat chapter with its own strike world and moves its houses: four checks pinned
++The content pass makes chapter I a combat chapter with its own strike world and moves its houses: three checks pinned
 +the old chapter and could not stay as they were.
 +- `native/demo/feel_tool.cpp` `probe-owned`: the generator owns version, demo and looks of chapter I (no longer its
 +  "strike": the chapter's lamps are the chapter's). The Makefile's line that calls it is unchanged (its echo still says
@@ -21741,18 +21775,444 @@ index 0000000..7af8429
 +- `native/demo/test_play.cpp` `test_chapters_seams_and_townspeople`: chapter I's row checks what its houses and its
 +  townsperson are (assets, texts, house 0 opens the dungeon, combat on); where they stand is the builder's (tested by
 +  `build.py --check` and the chapter's own test).
++- `native/demo/Makefile`: the chapter test target only (variables `DIGEST_CHAPTER1`, `CH1_*`; the `chapter_tests` and
++  `chapter_bot` rules; three lines appended to each configuration's run; `levels` and `chapter_record`; `test: lint
++  levels`).
 +
 +## Requests to the integration
 +
-+1. **An arena's fight should begin only when her feet are on (or near) the arena's floor**: `ArenaDef` / the keeper's
-+   start checks `enter_x` alone (st_boss), so a chapter with storeys wakes a keeper from the storey above or below. Field
-+   wanted: none new; the check `|her feet.y - floor_y| <= 2.5 m` (or `enter_y0/enter_y1` in "arena"). Worked around:
-+   nothing walkable lies under an arena (chapter I's street arena stands alone; the dungeon's crown runs over a block).
-+2. **A niche's charm**: §8.3 gives chapter I no found charm (Ayna Disli II, Agir Cekic III, Son Nefes Cani IV), and a
-+   breakable has no field for one. For stage 2: `breakables[].charm` ("mirror_gear" ...) given once when it breaks.
++1. **An arena's fight should begin only when her feet are on (or near) the arena's floor.** *Being added by B (the
++   director, 22:15).* Chapter I's arenas carry the right `floor_y`; nothing else is written (no `enter_y0`/`enter_y1`:
++   B's default needs none). Chapter I keeps its layout (nothing walkable under either arena): now a choice, no longer a
++   need.
++2. **A niche's charm** (`breakables[].charm`). *Being added by B.* The builder writes it; chapter I has no found charm
++   (§8.3: II, III, IV), so stage 2 uses it.
 +3. **The shell still draws the seam houses and the townsperson from its tables** (SunturnProbeDemo.cpp, NpcDefs) at
 +   chapter I's old x (55.4 / 94.0, 61.6): engineer C's switch to `strip().play.seams` / `.townsperson` must land before
-+   this chapter goes to the PC, or the houses stand where the street no longer is.
++   this chapter goes to the PC, or the houses stand where the street no longer is. *C's, next (the director).*
++4. **After B's merge into this copy:** in `native/demo/Makefile` set `CH1_DATA := $(DATA)` and `CH1_STEM := probe_feel`,
++   run `make -C native/demo chapter_record`, pin the printed digest (`DIGEST_CHAPTER1` there, `chapter1_digest` in
++   `test_chapters.cpp`); `probe_chapter1_stage1.json` and the stage-1 record can then go.
+diff --git a/docs/handoff/reports/content__stage1.md b/docs/handoff/reports/content__stage1.md
+new file mode 100644
+index 0000000..c561b4e
+--- /dev/null
++++ b/docs/handoff/reports/content__stage1.md
+@@ -0,0 +1,414 @@
++# The rework's content, stage 1 — chapter I (Saatli) and its memory dungeon
++
++**Sahip için:**
++1. Bölüm I'de akşam 18:47'de liman sokağında Lokum'la başlıyorsun: fenerleri yakıyor, ışığa üşüşen güveleri ve kemerin altındaki böceği yeniyor, Lokum'un kabuğunu levhaya yollayıp kapıyı açtırıyor, merdivenden balkonlara, oradan damlara çıkıyor, kargayı yenip atılarak boşlukları geçiyorsun; her katta bir gizli niş var.
++2. Dedenin Atölyesi'nin kapısından anı zindanına giriyorsun (karanlık altın bir saat makinesinin içi, üç kat): dişliyle yukarı çıkıp boşluğun üstündeki ampullerden seke seke karşıya geçiyor, yaşlı bir güveyi ve muhafızı yeniyorsun; Anı Çanı'nı çalınca Kor Atılması senin oluyor, dışarıda Zaman Köprüsü kuruluyor.
++3. Köprüden geçip alçak kemerin altındaki paslı dişleri Kor Atılması'yla aşıyor, saat kulesinin salonunda 05:17'nin Gölge Bekçisi'ni yeniyor, kulenin içinden tırmanıp tepedeki feneri yakınca bölüm bitiyor (bir bot ana yoldan hiç ölmeden 2,3 dakikada bitirdi; keşifle daha uzun).
++
++Brief: `docs/handoff/briefs/rework_content.md` (stage 1). Working copy `/home/user/wt/content` (base `bde3390`). Log:
++`content__PROGRESS.md`. Nothing committed by me (the director's snapshots are `d467bf7`, `2165540`, `fa8f613`).
++**Note:** snapshot `fa8f613` (22:09) caught `Data/probe_feel.json` while the no-bell variant stood in it for the suite
++run; the working copy holds chapter I again (`build.py 1 --check` passes) and the next snapshot carries it.
++
++## What was built
++
++| file | what |
++|---|---|
++| `tools/levels/build.py` | the builder: `chapters/<id>.json` -> the chapter file's sections, merged in place; `--check` (exit 1 when the file differs), `--report` (lengths, lamps, foes, the spark count), `--bare` (the table of bare places), `--route <file>` (the critical path for the bot), `--no-bell --out <file>` (the variant this copy's lab reads), `--act3-test --out` (scratch) |
++| `tools/levels/modules.py` | the modules, each a function of (ctx, name, x0, y0, params): street run, moth lamp square, beetle gate, Lokum plate door, stair up, balcony run, roof run with gaps, forge square, seam house, ember run, keeper's arena, tower climb with the summit lamp; the dungeon's hall (storey A), gallery (B), crown (C); the generic pogo chain over a drop, crow gap, hidden niche, gear-platform climb; house fronts for street balconies |
++| `tools/levels/geom.py`, `jsonw.py` | the pieces (collision, kit, statics, stand-ins, the reach records); deterministic JSON (4 decimals, members kept byte for byte) |
++| `tools/levels/reach.py` | the reachability check (below); exit 1 on any failure |
++| `tools/levels/draft.py` | schematics, frames at the game's camera, a contact sheet |
++| `tools/levels/chapters/1.json` | chapter I's description |
++| `tools/levels/tests/` | 45 tests (builder 18, modules 17, reach 10 incl. the model against the lab's own arc), 32 s |
++| `Sunturn/Content/Sunturn/Data/probe_feel.json` | chapter I, written by the builder (63925 bytes, with the Memory Bell's data) |
++| `native/demo/chapter_bot.cpp` | the planner bot that plays a chapter through the real lab (FeelLab, LabPlay) and writes a record |
++| `native/demo/test_chapters.cpp` | chapter I reads as the shell reads it, its kit and cards read cleanly, a lab starts on it; the record replays byte for byte to its pinned digest |
++| `native/demo/chapter1_record.txt`, `chapter1_route.txt`, `probe_chapter1_stage1.json` | the stage-1 record, the route it follows, the variant it is made on |
++| `native/demo/Makefile` | the chapter test target only (see "Edits outside my files") |
++| `previews/levels/` | 2 schematics, 4 frames, 1 contact sheet |
++
++**What the builder owns in the chapter file** (stated in its header): `about`, `backdrop`, `statics`, `kit`,
++`collision`, `strike`, `regions`, `seams`, `townsperson`, `combat`, and inside `lab` its `strip` and its `combat`
++switch; it removes `updrafts`. Everything else is kept byte for byte (version, demo, start_hour, goal_end_hour, texts,
++looks, look, chapter, the titles, next_chapter, lab.about, lab.camera). It refuses (nothing written) a backdrop whose
++edge the dungeon's view would see, a charm that is not a found charm of that chapter in a niche (or twice, or missing),
++and an arena whose `floor_y` is not the floor under it.
++
++## Chapter I as built
++
++Street x 0 - 178.5 m (178.5 m), three storeys: the street (y 0), balconies and roofs (3 - 5.6 m), hidden passages
++(8.8 m) and the tower (to 12 m). The dungeon is a region of the same file, x 280 - 345 (65 m), 14.5 m high.
++
++| act | module | x | what she meets |
++|---|---|---|---|
++| 1 | start (street run) | 0 - 11 | Lokum at 1.4 (lokum_hour 18:30), the start lamp (lit, 18:47), a balcony on its house, crates |
++| 1 | square (moth lamp square) | 11 - 29 | a lit lamp the moth pair hunts, the morning lamp (05:00 - 06:00), lamp_1, two pogo bulbs, a balcony, a bell, signs |
++| 1 | alley (beetle gate) | 29 - 38 | an arcade (ceiling 2.2 m) and the beetle under it with a moth |
++| 1 | door (Lokum plate door) | 38 - 48 | the plate, the door it holds (Q sends the shell), bollards, a lane bell, a balcony |
++| 1 | stair | 48 - 59 | the stair to a 3 m landing, lamp_2 |
++| 2 | balconies (balcony run) | 59 - 73 | three balconies (4.4 - 4.6 m) over a lane, the moth pair, Liman Fırını (seam_2, the small memory room) in the lane, an awning back up, niche 20 (storey 2) |
++| 2 | roofs (roof run) | 73 - 100 | four roofs over the harbour water: a 2.4 m gap, the crow gap (3.6 m, one crow), the dash gap (5.2 m); lamp_roofs on roof 2; a hidden passage at 8.8 m to niche 25 (storey 3); a moth; down by an awning |
++| 2 | forge (forge square) | 100 - 115 | lamp_3, Rahmi Usta (the townsperson, x 108.5), the forge's door lamps, two pogo bulbs, a pigeon, a balcony |
++| 2 | seam (seam house) | 115 - 134.5 | Dedenin Atölyesi (seam_1: E opens the dungeon), niche 22 (storey 1), the chasm the Time Bridge spans (8.5 m, nothing crosses it before the bell), a high bell |
++| 3 | arcade (ember run) | 134.5 - 149.5 | lamp_4, the low sea-wall arcade (ceiling 1.62 m) with three strips of rusted teeth: only Kor Atılması crosses unharmed; a beetle and two moths |
++| 3 | hall (keeper's arena) | 149.5 - 169.5 | lamp_5, the clock tower's hall: 05:17 Gölge Bekçisi's arena (gates 151.9 - 167.4, 15.5 m: fits the 21 m camera) |
++| 3 | tower (tower climb) | 169.5 - 178.5 | five ledges and two pogo bulbs up the tower to the summit (12 m), the summit lamp (lamp_tower: the chapter's end, ruling 16) and the gate |
++
++**The memory dungeon** (grandfather's workshop, dark gold clockwork; entry checkpoint at 283):
++storey A (y 0, x 280 - 304): the entry lamp dg_lamp_1, Lokum's plate and the door it holds, the first fight (a beetle
++and a moth pair), a fixed gear and a moving gear platform (300, 1.9 - 5.0 m); storey B (y 5): the gallery by the gear,
++the drop to storey A with a pogo chain of four bulbs over it, the west gallery, a climb ledge (7 m); storey C (the crown,
++y 10, over the machine block): the second fight (an elder moth and a moth), dg_lamp_2, the guardian `muhafiz_saatli`'s
++arena (306 - 324), the Memory Bell (328, 11.6 m), the exit door back to the house (334), niche 20.
++Its bell (integration B's data, the director's ruling): `{"point": "memory_bell", "ability": "ember_dash", "cores": 1,
++"bridge": "time_bridge", "reach": 1.5, "reach_up": 3}`; the Time Bridge is a `geometry` row of kind `bridge`
++(124.85 - 133.65 at y 0), there from the ring on.
++
++**Teaching, in order:** the moths at the lit lamp (their dive is parryable: a parry drops them), the beetle under the
++arcade (its armour breaks on a parry), Lokum's plate, the double jump to the balconies, the crow over its gap, the dash
++gap (dash and double jump together), then in the dungeon the pogo chain and the gear; act 3 asks for the new ability
++and the keeper (dash and parry, §8). Foes come in groups of two or three; the elder only in the dungeon.
++**Lamps:** 10 (+ 2 ground lamps in the dungeon); the largest gap on the street 32 m (lamp_3 to lamp_4).
++**Camera clamps:** street 7.3 - 171.2, dungeon 287.3 - 337.7. **The gate:** `lab.strip.gate` (177.9, 12).
++**Backdrop:** chapter I's own four cards, scaled (far x1.74, near x2.18) so no edge shows at 19, 21 and 22 m, 16:9 and
++21:9, with a 10 % margin, over the frame range -2.0 - 13.7 m; the dungeon's view stays clear of them (tested).
++**Scenery:** chapter I's own ids only (terraces, the bridge arch, the cliff end, the low stair, parapets, planters) and
++code-built stand-ins, called so.
++
++## Reachability (reach.py 1)
++
++The model (`tools/levels/reach.py`): her body from feel.json (run 6 m/s, jump apex 2.4 m, rise gravity 57.56, fall 107,
++double jump 1.6 m, dash 2.25 m, coyote, the box 0.351 x 1.326) and combat.json (pogo, Lokum's springboard), made
++**conservative** (run x0.92, jump -0.2 m, double -0.15 m, pogo -0.1 m, springboard -0.2 m, dash x0.9, a larger box, a
++drop at most `void_drop_depth` - 0.1 = 3.9 m: the body cuts back any deeper drop); flights are simulated against the
++real collision (floors, one-way ledges, walls, ceilings, doors, voids, hazards, bulbs, gear platforms) per stage of the
++abilities and states she has at that point (doors held by Lokum's plates, the bridge and Kor Atılması after the bell).
++The conservative model's jump peaks lower and lands shorter than the lab's own arc (`feel_tool dump-arcs`, tested).
++The chasm of the Time Bridge is checked with the **optimistic** model (it must stay shut before the bell).
++Result: **144 checks, 144 ok, 0 failed** (about 20 s):
++
++```
++== critical path ==
++  ok    start                                            x    3.00 y   0.00  the start
++  ok    lamp lamp_start                                  x    4.90 y   0.00  walk
++  ok    lamp lamp_1                                      x   26.50 y   0.00  walk
++  ok    send the shell (Q) at the plate                  x   40.60 y   0.00  walk
++
++== Lokum's plates ==
++  ok    door_plate                                       x   40.60 y   0.00  the shell slides 2.9 m onto it
++
++== critical path ==
++  ok    through the door                                 x   47.50 y   0.00  walk
++  ok    lamp lamp_2                                      x   55.40 y   3.00  walk
++  ok    the last balcony                                 x   69.70 y   4.60  dash, jump (2 flights)
++  ok    roof 1                                           x   75.60 y   5.20  jump (1 flights)
++  ok    roof 2                                           x   81.80 y   5.60  jump (1 flights)
++  ok    lamp lamp_roofs                                  x   80.90 y   5.60  walk
++  ok    roof 3                                           x   89.00 y   5.20  dash, jump (1 flights)
++  ok    roof 4                                           x   98.00 y   5.20  double jump, dash, jump (1 flights)
++  ok    down by the awning 1                             x  101.70 y   2.60  walk off (1 flights)
++  ok    lamp lamp_3 (the forge)                          x  102.90 y   0.00  walk off (1 flights)
++  ok    the townsperson                                  x  107.50 y   0.00  walk
++  ok    the seam house (E: the memory dungeon)           x  119.60 y   0.00  walk
++  ok    the dungeon's entry                              x  283.00 y   0.00  E at the seam house: the loop places her at the entry
++  ok    lamp dg_lamp_1 (the dungeon's entry lamp)        x  284.00 y   0.00  walk
++  ok    send the shell (Q) at the plate                  x  285.20 y   0.00  walk
++
++== Lokum's plates ==
++  ok    hall_a_plate                                     x  285.20 y   0.00  the shell slides 2.3 m onto it
++
++== critical path ==
++  ok    through the door                                 x  291.00 y   0.00  walk
++  ok    the first fight                                  x  294.50 y   0.00  walk
++  ok    up the gears                                     x  300.80 y   5.00  double jump, jump (2 flights)
++  ok    over the bulbs                                   x  287.00 y   5.00  dash, pogo, jump (3 flights)
++  ok    climb ledge 1                                    x  281.25 y   7.00  jump (1 flights)
++  ok    the second fight (an elder)                      x  290.00 y  10.00  double jump, jump (1 flights)
++  ok    lamp dg_lamp_2 (before the guardian)             x  300.50 y  10.00  walk
++  ok    the guardian beaten                              x  315.00 y  10.00  walk
++  ok    the Memory Bell (rung)                           x  327.00 y  10.00  walk
++
++== the Memory Bell ==
++  ok    the Time Bridge row in the file                  x  327.00 y  10.00  there (it wakes with the bell)
++
++== critical path ==
++  ok    the exit door (E: back to the house)             x  334.00 y  10.00  walk
++  ok    over the Time Bridge                             x  134.50 y   0.00  walk
++  ok    lamp lamp_4                                      x  134.90 y   0.00  walk
++  ok    through the rusted teeth (Kor Atilmasi)          x  146.30 y   0.00  dash, across the teeth (3 flights)
++  ok    lamp lamp_5 (before the keeper)                  x  149.40 y   0.00  walk
++  ok    the keeper beaten                                x  159.65 y   0.00  walk
++  ok    through the east gate                            x  168.40 y   0.00  walk
++  ok    tower ledge 1                                    x  171.30 y   2.20  jump (1 flights)
++  ok    tower ledge 2                                    x  175.40 y   4.20  jump (1 flights)
++  ok    tower ledge 3                                    x  171.50 y   6.20  jump (1 flights)
++  ok    tower ledge 4                                    x  175.40 y   8.20  jump (1 flights)
++  ok    tower ledge 5                                    x  171.50 y  10.20  jump (1 flights)
++  ok    the summit lamp (the end)                        x  175.80 y  12.00  dash, jump (1 flights)
++
++== platforms ==
++  ok    start balcony                                    x    8.90 y   3.00  double jump, jump (1 flights)
++  ok    start street                                     x    5.50 y   0.00  walk
++  ok    square balcony                                   x   25.30 y   3.20  double jump, jump (1 flights)
++  ok    square square                                    x   20.00 y   0.00  walk
++  ok    alley narrow way                                 x   33.50 y   0.00  walk
++  ok    door balcony                                     x   41.00 y   3.30  double jump, jump (1 flights)
++  ok    door street                                      x   43.00 y   0.00  walk
++  ok    stair foot                                       x   48.75 y   0.00  walk
++  ok    stair landing                                    x   56.75 y   3.00  walk
++  ok    balconies lane west                              x   64.30 y   0.00  walk off (1 flights)
++  ok    balconies lane east                              x   72.30 y   0.00  walk off, jump (2 flights)
++  ok    balconies lane awning 1                          x   65.60 y   2.30  double jump, walk off, jump (2 flights)
++  ok    balconies balcony 1                              x   59.80 y   4.40  jump (1 flights)
++  ok    balconies balcony 2                              x   64.80 y   4.40  dash, jump (1 flights)
++  ok    balconies balcony 3                              x   69.70 y   4.60  dash, jump (2 flights)
++  ok    roofs roof 1                                     x   75.60 y   5.20  dash, jump (3 flights)
++  ok    roofs roof 2                                     x   81.80 y   5.60  dash, jump (4 flights)
++  ok    roofs roof 3                                     x   89.00 y   5.20  dash, jump (5 flights)
++  ok    roofs roof 4                                     x   98.00 y   5.20  double jump, dash, jump (6 flights)
++  ok    roofs hidden passage                             x   83.50 y   8.80  double jump, dash, Lokum's springboard, jump (4 flights)
++  ok    roofs awning 1                                   x  101.70 y   2.60  double jump, dash, walk off, jump (7 flights)
++  ok    forge balcony                                    x  111.50 y   3.40  double jump, dash, pogo, jump (8 flights)
++  ok    forge square                                     x  107.50 y   0.00  double jump, dash, walk off, jump (8 flights)
++  ok    seam west                                        x  120.00 y   0.00  double jump, dash, walk off, jump (8 flights)
++  ok    seam east                                        x  134.00 y   0.00  double jump, dash, walk off, jump (8 flights)
++  ok    arcade arcade floor                              x  142.00 y   0.00  double jump, dash, walk off, jump (8 flights); 4 pieces
++  ok    hall hall                                        x  159.50 y   0.00  double jump, dash, walk off, jump, across the teeth (11 flights)
++  ok    tower ledge 1                                    x  171.30 y   2.20  double jump, dash, walk off, jump, across the teeth (12 flights)
++  ok    tower ledge 2                                    x  175.40 y   4.20  double jump, dash, Lokum's springboard, walk off, jump, across the teeth (12 flights)
++  ok    tower ledge 3                                    x  171.50 y   6.20  double jump, dash, Lokum's springboard, walk off, jump, across the teeth (13 flights)
++  ok    tower ledge 4                                    x  175.40 y   8.20  double jump, dash, Lokum's springboard, walk off, jump, across the teeth (13 flights)
++  ok    tower ledge 5                                    x  171.50 y  10.20  double jump, dash, Lokum's springboard, walk off, jump, across the teeth (14 flights)
++  ok    tower summit                                     x  176.10 y  12.00  double jump, dash, Lokum's springboard, walk off, jump, across the teeth (15 flights)
++  ok    tower tower floor                                x  174.00 y   0.00  double jump, dash, walk off, jump, across the teeth (11 flights)
++  ok    hall_a floor                                     x  292.00 y   0.00  walk
++  ok    hall_a fixed gear                                x  298.20 y   1.90  jump (1 flights)
++  ok    gear platform hall_a_gear                        x  300.80 y   1.90  jump (1 flights)
++  ok    gallery_b gallery by the gear                    x  298.80 y   5.00  double jump, jump (2 flights)
++  ok    gallery_b west gallery                           x  284.00 y   5.00  double jump, dash, pogo, jump (5 flights)
++  ok    gallery_b climb ledge 1                          x  281.25 y   7.00  double jump, dash, pogo, jump (6 flights)
++  ok    crown_c crown gallery                            x  314.57 y  10.00  double jump, dash, pogo, jump (7 flights)
++  ok    crown_c landing                                  x  282.07 y  10.00  double jump, dash, pogo, jump (7 flights)
++
++== niches ==
++  ok    balconies_niche (storey 2)                       x   65.60 y   4.40  from the floor at y 4.40 (x 65.6)
++  ok    roofs_niche (storey 3)                           x   85.40 y   8.80  from the floor at y 8.80 (x 85.4)
++  ok    seam_niche (storey 1)                            x  116.20 y   0.00  from the floor at y 0.00 (x 114.9)
++  ok    crown_c_niche (storey 3)                         x  341.00 y  10.00  from the floor at y 10.00 (x 341.0)
++
++== lamps ==
++  ok    lamp_start                                       x    6.00 y   2.20  from the floor at y 0.00 (x 6.0)
++  ok    lamp_square                                      x   15.50 y   2.20  from the floor at y 0.00 (x 15.5)
++  ok    lamp_1                                           x   27.60 y   2.20  from the floor at y 0.00 (x 27.6)
++  ok    lamp_morning                                     x   21.60 y   2.20  from the floor at y 0.00 (x 21.6)
++  ok    lamp_2                                           x   56.50 y   5.20  from the floor at y 3.00 (x 56.5)
++  ok    lamp_roofs                                       x   82.00 y   7.80  from the floor at y 5.60 (x 82.0)
++  ok    lamp_3                                           x  104.00 y   2.20  from the floor at y 0.00 (x 104.0)
++  ok    lamp_4                                           x  136.00 y   2.20  from the floor at y 0.00 (x 136.0)
++  ok    lamp_5                                           x  150.50 y   2.20  from the floor at y 0.00 (x 149.4)
++  ok    lamp_tower                                       x  176.90 y  14.20  from the floor at y 12.00 (x 176.9)
++  ok    dg_lamp_1 (ground lamp)                          x  285.00 y   0.00  from the floor at y 0.00 (x 285.0)
++  ok    dg_lamp_2 (ground lamp)                          x  301.50 y  10.00  from the floor at y 10.00 (x 301.5)
++
++== crates ==
++  ok    start_crate_1                                    x    9.60 y   0.00  from the floor at y 0.00 (x 9.6)
++  ok    start_crate_2                                    x   10.50 y   0.00  from the floor at y 0.00 (x 10.5)
++  ok    start_balcony_crate                              x    9.20 y   3.00  from the floor at y 3.00 (x 9.2)
++  ok    square_crate_1                                   x   28.40 y   0.00  from the floor at y 0.00 (x 28.4)
++  ok    square_balcony_crate                             x   25.30 y   3.20  from the floor at y 3.20 (x 25.3)
++  ok    alley_crate_1                                    x   29.60 y   0.00  from the floor at y 0.00 (x 28.9)
++  ok    door_balcony_crate                               x   41.00 y   3.30  from the floor at y 3.30 (x 41.0)
++  ok    stair_crate_1                                    x   58.20 y   3.00  from the floor at y 3.00 (x 58.2)
++  ok    balconies_lane_crate_1                           x   60.50 y   0.00  from the floor at y 0.00 (x 60.5)
++  ok    balconies_lane_crate_2                           x   64.00 y   0.00  from the floor at y 0.00 (x 64.0)
++  ok    balconies_crate_1                                x   70.40 y   4.60  from the floor at y 4.60 (x 70.4)
++  ok    roofs_crate_1                                    x   75.60 y   5.20  from the floor at y 5.20 (x 75.6)
++  ok    roofs_crate_2                                    x   98.80 y   5.20  from the floor at y 5.20 (x 98.8)
++  ok    forge_crate_1                                    x  104.60 y   0.00  from the floor at y 0.00 (x 104.6)
++  ok    forge_crate_2                                    x  113.40 y   0.00  from the floor at y 0.00 (x 113.4)
++  ok    forge_crate_3                                    x  114.30 y   0.00  from the floor at y 0.00 (x 114.3)
++  ok    forge_balcony_crate                              x  111.50 y   3.40  from the floor at y 3.40 (x 111.5)
++  ok    seam_crate_1                                     x  118.00 y   0.00  from the floor at y 0.00 (x 118.0)
++  ok    seam_crate_2                                     x  123.60 y   0.00  from the floor at y 0.00 (x 123.6)
++  ok    arcade_crate_1                                   x  146.10 y   0.00  from the floor at y 0.00 (x 146.1)
++  ok    arcade_crate_2                                   x  135.50 y   0.00  from the floor at y 0.00 (x 134.4)
++  ok    arcade_crate_3                                   x  136.90 y   0.00  from the floor at y 0.00 (x 136.9)
++  ok    tower_crate_1                                    x  171.50 y   6.20  from the floor at y 6.20 (x 171.5)
++  ok    tower_crate_2                                    x  175.30 y   4.20  from the floor at y 4.20 (x 175.3)
++  ok    hall_a_crate_1                                   x  291.60 y   0.00  from the floor at y 0.00 (x 291.6)
++  ok    hall_a_crate_2                                   x  301.60 y   0.00  from the floor at y 0.00 (x 301.6)
++  ok    hall_a_crate_3                                   x  297.20 y   0.00  from the floor at y 0.00 (x 297.2)
++  ok    gallery_b_crate_1                                x  286.60 y   5.00  from the floor at y 5.00 (x 286.6)
++  ok    crown_c_crate_1                                  x  330.50 y  10.00  from the floor at y 10.00 (x 330.5)
++  ok    crown_c_crate_2                                  x  337.50 y  10.00  from the floor at y 10.00 (x 337.5)
++  ok    crown_c_crate_3                                  x  299.00 y  10.00  from the floor at y 10.00 (x 299.0)
++
++== pogo bulbs ==
++  ok    square_bulb_1                                    x   20.40 y   3.30  bounced on
++  ok    square_bulb_2                                    x   22.80 y   3.30  bounced on
++  ok    forge_bulb_1                                     x  105.00 y   3.60  bounced on
++  ok    forge_bulb_2                                     x  107.40 y   3.60  bounced on
++  ok    tower_bulb_1                                     x  173.40 y   7.40  bounced on
++  ok    tower_bulb_2                                     x  173.40 y  11.40  bounced on
++  ok    gallery_b_bulb_1                                 x  290.00 y   6.40  bounced on
++  ok    gallery_b_bulb_2                                 x  292.00 y   6.40  bounced on
++  ok    gallery_b_bulb_3                                 x  294.00 y   6.40  bounced on
++  ok    gallery_b_bulb_4                                 x  296.00 y   6.40  bounced on
++
++== shut before the bell ==
++  ok    the chasm of the Time Bridge (x 125.0 - 133.5)   x  129.25 y   0.00  nothing crosses it (optimistic: 6.0 m/s, jump 2.50, double 1.70, dash 2.41 m, coyote 0.65 m)
++
++reach.py: 144 checks, 144 ok, 0 failed
++```
++
++## The economy (§8.1: 350 - 450 sparks a chapter)
++
++| source | sparks |
++|---|---|
++| beetles x3 | 15 |
++| crow x1 | 4 |
++| elder moth x1 | 12 |
++| moths x11 | 33 |
++| crates x31 | 118 |
++| niches x4 (20 + 25 + 22 + 20) | 87 |
++| pogo bulbs x10 (first bounce) | 50 |
++| the guardian | 25 |
++| the keeper | 40 |
++| **total** | **384** |
++
++(The dungeon's one mainspring core is the bell's; guardians give none, keepers one.)
++
++## The bot record
++
++`native/demo/chapter_bot.cpp` plays the critical path the builder writes (`chapter1_route.txt`, 41 waypoints) through
++the real lab: at each step it plans moves by simulating candidate inputs on a copy of the lab (walk, jump and hold,
++double jump, dash, strikes up and down, Q, E, focus) and keeps the one that gets closest without hurt; it fights what
++is near on its storey, lights the lamps, sends Lokum's shell, waits for doors, rings, leaves, crosses the teeth.
++Deterministic (the clock only reports how long it took).
++
++- **Pinned (stage 1):** `native/demo/chapter1_record.txt` on `probe_chapter1_stage1.json` (chapter I without the bell's
++  data, which this copy's lab cannot read yet): **digest `d82aca1ff0be3468`**, 10447 steps (87.1 s of play), from the
++  start lamp through the square, the alley, the plate door, the stair, the balconies, the roofs, the forge, the seam
++  house, into the dungeon (its plate door, the first fight, the gears, the pogo chain, the climb, the elder, the
++  guardian beaten) to the Memory Bell. **The gap:** the bell's reward (Kor Atılması, the core, the Time Bridge) is
++  integration B's code, not in this copy, so the record stops there. Pinned in `native/demo/Makefile`
++  (`DIGEST_CHAPTER1`) and `test_chapters.cpp` (`chapter1_digest`); `chapter_tests` replays it and checks it ends in
++  the dungeon with the guardian beaten; `feel_tool replay` replays it byte for byte in **all five configurations**
++  (gcc17, gcc20, clang17, clang20, asan).
++- **With B's code** (a read-only copy of B's sources built in my scratch folder, 21:55): the same bot played the whole
++  chapter on the real file: the guardian, the bell (Kor Atılması), the exit, the Time Bridge, the teeth, the keeper,
++  the summit lamp, `chapter_end`; 16577 steps (138.1 s), no death, digest `049cf3007d53cb78` (B's code of that hour; not
++  pinned). After B is merged here: in `native/demo/Makefile` set `CH1_DATA := $(DATA)` and `CH1_STEM := probe_feel`,
++  `make -C native/demo chapter_record`, pin the printed digest in both places (the test then checks `chapter_end`).
++- An act-3 check before the bell existed here (`build.py --act3-test`, scratch): from the Time Bridge to the summit,
++  5491 steps.
++
++## The tests in this copy
++
++- `make -C native/demo levels`: `build.py 1 --check` and the 45 Python tests: pass.
++- **Until B's code is merged, `make -C native/demo test` is red in this copy at four checks**, all because the lab
++  here does not know `regions[].bell` ("unknown field"): feel_tests `probe_feel_json` (2 checks), feel_b_tests
++  `backdrop_cards_cover` (1), play_tests `chapters_seams_and_townspeople` (2), chapter_tests `chapter1`. With the
++  variant swapped in as chapter I for one run (all five configurations, `-j2`, nice; restored after), every suite
++  passed but the one check that chapter I carries the bell's data, and the record replayed in all five. (After the
++  house fronts were added I re-ran gcc20's chapter checks on the new variant: they pass; statics are not in the
++  record's probe hash.)
++- The portable-code lint (`make lint`): 0 findings (I touched nothing it covers; my C++ is lab tooling in
++  `native/demo`, written like its neighbours: no exceptions, no RTTI, no macros, snake_case; `chapter_bot.cpp` builds
++  clean under gcc20, clang17 and clang20).
++
++## Drafts (previews/levels/), looked at
++
++- `ch1_schematic_street.png` (two rows, x 0 - 89 and 89 - 178.5) and `ch1_schematic_dungeon.png`: collision, ledges,
++  doors, hazards, voids, stand-ins, lamps, foes, crates, niches, bulbs, plates, the critical path, reach.py's verdict on
++  every surface (all green). *Read:* three storeys visible along the street; the dungeon's three storeys stacked west
++  of the machine block, the crown over it with the arena, the bell and the exit. *Fixed after looking:* a doubled
++  crow-gap note, the keeper's two labels over each other, niche labels hidden under crates; the Memory Bell and the
++  exit door had no label.
++- `ch1_frame_start.jpg` (19 m): her, Lokum, the lit start lamp, the balcony with its crate, crates, bollards, planters,
++  the next post. *Read wrong at first:* the balcony floated in the air with nothing behind it (every street balcony
++  did, see the contact sheet). *Fixed:* a house front behind each street balcony (a stand-in, no collision, listed as a
++  bare place) - now it reads as a house with a balcony.
++- `ch1_frame_dungeon_middle.jpg` (19 m, over the pogo chain): the four bulbs on their cords, a great gear on the back
++  wall, the crown's floor above with a crate, the galleries left and right, the plate door's partition below. Reads as
++  the inside of a clock.
++- `ch1_frame_arena.jpg` (21 m): the hall's back wall, the floor, the keeper; the gates rise with the fight (the lab's
++  rows, not drawn). *Reads:* open and plain, as an arena should be for the fight, but bare until the hall's pieces are
++  generated (vault, back wall with the clock's works).
++- `ch1_frame_summit.jpg` (19 m): her on the summit (12 m) by the summit lamp and the gate, a pogo bulb below the lip, the
++  tower's wall, the hall's roof below at the left, the painted town (the east card, no edge) above. *Reads:* the top
++  of a tower; the belfry is a stand-in.
++- `ch1_contact_sheet.jpg` (a frame every 12 m along the critical path, street and dungeon): no camera-wide stretch of
++  bare ground; the street's upper half is the painted backdrop by design (§4.6d); after the fix every balcony hangs
++  on a house.
++
++## Bare places (no generated piece yet: drawn by code-built stand-ins; `build.py 1 --bare`)
++
++| needs (a generated piece) | x ranges | storey | modules |
++|---|---|---|---|
++| a house front of the street a balcony hangs on: wall, windows, a door, eaves (generated) | 6.05 - 11.75, 22.85 - 27.75, 38.45 - 43.55, 59.05 - 63.75, 108.65 - 114.35 | 1.5 | balconies, door, forge, square, start |
++| a wooden balcony with its brackets and its underside (generated) | 7 - 10.8, 23.8 - 26.8, 39.4 - 42.6, 58 - 61.6, 63.2 - 66.6, 68 - 71.4, 81 - 86, 100.6 - 102.8, 109.6 - 113.4, 170.1 - 172.7, 174.1 - 176.7 | 1.5, 2, 3 | balconies, door, forge, roofs, square, start, tower |
++| an arcade over the street: arches, the mass above (generated) | 30.2 - 36.8 | 1 | alley |
++| the house the door opens through: facade over a doorway (generated) | 44.9 - 48.1 | 1 | door |
++| a stone stair up a house front (generated; the low stair pk_ege_stairs_low is 0.6 m) | 49.5 - 54.5 | 1.5 | stair |
++| a raised stone landing with its retaining wall (generated) | 54.5 - 59 | 1.5 | stair |
++| the harbour inlet's water surface and quay walls (generated) | 73 - 100 | 1 | roofs |
++| a house of the street: facade, roof edge (generated) | 73.5 - 77.7, 79.9 - 83.7, 87.1 - 90.9, 95.9 - 100.1 | 2 | roofs |
++| the sea wall's low arcade: arches, the wall above (generated) | 137.5 - 145.5 | 1 | arcade |
++| rusted gear teeth along the floor (generated; a hazard) | 138.9 - 140.1, 141.5 - 142.7, 144.1 - 145.3 | 1 | arcade |
++| the clock tower's hall: its vault and the walls over its doors (generated) | 150.9 - 168.4 | 1 | hall |
++| the hall's west door: the wall over the gate (generated) | 150.9 - 152.2 | 1 | hall |
++| the hall's back wall with the clock's works behind (generated) | 151.9 - 167.4 | 1 | hall |
++| the hall's east door: the wall over the gate (generated) | 167.1 - 168.4 | 1 | hall |
++| the clock tower's inner wall and stair (generated) | 169.5 - 178.5 | 3 | tower |
++| the belfry's floor and parapet at the top of the tower (generated) | 173.7 - 178.5 | 3 | tower |
++| the clock tower's shaft: its walls, the clock face (generated) | 178.3 - 179.7 | 3 | tower |
++| the memory workshop's back wall: shelves, clock faces, gear trains in dark gold (generated) | 274 - 351 | 0 | hall_a |
++| the workshop's ceiling beams (generated) | 279 - 346 | 0 | hall_a |
++| the workshop's end wall (generated) | 279 - 280, 345 - 346 | 0 | hall_a |
++| the workshop's floor boards (generated) | 280 - 304 | 1 | hall_a |
++| the workshop's floor or gallery in dark gold (generated) | 280 - 345 | 1.5, 2, 2.5, 3 | crown_c, gallery_b, hall_a |
++| the clockwork on the workshop's wall: gear trains, a pendulum (generated) | 280.5 - 287.6, 290.4 - 295.6, 297 - 302.2, 305.7 - 309.3, 311.8 - 316.2, 319.4 - 322.6, 326.1 - 328.9, 331 - 335, 337.9 - 341.1, 342.8 - 345.2 | 0 | hall_a |
++| the workshop's partition over the plate door (generated) | 289.65 - 290.35 | 1 | hall_a |
++| the workshop's great clock movement under the upper gallery (generated) | 304 - 345 | 0 | hall_a |
++| the workshop's door back to the street (generated) | 333.3 - 334.7 | 3 | crown_c |
++
++Also needed from integration B / C's props (drawn by the shell from the combat data, not stand-ins of mine): the
++plates and plate doors, the moving gear, the pogo bulbs, the crates and niches, the arena gates, the ground lamps
++(`pk_prop_*` exist); the Memory Bell's piece `pk_dio_bell` (the shell's manifest checks it; not in the repo's meshes).
++
++## Edits outside my files
++
++- `native/demo/feel_tool.cpp` (`probe-owned`: chapter I's strike is the chapter's own now), `native/demo/test_feel_lab.cpp`
++  (`test_probe_feel_json`: chapter I's strike is its own; the combat-off check reads `probe_lab.json`),
++  `native/demo/test_play.cpp` (`test_chapters_seams_and_townspeople`: what chapter I's houses and townsperson are, not
++  where they stand). Each was pinned to the old chapter I.
++- `native/demo/Makefile`: the chapter test target (allowed by the brief): `DIGEST_CHAPTER1`, `CH1_RECORD`, `CH1_DATA`,
++  `CH1_STEM`; the `chapter_tests` and `chapter_bot` links; three lines at the end of each configuration's run (the
++  chapter tests, the record's replay); `levels`, `chapter_record`; `test: lint levels`.
++
++## Requests to the integration (status)
++
++1. An arena's fight begins only near its floor - being added by B (the director, 22:15). Chapter I's arenas carry the
++   right `floor_y` (0 and 10) and the builder checks it; nothing else is needed from the data.
++2. `breakables[].charm` - being added by B. The builder writes a niche's charm (checked against gear.json); chapter I
++   has none (§8.3), so stage 2 uses it.
++3. The shell's seam houses and townsperson from the probe's data instead of its tables (they stand at chapter I's old
++   x) - engineer C's, next, before this chapter goes to the PC.
++4. After B's merge: re-make and re-pin chapter I's record as above.
++
++## What could not be done (and why)
++
++- **The pinned record stops at the Memory Bell:** the bell's reward is B's code (above). The whole-chapter run exists
++  only under B's code, unpinned.
++- **The suite in this copy is red at the four bell-reading checks** until B's merge (above). The committed chapter file
++  carries the bell because the director asked for it.
++- **Nothing on screen is a generated piece of mine:** every place listed above is a stand-in until the owner's
++  generation round; the dungeon's look (back wall, clockwork) is all stand-ins.
++- **Turning gear platforms** (B's `path: circle | arc`) are not used: chapter I's gear moves straight up and down
++  (B's turning path landed in B's copy while I built; stage 2 can use it).
++- **No found charm in chapter I** (§8.3). Chapters II - V are stage 2.
++- **Scratch:** early on I ran `rm -rf <scratchpad>/data` in the session's shared scratch folder (meaning my own copy);
++  if another agent kept a `data` folder there, it was deleted. Since then all my scratch lived in
++  `<scratchpad>/content1/`, deleted at the end.
 diff --git a/docs/handoff/reports/gameplay__PROGRESS.md b/docs/handoff/reports/gameplay__PROGRESS.md
 new file mode 100644
 index 0000000..ac3187c
@@ -26844,10 +27304,10 @@ index 0000000..e7867f8
 +end 3303 c43c834bfb2b6dff
 diff --git a/native/demo/probe_chapter1_stage1.json b/native/demo/probe_chapter1_stage1.json
 new file mode 100644
-index 0000000..d1dc368
+index 0000000..a87283f
 --- /dev/null
 +++ b/native/demo/probe_chapter1_stage1.json
-@@ -0,0 +1,639 @@
+@@ -0,0 +1,649 @@
 +{
 +  "version": 1,
 +  "about": "Chapter I (Saatli): the chapter's own data, written by tools/levels/build.py from tools/levels/chapters/1.json (the rework's content pass: REWORK_2026_12.md 10, 11; never edit the owned members by hand: change the description and build again; tools/levels/reach.py proves it playable). The builder owns about, backdrop, statics, kit, collision, strike, regions, seams, townsperson, combat, lab.strip and lab.combat; every other member is kept byte for byte (texts, looks, look, lab.camera, the titles). backdrop: x / y = the middle of a card's lower edge, z = depth behind the lane, nits = its emit_card EmissiveStrength; scale [x, y] and offset [x, y] (ruling 4) draw the card larger about that point and move it (no edge at 19, 21 or 22 m, 16:9 and 21:9, a 10 % margin, the frame from the void floor to a double jump off the summit). statics: the chapter's own scenery ids placed by module; shape_cube statics are code-built stand-ins (DIRECTOR_NOTES 54) where no generated piece exists yet (the report's table of bare places).",
@@ -26947,6 +27407,8 @@ index 0000000..d1dc368
 +    {"asset": "pk_ege_planter", "pos": [2.2526, 0, 1.1]},
 +    {"asset": "pk_ege_planter", "pos": [6.6367, 0, 1.08]},
 +    {"asset": "shape_cube", "pos": [8.9, 2.78, 0.65], "scale": [3.8, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [8.9, 0, 1.875], "scale": [5.4, 6.1, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [8.9, 6.1, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_bridge_arch", "pos": [13.25, 0, 0]},
 +    {"asset": "pk_ege_bridge_arch", "pos": [17.75, 0, 0]},
 +    {"asset": "pk_ege_terrace_4m", "pos": [22.25, 0, 0]},
@@ -26956,6 +27418,8 @@ index 0000000..d1dc368
 +    {"asset": "pk_ege_parapet", "pos": [21.7657, 0, 1.16]},
 +    {"asset": "pk_ege_planter", "pos": [26.3782, 0, 1.1]},
 +    {"asset": "shape_cube", "pos": [25.3, 2.98, 0.65], "scale": [3, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [25.3, 0, 1.875], "scale": [4.6, 6.3, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [25.3, 6.3, 1.875], "scale": [4.9, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_bridge_arch", "pos": [31.25, 0, 0]},
 +    {"asset": "pk_ege_bridge_arch", "pos": [35.75, 0, 0]},
 +    {"asset": "shape_cube", "pos": [33.5, 2.2, 1.5], "scale": [6.6, 3.8, 3], "tint": "#857868"},
@@ -26965,6 +27429,8 @@ index 0000000..d1dc368
 +    {"asset": "pk_ege_parapet", "pos": [44.5178, 0, 1.16]},
 +    {"asset": "shape_cube", "pos": [46.5, 3, 2.1], "scale": [3.2, 4.5, 3], "tint": "#9C8A76"},
 +    {"asset": "shape_cube", "pos": [41, 3.08, 0.65], "scale": [3.2, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [41, 0, 1.875], "scale": [4.8, 6.4, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [41, 6.4, 1.875], "scale": [5.1, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_bridge_arch", "pos": [48.75, 0, 0]},
 +    {"asset": "shape_cube", "pos": [49.8125, 0, 0.6], "scale": [0.625, 0.375, 1.6], "tint": "#A49480"},
 +    {"asset": "shape_cube", "pos": [50.4375, 0, 0.6], "scale": [0.625, 0.75, 1.6], "tint": "#A49480"},
@@ -26987,6 +27453,8 @@ index 0000000..d1dc368
 +    {"asset": "shape_cube", "pos": [59.8, 4.18, 0.65], "scale": [3.6, 0.22, 1.3], "tint": "#6C5542"},
 +    {"asset": "shape_cube", "pos": [64.8, 4.18, 0.65], "scale": [3.2, 0.22, 1.3], "tint": "#6C5542"},
 +    {"asset": "shape_cube", "pos": [69.7, 4.38, 0.65], "scale": [3.4, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [61.4, 0, 1.875], "scale": [4.4, 7.5, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [61.4, 7.5, 1.875], "scale": [4.7, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "shape_cube", "pos": [86.5, -1.8, 2.5], "scale": [27, 0.6, 7], "tint": "#5F6A70"},
 +    {"asset": "shape_cube", "pos": [75.6, -5.2, 1.6], "scale": [4, 10.15, 2.8], "tint": "#9C8A76"},
 +    {"asset": "shape_cube", "pos": [75.6, 4.95, 1.55], "scale": [4.2, 0.25, 3.1], "tint": "#8E5B43"},
@@ -27005,6 +27473,8 @@ index 0000000..d1dc368
 +    {"asset": "pk_ege_planter", "pos": [106.872, 0, 1.1]},
 +    {"asset": "pk_ege_planter", "pos": [110.7436, 0, 1.1]},
 +    {"asset": "shape_cube", "pos": [111.5, 3.18, 0.65], "scale": [3.8, 0.22, 1.3], "tint": "#6C5542"},
++    {"asset": "shape_cube", "pos": [111.5, 0, 1.875], "scale": [5.4, 6.5, 0.85], "tint": "#B39C7E"},
++    {"asset": "shape_cube", "pos": [111.5, 6.5, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#8E5B43"},
 +    {"asset": "pk_ege_terrace_4m", "pos": [117.5, 0, 0]},
 +    {"asset": "pk_ege_terrace_4m", "pos": [122.5, 0, 0]},
 +    {"asset": "pk_ege_cliff_end", "pos": [123.9, 0, 0]},
@@ -39102,10 +39572,10 @@ index 0000000..c9ba11c
 +}
 diff --git a/tools/levels/build.py b/tools/levels/build.py
 new file mode 100644
-index 0000000..0a9e3b1
+index 0000000..5acc3f5
 --- /dev/null
 +++ b/tools/levels/build.py
-@@ -0,0 +1,508 @@
+@@ -0,0 +1,564 @@
 +#!/usr/bin/env python3
 +"""The level builder (the rework's content pass, docs/handoff/briefs/rework_content.md item 1): a compact chapter
 +description, tools/levels/chapters/<id>.json (a sequence of modules with parameters, the street's and the memory
@@ -39129,8 +39599,14 @@ index 0000000..0a9e3b1
 +The Memory Bell (integration B's data, fixed by the director on 2026-12-01: regions[].bell = {point, ability, cores,
 +bridge, reach, reach_up}, the Time Bridge a "geometry" bridge row with its own a and b and no plate) is written when the
 +description's "emit_bell" is true (chapter I: yes). A lab that does not read it yet (this copy before B's code is merged)
-+refuses the file; `--no-bell --out <file>` writes a variant without the bell and the bridge for such a lab (scratch
-+only: never the chapter file).
++refuses the file; `--no-bell --out <file>` writes a variant without the bell and the bridge for such a lab (never the
++chapter file; native/demo/probe_chapter1_stage1.json is the one the stage-1 record plays on).
++
++What the builder refuses (ValueError, nothing written): a backdrop whose edge the dungeon's view would see; a charm in a
++breakable that is not a niche, or not a found charm of gear.json found in this chapter, or twice, or a found charm of
++this chapter placed nowhere (REWORK 8.3; integration B's `breakables[].charm`); an arena whose "floor_y" is not the
++floor under its gates (integration B wakes a keeper only while her feet are within 2.5 m of that floor, so an arena may
++stand over or under walkable ground).
 +"""
 +import argparse
 +import json
@@ -39227,6 +39703,53 @@ index 0000000..0a9e3b1
 +            r['bell'] = dict(dungeon.bell)
 +        regs.append(r)
 +    return regs
++
++
++# =================================================================================================
++# What the builder refuses to write
++# =================================================================================================
++
++def check_charms(desc, chapter, gear):
++    """A charm lies in a niche (integration B's `breakables[].charm`: given once when it breaks): a found charm of
++    gear.json found in this chapter (REWORK 8.3: II Ayna Dislisi, III Agir Cekic Carki, IV Son Nefes Cani), once; and
++    the chapter's found charm lies somewhere."""
++    charms = gear.get('charms', {})
++    placed = {}
++    for b in chapter.breakables:
++        key = b.get('charm')
++        if key is None:
++            continue
++        c = charms.get(key)
++        if b['kind'] != 'niche':
++            raise ValueError("%s: a charm lies only in a niche (this is a %s)" % (b['id'], b['kind']))
++        if c is None:
++            raise ValueError("%s: no charm '%s' in gear.json" % (b['id'], key))
++        if c.get('source') != 'found' or str(c.get('found_in')) != str(desc['id']):
++            raise ValueError("%s: '%s' is not found in chapter %s (gear.json: %s%s)" % (
++                b['id'], key, desc['id'], c.get('source'), (', chapter %s' % c['found_in']) if 'found_in' in c else ''))
++        if key in placed:
++            raise ValueError("%s: the charm '%s' already lies in %s" % (b['id'], key, placed[key]))
++        placed[key] = b['id']
++    for key, c in sorted(charms.items()):
++        if c.get('source') == 'found' and str(c.get('found_in')) == str(desc['id']) and key not in placed:
++            raise ValueError("chapter %s's found charm '%s' lies in no niche (give a niche \"charm\": \"%s\")"
++                             % (desc['id'], key, key))
++    return placed
++
++
++def check_arenas(chapter):
++    """Each arena's floor_y is the floor under it (at its enter_x and its keeper's home): integration B's start check
++    wakes a keeper only while her feet are within 2.5 m of that floor."""
++    floors = [g for g in chapter.ground + chapter.one_way
++              if g.get('kind', 'ground') == 'ground' and abs(g['a'][1] - g['b'][1]) < 1e-6]
++    for name, a in (('arena', chapter.arena), ('guardian', chapter.guardian)):
++        if a is None:
++            continue
++        for what, x in (('enter_x', a['enter_x']), ('home', a['home'][0])):
++            if not any(min(g['a'][0], g['b'][0]) <= x <= max(g['a'][0], g['b'][0]) and abs(g['a'][1] - a['floor_y']) < 1e-3
++                       for g in floors):
++                raise ValueError('the %s of %s: no floor at y %s under its %s (x %s)'
++                                 % (name, a['keeper'], jsonw.num(a['floor_y']), what, jsonw.num(x)))
 +
 +
 +# =================================================================================================
@@ -39455,6 +39978,8 @@ index 0000000..0a9e3b1
 +    statics = chapter.statics
 +    combat = load_data_json(data, 'combat.json')
 +    loot = combat['loot']
++    charms = check_charms(desc, chapter, load_data_json(data, 'gear.json'))
++    check_arenas(chapter)
 +    owned = [
 +        ('about', about_text(desc)),
 +        ('backdrop', list_block(cards, 2)),
@@ -39471,6 +39996,7 @@ index 0000000..0a9e3b1
 +        owned.append((k, None))
 +    lab_owned = [('strip', strip_section(chapter, regions, street)), ('combat', 'true')]
 +    rep = report(desc, street, dungeon, chapter, combat, cards, spans, frame, regions)
++    rep['charms'] = sorted(charms.items())
 +    return street, dungeon, chapter, owned, lab_owned, rep
 +
 +
@@ -39616,7 +40142,7 @@ index 0000000..0a9e3b1
 +    sys.exit(main())
 diff --git a/tools/levels/chapters/1.json b/tools/levels/chapters/1.json
 new file mode 100644
-index 0000000..1c55709
+index 0000000..de40b9c
 --- /dev/null
 +++ b/tools/levels/chapters/1.json
 @@ -0,0 +1,129 @@
@@ -39668,7 +40194,7 @@ index 0000000..1c55709
 +      {"type": "stair_up", "name": "stair", "length": 11.0, "stair": [1.5, 6.5], "landing_y": 3.0,
 +       "lamp": {"id": "lamp_2", "thing": "post_2", "at": 8.5}, "crates": [[10.2, 4]]},
 +      {"type": "balcony_run", "name": "balconies", "length": 14.0,
-+       "balconies": [[-1.0, 2.6, 4.4], [4.2, 7.4, 4.4], [9.0, 12.4, 4.6]],
++       "balconies": [[-1.0, 2.6, 4.4], [4.2, 7.4, 4.4], [9.0, 12.4, 4.6]], "houses": [[0.2, 4.6, 7.8]],
 +       "balcony_crates": [[11.4, 5, 4.6]], "moths": [[6.0, 6.4], [9.6, 6.8]],
 +       "niche": {"at": 6.6, "y": 4.4, "loot": 20},
 +       "lane": {"crates": [[1.5, 3], [5.0, 4]], "channel": [10.6, 12.6], "ledges": [[5.6, 7.6, 2.3]],
@@ -39751,10 +40277,10 @@ index 0000000..1c55709
 +}
 diff --git a/tools/levels/draft.py b/tools/levels/draft.py
 new file mode 100644
-index 0000000..436cdb0
+index 0000000..a0b6d67
 --- /dev/null
 +++ b/tools/levels/draft.py
-@@ -0,0 +1,579 @@
+@@ -0,0 +1,582 @@
 +#!/usr/bin/env python3
 +"""Drafts of a chapter built by tools/levels (the content brief's item 6): a schematic of the street and of the memory
 +dungeon (collision, storeys, lamps, foes, plates, doors, the critical path, the niches, the stand-ins), and the frames
@@ -39941,13 +40467,16 @@ index 0000000..436cdb0
 +        cv.text(x, y + (0.35 if f['kind'] == 'beetle' else 0.0) + 0.05, letter + ('e' if f.get('elder') else ''), fill=(255, 255, 255))
 +        if 'patrol' in f:
 +            cv.line((f['patrol'][0], y + 0.05), (f['patrol'][1], y + 0.05), c, 1)
++    labels = []
 +    for b in cb.get('breakables', []):
 +        x, y = b['at']
 +        if b['kind'] == 'crate':
 +            cv.rect(x - 0.4, y, x + 0.4, y + 0.8, fill=(190, 140, 80), outline=(120, 80, 40))
 +        elif b['kind'] == 'niche':
 +            cv.rect(x - 0.5, y, x + 0.5, y + 1.2, fill=(250, 215, 80), outline=(160, 110, 0), width=2)
-+            cv.text(x, y + 1.6, 'niche %d' % b.get('loot', 0), fill=(140, 90, 0), small=True)
++            labels.append((x, y, 'niche %d%s' % (b.get('loot', 0), (' + ' + b['charm']) if 'charm' in b else '')))
++    for x, y, t in labels:                 # beside the niche, over a crate there (above it: a house's title)
++        cv.text(x + 1.7, y + 0.6, t, fill=(140, 90, 0), small=True)
 +    for b in cb.get('bulbs', []):
 +        cv.circle(b['at'][0], b['at'][1], 6, fill=(120, 210, 230), outline=(40, 120, 150))
 +    if 'lokum' in cb:
@@ -39969,7 +40498,7 @@ index 0000000..436cdb0
 +    if 'gate' in lab:
 +        gx, gy = lab['gate']
 +        cv.rect(gx - 0.3, gy, gx + 0.3, gy + 2.2, outline=(20, 120, 20), width=3)
-+        cv.text(gx, gy + 2.6, 'gate', fill=(20, 120, 20))
++        cv.text(gx, gy - 0.8, 'gate', fill=(20, 120, 20))
 +    sx, sy = st['start']
 +    cv.rect(sx - 0.18, sy, sx + 0.18, sy + 1.3, fill=(20, 60, 160))
 +    cv.text(sx, sy + 1.7, 'start', fill=(20, 60, 160), small=True)
@@ -40336,7 +40865,7 @@ index 0000000..436cdb0
 +    sys.exit(main())
 diff --git a/tools/levels/geom.py b/tools/levels/geom.py
 new file mode 100644
-index 0000000..edc774e
+index 0000000..54542ae
 --- /dev/null
 +++ b/tools/levels/geom.py
 @@ -0,0 +1,313 @@
@@ -40368,7 +40897,7 @@ index 0000000..edc774e
 +
 +# stand-in tints (code-built shapes are stand-ins and are called so: DIRECTOR_NOTES 54)
 +TINT = {
-+    'facade': '#9C8A76', 'facade_top': '#8E5B43', 'balcony': '#6C5542', 'stair': '#A49480',
++    'facade': '#9C8A76', 'facade_top': '#8E5B43', 'balcony': '#6C5542', 'stair': '#A49480', 'house': '#B39C7E',
 +    'tower': '#8F8577', 'tower_top': '#7A6E62', 'arcade': '#857868', 'arena': '#7C7064',
 +    'dungeon_wall': '#3E3222', 'dungeon_floor': '#5A4628', 'dungeon_gear': '#8A6A2E', 'dungeon_gallery': '#6B5230',
 +    'niche': '#6F6458', 'channel': '#5F6A70',
@@ -40846,10 +41375,10 @@ index 0000000..c39b3bc
 +    return write_object(pairs, level)
 diff --git a/tools/levels/modules.py b/tools/levels/modules.py
 new file mode 100644
-index 0000000..97b1aed
+index 0000000..c0babc7
 --- /dev/null
 +++ b/tools/levels/modules.py
-@@ -0,0 +1,898 @@
+@@ -0,0 +1,926 @@
 +"""The level builder's modules (REWORK_2026_12.md section 11; the brief's item 1). Each module is a function
 +`module(ctx, name, x0, y0, p) -> Piece`: it lays its stretch of the chapter from x0 (the street's level y0 at its west
 +edge) and returns what it placed, its east edge (piece.x1) and the level its east edge leaves the street at
@@ -40970,10 +41499,17 @@ index 0000000..97b1aed
 +    pc.breakables.append({'id': cid, 'kind': 'crate', 'at': [round(x, 4), round(y, 4)], 'loot': int(loot)})
 +
 +
-+def niche(pc, nid, x, y, loot, storey):
-+    """A hidden niche (a breakable that holds 15 - 30 sparks, REWORK 8.1): she breaks it with the staff."""
-+    pc.breakables.append({'id': nid, 'kind': 'niche', 'at': [round(x, 4), round(y, 4)], 'loot': int(loot)})
-+    pc.reach_niches.append({'id': nid, 'x': round(x, 4), 'y': round(y, 4), 'storey': storey, 'module': pc.name})
++def niche(pc, nid, x, y, loot, storey, charm=None):
++    """A hidden niche (a breakable that holds 15 - 30 sparks, REWORK 8.1): she breaks it with the staff. `charm`: the key
++    of a found charm it also holds, given once when it breaks (REWORK 8.3: Ayna Dislisi in II, Agir Cekic Carki in III,
++    Son Nefes Cani in IV; integration B's `breakables[].charm`; build.py checks the key against gear.json)."""
++    b = {'id': nid, 'kind': 'niche', 'at': [round(x, 4), round(y, 4)], 'loot': int(loot)}
++    r = {'id': nid, 'x': round(x, 4), 'y': round(y, 4), 'storey': storey, 'module': pc.name}
++    if charm:
++        b['charm'] = charm
++        r['charm'] = charm
++    pc.breakables.append(b)
++    pc.reach_niches.append(r)
 +
 +
 +def bulb(pc, bid, x, y):
@@ -40998,6 +41534,29 @@ index 0000000..97b1aed
 +    pc.standin_box(x0, x1, y - 0.22, y, depth[0], depth[1], TINT['balcony'], what, storey,
 +                   'a wooden balcony with its brackets and its underside (generated)')
 +    pc.platform(what, x0, x1, y, storey)
++
++
++HOUSE_NEEDS = 'a house front of the street a balcony hangs on: wall, windows, a door, eaves (generated)'
++HOUSE_Z = (1.45, 2.3)    # behind the planters and parapets (z <= 1.38), before the seam houses (z 4.1 - 5.1)
++
++
++def house_front(pc, x0, x1, y0, y1, what, storey=1.5):
++    """A house front behind the walking plane that a street balcony hangs on (so no balcony floats): no collision (she
++    never touches it), a stand-in until its piece is generated."""
++    pc.standin_box(x0, x1, y0, y1 - 0.3, HOUSE_Z[0], HOUSE_Z[1], TINT['house'], what, storey, HOUSE_NEEDS)
++    pc.standin_box(x0 - 0.15, x1 + 0.15, y1 - 0.3, y1, HOUSE_Z[0] - 0.1, HOUSE_Z[1] + 0.1, TINT['facade_top'],
++                   what + ' (eaves)', storey, HOUSE_NEEDS)
++
++
++def street_balcony(pc, name, x0, y0, b):
++    """A street module's balcony {x0, x1, y, crate [dx, loot], house (default true), house_top}: the ledge, its crate,
++    and the house front it hangs on (0.8 m wider each side, up to house_top, default 3.4 m over the balcony)."""
++    balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
++    if 'crate' in b:
++        crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
++    if b.get('house', True):
++        house_front(pc, x0 + b['x0'] - 0.8, x0 + b['x1'] + 0.8, y0, y0 + float(b.get('house_top', b['y'] + 3.4)),
++                    '%s house' % name)
 +
 +
 +def building(pc, x0, x1, y0, y1, what, storey=2, roof_needs='a house of the street: facade, roof edge (generated)'):
@@ -41028,10 +41587,10 @@ index 0000000..97b1aed
 +    pc.note(0.5 * (x_lip + x_far), y + 1.0, 'crow gap %.1f m' % (x_far - x_lip))
 +
 +
-+def hidden_niche(pc, prefix, x0, x1, y, niche_x, loot, storey, what='a hidden passage'):
-+    """A passage on a top storey (a one-way ledge) ending in a niche she breaks for sparks."""
++def hidden_niche(pc, prefix, x0, x1, y, niche_x, loot, storey, what='a hidden passage', charm=None):
++    """A passage on a top storey (a one-way ledge) ending in a niche she breaks for sparks (and a found charm)."""
 +    balcony(pc, x0, x1, y, what=what, storey=storey)
-+    niche(pc, prefix + '_niche', niche_x, y, loot, storey)
++    niche(pc, prefix + '_niche', niche_x, y, loot, storey, charm=charm)
 +
 +
 +def gear_climb(pc, prefix, x0, y_low, y_high, period=240, phase=0, width=1.6):
@@ -41080,10 +41639,7 @@ index 0000000..97b1aed
 +    if 'signs' in p:
 +        signs(pc, '%s_sign' % name, x0 + p['signs']['at'], y0, [('pk_board_sign_1', -0.75), ('pk_board_sign_2', 0.75)])
 +    if 'balcony' in p:
-+        b = p['balcony']
-+        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-+        if 'crate' in b:
-+            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
++        street_balcony(pc, name, x0, y0, p['balcony'])
 +    pc.platform(name + ' street', x0, x0 + L, y0, 1)
 +    pc.exit_y = y0
 +    return pc
@@ -41120,10 +41676,7 @@ index 0000000..97b1aed
 +    for i, b in enumerate(p.get('bulbs', [])):
 +        bulb(pc, '%s_bulb_%d' % (name, i + 1), x0 + b[0], y0 + b[1])
 +    if 'balcony' in p:
-+        b = p['balcony']
-+        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-+        if 'crate' in b:
-+            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
++        street_balcony(pc, name, x0, y0, p['balcony'])
 +    pc.platform(name + ' square', x0, x0 + L, y0, 1)
 +    pc.note(x0 + 0.5 * L, y0 + 3.6, 'moths hunt the lit lamp')
 +    pc.exit_y = y0
@@ -41192,10 +41745,7 @@ index 0000000..97b1aed
 +    if 'bell' in p:
 +        bell(pc, '%s_bell' % name, x0 + p['bell']['at'], y0, p['bell'].get('kind', 'lane'))
 +    if 'balcony' in p:
-+        b = p['balcony']
-+        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-+        if 'crate' in b:
-+            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
++        street_balcony(pc, name, x0, y0, p['balcony'])
 +    send = float(p.get('send_from', p0 - 2.5))
 +    pc.waypoint('send the shell (Q) at the plate', x0 + send, y0, note='lokum_plate:' + pid)
 +    pc.waypoint('through the door', x0 + dx + 1.0, y0, stage=1, note='door_open:' + did)
@@ -41245,7 +41795,8 @@ index 0000000..97b1aed
 +    seam house (the small memory room), a short channel the house's Time Bridge spans (a presentation bridge the shell
 +    adds in live play: never needed), the landing's east face to climb back. p: length, landing_y (the level she
 +    comes from: y0), balconies [[dx0, dx1, y]], lane {crates, seam {...}, channel [dx0, dx1]}, moths [[dx, y]],
-+    balcony_crates [[dx, loot, y]]."""
++    balcony_crates [[dx, loot, y]], niche {at, y, loot, charm}, houses [[dx0, dx1, top]] (the house fronts behind
++    the balconies)."""
 +    L = float(p.get('length', 14.0))
 +    pc = Piece(name, x0, x0 + L)
 +    street = float(p.get('street_y', STREET))
@@ -41278,13 +41829,16 @@ index 0000000..97b1aed
 +        pc.seams.append(s)
 +    for i, b in enumerate(p.get('balconies', [])):
 +        balcony(pc, x0 + b[0], x0 + b[1], y0 + b[2] if p.get('relative', False) else b[2], what='%s balcony %d' % (name, i + 1))
++    # the house fronts the balconies hang on, where no seam house stands behind (it must stay in view)
++    for i, h in enumerate(p.get('houses', [])):
++        house_front(pc, x0 + h[0], x0 + h[1], street, h[2], '%s house %d' % (name, i + 1))
 +    for i, c in enumerate(p.get('balcony_crates', [])):
 +        crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
 +    pair = ctx.n('pair')
 +    for i, m in enumerate(p.get('moths', [])):
 +        foe(pc, '%s_moth_%d' % (name, i + 1), 'moth', x0 + m[0], m[1], pair=pair if len(p['moths']) == 2 else None)
 +    if 'niche' in p:
-+        niche(pc, name + '_niche', x0 + p['niche']['at'], p['niche']['y'], p['niche']['loot'], 2)
++        niche(pc, name + '_niche', x0 + p['niche']['at'], p['niche']['y'], p['niche']['loot'], 2, charm=p['niche'].get('charm'))
 +    last = p['balconies'][-1]
 +    pc.waypoint('the last balcony', x0 + 0.5 * (last[0] + last[1]), last[2])
 +    pc.exit_y = last[2]
@@ -41296,7 +41850,7 @@ index 0000000..97b1aed
 +    crow gap (the chapter's one smoke crow over a long jump), the dash gap (wider than a jump and its double jump: the
 +    dash teaches itself, the water only sends her back) - and over them a hidden passage (storey 3) to a niche. The
 +    water: a void (the void cut sets her back on the last roof). East of the last roof she drops to the street.
-+    p: length, roofs [[dx0, dx1, y]], water_y, crow {at [dx, y]}, passage {x0, x1, y, niche, loot}, moth [dx, y]."""
++    p: length, roofs [[dx0, dx1, y]], water_y, crow {at [dx, y]}, passage {x0, x1, y, niche, loot, charm}, moth [dx, y]."""
 +    L = float(p.get('length', 24.0))
 +    pc = Piece(name, x0, x0 + L)
 +    roofs = p['roofs']
@@ -41308,9 +41862,10 @@ index 0000000..97b1aed
 +    pc.voids.append({'min': [round(x0, 4), round(water - 4.0, 4)], 'max': [round(x0 + L, 4), round(water, 4)]})
 +    pc.standin_box(x0, x0 + L, water - 0.6, water, -1.0, 6.0, TINT['channel'], name + ' water', 1,
 +                   'the harbour inlet\'s water surface and quay walls (generated)')
++    crow_lip = p['crow']['lip'] if 'crow' in p else None
 +    for i, r in enumerate(roofs):
 +        building(pc, x0 + r[0], x0 + r[1], water - 4.0, r[2], '%s roof %d' % (name, i + 1))
-+        if i + 1 < len(roofs):
++        if i + 1 < len(roofs) and r[1] != crow_lip:            # (the crow's gap is noted by crow_gap)
 +            gap = roofs[i + 1][0] - r[1]
 +            kind = 'dash gap' if gap > 4.2 else ('crow gap' if gap > 3.0 else 'gap')
 +            pc.note(x0 + r[1] + 0.5 * gap, max(r[2], roofs[i + 1][2]) + 0.6, '%s %.1f m' % (kind, gap))
@@ -41324,7 +41879,7 @@ index 0000000..97b1aed
 +    if 'passage' in p:
 +        ps = p['passage']
 +        hidden_niche(pc, name, x0 + ps['x0'], x0 + ps['x1'], ps['y'], x0 + ps['niche'], ps['loot'], 3,
-+                     what=name + ' hidden passage')
++                     what=name + ' hidden passage', charm=ps.get('charm'))
 +    for i, c in enumerate(p.get('crates', [])):
 +        crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
 +    # the way down to the next square: the body cuts back any drop deeper than 4 m (A14.2), so a roof steps down by
@@ -41375,10 +41930,7 @@ index 0000000..97b1aed
 +    for i, c in enumerate(p.get('crates', [])):
 +        crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], y0, c[1])
 +    if 'balcony' in p:
-+        b = p['balcony']
-+        balcony(pc, x0 + b['x0'], x0 + b['x1'], y0 + b['y'], what='%s balcony' % name, storey=1.5)
-+        if 'crate' in b:
-+            crate(pc, '%s_balcony_crate' % name, x0 + b['crate'][0], y0 + b['y'], b['crate'][1])
++        street_balcony(pc, name, x0, y0, p['balcony'])
 +    if 'pigeon' in p:
 +        pc.pigeon = [x0 + p['pigeon'][0], x0 + p['pigeon'][1], y0]
 +    if 'signs' in p:
@@ -41394,7 +41946,7 @@ index 0000000..97b1aed
 +def seam_house(ctx, name, x0, y0, p):
 +    """The seam house that opens the memory dungeon (E at its door), the chasm east of it that only its Time Bridge
 +    spans (woken by the dungeon's Memory Bell: integration B's bell data, emitted when the lab reads it), and the
-+    street's hidden niche. p: length, seam {...texts, at, dungeon}, chasm [dx0, dx1], niche {at, loot}, crates,
++    street's hidden niche. p: length, seam {...texts, at, dungeon}, chasm [dx0, dx1], niche {at, loot, charm}, crates,
 +    bollards, lamp_west (unused)."""
 +    L = float(p.get('length', 16.0))
 +    pc = Piece(name, x0, x0 + L)
@@ -41414,7 +41966,7 @@ index 0000000..97b1aed
 +    pc.time_bridge = {'id': bid, 'kind': 'bridge', 'a': [round(x0 + c0 - 0.15, 4), round(y0, 4)],
 +                      'b': [round(x0 + c1 + 0.15, 4), round(y0, 4)]}
 +    if 'niche' in p:
-+        niche(pc, name + '_niche', x0 + p['niche']['at'], y0, p['niche']['loot'], 1)
++        niche(pc, name + '_niche', x0 + p['niche']['at'], y0, p['niche']['loot'], 1, charm=p['niche'].get('charm'))
 +    for i, c in enumerate(p.get('crates', [])):
 +        crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], y0, c[1])
 +    for i, b in enumerate(p.get('bollards', [])):
@@ -41426,7 +41978,7 @@ index 0000000..97b1aed
 +        bell(pc, '%s_bell' % name, x0 + p['bell']['at'], y0, p['bell'].get('kind', 'high'))
 +    pc.waypoint('the seam house (E: the memory dungeon)', s['at'][0], y0, note='enter:' + s['id'])
 +    pc.waypoint('over the Time Bridge', x0 + c1 + 1.0, y0, stage=2, note='bridge:' + bid)
-+    pc.note(x0 + 0.5 * (c0 + c1), y0 + 0.8, 'Time Bridge (after the bell)')
++    pc.note(x0 + 0.5 * (c0 + c1), y0 + 1.6, 'Time Bridge (after the bell)')
 +    pc.platform(name + ' west', x0, x0 + c0, y0, 1)
 +    pc.platform(name + ' east', x0 + c1, x0 + L, y0, 1)
 +    pc.exit_y = y0
@@ -41510,7 +42062,7 @@ index 0000000..97b1aed
 +                'floor_y': round(y0, 4), 'enter_x': round(x0 + p['enter'], 4), 'home': [round(x0 + p['home'], 4), round(y0, 4)]}
 +    pc.waypoint('the keeper beaten', x0 + 0.5 * (g0 + g1), y0, stage=2, note='keeper')
 +    pc.waypoint('through the east gate', x0 + g1 + 1.0, y0, stage=3, note='gates_down')
-+    pc.note(x0 + 0.5 * (g0 + g1), y0 + 5.0, "keeper's arena (21 m camera)")
++    pc.note(x0 + 0.5 * (g0 + g1), y0 + 3.6, "keeper's arena (21 m camera)")
 +    pc.platform(name + ' hall', x0, x0 + L, y0, 1)
 +    pc.exit_y = y0
 +    return pc
@@ -41577,14 +42129,17 @@ index 0000000..97b1aed
 +
 +def dungeon_hall(ctx, name, x0, y0, p):
 +    """Storey A of the dungeon (y0): the west wall, the entry and its lamp (dying in the dungeon wakes her at its
-+    entry), the first fight (a beetle and a pair of moths), crates, and at the east end the gear climb to storey B
-+    (a fixed gear and a moving one). p: length, entry, lamp {id, at}, fight {beetle {at, patrol}, moths}, crates,
-+    gears {ledge [dx0, dx1, y], lift {at, low, high, period, phase}}, ceiling_y."""
++    entry), Lokum's plate and the door it holds, the first fight (a beetle and a pair of moths), crates, and at the east
++    end the gear climb to storey B (a fixed gear and a moving one); storey A ends at a_x1 against the machine block
++    that carries storey C. p: length, a_x1, base_top (the block's top), entry, lamp {id, at}, plate [dx0, dx1], door dx,
++    door_h, door_wall_top, send_off, fight {beetle {at, patrol}, moths}, crates, gears {ledge [dx0, dx1, y], lift {at,
++    low, high, period, phase}}, ceiling_y, wall_gears [[dx, y, r]]."""
 +    L = float(p.get('length', 65.0))
 +    pc = Piece(name, x0, x0 + L)
 +    top = float(p.get('ceiling_y', 14.5))
-+    # storey A ends at a_x1 against the machine block that carries storey C over the guardian's arena: an arena's fight
-+    # begins when her feet pass its enter line whatever their height (st_boss), so nothing she walks lies under it
++    # storey A ends at a_x1 against the machine block that carries storey C and the guardian's arena: nothing she walks
++    # lies under the arena (built so while an arena's fight began at its enter line whatever her height; integration B
++    # now wakes a keeper only near its floor, so this is the dungeon's shape, no longer a need)
 +    ax1 = float(p.get('a_x1', L))
 +    pc.floor(x0, x0 + ax1, y0)
 +    pc.wall(x0, y0 - 2.0, y0 + top + 1.0)
@@ -41662,11 +42217,11 @@ index 0000000..97b1aed
 +
 +
 +def dungeon_gallery(ctx, name, x0, y0, p):
-+    """Storey B (y0 + by): a gallery west of the gear's top; a hole in it over storey A (the drop) with the pogo chain
-+    of hanging bulbs (only the pogo crosses it); west of the hole Lokum's plate and the door it holds, beyond the door
-+    the climb to storey C. Lokum cannot follow her over the bulbs: out of view and far behind he is simply there at her
-+    next stop (REWORK 9). p: by, east [dx0, dx1] (the gallery east of the lift), hole [dx0, dx1], bulbs (count,
-+    bulb_y), west [dx0, dx1], plate [dx0, dx1], door dx, climb ledges [[dx0, dx1, y]], crates."""
++    """Storey B (y0 + by): a gallery by the gear's top; west of it a hole over storey A (the drop) with the pogo chain
++    of hanging bulbs (only the pogo crosses it); west of the hole the west gallery and the climb to storey C. Lokum
++    cannot follow her over the bulbs: out of view and far behind he is simply there at her next stop (REWORK 9).
++    p: by, by_gear [dx0, dx1], east [dx0, dx1] (optional), hole [dx0, dx1], bulbs (count), bulb_y, west [dx0, dx1],
++    climb ledges [[dx0, dx1, y]], crates [[dx, loot]]."""
 +    pc = Piece(name, x0, x0 + float(p.get('length', 65.0)))
 +    by = y0 + float(p['by'])
 +    h0, h1 = p['hole']
@@ -41694,7 +42249,7 @@ index 0000000..97b1aed
 +    guardian's arena between its gates, the Memory Bell (after the guardian it gives a core, Kor Atilmasi and wakes the
 +    Time Bridge outside: integration B), the exit door back to the house, a niche. p: cy, floor [dx0, dx1], entry ledge
 +    [dx0, dx1] (one-way, where the climb arrives), fight {elder [dx, y], moth [dx, y]}, lamp {id, at}, guardian
-+    {keeper, gates, enter, home}, bell {at, y}, door dx, niche {at, loot}, crates."""
++    {keeper, gates, enter, home}, bell {at, y}, door dx, niche {at, loot, charm}, crates."""
 +    pc = Piece(name, x0, x0 + float(p.get('length', 65.0)))
 +    cy = y0 + float(p['cy'])
 +    f0, f1 = p['floor']
@@ -41727,13 +42282,15 @@ index 0000000..97b1aed
 +               'bridge': p.get('bridge_id', 'time_bridge'), 'reach': float(b.get('reach', 1.5)),
 +               'reach_up': float(b.get('reach_up', 3.0))}
 +    pc.waypoint('the Memory Bell (rung)', x0 + b['at'] - 1.0, cy, stage=1, note='bell')
++    pc.note(x0 + b['at'], cy + b['y'] + 0.8, 'the Memory Bell')
 +    door = [round(x0 + p['door'], 4), round(cy, 4)]
 +    pc.dungeon_door = door
 +    pc.standin_box(x0 + p['door'] - 0.7, x0 + p['door'] + 0.7, cy, cy + 2.4, 1.6, 2.0, '#2E241A', name + ' exit door', 3,
 +                   'the workshop\'s door back to the street (generated)')
 +    pc.waypoint('the exit door (E: back to the house)', door[0], cy, stage=1, note='leave')
++    pc.note(door[0], cy + 2.9, 'exit door (E)')
 +    if 'niche' in p:
-+        niche(pc, name + '_niche', x0 + p['niche']['at'], cy, p['niche']['loot'], 3)
++        niche(pc, name + '_niche', x0 + p['niche']['at'], cy, p['niche']['loot'], 3, charm=p['niche'].get('charm'))
 +    for i, c in enumerate(p.get('crates', [])):
 +        crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], cy, c[1])
 +    pc.note(x0 + 0.5 * (g0 + g1), cy + 3.6, "the guardian's arena")
@@ -42674,10 +43231,10 @@ index 0000000..6f08205
 +    sys.exit(main())
 diff --git a/tools/levels/tests/test_build.py b/tools/levels/tests/test_build.py
 new file mode 100644
-index 0000000..bb851f8
+index 0000000..f4de87d
 --- /dev/null
 +++ b/tools/levels/tests/test_build.py
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,248 @@
 +"""Tests of the level builder (tools/levels/build.py, jsonw.py): determinism, the merge that keeps what the builder
 +does not own, the chapter file being what its description builds, the backdrop's cover, the chapter's numbers.
 +
@@ -42843,6 +43400,45 @@ index 0000000..bb851f8
 +            hw, _, _ = build.view_box(cam, 22.0, z, 21.0 / 9.0)
 +            self.assertGreater(dlo - hw, x1, 'the dungeon\'s view stays clear of the row at %s' % z)
 +
++    def test_charms(self):
++        # chapter I has no found charm (REWORK 8.3: II, III, IV); a niche's charm is checked against gear.json
++        self.assertEqual(self.rep['charms'], [])
++        self.assertFalse(any('charm' in b for b in self.root['combat']['breakables']))
++        gear = build.load_data_json(build.DATA, 'gear.json')
++        found = {k: c['found_in'] for k, c in gear['charms'].items() if c.get('source') == 'found'}
++        self.assertNotIn(1, found.values())
++        def with_charm(key, cid='2', kind='niche'):
++            d = copy.deepcopy(self.desc)
++            d['id'] = cid
++            ch = build.assemble(d)[2]
++            b = [x for x in ch.breakables if x['kind'] == kind][0]
++            b['charm'] = key
++            return d, ch
++        d, ch = with_charm('mirror_gear')
++        self.assertEqual(build.check_charms(d, ch, gear), {'mirror_gear': [b for b in ch.breakables if 'charm' in b][0]['id']})
++        for key, cid, kind in (('mirror_gear', '1', 'niche'),        # found in II, not I
++                               ('quick_mainspring', '2', 'niche'),   # bought
++                               ('no_such_charm', '2', 'niche'),
++                               ('mirror_gear', '2', 'crate')):       # only in a niche
++            d, ch = with_charm(key, cid, kind)
++            with self.assertRaises(ValueError, msg='%s in a %s of chapter %s' % (key, kind, cid)):
++                build.check_charms(d, ch, gear)
++        d = copy.deepcopy(self.desc)
++        d['id'] = '3'
++        with self.assertRaises(ValueError, msg="chapter III's found charm lies nowhere"):
++            build.check_charms(d, build.assemble(d)[2], gear)
++
++    def test_arenas_stand_on_their_floor(self):
++        # integration B wakes a keeper only while her feet are within 2.5 m of its arena's floor_y
++        for a in (self.root['combat']['arena'], self.root['combat']['guardian']):
++            segs = [g for g in self.root['collision']['segments'] + self.root['collision']['one_way']
++                    if g['a'][1] == g['b'][1] == a['floor_y'] and g['a'][0] <= a['enter_x'] <= g['b'][0]]
++            self.assertTrue(segs, '%s: a floor at its floor_y under its enter_x' % a['keeper'])
++        ch = build.assemble(copy.deepcopy(self.desc))[2]
++        ch.guardian = dict(ch.guardian, floor_y=0.0)
++        with self.assertRaises(ValueError):
++            build.check_arenas(ch)
++
 +    def test_dungeon_too_close_is_refused(self):
 +        d = copy.deepcopy(self.desc)
 +        d['dungeon']['x0'] = 200.0
@@ -42889,10 +43485,10 @@ index 0000000..bb851f8
 +    unittest.main()
 diff --git a/tools/levels/tests/test_modules.py b/tools/levels/tests/test_modules.py
 new file mode 100644
-index 0000000..ef83112
+index 0000000..e815b14
 --- /dev/null
 +++ b/tools/levels/tests/test_modules.py
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,256 @@
 +"""Tests of the level builder's modules (tools/levels/modules.py): each module, called alone, places well-formed
 +things inside its stretch, says where it leaves the street, and keeps its promises (a door names its plate, a chasm is
 +wider than any flight, the teeth sit under a ceiling too low to jump them, a pogo chain spaces its bulbs, ...).
@@ -43018,6 +43614,18 @@ index 0000000..ef83112
 +        self.assertEqual(pc.reach_niches[0]['storey'], 3)
 +        self.assertEqual(len(pc.voids), 1, 'the water under the roofs')
 +        self.assertTrue(any(w['label'] == 'lamp lr' for w in pc.waypoints))
++        self.assertNotIn('charm', pc.breakables[0], 'no charm unless the description names one')
++
++    def test_niche_with_a_charm(self):
++        # integration B's breakables[].charm: the charm's key, given once when the niche breaks (stage 2: II - IV)
++        pc = self.well_formed(M.roof_run(ctx(), 'rr', 0.0, 0.0, {
++            'length': 27, 'roofs': [[0.6, 4.6, 5.2], [7.0, 10.6, 5.6], [14.2, 17.8, 5.2], [23.0, 27.0, 5.2]],
++            'passage': {'x0': 8.0, 'x1': 13.0, 'y': 8.8, 'niche': 12.4, 'loot': 25, 'charm': 'mirror_gear'}}))
++        n = [b for b in pc.breakables if b['kind'] == 'niche']
++        self.assertEqual(len(n), 1)
++        self.assertEqual(n[0]['charm'], 'mirror_gear')
++        self.assertEqual(n[0]['loot'], 25, 'its sparks as well')
++        self.assertEqual(pc.reach_niches[0]['charm'], 'mirror_gear', 'reach.py proves it reachable like any niche')
 +
 +    def test_forge_square(self):
 +        pc = self.well_formed(M.forge_square(ctx(), 'fs', 100.0, 0.0, {
@@ -43090,26 +43698,36 @@ index 0000000..ef83112
 +    def test_dungeon(self):
 +        c = ctx()
 +        a = self.well_formed(M.dungeon_hall(c, 'da', 280.0, 0.0, {
-+            'length': 65, 'entry': 3, 'lamp': {'id': 'd1', 'at': 5.5}, 'wall_gears': [[6, 3, 1.5]],
-+            'fight': {'beetle': {'at': 14, 'patrol': [10, 18]}, 'moths': [[11, 2.6], [16.5, 2.4]]},
-+            'gears': {'ledge': [23, 24.6, 1.9], 'lift': {'at': 26, 'low': 1.9, 'high': 5.0}}}), slack=7.0)
++            'length': 65, 'a_x1': 24, 'base_top': 9.55, 'entry': 3, 'ceiling_y': 14.5, 'lamp': {'id': 'd1', 'at': 5.0},
++            'wall_gears': [[6, 3, 1.5]], 'plate': [7, 8], 'door': 10,
++            'fight': {'beetle': {'at': 14.5, 'patrol': [12, 17]}, 'moths': [[13, 2.6], [16.5, 2.4]]},
++            'gears': {'ledge': [17.4, 19.0, 1.9], 'lift': {'at': 20, 'low': 1.9, 'high': 5.0}}}), slack=7.0)
 +        self.assertEqual(a.dungeon_entry, [283.0, 0.0])
 +        self.assertEqual(len(a.ground_lamps), 1)
++        self.assertEqual(a.geometry[0]['plate'], a.plates[0]['id'], 'the door is held by Lokum\'s plate')
++        self.assertTrue(any(w.get('note', '').startswith('lokum_plate:') for w in a.waypoints))
++        floors = [g for g in a.ground if g['kind'] == 'ground']
++        self.assertEqual(max(g['b'][0] for g in floors), 304.0, 'storey A ends at the machine block')
++        self.assertTrue(any(g['kind'] == 'wall' and g['a'][0] == 304.0 and g['b'][1] == 9.55 for g in a.ground))
++        self.assertEqual(len(a.platforms), 1, 'the moving gear')
 +        b = self.well_formed(M.dungeon_gallery(c, 'db', 280.0, 0.0, {
-+            'by': 5.0, 'cy': 10.0, 'east': [30, 40], 'hole': [10, 20], 'west': [0, 10], 'plate': [6.5, 7.5], 'door': 4.5,
-+            'climb': [[0.6, 3.4, 7.0]]}), slack=7.0)
++            'by': 5.0, 'by_gear': [18, 19.6], 'hole': [8, 18], 'west': [0, 8], 'climb': [[0.3, 2.2, 7.0]],
++            'crates': [[6.6, 3]]}), slack=7.0)
 +        self.assertEqual(len(b.bulbs), 4)
-+        self.assertEqual(b.geometry[0]['plate'], b.plates[0]['id'])
++        self.assertTrue(all(280 + 8 < x['at'][0] < 280 + 18 for x in b.bulbs), 'the bulbs hang over the hole')
 +        cc = self.well_formed(M.dungeon_crown(c, 'dc', 280.0, 0.0, {
-+            'cy': 10.0, 'floor': [4.15, 65], 'fight': {'elder': [12, 2.6], 'moth': [16, 2.2]}, 'lamp': {'id': 'd2', 'at': 19.5},
-+            'guardian': {'gates': [21, 39], 'enter': 23.5, 'home': 33}, 'bell': {'at': 43, 'y': 1.6}, 'door': 50}), slack=7.0)
++            'cy': 10.0, 'floor': [4.15, 65], 'entry_ledge': [0, 4.15], 'fight': {'elder': [10, 2.6], 'moth': [15, 2.2]},
++            'lamp': {'id': 'd2', 'at': 21.5}, 'guardian': {'gates': [26, 44], 'enter': 28.5, 'home': 38},
++            'bell': {'at': 48, 'y': 1.6}, 'door': 54, 'niche': {'at': 61, 'loot': 20}}), slack=7.0)
 +        self.assertTrue(any(f.get('elder') for f in cc.foes))
 +        self.assertEqual(cc.guardian['keeper'], 'muhafiz_saatli')
++        self.assertEqual(cc.guardian['floor_y'], 10.0, 'the arena\'s floor is the crown\'s (integration B\'s start check)')
 +        self.assertEqual(cc.bell['ability'], 'ember_dash')
 +        self.assertEqual(cc.bell['cores'], 1, 'the dungeon\'s one core is the bell\'s (the director\'s ruling)')
 +        bell_pt = [p for p in cc.points if p['id'] == cc.bell['point']][0]
 +        self.assertEqual(bell_pt['kind'], 'bell')
 +        self.assertTrue(cc.guardian['x1'] < bell_pt['at'][0] < cc.dungeon_door[0], 'the bell after the guardian, the door after it')
++        self.assertEqual(len(cc.reach_niches), 1)
 +
 +
 +class Determinism(unittest.TestCase):

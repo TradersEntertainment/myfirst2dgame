@@ -1,6 +1,6 @@
 diff --git a/Sunturn/Content/Sunturn/Data/combat.json b/Sunturn/Content/Sunturn/Data/combat.json
 new file mode 100644
-index 0000000..2d25e98
+index 0000000..1c76442
 --- /dev/null
 +++ b/Sunturn/Content/Sunturn/Data/combat.json
 @@ -0,0 +1,1585 @@
@@ -484,7 +484,7 @@ index 0000000..2d25e98
 +    }
 +  },
 +  "loot": {
-+    "about": "Sun sparks a thing breaks into (8.1): moth 3, crow 4, beetle 5, elder 12, guardian 25, keeper 40, a crate 2 - 6, a niche 15 - 30, a pogo spring 5 (x1.4 with Kivilcim Miknatisi); mainspring cores: a guardian 1, a keeper 1; a marked elder: a fragment (gear.json: three make a core).",
++    "about": "Sun sparks a thing breaks into (8.1): moth 3, crow 4, beetle 5, elder 12, guardian 25, keeper 40, a crate 2 - 6, a niche 15 - 30, a pogo spring 5 (x1.4 with Kivilcim Miknatisi); mainspring cores: a keeper 1, a guardian 0 (the director, 2026-12-01: a dungeon's one core comes from its Memory Bell, rung after its guardian falls; guardian_cores is not read: each keeper's and guardian's own reward_cores is); a marked elder: a fragment (gear.json: three make a core).",
 +    "moth": 3,
 +    "crow": 4,
 +    "beetle": 5,
@@ -496,7 +496,7 @@ index 0000000..2d25e98
 +    "niche_lo": 15,
 +    "niche_hi": 30,
 +    "pogo_spring": 5,
-+    "guardian_cores": 1,
++    "guardian_cores": 0,
 +    "keeper_cores": 1,
 +    "elder_fragments": 1
 +  },
@@ -7368,10 +7368,10 @@ index 9d4ff01..67fdc8e 100644
 \ No newline at end of file
 diff --git a/Sunturn/Content/Sunturn/Data/probe_combat_lab.json b/Sunturn/Content/Sunturn/Data/probe_combat_lab.json
 new file mode 100644
-index 0000000..8e778fe
+index 0000000..3ead589
 --- /dev/null
 +++ b/Sunturn/Content/Sunturn/Data/probe_combat_lab.json
-@@ -0,0 +1,962 @@
+@@ -0,0 +1,985 @@
 +{
 + "version": 1,
 + "about": "The combat test chapter of the rework (docs/handoff/briefs/rework_integration.md item 7; written by native/demo/make_probe_combat_lab.py, the integration's engineer B, 2026-12-01): a white test rig, never a chapter of the game. The street, x 0 - 124, two storeys (the floor at y 0, the balcony at 3.0 over x 49 - 61): Lokum and the first lamps (lamp_start lit 18:30 at x 4, lamp_1 at 8: the first checkpoint), a crate (11), the forge lamp (13, lit) and the townsperson (17), the seam houses (21: the memory dungeon; 30: a small room), a moth and a beetle (24 - 32), a weight plate (34.5 - 35.5) that holds the plate door at 38 open while Lokum's shell sits on it, a beetle behind it (39.5 - 43.5), lamp_2 (45), the step and the balcony (47 - 61) with a crow and an elder moth over it, a crate (63), the pit (66 - 78, 2.6 m deep) with its pogo chain of four bulbs, lamp_3 (81, lit: a forge lamp before the keeper), 05:17 Golge Bekcisi's arena (gates 86 and 114), the tower lamp (120). The dungeon, x 200 - 264: its entry lamp (206), a turning gear platform (212), the Saatli guardian's arena (220 - 248) and the Memory Bell (256: Kor Atilmasi; it wakes the Time Bridge over the pit). Records played on it through the real loop: native/demo/test_play.cpp (combat_lab_*), Content/Sunturn/Data/combat_lab_*_replay.txt.",
@@ -8093,7 +8093,7 @@ index 0000000..8e778fe
 +  "talk_range": 2.2
 + },
 + "combat": {
-+  "about": "the fight's data (Shell/Demo/st_play.h read_probe_play): foes, breakables, the pogo chain, ground lamps, the weight plate and its door, the Time Bridge (woken by the dungeon's bell), the turning platform, the keeper's and the guardian's arenas, Lokum and his hour, the tower lamp",
++  "about": "the fight's data (Shell/Demo/st_play.h read_probe_play): foes, breakables, the pogo chain, ground lamps, the weight plate and its door, the Time Bridge (woken by the dungeon's bell), the turning platform, the keeper's and the guardian's arenas, Lokum and his hour, the tower lamp; where the chapter teaches the dash and the parry (teach: the help strip shows their lines there; presentation, not hashed)",
 +  "seed": 11,
 +  "lokum": {
 +   "at": [
@@ -8331,7 +8331,30 @@ index 0000000..8e778fe
 +    0.0
 +   ]
 +  },
-+  "tower_lamp": "lamp_tower"
++  "tower_lamp": "lamp_tower",
++  "teach": [
++   {
++    "verb": "dash",
++    "x": [
++     36.0,
++     44.0
++    ]
++   },
++   {
++    "verb": "parry",
++    "x": [
++     50.0,
++     62.0
++    ]
++   },
++   {
++    "verb": "parry",
++    "x": [
++     86.0,
++     114.0
++    ]
++   }
++  ]
 + }
 +}
 diff --git a/Sunturn/Content/Sunturn/Data/probe_feel.json b/Sunturn/Content/Sunturn/Data/probe_feel.json
@@ -8569,10 +8592,10 @@ index e05a88a..11e3d54 100644
  // One fixed step (1/120 s). Clears `out` and appends this step's events.
 diff --git a/Sunturn/Source/Sunturn/Core/st_boss.cpp b/Sunturn/Source/Sunturn/Core/st_boss.cpp
 new file mode 100644
-index 0000000..11c8f27
+index 0000000..f91f5d0
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_boss.cpp
-@@ -0,0 +1,2524 @@
+@@ -0,0 +1,2538 @@
 +// st_boss.cpp - the keepers and the memory guardians (see st_boss.h): the compiled data (equal to combat.json's
 +// "keeper_framework", "keepers" and "guardians": native/tests/test_boss.cpp proves it), the loaders, the fight (the
 +// framework of REWORK 5.7 and the ideas of the five keepers) and the view.
@@ -10537,6 +10560,20 @@ index 0000000..11c8f27
 +    return boss_detail::scaled_steps(b->steps, mult, k.tempo_milli, cap);
 +}
 +
++void arena_entry_band(const ArenaDef& a, float& y0, float& y1) {
++    y0 = a.has_enter_y ? a.enter_y0 : a.floor_y - arena_enter_reach_y;
++    y1 = a.has_enter_y ? a.enter_y1 : a.floor_y + arena_enter_reach_y;
++}
++
++bool arena_entered(const ArenaDef& a, Vec2 feet) {
++    float y0 = 0.0f;
++    float y1 = 0.0f;
++    arena_entry_band(a, y0, y1);
++    if (feet.y < y0 || feet.y > y1) return false;   // a storey above or below its floor
++    if (a.enter_x - a.x0 <= a.x1 - a.enter_x) return feet.x >= a.enter_x && feet.x <= a.x1;
++    return feet.x <= a.enter_x && feet.x >= a.x0;
++}
++
 +void keeper_begin(KeeperState& k, std::int32_t def_index, const KeeperDef& d, const KeeperFramework& fw,
 +                  const ArenaDef& a, std::uint64_t seed, std::uint32_t step, CombatEvents& events) {
 +    k = KeeperState{};
@@ -11099,10 +11136,10 @@ index 0000000..11c8f27
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_boss.h b/Sunturn/Source/Sunturn/Core/st_boss.h
 new file mode 100644
-index 0000000..ccf02a9
+index 0000000..4b19885
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_boss.h
-@@ -0,0 +1,498 @@
+@@ -0,0 +1,514 @@
 +// st_boss.h - the keepers (bosses) and the memory guardians (mini-bosses): docs/design/REWORK_2026_12.md 5.7 and 10.
 +// One framework (health, the gold poise bar and its stagger, phases at health fractions, attacks as data: tell ->
 +// active -> recovery beats whose hit boxes move over the active steps, movement and projectiles per beat, iron gates
@@ -11371,16 +11408,32 @@ index 0000000..ccf02a9
 +    float accel = 30.0f;                    // [arch]
 +};
 +
++// Her feet's reach above and below the arena's floor within which its fight may begin (the default band of
++// ArenaDef::enter_y0 / enter_y1). [arch] (integration B, 2026-12-01, the director: a keeper never wakes from a storey
++// above or below its floor)
++constexpr float arena_enter_reach_y = 2.5f;
++
 +struct ArenaDef {
 +    std::string keeper;                     // the KeeperDef id
 +    float x0 = 0.0f;                        // the gates' x (her side and the far side)
 +    float x1 = 0.0f;
 +    float floor_y = 0.0f;
 +    float enter_x = 0.0f;                   // the fight starts when her feet pass this x going in (x0 < enter < x1)
++    // ... and only while her feet's y lies within [enter_y0, enter_y1]: "enter_y0" / "enter_y1" in "arena"
++    // (has_enter_y), else floor_y -/+ arena_enter_reach_y (arena_entry_band)
++    bool has_enter_y = false;
++    float enter_y0 = 0.0f;
++    float enter_y1 = 0.0f;
 +    Vec2 keeper_home;                       // its feet at the start
 +    std::int32_t requires_ability = -1;     // AbilityId (V: the Gundondu Muhru) or -1; without it the gate stays shut
 +    std::vector<ArenaUpdraft> updrafts;
 +};
++
++// The band of her feet's y within which the arena's fight may begin: enter_y0 / enter_y1 when the data gives them,
++// else its floor -/+ arena_enter_reach_y.
++void arena_entry_band(const ArenaDef& a, float& y0, float& y1);
++// Her feet have passed enter_x going in (and stand inside x0 - x1) within the entry band: the fight may begin.
++bool arena_entered(const ArenaDef& a, Vec2 feet);
 +
 +// One gate as the loop builds it (real geometry: a wall from bottom to bottom + height while solid). The wall exists
 +// from the first rising step until the sink begins, so she can never leave over a half-risen gate; the mesh rises and
@@ -11663,10 +11716,10 @@ index 9f2f604..dee98f2 100644
  std::string_view breath_end_name(BreathEnd e);
 diff --git a/Sunturn/Source/Sunturn/Core/st_combat.cpp b/Sunturn/Source/Sunturn/Core/st_combat.cpp
 new file mode 100644
-index 0000000..f94ab3d
+index 0000000..009083f
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_combat.cpp
-@@ -0,0 +1,2655 @@
+@@ -0,0 +1,2669 @@
 +// st_combat.cpp - her side of the fight and the CombatWorld (see st_combat.h).
 +// The architecture pass wrote the seam's pure pieces, the defaults, parse_combat's dispatch, combat_build, the names, the
 +// trace and the digest; builder 1 wrote the step (combat_before_body, hold_combat, combat_after_body, step_combat), the
@@ -12497,10 +12550,8 @@ index 0000000..f94ab3d
 +
 +// ---- the arena (5.7) ----
 +
-+bool entered_arena(const ArenaDef& a, Vec2 feet) {
-+    if (a.enter_x - a.x0 <= a.x1 - a.enter_x) return feet.x >= a.enter_x && feet.x <= a.x1;
-+    return feet.x <= a.enter_x && feet.x >= a.x0;
-+}
++// past enter_x going in, and her feet on or near its floor (st_boss arena_entered: a storey above or below never wakes it)
++bool entered_arena(const ArenaDef& a, Vec2 feet) { return arena_entered(a, feet); }
 +
 +void respawn(Fight& F) {
 +    LaleCombat& her = F.her;
@@ -12906,6 +12957,15 @@ index 0000000..f94ab3d
 +            float size[2] = {0.0f, 0.0f};
 +            if (f.floats("size", size, 2, false)) s.size = Vec2{size[0], size[1]};
 +            s.loot = f.int32("loot", -1);
++            if (const json::Value* c = f.opt("charm")) {
++                CharmId charm = CharmId::QuickMainspring;
++                if (!c->is_string() || !charm_from_key(c->as_string(), charm)) {
++                    diag.error(*c, "combat.breakables[].charm must be a charm key (quick_mainspring, mirror_gear, ember_cloak, "
++                                   "heavy_hammer, spark_magnet, last_breath_bell)");
++                } else {
++                    s.charm = static_cast<std::int32_t>(charm);
++                }
++            }
 +            f.finish();
 +            next.breakables.push_back(s);
 +        }
@@ -12954,6 +13014,13 @@ index 0000000..f94ab3d
 +            a.x1 = max_of(x0, x1);
 +            a.floor_y = f.num("floor_y", 0.0f);
 +            a.enter_x = f.num("enter_x", a.x0 + 1.0f);
++            // her feet's height band for the start (a chapter with storeys); either end alone keeps the other's default
++            if (f.has("enter_y0") || f.has("enter_y1")) {
++                a.has_enter_y = true;
++                a.enter_y0 = f.num("enter_y0", a.floor_y - arena_enter_reach_y);
++                a.enter_y1 = f.num("enter_y1", a.floor_y + arena_enter_reach_y);
++                if (!(a.enter_y0 < a.enter_y1)) diag.error(*arena, "combat.arena.enter_y0 must lie below enter_y1");
++            }
 +            float home[2] = {0.5f * (a.x0 + a.x1), a.floor_y};
 +            if (f.floats("home", home, 2, false)) a.keeper_home = Vec2{home[0], home[1]};
 +            a.keeper_home = Vec2{home[0], home[1]};
@@ -14324,7 +14391,7 @@ index 0000000..f94ab3d
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_combat.h b/Sunturn/Source/Sunturn/Core/st_combat.h
 new file mode 100644
-index 0000000..2a6c251
+index 0000000..ca7cf0f
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_combat.h
 @@ -0,0 +1,570 @@
@@ -14587,10 +14654,10 @@ index 0000000..2a6c251
 +
 +// Reads {"foes": [{"id", "kind": "moth"|"beetle"|"crow", "at": [x, y], "elder", "patrol": [x0, x1], "hour": "05:17",
 +// "fragment", "pair": n, "health"}], "breakables": [{"id", "kind": "crate"|"niche"|"cracked_floor", "at": [x, y],
-+// "size": [w, h], "loot"}], "hazards": [{"id", "min": [x, y], "max": [x, y], "damage", "pogo"}], "bulbs": [{"id",
-+// "at": [x, y], "radius"}], "arena": {"keeper", "x0", "x1", "floor_y", "enter_x", "home": [x, y],
-+// "requires": "<ability key>", "updrafts": [{"x0", "x1", "top_y", "up_speed", "accel"}]}}. Every key but the ids'
-+// kinds and positions is optional; unknown keys are errors.
++// "size": [w, h], "loot", "charm": "<charm key>"}], "hazards": [{"id", "min": [x, y], "max": [x, y], "damage", "pogo"}],
++// "bulbs": [{"id", "at": [x, y], "radius"}], "arena": {"keeper", "x0", "x1", "floor_y", "enter_x", "enter_y0",
++// "enter_y1", "home": [x, y], "requires": "<ability key>", "updrafts": [{"x0", "x1", "top_y", "up_speed", "accel"}]}}.
++// Every key but the ids' kinds and positions is optional; unknown keys are errors.
 +bool parse_combat_layout(const json::Value& v, CombatLayout& out, json::Diag& diag);
 +
 +// =============================================================================================
@@ -18079,10 +18146,10 @@ index 0000000..9b72250
 +}  // namespace st
 diff --git a/Sunturn/Source/Sunturn/Core/st_foes.h b/Sunturn/Source/Sunturn/Core/st_foes.h
 new file mode 100644
-index 0000000..8725760
+index 0000000..d4e3743
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_foes.h
-@@ -0,0 +1,623 @@
+@@ -0,0 +1,626 @@
 +// st_foes.h - the things of the fight that are neither her nor a keeper (docs/design/REWORK_2026_12.md 5.0, 5.6, 8.1):
 +// the ash moth (Kul Guvesi), the rust gear beetle (Pas Carki Bocegi) and the smoke crow (Duman Kargasi) with their
 +// elders; the projectiles every side throws (embers, feathers, orbs, shock waves, spanners, saws, fire columns, her
@@ -18509,7 +18576,7 @@ index 0000000..8725760
 +    std::int32_t niche_lo = 15;             // a hidden niche 15 - 30
 +    std::int32_t niche_hi = 30;
 +    std::int32_t pogo_spring = 5;
-+    std::int32_t guardian_cores = 1;        // mainspring cores: a guardian 1, a keeper 1
++    std::int32_t guardian_cores = 0;        // mainspring cores: a guardian 0 (a dungeon's core is its bell's), a keeper 1
 +    std::int32_t keeper_cores = 1;
 +    std::int32_t elder_fragments = 1;       // a marked elder: one mainspring fragment (three make a core: gear.json)
 +};
@@ -18592,6 +18659,9 @@ index 0000000..8725760
 +    Vec2 at;                                // bottom centre
 +    Vec2 size;                              // zero: the kind's
 +    std::int32_t loot = -1;                 // sparks; < 0: rolled in the kind's range (crate 2 - 6, niche 15 - 30)
++    // a found charm it holds (8.3: a hidden niche), CharmId or -1: the loop gives it to the gear when it breaks, once
++    // (the gear owns it from then on: broken again in a later sitting it gives nothing more). "charm": "<charm key>"
++    std::int32_t charm = -1;
 +};
 +
 +struct Breakable {
@@ -22975,10 +23045,10 @@ index 60b1cf6..92acdd1 100644
  // Dark (hair, boots) and Scarf (her madder-red scarf) came with pass L, at the end: the earlier values keep
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
 new file mode 100644
-index 0000000..5bcfe0a
+index 0000000..c4d365e
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
-@@ -0,0 +1,1780 @@
+@@ -0,0 +1,1888 @@
 +// st_play.cpp - see st_play.h. The playable loop of a combat chapter: the probe's play data, the seam's order around
 +// the feel lab's body, strike, breath and feedback, checkpoints and her wake, the changing geometry.
 +#include "st_play.h"
@@ -23274,6 +23344,33 @@ index 0000000..5bcfe0a
 +        }
 +        st::add_ground_lamp(world, id, x, ground_y, lamp, port);
 +        ids.push_back(id);
++    }
++}
++
++// combat "teach": [{"verb": "dash", "x": [x0, x1]}]: where the chapter teaches a verb (the help strip; engineer B)
++void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
++    if (!arr.is_array()) {
++        diag.error(arr, "combat.teach must be an array");
++        return;
++    }
++    for (std::size_t i = 0; i < arr.size(); ++i) {
++        Fields f(arr.at(i), diag, "combat.teach[]");
++        if (!f.valid()) continue;
++        PlayTeach t;
++        const std::string verb = f.req_str("verb");
++        if (!play_verb_from_key(verb, t.verb) && f.has("verb")) {
++            diag.error(arr.at(i), st::cat({"combat.teach[].verb must be move, jump, strike, dash, parry, focus, wave, lokum, talk or forge (got '",
++                                           verb, "')"}));
++        }
++        float x[2] = {0.0f, 0.0f};
++        if (f.floats("x", x, 2, true)) {
++            t.x0 = st::min_of(x[0], x[1]);
++            t.x1 = st::max_of(x[0], x[1]);
++            if (!(t.x1 > t.x0)) diag.error(arr.at(i), "combat.teach[].x must span some metres");
++        }
++        f.opt("about");
++        f.finish();
++        out.push_back(t);
 +    }
 +}
 +
@@ -23662,6 +23759,7 @@ index 0000000..5bcfe0a
 +            }
 +            if (const Value* v = f.opt("geometry")) play_detail::read_geometry(*v, false, collision, out.geometry, diag);
 +            if (const Value* v = f.opt("platforms")) play_detail::read_geometry(*v, true, collision, out.geometry, diag);
++            if (const Value* v = f.opt("teach")) play_detail::read_teach(*v, out.teach, diag);
 +            out.tower_lamp = f.id("tower_lamp", false);
 +            f.opt("about");
 +            f.finish();
@@ -23699,6 +23797,10 @@ index 0000000..5bcfe0a
 +        d.v2(s.at);
 +        d.v2(s.size);
 +        d.put(s.loot);
++        if (s.charm >= 0) {   // folded only where used (engineer B): a probe without it keeps its hash
++            d.put(1005);
++            d.put(s.charm);
++        }
 +    }
 +    d.put(static_cast<std::int64_t>(c.layout.hazards.size()));
 +    for (const st::HazardSpawn& s : c.layout.hazards) {
@@ -23723,6 +23825,11 @@ index 0000000..5bcfe0a
 +        d.bits(a.enter_x);
 +        d.v2(a.keeper_home);
 +        d.put(a.requires_ability);
++        if (a.has_enter_y) {   // folded only where used (engineer B): a probe without it keeps its hash
++            d.put(1004);
++            d.bits(a.enter_y0);
++            d.bits(a.enter_y1);
++        }
 +        d.put(static_cast<std::int64_t>(a.updrafts.size()));
 +        for (const st::ArenaUpdraft& u : a.updrafts) {
 +            d.bits(u.x0);
@@ -24010,6 +24117,9 @@ index 0000000..5bcfe0a
 +    sparks_seen_ = gear_.wallet.sparks;
 +    sparks_changed_at_ = 0;
 +    chapter_steps_ = 0;
++    verb_uses_ = {};
++    verb_learned_at_ = {};
++    walk_steps_ = 0;
 +    begun_ = true;
 +    const std::int32_t r = region_at(start.x);
 +    region_ = r >= 0 ? r : 0;
@@ -24130,6 +24240,13 @@ index 0000000..5bcfe0a
 +    f.size = size;
 +    f.step = world_steps_;
 +    fx_next_ = (fx_next_ + 1) % play_fx_max;
++}
++
++void LabPlay::used(PlayVerb v) {
++    const std::size_t i = static_cast<std::size_t>(v);
++    if (i >= play_verb_count) return;
++    ++verb_uses_[i];
++    if (verb_uses_[i] == play_verb_learn_uses[i]) verb_learned_at_[i] = st::max_of(1u, chapter_steps_);
 +}
 +
 +void LabPlay::hold(PlayStepIo& io) {
@@ -24331,6 +24448,7 @@ index 0000000..5bcfe0a
 +        const PlayInteract what = interact_now(body, &subject);
 +        report_.interact = what;
 +        report_.interact_subject = subject;
++        if (what != PlayInteract::None) used(PlayVerb::Talk);
 +        if (what == PlayInteract::Talk) {
 +            report_.talk = true;   // the shell opens the talk (a screen: the fight holds)
 +        } else if (what == PlayInteract::Room) {
@@ -24373,6 +24491,7 @@ index 0000000..5bcfe0a
 +            st::forge_open(forge_, gear_, gear_t_, at_person ? st::ForgePlace::Townsperson : st::ForgePlace::Lamp,
 +                           language_ == 1 ? st::ForgeLanguage::English : st::ForgeLanguage::TurkishFirst);
 +            report_.forge_opened = true;
++            used(PlayVerb::Forge);
 +            return;
 +        }
 +    }
@@ -24480,11 +24599,31 @@ index 0000000..5bcfe0a
 +    if (out_.hitstop > 0) st::feedback_request_hitstop(*io.fb, out_.hitstop, out_.hitstop_vertical, -1, out_.hitstop_at);
 +
 +    // presentation memory (the world view; no rule reads it)
++    // the help strip's: her verbs used this step (a second's walk, a jump, Q; the strike, the dash, a parry, focus and
++    // the wave from the fight's events below)
++    if (st::body_grounded(body) && std::fabs(bin.move) > 0.3f && ++walk_steps_ % 120 == 0) used(PlayVerb::Move);
++    for (std::int32_t i = 0; i < bev.count && i < st::body_max_events; ++i) {
++        const st::BodyEvent& e = bev.items[static_cast<std::size_t>(i)];
++        if (e.kind != st::BodyEventKind::TookOff) continue;
++        const st::TakeoffKind k = static_cast<st::TakeoffKind>(e.detail);
++        if (k == st::TakeoffKind::Jump || k == st::TakeoffKind::CoyoteJump || k == st::TakeoffKind::DoubleJump) used(PlayVerb::Jump);
++    }
++    if (li.send_pressed && lokum_on_) used(PlayVerb::Lokum);
 +    for (std::int32_t i = 0; i < out_.events.count; ++i) {
 +        const st::CombatEvent& e = out_.events.items[static_cast<std::size_t>(i)];
 +        switch (e.kind) {
++            case st::CombatEventKind::MoveBegan: used(PlayVerb::Strike); break;
++            case st::CombatEventKind::DashBegan: used(PlayVerb::Dash); break;
++            case st::CombatEventKind::FocusBegan: used(PlayVerb::Focus); break;
++            case st::CombatEventKind::WaveCast: used(PlayVerb::Wave); break;
++            default: break;
++        }
++        switch (e.kind) {
 +            case st::CombatEventKind::LampRing: remember_fx(PlayFxKind::LampRing, e.at, e.dir, data_.her.lamp_ring_radius); break;
-+            case st::CombatEventKind::Parried: remember_fx(PlayFxKind::Parry, e.at, e.dir, 0.9f); break;
++            case st::CombatEventKind::Parried:
++                remember_fx(PlayFxKind::Parry, e.at, e.dir, 0.9f);
++                used(PlayVerb::Parry);
++                break;
 +            case st::CombatEventKind::Reflected: remember_fx(PlayFxKind::Reflect, e.at, e.dir, 0.7f); break;
 +            case st::CombatEventKind::SlamLanded: remember_fx(PlayFxKind::Slam, e.at, e.dir, data_.abilities.slam_radius); break;
 +            case st::CombatEventKind::FoeDied: remember_fx(PlayFxKind::FoeDied, e.at, e.dir, 0.0f); break;
@@ -24498,6 +24637,18 @@ index 0000000..5bcfe0a
 +    // ---- the loop's side of what the fight hands back ----
 +    const st::Gear before = gear_;
 +    st::gear_add_loot(gear_, gear_t_, out_.sparks + out_.sparks_by_lokum, out_.cores, out_.fragments);
++    // a charm found in a breakable (8.3: a hidden niche; engineer B): the gear owns it from now on. Broken again in a
++    // later sitting (the world is laid out anew) it gives nothing more: gear_find_charm refuses an owned charm
++    for (std::int32_t i = 0; i < out_.events.count; ++i) {
++        const st::CombatEvent& e = out_.events.items[static_cast<std::size_t>(i)];
++        if (e.kind != st::CombatEventKind::BreakableBroken || e.subject < 0 || e.subject >= R.world.breakable_count) continue;
++        const st::Breakable& b = R.world.breakables[static_cast<std::size_t>(e.subject)];
++        if (b.layout_index < 0 || static_cast<std::size_t>(b.layout_index) >= R.world.layout.breakables.size()) continue;
++        const std::int32_t charm = R.world.layout.breakables[static_cast<std::size_t>(b.layout_index)].charm;
++        if (charm >= 0 && charm < static_cast<std::int32_t>(st::charm_count) && st::gear_find_charm(gear_, static_cast<st::CharmId>(charm))) {
++            report_.charm_found = charm;
++        }
++    }
 +    const std::int32_t chapter_no = chapter_.chapter;
 +    if (out_.checkpoint_lamp >= 0 && static_cast<std::size_t>(out_.checkpoint_lamp) < io.strike_world->lamps.size()) {
 +        st::gear_set_checkpoint(gear_, chapter_no, io.strike_world->lamps[static_cast<std::size_t>(out_.checkpoint_lamp)].id);
@@ -24731,6 +24882,33 @@ index 0000000..5bcfe0a
 +    return "?";
 +}
 +
++std::string_view play_verb_key(PlayVerb v) {
++    switch (v) {
++        case PlayVerb::Move: return "move";
++        case PlayVerb::Jump: return "jump";
++        case PlayVerb::Strike: return "strike";
++        case PlayVerb::Dash: return "dash";
++        case PlayVerb::Parry: return "parry";
++        case PlayVerb::Focus: return "focus";
++        case PlayVerb::Wave: return "wave";
++        case PlayVerb::Lokum: return "lokum";
++        case PlayVerb::Talk: return "talk";
++        case PlayVerb::Forge: return "forge";
++        case PlayVerb::Count: break;
++    }
++    return "?";
++}
++
++bool play_verb_from_key(std::string_view key, PlayVerb& out) {
++    for (std::size_t i = 0; i < play_verb_count; ++i) {
++        if (play_verb_key(static_cast<PlayVerb>(i)) == key) {
++            out = static_cast<PlayVerb>(i);
++            return true;
++        }
++    }
++    return false;
++}
++
 +std::string_view play_path_name(PlayPath p) {
 +    switch (p) {
 +        case PlayPath::Line: return "line";
@@ -24761,10 +24939,10 @@ index 0000000..5bcfe0a
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play.h b/Sunturn/Source/Sunturn/Shell/Demo/st_play.h
 new file mode 100644
-index 0000000..0971b44
+index 0000000..7f86007
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play.h
-@@ -0,0 +1,444 @@
+@@ -0,0 +1,477 @@
 +// st_play.h - the playable loop of a combat chapter (the rework of 2026-12-01: docs/design/REWORK_2026_12.md, the
 +// integration brief docs/handoff/briefs/rework_integration.md items 1 - 4): the glue between the feel lab
 +// (st_feel_lab.h, the lab that runs all five chapters) and the gameplay core (Core/st_combat, st_foes, st_boss, st_gear,
@@ -24776,15 +24954,17 @@ index 0000000..0971b44
 +// What is here:
 +// - PlayChapter: the probe's data for it. The root's "combat" block (the world's seed, Lokum's start and his hour, the
 +//   foes, breakables, hazards and bulbs, the keeper's arena and a guardian's, ground lamps, weight plates and buttons,
-+//   the geometry that changes, the moving gear platforms, the end lamp), "regions" (a street and its memory dungeon in
++//   the geometry that changes, the moving gear platforms, the end lamp, where the chapter teaches a verb), "regions" (a
++//   street and its memory dungeon in
 +//   one file: each region's x range, camera clamp, look, entry and exit door), "seams" (the chapter's two seam houses),
 +//   "townsperson", "updrafts" (Kapadokya's warm column: chapter data stepped by the lab, ruling 28) and lab.strip.gate
 +//   (the east gate: the old x < 160 m search is gone). read_probe_play reads them (read_probe_feel_value calls it).
 +// - LabPlay: the fight's whole state (one CombatWorld per region, her LaleCombat, Lokum, the gear, the forge's page,
 +//   the geometry table, the platforms' clock) and its step. Every rule is the core's; LabPlay only orders the calls,
-+//   applies what the fight asks of the loop (loot to the gear, the checkpoint, her wake, the gates, a broken floor,
-+//   doors and bridges held by Lokum) and moves the changing geometry (REWORK 15.25: an id -> segment table; a segment
-+//   is disabled by collapsing it to zero length, never erased).
++//   applies what the fight asks of the loop (loot to the gear, a charm found in a breakable, the checkpoint, her wake,
++//   the gates, a broken floor, doors and bridges held by Lokum) and moves the changing geometry (REWORK 15.25: an id ->
++//   segment table; a segment is disabled by collapsing it to zero length, never erased). It remembers, for the view
++//   only, how often she used each verb (the help strip).
 +//
 +// Determinism: integer steps, no clock, no allocation in a step beyond what the core's step does; the regions' worlds
 +// are seeded from the chapter (or a record), their Rng state folded into the lab's digests (ruling 27).
@@ -24919,6 +25099,26 @@ index 0000000..0971b44
 +    bool clockwise = false;               // Circle: turns clockwise
 +};
 +
++// Her verbs as the help strip teaches them (the director's ruling, 2026-12-01: one line a verb, only what the moment
++// teaches; st_play_view.h PlayHelpLine). Move A / D, Jump Space, Strike the left click, Dash Shift, Parry the right
++// click (the cap), Focus F held, Wave R, Lokum Q (his shell), Talk E, Forge U.
++enum class PlayVerb : std::uint8_t { Move, Jump, Strike, Dash, Parry, Focus, Wave, Lokum, Talk, Forge, Count };
++constexpr std::size_t play_verb_count = static_cast<std::size_t>(PlayVerb::Count);
++std::string_view play_verb_key(PlayVerb v);                     // "move", "jump", ... (the probe's "teach" rows)
++bool play_verb_from_key(std::string_view key, PlayVerb& out);
++// Uses after which a verb counts as learned (its help line fades out over a second, then stays away): walking counts
++// a use a second; a strike, a dash, a jump, the wave, Q, E, U a use a press that acted; a parry a blow met; focus one
++// begun. [arch] presentation numbers (no rule reads them).
++constexpr std::array<std::int32_t, play_verb_count> play_verb_learn_uses = {3, 3, 4, 3, 2, 2, 2, 3, 2, 2};
++
++// Where the chapter teaches a verb (combat "teach": [{"verb": "dash", "x": [x0, x1]}]): its help line shows while her
++// feet are inside x0 - x1 and she has not learned it. Presentation only: not hashed (records never depend on it).
++struct PlayTeach {
++    PlayVerb verb = PlayVerb::Dash;
++    float x0 = 0.0f;
++    float x1 = 0.0f;
++};
++
 +// The probe's data for the loop (read_probe_play). Everything is optional: a chapter without a "combat" block has
 +// no fight (its switch may still be on: the loop then runs with an empty world).
 +struct PlayChapter {
@@ -24939,6 +25139,7 @@ index 0000000..0971b44
 +    std::string tower_lamp;               // the chapter's end lamp (16): lit after the keeper, the chapter ends
 +    std::vector<std::string> ground_lamps;   // the ground lamps' ids (they are lamps of the strike world: the view draws
 +                                             // pk_prop_ground_lamp under each; not hashed: the strike world holds them)
++    std::vector<PlayTeach> teach;         // where the chapter teaches the dash, the parry ... (the help strip; not hashed)
 +    // any chapter (combat or not)
 +    std::vector<PlaySeam> seams;
 +    PlayTownsperson townsperson;
@@ -25028,6 +25229,8 @@ index 0000000..0971b44
 +                                                  // the ability, the bridge: the shell's sound and words)
 +    std::int32_t bell_waits = -1;                 // the region whose bell was rung before its guardian fell (it sings,
 +                                                  // gives nothing)
++    std::int32_t charm_found = -1;                // a charm (CharmId) found in a breakable broken this step (a hidden
++                                                  // niche, 8.3): the gear owns it from now on (the shell's words, the save)
 +};
 +
 +// The geometry as it stands (presentation and tests): one row per changing segment.
@@ -25141,6 +25344,10 @@ index 0000000..0971b44
 +    const std::array<PlayFx, play_fx_max>& fx() const { return fx_; }
 +    std::uint32_t sparks_changed_at() const { return sparks_changed_at_; }
 +    std::uint32_t chapter_steps() const { return chapter_steps_; }   // steps since the chapter began (any step)
++    // the help strip's memory (this sitting): how often she used each verb, and the chapter step it became learned
++    // (play_verb_learn_uses reached; 0 not yet)
++    std::int32_t verb_uses(PlayVerb v) const { return verb_uses_[static_cast<std::size_t>(v)]; }
++    std::uint32_t verb_learned_at(PlayVerb v) const { return verb_learned_at_[static_cast<std::size_t>(v)]; }
 +
 +    // The lab's digests (lab_digest: integers only; exact: the core's own digests).
 +    void fold_digest(std::uint64_t& h) const;
@@ -25198,7 +25405,11 @@ index 0000000..0971b44
 +    std::int32_t sparks_seen_ = 0;
 +    std::uint32_t sparks_changed_at_ = 0;
 +    std::uint32_t chapter_steps_ = 0;
++    std::array<std::int32_t, play_verb_count> verb_uses_ = {};
++    std::array<std::uint32_t, play_verb_count> verb_learned_at_ = {};
++    std::int32_t walk_steps_ = 0;         // grounded steps with the stick or a key held (a Move use every 120)
 +    void remember_fx(PlayFxKind kind, st::Vec2 at, st::Vec2 dir, float size);
++    void used(PlayVerb v);
 +};
 +
 +// Names (the log, traces).
@@ -25211,10 +25422,10 @@ index 0000000..0971b44
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
 new file mode 100644
-index 0000000..4fa5edd
+index 0000000..d29a8a4
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
-@@ -0,0 +1,1261 @@
+@@ -0,0 +1,1367 @@
 +// st_play_view.cpp - see st_play_view.h. What the shell draws of a combat chapter: foes and keepers as parts, projectiles,
 +// props, Lokum, slash arcs, rings, sparks of light, the HUD's numbers, the forge's lines and the help strip.
 +// Presentation only (std::sin / std::cos are fine here: nothing of this reaches a rule, a record or a digest).
@@ -25830,6 +26041,99 @@ index 0000000..4fa5edd
 +
 +namespace view_detail {
 +
++// ---- the help strip (the director's ruling, 2026-12-01): only what the moment teaches ----
++
++struct HelpText {
++    std::string_view keys;
++    std::string_view tr;
++    std::string_view en;
++};
++
++// one line a verb, in PlayVerb's order: its keys, the Turkish, the English
++constexpr std::array<HelpText, play_verb_count> help_texts = {{
++    {"A / D", "ko\xC5\x9F", "run"},
++    {"Bo\xC5\x9Fluk", "z\xC4\xB1pla", "jump"},
++    {"Sol t\xC4\xB1k", "vur", "strike"},
++    {"Shift", "at\xC4\xB1l", "dash"},
++    {"Sol t\xC4\xB1k", "darbeyi kar\xC5\x9F\xC4\xB1la", "parry the blow"},
++    {"F bas\xC4\xB1l\xC4\xB1", "odaklan", "focus"},
++    {"R", "g\xC3\xBCne\xC5\x9F hilali", "sun crescent"},
++    {"Q", "kabu\xC4\x9Fu g\xC3\xB6nder", "send the shell"},
++    {"E", "konu\xC5\x9F", "talk"},
++    {"U", "at\xC3\xB6lye", "the forge"},
++}};
++
++// The moment's lines, most urgent first, at most four, one a verb: 1. the strike when a foe is near (or the keeper's
++// fight is on); 2. the dash, the parry ... where the chapter teaches them (combat "teach"); 3. the movement in the
++// chapter's first minute; 4. Q near Lokum's tasks (a weight plate, a beetle his shell can flip) while he can be sent;
++// 5. U at a lit lamp or the townsperson, E at the townsperson; 6. F when the energy allows a flame back, R when it allows
++// the wave and a foe is within 12 m. A verb she has used play_verb_learn_uses times fades out over
++// play_view_help_fade_steps, then stays away.
++void help_strip(const LabPlay& play, const st::BodyMotion& body, const st::CombatData& d, PlayHud& hud) {
++    hud.help_count = 0;
++    const st::LaleCombat& her = play.her();
++    if (play.forge_open() || her.act == st::HerAct::LightOut || hud.fade > 0.0f) return;
++    const std::uint32_t t = play.chapter_steps();
++    auto add = [&](PlayVerb verb, PlayHelpWhy why) {
++        if (hud.help_count >= play_view_max_help) return;
++        for (std::int32_t i = 0; i < hud.help_count; ++i) {
++            if (hud.help[idx(i)].verb == verb) return;   // one line a verb
++        }
++        float alpha = 1.0f;
++        const std::uint32_t learned = play.verb_learned_at(verb);
++        if (learned > 0u) {
++            const std::uint32_t since = t >= learned ? t - learned : 0u;
++            if (since >= static_cast<std::uint32_t>(play_view_help_fade_steps)) return;   // learned: gone
++            alpha = 1.0f - static_cast<float>(since) / static_cast<float>(play_view_help_fade_steps);
++        }
++        const HelpText& text = help_texts[static_cast<std::size_t>(verb)];
++        PlayHelpLine& l = hud.help[idx(hud.help_count)];
++        l.verb = verb;
++        l.why = why;
++        l.keys = text.keys;
++        l.tr = text.tr;
++        l.en = text.en;
++        l.alpha = alpha;
++        ++hud.help_count;
++    };
++    // what is near her: a foe awake (or the keeper's fight), a weight plate, a beetle his shell can flip
++    const st::CombatWorld& w = play.world();
++    bool foe_near = hud.keeper;
++    bool wave_target = hud.keeper;
++    bool lokum_task = false;
++    for (std::int32_t i = 0; i < w.foe_count; ++i) {
++        const st::Foe& f = w.foes[idx(i)];
++        if (!f.used || f.mode == st::FoeMode::Dead || f.mode == st::FoeMode::Dying) continue;
++        const float dx = std::fabs(f.pos.x - body.pos.x);
++        const float dy = std::fabs(f.pos.y - body.pos.y);
++        foe_near = foe_near || (dx <= 6.0f && dy <= 4.0f);
++        wave_target = wave_target || (dx <= 12.0f && dy <= 4.0f);
++        lokum_task = lokum_task || (f.kind == st::FoeKind::Beetle && f.armour && f.mode != st::FoeMode::Flipped && dx <= 6.0f && dy <= 2.0f);
++    }
++    for (const st::LokumPlate& p : play.chapter().plates) {
++        const float cx = 0.5f * (p.box.lo.x + p.box.hi.x);
++        lokum_task = lokum_task || (std::fabs(cx - body.pos.x) <= 6.0f && std::fabs(p.box.lo.y - body.pos.y) <= 2.0f);
++    }
++    // ... and only while he can be sent (walking with her or waiting): on a plate, Q would call him back
++    const st::LokumMode lm = play.lokum().mode;
++    lokum_task = lokum_task && play.lokum_on() && (lm == st::LokumMode::Follow || lm == st::LokumMode::Hurry || lm == st::LokumMode::Wait);
++    if (foe_near) add(PlayVerb::Strike, PlayHelpWhy::FoeNear);
++    for (const PlayTeach& taught : play.chapter().teach) {
++        if (body.pos.x >= taught.x0 && body.pos.x <= taught.x1) add(taught.verb, PlayHelpWhy::Taught);
++    }
++    if (t < static_cast<std::uint32_t>(play_view_help_steps)) {
++        add(PlayVerb::Move, PlayHelpWhy::Start);
++        add(PlayVerb::Jump, PlayHelpWhy::Start);
++    }
++    if (lokum_task) add(PlayVerb::Lokum, PlayHelpWhy::LokumTask);
++    const PlayTownsperson& person = play.chapter().townsperson;
++    const bool at_person = person.present && std::fabs(person.x - body.pos.x) <= person.talk_range;
++    if (hud.prompt.forge) add(PlayVerb::Forge, at_person ? PlayHelpWhy::AtTownsperson : PlayHelpWhy::AtLamp);
++    if (hud.prompt.interact == PlayInteract::Talk) add(PlayVerb::Talk, PlayHelpWhy::AtTownsperson);
++    if (her.energy >= d.her.focus_cost && her.flames < her.max_flames) add(PlayVerb::Focus, PlayHelpWhy::EnergyReady);
++    if (her.energy >= d.her.wave_cost && wave_target) add(PlayVerb::Wave, PlayHelpWhy::EnergyReady);
++}
++
 +void build_view(const FeelLab& lab, PlayView& v) {
 +    v.on = false;
 +    v.region = 0;
@@ -26366,8 +26670,8 @@ index 0000000..4fa5edd
 +    }
 +    const PlayTownsperson& t = ch.townsperson;
 +    hud.prompt.forge = play.forge_lamp() >= 0 || (t.present && std::fabs(t.x - body.pos.x) <= t.talk_range && play.region_def(play.region()).seam.empty());
-+    // the help strip in the first minute, but never over a keeper's bars or the forge's page
-+    hud.help_shown = clock < static_cast<std::uint32_t>(play_view_help_steps) && !hud.keeper && !play.forge_open();
++    // the help strip: the moment's lines (the director's ruling, 2026-12-01)
++    help_strip(play, body, d, hud);
 +}
 +
 +}  // namespace view_detail
@@ -26385,7 +26689,7 @@ index 0000000..4fa5edd
 +        en = std::string(text);
 +        return;
 +    }
-+    const std::string_view sep = " \xC2\xB7 ";   // " · " joins the two languages (gear.json's rule)
++    const std::string_view sep = " \xC2\xB7 ";   // " <middle dot> " joins the two languages (gear.json's rule)
 +    const std::size_t at = text.find(sep);
 +    if (at == std::string_view::npos) {
 +        tr = std::string(text);
@@ -26420,7 +26724,7 @@ index 0000000..4fa5edd
 +        view_detail::add_line(out, PlayLineRole::Detail, r.sentence, en, r.can_act);
 +        std::string level_price = r.level;
 +        if (!r.price.empty()) {
-+            // the level and the price on one detail line, each language with its own (the price "TR · EN" too)
++            // the level and the price on one detail line, each language with its own (the price "TR <middle dot> EN" too)
 +            std::string ltr;
 +            std::string len;
 +            std::string ptr;
@@ -26441,6 +26745,19 @@ index 0000000..4fa5edd
 +        if (selected && !r.can_act) view_detail::add_line(out, PlayLineRole::Reason, r.reason, en, false);
 +    }
 +    view_detail::add_line(out, PlayLineRole::Help, page.help, en);
++}
++
++std::string_view play_help_why_name(PlayHelpWhy w) {
++    switch (w) {
++        case PlayHelpWhy::Start: return "start";
++        case PlayHelpWhy::FoeNear: return "foe_near";
++        case PlayHelpWhy::Taught: return "taught";
++        case PlayHelpWhy::EnergyReady: return "energy";
++        case PlayHelpWhy::LokumTask: return "lokum_task";
++        case PlayHelpWhy::AtLamp: return "at_lamp";
++        case PlayHelpWhy::AtTownsperson: return "at_townsperson";
++    }
++    return "?";
 +}
 +
 +void play_help_lines(std::vector<PlayLine>& out) {
@@ -26478,10 +26795,10 @@ index 0000000..4fa5edd
 +}  // namespace stdemo
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h
 new file mode 100644
-index 0000000..273095c
+index 0000000..f21e521
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,282 @@
 +// st_play_view.h - what the shell draws of a combat chapter (the rework of 2026-12-01: docs/design/REWORK_2026_12.md 12
 +// and 16; the integration brief docs/handoff/briefs/rework_integration.md item 5; engineer B). Presentation only: no
 +// rule, record or digest reads it. The shell draws each list with a pattern it already has: parts as static meshes by
@@ -26505,9 +26822,14 @@ index 0000000..273095c
 +//     the spark count for 3 s after it changes, cores, fragments, the fade, what E and U would do here: E's pill only
 +//     while E would act, that is while she stands with her light not out, as LabPlay's E asks).
 +// - play_forge_lines(page, out): the forge page as the panel's lines, Turkish first and English under it.
-+// - play_help_lines(out): the help strip's lines (design 2's keys), Turkish first and English under it; drawn at the
-+//   bottom right for the first minute of a chapter (PlayHud::help_shown: never over a keeper's bars or the forge's
-+//   page) and on the pause screen (ruling 22).
++// - the help strip (PlayHud::help, the director's ruling of 2026-12-01): only what the moment teaches, never every verb:
++//   at most four lines, one verb a line (Shift, two spaces, "atil" with its dotless i, a middle dot, "dash": the
++//   director's example), each with why it shows (the movement lines at the start, the strike when a foe is near, the
++//   dash and the parry where the chapter teaches them, F and R when the energy allows, Q near Lokum's tasks, U and E at
++//   a lit lamp or the townsperson); a line fades out once she has used its verb a few times (LabPlay counts the uses).
++//   The shell only draws the lines it is given.
++// - play_help_lines(out): every verb's keys (design 2), Turkish first and English under it: the pause screen's list
++//   (ruling 22), never the play's strip.
 +//
 +// Culling and caps: everything farther than the camera's half width (at 21:9, the widest screen) plus a margin from the
 +// camera's x is left out (counted in `culled`); a list that is full counts what it could not hold in `dropped` (never a
@@ -26556,8 +26878,11 @@ index 0000000..273095c
 +constexpr float play_view_margin = 3.0f;
 +// the spark count shows for 3 s after it changes (REWORK 12)
 +constexpr std::int32_t play_view_sparks_steps = 360;
-+// the help strip shows for the first minute of a chapter (ruling 22)
++// the help strip's movement lines show in a chapter's first minute (until she has used them); at most four lines
 +constexpr std::int32_t play_view_help_steps = 7200;
++constexpr std::int32_t play_view_max_help = 4;
++// a learned verb's line fades out over this many steps
++constexpr std::int32_t play_view_help_fade_steps = 120;
 +
 +// What a part is (the log, tests; the shell treats them alike).
 +enum class PlayPartRole : std::uint8_t { Foe, Keeper, KeeperCopy, Projectile, Gate, Prop, Lokum, Slash, Ring };
@@ -26647,6 +26972,20 @@ index 0000000..273095c
 +    bool trail = false;                   // his candle trailing fire (the slide)
 +};
 +
++// Why a help line shows (the moment that teaches its verb).
++enum class PlayHelpWhy : std::uint8_t { Start, FoeNear, Taught, EnergyReady, LokumTask, AtLamp, AtTownsperson };
++
++// One line of the help strip: one verb, drawn as its keys, two spaces, the Turkish, " <middle dot> ", the English
++// (UTF-8 U+00B7: the separator every bilingual line of the game uses).
++struct PlayHelpLine {
++    PlayVerb verb = PlayVerb::Move;
++    PlayHelpWhy why = PlayHelpWhy::Start;
++    std::string_view keys;                // "Shift" (static text)
++    std::string_view tr;                  // "atil" (UTF-8 Turkish)
++    std::string_view en;                  // "dash"
++    float alpha = 1.0f;                   // 1 .. 0: it fades out over a second once she has used the verb enough
++};
++
 +// What E and U would do where she stands (the shell's prompts).
 +struct PlayPrompt {
 +    PlayInteract interact = PlayInteract::None;   // what E would do now (None while she is off the ground or her light is out)
@@ -26682,7 +27021,10 @@ index 0000000..273095c
 +    std::int32_t fragments = 0;
 +    std::int32_t fragments_per_core = 3;
 +    PlayPrompt prompt;
-+    bool help_shown = false;              // the help strip (ruling 22: the first minute of a chapter; not over the bars or the forge)
++    // the help strip (bottom right; the director's ruling, 2026-12-01): what the moment teaches, at most four lines;
++    // none while the forge's page is open or her light is out
++    std::array<PlayHelpLine, play_view_max_help> help = {};
++    std::int32_t help_count = 0;
 +};
 +
 +struct PlayView {
@@ -26723,11 +27065,14 @@ index 0000000..273095c
 +
 +// The forge page as the panel draws it, top to bottom: the title, the wallet, the slots, then per row its name (the
 +// selected one marked) and its details (the sentence; the level and the price; what the next level brings or a charm's
-+// state), the selected row's reason when it cannot act, and the keys line. A line "TR · EN" is split at its " · " (the
-+// forge's words keep " · " for joining the two languages only: gear.json's rule); an English-only page fills `en`.
++// state), the selected row's reason when it cannot act, and the keys line. A line "TR <middle dot> EN" is split at its
++// " <middle dot> " (UTF-8 C2 B7; the forge's words keep it for joining the two languages only: gear.json's rule); an
++// English-only page fills `en`.
 +void play_forge_lines(const st::ForgePage& page, std::vector<PlayLine>& out);
-+// The help strip (design 2's keys of a combat chapter), one verb a line.
++// Every verb's keys (design 2's, a combat chapter's), one verb a line: the pause screen's list (ruling 22). The play's
++// strip is PlayHud::help (the moment's lines only).
 +void play_help_lines(std::vector<PlayLine>& out);
++std::string_view play_help_why_name(PlayHelpWhy w);
 +
 +// The asset ids of design 16 (static text), for the shell's log and tests: "" for a part a kind does not have.
 +std::string_view play_foe_part_asset(st::FoeKind kind, std::int32_t part);
@@ -27890,10 +28235,10 @@ index 0000000..1dfff62
 +verified: anything Unreal-side (nothing of this pass touches the shell); the fight's behaviour (stubs).
 diff --git a/docs/handoff/reports/integration__PROGRESS.md b/docs/handoff/reports/integration__PROGRESS.md
 new file mode 100644
-index 0000000..cb0a6e8
+index 0000000..90b20b5
 --- /dev/null
 +++ b/docs/handoff/reports/integration__PROGRESS.md
-@@ -0,0 +1,548 @@
+@@ -0,0 +1,605 @@
 +# The rework's integration — progress (started 2026-12-01)
 +
 +Brief: `docs/handoff/briefs/rework_integration.md`. Binding: `docs/design/REWORK_2026_12.md` (§15 and §17 win). Working
@@ -28372,20 +28717,72 @@ index 0000000..cb0a6e8
 +    forward rather than into the floor when the crouch lowers its shoulder (the stand-in's reach below the shoulder: 0.62
 +    of its height); the kneel's arms 40 / 30 (were 5 / 5). `view_fights` checks every keeper part's pivot and the
 +    halberd's foot above its feet in every frame of the keeper record;
-+  - the help strip lay over the keeper's bars (and would over the forge's page): `help_shown` is now false while either
-+    shows (checked in every frame of the keeper record);
++  - the help strip (then all eleven verbs, two lines each) lay over the keeper's bars: replaced at 22:20 by the
++    director's ruling below (the moment's lines only, at most four);
 +  - E's pill flashed over her mid-jump past a door: it now shows only when E would act (she stands, her light not out:
 +    LabPlay's own test for E; checked in every frame of the keeper record);
-+  - the draft drew only the help strip's Turkish lines: it draws each English line under its Turkish one (design 2).
++  - the draft drew only the help strip's Turkish lines: it now draws the moment's lines, one a verb, each faded by its
++    alpha, with its reason as a small note of the draft's own.
 +
 +  The four moments kept (in my scratch folder; `draw_play.py <combat_lab_tests> <record> <steps> <dir>` draws them
-+  again from the committed records): **foes 1300** (10.8 s: her strike landing on a beetle, the copper slash arc,
-+  the hit's sparks along the blow, the beetle's flash, four flames of five, the help strip); **keeper 6000** (50.0 s:
-+  05:17 Golge Bekcisi kneeling with its poise broken, its halberd lowered to the floor ahead of it, her third combo
-+  blow at its head, its name and bars at the bottom centre, no help strip); **lokum 3140** (26.2 s: Lokum on the weight
-+  plate with his candle, the door open beyond, the help strip in both languages); **forge 120** (1.0 s: the forge's page:
-+  Atolye / The Forge, the wallet, the slots, the staff's next level greyed for the core it lacks, the charms and where
-+  the unfound ones are found, the selection's bar).
++  again from the committed records; drawn last at 22:27 with the final view): **foes 1300** (10.8 s: her strike landing
++  on a beetle, the copper slash arc, the hit's sparks along the blow, the beetle's flash, four flames of five; the help
++  strip's three lines: jump (the start), F and R (the energy allows; a flame lost) - the strike's and the run's lines are
++  already gone, used); **keeper 6000** (50.0 s: 05:17 Golge Bekcisi kneeling with its poise broken, its halberd lowered
++  to the floor ahead of it, her third combo blow at its head, its name and bars at the bottom centre); **lokum 3140**
++  (26.2 s: Lokum on the weight plate with his candle, the door open beyond, the beetle past it; R's line only - Q's
++  stopped when he sat on the plate, where Q would call him back); **forge 120** (1.0 s: the forge's page: Atolye / The
++  Forge, the wallet, the slots, the staff's next level greyed for the core it lacks, the charms and where the unfound
++  ones are found, the selection's bar; no help lines while it is open).
++
++### The director's three additions (2026-12-01, 22:05 - 22:30)
++
++1. **An arena's fight begins only when her feet are on or near its floor.** Core (a rule: `st_boss.h`
++   `arena_entry_band` / `arena_entered`, used by `st_combat`'s start): past `enter_x` **and** her feet's y within
++   `"enter_y0"` - `"enter_y1"` of the `"arena"` (either may be given; the other keeps its default) or, without them,
++   the floor -/+ `arena_enter_reach_y` (2.5 m, [arch]); `enter_y0` above `enter_y1` is refused. LabPlay folds the two
++   into the chapter's hash only where given (old probes keep their hash: every record replays unchanged). Test
++   (`test_play.cpp arena_waits_for_her_floor`, 9 checks): on a storey 4 m over the guardian's floor, past its enter_x,
++   it waits (walking on too); down off the storey it wakes; on its floor at once; a data band of 3 - 6 m reverses both;
++   the refusal; `arena_entered` alone at the band's edges.
++2. **A found charm in a breakable.** `"breakables": [{..., "charm": "<charm key>"}]` (Core: `BreakableSpawn::charm`,
++   read by `parse_combat_layout`; an unknown key is refused with the six keys named). When it breaks, LabPlay gives it
++   to the gear (`st::gear_find_charm`: owned, not worn), `report().charm_found` names it and `gear_changed` asks for the
++   save; a later sitting lays the world out anew, and breaking the niche again gives nothing more (the gear owns it).
++   Folded into the hash only where used. Test (`test_play.cpp charm_in_a_niche`, 5 checks): Ayna Dislisi in a niche,
++   given once with the save, a later sitting gives nothing, the refusal. With it the loot table's unread
++   `guardian_cores` is 0 (combat.json and `st_foes.h`) and its about no longer says "a guardian 1" (the bell ruling).
++3. **The help strip shows only what the moment teaches** (`PlayHud::help`, at most four `PlayHelpLine`s: the verb,
++   why it shows, its keys, the Turkish, the English, an alpha; the shell draws "keys  tr · en" and nothing else). The
++   choice, most urgent first: the strike while an awake foe is within 6 m (or the keeper's fight is on); the dash, the
++   parry (any verb) where the chapter teaches it (combat `"teach": [{"verb": "dash", "x": [x0, x1]}]`, presentation
++   only, not hashed: this chapter teaches the dash by the second beetle, 36 - 44, and the parry under the crow, 50 - 62,
++   and in the keeper's arena); the run and the jump in the chapter's first minute; Q near a weight plate or a beetle his
++   shell can flip while Lokum can be sent; U at a lit lamp or the townsperson, E at the townsperson; F when the energy
++   allows a flame back, R when it allows the wave with a foe within 12 m. None while the forge's page is open or her
++   light is out. LabPlay counts her uses of each verb (presentation memory, no digest: a second's walk, a jump, a strike
++   begun, a dash begun, a blow parried - the parry is her strike meeting a blow, 5.5 -, focus begun, the wave cast, Q, E,
++   U); after 3, 3, 4, 3, 2, 2, 2, 3, 2, 2 uses a verb's line fades out over a second and stays away for the sitting.
++   `play_help_lines` stays as the pause screen's full list. Tests (`test_combat_lab.cpp help_moments`, 14 checks: the
++   start at a lit lamp - run, jump, U; the run's line fading at alpha 0.5 a half second after it is learned and gone a
++   second on; three jumps; U at the lamp, U and E at the townsperson, none with the page open; the dash's place by a
++   beetle - strike, dash, run, jump, four and no more; the parry under the crow; the lokum and keeper records replayed
++   with the view: Q 1563 frames, F 660, R 7695, the parry taught 1708, never a line without its reason, never more than
++   four); `view` and `view_fights` check the same in their frames.
++
++  Every record replays to the same digest (the six above, the four lab records, the first combat record).
++
++### Checks (2026-12-01, 22:30 - 22:50; `nice -n 10`, at most 2 jobs, builds in my scratch folder)
++
++- `make -C native/demo test` (gcc17, gcc20, clang17, clang20, asan): all green. play 20 tests / 201 checks, combat lab
++  10 tests / 91 checks; the six combat lab records identical to the committed files in every configuration and replayed
++  by `feel_tool` byte for byte, their digests also checked against `DIGEST_LAB_*` (the Makefile's pins are live now);
++  the four lab records at `d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`; the first
++  combat record at `c43c834bfb2b6dff`; `probe_combat_lab.json` identical to its generator's output.
++- `make -C native test` (six configurations): 561 tests, 0 failed each. `make -C native combat-test`: 148, 0 failed.
++- `native/lint_core.py` on Core (96 files) and on Shell/Demo (21 files): 0 findings.
++- `native/mock_compile.sh`: every shell file compiles in every mode; its lint found two non-ASCII bytes of mine (the
++  middle dot in two comments of `st_play_view.{h,cpp}`), now written as words. MOCKRESULT
 +
 +### For engineer C (the view's contract: `Shell/Demo/st_play_view.h`)
 +
@@ -28412,8 +28809,10 @@ index 0000000..cb0a6e8
 +  (the screen to black when her light goes out); the keeper's or guardian's bars (`keeper_health`, `keeper_poise`) and
 +  its name Turkish · English at the bottom centre while `keeper`; the spark count while `sparks_shown` at
 +  `sparks_alpha` (3 s after it changes); cores and fragments; `prompt`: E's pill (`interact`: talk, enter, room, leave,
-+  **ring**; `at` in scene metres; only while E would act) and `forge` (U opens the forge here); `help_shown`: draw
-+  `play_help_lines(...)` at the bottom right (each verb's Turkish line, its English under it).
++  **ring**; `at` in scene metres; only while E would act) and `forge` (U opens the forge here); `help` /
++  `help_count`: the moment's lines (at most four, bottom right): draw each as its `keys`, two spaces, `tr`, " · ", `en`
++  at its `alpha`; `why` is for the log. `play_help_lines(...)` is the pause screen's full list (each verb's Turkish
++  line, its English under it).
 +- **The forge's page:** while `lab.play().forge_open()`, `play_forge_lines(lab.play().forge(), lines)`: a role a line
 +  (title, wallet, slots, row, the selected row, detail, reason), Turkish first and English under it, `can_act` for
 +  greying a row.
@@ -28422,6 +28821,7 @@ index 0000000..cb0a6e8
 +  scale about her feet (never the staff).
 +- **The bell:** `PlayInteract::Ring` (the pill hangs at the bell), `report().bell_rung` (the region: its sound and words;
 +  the gear changed, so save it) and `report().bell_waits` (rung before its guardian fell: it only sings).
++- **A found charm:** `report().charm_found` (a `CharmId`): its words ("Ayna Dislisi" ...) and the save.
 +- **The lab's world view** now culls beyond the camera's half width at 21:9 plus 8 m (`LabWorldView::culled`) and counts
 +  what a full list could not hold (`parts_dropped`, `glows_dropped`, `lights_dropped`); its moving parts' ids are
 +  stable (`lab_part_id_base` 40000 + ...); a tool that wants the whole strip calls `set_view_cull(false)`.
@@ -28437,9 +28837,11 @@ index 0000000..cb0a6e8
 +  seeds); inside the brief's 60 - 120 s, above 69's 50 - 80 s. The hit-stop explains about 4 s of the 18; the rest is
 +  not explained. If 69's band is to hold in the game's own loop, the keeper's health wants measuring there, not in
 +  the sandbox. The guardian in the dungeon record took 52.0 s (one seed; 69: 30 - 50).
-+- **The help strip in both languages is tall** (11 verbs, two lines each: about a third of the screen's height at the
-+  right, over the way she walks in the first minute). The shell may want two columns or a smaller face; the director may
-+  want it shorter.
++- **The help strip's choices are mine where the ruling left room:** the distances (a foe within 6 m, the wave's
++  target within 12 m, Lokum's task within 6 m), the uses that make a verb learned, the parry's line naming the strike
++  ("Sol tik  darbeyi karsila · parry the blow": the parry is her strike meeting a blow). A player who never casts the
++  wave sees R's line whenever the energy allows (7695 frames of the keeper record); the director may want lines to stop
++  after a while unused too. The five chapter files have no `"teach"` rows yet (the content pass: the format above).
 +- The play check's remaining edges (above): the Prag guardian on its band's edge, the North's guardian beating the
 +  competent player once in 8, the Kapadokya guardian falling to the masher 3 times in 24 on the robustness seeds.
 diff --git a/native/INTEGRATION_NOTES.md b/native/INTEGRATION_NOTES.md
@@ -28764,10 +29166,10 @@ index 7a88326..5ec04fd 100644
  ## The replay record
 diff --git a/native/demo/draw_play.py b/native/demo/draw_play.py
 new file mode 100644
-index 0000000..f6bc6fc
+index 0000000..d2ec952
 --- /dev/null
 +++ b/native/demo/draw_play.py
-@@ -0,0 +1,373 @@
+@@ -0,0 +1,377 @@
 +#!/usr/bin/env python3
 +"""draw_play.py - drafts of a combat chapter in the game's frame (the integration's engineer B, 2026-12-01): a committed
 +record of the combat test chapter (Content/Sunturn/Data/combat_lab_<name>_replay.txt) replayed by the lab's real loop to
@@ -28780,7 +29182,7 @@ index 0000000..f6bc6fc
 +    pieces do not exist yet; the box is turned by the part's own rotation and named by its asset id), the slash arc in
 +    its staff level's tint, the rings, the fight's glows (sparks of light, embers, the candle), and the HUD as the shell
 +    is to draw it (her flames and the energy bar top left, the keeper's health and poise bars at the bottom centre, the
-+    spark count for 3 s after it changes, E's prompt, the forge's panel, the help strip).
++    spark count for 3 s after it changes, E's prompt, the forge's panel, the help strip's lines of the moment).
 +
 +A sketch of what the shell must draw and where, NOT a lighting prediction.
 +
@@ -29103,13 +29505,17 @@ index 0000000..f6bc6fc
 +            if y > 910:
 +                break
 +    if fr['view']['help']:
-+        # design 2's one layout: each verb's Turkish line, its English under it (dimmer)
-+        y = 1080 - 31 * len(fr['view']['help']) - 20
-+        d.rounded_rectangle([1300, y - 10, 1905, 1072], 10, fill=(16, 14, 12, 170))
++        # the director's ruling (2026-12-01): only the moment's lines, at most four, one verb a line
++        # ("Shift  atıl · dash"), each faded by its alpha; the reason is the draft's own small note (not drawn in game)
++        y = 1080 - 24 * len(fr['view']['help']) - 24
 +        for ln in fr['view']['help']:
-+            d.text((1312, y), ln['tr'], fill=(236, 228, 214, 255), font=F14)
-+            d.text((1330, y + 15), ln['en'], fill=(168, 160, 148, 255), font=F12)
-+            y += 31
++            a = max(0.0, min(1.0, ln['alpha']))
++            text = '%s  %s · %s' % (ln['keys'], ln['tr'], ln['en'])
++            w = d.textlength(text, font=F16)
++            d.rounded_rectangle([1880 - w - 16, y - 3, 1888, y + 20], 8, fill=(16, 14, 12, int(170 * a)))
++            d.text((1880 - w - 8, y), text, fill=(240, 232, 218, int(255 * a)), font=F16)
++            d.text((1880 - w - 120, y + 3), '(%s)' % ln['why'], fill=(150, 150, 150, int(200 * a)), font=F12)
++            y += 24
 +    # the draft's own caption (not the HUD)
 +    d.text((40, 1040), title, fill=(255, 255, 255, 200), font=F16)
 +    img.save(out_path)
@@ -29200,10 +29606,10 @@ index ef1c771..87e7fa7 100644
          const std::string backdrop = arg_value(argc, argv, "--backdrop", "");
 diff --git a/native/demo/make_probe_combat_lab.py b/native/demo/make_probe_combat_lab.py
 new file mode 100644
-index 0000000..ae7b0cf
+index 0000000..636489e
 --- /dev/null
 +++ b/native/demo/make_probe_combat_lab.py
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,224 @@
 +#!/usr/bin/env python3
 +"""make_probe_combat_lab.py - writes Sunturn/Content/Sunturn/Data/probe_combat_lab.json, the rework's combat test
 +chapter (docs/handoff/briefs/rework_integration.md item 7; the integration's engineer B, 2026-12-01), from the compact
@@ -29355,7 +29761,8 @@ index 0000000..ae7b0cf
 +    p['combat'] = {
 +        'about': 'the fight\'s data (Shell/Demo/st_play.h read_probe_play): foes, breakables, the pogo chain, ground lamps, '
 +                 'the weight plate and its door, the Time Bridge (woken by the dungeon\'s bell), the turning platform, the '
-+                 'keeper\'s and the guardian\'s arenas, Lokum and his hour, the tower lamp',
++                 'keeper\'s and the guardian\'s arenas, Lokum and his hour, the tower lamp; where the chapter teaches the dash '
++                 'and the parry (teach: the help strip shows their lines there; presentation, not hashed)',
 +        'seed': 11,
 +        'lokum': {'at': [0.8, 0.0], 'lokum_hour': '18:30'},
 +        'ground_lamps': [
@@ -29395,6 +29802,13 @@ index 0000000..ae7b0cf
 +        'arena': {'keeper': 'golge_bekcisi', 'x0': 86.0, 'x1': 114.0, 'floor_y': 0.0, 'enter_x': 88.0, 'home': [106.0, 0.0]},
 +        'guardian': {'keeper': 'muhafiz_saatli', 'x0': 220.0, 'x1': 248.0, 'floor_y': 0.0, 'enter_x': 222.0, 'home': [240.0, 0.0]},
 +        'tower_lamp': 'lamp_tower',
++        # the director's ruling (2026-12-01): the help strip teaches the dash by the second beetle's patrol, the parry
++        # under the crow and in 05:17 Golge Bekcisi's arena
++        'teach': [
++            {'verb': 'dash', 'x': [36.0, 44.0]},
++            {'verb': 'parry', 'x': [50.0, 62.0]},
++            {'verb': 'parry', 'x': [86.0, 114.0]},
++        ],
 +    }
 +    return p
 +
@@ -29866,10 +30280,10 @@ index 0000000..2cf4439
 +}
 diff --git a/native/demo/test_combat_lab.cpp b/native/demo/test_combat_lab.cpp
 new file mode 100644
-index 0000000..8412901
+index 0000000..43f7f46
 --- /dev/null
 +++ b/native/demo/test_combat_lab.cpp
-@@ -0,0 +1,1548 @@
+@@ -0,0 +1,1737 @@
 +// test_combat_lab.cpp - the rework's combat test chapter (Content/Sunturn/Data/probe_combat_lab.json, written by
 +// native/demo/make_probe_combat_lab.py) played through the feel lab's real loop (FeelLab::step: the body, the strike, the
 +// fight, Lokum, the breath, the feedback), the integration brief's item 7 (engineer B, 2026-12-01):
@@ -30941,6 +31355,186 @@ index 0000000..8412901
 +    s.expect(again.probe_hash == strip.probe_hash, "one hash");
 +}
 +
++// ---- the help strip (the director's ruling, 2026-12-01): only what the moment teaches ----
++
++bool has_line(const stdemo::PlayView& v, stdemo::PlayVerb verb, stdemo::PlayHelpWhy why) {
++    for (std::int32_t i = 0; i < v.hud.help_count; ++i) {
++        const stdemo::PlayHelpLine& l = v.hud.help[static_cast<std::size_t>(i)];
++        if (l.verb == verb && l.why == why) return true;
++    }
++    return false;
++}
++
++const stdemo::PlayHelpLine* line_of(const stdemo::PlayView& v, stdemo::PlayVerb verb) {
++    for (std::int32_t i = 0; i < v.hud.help_count; ++i) {
++        if (v.hud.help[static_cast<std::size_t>(i)].verb == verb) return &v.hud.help[static_cast<std::size_t>(i)];
++    }
++    return nullptr;
++}
++
++// What breaks the ruling in this frame: more than four lines, a verb twice, a line while the forge's page is open or her
++// light is out, an empty text, a fade outside 0 - 1, a line whose reason does not hold.
++std::int32_t help_mistakes(const FeelLab& lab, const stdemo::PlayView& v) {
++    const stdemo::PlayHud& h = v.hud;
++    const stdemo::LabPlay& play = lab.play();
++    const st::LaleCombat& her = play.her();
++    const st::Vec2 at = lab.body().pos;
++    std::int32_t bad = h.help_count > stdemo::play_view_max_help ? 1 : 0;
++    if (h.help_count > 0 && (play.forge_open() || her.act == st::HerAct::LightOut)) ++bad;
++    for (std::int32_t i = 0; i < h.help_count && i < stdemo::play_view_max_help; ++i) {
++        const stdemo::PlayHelpLine& l = h.help[static_cast<std::size_t>(i)];
++        for (std::int32_t k = 0; k < i; ++k) bad += h.help[static_cast<std::size_t>(k)].verb == l.verb ? 1 : 0;
++        if (!(l.alpha > 0.0f && l.alpha <= 1.0f) || l.keys.empty() || l.tr.empty() || l.en.empty()) ++bad;
++        bool holds = true;
++        switch (l.why) {
++            case stdemo::PlayHelpWhy::Start: holds = play.chapter_steps() < static_cast<std::uint32_t>(stdemo::play_view_help_steps); break;
++            case stdemo::PlayHelpWhy::FoeNear: {
++                holds = h.keeper;
++                const st::CombatWorld& w = play.world();
++                for (std::int32_t f = 0; f < w.foe_count; ++f) {
++                    const st::Foe& foe = w.foes[static_cast<std::size_t>(f)];
++                    if (!foe.used || foe.mode == st::FoeMode::Dead || foe.mode == st::FoeMode::Dying) continue;
++                    holds = holds || (std::fabs(foe.pos.x - at.x) <= 6.0f && std::fabs(foe.pos.y - at.y) <= 4.0f);
++                }
++                break;
++            }
++            case stdemo::PlayHelpWhy::Taught:
++                holds = false;
++                for (const stdemo::PlayTeach& t : play.chapter().teach) holds = holds || (t.verb == l.verb && at.x >= t.x0 && at.x <= t.x1);
++                break;
++            case stdemo::PlayHelpWhy::EnergyReady:
++                holds = l.verb == stdemo::PlayVerb::Focus ? her.energy >= play.data().her.focus_cost && her.flames < her.max_flames
++                                                          : her.energy >= play.data().her.wave_cost;
++                break;
++            case stdemo::PlayHelpWhy::LokumTask: {
++                const st::LokumMode lm = play.lokum().mode;
++                holds = play.lokum_on() && l.verb == stdemo::PlayVerb::Lokum &&
++                        (lm == st::LokumMode::Follow || lm == st::LokumMode::Hurry || lm == st::LokumMode::Wait);
++                break;
++            }
++            case stdemo::PlayHelpWhy::AtLamp: holds = h.prompt.forge && l.verb == stdemo::PlayVerb::Forge; break;
++            case stdemo::PlayHelpWhy::AtTownsperson: {
++                const stdemo::PlayTownsperson& p = play.chapter().townsperson;
++                holds = p.present && std::fabs(p.x - at.x) <= p.talk_range;
++                break;
++            }
++        }
++        bad += holds ? 0 : 1;
++    }
++    return bad;
++}
++
++// A committed record replayed with the view every step: frames showing each verb's line, and the frames' mistakes.
++struct HelpSeen {
++    std::array<std::int32_t, stdemo::play_verb_count> frames = {};
++    std::array<std::int32_t, stdemo::play_verb_count> taught = {};   // frames where the line showed as taught there
++    std::int32_t mistakes = 0;
++    std::int32_t most = 0;
++};
++
++bool replay_help(std::string_view name, HelpSeen& seen) {
++    std::string text;
++    if (!read_file(g_data_dir + "/combat_lab_" + std::string(name) + "_replay.txt", text)) return false;
++    stdemo::FeelRecord r;
++    stdemo::ReplayError err;
++    if (!stdemo::parse_feel_record(text, r, err)) return false;
++    FeelLab lab;
++    make_lab(lab, st::Vec2{2.0f, 0.0f}, st::Gear{});
++    stdemo::FeelReplay rp;
++    std::string why;
++    if (!rp.begin(r, lab, 0.0f, why)) return false;
++    stdemo::PlayView v;
++    while (!rp.finished()) {
++        rp.step(lab, nullptr);
++        stdemo::play_view(lab, v);
++        seen.mistakes += help_mistakes(lab, v);
++        seen.most = st::max_of(seen.most, v.hud.help_count);
++        for (std::int32_t i = 0; i < v.hud.help_count; ++i) {
++            const stdemo::PlayHelpLine& l = v.hud.help[static_cast<std::size_t>(i)];
++            ++seen.frames[static_cast<std::size_t>(l.verb)];
++            if (l.why == stdemo::PlayHelpWhy::Taught) ++seen.taught[static_cast<std::size_t>(l.verb)];
++        }
++    }
++    return true;
++}
++
++// The director's ruling (2026-12-01): the help strip shows only what the moment teaches - at most four lines, one a
++// verb, each for its reason - and a verb's line fades out once she has used it a few times.
++void test_help_moments(Suite& s) {
++    using stdemo::PlayHelpWhy;
++    using stdemo::PlayVerb;
++    FeelLab lab;
++    s.expect(make_lab(lab, st::Vec2{4.0f, 0.0f}, st::Gear{}), "the lab at lamp_start");
++    stdemo::PlayView v;
++    wait(lab, 10);
++    stdemo::play_view(lab, v);
++    s.expect(v.hud.help_count == 3 && has_line(v, PlayVerb::Move, PlayHelpWhy::Start) && has_line(v, PlayVerb::Jump, PlayHelpWhy::Start) &&
++                 has_line(v, PlayVerb::Forge, PlayHelpWhy::AtLamp) && help_mistakes(lab, v) == 0,
++             "the start at a lit lamp, no foe near: run, jump and U (" + st::fmt_int(v.hud.help_count) + " lines)");
++    // three seconds of walking: the run's line fades out over a second, then stays away
++    std::int32_t guard = 0;
++    while (lab.play().verb_learned_at(PlayVerb::Move) == 0u && guard < 3000) {
++        step(lab, keys(guard % 160 < 80 ? 1.0f : -1.0f, "", false));
++        ++guard;
++    }
++    wait(lab, 60);
++    stdemo::play_view(lab, v);
++    const stdemo::PlayHelpLine* run_line = line_of(v, PlayVerb::Move);
++    s.expect(run_line != nullptr && run_line->alpha > 0.3f && run_line->alpha < 0.7f,
++             "walked 3 s: the run's line fading (alpha " + (run_line != nullptr ? f1(static_cast<double>(run_line->alpha)) : std::string("-")) + ")");
++    wait(lab, 70);
++    stdemo::play_view(lab, v);
++    s.expect(line_of(v, PlayVerb::Move) == nullptr && line_of(v, PlayVerb::Jump) != nullptr, "a second on it is gone; the jump's stays");
++    for (std::int32_t i = 0; i < 3; ++i) {
++        run(lab, 1, 0.0f, "J");
++        wait(lab, 90);
++    }
++    wait(lab, 130);
++    stdemo::play_view(lab, v);
++    s.expect(lab.play().verb_uses(PlayVerb::Jump) >= 3 && line_of(v, PlayVerb::Jump) == nullptr, "three jumps: its line gone too");
++    // U at the lit forge lamp; U and E at the townsperson; none while the forge's page is open
++    walk_to(lab, 13.0f);
++    stdemo::play_view(lab, v);
++    s.expect(has_line(v, PlayVerb::Forge, PlayHelpWhy::AtLamp), "at the lit forge lamp: U, the forge");
++    walk_to(lab, 17.0f);
++    stdemo::play_view(lab, v);
++    s.expect(has_line(v, PlayVerb::Forge, PlayHelpWhy::AtTownsperson) && has_line(v, PlayVerb::Talk, PlayHelpWhy::AtTownsperson),
++             "at the townsperson: U and E");
++    run(lab, 1, 0.0f, "G");
++    stdemo::play_view(lab, v);
++    s.expect(lab.play().forge_open() && v.hud.help_count == 0, "the forge's page open: no lines");
++    s.expect(help_mistakes(lab, v) == 0, "every line for its reason");
++    // where the chapter teaches the dash (36 - 44: the second beetle's patrol) and the parry (50 - 62: the crow)
++    FeelLab dash;
++    make_lab(dash, st::Vec2{37.0f, 0.0f}, st::Gear{});
++    wait(dash, 10);
++    stdemo::play_view(dash, v);
++    s.expect(has_line(v, PlayVerb::Dash, PlayHelpWhy::Taught) && has_line(v, PlayVerb::Strike, PlayHelpWhy::FoeNear) &&
++                 v.hud.help_count == stdemo::play_view_max_help && help_mistakes(dash, v) == 0,
++             "in the dash's place by a beetle: strike, dash, run, jump (four lines, no more)");
++    FeelLab parry;
++    make_lab(parry, st::Vec2{52.0f, 0.0f}, st::Gear{});
++    wait(parry, 10);
++    stdemo::play_view(parry, v);
++    s.expect(has_line(v, PlayVerb::Parry, PlayHelpWhy::Taught), "under the crow: the parry, as the chapter teaches it there");
++    // the records: Q near Lokum's tasks, F and R when the energy allows, the parry taught in the arena, never a wrong line
++    HelpSeen lok;
++    HelpSeen kee;
++    s.expect(replay_help("lokum", lok) && replay_help("keeper", kee), "the lokum and keeper records replay with the view");
++    const auto at = [](const HelpSeen& h, PlayVerb verb) { return h.frames[static_cast<std::size_t>(verb)]; };
++    out("  help: lokum record Q " + st::fmt_int(at(lok, PlayVerb::Lokum)) + " frames; keeper record F " + st::fmt_int(at(kee, PlayVerb::Focus)) +
++        ", R " + st::fmt_int(at(kee, PlayVerb::Wave)) + ", strike " + st::fmt_int(at(kee, PlayVerb::Strike)) + ", parry taught " +
++        st::fmt_int(kee.taught[static_cast<std::size_t>(PlayVerb::Parry)]) + " frames; at most " + st::fmt_int(st::max_of(lok.most, kee.most)) +
++        " lines\n");
++    s.expect(at(lok, PlayVerb::Lokum) > 0 && lok.mistakes == 0 && lok.most <= stdemo::play_view_max_help,
++             "lokum: Q near his tasks (" + st::fmt_int(at(lok, PlayVerb::Lokum)) + " frames), every line for its reason");
++    s.expect(at(kee, PlayVerb::Focus) + at(kee, PlayVerb::Wave) > 0 && kee.taught[static_cast<std::size_t>(PlayVerb::Parry)] > 0 &&
++                 kee.mistakes == 0 && kee.most <= stdemo::play_view_max_help,
++             "keeper: F / R when the energy allows (" + st::fmt_int(at(kee, PlayVerb::Focus)) + " / " + st::fmt_int(at(kee, PlayVerb::Wave)) +
++                 " frames), the parry taught in its arena (" + st::fmt_int(kee.taught[static_cast<std::size_t>(PlayVerb::Parry)]) +
++                 "), every line for its reason");
++}
++
 +// The world view at the chapter's start and in the fights: design 16's asset ids, stable ids, the camera's culling, no drop.
 +void test_view(Suite& s) {
 +    FeelLab lab;
@@ -30976,10 +31570,14 @@ index 0000000..8412901
 +        }
 +    }
 +    s.expect(same, "an id keeps its asset");
-+    // the help strip and the forge's lines
++    // the help strip at the start: the movement's lines, the strike's (the moth 5 m ahead); the pause screen's full list
++    s.expect(has_line(v, stdemo::PlayVerb::Move, stdemo::PlayHelpWhy::Start) && has_line(v, stdemo::PlayVerb::Jump, stdemo::PlayHelpWhy::Start) &&
++                 has_line(v, stdemo::PlayVerb::Strike, stdemo::PlayHelpWhy::FoeNear) && v.hud.help_count <= stdemo::play_view_max_help &&
++                 help_mistakes(lab, v) == 0,
++             "the help strip at the start: run and jump (the start), strike (the moth near); " + st::fmt_int(v.hud.help_count) + " lines");
 +    std::vector<stdemo::PlayLine> help;
 +    stdemo::play_help_lines(help);
-+    s.expect(help.size() >= 10u && !help[0].tr.empty() && !help[0].en.empty() && v.hud.help_shown, "the help strip: every verb, Turkish first");
++    s.expect(help.size() >= 10u && !help[0].tr.empty() && !help[0].en.empty(), "the pause screen's list: every verb, Turkish first");
 +}
 +
 +// The records' digests (engineer B, 2026-12-01; native/demo/Makefile DIGEST_LAB_*): every configuration plays each to
@@ -31128,7 +31726,8 @@ index 0000000..8412901
 +    std::int32_t most_glows = 0;
 +    std::int32_t dropped = 0;
 +    std::int32_t sunk = 0;
-+    std::int32_t help_over_bars = 0;
++    std::int32_t help_wrong = 0;          // a line whose reason does not hold, more than four, one verb twice
++    std::int32_t help_frames = 0;
 +    std::int32_t pill_in_air = 0;
 +    stdemo::PlayView v;
 +    st::CombatView cv;
@@ -31139,7 +31738,8 @@ index 0000000..8412901
 +        most_parts = st::max_of(most_parts, v.part_count);
 +        most_glows = st::max_of(most_glows, v.glow_count);
 +        dropped += v.dropped;
-+        help_over_bars += v.hud.keeper && v.hud.help_shown ? 1 : 0;
++        help_wrong += help_mistakes(lab, v);
++        help_frames += v.hud.help_count > 0 ? 1 : 0;
 +        pill_in_air += v.hud.prompt.interact != stdemo::PlayInteract::None && !st::body_grounded(lab.body()) ? 1 : 0;
 +        std::int32_t kp = 0;
 +        for (std::int32_t i = 0; i < v.part_count; ++i) {
@@ -31171,8 +31771,9 @@ index 0000000..8412901
 +    s.expect(keeper_parts && gates, "05:17 Golge Bekcisi as its five parts (pk_keeper1_*), the arena's gates risen");
 +    s.expect(sunk == 0, "its parts stand on its feet in every frame (" + st::fmt_int(sunk) + " below)");
 +    s.expect(bars, "its health and name on the HUD while its fight is on");
-+    s.expect(help_over_bars == 0 && pill_in_air == 0, "the help strip never over its bars (" + st::fmt_int(help_over_bars) +
-+                                                          "); E's pill only while she stands (" + st::fmt_int(pill_in_air) + " frames)");
++    s.expect(help_wrong == 0 && help_frames > 0 && pill_in_air == 0,
++             "the help strip: at most four lines, one a verb, each for its reason (" + st::fmt_int(help_frames) + " frames with lines, " +
++                 st::fmt_int(help_wrong) + " wrong); E's pill only while she stands (" + st::fmt_int(pill_in_air) + " frames)");
 +    s.expect(slash, "her slash: copper at staff level 1, 0 - 14 steps old");
 +    s.expect(dropped == 0 && most_parts < stdemo::play_view_max_parts && most_glows < stdemo::play_view_max_glows,
 +             "nothing dropped (the most parts in a frame " + st::fmt_int(most_parts) + ", glows " + st::fmt_int(most_glows) + ")");
@@ -31264,7 +31865,7 @@ index 0000000..8412901
 +         ", \"keeper_name_en\": " + quoted(h.keeper_name_en) + ", \"sparks\": " + st::fmt_int(h.sparks) + ", \"sparks_shown\": " +
 +         (h.sparks_shown ? "true" : "false") + ", \"cores\": " + st::fmt_int(h.cores) + ", \"fragments\": " + st::fmt_int(h.fragments) +
 +         ", \"prompt\": " + quoted(stdemo::play_interact_name(h.prompt.interact)) + ", \"prompt_at\": " + v3(h.prompt.at) + ", \"forge_prompt\": " +
-+         (h.prompt.forge ? "true" : "false") + ", \"help_shown\": " + (h.help_shown ? "true" : "false") + "}";
++         (h.prompt.forge ? "true" : "false") + ", \"help_count\": " + st::fmt_int(h.help_count) + "}";
 +    j += ", \"forge\": [";
 +    std::vector<stdemo::PlayLine> lines;
 +    stdemo::play_forge_lines(lab.play().forge(), lines);
@@ -31273,10 +31874,11 @@ index 0000000..8412901
 +             ", \"en\": " + quoted(lines[i].en) + ", \"can\": " + (lines[i].can_act ? "true" : "false") + "}";
 +    }
 +    j += "], \"help\": [";
-+    std::vector<stdemo::PlayLine> help;
-+    if (h.help_shown) stdemo::play_help_lines(help);
-+    for (std::size_t i = 0; i < help.size(); ++i) {
-+        j += std::string(i > 0 ? ", " : "") + "{\"tr\": " + quoted(help[i].tr) + ", \"en\": " + quoted(help[i].en) + "}";
++    for (std::int32_t i = 0; i < h.help_count; ++i) {
++        const stdemo::PlayHelpLine& l = h.help[static_cast<std::size_t>(i)];
++        j += std::string(i > 0 ? ", " : "") + "{\"verb\": " + quoted(stdemo::play_verb_key(l.verb)) + ", \"why\": " +
++             quoted(stdemo::play_help_why_name(l.why)) + ", \"keys\": " + quoted(l.keys) + ", \"tr\": " + quoted(l.tr) + ", \"en\": " +
++             quoted(l.en) + ", \"alpha\": " + num(l.alpha) + "}";
 +    }
 +    j += "]}}";
 +    return j;
@@ -31361,6 +31963,7 @@ index 0000000..8412901
 +        {"record_death", test_record_death},
 +        {"record_dungeon", test_record_dungeon},
 +        {"view_fights", test_view_fights},
++        {"help_moments", test_help_moments},
 +    };
 +    Suite s;
 +    std::int32_t run_count = 0;
@@ -31475,10 +32078,10 @@ index 0f13595..8a71a1c 100644
  
 diff --git a/native/demo/test_play.cpp b/native/demo/test_play.cpp
 new file mode 100644
-index 0000000..bf8d105
+index 0000000..0649fec
 --- /dev/null
 +++ b/native/demo/test_play.cpp
-@@ -0,0 +1,1372 @@
+@@ -0,0 +1,1537 @@
 +// test_play.cpp - native tests of the playable loop of a combat chapter (Shell/Demo/st_play.h with the feel lab,
 +// st_feel_lab.h, and the gameplay core): the brief docs/handoff/briefs/rework_integration.md items 1 - 4 (engineer A).
 +// Every rule is played through the lab itself (FeelLab::step) on a small combat strip of the tests' own (one probe
@@ -31503,9 +32106,11 @@ index 0000000..bf8d105
 +#include <vector>
 +
 +#include "Core/st_body.h"
++#include "Core/st_boss.h"
 +#include "Core/st_breath.h"
 +#include "Core/st_combat.h"
 +#include "Core/st_feel.h"
++#include "Core/st_foes.h"
 +#include "Core/st_gear.h"
 +#include "Core/st_json.h"
 +#include "Core/st_str.h"
@@ -32701,6 +33306,167 @@ index 0000000..bf8d105
 +    s.expect(stdemo::lab_digest(a) == stdemo::lab_digest(b), "two labs: one digest");
 +}
 +
++// ---- the director's additions (2026-12-01, engineer B) ----
++
++// The tests' strip with a storey over the guardian's door: a ledge at y 4 from x 221 to 234 (its enter_x 222), and
++// more members for the guardian's "arena" object (", \"enter_y0\": 3" ...).
++std::string storey_probe_text(std::string_view guardian_extra) {
++    std::string t = probe_text(ProbeOpts{});
++    auto put = [&t](std::string_view from, const std::string& to) {
++        const std::size_t at = t.find(from);
++        if (at != std::string::npos) t.replace(at, from.size(), to);
++    };
++    put(" {\"a\": [200, 0], \"b\": [260, 0], \"safe\": true},\n",
++        " {\"a\": [200, 0], \"b\": [260, 0], \"safe\": true},\n {\"a\": [221, 4], \"b\": [234, 4], \"safe\": true},\n");
++    put("\"enter_x\": 222, \"home\": [240, 0]}", st::cat({"\"enter_x\": 222, \"home\": [240, 0]", guardian_extra, "}"}));
++    return t;
++}
++
++bool make_storey_lab(FeelLab& lab, std::string_view guardian_extra, st::Vec2 start, std::vector<std::string>* messages = nullptr) {
++    stdemo::Strip strip;
++    std::vector<std::string> m;
++    const bool ok = load_strip(storey_probe_text(guardian_extra), strip, m);
++    if (messages != nullptr) *messages = m;
++    lab.init(strip, st::feel_defaults(), "");
++    lab.restart(lab.numbers(), lab.preset(), start);
++    return ok;
++}
++
++bool guardian_woke(const FeelLab& lab) { return lab.play().world().keeper.stage != st::KeeperStage::Waiting; }
++
++// An arena's fight begins only when her feet are on or near its floor (within 2.5 m, or the data's enter_y0 - enter_y1):
++// in a chapter with storeys a keeper never wakes from the storey above or below it.
++void test_arena_waits_for_her_floor(Suite& s) {
++    FeelLab up;
++    std::vector<std::string> m;
++    s.expect(make_storey_lab(up, "", st::Vec2{226.0f, 4.0f}, &m), "the storey's probe reads" + (m.empty() ? std::string() : ": " + m[0]));
++    wait(up, 60);
++    s.expect(up.play().region() == 1 && up.body().pos.y > 3.9f && !guardian_woke(up),
++             "on the storey 4 m above its floor, past its enter_x: the guardian waits (feet y " +
++                 st::fmt_fixed(static_cast<double>(up.body().pos.y), 2) + ")");
++    walk_to(up, 231.0f);
++    s.expect(!guardian_woke(up), "walking on along the storey: it still waits");
++    walk_to(up, 236.5f);
++    wait(up, 20);
++    s.expect(up.body().pos.y < 0.05f && guardian_woke(up), "down off the storey onto its floor: the fight begins");
++    FeelLab floor;
++    make_storey_lab(floor, "", st::Vec2{226.0f, 0.0f});
++    wait(floor, 10);
++    s.expect(guardian_woke(floor), "on its floor past its enter_x: it wakes at once");
++    // the band from the data: here the storey's feet only
++    FeelLab band;
++    s.expect(make_storey_lab(band, ", \"enter_y0\": 3, \"enter_y1\": 6", st::Vec2{226.0f, 0.0f}, &m),
++             "enter_y0 / enter_y1 read" + (m.empty() ? std::string() : ": " + m[0]));
++    wait(band, 30);
++    FeelLab band_up;
++    make_storey_lab(band_up, ", \"enter_y0\": 3, \"enter_y1\": 6", st::Vec2{226.0f, 4.0f});
++    wait(band_up, 30);
++    s.expect(!guardian_woke(band) && guardian_woke(band_up),
++             "a band of 3 - 6 m from the data: it waits for her on its floor, wakes for her on the storey");
++    stdemo::Strip bad;
++    std::vector<std::string> why;
++    s.expect(!load_strip(storey_probe_text(", \"enter_y0\": 3, \"enter_y1\": 1"), bad, why) && !why.empty() &&
++                 why[0].find("enter_y0") != std::string::npos,
++             "enter_y0 above enter_y1 is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
++    // the core's rule alone (st_boss arena_entered)
++    st::ArenaDef a;
++    a.x0 = 0.0f;
++    a.x1 = 30.0f;
++    a.floor_y = 2.0f;
++    a.enter_x = 1.0f;
++    s.expect(st::arena_entered(a, st::Vec2{5.0f, 2.0f}) && st::arena_entered(a, st::Vec2{5.0f, 4.5f}) &&
++                 st::arena_entered(a, st::Vec2{5.0f, -0.5f}) && !st::arena_entered(a, st::Vec2{5.0f, 4.6f}) &&
++                 !st::arena_entered(a, st::Vec2{5.0f, -0.6f}) && !st::arena_entered(a, st::Vec2{0.5f, 2.0f}),
++             "arena_entered: past enter_x, within 2.5 m of its floor");
++}
++
++// The tests' strip with a niche at x 26 holding a charm (design 8.3: the found charms in hidden niches); no foes, no crate.
++std::string niche_probe_text(std::string_view charm) {
++    ProbeOpts o;
++    o.foes = false;
++    o.crate = false;
++    std::string t = probe_text(o);
++    const std::string from = "\"breakables\": [";
++    const std::size_t at = t.find(from);
++    if (at != std::string::npos) {
++        t.insert(at + from.size(), st::cat({"{\"id\": \"niche_1\", \"kind\": \"niche\", \"at\": [26, 0], \"loot\": 5, \"charm\": \"", charm, "\"}, "}));
++    }
++    return t;
++}
++
++bool make_niche_lab(FeelLab& lab, std::string_view charm, const st::Gear& gear, std::vector<std::string>* messages = nullptr) {
++    stdemo::Strip strip;
++    std::vector<std::string> m;
++    const bool ok = load_strip(niche_probe_text(charm), strip, m);
++    if (messages != nullptr) *messages = m;
++    lab.set_gear(gear);
++    lab.init(strip, st::feel_defaults(), "");
++    return ok;
++}
++
++// What breaking the niche reported, step by step.
++struct NicheBroken {
++    bool broken = false;
++    std::int32_t charm_found = -1;        // the report's charm_found, when a step gave one
++    std::int32_t times = 0;               // steps that gave one
++    bool saved = false;                   // such a step asked for the save (gear_changed)
++};
++
++// Strikes the niche at x 26 until it breaks (at most 8 swings).
++NicheBroken break_niche(FeelLab& lab) {
++    NicheBroken r;
++    walk_to(lab, 24.9f);
++    face(lab, 1);
++    auto look = [&lab, &r]() {
++        const stdemo::PlayStepReport& p = lab.play().report();
++        if (p.charm_found >= 0) {
++            r.charm_found = p.charm_found;
++            ++r.times;
++            r.saved = r.saved || p.gear_changed;
++        }
++    };
++    for (std::int32_t k = 0; k < 8 && !r.broken; ++k) {
++        run(lab, 1, 0.0f, "X");
++        look();
++        for (std::int32_t i = 0; i < 30; ++i) {
++            wait(lab, 1);
++            look();
++        }
++        const st::CombatWorld& w = lab.play().world();
++        for (std::int32_t b = 0; b < w.breakable_count; ++b) {
++            const st::Breakable& br = w.breakables[static_cast<std::size_t>(b)];
++            r.broken = r.broken || (br.kind == st::BreakableKind::Niche && br.broken);
++        }
++    }
++    return r;
++}
++
++// A found charm in a breakable: "charm" names it; breaking it gives it to the gear once (the save asked); a later
++// sitting finds the niche whole again and breaking it gives nothing more; an unknown key is refused.
++void test_charm_in_a_niche(Suite& s) {
++    FeelLab lab;
++    std::vector<std::string> m;
++    s.expect(make_niche_lab(lab, "mirror_gear", st::Gear{}, &m), "the niche's probe reads" + (m.empty() ? std::string() : ": " + m[0]));
++    s.expect(!lab.play().chapter().layout.breakables.empty() &&
++                 lab.play().chapter().layout.breakables[0].charm == static_cast<std::int32_t>(st::CharmId::MirrorGear),
++             "its charm read: Ayna Dislisi");
++    wait(lab, 1);
++    const NicheBroken a = break_niche(lab);
++    s.expect(a.broken && a.charm_found == static_cast<std::int32_t>(st::CharmId::MirrorGear) && a.times == 1 && a.saved &&
++                 st::gear_owns(lab.play().gear(), st::CharmId::MirrorGear) && !st::gear_wears(lab.play().gear(), st::CharmId::MirrorGear),
++             "broken: Ayna Dislisi is hers (owned, not worn), given once, the save asked");
++    FeelLab later;
++    make_niche_lab(later, "mirror_gear", lab.play().gear());
++    wait(later, 1);
++    const NicheBroken b = break_niche(later);
++    s.expect(b.broken && b.charm_found < 0 && st::gear_owns(later.play().gear(), st::CharmId::MirrorGear),
++             "a later sitting: the niche whole again, broken it gives nothing more");
++    stdemo::Strip bad;
++    std::vector<std::string> why;
++    s.expect(!load_strip(niche_probe_text("no_such_charm"), bad, why) && !why.empty() && why[0].find("charm") != std::string::npos,
++             "an unknown charm key is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
++}
++
 +// Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
 +// staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 +// byte to the pinned digest in every configuration.
@@ -32835,6 +33601,8 @@ index 0000000..bf8d105
 +        {"record_format_5", test_record_format_5},
 +        {"bell_rings_after_its_guardian", test_bell_rings_after_its_guardian},
 +        {"turning_platforms", test_turning_platforms},
++        {"arena_waits_for_her_floor", test_arena_waits_for_her_floor},
++        {"charm_in_a_niche", test_charm_in_a_niche},
 +        {"first_record", test_first_record},
 +    };
 +    Suite s;
