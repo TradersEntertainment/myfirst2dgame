@@ -118,7 +118,11 @@ def draw_schematic(cv, root, chapter, x0, x1, reach=None, waypoints=None):
     for s in chapter.standins:
         if s['x1'] < x0 - 1 or s['x0'] > x1 + 1:
             continue
-        cv.rect(s['x0'], s['y0'], s['x1'], s['y1'], fill=(214, 210, 204))
+        what = s['what']
+        if 'back wall' in what or 'wall gear' in what or 'ceiling' in what:
+            continue                      # behind the play: drawn in the frames, not in the diagram
+        fill = (226, 222, 214) if ('machine block' in what or 'water' in what) else (214, 210, 204)
+        cv.rect(s['x0'], s['y0'], s['x1'], s['y1'], fill=fill)
     for v in col.get('voids', []):
         cv.rect(v['min'][0], v['min'][1], v['max'][0], v['max'][1], fill=(196, 222, 240))
     for h in cb.get('hazards', []):

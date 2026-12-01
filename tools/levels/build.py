@@ -202,8 +202,10 @@ def frame_range(street):
     return lo, hi
 
 
-def strike_section(chapter):
+def strike_section(chapter, desc=None):
     lamps = chapter.lamps
+    if desc is not None and desc.get('act3_test'):
+        lamps = [dict(l, lit=True, hour=18 * 60 + 47, kindled=1) if l['id'] == 'lamp_4' else l for l in lamps]
     index = {l['id']: i for i, l in enumerate(lamps)}
     points = []
     for p in chapter.points:
@@ -238,8 +240,12 @@ def list_block(items, level=2):
     return '[\n' + ',\n'.join(pad + jsonw.compact(i) for i in items) + '\n' + jsonw.INDENT * (level - 1) + ']'
 
 
-def collision_section(chapter):
-    sec = [('plane_z', '0'), ('segments', list_block(chapter.ground, 3))]
+def collision_section(chapter, desc=None):
+    ground = list(chapter.ground)
+    if desc is not None and desc.get('act3_test') and chapter.time_bridge is not None:
+        tb = chapter.time_bridge
+        ground.append({'a': tb['a'], 'b': tb['b'], 'kind': 'ground', 'safe': True})
+    sec = [('plane_z', '0'), ('segments', list_block(ground, 3))]
     if chapter.one_way:
         sec.append(('one_way', list_block(chapter.one_way, 3)))
     if chapter.barriers:
@@ -346,8 +352,8 @@ def build_sections(desc, data=DATA, file_text=None):
         ('backdrop', list_block(cards, 2)),
         ('statics', list_block(statics, 2)),
         ('kit', kit_section(desc, chapter)),
-        ('collision', collision_section(chapter)),
-        ('strike', strike_section(chapter)),
+        ('collision', collision_section(chapter, desc)),
+        ('strike', strike_section(chapter, desc)),
         ('regions', '[\n' + ',\n'.join('    ' + jsonw.compact(r) for r in regions) + '\n  ]'),
         ('seams', seams_section(desc, chapter)),
         ('townsperson', townsperson_section(chapter)),
@@ -402,6 +408,32 @@ def report(desc, street, dungeon, chapter, combat, cards, spans, frame, regions)
             'standins': chapter.standins, 'counts': {k: len(getattr(chapter, k)) for k in Piece.LISTS}}
 
 
+def bare_table(chapter):
+    """The places drawn by code-built stand-ins because no generated piece exists for them yet (DIRECTOR_NOTES 54): one
+    row per kind of piece needed, its x ranges and storeys (markdown)."""
+    rows = {}
+    for s in chapter.standins:
+        key = s['needs']
+        r = rows.setdefault(key, {'spans': [], 'storeys': set(), 'what': set()})
+        r['spans'].append((s['x0'], s['x1']))
+        r['storeys'].add(s['storey'])
+        r['what'].add(s['what'].split(' ', 1)[0])
+    lines = ['| needs (a generated piece) | x ranges | storey | modules |', '|---|---|---|---|']
+    for need in sorted(rows, key=lambda k: min(a for a, _ in rows[k]['spans'])):
+        r = rows[need]
+        spans = sorted(r['spans'])
+        merged = []
+        for a, b in spans:
+            if merged and a <= merged[-1][1] + 1.0:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        txt = ', '.join('%s - %s' % (jsonw.num(a), jsonw.num(b)) for a, b in merged)
+        st = ', '.join(str(x) for x in sorted(r['storeys'], key=float))
+        lines.append('| %s | %s | %s | %s |' % (need, txt, st, ', '.join(sorted(r['what']))))
+    return '\n'.join(lines)
+
+
 def print_report(rep):
     print('street x %.1f - %.1f (%.1f m), dungeon x %.1f - %.1f (%.1f m)' % (
         rep['street'][0], rep['street'][1], rep['street'][1] - rep['street'][0], rep['dungeon'][0], rep['dungeon'][1],
@@ -417,27 +449,47 @@ def print_report(rep):
     print('counts: ' + ', '.join('%s %d' % (k, v) for k, v in rep['counts'].items() if v))
 
 
+def route_text(desc, chapter):
+    """The critical path as the bot reads it: one waypoint a line, 'x y note label' (note '-' when none)."""
+    lines = ['# %s: the critical path (tools/levels/build.py %s --route): x y note label; written by the builder from the '
+             'same modules reach.py proves' % (desc['title'], desc['id'])]
+    for w in chapter.waypoints:
+        lines.append('%s %s %s %s' % (jsonw.num(w['x']), jsonw.num(w['y']), w.get('note') or '-', w['label']))
+    return '\n'.join(lines) + '\n'
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('chapter')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--report', action='store_true')
+    ap.add_argument('--bare', action='store_true', help='print the table of bare places (stand-ins) as markdown')
     ap.add_argument('--data', default=DATA)
     ap.add_argument('--out')
     ap.add_argument('--no-bell', action='store_true', help='leave the Memory Bell\'s data out (needs --out)')
+    ap.add_argument('--route', help='also write the critical path (the bot\'s route: x y note label, in order) to this file')
+    ap.add_argument('--act3-test', action='store_true', help='a scratch variant for testing act 3 before the bell is wired: '
+                    'no bell data, the Time Bridge as plain ground, lamp_4 lit (needs --out)')
     a = ap.parse_args(argv)
     desc = load_desc(a.chapter)
-    if a.no_bell:
+    if a.no_bell or a.act3_test:
         if not a.out:
-            ap.error('--no-bell writes a scratch variant: give --out')
+            ap.error('--no-bell and --act3-test write a scratch variant: give --out')
         desc['emit_bell'] = False
+        desc['act3_test'] = bool(a.act3_test)
     path = os.path.join(a.data, desc['probe'])
     with open(path, encoding='utf-8') as f:
         text = f.read()
-    _, _, _, owned, lab_owned, rep = build_sections(desc, a.data, text)
+    _, _, chapter, owned, lab_owned, rep = build_sections(desc, a.data, text)
     new = merge(text, owned, lab_owned)
+    if a.route:
+        with open(a.route, 'w', encoding='utf-8') as f:
+            f.write(route_text(desc, chapter))
+        print('build.py: wrote %s' % os.path.relpath(a.route, REPO))
     if a.report:
         print_report(rep)
+    if a.bare:
+        print(bare_table(chapter))
     if a.check:
         if new != text:
             print('build.py: %s differs from what the builder writes from chapters/%s.json (run tools/levels/build.py %s)'

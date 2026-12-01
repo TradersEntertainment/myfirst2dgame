@@ -475,16 +475,24 @@ def roof_run(ctx, name, x0, y0, p):
                      what=name + ' hidden passage')
     for i, c in enumerate(p.get('crates', [])):
         crate(pc, '%s_crate_%d' % (name, i + 1), x0 + c[0], c[2], c[1])
+    # the way down to the next square: the body cuts back any drop deeper than 4 m (A14.2), so a roof steps down by
+    # ledges (awnings) no more than that apart
+    for i, l in enumerate(p.get('steps_down', [])):
+        balcony(pc, x0 + l[0], x0 + l[1], l[2], what='%s awning %d' % (name, i + 1), storey=1.5)
+        pc.waypoint('down by the awning %d' % (i + 1), x0 + 0.5 * (l[0] + l[1]), l[2])
     lamp_roof = -1
     if 'lamp' in p:
         lp = p['lamp']
         lamp_roof = int(lp.get('roof', 0))
         post, lan = ctx.post_assets(full=True)
         lamp_post(pc, lp.get('thing', '%s_post' % name), x0 + lp['at'], roofs[lamp_roof][2], post, lan, lp)
+    awnings = [w for w in pc.waypoints if w['label'].startswith('down by the awning')]
+    pc.waypoints = [w for w in pc.waypoints if not w['label'].startswith('down by the awning')]
     for i, r in enumerate(roofs):
         pc.waypoint('roof %d' % (i + 1), x0 + 0.5 * (r[0] + r[1]), r[2])
         if i == lamp_roof:
             pc.waypoint('lamp ' + p['lamp']['id'], x0 + p['lamp']['at'] - 1.1, r[2])
+    pc.waypoints.extend(awnings)
     pc.exit_y = STREET
     return pc
 
@@ -723,10 +731,18 @@ def dungeon_hall(ctx, name, x0, y0, p):
     L = float(p.get('length', 65.0))
     pc = Piece(name, x0, x0 + L)
     top = float(p.get('ceiling_y', 14.5))
-    pc.floor(x0, x0 + L, y0)
+    # storey A ends at a_x1 against the machine block that carries storey C over the guardian's arena: an arena's fight
+    # begins when her feet pass its enter line whatever their height (st_boss), so nothing she walks lies under it
+    ax1 = float(p.get('a_x1', L))
+    pc.floor(x0, x0 + ax1, y0)
     pc.wall(x0, y0 - 2.0, y0 + top + 1.0)
     pc.wall(x0 + L, y0 - 2.0, y0 + top + 1.0)
     pc.ceiling(x0, x0 + L, y0 + top)
+    if ax1 < L:
+        base_top = y0 + float(p.get('base_top', 9.55))
+        pc.wall(x0 + ax1, y0, base_top)
+        pc.standin_box(x0 + ax1, x0 + L, y0 - 2.0, base_top, -0.6, 3.6, TINT['dungeon_wall'], name + ' machine block', 0,
+                       'the workshop\'s great clock movement under the upper gallery (generated)')
     # the back wall reaches past the ends and the top of what the camera sees at its depth (19 m, 21:9, z 5)
     pc.standin_box(x0 - 6.0, x0 + L + 6.0, y0 - 4.0, y0 + top + 8.0, 4.0, 6.0, TINT['dungeon_wall'], name + ' back wall', 0,
                    'the memory workshop\'s back wall: shelves, clock faces, gear trains in dark gold (generated)')
@@ -744,15 +760,34 @@ def dungeon_hall(ctx, name, x0, y0, p):
                    'the workshop\'s end wall (generated)')
     pc.standin_box(x0 + L, x0 + L + 1.0, y0 - 2.0, y0 + top + 1.0, -1.0, 6.0, TINT['dungeon_wall'], name + ' east wall', 0,
                    'the workshop\'s end wall (generated)')
-    pc.standin_box(x0, x0 + L, y0 - 0.4, y0, -0.6, 3.0, TINT['dungeon_floor'], name + ' floor', 1,
+    pc.standin_box(x0, x0 + ax1, y0 - 0.4, y0, -0.6, 3.0, TINT['dungeon_floor'], name + ' floor', 1,
                    'the workshop\'s floor boards (generated)')
-    pc.platform(name + ' floor', x0, x0 + L, y0, 1)
+    pc.platform(name + ' floor', x0, x0 + ax1, y0, 1)
     ent = x0 + float(p['entry'])
     pc.dungeon_entry = [round(ent, 4), round(y0, 4)]
     pc.waypoint('the dungeon\'s entry', ent, y0, stage=1, note='in_dungeon')
     lp = p['lamp']
     ground_lamp(pc, lp['id'], x0 + lp['at'], y0)
     pc.waypoint('lamp ' + lp['id'] + ' (the dungeon\'s entry lamp)', x0 + lp['at'] - 1.0, y0, stage=1)
+    if 'door' in p:
+        # Lokum's plate and the door it holds (REWORK 10): on the storey he walks with her from the entry (he cannot
+        # climb a gear after her, and a dungeon is too small for his catch-up from out of view)
+        p0, p1 = p['plate']
+        pid = name + '_plate'
+        pc.plates.append({'id': pid, 'min': [round(x0 + p0, 4), round(y0, 4)], 'max': [round(x0 + p1, 4), round(y0 + 0.1, 4)]})
+        dx = float(p['door'])
+        did = name + '_door'
+        dh = float(p.get('door_h', 3.0))
+        pc.barriers.append({'id': did, 'a': [round(x0 + dx, 4), round(y0, 4)], 'b': [round(x0 + dx, 4), round(y0 + dh, 4)]})
+        pc.geometry.append({'id': did, 'kind': 'door', 'plate': pid})
+        wall_top = y0 + float(p.get('door_wall_top', 4.55))
+        pc.ceiling(x0 + dx - 0.35, x0 + dx + 0.35, y0 + dh)
+        pc.wall(x0 + dx - 0.35, y0 + dh, wall_top)
+        pc.wall(x0 + dx + 0.35, y0 + dh, wall_top)
+        pc.standin_box(x0 + dx - 0.35, x0 + dx + 0.35, y0 + dh, wall_top, -0.4, 2.0, TINT['dungeon_wall'], name + ' wall over the door', 1,
+                       'the workshop\'s partition over the plate door (generated)')
+        pc.waypoint('send the shell (Q) at the plate', x0 + p0 - float(p.get('send_off', 1.8)), y0, stage=1, note='lokum_plate:' + pid)
+        pc.waypoint('through the door', x0 + dx + 1.0, y0, stage=1, note='door_open:' + did)
     f = p.get('fight', {})
     if 'beetle' in f:
         b = f['beetle']
@@ -782,30 +817,17 @@ def dungeon_gallery(ctx, name, x0, y0, p):
     bulb_y), west [dx0, dx1], plate [dx0, dx1], door dx, climb ledges [[dx0, dx1, y]], crates."""
     pc = Piece(name, x0, x0 + float(p.get('length', 65.0)))
     by = y0 + float(p['by'])
-    e0, e1 = p['east']
     h0, h1 = p['hole']
     w0, w1 = p['west']
-    _dungeon_slab(pc, x0 + e0, x0 + e1, by, name + ' east gallery', 2)
-    _dungeon_slab(pc, x0 + h1, x0 + e0 - p.get('lift_gap', 4.6), by, name + ' gallery by the gear', 2)
+    if 'east' in p:
+        e0, e1 = p['east']
+        _dungeon_slab(pc, x0 + e0, x0 + e1, by, name + ' east gallery', 2)
+    g0, g1 = p['by_gear']
+    _dungeon_slab(pc, x0 + g0, x0 + g1, by, name + ' gallery by the gear', 2)
     _dungeon_slab(pc, x0 + w0, x0 + h0, by, name + ' west gallery', 2)
     pogo_chain(pc, name, x0 + h0, x0 + h1, by, int(p.get('bulbs', 4)), by + float(p.get('bulb_y', 1.4)))
     pc.note(x0 + 0.5 * (h0 + h1), by - 1.0, 'the drop (to storey A)')
-    p0, p1 = p['plate']
-    pid = name + '_plate'
-    pc.plates.append({'id': pid, 'min': [round(x0 + p0, 4), round(by, 4)], 'max': [round(x0 + p1, 4), round(by + 0.1, 4)]})
-    dx = float(p['door'])
-    did = name + '_door'
-    pc.barriers.append({'id': did, 'a': [round(x0 + dx, 4), round(by, 4)], 'b': [round(x0 + dx, 4), round(by + 3.0, 4)]})
-    pc.geometry.append({'id': did, 'kind': 'door', 'plate': pid})
-    cy = y0 + float(p['cy'])
-    pc.ceiling(x0 + dx - 0.35, x0 + dx + 0.35, by + 3.0)
-    pc.wall(x0 + dx - 0.35, by + 3.0, cy - 0.45)
-    pc.wall(x0 + dx + 0.35, by + 3.0, cy - 0.45)
-    pc.standin_box(x0 + dx - 0.35, x0 + dx + 0.35, by + 3.0, cy - 0.45, -0.4, 2.0, TINT['dungeon_wall'], name + ' wall over the door', 2,
-                   'the workshop\'s partition over the plate door (generated)')
     pc.waypoint('over the bulbs', x0 + h0 - 1.0, by, stage=1, note='pogo')
-    pc.waypoint('send the shell (Q) at the plate', x0 + p1 + 2.5, by, stage=1, note='lokum_plate:' + pid)
-    pc.waypoint('through the door', x0 + dx - 1.0, by, stage=1, note='door_open:' + did)
     for i, l in enumerate(p.get('climb', [])):
         _dungeon_slab(pc, x0 + l[0], x0 + l[1], y0 + l[2], '%s climb ledge %d' % (name, i + 1), 2.5, one_way=True, thick=0.3)
         pc.waypoint('climb ledge %d' % (i + 1), x0 + 0.5 * (l[0] + l[1]), y0 + l[2], stage=1)
@@ -833,6 +855,7 @@ def dungeon_crown(ctx, name, x0, y0, p):
         foe(pc, name + '_elder_moth', 'moth', x0 + f['elder'][0], cy + f['elder'][1], elder=True, fragment=True)
     if 'moth' in f:
         foe(pc, name + '_moth', 'moth', x0 + f['moth'][0], cy + f['moth'][1])
+    pc.waypoint('the second fight (an elder)', x0 + f['elder'][0], cy, stage=1)
     lp = p['lamp']
     ground_lamp(pc, lp['id'], x0 + lp['at'], cy)
     pc.waypoint('lamp ' + lp['id'] + ' (before the guardian)', x0 + lp['at'] - 1.0, cy, stage=1)
@@ -840,7 +863,6 @@ def dungeon_crown(ctx, name, x0, y0, p):
     g0, g1 = g['gates']
     pc.guardian = {'keeper': g.get('keeper', 'muhafiz_saatli'), 'x0': round(x0 + g0, 4), 'x1': round(x0 + g1, 4),
                    'floor_y': round(cy, 4), 'enter_x': round(x0 + g['enter'], 4), 'home': [round(x0 + g['home'], 4), round(cy, 4)]}
-    pc.waypoint('the second fight (an elder)', x0 + f['elder'][0], cy, stage=1)
     pc.waypoint('the guardian beaten', x0 + 0.5 * (g0 + g1), cy, stage=1, note='guardian')
     b = p['bell']
     bid = p.get('bell_point', 'memory_bell')

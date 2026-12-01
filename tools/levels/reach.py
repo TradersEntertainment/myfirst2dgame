@@ -25,6 +25,9 @@ OPTIMISTIC ("can she not?": the gates that must stay shut, the chasm only the Ti
 0.1 m higher, the double jump 0.1 m higher, the dash 7 % longer, coyote time at full speed, a landing with any overlap,
 her box narrower than hers. A gate the optimistic model cannot cross is shut.
 
+A DROP deeper than void_drop_depth (4 m) below where she left the ground (or bounced) is the void cut (A14.2: st_body
+check_void sets her back): no landing.
+
 STRATEGIES, from every 0.5 m of every floor and from every edge, both ways: a held jump with her speed full from the
 start, after a delay, half, or none (straight up); a double jump at one of several air steps; an air dash at one of
 several steps; a walk off an edge with the same choices; a pogo on a hanging bulb passed over (the bounce restores her
@@ -99,6 +102,9 @@ class Move:
         self.coyote = 0.0 if cons else body['coyote_steps'] * DT * body['run_speed']
         self.step_up = body['step_up']
         self.lokum_top = combat['lokum']['body'][3]
+        # A14.2 (st_body check_void): a drop deeper than void_drop_depth below the ground she last left (or the point
+        # a bounce launched her from) is a void cut: she is set back, she does not land
+        self.drop_max = body['void_drop_depth'] + (-0.1 if cons else 0.1)
 
     def gstep(self, vy):
         g = self.g_up if vy > 0.0 else self.fall_g
@@ -437,6 +443,10 @@ class World:
             if len(idx) and idx[0] < first:
                 first = idx[0]
                 result = ('void',)
+        deep = np.nonzero(Y < y0 - mv.drop_max)[0]
+        if len(deep) and deep[0] < first:
+            first = deep[0]
+            result = ('void',)
         for b, (at, r, bid) in enumerate(self.bulbs):
             if at[0] < xmin - 0.4 or at[0] > xmax + 0.4:
                 continue
