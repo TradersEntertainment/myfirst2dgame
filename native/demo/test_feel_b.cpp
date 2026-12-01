@@ -840,12 +840,18 @@ void test_goal_light_them_all(Suite& s) {
     const std::string again = replay_record(text, ok, why, nullptr);
     s.expect(ok && again == text, "the goal record replays (the round matched) and is written again byte for byte (" + why + ")");
     std::string bad = text;
-    const std::size_t d = bad.find(" done ", rpos);
-    bad.replace(d, 6, " left ");
+    // the round's result must be there to be broken: without it this check fails as a check, never as a crash
+    // (a replace at npos threw std::out_of_range and aborted the whole binary before its summary)
+    const std::size_t d = rpos == std::string::npos ? std::string::npos : bad.find(" done ", rpos);
     bool ok2 = true;
-    std::string why2;
-    replay_record(bad, ok2, why2, nullptr);
-    s.expect(!ok2 && why2.find("round") != std::string::npos, "a record whose round differs fails its replay (" + why2 + ")");
+    std::string why2 = "the record has no round's result to break";
+    if (d != std::string::npos) {
+        bad.replace(d, 6, " left ");
+        why2.clear();
+        replay_record(bad, ok2, why2, nullptr);
+    }
+    s.expect(d != std::string::npos && !ok2 && why2.find("round") != std::string::npos,
+             "a record whose round differs fails its replay (" + why2 + ")");
     if (!g_data_dir.empty()) {
         std::string committed;
         s.expect(read_file(g_data_dir + "/feel_playthrough_goal_replay.txt", committed) && committed == text,
