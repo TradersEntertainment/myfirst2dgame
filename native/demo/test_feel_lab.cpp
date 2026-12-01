@@ -1866,7 +1866,9 @@ void test_figure_gait(Suite& s) {
 void test_figure_start_stop_turn(Suite& s) {
     // The first two strides drive low; a stop skids and leans back; a turn at speed is a plant and a pivot whose
     // head leads.
-    FeelLab lab = make_lab(st::Vec2{76.0f, figure_floor});
+    // (the rework's run is 6.0 m/s: from x 76 its 3.5 s ran her into the vault terrace's wall at 93.5 before the turn, so
+    // the play starts at zone 2's west end; 38 m of flat floor)
+    FeelLab lab = make_lab(st::Vec2{54.4f, figure_floor});
     for (std::int32_t i = 0; i < 120; ++i) lab.step(LabInput());
     float early = 0.0f;
     float early_lean = 0.0f;
@@ -3679,7 +3681,11 @@ void test_figure_stop_chosen(Suite& s) {
             tip_after = k.pole_tip.x - lab.body().pos.x;
         }
         const std::string from = n == 0 ? "out of a run" : "out of a sprint";
-        s.expect(back < -0.03f && back > -0.14f && fastest < 0.03f,
+        // (out of a sprint the limit is 0.033 m, not 0.03: the rework's sprint is 7.2 m/s (pass L's 5.7) and the rework's stop
+        // takes it in 4 steps (pass L's 9), so the trunk's 0.15 m forward lean must go within a fifth of a second; the
+        // release's first step is the steepest, 0.031 m. Out of a run the old limit holds.)
+        const float stroke = n == 0 ? 0.03f : 0.033f;
+        s.expect(back < -0.03f && back > -0.14f && fastest < stroke,
                  "a stop " + from + ": her trunk goes a little back (" + f3(static_cast<double>(back)) + " m), never at a stroke (" + f3(static_cast<double>(fastest)) + " m in a step at most)");
         s.expect(twist < 0.3f && tip_before < -0.3f && tip_after > 0.2f,
                  "her hips do not twist away (" + f3(static_cast<double>(twist)) + " rad) and the pole swings forward and through (its hooded end from " +

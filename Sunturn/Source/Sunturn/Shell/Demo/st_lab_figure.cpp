@@ -1943,7 +1943,9 @@ void LabFigure::pose_targets(const FigureFrame& f, const Situation& s, Rig& t) {
     // out of a stop and out of breath: as she comes up out of the brace she leans on the staff she dug in, both
     // hands on it, her back round, her head down, heaving; then she has her breath back and stands
     if (stop_age_ == 1) winded_by_ = st::smoothstep(0.18f, 0.42f, exert_);
-    const bool leaning = s.grounded && ground_state_ == ground_stand && stop_age_ >= 30 && stop_age_ < 104 && brake_staff_ && s.strike_phase == 0;
+    // (the rework's stop is over in 4 steps, pass L's in 9: she stands still five steps sooner, so the lean on the staff
+    // ends at step 96 of the stop, not 104, and her first act still comes within 1.2 s of her standing still)
+    const bool leaning = s.grounded && ground_state_ == ground_stand && stop_age_ >= 30 && stop_age_ < 96 && brake_staff_ && s.strike_phase == 0;
     spring_to(winded_, leaning ? winded_by_ : 0.0f, leaning ? 11.0f : 8.5f, 0.85f);
     // (her hand is at the scarf's knot a little after the gust has come, and stays while it blows)
     tidy_.x = st::smoothstep(0.15f, 1.0f, w_scarf);
