@@ -1,0 +1,16 @@
+# The sandbox today (architecture pass): her real body walks, strikes and jumps on the flat arena; the combat
+# modules are still stubs, so nothing fights back. Must pass at every stage (native test combat_sandbox_smoke_script).
+seed 7
+arena 0 40
+start 4
+lamp 9
+run 60 r
+expect x > 6
+expect act == free
+run 1 X
+run 30 -
+run 1 J
+run 150 -
+expect y == 0
+expect flames == 5
+mark end

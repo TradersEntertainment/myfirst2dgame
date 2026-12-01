@@ -1,0 +1,77 @@
+# Builder 2 (REWORK 10): the memory guardian of Saatli (12 health, poise 6: a swipe and a hop-and-slam) fought to its
+# end with steady combos: its hop lands on her once and a swipe once, her hits fill its poise (it kneels), it breaks
+# into light (25 sparks, a mainspring core: the world's core_gained event; the wallet shows it once st_gear's
+# gear_add_loot is in) and its gates sink a second later.
+seed 8
+arena 0 30
+start 3
+keeper muhafiz_saatli 6 24 20
+run 100 r
+expect keeper_stage == intro
+run 130 r
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+expect keeper_stage == defeated
+expect flames >= 3
+mark broken
+run 140 -
+expect keeper_stage == done
+mark gates_down

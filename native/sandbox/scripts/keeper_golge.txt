@@ -1,0 +1,10 @@
+# Builder 2's target (5.7): she walks into the arena of 05:17 Golge Bekcisi; the gates rise and the fight begins;
+# standing still she is hurt by its attacks (never by touching its body).
+seed 11
+arena 0 40
+start 3
+keeper golge_bekcisi 6 34 28
+run 120 r
+expect keeper_stage != waiting
+run 900 -
+expect flames < 5

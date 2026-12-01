@@ -1,0 +1,17 @@
+# Builder 1's target (5.2, 8.1): one press, one swing. Combo 1 then combo 2 (pressed within the window) break a crate
+# of 2 health at staff level 1; its sparks (2 - 6) fly, settle, and she gathers them by walking over them.
+seed 3
+arena 0 30
+start 4
+crate 6
+run 1 X
+expect move == combo1
+run 16 -
+run 1 X
+run 12 -
+expect move == combo2
+run 60 -
+expect move == none
+run 50 r
+run 60 -
+expect sparks >= 2

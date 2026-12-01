@@ -1,0 +1,29 @@
+# Builder 2 (REWORK 5.7, 5.5): 05:17 Golge Bekcisi's lunge - the clock-head spins and brightens 0.7 s (its longest
+# tell), then 15 m/s to a gate or 10 m. Her strike whose active box meets the lunge's box is a parry, and a parried
+# lunge fills its poise at once: it kneels 2.4 s (no attacks, x1.25 damage) and she punishes it. Seed 11: its first
+# attack from 10 m is the lunge (rolled by weight among those whose range holds her distance).
+seed 11
+arena 0 40
+start 3
+keeper golge_bekcisi 6 34 28
+run 100 r
+expect keeper_stage == intro
+run 180 r
+run 155 -
+# step 436: her strike; its active box meets the lunge (any press from 432 to 444 does)
+run 1 X
+run 4 -
+expect keeper_stage == kneeling
+expect energy >= 35
+expect flames == 5
+mark parried
+run 45 r
+run 1 X
+run 21 -
+run 1 X
+run 21 -
+run 1 X
+run 40 -
+expect keeper_health < 17
+expect flames == 5
+mark punished

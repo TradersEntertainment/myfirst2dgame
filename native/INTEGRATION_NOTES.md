@@ -504,3 +504,26 @@ charmotion report has the numbers and the rest of the spring requests (capsules,
   the strike fires on press); st_body's std::pow / std::tan (feel lab's files).
 - **Open:** @DIRECTOR P2 (Appendix B 34), V2 tracing of integrators / positional reads, the
   unit of play for the town (day counter, town state), F1's high lamp; @PC the /fp and /arch switches.
+
+## 2026-12-01 · GAMEPLAY-ARCH · The rework's gameplay core: five modules, two data files, a fight sandbox
+
+- **New core modules** (portable, linted, stubs where marked `STUB (ARCH)`): `Core/st_combat_types.{h,cpp}` (the shared
+  vocabulary), `Core/st_combat.{h,cpp}` (her side of the fight and the CombatWorld), `Core/st_foes.{h,cpp}` (moth,
+  beetle, crow, elders, projectiles, sparks, breakables, the terrain view), `Core/st_boss.{h,cpp}` (keepers and memory
+  guardians), `Core/st_gear.{h,cpp}` (wallet, forge, charms, mods, the progress file's "gear" section),
+  `Core/st_lokum.{h,cpp}` (Lokum for the lab's runtime). No existing module changed.
+- **New data:** `Content/Sunturn/Data/combat.json`, `gear.json` (every number of REWORK_2026_12.md 5, 7, 8, 9, 10).
+- **Native:** `native/sandbox/` (a deterministic fight on the real body, strike, breath and hit-stop clock; scripts in
+  `native/sandbox/scripts/`), `native/tests/test_{combat,foes,boss,gear,lokum}.cpp`, Makefile targets
+  `combat-test` (the combat tests alone) and `combat-sandbox` (`build/st_combat_sandbox`, also in `make` / `make test`);
+  the sandbox library is linked into every `st_tests`.
+- **Who is affected:** the integration pass (feel lab + shell) steps them in the order of `Core/st_combat.h` "THE SEAM"
+  (copy `native/sandbox/combat_sandbox.cpp CombatSandbox::step`), in combat chapters only (REWORK 15.2); the default
+  strip and the four lab records never call them. The contract follows REWORK 15 (the dash is st_body's: @MOVEMENT,
+  please expose it as the fight's `DashView` needs, let `launch_body` give the air dash back, take a caller-written
+  cooldown multiplier, lock the arc (A1.4) only for down strikes in combat chapters, and give kindling a monotonic clock;
+  architecture §9.1). st_breath needs an external link entry for the fight's airborne hits and pogo bounces (REWORK
+  15.11, @INTEGRATOR). The shell's `SaveFeelProgress` must keep the progress file's `"gear"` member
+  (`gear_progress_text`).
+- Contract, ownership, data formats, risks: `docs/handoff/reports/gameplay__architecture.md`; builders' state:
+  `docs/handoff/reports/gameplay__PROGRESS.md`.

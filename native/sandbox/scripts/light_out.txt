@@ -1,0 +1,16 @@
+# Builder 1's target (5.1, 7): a lit pole lights the lamp (the checkpoint, +2 flames), spikes take her last flame,
+# she kneels (72 steps), the screen fades (60), she wakes at the lamp with a full vessel.
+seed 2
+arena 0 30
+start 4.8
+lamp 6
+pole lit 05:17
+hazard 12 13 0.3
+run 1 X
+run 30 -
+expect lamp_lit:0 == 1
+flames 1
+run 140 r         # builder 1: far enough to reach the spikes (her last flame goes)
+run 220 -
+expect flames == 5
+expect x < 8
