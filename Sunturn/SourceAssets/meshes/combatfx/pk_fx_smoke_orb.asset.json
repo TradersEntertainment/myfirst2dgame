@@ -1,0 +1,68 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "fx",
+  "assetId": "pk_fx_smoke_orb",
+  "set": "combatfx",
+  "category": "fx",
+  "tags": [
+    "combatfx",
+    "effect",
+    "smoke",
+    "projectile",
+    "orb"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_smoke_orb.glb",
+  "fileBytes": 216928,
+  "glb_sha1": "9de1e980aa35cabf76a7a2d634806ec4887676bc",
+  "bounds": {
+    "min": [
+      -0.2268,
+      -0.2507,
+      -0.243
+    ],
+    "max": [
+      0.252,
+      0.2461,
+      0.24
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4788,
+    0.4968,
+    0.4829
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 6520,
+  "budget": 8000,
+  "materials": [
+    "opaque_smoke",
+    "emit_core"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_smoke_orb_smoke",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 3178
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_smoke_orb.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "4caefc29e7753db427004ba2b115b8d60a28af62",
+  "kit_version": "1.0",
+  "notes": "the keeper's shadow orb (REWORK §5.7 move 4): a 0.50 m ball of turned smoke, five billowing bands twisted round it like a rope (a wall about 5 cm thick, gathered at two small caps), their widths wandering so the slits between them open and close on a dim lit core 0.30 m across; origin at its middle; it spins about y in flight. opaque_smoke: lit charcoal smoke, soft paler billows painted over it; emit_core: a dull ember, 2 nits as authored (smoke of a put-out lamp with its last coal).",
+  "standin": false
+}

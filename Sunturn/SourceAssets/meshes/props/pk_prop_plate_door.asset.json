@@ -1,0 +1,90 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_plate_door",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "door",
+    "bridge",
+    "iron",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_plate_door.glb",
+  "fileBytes": 185844,
+  "glb_sha1": "9ae113f2ffedbe0de6cba24a0933085afcc859b0",
+  "bounds": {
+    "min": [
+      -0.154,
+      0,
+      -0.62
+    ],
+    "max": [
+      0.154,
+      2.99,
+      0.62
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.308,
+    2.99,
+    1.24
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3424,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron",
+    "opaque_strap"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_plate_door_plate",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 15109
+    },
+    {
+      "name": "pk_prop_plate_door_bands",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 3134
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/props/pk_prop_plate_door.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "b05b8331a3cdc5df0c54c7e822a8e572b0efd465",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). The leaf held by Lokum's weight plate (REWORK §9, §10): a riveted iron leaf 3.0 m long, 0.22 m thick, 1.2 m deep (toward and away from the camera), three straps round it, banded edges, a hinge of three knuckles on a pin along z at its foot, a chain ring near its top on each face. Standing (as authored) it is a door seen edge-on from the camera, like a side-view gate; turned about the hinge it is a bridge. Origin on the floor under the hinge.",
+  "standin": true,
+  "hinge": {
+    "pos": [
+      0,
+      0.07,
+      0
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "note": "standing it is a door (it sinks or rises along y); turned 90 degrees about this axis it is a bridge lying along +x or -x"
+  }
+}
