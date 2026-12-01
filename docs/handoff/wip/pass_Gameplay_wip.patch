@@ -1,6 +1,6 @@
 diff --git a/Sunturn/Content/Sunturn/Data/combat.json b/Sunturn/Content/Sunturn/Data/combat.json
 new file mode 100644
-index 0000000..f823b22
+index 0000000..7bc01da
 --- /dev/null
 +++ b/Sunturn/Content/Sunturn/Data/combat.json
 @@ -0,0 +1,1582 @@
@@ -524,7 +524,7 @@ index 0000000..f823b22
 +    "bulb_swing_steps": 60
 +  },
 +  "keeper_framework": {
-+    "about": "The keepers' framework (5.7): poise +1 a hit, +2 a finisher or the wave, +6 a parry (+8 a parried lunge), Lokum's shell 3 - 6 by its level, x1.45 with Agir Cekic Carki; it drains 1.5 a second after 2.5 s = 300 steps without poise damage; full poise: it kneels 2.4 s = 288 steps, takes x1.25 damage, does not attack, the bar empties; a phase change lasts 1.2 s = 144 (invulnerable), later phases' tells x0.85 (a phase's own tell_mult wins). [arch]: the gates (rise 0.5 s, sink 0.75 s, 4.5 m tall, 0.4 m wide; the wall stands from the rise's first step), the intro, the idle between attacks (rolled 30 - 72 steps), the defeat's 1 s, the idle turn (she 0.15 s behind it), the idle approach (a walker closes to 3 m), the floating keeper's climb 2 m/s, a lifted keeper's fall 9 m/s, the hit's flash. Read by Core/st_boss parse_keeper_framework. The keepers and guardians below (parse_keeper_defs): steps at 120 Hz; a beat's box -> box_to is the weapon's path over the active beat in the keeper's facing frame (x ahead of its centre, y up from its feet), their union the design's box; tells x the phase's tell_mult; V's tolls quicken every beat and speed (integer thousandths); toll_phase -1 = no tolls. 05:17 Golge Bekcisi is the design's (5.7); II - V and the guardians are [arch] around each one's idea.",
++    "about": "The keepers' framework (5.7): poise +1 a hit, +2 a finisher or the wave, +6 a parry (+8 a parried lunge), Lokum's shell 3 - 6 by its level, x1.45 with Agir Cekic Carki; it drains 1.5 a second after 2.5 s = 300 steps without poise damage; full poise: it kneels 2.4 s = 288 steps, takes x1.25 damage, does not attack, the bar empties; a phase change lasts 1.2 s = 144 (invulnerable), later phases' tells x0.85 (a phase's own tell_mult wins). [arch]: the gates (rise 0.5 s, sink 0.75 s, 4.5 m tall, 0.4 m wide; the wall stands from the rise's first step), the intro, the idle between attacks (rolled 30 - 72 steps), the defeat's 1 s, the idle turn (she 0.15 s behind it), the idle approach (a walker closes to 3 m), the floating keeper's climb 2 m/s, a lifted keeper's fall 9 m/s, the hit's flash. Read by Core/st_boss parse_keeper_framework. The keepers and guardians below (parse_keeper_defs): steps at 120 Hz; a beat's box -> box_to is the weapon's path over the active beat in the keeper's facing frame (x ahead of its centre, y up from its feet), their union the design's box; tells x the phase's tell_mult; V's tolls quicken every beat and speed (integer thousandths); toll_phase -1 = no tolls. 05:17 Golge Bekcisi is the design's (5.7); II - V and the guardians are [arch] around each one's idea. Play check of 2026-12-01 (builders 3 and 4, /tmp/play_check, PROGRESS 'Play check'): 05:17 Golge Bekcisi's health is 300, not the design's 20. At 20 a scripted competent player won in 9 - 20 s (one parried lunge's kneel, its combos and the sun-crescent waves its hits pay for, took 17 - 19 health) and a player who only presses the strike won in 7 - 8 s (her strikes meet every halberd slash: parries); at 300 the competent player wins in 67 - 74 s without losing her light (eight seeds) and the strike-only player loses in 25 - 33 s. II - V and the guardians are not measured yet.",
 +    "poise_per_hit": 1.0,
 +    "poise_per_finisher": 2.0,
 +    "poise_per_wave": 2.0,
@@ -556,7 +556,7 @@ index 0000000..f823b22
 +      "idea": "halberd",
 +      "chapter": 1,
 +      "name": ["05:17 Gölge Bekçisi", "05:17 Shadow Keeper"],
-+      "health": 20.0,
++      "health": 300.0,
 +      "poise": 10.0,
 +      "height": 3.7,
 +      "walk_speed": 1.6,
@@ -1716,10 +1716,10 @@ index 0000000..6ec3b43
 +}
 diff --git a/Sunturn/Source/Sunturn/Core/st_boss.cpp b/Sunturn/Source/Sunturn/Core/st_boss.cpp
 new file mode 100644
-index 0000000..c462c4e
+index 0000000..aad1eff
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Core/st_boss.cpp
-@@ -0,0 +1,2521 @@
+@@ -0,0 +1,2522 @@
 +// st_boss.cpp - the keepers and the memory guardians (see st_boss.h): the compiled data (equal to combat.json's
 +// "keeper_framework", "keepers" and "guardians": native/tests/test_boss.cpp proves it), the loaders, the fight (the
 +// framework of REWORK 5.7 and the ideas of the five keepers) and the view.
@@ -3082,9 +3082,10 @@ index 0000000..c462c4e
 +    // Generated from combat.json's "keepers" and "guardians" (keep the two equal: the native test says where they
 +    // differ).
 +    {
++        // health 300, not the design's 20: the play check of 2026-12-01 (combat.json keeper_framework.about)
 +        KeeperDef d = identity("golge_bekcisi", KeeperKind::Keeper, KeeperIdea::Halberd, 1,
 +                               "05:17 G\xC3\xB6lge Bek\xC3\xA7isi", "05:17 Shadow Keeper",
-+                               20.0f, 10.0f, 3.7f);
++                               300.0f, 10.0f, 3.7f);
 +        d.walk_speed = 1.6f;
 +        d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.2f), box4(-0.45f, 0.45f, 3.2f, 3.8f)};
 +        d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
