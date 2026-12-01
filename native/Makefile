@@ -262,6 +262,23 @@ combat-sandbox: $(BUILD)/st_combat_sandbox
 all: $(BUILD)/st_combat_sandbox
 test-all: $(BUILD)/st_combat_sandbox
 
+# The balance pass's play check (2026-12-01, docs/handoff/reports/gameplay__PROGRESS.md "Balance with the owner's
+# numbers"): reactive players (competent, naive, masher) for every keeper and guardian on the sandbox, each fight
+# written as a replayable sandbox script. Built with the gcc20 objects; not part of `make` or `make test`.
+#   make play-check && build/st_play_check golge_bekcisi competent 1 [--staff 1 --vessel 1] [--out fight.txt]
+#   sh sandbox/play_check.sh            (every keeper and guardian, both players, several seeds: the report's tables)
+PLAY_CHECK_OBJ := $(BUILD)/gcc20/sandbox_main/st_play_check.o
+$(PLAY_CHECK_OBJ): sandbox/st_play_check.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] sandbox/st_play_check"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(PLAY_CHECK_OBJ:.o=.d)
+$(BUILD)/st_play_check: $(gcc20_CORE_OBJ) $(gcc20_SANDBOX_OBJ) $(PLAY_CHECK_OBJ)
+	@echo "  LD  st_play_check"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+play-check: $(BUILD)/st_play_check
+.PHONY: play-check
+
 COMBAT_CONFIG := $(if $(CONFIG),$(CONFIG),gcc20)
 combat-test: $(BUILD)/$(COMBAT_CONFIG)/st_combat_tests
 	@echo "  RUN [$(COMBAT_CONFIG)] st_combat_tests"

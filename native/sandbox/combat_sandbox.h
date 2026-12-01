@@ -205,6 +205,8 @@ public:
     const st::FeedbackState& feedback() const { return fb_; }
     const st::Collision& collision() const { return col_; }
     bool dashing() const { return dash_left_ > 0; }
+    std::int32_t dash_left() const { return dash_left_; }   // the stand-in dash's steps still to come
+    std::int32_t dash_dir() const { return dash_dir_; }
     std::int32_t dash_cooldown_left() const { return dash_cooldown_left_; }
     const st::DashView& last_dash() const { return dash_view_; }
     // tests: write her state or the world before or between steps (a scenario's set-up)
