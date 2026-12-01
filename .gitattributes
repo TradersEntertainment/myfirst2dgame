@@ -1,1 +1,3 @@
 *.bat text eol=crlf
+# the combat prototype's patch must keep its LF line endings byte-exact (a CRLF copy does not apply cleanly)
+docs/handoff/wip/combat_prototype_pc.patch -text

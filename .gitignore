@@ -39,3 +39,5 @@ Sunturn/SourceAssets/**/*.fbm/
 # the owner's own copy of the game, put there by "Paketle.bat oyna" (what GUNDONDU.bat starts)
 /Oyun/
 /Oyun_eski/
+# the combat prototype's raw Tripo downloads (about 180 MB, 2026-12-01): never in git (docs/legal/GENERATIONS.md section 9)
+Sunturn/SourceAssets/meshes/tripo_enemies/_raw/
