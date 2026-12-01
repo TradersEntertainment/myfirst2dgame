@@ -1,0 +1,55 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_fx_dust_puff",
+  "set": "combatfx",
+  "category": "kit",
+  "tags": [
+    "combatfx",
+    "effect",
+    "dust"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_dust_puff.glb",
+  "fileBytes": 126496,
+  "glb_sha1": "7b9f249c6c5df551595f276eea3f93cf52b66ea7",
+  "bounds": {
+    "min": [
+      -0.3779,
+      0,
+      -0.1527
+    ],
+    "max": [
+      0.3776,
+      0.2474,
+      0.1538
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.7555,
+    0.2474,
+    0.3066
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3696,
+  "budget": 15000,
+  "materials": [
+    "opaque_dust"
+  ],
+  "textures": [],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_dust_puff.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "d5496761838efdfdafd57e5269540a7464291978",
+  "kit_version": "1.0",
+  "notes": "dust kicked along the ground (take-off, landing, a slam, a beetle's hop): a low bank of 22 soft lumps spreading both ways along x, 0.76 m long, 0.25 m high in its middle, thinning to small low lumps at its ends; smooth-shaded, flat underneath; origin on the floor at its middle. opaque_dust: lit, a pale dusty grey; the shell scales it outward and sinks it as it fades.",
+  "standin": false
+}

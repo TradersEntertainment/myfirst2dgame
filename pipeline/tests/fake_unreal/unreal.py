@@ -336,6 +336,16 @@ class MaterialInstanceBasePropertyOverrides(_Struct):
         return MaterialInstanceBasePropertyOverrides(**self._values)
 
 
+class MaterialParameterInfo(_Struct):   # facts: FMaterialParameterInfo (python MaterialParameterInfo) name VERIFIED
+    _UNAME = "MaterialParameterInfo"
+    _PROPS = {"name": _Name("None")}
+
+
+class ScalarParameterValue(_Struct):    # facts: FScalarParameterValue parameter_info / parameter_value VERIFIED
+    _UNAME = "ScalarParameterValue"
+    _PROPS = {"parameter_info": None, "parameter_value": 0.0}
+
+
 class MaterialStatistics(_Struct):  # facts: unreal.MaterialStatistics.num_pixel_shader_instructions VERIFIED
     _UNAME = "MaterialStatistics"
     _PROPS = {"num_pixel_shader_instructions": 0}
@@ -469,8 +479,11 @@ class MaterialInstanceConstant(_Asset):
     # imports only (one per glTF material); the package reaches the class with getattr for isinstance.
     _UNAME = "MaterialInstanceConstant"
     _CLASS = "MaterialInstanceConstant"
+    # The rework's effects: scalar_parameter_values (facts: UMaterialInstance::ScalarParameterValues VERIFIED, the
+    # overridden scalars Interchange set), where KHR_materials_emissive_strength arrives as EmissiveStrength (round 5).
     _PROPS = {"parent": None,
-              "base_property_overrides": MaterialInstanceBasePropertyOverrides}
+              "base_property_overrides": MaterialInstanceBasePropertyOverrides,
+              "scalar_parameter_values": list}
 
     def get_editor_property(self, name):
         value = _Asset.get_editor_property(self, name)
@@ -728,6 +741,11 @@ def _read_glb(path):
         return {"mesh_name": None, "slots": ["opaque"], "bmin": (-50.0, -50.0, 0.0),
                 "bmax": (50.0, 50.0, 100.0), "tris": 12, "images": 0}
     mats = [m.get("name") or "material%d" % i for i, m in enumerate(gltf.get("materials") or [])]
+    emissive = {}
+    for i, m in enumerate(gltf.get("materials") or []):
+        ext = (m.get("extensions") or {}).get("KHR_materials_emissive_strength")
+        if isinstance(ext, dict) and "emissiveStrength" in ext:
+            emissive[mats[i]] = float(ext["emissiveStrength"])
     slots, lo, hi, tris = [], [1e30] * 3, [-1e30] * 3, 0
     acc = gltf.get("accessors") or []
     meshes = gltf.get("meshes") or []
@@ -751,7 +769,7 @@ def _read_glb(path):
     images = gltf.get("images") or []
     return {"mesh_name": meshes[0].get("name") if meshes else None, "slots": slots or ["None"],
             "bmin": bmin, "bmax": bmax, "tris": tris, "images": len(images),
-            "image_names": [im.get("name") or "" for im in images]}
+            "image_names": [im.get("name") or "" for im in images], "emissive": emissive}
 
 
 def _is_skinned(path):
@@ -800,8 +818,11 @@ def _create_mesh_assets(filename, dest, strategy, override):
         name = ("MI_%s" % slot) if flat else slot
         bpo = MaterialInstanceBasePropertyOverrides(override_usage_flags=IMPORTED_OVERRIDE_USAGE_FLAGS,
                                                     usage_flags=IMPORTED_USAGE_FLAGS)
-        mi = _MaterialInstanceConstant(parent=parent, base_property_overrides=bpo)._place(
-            "%s/%s.%s" % (mat_dir, name, name))
+        # round 5: KHR_materials_emissive_strength arrives as the scalar EmissiveStrength on the instance
+        scalars = [ScalarParameterValue(parameter_info=MaterialParameterInfo(name=_Name("EmissiveStrength")),
+                                        parameter_value=info["emissive"][slot])] if slot in info.get("emissive", {}) else []
+        mi = _MaterialInstanceConstant(parent=parent, base_property_overrides=bpo,
+                                       scalar_parameter_values=scalars)._place("%s/%s.%s" % (mat_dir, name, name))
         mis.append(mi)
         created.append(mi._path)
     for i in range(info["images"]):

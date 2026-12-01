@@ -1,0 +1,67 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "fx",
+  "assetId": "pk_fx_sun_crescent",
+  "set": "combatfx",
+  "category": "fx",
+  "tags": [
+    "combatfx",
+    "effect",
+    "light",
+    "wave"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_sun_crescent.glb",
+  "fileBytes": 95832,
+  "glb_sha1": "57d70297a80e7b0dee5b616f46025ef0cbcede8a",
+  "bounds": {
+    "min": [
+      -0.44,
+      -0.6,
+      -0.094
+    ],
+    "max": [
+      0.18,
+      0.6,
+      0.0225
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.62,
+    1.2,
+    0.1165
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2560,
+  "budget": 8000,
+  "materials": [
+    "emit_wave"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_sun_crescent_light",
+      "mime": "image/png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 15902
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_sun_crescent.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "b9af36059694759941736d3eeeaff90f26dab7e4",
+  "kit_version": "1.0",
+  "notes": "her sun-crescent wave (REWORK §5.1): a full crescent of light 1.20 m tall, 0.36 m across at its middle, its convex edge toward +x (the way it travels at 16 m/s), sharp tips at x -0.44; a lens up to 11 cm thick, bowed 5 cm toward the camera. Origin: the middle of its width at mid-height. emit_wave: a bright leading rim, a warm body, tongues trailing at the inner edge, dimmer tips; sun gold, 5.5 nits as authored.",
+  "standin": false,
+  "uv": "u from the lower tip (0) to the upper tip (1); v from the leading (outer, +x) edge (0) to the trailing (inner) edge (1), on both faces"
+}

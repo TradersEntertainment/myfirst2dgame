@@ -1,0 +1,78 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_weight_plate",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "plate",
+    "brass",
+    "lokum",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_weight_plate.glb",
+  "fileBytes": 183200,
+  "glb_sha1": "f24d22ba341a1f6116b3580db500ed5c5ae703b4",
+  "bounds": {
+    "min": [
+      -0.6,
+      0,
+      -0.6
+    ],
+    "max": [
+      0.6,
+      0.079,
+      0.6
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.2,
+    0.079,
+    1.2
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3280,
+  "budget": 15000,
+  "materials": [
+    "opaque_brass",
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_weight_plate_brass",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 19516
+    },
+    {
+      "name": "pk_prop_weight_plate_iron",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 3282
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/props/pk_prop_weight_plate.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "682c2ba74cff7f93d7633b9b34d0389e16b8e260",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). Lokum's weight plate (REWORK §9): a round brass plate 1.03 m across engraved like a dial (two rings, twelve hour ticks, a boss), recessed 1.5 cm in an iron frame 1.2 m across and 7 cm high with eight bolts; origin on the floor at its middle.",
+  "standin": true,
+  "press": "the plate sinks 4 cm under Lokum (the shell moves the whole asset down)"
+}

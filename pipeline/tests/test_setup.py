@@ -195,7 +195,10 @@ class SetupTestBase(unittest.TestCase):
             pkg, obj = name.split(".")
             self.assertEqual(pkg, obj)
             root = ("/Game/Sunturn/Gen/Backdrops/" if aid.startswith("bkd_") else
-                    ("/Game/Sunturn/Gen/Kit/" if aid.startswith("pk_") else "/Game/Sunturn/Gen/Meshes/"))
+                    "/Game/Sunturn/Gen/CombatFx/" if aid.startswith("pk_fx_") else
+                    "/Game/Sunturn/Gen/Props/" if aid.startswith("pk_prop_") else
+                    "/Game/Sunturn/Gen/Foes/" if aid.startswith("pk_foe_") or aid.startswith("pk_keeper") else
+                    "/Game/Sunturn/Gen/Kit/" if aid.startswith("pk_") else "/Game/Sunturn/Gen/Meshes/")
             self.assertTrue(e["path"].startswith(root + "%s/" % aid))
         for aid, e in m["audio"].items():
             self.assertEqual(set(e), {"path"})
@@ -1336,6 +1339,142 @@ class BlockingRunTests(KitPieceTests):
         self.assertEqual(self._last_line(), (0, 0))
         SIM.run_until_idle()
         self.assertEqual(self.summary()[2], 0)
+
+
+class ReworkSetTests(SetupTestBase):
+    """The rework of 1 December (REWORK_2026_12 section 16): the combat effects (SourceAssets/meshes/combatfx, pk_fx_*)
+    import into Gen/CombatFx and the props (SourceAssets/meshes/props, pk_prop_*) into Gen/Props, one folder per asset,
+    both under the cooked Gen (only Gen/Meshes and Gen/Exp are never cooked), with the glTF importer's own materials;
+    one log line per asset names its textures and slots, an emit_* slot with the EmissiveStrength it arrived with."""
+
+    MESHES = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes")
+    FX = ("pk_fx_slash_arc", "pk_fx_smoke_orb", "pk_fx_saw_wheel")     # one light, one light + lit, one lit
+    PROPS = ("pk_prop_crate", "pk_prop_pogo_bulb")
+
+    def _add(self, set_name, ids):
+        src = os.path.join(self.MESHES, set_name)
+        dst = self.path("SourceAssets", "meshes", set_name)
+        os.makedirs(dst, exist_ok=True)
+        for aid in ids:
+            self.assertTrue(os.path.isfile(os.path.join(src, aid + ".glb")),
+                            "%s.glb is not in the repository (python -m cozykit.fxprops)" % aid)
+            shutil.copyfile(os.path.join(src, aid + ".glb"), os.path.join(dst, aid + ".glb"))
+
+    def test_roots_by_set(self):
+        cfg = self.cfg
+        self.assertEqual(cfg.mesh_root_for("combatfx"), "/Game/Sunturn/Gen/CombatFx")
+        self.assertEqual(cfg.mesh_root_for("props"), "/Game/Sunturn/Gen/Props")
+        self.assertEqual(cfg.mesh_root_for("foes"), "/Game/Sunturn/Gen/Foes")
+        self.assertEqual(cfg.mesh_root_for("kit"), "/Game/Sunturn/Gen/Kit")
+        self.assertEqual(cfg.mesh_root_for("bkd"), "/Game/Sunturn/Gen/Backdrops")
+        self.assertEqual(cfg.mesh_root_for("cal"), "/Game/Sunturn/Gen/Meshes")
+        self.assertEqual(cfg.mesh_root_for("tripo_foes"), "/Game/Sunturn/Gen/Meshes")
+        roots = cfg.mesh_roots()
+        self.assertEqual(roots[0], cfg.MESH_ROOT)
+        self.assertEqual(len(set(roots)), len(roots))
+        for root in roots:
+            self.assertTrue(root.startswith(cfg.GEN_ROOT + "/"))
+
+    def test_both_roots_are_cooked(self):
+        """Gen is always cooked; the new roots must not fall under a folder that is never cooked."""
+        with io.open(os.path.join(REPO, "Sunturn", "Config", "DefaultGame.ini"), encoding="utf-8") as fh:
+            ini = fh.read()
+        always = re.findall(r'^\+DirectoriesToAlwaysCook=\(Path="([^"]+)"\)', ini, re.M)
+        never = re.findall(r'^\+DirectoriesToNeverCook=\(Path="([^"]+)"\)', ini, re.M)
+        for root in (self.cfg.COMBATFX_ROOT, self.cfg.PROPS_ROOT, self.cfg.FOES_ROOT):
+            self.assertTrue(any(root == a or root.startswith(a + "/") for a in always), (root, always))
+            self.assertFalse(any(root == n or root.startswith(n + "/") for n in never), (root, never))
+        self.assertIn(self.cfg.MESH_ROOT, never)      # the default import folder never ships
+
+    def test_effects_and_props_import_into_their_roots(self):
+        self._add("combatfx", self.FX)
+        self._add("props", self.PROPS)
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertEqual(self.summary()[2], 0)
+        log = self.log_text()
+        for aid in self.FX:
+            self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/CombatFx/%s/" % aid))
+            self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+            self.assertRegex(log, r"combatfx %s: \d+ textures \(.*\), materials " % aid)
+        for aid in self.PROPS:
+            self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Props/%s/" % aid))
+            self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+            self.assertRegex(log, r"props %s: \d+ textures \(.*\), materials " % aid)
+        for cal in self.mesh_ids:
+            self.assertTrue(m["meshes"][cal]["path"].startswith("/Game/Sunturn/Gen/Meshes/%s/" % cal))
+        # the slots arrive as authored; an emit_* slot keeps the nits the file carries (EmissiveStrength)
+        self.assertEqual(m["meshes"]["pk_fx_slash_arc"]["slots"], ["emit_slash"])
+        self.assertEqual(m["meshes"]["pk_fx_smoke_orb"]["slots"], ["opaque_smoke", "emit_core"])
+        self.assertEqual(m["meshes"]["pk_prop_crate"]["slots"], ["opaque_wood", "opaque_iron"])
+        self.assertRegex(log, r"combatfx pk_fx_slash_arc: 1 textures \(pk_fx_slash_arc_light\), materials emit_slash "
+                              r"\(parent \S+, emissive, EmissiveStrength \d+\.\d\)")
+        self.assertRegex(log, r"combatfx pk_fx_smoke_orb: .*materials opaque_smoke \(parent \S+\), emit_core "
+                              r"\(parent \S+, emissive, EmissiveStrength 2\.5\)")
+        self.assertRegex(log, r"props pk_prop_pogo_bulb: .*emit_bulb \(parent \S+, emissive, EmissiveStrength 5\.0\)")
+        self.assertNotRegex(log, r"combatfx pk_fx_saw_wheel: .*emissive")
+        # bounds: the saw wheel stands 1.4 m across the tooth tips, its axle at the origin (UE cm, x and z)
+        b = m["meshes"]["pk_fx_saw_wheel"]["bounds_cm"]
+        self.assertAlmostEqual(b[3] - b[0], 140.0, delta=1.0)
+        self.assertAlmostEqual(b[5] - b[2], 140.0, delta=1.0)
+        # a second run imports nothing (incremental like every set)
+        self.run_setup()
+        self.assertEqual(self.summary(), (0, 0, 0))
+
+    def test_blocking_run_routes_the_sets_too(self):
+        self._add("combatfx", ("pk_fx_shock_ring",))
+        self._add("props", ("pk_prop_arena_gate",))
+        runner = importlib.import_module("sunturn_setup.runner")
+        orig = runner._sleep
+        runner._sleep = lambda _s: None
+        try:
+            self.assertEqual(self.pkg.run_blocking(), 0)
+        finally:
+            runner._sleep = orig
+        m = self.manifest()
+        self.assertValidManifest(m)
+        self.assertTrue(m["meshes"]["pk_fx_shock_ring"]["path"].startswith("/Game/Sunturn/Gen/CombatFx/pk_fx_shock_ring/"))
+        self.assertTrue(m["meshes"]["pk_prop_arena_gate"]["path"].startswith("/Game/Sunturn/Gen/Props/pk_prop_arena_gate/"))
+
+    def test_a_cut_part_imports_into_foes(self):
+        """The parts splitter's output (set foes: pk_foe_<kind>_<part>, pk_keeper<n>_<part>) goes to Gen/Foes, cooked."""
+        sys.path.insert(0, os.path.join(REPO, "pipeline"))
+        try:
+            from cozykit import parts
+        finally:
+            sys.path.remove(os.path.join(REPO, "pipeline"))
+        work = os.path.join(self.tmp, "cut")
+        os.makedirs(work)
+        src = os.path.join(work, "synthetic_moth.glb")
+        with open(src, "wb") as fh:
+            fh.write(parts.synthetic_moth())
+        ids, errors = parts.split(src, parts.load_spec("moth"), None, work, {"wing_root": 0.115}, preview=False,
+                                  catalog=False, log=lambda *_a: None)
+        self.assertEqual(errors, [])
+        dst = self.path("SourceAssets", "meshes", "foes")
+        os.makedirs(dst)
+        for aid in ids:
+            shutil.copyfile(os.path.join(work, "Sunturn", "SourceAssets", "meshes", "foes", aid + ".glb"),
+                            os.path.join(dst, aid + ".glb"))
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        for aid in ids:
+            self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/Foes/%s/" % aid))
+            self.assertRegex(self.log_text(), r"foes %s: \d+ textures" % aid)
+        self.assertEqual(m["meshes"]["pk_foe_moth_body"]["slots"], ["opaque_body", "opaque_wing"])
+
+    def test_manifest_check_knows_the_new_roots(self):
+        man = importlib.import_module("sunturn_setup.manifest")
+        good = {"version": 1, "engine_version": "5.8.4", "generated_at": "2026-12-01T12:00:00+00:00",
+                "meshes": {"pk_fx_ember": {"path": "/Game/Sunturn/Gen/CombatFx/pk_fx_ember/pk_fx_ember.pk_fx_ember",
+                                           "slots": ["opaque_coal", "emit_ember"], "bounds_cm": [0, 0, 0, 1, 1, 1]},
+                           "pk_prop_barrel": {"path": "/Game/Sunturn/Gen/Props/pk_prop_barrel/pk_prop_barrel.pk_prop_barrel",
+                                              "slots": ["opaque_wood", "opaque_iron"], "bounds_cm": [0, 0, 0, 1, 1, 1]}},
+                "audio": {}, "enhancements": {}, "errors": []}
+        self.assertEqual(man.validate(good), [])
+        bad = json.loads(json.dumps(good))
+        bad["meshes"]["pk_fx_ember"]["path"] = "/Game/Sunturn/Gen/Elsewhere/pk_fx_ember/pk_fx_ember.pk_fx_ember"
+        self.assertEqual(len(man.validate(bad)), 1)
 
 
 class BodyTests(SetupTestBase):

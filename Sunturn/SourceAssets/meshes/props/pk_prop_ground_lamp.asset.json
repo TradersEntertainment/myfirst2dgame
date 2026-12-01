@@ -1,0 +1,88 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_ground_lamp",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "lamp",
+    "ground_lamp",
+    "iron",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_ground_lamp.glb",
+  "fileBytes": 90080,
+  "glb_sha1": "b147d837665cb85afe865f06958101479d78c83c",
+  "bounds": {
+    "min": [
+      -0.17,
+      0,
+      -0.17
+    ],
+    "max": [
+      0.17,
+      0.7859,
+      0.17
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.34,
+    0.7859,
+    0.34
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1812,
+  "budget": 15000,
+  "materials": [
+    "opaque_iron",
+    "opaque_brass"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_ground_lamp_iron",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 3104
+    },
+    {
+      "name": "pk_prop_ground_lamp_brass",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 5654
+    }
+  ],
+  "sockets": {
+    "light_port": {
+      "pos": [
+        0,
+        0.45,
+        0
+      ],
+      "color": "#ffb05a",
+      "cd": 15,
+      "radius": 4
+    }
+  },
+  "preview": "previews/assets/props/pk_prop_ground_lamp.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "9922e1f68c35b5a697b44b36327bae7a4041fb47",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). A ground lamp (REWORK §15.13: a lamp kind of the combat chapters, lit by a strike, a pogo or Lokum's shell): an iron foot and post, a brass burner cup whose PORT (the flame's place, the strike point) is 0.45 m above the floor, a cage of six iron ribs round it under a cap with a brass ring; origin on the floor at its middle. No flame in the mesh: the shell draws it (a glow quad and its light) at the light_port socket, which lights the cage.",
+  "standin": true
+}

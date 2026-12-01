@@ -1,0 +1,103 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "fx",
+  "assetId": "pk_prop_pogo_bulb",
+  "set": "props",
+  "category": "fx",
+  "tags": [
+    "props",
+    "lamp",
+    "pogo",
+    "brass",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_pogo_bulb.glb",
+  "fileBytes": 221700,
+  "glb_sha1": "6b5ed9a3ee102360bff7427a7259165dded7dcd3",
+  "bounds": {
+    "min": [
+      -0.1104,
+      -1.413,
+      -0.0957
+    ],
+    "max": [
+      0.1104,
+      0.014,
+      0.0957
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2208,
+    1.427,
+    0.1914
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 4976,
+  "budget": 8000,
+  "materials": [
+    "opaque_brass",
+    "emit_bulb"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_pogo_bulb_brass",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 5717
+    },
+    {
+      "name": "pk_prop_pogo_bulb_light",
+      "mime": "image/png",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 1079
+    }
+  ],
+  "sockets": {
+    "hang": {
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    "light_bulb": {
+      "pos": [
+        0,
+        -1.2,
+        0
+      ],
+      "color": "#ffb060",
+      "cd": 12,
+      "radius": 5
+    }
+  },
+  "preview": "previews/assets/props/pk_prop_pogo_bulb.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "ed8cc426bbe746ff484bf2490090bfd73dbf3b91",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). A hanging lamp bulb to pogo on (REWORK §5.3, §10): a pear of glowing glass in a six-ribbed brass cage under a cap and over a finial, on a 1 m brass chain of 16 links from a hang ring; origin at the hang point (y 0, the chain hangs down; the bulb's middle at y -1.20). opaque_brass: lit; emit_bulb: warm amber, 4 nits as authored (its glass brightest across the middle); light socket at the bulb.",
+  "standin": true,
+  "pivot": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "note": "the hang point: it swings about it"
+  }
+}

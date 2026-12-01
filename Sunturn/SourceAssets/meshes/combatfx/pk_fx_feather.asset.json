@@ -1,0 +1,67 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_fx_feather",
+  "set": "combatfx",
+  "category": "kit",
+  "tags": [
+    "combatfx",
+    "projectile",
+    "feather",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_feather.glb",
+  "fileBytes": 124204,
+  "glb_sha1": "804d283f7f812930601a7051a9813b7561c500c6",
+  "bounds": {
+    "min": [
+      -0.2259,
+      -0.034,
+      -0.0112
+    ],
+    "max": [
+      0.2252,
+      0.052,
+      0.0182
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4511,
+    0.086,
+    0.0294
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3612,
+  "budget": 15000,
+  "materials": [
+    "opaque_soot",
+    "opaque_quill"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_feather_vane",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 7205
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_feather.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "96d5d4241cd9b7f94b1dfc6e1eca80ea78c529d9",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). The smoke crow's feather (REWORK §5.6): 0.45 m from quill (-x) to tip (+x), a ragged soot vane (wider behind, torn back to the shaft in places, barbs slanting toward the tip), the shaft tapering; a thin two-faced sheet curled 1 cm toward the camera, bowed 2 cm; origin at its middle; it flies tip first.",
+  "standin": true
+}

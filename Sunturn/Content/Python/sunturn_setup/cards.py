@@ -103,6 +103,36 @@ def after_kit_import(asset_id, folder):
     _kit_data_textures(asset_id, tex)
 
 
+def after_rework_import(asset_id, folder, set_name):
+    """The rework's sets (combatfx in Gen/CombatFx, props in Gen/Props, the foes' and keepers' parts in Gen/Foes): one
+    log line per asset after its import, the kit's reading (its textures, each slot's material with its parent), each
+    emit_* slot marked as emissive with the EmissiveStrength it arrived with (the shell sets EmissiveFactor and
+    EmissiveStrength per slot):
+
+        combatfx pk_fx_slash_arc: 1 textures (...), materials emit_slash (parent ..., emissive, EmissiveStrength 8.0)
+        props pk_prop_crate: 2 textures (...), materials opaque_wood (parent ...), opaque_iron (parent ...)
+    """
+    mesh_path, tex, _mis = _parts(folder)
+    mesh = load(mesh_path) if mesh_path else None
+    mats = []
+    for sm in _slot_materials(mesh) if mesh is not None else []:
+        mi = getp(sm, "material_interface", default=None, quiet=True)
+        parent = getp(mi, "parent", default=None, quiet=True) if mi is not None else None
+        slot = to_str(getp(sm, "material_slot_name", default="", quiet=True))
+        extra = ""
+        if slot.startswith("emit_"):
+            nits = None
+            for p in (getp(mi, "scalar_parameter_values", default=None, quiet=True) or []) if mi is not None else []:
+                info = getp(p, "parameter_info", default=None, quiet=True)
+                if info is not None and to_str(getp(info, "name", default="", quiet=True)) == "EmissiveStrength":
+                    nits = getp(p, "parameter_value", default=None, quiet=True)
+            extra = ", emissive, EmissiveStrength %s" % ("?" if nits is None else ("%.1f" % float(nits)))
+        mats.append("%s (parent %s%s)" % (slot, path_of(parent) or "?", extra))
+    LOG.info("%s %s: %d textures (%s), materials %s"
+             % (set_name, asset_id, len(tex), ", ".join(p.rsplit("/", 1)[-1] for p in tex) or "none",
+                ", ".join(mats) or "?"))
+
+
 def _short(value):
     """An enum or a value as its member name ("TextureCompressionSettings.TC_NORMALMAP" and
     "<TextureCompressionSettings.TC_NORMALMAP: 1>" -> "TC_NORMALMAP")."""

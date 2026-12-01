@@ -1,0 +1,16 @@
+{
+  "name": "fx",
+  "about": "The rework's effects that glow and the glowing props (cozykit/fxprops.py; REWORK_2026_12 section 12, 16): EMISSIVE, close to unlit. An emit_<use> slot (emit_slash, emit_wave, emit_ring, emit_ember, emit_core, emit_bulb) is base colour near black, rough, single-sided OPAQUE, emissive = an emissive picture (grey: the light's shape, painted by code) x emissiveFactor (its colour) x KHR_materials_emissive_strength (nits), which Interchange brings in as the EmissiveFactor and EmissiveStrength parameters the shell already sets per slot (SunturnScenery ApplySlotEmission: the staff level's tint, a fade over the effect's life). Beside it at most one lit opaque slot (smoke, coal, brass: a painted base colour or a factor, metallic and roughness factors; no normal or ORM maps). No photographs. Pictures 512 px at most; every file under 8 MB.",
+  "max_slots": 2,
+  "budgets": {"fx": 8000},
+  "tex_max_px": 512,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "allow", "metallicRoughnessTexture": "error",
+    "normalTexture": "error", "occlusionTexture": "error"
+  },
+  "opaque_base_formats": ["jpeg", "png"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 1024,
+  "size_hard_kb": 8192,
+  "allowed_extensions": ["KHR_materials_emissive_strength"]
+}

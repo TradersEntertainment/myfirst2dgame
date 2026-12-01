@@ -1,0 +1,83 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_gear_platform",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "platform",
+    "gear",
+    "brass",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_gear_platform.glb",
+  "fileBytes": 299728,
+  "glb_sha1": "13f89a1c0865ce0d17079ad502e433158bc410eb",
+  "bounds": {
+    "min": [
+      -1.1921,
+      -0.3,
+      -1.1921
+    ],
+    "max": [
+      1.1921,
+      0.024,
+      1.1921
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    2.3843,
+    0.324,
+    2.3843
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 5664,
+  "budget": 15000,
+  "materials": [
+    "opaque_brass",
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_gear_platform_brass",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 20265
+    },
+    {
+      "name": "pk_prop_gear_platform_iron",
+      "mime": "image/jpeg",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 1174
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/props/pk_prop_gear_platform.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "8e7db5c03f87b4966b14d44354e60141b541ba5d",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). A turning gear platform (REWORK §10, §11): a brass gear lying flat, 2.4 m across its 16 teeth (root 2.08 m), 0.30 m thick, its top edge chamfered, a raised hub ring with eight bolts, eight iron ribs 8 mm high and an engraved ring on the walked top; origin at the middle of the TOP face (she stands at y 0); it turns about y.",
+  "standin": true,
+  "top": 0.0,
+  "turn_axis": [
+    0,
+    1,
+    0
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_crate",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "breakable",
+    "wood",
+    "crate",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_crate.glb",
+  "fileBytes": 203096,
+  "glb_sha1": "b1e8d0b3fba82e9b8a0122e59324b426eeae7fa2",
+  "bounds": {
+    "min": [
+      -0.386,
+      -0.006,
+      -0.386
+    ],
+    "max": [
+      0.386,
+      0.756,
+      0.386
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.772,
+    0.762,
+    0.772
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 2284,
+  "budget": 15000,
+  "materials": [
+    "opaque_wood",
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_crate_wood",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 29260
+    },
+    {
+      "name": "pk_prop_crate_iron",
+      "mime": "image/jpeg",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 1172
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/props/pk_prop_crate.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "eb62a529bbb53bc92ec0f9590986df627fa08298",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). A breakable crate (REWORK §8.1, §11): 0.75 m, weathered silvered planks, battens on its twelve edges, a diagonal brace on each side, folded iron brackets nailed over its eight corners; origin on the floor at its middle.",
+  "standin": true
+}

@@ -1,0 +1,77 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_prop_barrel",
+  "set": "props",
+  "category": "kit",
+  "tags": [
+    "props",
+    "breakable",
+    "wood",
+    "barrel",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_prop_barrel.glb",
+  "fileBytes": 107040,
+  "glb_sha1": "5318a995e6b7a41ab5edf1be797397a3fc6ebfad",
+  "bounds": {
+    "min": [
+      -0.29,
+      0,
+      -0.29
+    ],
+    "max": [
+      0.29,
+      0.86,
+      0.29
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.58,
+    0.86,
+    0.58
+  ],
+  "origin": "ground",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 1640,
+  "budget": 15000,
+  "materials": [
+    "opaque_wood",
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "pk_prop_barrel_wood",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 27524
+    },
+    {
+      "name": "pk_prop_barrel_iron",
+      "mime": "image/jpeg",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 1199
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/props/pk_prop_barrel.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "94e05b4e32743e3bca3fb2ede0ebb2f2d59d9198",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). A breakable barrel (REWORK §8.1, §11): 0.86 m high, 0.58 m across its belly, 20 weathered staves (flat across, curved along), four iron hoops, a head sunk 3 cm inside its chime; origin on the floor at its middle.",
+  "standin": true
+}

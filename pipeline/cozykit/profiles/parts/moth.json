@@ -1,0 +1,36 @@
+{
+  "format": "cozykit-parts/1",
+  "kind": "moth",
+  "about": "the ash moth, Kül Güvesi (REWORK_2026_12 section 5.6: wings beat at 10 Hz, they fold for the dive)",
+  "id": "pk_foe_moth_{part}",
+  "set": "foes",
+  "category": "creature",
+  "source": "pk_enemy_moth: generated on the owner's PC on 2026-12-01 (Tripo, 55-60k triangles, 'broad wings spread flat, symmetrical, neutral pose'), imported there into /Game/Sunturn/Gen/TripoEnemies; fitted by cozykit.ingest before the cut (about 0.8 m across its wings in the game, REWORK 3.4: the common foes 0.80 x)",
+  "frame": "the model as fitted by cozykit.ingest with a yaw that turns its head to +x: scene metres S (+x right, +y up, +z into the screen), its head toward +x, its left side toward +z (away from the camera), the wings spread toward +z and -z, origin on the ground under its footprint's middle",
+  "units": "bounds",
+  "params": {
+    "wing_root": 0.07,
+    "wing_pivot_x": 0.55,
+    "wing_pivot_y": 0.60,
+    "body_pivot_y": 0.50
+  },
+  "param_notes": {
+    "wing_root": "how far either side of the middle (a fraction of the whole span in z) the wings begin: the body's half width. FIT: look at the exploded preview; no wing triangle may stay on the body, no body triangle may ride on a wing",
+    "wing_pivot_x": "where along the creature (x: 0 its tail end, 1 its head end) the wing roots are hinged: the thorax",
+    "wing_pivot_y": "the hinge's height (y: 0 its lowest point, 1 its highest)",
+    "body_pivot_y": "the body's own pivot height (it bobs and pitches about it)"
+  },
+  "parts": [
+    {"name": "wing_l", "about": "the left wing (toward +z)",
+     "region": [[{"slab": {"axis": "z", "min": "0.5 + wing_root"}}]],
+     "pivot": ["wing_pivot_x", "wing_pivot_y", "0.5 + wing_root"], "axis": [1, 0, 0],
+     "positive": "raises the wing (the upstroke; the beat swings it about 60 degrees each way at 10 Hz)"},
+    {"name": "wing_r", "about": "the right wing (toward -z, the camera's side)",
+     "region": [[{"slab": {"axis": "z", "max": "0.5 - wing_root"}}]],
+     "pivot": ["wing_pivot_x", "wing_pivot_y", "0.5 - wing_root"], "axis": [-1, 0, 0],
+     "positive": "raises the wing (the upstroke)"},
+    {"name": "body", "about": "the body with its head, legs and feelers", "region": "rest",
+     "pivot": [0.5, "body_pivot_y", 0.5], "axis": [0, 0, -1],
+     "positive": "pitches the head up"}
+  ]
+}

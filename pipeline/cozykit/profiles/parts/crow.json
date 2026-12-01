@@ -1,0 +1,46 @@
+{
+  "format": "cozykit-parts/1",
+  "kind": "crow",
+  "about": "the smoke crow, Duman Kargası (REWORK_2026_12 section 5.6: it glides, spreads its wings for the feathers, tucks them to dive, caws)",
+  "id": "pk_foe_crow_{part}",
+  "set": "foes",
+  "category": "creature",
+  "source": "pk_enemy_crow: generated on the owner's PC on 2026-12-01 (Tripo, 55-60k triangles, 'wings spread wide in a glide, symmetrical'), imported there into /Game/Sunturn/Gen/TripoEnemies; fitted by cozykit.ingest before the cut (about 1.2 m across its wings in the game)",
+  "frame": "the model as fitted by cozykit.ingest with a yaw that turns its head to +x: scene metres S (+x right, +y up, +z into the screen), its beak toward +x, its left side toward +z (away from the camera), the wings spread toward +z and -z, origin on the ground under its footprint's middle",
+  "units": "bounds",
+  "params": {
+    "wing_root": 0.06,
+    "wing_pivot_x": 0.55,
+    "wing_pivot_y": 0.60,
+    "head_x": 0.80,
+    "head_half": 0.08,
+    "neck_y": 0.55,
+    "body_pivot_y": 0.50
+  },
+  "param_notes": {
+    "wing_root": "how far either side of the middle (a fraction of the span in z) the wings begin: the body's half width at the shoulders",
+    "wing_pivot_x": "the wings' hinge along x (the shoulders; x: 0 the tail's end, 1 the beak's tip)",
+    "wing_pivot_y": "the wings' hinge height (y: 0 its lowest point, 1 its highest)",
+    "head_x": "ahead of this the head (with the beak) is cut off at the neck",
+    "head_half": "the head's half width either side of the middle (the wings' leading edges beside it stay on the wings)",
+    "neck_y": "the neck's hinge height",
+    "body_pivot_y": "the body's own pivot height (the glide's bank and the dive's tuck turn about it)"
+  },
+  "parts": [
+    {"name": "wing_l", "about": "the left wing (toward +z)",
+     "region": [[{"slab": {"axis": "z", "min": "0.5 + wing_root"}}]],
+     "pivot": ["wing_pivot_x", "wing_pivot_y", "0.5 + wing_root"], "axis": [1, 0, 0],
+     "positive": "raises the wing (a beat's upstroke); folding for the dive is a turn about y toward the tail"},
+    {"name": "wing_r", "about": "the right wing (toward -z, the camera's side)",
+     "region": [[{"slab": {"axis": "z", "max": "0.5 - wing_root"}}]],
+     "pivot": ["wing_pivot_x", "wing_pivot_y", "0.5 - wing_root"], "axis": [-1, 0, 0],
+     "positive": "raises the wing (a beat's upstroke)"},
+    {"name": "head", "about": "the head and beak, cut at the neck",
+     "region": [[{"slab": {"axis": "x", "min": "head_x"}}, {"slab": {"axis": "z", "min": "0.5 - head_half", "max": "0.5 + head_half"}}]],
+     "pivot": ["head_x", "neck_y", 0.5], "axis": [0, 0, -1],
+     "positive": "raises the beak (the caw)"},
+    {"name": "body", "about": "the body and tail", "region": "rest",
+     "pivot": [0.5, "body_pivot_y", 0.5], "axis": [0, 0, -1],
+     "positive": "pitches the beak up (a climb); negative is the dive"}
+  ]
+}
