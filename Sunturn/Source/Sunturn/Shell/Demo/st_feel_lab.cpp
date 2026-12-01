@@ -49,8 +49,8 @@
 //                   A plain post: bar and port only (no crown, no sign arm)
 //   x 69.35         bollard 4
 //   x 70.5          post 6, unlit; a plain post like post 5
-//   x 70.0, G+5.25  the high bell (finding 25: the grin): out of every ordinary arc on the strip; a perfect
-//                   plant on post 5's bar (feet G+2.75) rises into its reach. Posts 5 and 6 are plain so no
+//   x 70.0, G+4.97  the high bell (finding 25: the grin): out of every ordinary arc on the strip; a perfect
+//                   plant on post 5's bar (feet G+2.75) rises into its reach (G+5.25 until the rework's 0.78 shoulder). Posts 5 and 6 are plain so no
 //                   ordinary bar -> bracket -> crown staircase climbs near it (an ordinary bracket bounce
 //                   reaches G+3.1, a crown G+3.6). test_feel_b's zone2_layout springs her ordinary off every
 //                   plantable point with every exit speed, air input and sweep timing (real hitches): the
@@ -756,7 +756,11 @@ void build_zone2_world(Strip& s) {
     st::add_lamp_post(w, "post_5", 67.2f, g, lamp(false, -1, 0u, 5 * 60, 9 * 60), st::plain_lamp_post());
     st::add_bollard(w, "bollard_4", 69.35f, g);
     st::add_lamp_post(w, "post_6", 70.5f, g, lamp(false, -1, 0u, -1, -1), st::plain_lamp_post());
-    st::add_bell(w, "high_bell", st::Vec2{70.0f, g + 5.25f});
+    // the rework (ruling 3, REWORK_2026_12.md 15.3): her sweep's shoulder is 1.076 m now (0.78 x), the radii kept, so the
+    // bell hangs 0.28 m lower than pass J's G+5.25: measured with zone2_layout's own springs, G+5.03 .. G+4.91 keep both
+    // halves of finding 25 (no ordinary spring, hitch or sweep brings it into the arc; a perfect one off post 5's bar
+    // rings it, 35 of 50), so G+4.97 sits in the middle of that window
+    st::add_bell(w, "high_bell", st::Vec2{70.0f, g + 4.97f});
     st::add_sign(w, "sign_1", st::Vec2{72.2f, g + 2.15f});
     st::add_sign(w, "sign_2", st::Vec2{73.7f, g + 1.95f});
     // Pass M (stage M-1): iron beyond the posts, so that one breath can reach sixteen different things (ACTION
@@ -4714,9 +4718,11 @@ void FeelLab::overlay_lines(std::vector<std::string>& state, std::vector<std::st
     state.push_back(s);
     // The blind choice is named only here, behind F1 (the director's decision 2).
     s = "k\xC3\xB6r se\xC3\xA7im / blind choice: ";
-    s += runup_choice_ == 1 ? "run-up 1 (0.09 s)" : (runup_choice_ == 2 ? "run-up 2 (0.12 s)" : "run-up -");
+    // the rework's presets (feel.json: run-up 0.04 / 0.065 s; the same 2.4 m jump with its apex on step 32 / 36 / 40)
+    s += runup_choice_ == 1 ? "run-up 1 (0.04 s)" : (runup_choice_ == 2 ? "run-up 2 (0.065 s)" : "run-up -");
     s += " \xC2\xB7 ";
-    s += length_choice_ == 3 ? "length 3 (2.1 m)" : (length_choice_ == 4 ? "length 4 (2.4 m)" : (length_choice_ == 5 ? "length 5 (2.7 m)" : "length -"));
+    s += length_choice_ == 3 ? "length 3 (apex step 32)"
+                             : (length_choice_ == 4 ? "length 4 (apex step 36)" : (length_choice_ == 5 ? "length 5 (apex step 40)" : "length -"));
     s += "  [" + (preset_.empty() ? std::string("-") : preset_) + "]";
     state.push_back(s);
     s = "kamera / camera ";
@@ -5262,6 +5268,14 @@ std::string lab_event_text(const LabEvent& le) {
         case st::BodyEventKind::MantleEnded:
             s += e.detail == 1 ? " (jump-cancelled)" : (e.detail == 2 ? " (off an edge)" : "");
             break;
+        case st::BodyEventKind::Dashed:   // the rework's dash (ruling 6): where it began and its speed
+            s += e.detail == 1 ? " in the air " : " on the ground ";
+            put_fixed(s, e.speed, 2);
+            s += " m/s";
+            break;
+        case st::BodyEventKind::DashEnded:
+            s += e.detail == 1 ? " (a wall)" : (e.detail == 2 ? " (cut short)" : "");
+            break;
         default:
             break;
     }
@@ -5374,15 +5388,15 @@ void append_measures(std::string& out, const LabMeasures& m) {
     out += ", retunes (keys 1-5, F5) ";
     put_i(out, m.retunes);
     out += "\n";
-    out += "  time per blind choice: run-up 1 (0.09 s) ";
+    out += "  time per blind choice: run-up 1 (0.04 s) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[1]));
-    out += ", 2 (0.12 s) ";
+    out += ", 2 (0.065 s) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[2]));
-    out += "; length 3 (2.1 m) ";
+    out += "; length 3 (apex step 32) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[3]));
-    out += ", 4 (2.4 m) ";
+    out += ", 4 (36) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[4]));
-    out += ", 5 (2.7 m) ";
+    out += ", 5 (40) ";
     put_seconds(out, static_cast<std::int64_t>(m.steps_by_choice[5]));
     if (m.steps_by_choice[0] > 0u) {
         out += "; none chosen ";

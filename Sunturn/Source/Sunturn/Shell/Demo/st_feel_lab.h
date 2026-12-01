@@ -79,9 +79,10 @@ constexpr float lab_glow_gain = 0.12f;
 constexpr std::int32_t lab_max_lights = 24;                  // point lights of lit lamps, pole, and chasm depth (shadows off)
 // The blind choice of the phase A gate (the director's decision 2, 2026-11-27): two independent
 // choices, never named on screen unless F1 is open. Keys 1 / 2: the run-up (feel.json presets of
-// group "runup", 0.09 / 0.12 s since pass J); keys 3 / 4 / 5: the same 1.10 m running jump quicker or
-// slower (group "length": apex on step 29 / 33 / 38, about 2.1 / 2.4 / 2.7 m long). The active pair is the preset string "<runup>+<length>"; the lab starts on 1 + 4 (the
-// base values). Every switch is a record retune with its step.
+// group "runup", 0.04 / 0.065 s since the rework of 2026-12-01); keys 3 / 4 / 5: the same 2.4 m jump quicker or
+// slower (group "length": apex on step 32 / 36 / 40). The active pair is the preset string "<runup>+<length>"; the lab
+// starts on 1 + 4 (the base values). Every switch is a record retune with its step. Ruling 18: retired from the game (its
+// keys 1-5 pick chapters); the lab and its tools keep them.
 constexpr std::string_view lab_start_choices = "1+4";
 constexpr std::int32_t lab_choice_keys = 5;
 

@@ -1605,7 +1605,7 @@
    "asset": "pk_gallows_high_bell",
    "at": [
     71.2,
-    -0.46,
+    -0.74,
     0.35
    ],
    "thing": "high_bell",
@@ -1615,7 +1615,7 @@
    "asset": "pk_bell",
    "at": [
     70.0,
-    5.07,
+    4.79,
     0.35
    ],
    "thing": "high_bell",
