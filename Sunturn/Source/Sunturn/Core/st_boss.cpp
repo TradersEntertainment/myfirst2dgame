@@ -1360,10 +1360,9 @@ std::vector<KeeperDef> keeper_defaults() {
     // Generated from combat.json's "keepers" and "guardians" (keep the two equal: the native test says where they
     // differ).
     {
-        // health 300, not the design's 20: the play check of 2026-12-01 (combat.json keeper_framework.about)
         KeeperDef d = identity("golge_bekcisi", KeeperKind::Keeper, KeeperIdea::Halberd, 1,
                                "05:17 G\xC3\xB6lge Bek\xC3\xA7isi", "05:17 Shadow Keeper",
-                               300.0f, 10.0f, 3.7f);
+                               20.0f, 10.0f, 3.7f);
         d.walk_speed = 1.6f;
         d.hurt = {box4(-0.7f, 0.7f, 0.0f, 3.2f), box4(-0.45f, 0.45f, 3.2f, 3.8f)};
         d.phases = {phase(1.0f, 1.0f), phase(0.5f, 0.85f)};
@@ -1388,7 +1387,7 @@ std::vector<KeeperDef> keeper_defaults() {
         d.attacks.push_back(attack("lunge", 2, 0, 99, 4.0f, 30.0f, 0, {
                 BeatBuild(BeatKind::Tell, 84, "clock_spin").b,
                 BeatBuild(BeatKind::Active, 80, "lunge").damage(1.0f).parryable(true).box(0.0f, 1.8f, 0.2f, 2.6f)
-                        .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(true).b,
+                        .move(BeatMove::Lunge).speed(15.0f).distance(10.0f).lunge(true).fills(false).b,
                 BeatBuild(BeatKind::Recovery, 144, "recover").b
         }));
         d.attacks.push_back(attack("shadow_orbs", 2, 1, 99, 0.0f, 100.0f, 0, {

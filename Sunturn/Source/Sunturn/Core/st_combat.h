@@ -127,7 +127,12 @@ struct HerTuning {
     float pogo_bounce_apex = 1.25f;             // 5.3: a pogo bounces her as a 1.25 m jump
     float armour_push_back = 0.6f;              // 5.6: a blocked strike pushes her back 0.6 m ...
     std::int32_t armour_push_steps = 8;         // [arch] ... over 8 steps
-    // 5.5 the parry
+    // 5.5 the parry: timing, not pressing often (the balance pass of 2026-12-01). A blow is met only on the step it
+    // first reaches her (its active box touches her body), by a strike whose box meets it there, that is still out
+    // (its active steps, or Ayna Dislisi's four more) and that became active at most parry_window_steps before (+4 with
+    // Ayna Dislisi: CombatMods::parry_window_add). A strike pressed too early (in its recovery, or out too long) or too
+    // late (after the blow reached her: it hurt her, or found her invulnerable) does not parry it.
+    std::int32_t parry_window_steps = 8;
     float reflect_speed_mult = 1.5f;            // projectiles struck by her active box go back at 1.5 x
     // 7 lamps are checkpoints (REWORK 15.15: only an unlit-to-lit lamp sets it; each lamp gives its flames once a life)
     std::int32_t lamp_flames = 2;               // lighting a lamp: +2 flames
@@ -367,6 +372,12 @@ struct CombatWorld {
     std::uint32_t keeper_shell_hit = 0;         // ... and the keeper
     std::array<GateView, 2> gates = {};         // the gates as the loop last built them (gates_changed compares)
     bool keeper_rewarded = false;               // the keeper's reward was given (once)
+    // 5.5 the parry's timing: the blow each attacker holds that has already reached her body (it can no longer be
+    // met). Foes: 1 + FoeAttackId of the blow, 0 none; the keeper and its copy: attack x keeper_max_beats + beat, -1
+    // none. Cleared on a step its owner holds no blow.
+    std::array<std::uint8_t, combat_max_foes> foe_blow_met = {};
+    std::int32_t keeper_blow_met = -1;
+    std::int32_t copy_blow_met = -1;
 };
 
 // Places the layout (foes, breakables, hazards, bulbs, the arena and its keeper) and seeds the world's Rng.
@@ -496,6 +507,9 @@ MoveTuning move_with_mods(const MoveTuning& t, const CombatMods& m);
 Box2 her_strike_box(const LaleCombat& her, const BodyMotion& body, bool for_parry);
 bool her_strike_active(const LaleCombat& her);
 bool her_strike_parries(const LaleCombat& her);   // active, or within Ayna Dislisi's extra steps
+// Steps since her strike became active (0 on its first active step; the parry's timing, 5.5); -1 when no sweep move is
+// past its startup.
+std::int32_t her_parry_age(const LaleCombat& her);
 // Her hurt box: the body's box (st_body body_box).
 Box2 her_hurt_box(const BodyMotion& body, const BodyTuning& bt);
 // The damage of her move now: the staff's damage x the move's x critical x Son Nefes Cani (at 1 - 2 flames).

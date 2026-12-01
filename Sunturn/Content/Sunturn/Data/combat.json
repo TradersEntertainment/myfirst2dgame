@@ -39,6 +39,7 @@
     "pogo_bounce_apex": 1.25,
     "armour_push_back": 0.6,
     "armour_push_steps": 8,
+    "parry_window_steps": 8,
     "reflect_speed_mult": 1.5,
     "lamp_flames": 2,
     "lamp_ring_radius": 4.0,
@@ -550,7 +551,7 @@
       "idea": "halberd",
       "chapter": 1,
       "name": ["05:17 Gölge Bekçisi", "05:17 Shadow Keeper"],
-      "health": 300.0,
+      "health": 20.0,
       "poise": 10.0,
       "height": 3.7,
       "walk_speed": 1.6,
@@ -642,7 +643,7 @@
               "speed": 15.0,
               "distance": 10.0,
               "lunge": true,
-              "parry_fills_poise": true
+              "parry_fills_poise": false
             },
             {"kind": "recovery", "steps": 144, "pose": "recover"}
           ]

@@ -1026,6 +1026,7 @@ void fields_her(R& r, HerTuning& o) {
     r.num("pogo_bounce_apex", o.pogo_bounce_apex, 0.0f, 10.0f);
     r.num("armour_push_back", o.armour_push_back, 0.0f, 10.0f);
     r.steps("armour_push_steps", o.armour_push_steps, 1, 600);
+    r.steps("parry_window_steps", o.parry_window_steps, 0, 600);
     r.num("reflect_speed_mult", o.reflect_speed_mult, 0.0f, 10.0f);
     r.steps("lamp_flames", o.lamp_flames, 0, 99);
     r.num("lamp_ring_radius", o.lamp_ring_radius, 0.0f, 50.0f);
@@ -1372,6 +1373,9 @@ void combat_reset_after_light_out(CombatWorld& w, const CombatData& d) {
     w.slow_left = 0;
     w.slow_acc = 0;
     w.engaged = false;
+    w.foe_blow_met = {};
+    w.keeper_blow_met = -1;
+    w.copy_blow_met = -1;
 }
 
 void init_lale_combat(LaleCombat& her, const CombatData& d, const CombatMods& m, Vec2 checkpoint_feet) {
@@ -1858,37 +1862,84 @@ void step_combat(CombatWorld& w, LaleCombat& her, const CombatData& d, const Com
     }
 
     // ---- 6. her strike: parries first (5.5), then hits (5.2), reflections (5.5) ----
+    // 5.5, timing (the balance pass of 2026-12-01): a blow is met only on the step it first reaches her body, by a strike
+    // whose box meets it there, still out, that became active at most parry_window_steps (+ Ayna Dislisi's) before.
+    // A blow that reached her unmet (it hurt her or found her invulnerable) cannot be met later; one that never reaches
+    // her body is not met at all (she was out of its reach).
     const bool sweeping = her.act == HerAct::Strike && combat_detail::sweep_move(her.move);
-    if (sweeping && her_strike_parries(her)) {
+    {
+        const Box2 hb = combat_detail::hurt_of_her(F);
+        const std::int32_t age = her_parry_age(her);
+        const bool ready = sweeping && her_strike_parries(her) && age >= 0 &&
+                           age <= d.her.parry_window_steps + max_of(0, m.parry_window_add);
         const Box2 pbox = her_strike_box(her, body, true);
+        const bool gone = her.act == HerAct::LightOut || woke;
         for (std::int32_t i = 0; i < w.foe_count; ++i) {
             Foe& f = w.foes[idx(i)];
-            for (std::int32_t b = 0; b < F.foe_box_count[idx(i)]; ++b) {
-                const AttackBox& ab = F.foe_boxes[idx(i)][idx(b)];
-                if (!ab.hit.parryable || !foe_alive(f) || !boxes_overlap(pbox, ab.box)) continue;
-                const std::int32_t blow_age = f.attack_steps - 1;
-                her.swing_foes |= slot_bit(i);
-                HitInfo mine = combat_detail::staff_hit(F, combat_detail::strike_dir(her), ab.hit.at);
-                const HitResult r = foe_parried(f, d.foes, mine, out.events, F.step);
-                for (std::int32_t c = 0; c < F.foe_box_count[idx(i)]; ++c) F.foe_box_parried[idx(i * combat_max_attack_boxes + c)] = 1u;
-                if (r.outcome == HitOutcome::Parried) combat_detail::parried(F, TargetKind::Foe, i, ab.hit.at, f.hour_min, blow_age, false);
-                break;
+            const std::int32_t n = F.foe_box_count[idx(i)];
+            if (n <= 0 || !foe_alive(f) || gone) {
+                w.foe_blow_met[idx(i)] = 0u;
+                continue;
             }
+            const std::uint8_t key = static_cast<std::uint8_t>(1u + static_cast<std::uint32_t>(f.attack));
+            if (w.foe_blow_met[idx(i)] == key) continue;   // it reached her on an earlier step
+            bool contact = false;
+            for (std::int32_t b = 0; b < n && !contact; ++b) contact = boxes_overlap(F.foe_boxes[idx(i)][idx(b)].box, hb);
+            if (!contact) continue;
+            w.foe_blow_met[idx(i)] = key;   // it reaches her now: met now or never
+            std::int32_t met = -1;
+            for (std::int32_t b = 0; b < n && met < 0 && ready; ++b) {
+                const AttackBox& ab = F.foe_boxes[idx(i)][idx(b)];
+                if (ab.hit.parryable && boxes_overlap(pbox, ab.box)) met = b;
+            }
+            if (met < 0) continue;
+            const AttackBox& ab = F.foe_boxes[idx(i)][idx(met)];
+            const std::int32_t blow_age = f.attack_steps - 1;
+            her.swing_foes |= slot_bit(i);
+            HitInfo mine = combat_detail::staff_hit(F, combat_detail::strike_dir(her), ab.hit.at);
+            const HitResult r = foe_parried(f, d.foes, mine, out.events, F.step);
+            for (std::int32_t c = 0; c < n; ++c) F.foe_box_parried[idx(i * combat_max_attack_boxes + c)] = 1u;
+            if (r.outcome == HitOutcome::Parried) combat_detail::parried(F, TargetKind::Foe, i, ab.hit.at, f.hour_min, blow_age, false);
         }
-        for (std::int32_t b = 0; b < F.keeper_box_count; ++b) {
-            const AttackBox& ab = F.keeper_boxes[idx(b)];
-            if (!ab.hit.parryable || F.keeper_box_parried[idx(b)] != 0u || !boxes_overlap(pbox, ab.box)) continue;
-            const std::int32_t blow_age =
-                ab.owner_kind == TargetKind::KeeperCopy ? w.keeper.copy.beat_steps - 1 : w.keeper.beat_steps - 1;
+        // the keeper's own blow and its copy's (III), each met on its own
+        const TargetKind owners[] = {TargetKind::Keeper, TargetKind::KeeperCopy};
+        for (const TargetKind owner : owners) {
+            std::int32_t& memo = owner == TargetKind::Keeper ? w.keeper_blow_met : w.copy_blow_met;
+            std::int32_t key = -1;
+            bool contact = false;
+            for (std::int32_t b = 0; b < F.keeper_box_count; ++b) {
+                const AttackBox& ab = F.keeper_boxes[idx(b)];
+                if (ab.owner_kind != owner) continue;
+                key = ab.attack * keeper_max_beats + ab.beat;
+                contact = contact || boxes_overlap(ab.box, hb);
+            }
+            if (key < 0 || gone) {
+                memo = -1;
+                continue;
+            }
+            if (memo == key || !contact) continue;
+            memo = key;   // it reaches her now: met now or never
+            std::int32_t met = -1;
+            for (std::int32_t b = 0; b < F.keeper_box_count && met < 0 && ready; ++b) {
+                const AttackBox& ab = F.keeper_boxes[idx(b)];
+                if (ab.owner_kind == owner && ab.hit.parryable && boxes_overlap(pbox, ab.box)) met = b;
+            }
+            if (met < 0) continue;
+            const AttackBox& ab = F.keeper_boxes[idx(met)];
+            const std::int32_t blow_age = owner == TargetKind::KeeperCopy ? w.keeper.copy.beat_steps - 1 : w.keeper.beat_steps - 1;
             HitInfo mine = combat_detail::staff_hit(F, combat_detail::strike_dir(her), ab.hit.at);
             const HitResult r = keeper_parried(w.keeper, combat_detail::keeper_def(F), d.keeper_framework, ab, mine, out.events, F.step);
-            for (std::int32_t c = 0; c < F.keeper_box_count; ++c) F.keeper_box_parried[idx(c)] = 1u;
+            for (std::int32_t c = 0; c < F.keeper_box_count; ++c) {
+                if (F.keeper_boxes[idx(c)].owner_kind == owner) F.keeper_box_parried[idx(c)] = 1u;
+            }
             if (r.outcome == HitOutcome::Parried || r.outcome == HitOutcome::Hit) {
                 her.swing_keeper = true;
-                combat_detail::parried(F, ab.owner_kind, 0, ab.hit.at, -1, blow_age, r.staggered);
+                combat_detail::parried(F, owner, 0, ab.hit.at, -1, blow_age, r.staggered);
             }
-            break;
         }
+    }
+    if (sweeping && her_strike_parries(her)) {
+        const Box2 pbox = her_strike_box(her, body, true);
         // projectiles struck by her active box go back toward their source at 1.5 x
         for (std::size_t i = 0; i < w.projectiles.size(); ++i) {
             Projectile& p = w.projectiles[i];
@@ -2306,6 +2357,11 @@ bool her_strike_parries(const LaleCombat& her) {
     return her_strike_active(her) || (her.act == HerAct::Strike && her.move != StrikeMove::None && her.parry_extra_left > 0);
 }
 
+std::int32_t her_parry_age(const LaleCombat& her) {
+    if (her.act != HerAct::Strike || !combat_detail::sweep_move(her.move) || her.act_steps <= her.move_t.startup) return -1;
+    return her.act_steps - (her.move_t.startup + 1);
+}
+
 Box2 her_strike_box(const LaleCombat& her, const BodyMotion& body, bool for_parry) {
     const bool on = for_parry ? her_strike_parries(her) : her_strike_active(her);
     if (!on || her.move == StrikeMove::None) return Box2{Vec2{1.0f, 1.0f}, Vec2{0.0f, 0.0f}};   // invalid
@@ -2590,6 +2646,9 @@ std::uint64_t combat_digest(const CombatWorld& w, const LaleCombat& her) {
         h.flag(g.solid);
     }
     h.flag(w.keeper_rewarded);
+    for (std::int32_t i = 0; i < w.foe_count; ++i) h.byte(w.foe_blow_met[static_cast<std::size_t>(i)]);
+    h.i32(w.keeper_blow_met);
+    h.i32(w.copy_blow_met);
     return h.h;
 }
 

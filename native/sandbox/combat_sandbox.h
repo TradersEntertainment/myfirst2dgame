@@ -201,6 +201,8 @@ public:
     float view_half() const { return view_half_; }
     bool lokum_on() const { return lokum_on_; }
     bool last_frozen() const { return frozen_; }
+    // the hit-stop clock (the balance pass's play check reads freeze_left: frozen steps still to come)
+    const st::FeedbackState& feedback() const { return fb_; }
     const st::Collision& collision() const { return col_; }
     bool dashing() const { return dash_left_ > 0; }
     std::int32_t dash_cooldown_left() const { return dash_cooldown_left_; }
