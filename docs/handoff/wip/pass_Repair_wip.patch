@@ -4212,7 +4212,7 @@ index 0fabc90..5ca207e 100644
      // page holds it; frozen: a hit-stop step). returned: she was placed (a door, the last lamp, her wake)
      void step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
-index c4d365e..5835c4e 100644
+index c4d365e..ba6cda9 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
 @@ -323,7 +323,9 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
@@ -4222,7 +4222,7 @@ index c4d365e..5835c4e 100644
 -void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag) {
 +// echo: a button may say "echo": true (the content pass's request: Kyoto's gong, pressed by her echo); null: no such key
 +void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag,
-+                std::vector<bool>* echo = nullptr) {
++                std::vector<bool>* echo) {
      if (!arr.is_array()) {
          diag.error(arr, st::cat({what, " must be an array"}));
          return;
@@ -4272,6 +4272,15 @@ index c4d365e..5835c4e 100644
      if (d.ability >= 0 && d.ability < static_cast<std::int32_t>(st::ability_count)) {
          held = held || st::gear_has_ability(gear, static_cast<st::AbilityId>(d.ability));
      }
+@@ -687,7 +695,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
+             if (const Value* v = f.opt("plates")) {
+                 std::vector<std::string> ids;
+                 std::vector<st::Box2> boxes;
+-                play_detail::read_boxes(*v, "combat.plates[]", ids, boxes, diag);
++                play_detail::read_boxes(*v, "combat.plates[]", ids, boxes, diag, nullptr);
+                 for (std::size_t i = 0; i < ids.size(); ++i) {
+                     st::LokumPlate p;
+                     p.id = ids[i];
 @@ -698,12 +706,14 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
              if (const Value* v = f.opt("buttons")) {
                  std::vector<std::string> ids;
@@ -5305,10 +5314,10 @@ index 79551ce..032872a 100644
  };
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp
 new file mode 100644
-index 0000000..66b8369
+index 0000000..b890417
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp
-@@ -0,0 +1,1314 @@
+@@ -0,0 +1,1315 @@
 +// SunturnProbeCombat.cpp - a combat chapter's fight on the screen (the rework of 2026-12-01: docs/design/REWORK_2026_12.md
 +// 2, 7 - 9, 12, rulings 19 - 36; the integration brief docs/handoff/briefs/rework_integration.md item 6, engineer C).
 +//
@@ -6086,8 +6095,9 @@ index 0000000..66b8369
 +	}
 +
 +	// ---- 6. what she owns: the shell's copy follows the lab's at once (a chapter switch carries it); the save (never in a
-+	// replay run or after a test rig) at most every 2 s, at once at a lamp, the forge, the bell, a charm, a keeper beaten and
-+	// the chapter's end; after a failed write it waits (the repair after the integration's review, finding 9) ----
++	// replay run or after a test rig) at most every 2 s, at once at a lamp, the forge, the bell, a charm and a keeper beaten
++	// (the chapter's end writes it with the chapters' progress: UpdateFeelLab's SaveFeelProgress, right after this call);
++	// after a failed write it waits (the repair after the integration's review, finding 9) ----
 +	if (bLive && !bReplayStarted && !bReplayLoaded)
 +	{
 +		const st::Gear& Now = Play.gear();
@@ -6100,7 +6110,7 @@ index 0000000..66b8369
 +		if (FeelGearDigest != FeelGearSavedDigest && CanWriteFeelProgress() && TimeSeconds >= FeelGearRetryAt)
 +		{
 +			bool bMoment = R.bell_rung >= 0 || R.charm_found >= 0 || R.forge_action == st::ForgeAction::Bought ||
-+				R.forge_action == st::ForgeAction::Wore || R.forge_action == st::ForgeAction::TookOff || IsFeelChapterDone();
++				R.forge_action == st::ForgeAction::Wore || R.forge_action == st::ForgeAction::TookOff;
 +			for (int32 I = 0; I < Events.count && !bMoment; ++I)
 +			{
 +				const st::CombatEventKind Kind = Events.items[static_cast<std::size_t>(I)].kind;
@@ -6624,7 +6634,7 @@ index 0000000..66b8369
 +	}
 +}
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
-index 8977fbc..c891d70 100644
+index 8977fbc..b193a71 100644
 --- a/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp
 @@ -72,6 +72,60 @@ namespace
@@ -6764,21 +6774,22 @@ index 8977fbc..c891d70 100644
  		LogFeelLab();
  		DrawFeelLab(Out);
  		while (FeelMismatchesLogged < FeelReplayer.mismatch_lines())
-@@ -1367,11 +1436,24 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+@@ -1367,11 +1436,25 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
  	bDemo = true;
  	bFeelLab = true;
  
-+	// The repair after the integration's review (findings 3, 9, 11): a test rig (probe "test_rig": true, the combat test
-+	// chapter) writes nothing to the owner's progress file, and nor does the rest of the session; a chapter changing hands
-+	// first saves a gear change still waiting; the gear is read beside the progress, before anything can write the file.
++	// The repair after the integration's review (findings 3, 9, 11): a chapter changing hands first saves a gear change
++	// still waiting (the chapter it leaves is the owner's: before a test rig can stop the writes); a test rig (probe
++	// "test_rig": true, the combat test chapter) writes nothing to the owner's progress file, and nor does the rest of the
++	// session; the gear is read beside the progress, before anything can write the file.
++	if (bFirst)
++	{
++		FlushFeelGear();
++	}
 +	if (SunturnFiles::GetBool(Root, "test_rig", false) && !bFeelTestRig)
 +	{
 +		bFeelTestRig = true;
 +		Diag.Info(TEXT("progress: a test rig (\"test_rig\": true) - nothing is written to Saved/SunturnProgress.json in this session"));
-+	}
-+	if (bFirst)
-+	{
-+		FlushFeelGear();
 +	}
  	// Chapter metadata (5 countries: I Saatli, II Kapadokya, III Kyoto, IV Prag, V Kuzey)
  	if (!bProgressLoaded)
@@ -6789,7 +6800,7 @@ index 8977fbc..c891d70 100644
  	if (!bUserSettingsLoaded)
  	{
  		LoadUserSettingsOnce();
-@@ -1383,13 +1465,13 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+@@ -1383,13 +1466,13 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
  		(FeelChapter == 2) ? TEXT("Anatolian Dawn \u00B7 Part the fairy chimneys, light the balloon plateau") :
  		(FeelChapter == 3) ? TEXT("Japan \u00B7 Part the temple gates, wake the mountain with emerald and amber fire") :
  		(FeelChapter == 4) ? TEXT("Europe \u00B7 Part the canal palazzos, unite the fire of four clocks") :
@@ -6805,7 +6816,7 @@ index 8977fbc..c891d70 100644
  		TEXT("Ege K\u0131y\u0131s\u0131 \u00B7 Evleri yar, gizli odalar\u0131 a\u00E7 ve alt\u0131 feneri uyand\u0131r"));
  	FeelNextProbeStem = SunturnFiles::GetString(Root, "next_chapter", ChapterProbeStem((FeelChapter % 5) + 1));
  	if (bFirst)
-@@ -1471,6 +1553,12 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+@@ -1471,6 +1554,12 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
  	{
  		Diag.Error(TEXT("feel lab: probe_feel.json has errors - the compiled-in strip and camera are used"));
  	}
@@ -6818,7 +6829,7 @@ index 8977fbc..c891d70 100644
  
  	// ---- feel.json: every tunable of the body (st_feel.h); F5 reads it again ----
  	const FString FeelPath = SunturnFiles::DataDir() / TEXT("feel.json");
-@@ -1539,8 +1627,10 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+@@ -1539,8 +1628,10 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
  			}
  		}
  #endif
@@ -6829,7 +6840,7 @@ index 8977fbc..c891d70 100644
  		SetupFeelDioramas();
  		// Seat Lokum gracefully beside Lale at chapter spawn!
  		FeelLokumX = FeelLab.body().pos.x - 1.25f;
-@@ -1710,6 +1800,26 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+@@ -1710,6 +1801,26 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
  	{
  		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
  	}
@@ -6856,7 +6867,7 @@ index 8977fbc..c891d70 100644
  	DemoGlows.Reset();
  	DemoMotes.Reset();
  	Status += TEXT("; feel lab strip (phases A and B)");
-@@ -1718,6 +1828,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
+@@ -1718,6 +1829,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
  void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
  {
  	FeelCardEmission.Reset();
@@ -6864,7 +6875,7 @@ index 8977fbc..c891d70 100644
  	if (!bFeelLab)
  	{
  		return;
-@@ -1768,10 +1879,12 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
+@@ -1768,10 +1880,12 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
  	bFeelLokumMesh = Library.HasManifestMesh(TEXT("pk_lokum_tortoise"));
  	bFeelCatMesh = Library.HasManifestMesh(TEXT("pk_saatli_cat"));
  	{
@@ -6880,7 +6891,7 @@ index 8977fbc..c891d70 100644
  	bFeelLightBridgeMesh = Library.HasManifestMesh(TEXT("pk_light_bridge"));
  	bFeelGearMesh = Library.HasManifestMesh(TEXT("pk_dio_gear"));
  	bFeelBellMesh = Library.HasManifestMesh(TEXT("pk_dio_bell"));
-@@ -1819,6 +1932,7 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
+@@ -1819,6 +1933,7 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
  		Placement.Xform.Scale = ToS(Card.scale);   // the rework (ruling 4): a card's scale for the wider camera, as the kit's pieces do
  		Placement.bCastShadows = Card.shadows;
  		Statics.Add(Placement);
@@ -6888,7 +6899,7 @@ index 8977fbc..c891d70 100644
  		FSunturnSlotEmission Emission;
  		Emission.AssetId = Placement.AssetId;
  		Emission.Slot = SunturnFiles::Utf8ToString(Card.slot);
-@@ -1908,12 +2022,16 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -1908,12 +2023,16 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  	}
  
  	// ---- Menu / Overlay State Machine (0=Playing, 1=Title, 2=Book of Hours, 3=Pause) ----
@@ -6907,7 +6918,7 @@ index 8977fbc..c891d70 100644
  		if (FeelUiMode == 1) // Living Studio-Ghibli Title Curtain
  		{
  			const int32 TitleRows = 5;   // play, book, next country, settings, quit
-@@ -1930,7 +2048,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -1930,7 +2049,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  			else if (Input.bBookPressed)
  			{
  				FeelUiMode = 2;
@@ -6916,7 +6927,7 @@ index 8977fbc..c891d70 100644
  			}
  			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
  			{
-@@ -1966,7 +2084,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -1966,7 +2085,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  				else if (FeelMenuCursor == 1)
  				{
  					FeelUiMode = 2; // Open Book of Hours & World Atlas
@@ -6925,7 +6936,7 @@ index 8977fbc..c891d70 100644
  				}
  				else if (FeelMenuCursor == 2)
  				{
-@@ -1984,7 +2102,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -1984,7 +2103,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  					bFeelQuitPending = true;
  				}
  			}
@@ -6934,7 +6945,7 @@ index 8977fbc..c891d70 100644
  			{
  				FeelUiMode = 0;
  				FeelChapterBannerTime = 4.6f;
-@@ -1998,10 +2116,10 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -1998,10 +2117,10 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  		}
  		else if (FeelUiMode == 2) // Book of Hours (Saat Defteri & World Atlas)
  		{
@@ -6947,7 +6958,7 @@ index 8977fbc..c891d70 100644
  			}
  			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
  			{
-@@ -2018,7 +2136,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2018,7 +2137,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  		}
  		else if (FeelUiMode == 3) // Pause Menu
  		{
@@ -6956,7 +6967,7 @@ index 8977fbc..c891d70 100644
  			if (Input.bNavUpPressed)
  			{
  				FeelMenuCursor = (FeelMenuCursor + PauseRows - 1) % PauseRows;
-@@ -2029,7 +2147,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2029,7 +2148,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  				FeelMenuCursor = (FeelMenuCursor + 1) % PauseRows;
  				PushUiCue(TEXT("ui_menu_move"), 0.55f, 1.0f);
  			}
@@ -6965,7 +6976,7 @@ index 8977fbc..c891d70 100644
  			{
  				FeelUiMode = 0;
  				PushUiCue(TEXT("ui_back"), 0.65f, 1.0f);
-@@ -2037,7 +2155,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2037,7 +2156,7 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  			else if (Input.bBookPressed)
  			{
  				FeelUiMode = 2;
@@ -6974,7 +6985,7 @@ index 8977fbc..c891d70 100644
  			}
  			else if (Input.MenuChapterChoice >= 1 && Input.MenuChapterChoice <= 5)
  			{
-@@ -2060,25 +2178,32 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2060,25 +2179,32 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  				}
  				else if (FeelMenuCursor == 1)
  				{
@@ -7012,7 +7023,7 @@ index 8977fbc..c891d70 100644
  				{
  					FeelUiMode = 4;   // AYARLAR
  					FeelSettingsReturnMode = 3;
-@@ -2097,9 +2222,14 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2097,9 +2223,14 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  			{
  				// the Saatli morning owns the keys (UpdateFeelFinale: Esc / Enter skip ahead)
  			}
@@ -7027,7 +7038,7 @@ index 8977fbc..c891d70 100644
  			}
  			else if (Input.bMenuEscapePressed)
  			{
-@@ -2107,10 +2237,14 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2107,10 +2238,14 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  				FeelMenuCursor = 0;
  				PushUiCue(TEXT("ui_back"), 0.65f, 1.05f);
  			}
@@ -7043,7 +7054,7 @@ index 8977fbc..c891d70 100644
  			}
  			else if (Input.bSwitchChapter)
  			{
-@@ -2127,12 +2261,17 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2127,12 +2262,17 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  
  	// v1.0: the townsperson's talk and the Saatli morning hold the lab like a menu does
  	const bool bGameplayPaused = (FeelUiMode != 0) || (FeelFadeDir == 1) || bNpcTalkOpen || bFinaleActive;
@@ -7062,7 +7073,7 @@ index 8977fbc..c891d70 100644
  		TimeSeconds += Dt;
  		UpdateFeelLokum(Dt, Idle);
  		UpdateFeelDioramas(Dt, Idle);
-@@ -2145,28 +2284,44 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2145,28 +2285,44 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  	}
  
  	// Update Living Diorama parting, Golden Light-Bridges, and Z-Depth Sanctuary stepping!
@@ -7111,7 +7122,7 @@ index 8977fbc..c891d70 100644
  	{
  		bChapterCompletedThisRun = true;
  		const int32 ChIdx = FMath::Clamp(FeelChapter - 1, 0, 4);
-@@ -2191,21 +2346,12 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
+@@ -2191,21 +2347,12 @@ void FSunturnProbe::UpdateFeelLab(float DeltaSeconds, const FSunturnInput& Input
  	}
  
  	// Automatic East Chapter Portal transition across ALL 4 countries (I -> II -> III -> IV -> I)!
@@ -7138,7 +7149,7 @@ index 8977fbc..c891d70 100644
  		{
  			bFeelPortalTriggered = true;
  			bFinalePending = IsFinaleGate();   // v1.0: chapter V's gate with all five done leads to the Saatli morning
-@@ -2242,26 +2388,14 @@ void FSunturnProbe::LogFeelLab()
+@@ -2242,26 +2389,14 @@ void FSunturnProbe::LogFeelLab()
  		}
  	};
  
@@ -7173,7 +7184,7 @@ index 8977fbc..c891d70 100644
  	};
  
  	for (int32 Index = 0; Index < FeelLab.event_count(); ++Index)
-@@ -2270,26 +2404,17 @@ void FSunturnProbe::LogFeelLab()
+@@ -2270,26 +2405,17 @@ void FSunturnProbe::LogFeelLab()
  		switch (Ev.e.kind)
  		{
  		case st::BodyEventKind::Footstep:
@@ -7201,7 +7212,7 @@ index 8977fbc..c891d70 100644
  				AddCue(TEXT("tun_wind_gust_2"), 0.30f, 1.28f);
  			}
  			break;
-@@ -2297,33 +2422,15 @@ void FSunturnProbe::LogFeelLab()
+@@ -2297,33 +2423,15 @@ void FSunturnProbe::LogFeelLab()
  		case st::BodyEventKind::Landed:
  		{
  			const st::LandingClass Lc = static_cast<st::LandingClass>(Ev.e.detail);
@@ -7236,7 +7247,7 @@ index 8977fbc..c891d70 100644
  		default:
  			break;
  		}
-@@ -2342,22 +2449,10 @@ void FSunturnProbe::LogFeelLab()
+@@ -2342,22 +2450,10 @@ void FSunturnProbe::LogFeelLab()
  			{
  			case st::StrikeContact::FlameGives:
  			{
@@ -7263,7 +7274,7 @@ index 8977fbc..c891d70 100644
  				// Trigger rising celebratory jewel spark fountain at the newly kindled lamp!
  				FeelSparkBurstTime = 1.45f;
  				FeelSparkBurstPos = FSunturnVecS(Ev.e.at.x, Ev.e.at.y, FeelLab.strip().collision.plane_z + stdemo::zone2_z - 0.08f);
-@@ -2370,7 +2465,7 @@ void FSunturnProbe::LogFeelLab()
+@@ -2370,7 +2466,7 @@ void FSunturnProbe::LogFeelLab()
  				AddCue(TEXT("sfx_cmn_candle_catch"), 0.84f, 1.04f);
  				break;
  			case st::StrikeContact::Bell:
@@ -7272,7 +7283,7 @@ index 8977fbc..c891d70 100644
  				++FeelBellCycle;
  				OnFeelBellRung(Ev.e.at.x, Ev.e.at.y);   // v1.0: Kyoto's echo
  				break;
-@@ -2399,27 +2494,19 @@ void FSunturnProbe::LogFeelLab()
+@@ -2399,27 +2495,19 @@ void FSunturnProbe::LogFeelLab()
  			AddCue(TEXT("sfx_prg_gear_click"), 0.68f, 1.0f);
  			break;
  		case st::StrikeEventKind::PlantResolve:
@@ -7303,7 +7314,7 @@ index 8977fbc..c891d70 100644
  			break;
  		case st::StrikeEventKind::CheckSwing:
  			AddCue(TEXT("sfx_cmn_pigeon_flurry"), 0.82f, 1.0f);
-@@ -2432,8 +2519,8 @@ void FSunturnProbe::LogFeelLab()
+@@ -2432,8 +2520,8 @@ void FSunturnProbe::LogFeelLab()
  	{
  		if (GoalEv->done)
  		{
@@ -7314,7 +7325,7 @@ index 8977fbc..c891d70 100644
  		}
  	}
  	for (int32 Index = 0; Index < FeelLab.cue_count(); ++Index)
-@@ -2465,9 +2552,9 @@ void FSunturnProbe::LogFeelLab()
+@@ -2465,9 +2553,9 @@ void FSunturnProbe::LogFeelLab()
  
  void FSunturnProbe::SaveFeelSession()
  {
@@ -7326,7 +7337,7 @@ index 8977fbc..c891d70 100644
  	}
  	const std::string Text = FeelSession.text(stdemo::lab_digest(FeelLab));
  	if (FFileHelper::SaveStringToFile(SunturnFiles::Utf8ToString(Text), *FeelSessionPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
-@@ -2503,40 +2590,9 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -2503,40 +2591,9 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  	// absent fields keep the hour's values. Field assignments only: the rig applies them as before.
  	if (bFeelBackdrop && FeelLook.any())
  	{
@@ -7369,7 +7380,7 @@ index 8977fbc..c891d70 100644
  	}
  	// Progressive walk exposure & sky light modulation: moving east illuminates the street; retreating dims it back.
  	{
-@@ -2553,6 +2609,24 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -2553,6 +2610,31 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  		Out.Sky.FogDensity = FMath::Max(Out.Sky.FogDensity, MinAerialFog);
  		Out.Sky.FogHeightFalloff = FMath::Min(Out.Sky.FogHeightFalloff, 0.14f);
  	}
@@ -7377,7 +7388,6 @@ index 8977fbc..c891d70 100644
 +	// dark gold, region_looks.json): drawn over the street's sky as computed above, eased by the lab over 0.6 s at the door
 +	// (no sun, no sky, no moon key, a warm dark haze and grade: her own light and the lamps' carry the scene); the street's
 +	// backdrop cards hidden while she is inside (the camera cuts at the door) ----
-+	Out.HiddenStaticAssets.Reset();
 +	const stdemo::LabLook* RegionLook = stdemo::find_region_look(FeelRegionLooks, FeelLab.region_look());
 +	const float RegionWeight = (RegionLook != nullptr) ? FeelLab.region_look_weight() : 0.0f;
 +	if (RegionWeight > 0.0f)
@@ -7389,12 +7399,20 @@ index 8977fbc..c891d70 100644
 +	}
 +	if (RegionLook != nullptr && FeelLab.region_look_on() && RegionLook->has_cards && !RegionLook->cards)
 +	{
-+		Out.HiddenStaticAssets = FeelCardAssets;
++		// copied at the door, not every frame: the list is the chapter's own, changed only with the chapter (left from the street)
++		if (Out.HiddenStaticAssets.Num() != FeelCardAssets.Num())
++		{
++			Out.HiddenStaticAssets = FeelCardAssets;
++		}
++	}
++	else
++	{
++		Out.HiddenStaticAssets.Reset();
 +	}
  
  	// ---- camera (Multi-Plane Studio-Ghibli Lens DOF + smooth dolly into parted Zaman Dikisi memory rooms!) ----
  	const stdemo::LabCameraView& Cam = FeelLab.camera();
-@@ -2629,36 +2703,23 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -2629,36 +2711,23 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  		Bed.Gain = Gain;
  		Out.Ambience.Add(Bed);
  	};
@@ -7441,7 +7459,7 @@ index 8977fbc..c891d70 100644
  	}
  	AddBed(TEXT("loop_cmn_lantern_flame"), FeelLab.strike().pole.lit ? 0.18f : 0.0f);
  	DemoGlows.Reset();
-@@ -2774,6 +2835,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
+@@ -2774,6 +2843,7 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
  		Out.Lights.Add(PathLight);
  	}
  	DrawFeelLokumAndFx(Out);
@@ -7449,7 +7467,7 @@ index 8977fbc..c891d70 100644
  	DrawFeelDioramasAndScenery(Out);
  	DrawFeelNpc(Out);      // v1.0: the townsperson
  	DrawFeelSeams(Out);    // v1.0: each country's Time Seam moment (also sets up the lab's mote groups)
-@@ -2977,29 +3039,39 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -2977,29 +3047,39 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  
  	// ---- 1. Studio-Ghibli Minimalist Top-Left Header (Lantern Emblem + Chapter Title + Brass Rule + Color Pips) ----
  	{
@@ -7507,7 +7525,7 @@ index 8977fbc..c891d70 100644
  		int32 CountedIdx = 0;
  		for (const st::StrikeLamp& L : Lamps)
  		{
-@@ -3036,26 +3108,27 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3036,26 +3116,27 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  		const FString CountStr = SunturnLoc::IsEnglish()
  			? FString::Printf(TEXT("%d / %d Lamps  \u00B7  %d / 10 Memories"), FeelLab.goal().lit, FeelLab.goal().total, CollectedMemCount)
  			: FString::Printf(TEXT("%d / %d Fener  \u00B7  %d / 10 Hat\u0131ra"), FeelLab.goal().lit, FeelLab.goal().total, CollectedMemCount);
@@ -7542,7 +7560,7 @@ index 8977fbc..c891d70 100644
  				ESunturnFont::Ui, 17.0f, CreamFaint, ESunturnAlign::Left);
  		}
  	}
-@@ -3127,7 +3200,8 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3127,7 +3208,8 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  		}
  
  		// Living Diorama Interactive World-Space Badges ([E] Evin Kalbini Yar / [E] Derinlik Odasina Gir!)
@@ -7552,7 +7570,7 @@ index 8977fbc..c891d70 100644
  		{
  			for (int32 Di = 0; Di < FeelDioramas.Num(); ++Di)
  			{
-@@ -3214,7 +3288,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3214,7 +3296,7 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  		const FString SwitchLabel = FString::Printf(TEXT("N \u00B7 %s"), ChapterShortName(NextCh));
  		ShadowedText(SwitchLabel, 1882.0f, RightY, ESunturnFont::Ui, 15.0f, CreamSoft, ESunturnAlign::Right);
  		RightY += 24.0f;
@@ -7561,7 +7579,7 @@ index 8977fbc..c891d70 100644
  			1882.0f, RightY, ESunturnFont::Ui, 13.5f, Brass, ESunturnAlign::Right);
  		RightY += 22.0f;
  		if (FeelLab.goal().clock_steps > 0)
-@@ -3255,11 +3329,11 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3255,11 +3337,11 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  				TEXT("III \u00B7 KYOTO WAKES \u2014 GOLDEN LIGHT FILLS THE THOUSAND GATES")) :
  			(FeelChapter == 4) ? SunturnLoc::Tx(TEXT("IV \u00B7 PRAG UYANDI \u2014 ASTRONOM\u0130K SAAT D\u00D6RT ATE\u015E\u0130 B\u0130RLE\u015ET\u0130RD\u0130"),
  				TEXT("IV \u00B7 PRAGUE WAKES \u2014 THE ASTRONOMICAL CLOCK JOINS FOUR FIRES")) :
@@ -7576,7 +7594,7 @@ index 8977fbc..c891d70 100644
  				TEXT("The Golden Gate in the east leads to the morning in Saatli  \u00B7  or press N")))
  			: SunturnLoc::IsEnglish()
  			? FString::Printf(TEXT("Go through the Golden Gate in the east to %s  \u00B7  or press N"), ChapterShortName(NextCh))
-@@ -3297,8 +3371,10 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3297,8 +3379,10 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  			const uint8 BgA = static_cast<uint8>(FMath::RoundToInt(148.0f * Alpha));
  			const uint8 TxA = static_cast<uint8>(FMath::RoundToInt(248.0f * Alpha));
  			const float W = FMath::Clamp(float(Whisper.Len()) * 11.2f + 64.0f, 420.0f, 1080.0f);
@@ -7589,7 +7607,7 @@ index 8977fbc..c891d70 100644
  		}
  	}
  
-@@ -3383,11 +3459,17 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3383,11 +3467,17 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  	}
  
  	// ---- 6. Compact Whisper-Thin Controls Strip (bottom right, 1 clean line including E Zaman Dikisi!) ----
@@ -7610,7 +7628,7 @@ index 8977fbc..c891d70 100644
  		const float W = 1360.0f;
  		const float X = 1920.0f - 28.0f - W;
  		const float Y = 1080.0f - 54.0f;
-@@ -3401,6 +3483,13 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3401,6 +3491,13 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  		BuildFeelNpcUi(Ui);
  	}
  
@@ -7624,7 +7642,7 @@ index 8977fbc..c891d70 100644
  	// ---- 7. Modal Overlays (Book of Hours / Pause Menu) & Golden Transition Curtain ----
  	if (FeelUiMode == 2)
  	{
-@@ -3409,6 +3498,10 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3409,6 +3506,10 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  	else if (FeelUiMode == 3)
  	{
  		BuildFeelPauseUi(Ui);
@@ -7635,7 +7653,7 @@ index 8977fbc..c891d70 100644
  	}
  	else if (FeelUiMode == 4)
  	{
-@@ -3427,10 +3520,18 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
+@@ -3427,10 +3528,18 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
  void FSunturnProbe::LoadFeelProgress()
  {
  	bProgressLoaded = true;
@@ -7655,7 +7673,7 @@ index 8977fbc..c891d70 100644
  	{
  		return;
  	}
-@@ -3450,13 +3551,12 @@ void FSunturnProbe::LoadFeelProgress()
+@@ -3450,13 +3559,12 @@ void FSunturnProbe::LoadFeelProgress()
  	}
  }
  
@@ -7672,7 +7690,7 @@ index 8977fbc..c891d70 100644
  	const FString Json = FString::Printf(
  		TEXT("{\n  \"last_chapter\": %d,\n  \"completed_mask\": %u,\n  \"memories_mask\": %u,\n  \"finale_seen\": %d,\n  \"best_sec\": [%.1f, %.1f, %.1f, %.1f, %.1f]\n}\n"),
  		FMath::Clamp(SavedLastChapter, 1, 5),
-@@ -3466,7 +3566,21 @@ void FSunturnProbe::SaveFeelProgress() const
+@@ -3466,7 +3574,21 @@ void FSunturnProbe::SaveFeelProgress() const
  		double(BestChapterSeconds[0]), double(BestChapterSeconds[1]),
  		double(BestChapterSeconds[2]), double(BestChapterSeconds[3]),
  		double(BestChapterSeconds[4]));
@@ -7695,7 +7713,7 @@ index 8977fbc..c891d70 100644
  }
  
  // =================================================================================================
-@@ -3509,6 +3623,12 @@ void FSunturnProbe::UpdateFeelLokum(float Dt, const FSunturnInput& Input)
+@@ -3509,6 +3631,12 @@ void FSunturnProbe::UpdateFeelLokum(float Dt, const FSunturnInput& Input)
  {
  	FeelLokumHintTime = FMath::Max(0.0f, FeelLokumHintTime - Dt);
  	FeelSparkBurstTime = FMath::Max(0.0f, FeelSparkBurstTime - Dt);
@@ -7708,7 +7726,7 @@ index 8977fbc..c891d70 100644
  
  	const st::BodyMotion& BM = FeelLab.body();
  	const float LaleXNow = BM.pos.x;
-@@ -3708,13 +3828,13 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
+@@ -3708,13 +3836,13 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
  
  	if (FeelChapter == 1)
  	{
@@ -7725,7 +7743,7 @@ index 8977fbc..c891d70 100644
  			TEXT("\u201CThe harbour clock stirred. The east gate opens onto Anatolia.\u201D"));
  
  		// Sleeping ginger bakery cat purrs warmly when Lale passes by x=64.8!
-@@ -3730,14 +3850,14 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
+@@ -3730,14 +3858,14 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
  	}
  	else if (FeelChapter == 2)
  	{
@@ -7743,7 +7761,7 @@ index 8977fbc..c891d70 100644
  	}
  	else if (FeelChapter == 3)
  	{
-@@ -3745,32 +3865,32 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
+@@ -3745,32 +3873,32 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
  			TEXT("\u201CNot rain in the bamboo grove \u2014 the sound of an old incense clock.\u201D"));
  		TryWhisper(1, 58.0f, TEXT("\u201CBin kap\u0131dan ge\u00E7en her ad\u0131m z\u00FCmr\u00FCt geceyi alt\u0131n ak\u015Fama yakla\u015Ft\u0131r\u0131r.\u201D"),
  			TEXT("\u201CEach step through the gates draws emerald night toward golden evening.\u201D"));
@@ -7789,7 +7807,7 @@ index 8977fbc..c891d70 100644
  	}
  
  	// Periodic soft regional world-life audio accents (never loud, always atmospheric)
-@@ -3781,24 +3901,15 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
+@@ -3781,24 +3909,15 @@ void FSunturnProbe::UpdateFeelStoryAndAmbience(float Dt)
  		FSunturnSoundCue C;
  		C.Volume = 0.34f;
  		C.Pitch = 0.96f + 0.08f * float(FeelAmbientLifeIdx % 3) * 0.5f;
@@ -7797,16 +7815,16 @@ index 8977fbc..c891d70 100644
  		if (FeelChapter == 2)
  		{
 -			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_kap_burner_ignite") : TEXT("sfx_kap_rooster_crow");
--		}
--		else if (FeelChapter == 3)
--		{
--			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_jpn_bamboo_shake") : TEXT("tun_incense_chime_g5");
--			C.Volume = 0.28f;
 +			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("tun_wind_gust_4") : TEXT("sfx_kap_rooster_crow");
  		}
--		else if (FeelChapter == 4)
+-		else if (FeelChapter == 3)
 +		else if (FeelChapter >= 3)
  		{
+-			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_jpn_bamboo_shake") : TEXT("tun_incense_chime_g5");
+-			C.Volume = 0.28f;
+-		}
+-		else if (FeelChapter == 4)
+-		{
 -			C.Id = (FeelAmbientLifeIdx % 2 == 0) ? TEXT("sfx_prg_swans") : TEXT("sfx_prg_tram_pass");
 -		}
 -		else if (FeelChapter == 5)
@@ -7819,7 +7837,7 @@ index 8977fbc..c891d70 100644
  		}
  		else
  		{
-@@ -3819,8 +3930,9 @@ void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
+@@ -3819,8 +3938,9 @@ void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
  	const float CamX = FeelLab.camera().target.x;
  	const float CamY = FeelLab.camera().target.y;
  
@@ -7831,7 +7849,7 @@ index 8977fbc..c891d70 100644
  	{
  		const float WalkSpeedNorm = FMath::Clamp(FMath::Abs(FeelLokumVelX) / 1.5f, 0.0f, 1.0f);
  		const float Bob = 0.016f * FMath::Abs(std::sin(FeelLokumBobPhase * 3.14159f)) * WalkSpeedNorm;
-@@ -3974,24 +4086,26 @@ void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
+@@ -3974,24 +4094,26 @@ void FSunturnProbe::DrawFeelLokumAndFx(FSunturnFrame& Out)
  		}
  	}
  
@@ -7873,7 +7891,7 @@ index 8977fbc..c891d70 100644
  		{
  			const float Pulse = 0.86f + 0.14f * std::sin(TimeSeconds * 3.2f);
  			for (int32 Layer = 0; Layer < 3; ++Layer)
-@@ -4127,7 +4241,7 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4127,7 +4249,7 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
  
  	// ---- LEFT PAGE: Grandfather Sabri Efendi's Book of Hours Ledger Entry ----
  	const bool bEn = SunturnLoc::IsEnglish();
@@ -7882,7 +7900,7 @@ index 8977fbc..c891d70 100644
  		599.0f, 162.0f, ESunturnFont::Title, 25.0f, Ink, ESunturnAlign::Center);
  	UiLine(Ui, 300.0f, 206.0f, 898.0f, 206.0f, 1.8f, GoldRule);
  
-@@ -4139,10 +4253,10 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4139,10 +4261,10 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
  		SunturnLoc::Tx(TEXT("B\u00F6l\u00FCm V \u00B7 Kuzey Fiyordu, Norve\u00E7 \u00B7 23:40"), TEXT("Chapter V \u00B7 Northern Fjord, Norway \u00B7 23:40"));
  	const TCHAR* LedgerTitle =
  		(FeelChapter == 1) ? SunturnLoc::Tx(TEXT("Duran Saat ve \u0130ki Bardak \u00C7ay"), TEXT("The Stopped Clock and Two Glasses of Tea")) :
@@ -7896,7 +7914,7 @@ index 8977fbc..c891d70 100644
  
  	UiText(Ui, PlaceHour, 300.0f, 230.0f, ESunturnFont::Ui, 19.0f, FColor(146, 52, 36, 255), ESunturnAlign::Left);
  	UiText(Ui, LedgerTitle, 300.0f, 262.0f, ESunturnFont::Title, 28.0f, Ink, ESunturnAlign::Left);
-@@ -4163,7 +4277,7 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4163,7 +4285,7 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
  	const TCHAR* Lines3[4] = {
  		TEXT("Da\u011F tap\u0131na\u011F\u0131ndaki t\u00FCts\u00FC saati, ay do\u011Fmadan be\u015F dakika"),
  		TEXT("\u00F6nce \u00E7alar. \u201CGelecek k\u0131\u015F d\u00FCzeltirim,\u201D demi\u015Fti dedem."),
@@ -7905,7 +7923,7 @@ index 8977fbc..c891d70 100644
  		TEXT("z\u00FCmr\u00FCt, mor ve kehribar ate\u015Flerle ayd\u0131nlat.")
  	};
  	const TCHAR* Lines4[4] = {
-@@ -4188,24 +4302,24 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4188,24 +4310,24 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
  	const TCHAR* Lines2En[4] = {
  		TEXT("Three mornings they waited for the wind to drop; H\u0131d\u0131r"),
  		TEXT("gave him the second pair of gloves he had sewn."),
@@ -7937,7 +7955,7 @@ index 8977fbc..c891d70 100644
  		TEXT("Join aurora green with gold, so the clocks of five"),
  		TEXT("countries ring together and the way home opens.")
  	};
-@@ -4225,22 +4339,22 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4225,22 +4347,22 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
  	UiRoundRect(Ui, 296.0f, 588.0f, 604.0f, 268.0f, 14.0f, FColor(224, 206, 170, 215));
  	UiText(Ui, SunturnLoc::Tx(TEXT("ZAMAN D\u0130K\u0130\u015E\u0130 (G\u00DCND\u00D6ND\u00DC YARI\u011EI) & ATE\u015E"), TEXT("TIME SEAM (THE SUNTURN RIFT) & FIRE")),
  		324.0f, 608.0f, ESunturnFont::Title, 18.0f, Ink, ESunturnAlign::Left);
@@ -7967,7 +7985,7 @@ index 8977fbc..c891d70 100644
  			TEXT("\u00B7 Ctrl + Jump: vault off iron bollards across wide gaps.")),
  		324.0f, 816.0f, ESunturnFont::Ui, 15.8f, InkSoft, ESunturnAlign::Left);
  
-@@ -4321,16 +4435,20 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4321,16 +4443,20 @@ void FSunturnProbe::BuildFeelBookUi(TArray<FSunturnUiCmd>& Ui) const
  void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
  {
  	UiRect(Ui, 0.0f, 0.0f, 1920.0f, 1080.0f, FColor(12, 12, 18, 156));
@@ -7994,7 +8012,7 @@ index 8977fbc..c891d70 100644
  		SunturnLoc::Tx(TEXT("SAAT DEFTER\u0130 & \u00DCLKELER  (B)"), TEXT("BOOK OF HOURS & COUNTRIES  (B)")),
  		FString::Printf(TEXT("%s  (%s)"), SunturnLoc::Tx(TEXT("SONRAK\u0130 \u00DCLKE"), TEXT("NEXT COUNTRY")), ChapterShortName((FeelChapter % 5) + 1)),
  		SunturnLoc::Tx(TEXT("B\u00D6L\u00DCM\u00DC BA\u015ETAN BA\u015ELAT"), TEXT("RESTART THIS CHAPTER")),
-@@ -4338,7 +4456,7 @@ void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4338,7 +4464,7 @@ void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
  		SunturnLoc::Tx(TEXT("AYARLAR"), TEXT("SETTINGS")),
  		SunturnLoc::Tx(TEXT("OYUNDAN \u00C7IK"), TEXT("QUIT THE GAME"))
  	};
@@ -8003,7 +8021,7 @@ index 8977fbc..c891d70 100644
  	{
  		const float Ry = Py + 150.0f + float(I) * 56.0f;
  		const bool bSel = (FeelMenuCursor == I);
-@@ -4347,13 +4465,13 @@ void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4347,13 +4473,13 @@ void FSunturnProbe::BuildFeelPauseUi(TArray<FSunturnUiCmd>& Ui) const
  			UiRoundRect(Ui, Px + 32.0f, Ry - 4.0f, Pw - 64.0f, 44.0f, 12.0f, FColor(228, 190, 114, 52));
  			UiCircle(Ui, Px + 56.0f, Ry + 18.0f, 5.5f, 0.0f, FColor(232, 192, 114, 245));
  		}
@@ -8019,7 +8037,7 @@ index 8977fbc..c891d70 100644
  }
  
  // =================================================================================================
-@@ -4373,7 +4491,7 @@ namespace
+@@ -4373,7 +4499,7 @@ namespace
  		case 3:
  			return (S.WindowMode == 0) ? FString(SunturnLoc::Tx(TEXT("Tam Ekran"), TEXT("Full Screen")))
  				: (S.WindowMode == 1) ? FString(SunturnLoc::Tx(TEXT("\u00C7er\u00E7evesiz Pencere"), TEXT("Borderless Window")))
@@ -8028,7 +8046,7 @@ index 8977fbc..c891d70 100644
  		case 4:
  			return (S.Quality == 0) ? FString(TEXT("Epic + Lumen"))
  				: (S.Quality == 1) ? FString(SunturnLoc::Tx(TEXT("Y\u00FCksek + Lumen"), TEXT("High + Lumen")))
-@@ -4426,23 +4544,9 @@ FString FSunturnProbe::GetDesiredMusic() const
+@@ -4426,23 +4552,9 @@ FString FSunturnProbe::GetDesiredMusic() const
  	{
  		return FString();
  	}
@@ -8055,7 +8073,7 @@ index 8977fbc..c891d70 100644
  }
  
  void FSunturnProbe::ChangeUserSetting(int32 Row, int32 Step)
-@@ -4479,6 +4583,10 @@ void FSunturnProbe::ResetSavedProgress()
+@@ -4479,6 +4591,10 @@ void FSunturnProbe::ResetSavedProgress()
  	}
  	SavedLastChapter = 1;
  	bChapterCompletedThisRun = false;
@@ -8066,7 +8084,7 @@ index 8977fbc..c891d70 100644
  	SaveFeelProgress();
  	FeelSettingsNoticeTime = 6.0f;   // counts through the fade and shows on the new title
  	// A fresh start: chapter I from its beginning, ending on the title screen.
-@@ -4591,7 +4699,7 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4591,7 +4707,7 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
  		{
  			UiText(Ui, Labels[I], Px + 82.0f, Ry + 6.0f, ESunturnFont::Ui, Size, TextCol, ESunturnAlign::Left);
  			const FString Value = SettingsValueText(UserSettings, I);
@@ -8075,7 +8093,7 @@ index 8977fbc..c891d70 100644
  			UiText(Ui, Shown, Px + Pw - 70.0f, Ry + 6.0f, ESunturnFont::Ui, Size, bSel ? Cream : CreamSoft, ESunturnAlign::Right);
  			if (I <= 2)
  			{
-@@ -4614,8 +4722,8 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
+@@ -4614,8 +4730,8 @@ void FSunturnProbe::BuildFeelSettingsUi(TArray<FSunturnUiCmd>& Ui) const
  			960.0f, Py + Ph - 86.0f, ESunturnFont::Ui, 17.0f, Warn, ESunturnAlign::Center);
  	}
  	UiText(Ui, SunturnLoc::Tx(
@@ -8086,7 +8104,7 @@ index 8977fbc..c891d70 100644
  		960.0f, Py + Ph - 48.0f, ESunturnFont::Ui, 15.0f, FColor(218, 204, 180, 190), ESunturnAlign::Center);
  }
  
-@@ -4633,105 +4741,35 @@ void FSunturnProbe::SetupFeelDioramas()
+@@ -4633,105 +4749,35 @@ void FSunturnProbe::SetupFeelDioramas()
  	FeelDepthRoomFacing = 1;
  	FeelDioramaPulseTime = 0.0f;
  
@@ -8214,7 +8232,7 @@ index 8977fbc..c891d70 100644
  	{
  		FeelDioramas[0].bOpen = true;
  		FeelDioramas[0].OpenProgress = 1.0f;
-@@ -4749,10 +4787,20 @@ void FSunturnProbe::SetupFeelDioramas()
+@@ -4749,10 +4795,20 @@ void FSunturnProbe::SetupFeelDioramas()
  	}
  	if (ForcedDioramaMode >= 2 && FeelDioramas.Num() > 0)
  	{
@@ -8237,7 +8255,7 @@ index 8977fbc..c891d70 100644
  	}
  }
  
-@@ -4788,7 +4836,8 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4788,7 +4844,8 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  		}
  		// v1.0: the Time Bridge wakes with the Memory Bell (rung now, or on an earlier visit), not with the parting alone
  		Dio.BridgeLight = FMath::FInterpTo(Dio.BridgeLight, Dio.bBridgeInjected ? 1.0f : 0.0f, Dt, 2.2f);
@@ -8247,7 +8265,7 @@ index 8977fbc..c891d70 100644
  		{
  			Dio.bBridgeInjected = true;
  			Dio.bBridgeWakePending = (FeelDepthLayer == 1);
-@@ -4835,8 +4884,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4835,8 +4892,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  			Dio.BellSwingPhase = 0.0f;
  			CollectedMemoriesMask |= MemBit;
  			SaveFeelProgress();
@@ -8257,7 +8275,7 @@ index 8977fbc..c891d70 100644
  			FeelSparkBurstTime = 1.45f;
  			FeelSparkBurstPos = FSunturnVecS(Dio.X, Dio.Y + 2.35f, Dio.Z + 0.42f);
  			FeelSparkBurstColor = FLinearColor(1.0f, 0.88f, 0.40f);
-@@ -4851,7 +4899,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4851,7 +4907,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  		{
  			Dio.BellSwingAmp = 18.0f;
  			Dio.BellSwingPhase = 0.0f;
@@ -8266,7 +8284,7 @@ index 8977fbc..c891d70 100644
  			FeelSparkBurstTime = 1.15f;
  			FeelSparkBurstPos = FSunturnVecS(Dio.X, Dio.Y + 2.55f, Dio.Z + 0.45f);
  			FeelSparkBurstColor = FLinearColor(1.0f, 0.88f, 0.44f);
-@@ -4862,8 +4910,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4862,8 +4918,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  		{
  			FeelDepthLayer = 0;
  			FeelDepthRoomVelX = 0.0f;
@@ -8276,7 +8294,7 @@ index 8977fbc..c891d70 100644
  			if (Dio.bBridgeWakePending)
  			{
  				// v1.0: the bridge her bell woke rises as she comes back out
-@@ -4871,7 +4918,6 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4871,7 +4926,6 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  				FeelSparkBurstTime = 1.45f;
  				FeelSparkBurstPos = FSunturnVecS(0.5f * (Dio.BridgeX0 + Dio.BridgeX1), Dio.BridgeY + 0.6f, 0.0f);
  				FeelSparkBurstColor = FLinearColor(1.0f, 0.86f, 0.36f);
@@ -8284,7 +8302,7 @@ index 8977fbc..c891d70 100644
  				PushCue(TEXT("sfx_prg_clockwork_ratchet"), 0.62f, 1.05f);
  			}
  		}
-@@ -4879,7 +4925,8 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4879,7 +4933,8 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  	}
  
  	// Front-street interaction: press E near any Zaman Dikisi building to PART IT OPEN or STEP INSIDE!
@@ -8294,7 +8312,7 @@ index 8977fbc..c891d70 100644
  	{
  		const float PlayerX = FeelLab.body().pos.x;
  		int32 BestIdx = -1;
-@@ -4908,9 +4955,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4908,9 +4963,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  				FeelSparkBurstPos = FSunturnVecS(0.5f * (Dio.BridgeX0 + Dio.BridgeX1), Dio.BridgeY + 0.6f, 0.0f);
  				FeelSparkBurstColor = FLinearColor(1.0f, 0.86f, 0.36f);
  				PushCue(TEXT("sfx_prg_clockwork_ratchet"), 0.90f, 0.92f);
@@ -8305,7 +8323,7 @@ index 8977fbc..c891d70 100644
  				FeelWhisperText = Dio.SecretWhisperTr;
  				FeelWhisperTextEn = Dio.SecretWhisperEn;
  				FeelWhisperMax = 6.2f;
-@@ -4924,8 +4969,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
+@@ -4924,8 +4977,7 @@ void FSunturnProbe::UpdateFeelDioramas(float Dt, const FSunturnInput& Input)
  				FeelDepthRoomX = FMath::Clamp(PlayerX, Dio.X - 1.35f, Dio.X + 1.35f);
  				FeelDepthRoomVelX = 0.0f;
  				FeelDepthRoomFacing = (FeelLab.body().facing < 0) ? -1 : 1;
@@ -8315,7 +8333,7 @@ index 8977fbc..c891d70 100644
  			}
  		}
  	}
-@@ -4947,6 +4991,10 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
+@@ -4947,6 +4999,10 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
  		const float SwingYaw = 15.0f * Ease;
  		const uint32 MemBit = 1u << uint32(FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + Di);
  		const bool bMemCollected = (CollectedMemoriesMask & MemBit) != 0u;
@@ -8326,7 +8344,7 @@ index 8977fbc..c891d70 100644
  
  		// Left Half Shell (Tripo 2K PBR Hero Building - slides left & swings open like a living pop-up book!)
  		FSunturnDynamicState HalfL;
-@@ -5034,7 +5082,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
+@@ -5034,7 +5090,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
  			}
  
  			// Hanging Brass Memory Bell swinging gently from the sanctuary ceiling beam!
@@ -8335,7 +8353,7 @@ index 8977fbc..c891d70 100644
  			{
  				const float BellSwing = Dio.BellSwingAmp * std::sin(Dio.BellSwingPhase) + 1.8f * std::sin(TimeSeconds * 1.4f + float(Di) * 1.9f);
  				FSunturnDynamicState BellProp;
-@@ -5048,7 +5096,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
+@@ -5048,7 +5104,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
  			}
  
  			// Floating Rotating Collectible Zaman Hatirasi Relic (glimmers clearly in center until collected!)
@@ -9284,16 +9302,16 @@ index d87b3d1..942b642 100644
  Unreal Editor → **Window → Output Log** → alttaki kutuyu **Python** yapın ve yazın:
 diff --git a/docs/handoff/briefs/rework_pc_round1.md b/docs/handoff/briefs/rework_pc_round1.md
 new file mode 100644
-index 0000000..d28a31e
+index 0000000..d0f24ed
 --- /dev/null
 +++ b/docs/handoff/briefs/rework_pc_round1.md
 @@ -0,0 +1,287 @@
 +# PC round 1 of the rework: the fights, the forge, Lokum's tasks and the memory dungeon in the engine
 +
 +From integration engineer C for the creative director, 2026-12-02; repaired after its Unreal review the same day (the
-+review's findings: `docs/handoff/reports/integration__final.md`, "Repair after review"). For the helper session on the owner's PC (Windows 11,
-+UE 5.8.4). Report to `docs/handoff/pc_runs/<date>/rework_round1/REPORT.md`, every still beside it; **three plain Turkish
-+lines for the owner first**. Push only on the owner's word. Previous round: the rework's phase 1
++review's findings: `docs/handoff/reports/integration__final.md`, "Repair after review"). For the helper session on the
++owner's PC (Windows 11, UE 5.8.4). Report to `docs/handoff/pc_runs/<date>/rework_round1/REPORT.md`, every still beside
++it; **three plain Turkish lines for the owner first**. Push only on the owner's word. Previous round: the rework's phase 1
 +(`docs/handoff/briefs/rework_pc_round_phase1.md`; its helper's notes of 2 December are folded in here: section 2).
 +
 +**Nothing of this build has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and
@@ -9576,10 +9594,10 @@ index 0000000..d28a31e
 +the package's proof table; the saves; what of section 9 was done; every deviation. Leave nothing running except a
 +waiter you say you left.
 diff --git a/docs/handoff/reports/integration__PROGRESS.md b/docs/handoff/reports/integration__PROGRESS.md
-index 55a4fc3..45fe9aa 100644
+index 55a4fc3..972401b 100644
 --- a/docs/handoff/reports/integration__PROGRESS.md
 +++ b/docs/handoff/reports/integration__PROGRESS.md
-@@ -606,3 +606,118 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
+@@ -606,3 +606,203 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
    after a while unused too. The five chapter files have no `"teach"` rows yet (the content pass: the format above).
  - The play check's remaining edges (above): the Prag guardian on its band's edge, the North's guardian beating the
    competent player once in 8, the Kapadokya guardian falling to the masher 3 times in 24 on the robustness seeds.
@@ -9698,12 +9716,97 @@ index 55a4fc3..45fe9aa 100644
 +- The help strip, the forge's page and the HUD were laid out on the virtual 1920 x 1080 canvas by numbers, never seen.
 +- Sounds: every combat cue borrows a kept sound; steps, landings, the crow, a bell's theme, a crate, the keeper's
 +  toll and the music have none of their own (`GAP_PLAN.md`).
++
++---
++
++## The repair after the review (the repair engineer)
++
++Owns: the review's findings 1 - 13 on engineer C's final state, the director's item 14 (the gate's audio catalogue), the
++content pass's three requests for the portable side, the PC brief's updates, `integration__final.md` section 7 and this
++section. Working copy `/home/user/wt/repair` (base `d4c278f`: phase 1, the gameplay core, integration A, B and C, chapters
++I - III rebuilt).
++
++**Sahip için (Türkçe):** Gözden geçirmenin bulgularının hepsi onarıldı; kayıt oynatmalar ve test başlangıçları artık
++kayıt dosyanızdaki donanımı silmiyor, deneme bölümü dosyanıza hiç yazmıyor, anı zindanının kendi koyu altın ışığı var,
++içerik ekibinin üç isteği yapıldı. Hiçbiri henüz Unreal'da derlenmedi; Linux'taki sınamalar yeşil.
++
++### Plan (2026-12-02, morning)
++1. Item 14 first (the director's): the gate's extract gets the audio catalogue; `uht_lint` never passes silently without it.
++2. The shell's blockers and majors: the list switches (finding 1) with a lint check and self-test cases; the progress
++   file's writes (finding 3) through one gate, the gear read before any write, a portable keep of the file's gear, a lint
++   order check and its cases; the memory dungeon's look (finding 5) as portable data and an eased weight, the shell drawing
++   it with the patterns it has.
++3. The minors and nits in the shell and the scenery; `use_enemies.py` (finding 4) with its tests.
++4. The content pass's three requests in `st_play` / `st_play_view` (and the breakable's `"asset"` in Core), tested.
++5. The brief, the reports, the checks.
++
++### Log
++- **Item 14:** `tools/ci/gate.sh` adds the catalogue to its extract (a second `git archive` of that one path);
++  `uht_lint.check_sounds` reports a catalogue it cannot read, or one without `"sounds"`, as an ERROR; a self-test case
++  `audio-catalogue-missing` (after the shell's cases: the lint against a folder without the catalogue must be red).
++- **Finding 1:** the two `FParse::Value` calls pass `false`; `uht_lint` **comma-list** (an `FParse::Value` filling an
++  FString that the rest of its block splits on `TEXT(",")` must pass `false` as its fourth argument); cases
++  `replay-stills-list-stops-at-comma`, `macro-pose-list-stops-at-comma` (checked by hand on copies first: each caught).
++- **Finding 3:** `SetReplayRequested` (the director, before `Probe.Load`), `CanWriteFeelProgress`, `LoadFeelGearOnce` (beside
++  `LoadFeelProgress`; nothing read in a replay run), `ReadFeelProgressText` (the `.tmp` when the file is missing),
++  `WriteFeelProgressText(Text, Why)` with its non-shipping log line; `SaveFeelProgress` keeps the file's gear through
++  `st::gear_progress_keep` (Core) when the gear was not read; `uht_lint` **progress-order** and cases
++  `replay-told-after-the-first-load`, `gear-not-read-before-the-first-write`.
++- **Finding 5:** `LabLook` gains `sun`, `sky_luminance`, `cards` (the probe look's tables: one reader, `read_look_object`,
++  for the street's look and a region's); `read_region_looks`, `find_region_look`, `blend_lab_sky`; `LabSkyFields` gains the
++  sun and the sky's luminance; the lab's `step_region_look` (72 integer steps each way, snapped at a start, held in a
++  hit-stop); `Content/Sunturn/Data/region_looks.json`; the shell's `SkyFieldsOf` / `SetSkyFields` (the street look's copy
++  code moved into them), the blend after the street's sky is finished, the cards hidden by asset (`HiddenStaticAssets`,
++  `USunturnScenery::SetStaticAssetsHidden`), the street's beds faded.
++- **Findings 9 - 13, 11:** the gear's save throttled and flushed (a quit, a chapter switch), the retry's back-off; the tint
++  instances reused (`PropTintInstances`); `"test_rig": true` in `make_probe_combat_lab.py` and honoured for the session;
++  the unused members gone; the asset-name cache.
++- **Finding 4:** `use_enemies.py` warns for a creature not split (exit 0), errs for a split part out of place or a creature
++  split in part (exit 2); `test_setup.py` 115 -> 117.
++- **The content pass's requests:** echo buttons (`PlayChapter::echo_buttons`, pressed by her echo after `step_combat`,
++  `report().echo_struck`, hashed and digested only where present); `PlayVerb::Slam`, `Echo`; the view's breakables
++  (niche, cracked floor, `"asset"` with `PlayPart::standin`).
++- **01:40 UTC:** the container restarted mid-work; the director committed the copy as `3f14c26`; every file was whole
++  (checked against that commit) and the scratch folder survived. Continued: `native/lint_core.py` on `Shell/Demo` flagged
++  a default argument on a continuation line as a file-scope object (`read_boxes`): the default dropped, the call passes
++  `nullptr`.
++- **The checks** (below), run one after another in the background, 2 jobs, `nice -n 10`.
++- **While they ran,** a last read of the gear's save found three small things in the shell, fixed before the self-test
++  copied the tree (its baseline compiled them, every mode, and the lint): the chapter's end was a lasting state among the
++  save's moments, so after it every gear change saved at once (now the end's own `SaveFeelProgress` writes the gear, and the
++  2 s rule holds after it); a chapter switch to the test rig marked the rig before the chapter it left could save a gear
++  change still waiting (the flush now comes first); the hidden cards' list was copied into the frame every frame inside
++  the dungeon (now once, at the door).
++
++### The checks (2026-12-02)
++| check | result |
++|---|---|
++| `make -C native test` (six configurations) | all passed: 562 tests each, 0 failed; headers on their own; lint 96 files, 0 findings |
++| `make -C native combat-test` | 149 tests, 0 failed |
++| `make -C native/demo test JOBS=2` (five configurations) | all passed (play 24 / 221, combat lab 13 / 125 with the new tests); every record at its digest, none re-pinned |
++| `bash native/mock_compile.sh` | 26 files PASS in every mode; `uht_lint` 0 errors, 11 warnings (the base's) |
++| `bash native/mock_compile.sh --selftest` | @@SELFTEST@@ |
++| item 14, the gate's way (a copy without the sounds, the catalogue kept) | @@GATE@@ |
++| `pipeline/tests/test_setup.py` | 117 tests OK |
++| `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
++| `st_sim --check-data` | @@SIM@@ |
++
++### What is left or weak (the repair)
++- **Nothing of the shell has run in Unreal.** The memory look's numbers are first guesses; whether a black sky leaves the
++  sky light any ambience is the PC round's to see (the brief's `verify_memory_dungeon` asks). The dungeon has no sound
++  bed of its own yet (`GAP_PLAN.md`).
++- `uht_lint`'s two new checks guard the places of findings 1 and 3, not every future form of the same mistake.
++- The gong (the echo button) and Lokum's buttons are not drawn by the view; Kyoto's gate is still a door by ability until
++  the builder names the gong (`GAP_PLAN.md`).
++- The niche and the slab are grey boxes until generated pieces exist (`GAP_PLAN.md`); a data-named piece is fitted to its
++  kind's box (its mesh is assumed to be made at that size, as the crate's is).
++- The pause screen's list does not show the abilities she owns (`GAP_PLAN.md`).
 diff --git a/docs/handoff/reports/integration__final.md b/docs/handoff/reports/integration__final.md
 new file mode 100644
-index 0000000..e5ce4de
+index 0000000..11a941c
 --- /dev/null
 +++ b/docs/handoff/reports/integration__final.md
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,285 @@
 +# The rework's integration: engineer C's final report (the shell)
 +
 +**Sahip için (Türkçe, önce bunu okuyun):**
@@ -9860,6 +9963,135 @@ index 0000000..e5ce4de
 +- changed `pipeline/tests/fake_unreal/unreal.py`
 +- changed `pipeline/tests/test_setup.py`
 +- added `tools/manifest_guard.py`
++
++---
++
++## 7. Repair after review (the repair engineer, 2026-12-02)
++
++**Sahip için (Türkçe, önce bunu okuyun):**
++1. Gözden geçirmenin bulduğu her şey onarıldı. En önemlileri: fotoğraf anahtarları artık ilk virgülden sonrasını
++   kaybetmiyor; kayıt oynatmalar ve başlık ekranını atlayan test başlangıçları kayıt dosyanızdaki donanımınızı
++   (kıvılcımlar, seviyeler, tılsımlar) artık silmiyor: bir kayıt oynatması dosyanıza hiç dokunmuyor, deneme bölümü de.
++2. Anı zindanının artık kendi ışığı var: kapıdan girince 0,6 saniyede güneş, gök ve sokağın resimleri kayboluyor, koyu
++   altın bir pus kalıyor; ışığı Lale'nin feneri ve lambalar taşıyor. Sayılar ilk tahmin: PC turunun fotoğrafına göre tek
++   bir dosyadan (`region_looks.json`) ayarlanacak.
++3. İçerik ekibinin üç isteği de yapıldı (yankının vurduğu gong, yardım şeridinde çakılma ve yankı satırları, nişler ve
++   çatlak zeminlerin çizilmesi). Hiçbiri henüz Unreal'da derlenmedi; Linux'taki bütün sınamalar yeşil.
++
++Working copy `/home/user/wt/repair` (base `d4c278f`; the director's `3f14c26` holds the work up to the second restart).
++The review was adversarial and Unreal-side, on engineer C's final state; every finding above a nit is repaired, the nits
++too. Nothing here was compiled by Unreal: the mock compile and its self-test are the shell's proof (section 7.4).
++
++### 7.1 The findings
++
++| # | finding | what was done |
++|---|---|---|
++| 1 | BLOCKER: `-SunturnReplayStills` and `-SunturnMacroHandPose` lost everything after the first comma (`FParse::Value`'s default `bShouldStopOnSeparator = true`) | both pass `false` as the fourth argument, as `ReadTriple` does (`SunturnDirector.cpp`). A new `uht_lint` check **comma-list**: an `FParse::Value` whose value the same block splits on `TEXT(",")` must pass `false`; two self-test cases drop it from each switch and are caught. The brief quotes both values too (`-SunturnReplayStills="..."`, the proved `-ExecCmds="..."` pattern: the engine keeps a quoted value whole) and asks the helper to check the log's lines per still |
++| 2 | BLOCKER: the brief replayed the four lab records, the B keys run and the B grip fallback on `probe_feel`, which `FeelReplay::begin` refuses (chapter I's 101 segments against the default strip's 55) | the brief's section 4 table, the keys run and the grip fallback name `-SunturnProbeFile=probe_lab` (as `phase1__final.md` section 6); the comment in `SunturnDirectorDemo.cpp` that still named `probe_feel` names `probe_lab` |
++| 3 | MAJOR: the gear erased from `Saved/SunturnProgress.json` (a start that skips the title wrote the file in `LoadFeelLab`'s first block before the gear was read; a replay wrote it before `LoadDemoReplay`) | (a) the director tells the probe a replay was asked for **before** the first `Probe.Load` (`SetReplayRequested`): a replay run neither reads nor writes the progress file, and writes no session record; (b) the gear is read beside the progress, before anything can write (`LoadFeelGearOnce`, called in `LoadFeelLab` right after `LoadFeelProgress`); (c) a progress write before the gear was read keeps the file's own `"gear"` (`st::gear_progress_keep`, Core, tested); (d) every write goes through one gate (`CanWriteFeelProgress`) and is logged in non-shipping builds (`progress written: <path> (<why>; gear written / kept as the file had it)`). Tests: `test_gear.cpp gear_8_4_a_write_without_the_gear_keeps_it` (a new core test: the gear kept as it was, the new text's members winning, five texts left as they are, a later gear write replacing it); a `uht_lint` check **progress-order** (in `ASunturnDirector::BeginPlay` the replay is told before `Probe.Load`; in `FSunturnProbe::LoadFeelLab` the gear is read before `RememberPlayedChapter`) with two self-test cases (the call moved after the load; the gear's read dropped), both caught |
++| 4 | MAJOR: `use_enemies.py --check` stopped `Paketle.bat oyna` for a creature not cut yet, which the brief allows | a creature none of whose parts is split is a Turkish `UYARI` line per part and a summary, exit 0; exit 2 stays for a part that was split but is not in the manifest, not under `Gen/Foes`, not on disk, and for a creature split only in part. `test_setup.py`: three tests in place of one (117 in all); `Paketle.bat`'s comment and the brief say so |
++| 5 | MAJOR: the memory dungeon drawn under the street's sun, sky, fog, grade and cards | the lab eases her region's own look (an integer step timer, 72 steps = 0.6 s each way at the door, snapped at a start, held in a hit-stop: `FeelLab::region_look`, `region_look_weight`, `region_look_on`; presentation only, no digest moves). The data: `Content/Sunturn/Data/region_looks.json` (new; one place for every dungeon), its "memory" look read with the probe look's own reader and ranges (`stdemo::read_region_looks`; `LabLook` gains `sun`, `sky_luminance`, `cards`). The shell (`DrawFeelLab`) draws it over the street's finished sky, eased (`stdemo::blend_lab_sky`: numbers in a straight line, the sun's direction switched at the half so the rig's twilight floor never lights up mid-way): no sun (its lux and disc 0, set 21 degrees under the horizon), no sky (the atmosphere's luminance factor 0), no moon key, a dark gold haze and sky light, a warmer harder grade, the exposure lower; the street's backdrop cards hidden while she is inside (the frame's new `HiddenStaticAssets`, the scenery's `SetStaticAssetsHidden` through the verified `SetVisibility`, logged); the street's sound beds fade out with the street's look. Her light, the lamps' and the fight's lights carry the scene. No new engine name. Tests: `test_combat_lab.cpp region_look` (16 checks: the file, the reader's refusals and clamps, the look applied and eased, the door's ease over the dungeon record replayed byte for byte). **Left for the PC:** every number of the look (first guesses from the design's words); whether a black sky leaves the sky light any ambience (the haze and Lumen's bounce may be all); the exposure's adaptation to a dark room |
++| 6 | MINOR: the saves backed up only in section 8 | section 0 now copies his saves (and their SHA-256) before any start; section 8 puts them back and compares |
++| 7 | MINOR: `-unattended` in the setup line against "never `-unattended`" | the proved setup line is kept; the rule now says it is about the game's starts (`-game`), not the setup's `-run=pythonscript` |
++| 8 | MINOR: plain `python` in the brief | the engine's `python.exe` (as `Paketle.bat` finds it; `py -3` if missing), full paths, for the guard and the three packaging checks |
++| 9 | MINOR: the gear saved at every spark, synchronously, retried every frame after a failure | the shell's copy of the gear follows the lab's every frame (a chapter switch carries it), the save at most every 2 s, at once at a lamp (`Checkpoint`), a forge action, the bell, a charm and a keeper beaten; the chapter's end writes it with the chapters' progress (`SaveFeelProgress`), a quit saves a change still waiting (`FlushFeelSession`), and so does a chapter switch (first thing in `LoadFeelLab`, before a test rig could stop the writes); a failed write waits 5 s, doubling to 60 s |
++| 10 | MINOR: a new dynamic material instance at every stand-in tint change | `ApplyTint` reuses the slot's own instance once the tint material's instances are on the component (`CreateDynamicMaterialInstance(Slot)` without a source returns it, as `ApplyPartLook` already does); only the first tint makes them (`PropTintInstances`) |
++| 11 | MINOR: the combat test chapter wrote the owner's chapter I progress | `probe_combat_lab.json` says `"test_rig": true` (its generator writes it); the shell reads it at the top of `LoadFeelLab` (after the chapter it leaves has saved a gear change still waiting) and then writes no progress and no gear for the rest of the session (logged once); `combat_lab_tests probe_reads` checks the rig says so and no chapter of the game does |
++| 12 | MINOR: two still questions did not match their steps | 7412 asks no help-strip question (none is due there: measured, 0 lines; the look is whole long before it, the dungeon entered at step 3978); 1302's question is about the sliding shell (measured: Lokum sliding at x 25, the beetle he flipped at 22.6), the plate is 3140's (`verify_lokum_plate` as an extra still) |
++| 13 | NITS | `CombatShadow`, `CombatBrass`, `FeelCombatBellCycle`, `bFeelCombatMeshesKnown` removed; one `FString` per asset id the view emits, made once (`CombatAssetName`, cleared at each placement); the progress file's `.tmp` is read when the main file is missing (`ReadFeelProgressText`, `LoadFeelProgress`) |
++| 14 | the director's: `gate.sh --head` left out the audio catalogue, so `retired-sound` passed silently and its self-test case was missed | `gate.sh` extracts `Sunturn/SourceAssets/audio/audio_manifest.json` with a second `git archive`; `uht_lint` reports a missing or empty catalogue as an ERROR, never a silent pass, and a new self-test case (`audio-catalogue-missing`: the lint against a tree without the catalogue) proves it red. Proved the gate's way too: a copy without the sounds, the catalogue alone kept, its self-test (section 7.4) |
++
++### 7.2 The content pass's three requests (portable, tested)
++- **An echo-struck button** (`combat.buttons[].echo: true`): read into `PlayChapter::echo_buttons`, never Lokum's world (his
++  shell cannot press it); her echo (Yanki Kesmesi, the combo's finisher) overlapping its box presses it for good; a door or
++  bridge names it as any button; `report().echo_struck` gives the shell a sound (a low bell) and a log line. Folded into the
++  chapter's hash and the digests only where present: every older probe keeps its hash. Kyoto's gate by ability is
++  unchanged (the builder's one line to change). Test `test_play.cpp echo_button` (12 checks: the finisher strikes the gong
++  and the door opens and stays open, no echo without the ability, Lokum's shell slid through the box never presses it while
++  the same box as his button is pressed, the hash tells the two apart, `"echo"` refused on a plate and when not a flag).
++- **The help strip's slam and echo**: `PlayVerb::Slam` and `Echo` (appended), the teach rows' keys `"slam"` and `"echo"`,
++  their lines `S + Boşluk (havada)  güneş çakılması · sun slam` and `Sol tık x3  yankı kesmesi · echo cut` (the request's
++  `×3` is outside the owner's glyph rule: an `x`), shown only while she owns the ability, learned after two uses. Test
++  `help_abilities` (9 checks).
++- **Niches and cracked floors drawn**: a niche's breakable as a crate is (`pk_prop_niche`, fitted to its box, flashing,
++  gone when broken), a cracked floor's slab while it stands (`pk_prop_cracked_slab`); a breakable may name its own piece
++  (`"asset"`, presentation only, never hashed; `BreakableSpawn::asset` in Core), then drawn in its place with the kind's
++  stand-in box (`PlayPart::standin`). Stand-in boxes for both (`play_part_box`, `draw_play.py`); the shell lists them among
++  its combat meshes. Test `view_niches_and_floors` (8 checks).
++
++### 7.3 What is left or weak (the repair)
++- **Nothing of the shell has run in Unreal.** The list switches rest on the engine's documented reader (`Misc/Parse.h`:
++  `bShouldStopOnSeparator`) and the mock compile; the brief checks their log lines.
++- The memory look's numbers are first guesses. Whether a black sky (the atmosphere's luminance factor 0) leaves the sky
++  light any ambience, and how the exposure adapts in a dark room, only the PC round can see (`verify_memory_dungeon`
++  asks; one file, `region_looks.json`, takes the answer). The dungeon has no sound bed of its own: the street's fade out
++  and nothing comes in (`GAP_PLAN.md`).
++- The gong (the echo button) and Lokum's buttons are not drawn by the view; Kyoto's gate is still a door by ability until
++  the builder names the gong (`GAP_PLAN.md`).
++- The niche and the slab are grey boxes until generated pieces exist (`GAP_PLAN.md`); a data-named piece is fitted to its
++  kind's box (its mesh is assumed made at that size, as the crate's is).
++- The pause screen's list does not show the abilities she owns (`GAP_PLAN.md`).
++- `uht_lint`'s two new checks guard the places of these findings (an `FParse::Value` whose block splits its value on
++  commas; two named call orders), not every possible future form of the same mistake.
++
++### 7.4 Checks (2026-12-02; `nice -n 10`, at most 2 jobs, in the background one after another, builds in my scratch folder)
++| check | result |
++|---|---|
++| `make -C native test` (gcc17, gcc20, clang17, clang20, asan, libcxx) | **all 6 configurations passed**: 562 tests each, 0 failed; the 50 core headers compile on their own; `lint_core.py` 96 files, 0 findings |
++| `make -C native combat-test` | 149 tests, 0 failed |
++| `make -C native/demo test JOBS=2` (gcc17, gcc20, clang17, clang20, asan) | **all configurations passed**; each: core 30 tests / 525 checks, replay 7 / 275, rumble page 14 tests, feel lab 55 / 1010, phase B 25 / 278, body 8 / 135, wear 6 / 86, play 24 / 221 (`echo_button`, `help_abilities`, `view_niches_and_floors` new), combat lab 13 / 125 (`region_look` new, `probe_reads` with the test rig), 0 failures; the level tools 72 tests OK (1 skipped) |
++| `bash native/mock_compile.sh` (the whole shell against the stubs from the facts) | 26 files, every mode PASS; `uht_lint` 0 errors, 11 warnings (the base's; none new). After it, three small shell edits (the gear's chapter-end moment, the flush before the rig's check, the hidden cards copied at the door): @@MOCK2@@ |
++| `bash native/mock_compile.sh --selftest` | @@SELFTEST@@ |
++| item 14, the gate's way: a copy of the tree without `Sunturn/SourceAssets/audio` but its `audio_manifest.json` (Source, Config, the project file, `native`, `tools`, the facts), its `native/mock_compile.sh --selftest` | @@GATE@@ |
++| `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` | 117 tests OK |
++| `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
++| `st_sim --check-data` (the gate's data check: the new `region_looks.json` among the files) | @@SIM@@ |
++
++**No digest changed; nothing was re-pinned.** Every record replays byte for byte to its pinned digest in every
++configuration: the four lab records (A `d7c27cca8c3a693b`, B `49e19c47460284cd`, goal `3b3a1a6e86e4e6de`, showpiece
++`a497135f402f0e0f`; with her measures and the breath style on and off too), the first combat record (`c43c834bfb2b6dff`),
++the six combat lab records (foes `12b9f61ab39320b8`, keeper `edfb2726b63c6292`, Lokum `3843236d0bfed623`, forge
++`ec66d89d7fe848a7`, death `53ecae4ea9175513`, dungeon `28f46c662a41fde6`) and chapters I - III (`6b356f0139d8d0dc`,
++`3e63f0578093cfd9`, `9f9510c9dfcfcf56`). The echo buttons fold into a chapter's hash and digests only where a chapter has
++one (none does yet), the region look is presentation, the breakable's `"asset"` is never hashed, and `"test_rig"` is read
++by the shell only.
++
++### 7.5 Files changed or added (against the base `d4c278f`; the director's `3f14c26` holds most of it; I ran no git command that changes anything)
++- added `Sunturn/Content/Sunturn/Data/region_looks.json`
++- changed `Sunturn/Content/Sunturn/Data/probe_combat_lab.json`
++- changed `Sunturn/Paketle.bat`
++- changed `Sunturn/Source/Sunturn/Core/st_combat.cpp`
++- changed `Sunturn/Source/Sunturn/Core/st_foes.h`
++- changed `Sunturn/Source/Sunturn/Core/st_gear.cpp`
++- changed `Sunturn/Source/Sunturn/Core/st_gear.h`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.h`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnFrame.h`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnProbe.h`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnScenery.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnScenery.h`
++- changed `Sunturn/SourceAssets/meshes/tripo_enemies/_tools/use_enemies.py`
++- changed `docs/handoff/briefs/rework_pc_round1.md`
++- changed `docs/handoff/reports/integration__PROGRESS.md`
++- changed `docs/handoff/reports/integration__final.md`
++- changed `docs/quality/GAP_PLAN.md`
++- changed `native/demo/draw_play.py`
++- changed `native/demo/make_probe_combat_lab.py`
++- changed `native/demo/test_combat_lab.cpp`
++- changed `native/demo/test_play.cpp`
++- changed `native/tests/test_gear.cpp`
++- changed `native/ue_stubs/selftest.sh`
++- changed `native/ue_stubs/uht_lint.py`
++- changed `pipeline/tests/test_setup.py`
++- changed `tools/ci/gate.sh`
 diff --git a/docs/handoff/wip/pass_Content_wip.patch b/docs/handoff/wip/pass_Content_wip.patch
 index d9c4d6a..b97c3f1 100644
 --- a/docs/handoff/wip/pass_Content_wip.patch
@@ -22796,10 +23028,10 @@ index d9c4d6a..b97c3f1 100644
 -         mv.jump_apex, mv.double_apex, mv.dash_len, what or 'the world after the bell', ', '.join(sorted(state['abilities'])) or 'none')
 - 
 diff --git a/docs/quality/GAP_PLAN.md b/docs/quality/GAP_PLAN.md
-index 9c2a0b0..2a0c295 100644
+index 9c2a0b0..5f8889b 100644
 --- a/docs/quality/GAP_PLAN.md
 +++ b/docs/quality/GAP_PLAN.md
-@@ -397,3 +397,13 @@ technology-production §5, with the household count from Q12).
+@@ -397,3 +397,23 @@ technology-production §5, with the household count from Q12).
  | Every object a generated piece (`DIRECTOR_NOTES.md` §54) | the eight props and three solid projectiles are code-built stand-ins, marked `"standin": true` | a generated round with the owner's word |
  | Creature parts that never show a gap | the splitter's cut edges are open; a part turned far shows a hole; the specs are untested on the four real creatures | the PC's fit pictures, then caps on the cuts if the engine shows holes |
  | The kit's own tests all green | `pipeline/tests/test_cozykit.py`: 4 red since before the fx pass (the self-test's probe category exists in two profiles only; the catalogue fragment is stale); not in the gate | refresh the fragment, give the probe category to every profile, then add the file to the gate |
@@ -22813,6 +23045,16 @@ index 9c2a0b0..2a0c295 100644
 +| A creature's flash proved in the engine (ruling 30) | the setup gives every part's opaque slot an emissive add at import (`EmissiveFactor` black, `EmissiveTexture` white where the instance has it; the texture parameter's name is UNSURE) and the shell drives it per slot; nothing of it has run in the engine | PC round 1 (`docs/handoff/briefs/rework_pc_round1.md` sections 2 and 6): the 17 `foes emissive add` lines, the `part look` lines and the slash still |
 +| A memory dungeon's door told from the small room's in the street | the dungeon's house (from `seams[].dungeon`, any house) is drawn parted without the small room's bell and relic; the street's E pill says "Zaman Dikişinden Gir"; nothing else marks it | a door piece of its own for the dungeon's house (a generated piece) once the dungeons have their art |
 +| The editor setup run safely by anyone | a full run no longer drops, moves or replaces what other tools made (`docs/SETUP_SCRIPT.md`); the round tools (`use_hero_buildings.py`, `use_npcs.py`) still restore what older runs undid | fold the round tools' imports (townspeople, hero buildings, the chapter scenery and cards of `.render-scratch`) into the setup's own sets, so one run owns every entry |
++
++## The repair after the integration's Unreal review (2026-12-02; `docs/handoff/reports/integration__final.md`, "Repair after review")
++
++| What the best game of this kind would have | State | Next |
++|---|---|---|
++| A memory dungeon that is its own place (design 10: its own light, dark gold, clockwork, the house's memory) | the shell eases into `Content/Sunturn/Data/region_looks.json`'s "memory" look at the door (no sun, no sky, no moon key, the street's cards hidden, a dark gold haze and grade, the street's sound beds faded out); the numbers are first guesses, never seen in the engine; with a black sky the engine's sky light captures almost nothing, so the ambience is the haze, her light and the lamps' | PC round 1's `verify_memory_dungeon.png` and the helper's words, then the numbers tuned in that one file; a per-chapter look only if the five dungeons ask for it |
++| A dungeon heard as its own place: a clockwork bed, the house's memory in sound | the street's beds fade out inside; nothing plays in their place but her lantern and the fight | a sound generation round with the owner's word: a clockwork room tone, one per house's memory if it earns it |
++| Niches and cracked floors that are pieces of their country (a carved tuff niche, a temple's cracked paving) | the view draws a niche's breakable and a cracked floor's slab at their boxes (`pk_prop_niche`, `pk_prop_cracked_slab`, or a piece the breakable's data names with `"asset"`); none exists yet: grey stand-in boxes | generated pieces with the owner's word (a niche cover and a slab per country, named by `tools/levels` through `"asset"`) |
++| Kyoto's gallery gate answering Yanki Kesmesi itself | the loop has the echo-struck gong (`combat.buttons[].echo`: her echo presses it for good, never Lokum's shell); the gong is not drawn (buttons have no view yet) and III's gate is still a door by ability | `tools/levels` (content pass): the gate names `gallery_gong`; a gong piece and its view (a button part beside the plate's) |
++| A pause screen that lists the abilities she owns | the help strip teaches the slam and the echo where a chapter's `"teach"` rows ask, while she owns them; the pause screen's full list (`play_help_lines`) is design 2's fixed verbs only | the pause list from the gear: one line per owned ability (the slam, the echo, the slow parry, the seal) |
 diff --git a/docs/ue_api_facts.json b/docs/ue_api_facts.json
 index 59f8be7..78e2cba 100644
 --- a/docs/ue_api_facts.json
@@ -22874,6 +23116,31 @@ index 94c48ad..ef3f054 100644
  
  # stage 2a: chapters II and III's routes and bot records (gcc20); pin the printed digests (DIGEST_CHAPTER2 / 3 here,
  # chapter2_digest / chapter3_digest in test_chapters.cpp)
+diff --git a/native/demo/draw_play.py b/native/demo/draw_play.py
+index d2ec952..71a053d 100644
+--- a/native/demo/draw_play.py
++++ b/native/demo/draw_play.py
+@@ -59,6 +59,9 @@ BOXES = {
+     'pk_prop_arena_gate': ((-0.60, 0.60), (0.0, 4.50), (-0.125, 0.125)),
+     'pk_prop_ground_lamp': ((-0.17, 0.17), (0.0, 0.79), (-0.17, 0.17)),
+     'pk_prop_crate': ((-0.385, 0.385), (0.0, 0.76), (-0.385, 0.385)),
++    # the repair after the integration's review: a niche's breakable and a cracked floor's slab (st_play_view.cpp)
++    'pk_prop_niche': ((-0.50, 0.50), (0.0, 1.20), (-0.30, 0.30)),
++    'pk_prop_cracked_slab': ((-1.00, 1.00), (0.0, 0.30), (-1.00, 1.00)),
+     'pk_prop_weight_plate': ((-0.60, 0.60), (0.0, 0.08), (-0.60, 0.60)),
+     'pk_prop_plate_door': ((-0.155, 0.155), (0.0, 2.99), (-0.62, 0.62)),
+     'pk_prop_pogo_bulb': ((-0.11, 0.11), (-1.43, 0.0), (-0.10, 0.10)),
+@@ -213,7 +216,9 @@ def draw_frame(fr, probe, out_path, title):
+         a = p['asset']
+         if a == 'pk_fx_slash_arc':
+             continue
+-        box = BOXES.get(a) or (keeper_box(a) if a.startswith('pk_keeper') else ((-0.2, 0.2), (-0.2, 0.2), (-0.2, 0.2)))
++        # a piece named by the chapter's data stands in as its kind's prop (the dump's "standin")
++        box = BOXES.get(a) or BOXES.get(p.get('standin', '')) or (keeper_box(a) if a.startswith('pk_keeper') else
++                                                                ((-0.2, 0.2), (-0.2, 0.2), (-0.2, 0.2)))
+         s = p['scale']
+         pts = []
+         for xi in box[0]:
 diff --git a/native/demo/make_probe_combat_lab.py b/native/demo/make_probe_combat_lab.py
 index 636489e..10e6f8a 100644
 --- a/native/demo/make_probe_combat_lab.py
@@ -22889,7 +23156,7 @@ index 636489e..10e6f8a 100644
      p['texts'] = {
          'title': 'Savaş laboratuvarı — deneme bölümü',
 diff --git a/native/demo/test_combat_lab.cpp b/native/demo/test_combat_lab.cpp
-index 43f7f46..93c4d8e 100644
+index 43f7f46..7ed527c 100644
 --- a/native/demo/test_combat_lab.cpp
 +++ b/native/demo/test_combat_lab.cpp
 @@ -30,6 +30,7 @@
@@ -23311,7 +23578,17 @@ index 43f7f46..93c4d8e 100644
  // ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
  // the lab's world view and the fight's view written as JSON (the draft draws them in the game's frame) ----
  
-@@ -1678,6 +2076,9 @@ int main(int argc, char** argv) {
+@@ -1546,7 +1944,8 @@ std::string frame_json(const FeelLab& lab, std::int32_t at) {
+     j += "], \"view\": {\"culled\": " + st::fmt_int(v.culled) + ", \"dropped\": " + st::fmt_int(v.dropped) + ", \"parts\": [";
+     for (std::int32_t i = 0; i < v.part_count; ++i) {
+         const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
+-        j += std::string(i > 0 ? ", " : "") + "{\"id\": " + st::fmt_int(p.id) + ", \"asset\": " + quoted(p.asset) + ", \"role\": " +
++        j += std::string(i > 0 ? ", " : "") + "{\"id\": " + st::fmt_int(p.id) + ", \"asset\": " + quoted(p.asset) +
++             (p.standin.empty() ? std::string() : ", \"standin\": " + quoted(p.standin)) + ", \"role\": " +
+              quoted(stdemo::play_part_role_name(p.role)) + ", \"pos\": " + v3(p.pos) + ", \"rot\": [" + num(p.rot[0]) + ", " + num(p.rot[1]) + ", " +
+              num(p.rot[2]) + ", " + num(p.rot[3]) + "], \"scale\": " + v3(p.scale) + ", \"fade\": " + num(p.fade) + ", \"flash\": " + num(p.flash) +
+              ", \"tint\": [" + num(p.tint_r) + ", " + num(p.tint_g) + ", " + num(p.tint_b) + ", " + num(p.tint) + "]}";
+@@ -1678,6 +2077,9 @@ int main(int argc, char** argv) {
          {"record_dungeon", test_record_dungeon},
          {"view_fights", test_view_fights},
          {"help_moments", test_help_moments},
@@ -23726,7 +24003,7 @@ index 10fa5ca..54d2f08 100644
      const char* broken[] = {"", "   \n", "{", "[1, 2]", "\"text\"", "{\"last_chapter\": 2}", "{\"gear\": 5}",
                              "{\"gear\": [1]}", "\xEF\xBB\xBF{\"gear\":", "{\"gear\": {}} trailing"};
 diff --git a/native/ue_stubs/selftest.sh b/native/ue_stubs/selftest.sh
-index 78afd80..79768c2 100755
+index 78afd80..b5e7755 100755
 --- a/native/ue_stubs/selftest.sh
 +++ b/native/ue_stubs/selftest.sh
 @@ -50,7 +50,19 @@ mkdir -p "$WORK"
@@ -23735,7 +24012,7 @@ index 78afd80..79768c2 100755
  # every other member fails (an argument too many or too few, a result of the wrong type or constness, a header left out).
 +# The integration's shell (engineer C, 2026-12-01): two lint cases for the rework's rulings 32 and 36 (retired-sound-wired:
 +# a retired sound wired again; player-glyph-outside-the-rule: a glyph outside the owner's rule in the player's text).
-+# The repair after the integration's review (2026-12-02): comma-list (findings 1: -SunturnReplayStills and
++# The repair after the integration's review (2026-12-02): comma-list (finding 1: -SunturnReplayStills and
 +# -SunturnMacroHandPose are comma lists; FParse::Value without its fourth argument false ends the value at the first comma)
 +# and progress-order (finding 3: the director tells the probe a replay was asked for before the first load, and the lab's
 +# load reads the gear before it can remember the chapter played; moved after the load, or dropped, each is caught).
@@ -23749,6 +24026,37 @@ index 78afd80..79768c2 100755
  api-not-in-facts ||| SunturnSkyRig.cpp ||| 		SunLight->SetIntensity(10.0f); ||| 		SunLight->SetIntensity(10.0f);\n		SunLight->SetLightFunctionMaterial(nullptr); ||| 0 ||| no member named 'SetLightFunctionMaterial'
  wrong-arg-count ||| SunturnSkyRig.cpp ||| SunLight->SetAtmosphereSunLightIndex(0); ||| SunLight->SetAtmosphereSunLightIndex(0, true); ||| 0 ||| (too many arguments|no matching member function|no matching function)
  missing-include ||| SunturnSkyRig.cpp ||| #include "Components/ExponentialHeightFogComponent.h" ||| // (include removed by self-test) ||| 0 ||| (incomplete type|member access into incomplete|invalid use of incomplete)
+@@ -281,6 +293,30 @@ else
+ 	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "SKIPPED" "commit $EV_COMMIT is not available here (no git history): not counted"
+ fi
+ 
++# One more case on the lint's own input (the repair after the integration's review, item 14): with the audio catalogue
++# missing (tools/ci/gate.sh --head once extracted the commit without it) retired-sound must turn red, never pass silently.
++# The lint reads the real sources against a folder that has everything it reads but the catalogue.
++name="audio-catalogue-missing"
++file="Sunturn/SourceAssets/audio"
++TOTAL=$((TOTAL + 1))
++dir="$WORK/$name"
++mkdir -p "$dir/repo/docs" "$dir/repo/Sunturn"
++cp "$REPO/docs/ue_api_facts.json" "$dir/repo/docs/"
++cp -r "$REPO/Sunturn/Config" "$REPO/Sunturn/Sunturn.uproject" "$dir/repo/Sunturn/"
++"$PY" "$HERE/uht_lint.py" --src "$SRC" --repo "$dir/repo" --no-compile >"$dir/out.txt" 2>&1
++rc=$?
++want='ERROR \[retired-sound\].*the audio catalogue could not be read'
++hit="$(grep -E -m1 -- "$want" "$dir/out.txt" | cut -c1-110)"
++basehit="$(grep -E -m1 -- "$want" "$BASE/lint.txt" 2>/dev/null | cut -c1-110)"
++if [ -n "$basehit" ]; then
++	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
++elif [ $rc -ne 0 ] && [ -n "$hit" ]; then
++	CAUGHT=$((CAUGHT + 1))
++	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
++else
++	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc; see $dir/out.txt"
++fi
++
+ # leave the stub tree generated for the real sources again
+ "$PY" "$HERE/gen_stubs.py" --quiet
+ 
 diff --git a/native/ue_stubs/uht_lint.py b/native/ue_stubs/uht_lint.py
 index 1a0d61a..a521097 100644
 --- a/native/ue_stubs/uht_lint.py
