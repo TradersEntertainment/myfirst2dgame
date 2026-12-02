@@ -1,0 +1,156 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "foes",
+  "assetId": "pk_foe_moth_body",
+  "set": "foes",
+  "category": "creature",
+  "tags": [
+    "foes",
+    "part",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_foe_moth_body.glb",
+  "fileBytes": 4183212,
+  "glb_sha1": "17a69faa07add579732e83113ba50a1e235760a0",
+  "bounds": {
+    "min": [
+      -0.1372,
+      -0.1267,
+      -0.0716
+    ],
+    "max": [
+      0.147,
+      0.1338,
+      0.0701
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.2842,
+    0.2606,
+    0.1417
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 14077,
+  "budget": 70000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_moth_0",
+      "mime": "image/png",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 2236748
+    },
+    {
+      "name": "BaseColor_moth_1",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 978541
+    },
+    {
+      "name": "ORM_moth_2",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 446636
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/foes/pk_foe_moth_parts.jpg",
+  "generator": "pipeline/cozykit/parts.py",
+  "source_hash": "f60abc556f3e6e509d40183e11971382fe267c15",
+  "kit_version": "1.0",
+  "notes": "a moving part of moth (the ash moth, Kül Güvesi (REWORK_2026_12 section 5.6: wings beat at 10 Hz, they fold for the dive)), cut from pk_enemy_moth.glb by cozykit/parts.py with pipeline/cozykit/profiles/parts/moth.json: the body with its head, legs and feelers. Origin at its pivot (the pivot); the shell turns it about \"part.axis\" (a positive angle pitches the head up).",
+  "standin": false,
+  "part": {
+    "of": "moth",
+    "name": "body",
+    "pivot": [
+      0,
+      0.1338,
+      0
+    ],
+    "axis": [
+      0,
+      0,
+      -1
+    ],
+    "positive": "pitches the head up",
+    "source": "pk_enemy_moth.glb",
+    "source_sha1": "c0875e539f98fc82eb28f3148ca2862e9bf397de",
+    "source_asset": "",
+    "spec": "moth.json",
+    "params": {
+      "body_pivot_y": 0.5,
+      "wing_pivot_x": 0.55,
+      "wing_pivot_y": 0.6,
+      "wing_root": 0.08
+    },
+    "frame": {
+      "front_in_file": "+y",
+      "up_in_file": "-z",
+      "turn_s": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0
+        ]
+      ],
+      "scale": 0.761905,
+      "offset_s": [
+        0,
+        0.1338,
+        0
+      ],
+      "note": "p_creature = turn_s . p_file * scale + offset_s (S, metres; the rows of turn_s are the file's front, up and front x up)"
+    },
+    "size": {
+      "axis": "z",
+      "metres": 0.8
+    },
+    "creature_bounds": {
+      "min": [
+        -0.147,
+        0,
+        -0.4
+      ],
+      "max": [
+        0.147,
+        0.2677,
+        0.4
+      ]
+    },
+    "triangles": 14077,
+    "materials_from_source": [
+      "material 'M_pk_enemy_moth_tripo' is slot opaque"
+    ]
+  }
+}

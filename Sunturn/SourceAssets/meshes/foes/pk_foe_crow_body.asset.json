@@ -1,0 +1,159 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "foes",
+  "assetId": "pk_foe_crow_body",
+  "set": "foes",
+  "category": "creature",
+  "tags": [
+    "foes",
+    "part",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_foe_crow_body.glb",
+  "fileBytes": 3167144,
+  "glb_sha1": "10f453dc09922ed7476dd3076c95662096f05574",
+  "bounds": {
+    "min": [
+      -0.4109,
+      -0.6792,
+      -0.195
+    ],
+    "max": [
+      0.4478,
+      0.0646,
+      0.1943
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.8587,
+    0.7437,
+    0.3893
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 26801,
+  "budget": 70000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_crow_0",
+      "mime": "image/png",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 990753
+    },
+    {
+      "name": "BaseColor_crow_1",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 471624
+    },
+    {
+      "name": "ORM_crow_2",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 678469
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/foes/pk_foe_crow_parts.jpg",
+  "generator": "pipeline/cozykit/parts.py",
+  "source_hash": "a1f25ce5650b7e5936889285c3155dbcfa3b4173",
+  "kit_version": "1.0",
+  "notes": "a moving part of crow (the smoke crow, Duman Kargası (REWORK_2026_12 section 5.6: it glides, spreads its wings for the feathers, tucks them to dive, caws)), cut from pk_enemy_crow.glb by cozykit/parts.py with pipeline/cozykit/profiles/parts/crow.json: the body and tail. Origin at its pivot (the pivot); the shell turns it about \"part.axis\" (a positive angle pitches the beak up (a climb); negative is the dive).",
+  "standin": false,
+  "part": {
+    "of": "crow",
+    "name": "body",
+    "pivot": [
+      0,
+      0.6792,
+      0
+    ],
+    "axis": [
+      0,
+      0,
+      -1
+    ],
+    "positive": "pitches the beak up (a climb); negative is the dive",
+    "source": "pk_enemy_crow.glb",
+    "source_sha1": "812dbc052b006f4a5ac49a6fdff53cd216f98b0e",
+    "source_asset": "",
+    "spec": "crow.json",
+    "params": {
+      "body_pivot_y": 0.5,
+      "head_half": 0.11,
+      "head_x": 0.8,
+      "neck_y": 0.55,
+      "wing_pivot_x": 0.55,
+      "wing_pivot_y": 0.6,
+      "wing_root": 0.15
+    },
+    "frame": {
+      "front_in_file": "+x",
+      "up_in_file": "+y",
+      "turn_s": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "scale": 0.983607,
+      "offset_s": [
+        0,
+        0.6792,
+        0
+      ],
+      "note": "p_creature = turn_s . p_file * scale + offset_s (S, metres; the rows of turn_s are the file's front, up and front x up)"
+    },
+    "size": {
+      "axis": "z",
+      "metres": 1.2
+    },
+    "creature_bounds": {
+      "min": [
+        -0.5954,
+        0,
+        -0.6
+      ],
+      "max": [
+        0.5954,
+        1.3583,
+        0.6
+      ]
+    },
+    "triangles": 26801,
+    "materials_from_source": [
+      "material 'M_pk_enemy_crow_tripo' is slot opaque"
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "foes",
+  "assetId": "pk_keeper1_arm_r",
+  "set": "foes",
+  "category": "creature",
+  "tags": [
+    "foes",
+    "part",
+    "moving"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_keeper1_arm_r.glb",
+  "fileBytes": 4165624,
+  "glb_sha1": "9db098c0300f6e6306328374c32740ae54698bae",
+  "bounds": {
+    "min": [
+      -0.1386,
+      -2.541,
+      -1.2014
+    ],
+    "max": [
+      0.7413,
+      0.9409,
+      0.1142
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.8799,
+    3.4819,
+    1.3156
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 22639,
+  "budget": 70000,
+  "materials": [
+    "opaque"
+  ],
+  "textures": [
+    {
+      "name": "NormalGL_keeper1_0",
+      "mime": "image/png",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1586896
+    },
+    {
+      "name": "BaseColor_keeper1_1",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 877126
+    },
+    {
+      "name": "ORM_keeper1_2",
+      "mime": "image/jpeg",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 879548
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/foes/pk_keeper1_parts.jpg",
+  "generator": "pipeline/cozykit/parts.py",
+  "source_hash": "2444ca471bd735bdc3a6f67177d1aadbfd191dbf",
+  "kit_version": "1.0",
+  "notes": "a moving part of keeper1 (the first keeper, 05:17 Gölge Bekçisi (REWORK_2026_12 section 5.7: the double halberd, the leap, the lunge whose tell spins the clock-head, the shadow orbs when its bell tolls)), cut from pk_boss_warden.glb by cozykit/parts.py with pipeline/cozykit/profiles/parts/keeper1.json: the right arm with the lantern-halberd (toward -z). Origin at its pivot (the pivot); the shell turns it about \"part.axis\" (a positive angle raises the arm forward (the halberd's blade comes up toward +x); the slash is the swing back down along its active box).",
+  "standin": false,
+  "part": {
+    "of": "keeper1",
+    "name": "arm_r",
+    "pivot": [
+      0,
+      2.541,
+      -0.4672
+    ],
+    "axis": [
+      0,
+      0,
+      -1
+    ],
+    "positive": "raises the arm forward (the halberd's blade comes up toward +x); the slash is the swing back down along its active box",
+    "source": "pk_boss_warden.glb",
+    "source_sha1": "dcf1849f8067ff9c638756ce9ffc54b9b23638d5",
+    "source_asset": "",
+    "spec": "keeper1.json",
+    "params": {
+      "arm_split": 0.12,
+      "bell_max_x": 0,
+      "bell_max_y": 0,
+      "bell_max_z": 0,
+      "bell_min_x": 1,
+      "bell_min_y": 1,
+      "bell_min_z": 1,
+      "cloak_top": 0.42,
+      "halberd_max_x": 0.85,
+      "halberd_max_y": 1,
+      "halberd_max_z": 0.205,
+      "halberd_min_x": 0.62,
+      "halberd_min_y": 0,
+      "halberd_min_z": 0,
+      "head_half": 0.12,
+      "hips_y": 0.46,
+      "middle_x": 0.5,
+      "middle_z": 0.5,
+      "neck_y": 0.8,
+      "shoulder_y": 0.7,
+      "shoulder_z": 0.14,
+      "weapon_split": 0.6
+    },
+    "frame": {
+      "front_in_file": "-z",
+      "up_in_file": "+y",
+      "turn_s": [
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "scale": 1.369811,
+      "offset_s": [
+        0,
+        0,
+        0
+      ],
+      "note": "p_creature = turn_s . p_file * scale + offset_s (S, metres; the rows of turn_s are the file's front, up and front x up)"
+    },
+    "size": {
+      "axis": "y",
+      "metres": 3.63
+    },
+    "creature_bounds": {
+      "min": [
+        -1.0887,
+        0,
+        -1.6687
+      ],
+      "max": [
+        1.0887,
+        3.63,
+        1.6687
+      ]
+    },
+    "triangles": 22639,
+    "materials_from_source": [
+      "material 'M_pk_boss_warden_tripo' is slot opaque"
+    ]
+  }
+}
