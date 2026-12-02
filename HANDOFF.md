@@ -922,6 +922,11 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Update 2 Dec, 06:30 UTC:** the balance pass is merged (`DIRECTOR_NOTES.md` §74; every keeper and guardian measured
+    in its own arena; all chapter records re-pinned). The PC's round 1 (on `a2e4a8a`) has packaged and smoke-tested the
+    combat build and is verifying its report; it pushes on the owner's word. Next: read its report and stills, then the
+    screen review with real stills, round 2's brief (chapter I's stills found again on its re-pinned record), and
+    generation round A when the owner types its sentence.
   - **Update 2 Dec, 04:30 UTC:** generation round A's Linux side is merged (`a2e4a8a`, gate and lab green): cooked sets
     `env` and `mem`, the `gen` profile and `pipeline/cozykit/cut.py`, chapter I placing the pieces only once their
     sidecars exist, `tools/gen_round_check.py`, the PC brief `docs/handoff/briefs/rework_gen_roundA_pc.md`
