@@ -922,6 +922,10 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Update 2 Dec, 04:30 UTC:** generation round A's Linux side is merged (`a2e4a8a`, gate and lab green): cooked sets
+    `env` and `mem`, the `gen` profile and `pipeline/cozykit/cut.py`, chapter I placing the pieces only once their
+    sidecars exist, `tools/gen_round_check.py`, the PC brief `docs/handoff/briefs/rework_gen_roundA_pc.md`
+    (`docs/handoff/reports/genprep__final.md`). The PC was told; round A waits for the owner's sentence, after round 1.
   - **Update 2 Dec, 03:45 UTC: THE WHOLE REWORK IS ON THE BRANCH (`815317f`, gate green, lab green; `DIRECTOR_NOTES.md`
     §73).** The PC helper has the round 1 work order (`docs/handoff/briefs/rework_pc_round1.md`; it starts only on the
     owner's word in its window; its phase 1 report `053cc38` is still unpushed there). **Running:** the preparation of
