@@ -551,7 +551,7 @@
       "idea": "halberd",
       "chapter": 1,
       "name": ["05:17 Gölge Bekçisi", "05:17 Shadow Keeper"],
-      "health": 100.0,
+      "health": 118.0,
       "poise": 10.0,
       "height": 3.7,
       "walk_speed": 1.6,
@@ -566,7 +566,7 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 4.5],
+          "range": [0.0, 3.68],
           "cooldown_steps": 0,
           "beats": [
             {"kind": "tell", "steps": 66, "pose": "crouch_raise"},
@@ -576,7 +576,7 @@
               "pose": "slash_low",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.5, 2.2, 1.0, 2.2],
+              "box": [-0.6, 2.2, 1.0, 2.2],
               "box_to": [1.8, 3.6, 0.0, 1.2]
             },
             {"kind": "pause", "steps": 30},
@@ -588,7 +588,7 @@
               "damage": 1.0,
               "parryable": true,
               "box": [1.2, 3.4, 0.5, 1.7],
-              "box_to": [0.3, 2.0, 2.3, 3.5]
+              "box_to": [-0.6, 2.0, 2.3, 6.2]
             },
             {"kind": "recovery", "steps": 24, "pose": "recover"}
           ]
@@ -609,7 +609,7 @@
               "pose": "land",
               "damage": 2.0,
               "parryable": false,
-              "box": [-1.6, 1.6, 0.0, 1.2],
+              "box": [-1.6, 1.6, 0.0, 2.2],
               "heavy": true,
               "spawn": {
                 "kind": "shock_wave",
@@ -684,7 +684,7 @@
       "idea": "columns",
       "chapter": 2,
       "name": ["Kızıl Rüzgâr", "The Red Wind"],
-      "health": 105.0,
+      "health": 140.0,
       "poise": 12.0,
       "height": 3.4,
       "walk_speed": 1.6,
@@ -779,7 +779,7 @@
       "idea": "copies",
       "chapter": 3,
       "name": ["Çan Gölgesi", "The Bell's Shadow"],
-      "health": 480.0,
+      "health": 600.0,
       "poise": 14.0,
       "height": 3.6,
       "walk_speed": 1.6,
@@ -817,17 +817,18 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 4.0],
+          "range": [0.0, 2.88],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 60, "pose": "bell_lift"},
+            {"kind": "tell", "steps": 48, "pose": "bell_lift"},
+            {"kind": "tell", "steps": 12, "pose": "bell_lift"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "slam",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.0, 2.8, 1.2, 2.4],
+              "box": [-0.7, 2.8, 1.2, 6.0],
               "box_to": [0.0, 2.8, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 42, "pose": "recover"}
@@ -869,7 +870,7 @@
       "idea": "saws",
       "chapter": 4,
       "name": ["Çark Ustası", "The Gear Master"],
-      "health": 245.0,
+      "health": 500.0,
       "poise": 16.0,
       "height": 3.5,
       "walk_speed": 1.6,
@@ -924,17 +925,19 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 3.08],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 66, "pose": "press_raise"},
+            {"kind": "tell", "steps": 54, "pose": "press_raise"},
+            {"kind": "tell", "steps": 12, "pose": "press_raise"},
             {
               "kind": "active",
               "steps": 12,
               "pose": "press",
               "damage": 1.0,
+              "heavy": true,
               "parryable": true,
-              "box": [0.0, 1.6, 0.4, 1.5],
+              "box": [-0.7, 1.6, 0.4, 5.4],
               "box_to": [0.8, 3.0, 0.0, 1.0]
             },
             {"kind": "recovery", "steps": 48, "pose": "recover"}
@@ -992,7 +995,7 @@
           "weight": 3,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 4.5],
+          "range": [0.0, 3.68],
           "cooldown_steps": 0,
           "beats": [
             {"kind": "tell", "steps": 66, "pose": "crouch_raise"},
@@ -1002,7 +1005,7 @@
               "pose": "slash_low",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.5, 2.2, 1.0, 2.2],
+              "box": [-0.6, 2.2, 1.0, 2.2],
               "box_to": [1.8, 3.6, 0.0, 1.2]
             },
             {"kind": "pause", "steps": 48},
@@ -1014,7 +1017,7 @@
               "damage": 1.0,
               "parryable": true,
               "box": [1.2, 3.4, 0.5, 1.7],
-              "box_to": [0.3, 2.0, 2.3, 3.5]
+              "box_to": [-0.6, 2.0, 2.3, 6.4]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
           ]
@@ -1125,7 +1128,7 @@
       "idea": "halberd",
       "chapter": 1,
       "name": ["Saatli'nin Anı Muhafızı", "The Memory Guardian of Saatli"],
-      "health": 135.0,
+      "health": 110.0,
       "poise": 10.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1139,17 +1142,18 @@
           "weight": 3,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.28],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 48, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 36, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 12, "pose": "swipe_raise"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "swipe",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.3, 1.6, 0.6, 1.8],
+              "box": [-0.6, 1.6, 0.6, 4.8],
               "box_to": [0.8, 2.2, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
@@ -1164,14 +1168,23 @@
           "cooldown_steps": 0,
           "beats": [
             {"kind": "tell", "steps": 48, "pose": "crouch"},
-            {"kind": "move", "steps": 60, "move": "leap", "pose": "leap", "height": 2.0},
+            {
+              "kind": "active",
+              "steps": 60,
+              "pose": "leap",
+              "damage": 1.0,
+              "parryable": false,
+              "box": [-0.7, 0.7, 2.0, 4.4],
+              "move": "leap",
+              "height": 2.0
+            },
             {
               "kind": "active",
               "steps": 6,
               "pose": "land",
               "damage": 1.0,
               "parryable": false,
-              "box": [-1.2, 1.2, 0.0, 1.0]
+              "box": [-1.2, 1.2, 0.0, 2.0]
             },
             {"kind": "recovery", "steps": 42, "pose": "recover"}
           ]
@@ -1192,7 +1205,7 @@
       "idea": "columns",
       "chapter": 2,
       "name": ["Kapadokya'nın Anı Muhafızı", "The Memory Guardian of Cappadocia"],
-      "health": 95.0,
+      "health": 100.0,
       "poise": 11.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1253,17 +1266,18 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.28],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 48, "pose": "swipe_raise", "move": "sink"},
+            {"kind": "tell", "steps": 36, "pose": "swipe_raise", "move": "sink"},
+            {"kind": "tell", "steps": 12, "pose": "swipe_raise", "move": "sink"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "swipe",
               "damage": 1.0,
-              "parryable": true,
-              "box": [0.3, 1.6, 0.6, 1.8],
+              "parryable": false,
+              "box": [-0.6, 1.6, 0.6, 4.8],
               "box_to": [0.8, 2.2, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
@@ -1285,7 +1299,7 @@
       "idea": "copies",
       "chapter": 3,
       "name": ["Kyoto'nun Anı Muhafızı", "The Memory Guardian of Kyoto"],
-      "health": 175.0,
+      "health": 150.0,
       "poise": 16.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1322,17 +1336,18 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.28],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 48, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 36, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 12, "pose": "swipe_raise"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "swipe",
               "damage": 1.0,
-              "parryable": true,
-              "box": [0.3, 1.6, 0.6, 1.8],
+              "parryable": false,
+              "box": [-0.6, 1.6, 0.6, 4.8],
               "box_to": [0.8, 2.2, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
@@ -1374,7 +1389,7 @@
       "idea": "saws",
       "chapter": 4,
       "name": ["Prag'ın Anı Muhafızı", "The Memory Guardian of Prague"],
-      "health": 210.0,
+      "health": 200.0,
       "poise": 13.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1428,18 +1443,19 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.0],
+          "range": [0.0, 2.48],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 60, "pose": "press_raise"},
+            {"kind": "tell", "steps": 48, "pose": "press_raise"},
+            {"kind": "tell", "steps": 12, "pose": "press_raise"},
             {
               "kind": "active",
               "steps": 12,
               "pose": "press",
               "damage": 1.0,
               "heavy": true,
-              "parryable": true,
-              "box": [0.0, 1.3, 0.3, 1.3],
+              "parryable": false,
+              "box": [-0.6, 1.3, 0.3, 4.6],
               "box_to": [0.6, 2.4, 0.0, 0.9]
             },
             {"kind": "recovery", "steps": 42, "pose": "recover"}
@@ -1461,7 +1477,7 @@
       "idea": "halberd",
       "chapter": 5,
       "name": ["Kuzey'in Anı Muhafızı", "The Memory Guardian of the North"],
-      "health": 430.0,
+      "health": 410.0,
       "poise": 14.0,
       "height": 2.8,
       "walk_speed": 1.6,
@@ -1476,18 +1492,19 @@
           "weight": 3,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.88],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 57, "pose": "crouch_raise"},
+            {"kind": "tell", "steps": 45, "pose": "crouch_raise"},
+            {"kind": "tell", "steps": 12, "pose": "crouch_raise"},
             {
               "kind": "active",
               "steps": 12,
               "pose": "slash_low",
               "damage": 1.0,
               "heavy": true,
-              "parryable": true,
-              "box": [0.4, 1.9, 0.8, 2.0],
+              "parryable": false,
+              "box": [-0.6, 1.9, 0.8, 5.0],
               "box_to": [1.4, 2.8, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}

@@ -1064,9 +1064,14 @@ void street_groups(const Chapter& c, std::vector<StreetGroup>& groups) {
         g.x1 = last;
         // the start: 5 m before the group's first foe, on the floor of its storey (a beetle's floor, the floor up to 4 m
         // under a flyer), outside the street's arena; walking on toward the group when there is no floor there
+        // (a group with a beetle: its floor - flyers hover over roofs a group's beetle walks under)
+        const st::FoeSpawn* ground = nullptr;
+        for (const std::size_t fi : g.foes) {
+            if (ground == nullptr && p.layout.foes[fi].kind == st::FoeKind::Beetle) ground = &p.layout.foes[fi];
+        }
         const st::FoeSpawn& first = p.layout.foes[g.foes.front()];
         const st::TerrainView terrain = st::terrain_of(c.strip.collision, st::derive_body_tuning(st::feel_defaults().body));
-        const float ref_y = first.kind == st::FoeKind::Beetle ? first.home.y + 0.3f : first.home.y;
+        const float ref_y = ground != nullptr ? ground->home.y + 0.3f : first.home.y;
         g.start = st::Vec2{g.x0 - 5.0f, 0.0f};
         for (float x = g.x0 - 5.0f; x < g.x0 - 1.0f; x += 0.25f) {
             bool in_arena = false;
