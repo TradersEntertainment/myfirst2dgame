@@ -1,5 +1,5 @@
 {
-  "about": "Chapter V, Kuzey (the frozen harbour at night, the end of the journey): the description tools/levels/build.py writes into Content/Sunturn/Data/probe_chapter5.json (REWORK_2026_12.md 10, 11; the content brief, stage 2b; the plan in docs/handoff/reports/content__PROGRESS.md). Module offsets are metres from the module's west edge; ys are absolute. She owns Kor Atilmasi, Gunes Cakilmasi, Yanki Kesmesi and 05:17 Agir Cekim (chapters I - IV) from the start. A crossing, then one ascent. Act 1 (x 0 - 46): the quay at night, down onto the harbour ice (floes, open leads, moths at a fisherman's lantern by an ice hole), the boathouse quay (the Fjord Boathouse's small memory room) where Lokum on his plate lowers a gangway up the first ship's hull. Act 2 (46 - 130): the frozen fleet: three ships held in the ice are the way across (decks, a castle, yards, the great ship's crow's nest, a line of lanterns between two masts over the widest lead while the crows dive), the last boat's steps down to the shore, Signe's house (the forge; her Lens Room is the memory dungeon) and the strait its Time Bridge spans to the lighthouse point. Act 3 (130 - 178): the point's shelf (cracked ice over a sunken boat), the lighthouse's supply hoist up the cliff, the keepers' gate that opens only to Gundondu Muhru, Gundondu'nun Golgesi on the lighthouse's walk at the top, the great lamp.",
+  "about": "Chapter V, Kuzey (the frozen harbour at night, the end of the journey): the description tools/levels/build.py writes into Content/Sunturn/Data/probe_chapter5.json (REWORK_2026_12.md 10, 11; the content brief, stage 2b; the plan in docs/handoff/reports/content__PROGRESS.md). Module offsets are metres from the module's west edge; ys are absolute. She owns Kor Atilmasi, Gunes Cakilmasi, Yanki Kesmesi and 05:17 Agir Cekim (chapters I - IV) from the start. A crossing, then one ascent. Act 1 (x 0 - 60): the quay at night, down onto the harbour ice and a long crossing on its floes (open leads, moths at a fisherman's lantern by an ice hole, rust beetles on the far floe), the boathouse quay (the Fjord Boathouse's small memory room) where Lokum on his plate lowers a gangway up the first ship's hull. Act 2 (60 - 141): the frozen fleet: three ships held in the ice are the way across (decks, a castle, yards, the great ship's crow's nest, a line of lanterns between two masts over the widest lead while the crows dive), the last boat's steps down to the shore, Signe's house (the forge; her Lens Room is the memory dungeon) and the strait its Time Bridge spans to the lighthouse point. Act 3 (141 - 178): the point's shelf (cracked ice over a sunken boat), the lighthouse's supply hoist up the cliff, the keepers' gate that opens only to Gundondu Muhru, Gundondu'nun Golgesi on the lighthouse's walk at the top, the great lamp.",
   "id": "5",
   "title": "Chapter V (Kuzey)",
   "probe": "probe_chapter5.json",
@@ -64,7 +64,8 @@
     "dg_ceiling": "the lens room's iron roof and the lantern's floor overhead (generated)",
     "dg_end": "the lens room's end wall (generated)",
     "dg_gallery": "a gallery of the lens room in dark gold: brass plates on iron (generated)",
-    "exit": "the lens room's door back to the harbour (generated)"
+    "exit": "the lens room's door back to the harbour (generated)",
+    "gate_walls": "the walk's gate piers: the walls over the arena's gates (generated)"
   },
   "backdrop": [
     {"asset": "bkd_ch5_far", "x": 68.0, "y": -34.0, "z": 82.0, "width": 195.0, "height": 115.0, "nits": 0.96},
@@ -77,33 +78,33 @@
     "view_half": 7.5,
     "lokum_hour": "18:30",
     "teach": [
-      {"verb": "lokum", "x": [30.0, 40.0]},
-      {"verb": "parry", "x": [79.0, 92.0]},
-      {"verb": "focus", "x": [99.0, 112.0]},
-      {"verb": "dash", "x": [130.0, 146.0]}
+      {"verb": "lokum", "x": [44.0, 56.0]},
+      {"verb": "parry", "x": [96.0, 110.0]},
+      {"verb": "focus", "x": [113.0, 125.0]},
+      {"verb": "dash", "x": [141.0, 150.0]}
     ]
   },
   "shut": [
     {
       "label": "the first ship's deck without Lokum's gangway",
-      "from": [39.8, 0.0],
-      "to": [52.0, 5.4],
+      "from": [51.0, 0.0],
+      "to": [66.0, 5.4],
       "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut", "slow_parry"]},
-      "window": [26.0, 64.0]
+      "window": [40.0, 80.0]
     },
     {
       "label": "the cliff top without the lighthouse's hoist",
-      "from": [145.6, 0.0],
-      "to": [150.4, 12.0],
+      "from": [150.6, 0.0],
+      "to": [155.4, 12.0],
       "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut", "slow_parry", "seal"], "bridge": true, "platforms": false},
-      "window": [130.0, 178.0]
+      "window": [138.0, 178.0]
     },
     {
       "label": "past the keepers' gate without Gundondu Muhru",
-      "from": [145.6, 0.0],
-      "to": [150.4, 12.0],
+      "from": [150.6, 0.0],
+      "to": [155.4, 12.0],
       "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut", "slow_parry"], "bridge": true},
-      "window": [130.0, 178.0]
+      "window": [138.0, 178.0]
     },
     {
       "label": "up the lens room's shaft without the clockwork's weight",
@@ -140,12 +141,13 @@
       {
         "type": "set_piece",
         "name": "ice",
-        "piece": "the harbour ice",
-        "length": 20.0,
+        "piece": "the harbour ice (a long crossing on floes)",
+        "length": 34.0,
         "blocks": [
           {"x": [0.0, 4.0], "y": [-6.4, -1.4], "walls": [false, true], "what": "ice floe A", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}},
           {"x": [6.4, 11.4], "y": [-6.4, -1.4], "what": "ice floe B", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}},
-          {"x": [15.0, 20.0], "y": [-6.4, -1.4], "walls": [true, false], "what": "ice floe C", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}}
+          {"x": [15.0, 23.6], "y": [-6.4, -1.4], "what": "ice floe C (the fishing hole)", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}},
+          {"x": [26.6, 34.0], "y": [-6.4, -1.4], "walls": [true, false], "what": "ice floe D", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}}
         ],
         "slopes": [
           {"from": [7.0, -1.4], "to": [8.4, -0.6], "what": "ice the ridge (west)", "base": -1.4, "sd": {"needs": "ice", "tint": "snow"}},
@@ -154,20 +156,24 @@
         "floors": [{"x": [8.4, 9.6], "y": -0.6, "slab": 0.8, "what": "ice the ridge", "sd": {"needs": "ice", "tint": "snow"}}],
         "water": [
           {"x": [4.0, 6.4], "y": -1.8, "bottom": -6.4, "what": "ice lead 1"},
-          {"x": [11.4, 15.0], "y": -1.8, "bottom": -6.4, "what": "ice lead 2"}
+          {"x": [11.4, 15.0], "y": -1.8, "bottom": -6.4, "what": "ice lead 2"},
+          {"x": [23.6, 26.6], "y": -1.8, "bottom": -6.4, "what": "ice lead 3"}
         ],
-        "ground_lamps": [{"id": "lamp_hole", "at": [10.6, -1.4], "lit": true, "hour": "20:00"}],
+        "ground_lamps": [{"id": "lamp_hole", "at": [19.0, -1.4], "lit": true, "hour": "20:00"}],
         "standins": [
-          {"x": [10.0, 11.2], "y": [-1.5, -1.38], "z": [-0.3, 0.4], "tint": "water", "what": "ice the ice hole", "needs": "an ice-fishing hole and the fisherman's lantern beside it (generated)"}
+          {"x": [18.4, 19.6], "y": [-1.5, -1.38], "z": [-0.3, 0.4], "tint": "water", "what": "ice the ice hole", "needs": "an ice-fishing hole and the fisherman's lantern beside it (generated)"}
         ],
         "foes": [
-          {"kind": "moth", "at": [8.0, 1.2], "pair": "ice"},
-          {"kind": "moth", "at": [12.4, 1.4], "pair": "ice"},
-          {"kind": "moth", "at": [16.0, 1.8]}
+          {"kind": "moth", "at": [16.4, 1.2], "pair": "ice"},
+          {"kind": "moth", "at": [21.0, 1.4], "pair": "ice"},
+          {"kind": "moth", "at": [13.0, 1.8]},
+          {"kind": "beetle", "at": [29.0, -1.4], "patrol": [27.2, 31.0]},
+          {"kind": "beetle", "at": [32.4, -1.4], "patrol": [31.0, 33.6]}
         ],
-        "crates": [[2.6, 3, -1.4], [18.6, 4, -1.4]],
-        "dress": [[0.0, 20.0, -1.4, "behind"]],
-        "route": [["the ice", 2.0, -1.4], ["the ridge", 9.0, -0.6], ["the far floe", 17.0, -1.4]]
+        "crates": [[2.6, 3, -1.4], [17.0, 4, -1.4], [33.2, 3, -1.4]],
+        "dress": [[0.0, 34.0, -1.4, "behind"]],
+        "route": [["the ice", 2.0, -1.4], ["the ridge", 9.0, -0.6], ["lamp lamp_1", 20.3, -1.4], ["the far floe", 30.0, -1.4]],
+        "lamps": [{"id": "lamp_1", "thing": "post_1", "at": [21.4, -1.4]}]
       },
       {
         "type": "set_piece",
@@ -175,18 +181,18 @@
         "piece": "the boathouse quay and Lokum's gangway",
         "length": 16.2,
         "floors": [
-          {"x": [0.0, 7.8], "y": 0.0, "dress": true, "what": "boathouse quay"},
-          {"x": [9.2, 10.4], "y": 0.0, "what": "boathouse quay end"}
+          {"x": [0.0, 8.4], "y": 0.0, "dress": true, "what": "boathouse quay"},
+          {"x": [9.8, 10.8], "y": 0.0, "what": "boathouse quay end"}
         ],
-        "walls": [[0.0, -1.4, 0.0], [10.4, -1.4, 0.0]],
+        "walls": [[0.0, -1.4, 0.0], [10.8, -1.4, 0.0]],
         "blocks": [
-          {"x": [10.4, 16.2], "y": [-6.4, -1.4], "walls": [false, false], "what": "boathouse the floe under the gangway", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}}
+          {"x": [10.8, 16.2], "y": [-6.4, -1.4], "walls": [false, false], "what": "boathouse the floe under the gangway", "storey": 1, "sd": {"needs": "ice", "tint": "ice", "z": [-0.6, 3.2]}}
         ],
         "seam": {
           "id": "seam_1",
-          "at": 6.8,
+          "at": 7.6,
           "y": 0.0,
-          "channel": [7.8, 9.2],
+          "channel": [8.4, 9.8],
           "z": 4.6,
           "depth_offset": 1.2,
           "asset": "pk_dio_kzy",
@@ -197,13 +203,13 @@
           "reach": 4.1
         },
         "plates": [
-          {"id": "plate", "x": [5.0, 6.0], "y": 0.0, "holds": [{"bridge": {"id": "gangway", "a": [9.8, 0.0], "b": [16.6, 5.4], "label": "the gangway (Lokum on the plate)"}}]}
+          {"id": "plate", "x": [6.0, 7.0], "y": 0.0, "holds": [{"bridge": {"id": "gangway", "a": [10.4, 0.0], "b": [17.2, 5.4], "label": "the gangway (Lokum on the plate)"}}]}
         ],
-        "lamps": [{"id": "lamp_1", "thing": "post_1", "at": [1.6, 0.0]}],
-        "crates": [[0.4, 3, 0.0], [12.6, 4, -1.4]],
+        "lamps": [{"id": "lamp_2", "thing": "post_2", "at": [1.6, 0.0]}],
+        "crates": [[0.4, 3, 0.0], [13.0, 4, -1.4]],
         "route": [
-          ["lamp lamp_1", 0.5, 0.0],
-          ["send the shell (Q) at the plate", 3.6, 0.0, "lokum_plate:boathouse_plate", 1],
+          ["lamp lamp_2", 0.5, 0.0],
+          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:boathouse_plate", 1],
           ["up the gangway", 18.6, 5.4, "bridge_held:boathouse_gangway", 1]
         ]
       },
@@ -224,7 +230,10 @@
         ],
         "niches": [{"at": [11.6, 7.0], "loot": 22, "storey": 2}],
         "crates": [[1.8, 3, 5.4], [6.8, 4, 5.4], [5.0, 3, 8.8]],
-        "route": [["the first ship's deck", 6.0, 5.4], ["its castle", 11.2, 7.0]]
+        "route": [["the first ship's deck", 6.0, 5.4], ["its castle", 11.2, 7.0]],
+        "standins": [
+          {"x": [12.6, 17.6], "y": [-1.8, 6.2], "z": [2.8, 4.0], "tint": "#5E6A70", "what": "ship1 the harbour beyond the lead", "needs": "the frozen harbour beyond: ships held in the ice farther out, pressure ridges (generated)"}
+        ]
       },
       {
         "type": "ship",
@@ -240,15 +249,18 @@
         "bulbs": [[19.0, 7.2], [21.0, 7.2], [23.0, 7.2], [25.0, 7.2]],
         "bulb_note": [22.0, 8.6, "the lantern line (4 lanterns) over the widest lead"],
         "standins": [
-          {"x": [16.4, 28.8], "y": [9.0, 9.1], "z": [-0.05, 0.05], "tint": "mast", "what": "ship2 the line between the masts", "needs": "a line strung between two masts with its lanterns (generated)"}
+          {"x": [16.4, 28.8], "y": [8.7, 8.78], "z": [0.5, 0.56], "tint": "mast", "what": "ship2 the line between the masts", "needs": "a line strung between two masts with its lanterns (generated)"},
+          {"x": [17.0, 27.8], "y": [-1.8, 6.8], "z": [2.8, 4.0], "tint": "#5E6A70", "what": "ship2 the harbour beyond the lead", "needs": "the frozen harbour beyond: ships held in the ice farther out, pressure ridges (generated)"},
+          {"x": [20.0, 20.2], "y": [6.8, 15.0], "z": [3.2, 3.4], "tint": "mast", "what": "ship2 a farther ship's mast", "needs": "the frozen harbour beyond: ships held in the ice farther out, pressure ridges (generated)"},
+          {"x": [24.6, 24.8], "y": [6.8, 13.6], "z": [3.2, 3.4], "tint": "mast", "what": "ship2 a farther ship's mast", "needs": "the frozen harbour beyond: ships held in the ice farther out, pressure ridges (generated)"}
         ],
-        "lamps": [{"id": "lamp_2", "thing": "post_2", "at": [1.8, 7.4]}],
+        "lamps": [{"id": "lamp_3", "thing": "post_3", "at": [1.8, 7.4]}],
         "foes": [{"kind": "crow", "at": [20.4, 10.4]}, {"kind": "crow", "at": [24.4, 11.0], "elder": true}],
         "niches": [{"at": [9.0, 11.6], "loot": 25, "storey": 3}],
         "crates": [[5.4, 4, 5.8], [15.0, 3, 5.8]],
         "route": [
           ["the great ship's bow", 2.6, 7.4],
-          ["lamp lamp_2", 0.7, 7.4],
+          ["lamp lamp_3", 0.7, 7.4],
           ["along the great ship", 14.8, 5.8],
           ["over the lantern line", 30.4, 4.4, "pogo"]
         ]
@@ -266,20 +278,19 @@
           {"x": [6.4, 8.2], "y": 2.2, "what": "ship3 the boarding steps", "storey": 1.5, "sd": {"needs": "deck", "tint": "deck"}}
         ],
         "floors": [{"x": [6.4, 8.4], "y": 0.0, "what": "ship3 the shore", "dress": true}],
-        "lamps": [{"id": "lamp_3", "thing": "post_3", "at": [4.0, 4.4]}],
-        "crates": [[5.4, 3, 4.4]],
-        "route": [["lamp lamp_3", 2.9, 4.4], ["down to the shore", 9.4, 0.0]]
+        "crates": [[4.0, 3, 4.4], [5.4, 4, 4.4]],
+        "route": [["down to the shore", 9.4, 0.0]]
       },
       {
         "type": "set_piece",
         "name": "signe",
         "piece": "Signe's house and the forge",
-        "length": 13.0,
-        "floors": [{"x": [0.0, 13.0], "y": 0.0, "dress": true, "what": "signe the shore"}],
-        "houses": [[0.4, 12.6, 0.0, 7.6]],
-        "lamps": [{"id": "lamp_4", "thing": "post_4", "at": [1.6, 0.0]}],
+        "length": 12.0,
+        "floors": [{"x": [0.0, 12.0], "y": 0.0, "dress": true, "what": "signe the shore"}],
+        "houses": [[0.4, 11.6, 0.0, 7.6]],
+        "lamps": [{"id": "lamp_4", "thing": "post_4", "at": [0.4, 0.0]}],
         "townsperson": {
-          "at": 4.8,
+          "at": 3.4,
           "asset": "pk_npc_kzy",
           "z": 0.85,
           "name": ["Signe · Fenerci", "Signe · the lightkeeper"],
@@ -287,17 +298,17 @@
           "after": [["Işık yine dönüyor. Fiyordun öbür ucuna kadar.", "The light is turning again. All the way across the fjord."], ["Mercek senin. Ama burada kalsın, ışığın yanında.", "The lens is yours. But let it stay here, by the light."]],
           "talk_range": 2.2
         },
-        "door_lamps": [[3.4, 0.0, "pk_door_lamp_a"], [9.0, 0.0, "pk_door_lamp_b"]],
-        "bells": [[11.4, 0.0, "street"]],
-        "bollards": [[7.2, 0.0]],
-        "crates": [[6.2, 3, 0.0], [12.2, 4, 0.0]],
-        "route": [["lamp lamp_4 (the forge)", 0.5, 0.0], ["the townsperson", 3.8, 0.0]]
+        "door_lamps": [[2.2, 0.0, "pk_door_lamp_a"], [6.6, 0.0, "pk_door_lamp_b"]],
+        "bells": [[10.6, 0.0, "street"]],
+        "bollards": [[8.0, 0.0]],
+        "crates": [[5.4, 3, 0.0], [11.2, 4, 0.0]],
+        "route": [["lamp lamp_4 (the forge)", -0.7, 0.0], ["the townsperson", 2.4, 0.0]]
       },
       {
         "type": "seam_house",
         "name": "lensroom",
-        "length": 18.0,
-        "chasm": [8.4, 17.0],
+        "length": 16.0,
+        "chasm": [7.0, 15.6],
         "seam": {
           "id": "seam_2",
           "at": 4.4,
@@ -311,49 +322,49 @@
           "dungeon": "dungeon_5",
           "reach": 4.1
         },
-        "crates": [[2.6, 4], [7.4, 3]],
-        "bollards": [6.2],
-        "signs": {"at": 7.8, "board": "pk_board_sign_4", "dx": -0.4}
+        "crates": [[2.6, 4], [6.6, 3]],
+        "bollards": [5.8],
+        "signs": {"at": 7.0, "board": "pk_board_sign_4", "dx": -0.4}
       },
       {
         "type": "street_run",
         "name": "point",
         "piece": "the point's shelf",
-        "length": 14.0,
-        "cellar": {"slab": [5.0, 7.4], "depth": 2.8, "room": [3.8, 8.6], "niche": {"at": 4.6, "loot": 22}},
-        "lamp": {"id": "lamp_5", "thing": "post_5", "at": 1.4},
-        "crates": [[2.4, 3], [12.6, 4]],
+        "length": 8.0,
+        "cellar": {"slab": [3.2, 5.6], "depth": 2.8, "room": [2.0, 6.8], "niche": {"at": 2.8, "loot": 22}},
+        "lamp": {"id": "lamp_5", "thing": "post_5", "at": 1.2},
+        "crates": [[0.6, 3], [7.4, 4]],
         "foes": [
-          {"kind": "moth", "at": [3.2, 1.8], "pair": "point"},
-          {"kind": "moth", "at": [9.0, 2.0], "pair": "point"},
-          {"kind": "moth", "at": [11.2, 2.6], "elder": true}
+          {"kind": "moth", "at": [1.8, 1.8], "pair": "point"},
+          {"kind": "moth", "at": [6.2, 2.0], "pair": "point"},
+          {"kind": "moth", "at": [7.6, 2.6], "elder": true}
         ],
-        "props": [["pk_kzy_pine_tree", 13.0, -0.6, 5.4]]
+        "props": []
       },
       {
         "type": "set_piece",
         "name": "light",
         "piece": "the lighthouse's hoist, the keepers' gate, the walk and the great lamp",
-        "length": 33.6,
+        "length": 28.6,
         "floors": [{"x": [0.0, 2.2], "y": 0.0, "what": "light the cliff's foot", "dress": true}],
         "walls": [[2.2, -1.5, 0.0], [4.2, -1.5, 0.0]],
         "blocks": [
           {"x": [2.2, 4.2], "y": [-1.6, -1.5], "walls": [false, false], "what": "light the hoist's pit", "storey": 1, "reach": false, "sd": false},
-          {"x": [26.2, 32.0], "y": [0.0, 13.2], "what": "light the lantern room's plinth", "storey": 3, "sd": {"needs": "the lighthouse's lantern room floor round the great lamp (generated)", "tint": "lighthouse", "z": [-0.4, 2.4]}},
-          {"x": [4.2, 26.2], "y": [0.0, 12.0], "walls": [true, false], "what": "light the point's top and the lighthouse's walk", "storey": 3, "sd": {"needs": "the point's cliff and the lighthouse on it: rock under snow, the tower's stone (generated)", "tint": "rock", "z": [-0.6, 4.0]}},
-          {"x": [32.0, 33.6], "y": [0.0, 12.0], "walls": [false, false], "what": "light the walk behind the lamp", "storey": 3, "sd": {"needs": "the point's cliff and the lighthouse on it: rock under snow, the tower's stone (generated)", "tint": "rock", "z": [-0.6, 4.0]}}
+          {"x": [23.2, 27.4], "y": [0.0, 13.2], "what": "light the lantern room's plinth", "storey": 3, "sd": {"needs": "the lighthouse's lantern room floor round the great lamp (generated)", "tint": "lighthouse", "z": [-0.4, 2.4]}},
+          {"x": [4.2, 23.2], "y": [0.0, 12.0], "walls": [true, false], "what": "light the point's top and the lighthouse's walk", "storey": 3, "sd": {"needs": "the point's cliff and the lighthouse on it: rock under snow, the tower's stone (generated)", "tint": "rock", "z": [-0.6, 4.0]}},
+          {"x": [27.4, 28.6], "y": [0.0, 12.0], "walls": [false, false], "what": "light the walk behind the lamp", "storey": 3, "sd": {"needs": "the point's cliff and the lighthouse on it: rock under snow, the tower's stone (generated)", "tint": "rock", "z": [-0.6, 4.0]}}
         ],
         "platforms": [
           {"id": "hoist", "path": "line", "a": [2.4, 0.0], "travel": [0.0, 12.0], "period": 960, "phase": 0, "storey": 2, "note": [3.2, 13.2, "the lighthouse's supply hoist"]}
         ],
         "ledges": [
-          {"x": [0.2, 2.2], "y": 7.2, "what": "light the cliff's ledge (the hoist lantern)", "storey": 2, "sd": {"needs": "ledge", "tint": "rock"}}
+          {"x": [0.2, 2.2], "y": 7.2, "what": "light the cliff's ledge (the hoist lantern)", "storey": 2, "sd": {"needs": "ledge", "tint": "snow"}}
         ],
         "lamps": [
           {"id": "lamp_hoist", "thing": "post_hoist", "at": [1.0, 7.2], "lit": true, "hour": "20:00", "kindled": 0},
           {"id": "lamp_6", "thing": "post_6", "at": [6.4, 12.0]},
-          {"id": "lamp_late", "thing": "post_late", "at": [24.4, 12.0], "plain": true, "takes": ["23:30", "23:50"]},
-          {"id": "lamp_tower", "thing": "post_tower", "at": [29.8, 13.2]}
+          {"id": "lamp_late", "thing": "post_late", "at": [23.8, 13.2], "plain": true, "takes": ["23:30", "23:50"]},
+          {"id": "lamp_tower", "thing": "post_tower", "at": [25.6, 13.2]}
         ],
         "gates": [
           {"id": "keepers_gate", "at": 5.0, "y": 12.0, "h": 4.5, "top": 18.0, "ability": "seal", "sd": {"needs": "gate"}, "label": "the keepers' gate (Gundondu Muhru)"}
@@ -367,26 +378,27 @@
           "home": 16.6,
           "requires": "seal",
           "over": 18.0,
-          "sds": [{"x": [7.0, 22.4], "y": [12.0, 18.0], "z": [3.6, 4.2], "needs": "back", "tint": "arena", "what": "light the walk's back"}]
+          "sds": [{"x": [7.0, 22.4], "y": [12.0, 13.1], "z": [1.0, 1.2], "needs": "back", "tint": "#3A3A3C", "what": "light the walk's railing"}, {"x": [9.0, 15.0], "y": [12.0, 16.4], "z": [3.4, 5.2], "needs": "the lightkeepers' cottage on the point: stone walls, a snowed roof, one window (generated)", "tint": "house", "what": "light the keepers' cottage"}]
         },
         "standins": [
-          {"x": [22.4, 33.6], "y": [12.0, 22.0], "z": [1.6, 4.6], "tint": "lighthouse", "what": "light the lighthouse's lantern room", "needs": "the lighthouse: its lantern room, the great lens behind the glass, the dome (generated)"},
-          {"x": [-1.0, 2.2], "y": [0.0, 12.0], "z": [1.2, 3.0], "tint": "rock", "what": "light the cliff face", "needs": "the point's cliff face under snow (generated)"}
+          {"x": [22.4, 28.6], "y": [12.0, 22.0], "z": [1.6, 4.6], "tint": "lighthouse", "what": "light the lighthouse's lantern room", "needs": "the lighthouse: its lantern room, the great lens behind the glass, the dome (generated)"},
+          {"x": [-1.0, 2.2], "y": [0.0, 12.0], "z": [1.2, 3.0], "tint": "rock", "what": "light the cliff face", "needs": "the point's cliff face under snow (generated)"},
+          {"x": [2.2, 4.2], "y": [-1.5, 13.6], "z": [1.4, 2.6], "tint": "#4E5256", "what": "light the hoist's cleft", "needs": "the cleft the hoist runs in: its rock walls, the hoist's timber frame, ropes and pulley (generated)"}
         ],
-        "bells": [[26.0, 12.0, "lane"]],
-        "east_wall": [33.6, 12.0, 24.0],
+        "bells": [[22.9, 12.0, "lane"]],
+        "east_wall": [28.6, 12.0, 24.0],
         "tower_lamp": "lamp_tower",
-        "gate": [31.2, 13.2],
+        "gate": [26.8, 13.2],
         "foes": [{"kind": "moth", "at": [0.8, 5.0], "pair": "hoist"}, {"kind": "moth", "at": [4.0, 8.6], "pair": "hoist"}],
-        "crates": [[0.8, 4, 7.2], [1.0, 3, 0.0]],
+        "crates": [[0.8, 4, 7.2], [1.0, 3, 0.0], [27.8, 4, 12.0]],
         "route": [
           ["the cliff's foot", 1.2, 0.0, "", 2],
           ["up the hoist", 4.8, 12.0, "gear", 2],
           ["through the keepers' gate (Gundondu Muhru)", 5.9, 12.0, "door_open:light_keepers_gate", 2],
           ["lamp lamp_6 (before the keeper)", 5.3, 12.0, "", 2],
           ["the keeper beaten", 14.7, 12.0, "keeper", 2],
-          ["through the east gate", 23.4, 12.0, "gates_down", 3],
-          ["the summit lamp (the end)", 28.7, 13.2, "end", 3]
+          ["through the east gate", 22.8, 12.0, "gates_down", 3],
+          ["the summit lamp (the end)", 24.5, 13.2, "end", 3]
         ]
       }
     ]

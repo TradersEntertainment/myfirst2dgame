@@ -199,6 +199,13 @@ def check_glyphs(chapter):
                                  % (s[:40], ord(ch)))
 
 
+def check_segments(chapter):
+    """No zero-length collision segment (the lab ignores one with a warning, and a chapter must read cleanly)."""
+    for s in chapter.ground + chapter.one_way + chapter.barriers:
+        if s['a'] == s['b']:
+            raise ValueError('a zero-length segment at %s (a module whose part has no extent)' % (s['a'],))
+
+
 def check_arenas(chapter):
     """Each arena's floor_y is the floor under it (at its enter_x and its keeper's home): integration B's start check
     wakes a keeper only while her feet are within 2.5 m of that floor."""
@@ -451,6 +458,7 @@ def build_sections(desc, data=DATA, file_text=None):
     charms = check_charms(desc, chapter, load_data_json(data, 'gear.json'))
     check_arenas(chapter)
     check_glyphs(chapter)
+    check_segments(chapter)
     owned = [
         ('about', about_text(desc)),
         ('backdrop', list_block(cards, 2)),
@@ -526,7 +534,7 @@ def bare_table(chapter):
         r = rows.setdefault(key, {'spans': [], 'storeys': set(), 'what': set()})
         r['spans'].append((s['x0'], s['x1']))
         r['storeys'].add(s['storey'])
-        r['what'].add(s['what'].split(' ', 1)[0])
+        r['what'].add(s.get('module') or s['what'].split(' ', 1)[0])
     lines = ['| needs (a generated piece) | x ranges | storey | modules |', '|---|---|---|---|']
     for need in sorted(rows, key=lambda k: min(a for a, _ in rows[k]['spans'])):
         r = rows[need]

@@ -49,6 +49,7 @@ NEEDS = {
     'end': 'the end wall (generated)',
     'machine': 'the clockwork under the floor above (generated)',
     'ice': 'the sea ice: floes, ridges, snow (generated)',
+    'gate_walls': 'the walls over the arena\'s gates, so they cannot be jumped (generated)',
 }
 
 
@@ -407,7 +408,7 @@ def arena(ctx, pc, x0, a):
             pc.ceiling(gx - 0.3, gx + 0.3, fy + gate_h)
             pc.wall(gx - 0.3, fy + gate_h, top)
             pc.wall(gx + 0.3, fy + gate_h, top)
-            standin(pc, gx - 0.3, gx + 0.3, fy + gate_h, top, a.get('over_sd'), 'gate', 'tower',
+            standin(pc, gx - 0.3, gx + 0.3, fy + gate_h, top, a.get('over_sd'), 'gate_walls', 'tower',
                     '%s wall over the gate' % pc.name, 1, z=(0.0, 4.0))
     if 'roof' in a:
         pc.ceiling(g0 + 0.3, g1 - 0.3, float(a['roof']))

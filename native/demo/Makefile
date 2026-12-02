@@ -117,8 +117,8 @@ CH3_RECORD := chapter3_record.txt
 # The content pass's stage 2b (2026-12-02): chapters IV (Prag) and V (Kuzey), each from its own plan (content__PROGRESS.md);
 # their records start owning chapters I - III's abilities (IV: staff 4, vessel 4) and I - IV's (V: staff 5, vessel 4) and play
 # from the start lamp through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
-DIGEST_CHAPTER4 := acbf57ce47bb1209
-DIGEST_CHAPTER5 := 3cb6f4c0d5c33052
+DIGEST_CHAPTER4 := f5e97f5a8a5e494f
+DIGEST_CHAPTER5 := 31fdb1f35b0c368f
 CH4_RECORD := chapter4_record.txt
 CH5_RECORD := chapter5_record.txt
 

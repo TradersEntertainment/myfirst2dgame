@@ -78,8 +78,8 @@ constexpr const char* chapter1_stage1_probe = "probe_chapter1_stage1";
 constexpr std::uint64_t chapter2_digest = 0x3e63f0578093cfd9ull;
 constexpr std::uint64_t chapter3_digest = 0x9f9510c9dfcfcf56ull;
 // Stage 2b: chapters IV and V's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER4 / DIGEST_CHAPTER5)
-constexpr std::uint64_t chapter4_digest = 0xacbf57ce47bb1209ull;
-constexpr std::uint64_t chapter5_digest = 0x3cb6f4c0d5c33052ull;
+constexpr std::uint64_t chapter4_digest = 0xf5e97f5a8a5e494full;
+constexpr std::uint64_t chapter5_digest = 0x31fdb1f35b0c368full;
 
 // What a chapter's file must say (stage 2a: the chapters differ in their townsperson, the house that opens the dungeon,
 // their cards and the ability their bell gives).

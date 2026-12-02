@@ -348,6 +348,9 @@ SCENERY_BOX = {
     'torii_corridor': (8.0, 0.0, 3.6, -0.6, 0.6, '#B04A36'), 'maple_tree': (4.2, 0.0, 6.5, -1.6, 1.6, '#A8452E'),
     'cedar_tree': (3.4, 0.0, 9.0, -1.4, 1.4, '#3E5A3E'), 'bamboo_grove': (5.0, 0.0, 11.0, -1.5, 1.5, '#6E8A4A'),
     'temple_pavilion': (8.0, 0.0, 7.0, -2.5, 2.5, '#7A4A36'), 'waterfall': (6.0, -2.0, 14.0, -0.5, 0.5, '#9EB8C8'),
+    # stage 2b (guesses from the old files' placements; the meshes live on the PC): Prag and Kuzey
+    'mooring_posts': (1.4, 0.0, 1.1, -0.2, 0.2, '#5E4A3A'), 'pier_4m': (4.0, -3.6, 0.0, -0.9, 1.5, '#8E8070'),
+    'railing': (1.8, 0.0, 1.0, -0.05, 0.05, '#4A4440'), 'pine_tree': (3.0, 0.0, 9.0, -1.2, 1.2, '#2E4438'),
 }
 
 
@@ -435,7 +438,13 @@ def frame_items(root, chapter):
             items.append((x - 0.5 * w, x + 0.5 * w, y, y + h, -0.9, 1.5, (176, 140, 112), 'cracked'))
     for g in cb.get('geometry', []):
         if g['kind'] == 'bridge' and 'a' in g:
-            items.append((g['a'][0], g['b'][0], g['a'][1] - 0.25, g['a'][1], -0.6, 0.8, (236, 214, 150), 'bridge'))
+            # a level bridge as one plank; a gangway (stage 2b, V) as its steps along the slope
+            n = 1 if abs(g['b'][1] - g['a'][1]) < 0.05 else 10
+            for k in range(n):
+                xa = g['a'][0] + (g['b'][0] - g['a'][0]) * k / n
+                xb = g['a'][0] + (g['b'][0] - g['a'][0]) * (k + 1) / n
+                ya = g['a'][1] + (g['b'][1] - g['a'][1]) * (k + 1) / n
+                items.append((xa, xb, ya - 0.25, ya, -0.6, 0.8, (236, 214, 150), 'bridge'))
     for key, h in (('arena', 3.7), ('guardian', 2.6)):
         a = cb.get(key)
         if a:
@@ -523,6 +532,23 @@ def draw_frame(root, chapter, her, ground, region, W=1600, H=900, distance=None,
         for a, b in zip(q, q[1:] + q[:1]):
             d.line([a, b], fill=(240, 150, 60), width=3)
         d.text((q[0][0] + 6, q[0][1] + 6), 'warm column', fill=(240, 150, 60), font=font(16))
+    # stage 2b: the moving platforms' paths (a line's travel, a circle, an arc and its rod from the pivot), faint, so a
+    # reader sees where each one goes (the frame draws the platform where it starts)
+    for p in root.get('combat', {}).get('platforms', []):
+        if p.get('path', 'line') == 'line':
+            t = p['travel']
+            m = (0.5 * (p['a'][0] + p['b'][0]), p['a'][1])
+            pts = [m, (m[0] + t[0], m[1] + t[1])]
+        else:
+            pts = turning_path(p, 32)
+        q = [cam.project((x, y, 0.0)) for x, y in pts]
+        for k in range(len(q) - 1):
+            if k % 2 == 0:
+                d.line([q[k], q[k + 1]], fill=(200, 160, 60), width=2)
+        if p.get('path') == 'arc':
+            c = p['centre']
+            m = (0.5 * (p['a'][0] + p['b'][0]), p['a'][1])
+            d.line([cam.project((c[0], c[1], 0.3)), cam.project((m[0], m[1] + 0.3, 0.3))], fill=(150, 120, 50), width=4)
     # glows, bulbs, foes, Lokum, her
     for x, y, r, lit in glows:
         c = cam.project((x, y, 0.35))

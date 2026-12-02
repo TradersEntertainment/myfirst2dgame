@@ -297,3 +297,54 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   edit stays); no text enters a chapter's hash: `build.py 1 / 2 / 3 --check` pass and the three records replay to
   their pinned digests unchanged (nothing to re-pin). `probe_combat_lab.json` still has one (engineer B's file: not
   mine to edit; noted for the integration).
+- **01:00** The builder's stage 2b part: `tools/levels/modules_b.py` (a place described by its parts: `set_piece`,
+  `terraces`, `ship`, `dungeon_room`; floors, blocks, ledges, slopes, water, arches, moving platforms on a line / circle /
+  arc, Lokum's plates holding doors *or bridges*, gates by ability, lamps, kit, loot, a keeper's or guardian's arena with
+  `requires` and walls over its gates, the Memory Bell, the dungeon's entry and exit, stand-ins, the route), registered in
+  `modules.MODULES`; `geom.TINT` gained the new stand-ins' colours; `build.py` refuses player text with a glyph outside
+  ruling 36's set (`check_glyphs`). reach.py: a bridge held by a plate is there once the plate is held; a "needs it"
+  proof may take the moving platforms away (`"platforms": false`); a long lift is sampled every 2 m (she may step off
+  where it passes a ledge, as for the turning gears).
+- **01:10** `chapters/4.json` (Prag) and `chapters/5.json` (Kuzey) on their plans. reach.py IV 142 / 142 at the first
+  full run; V found my mistakes: a pocket under each ship's castle (the deck ran under it: a dead end) - `ship` now lays
+  no deck under a castle; a slope's record at its top height (now its middle); the walk's floor under the lantern's plinth.
+  Six "needs it" proofs (the drawbridge, the clock's figures, the hour gate, the great wheel; the gangway, the hoist, the
+  keepers' gate) and three in the dungeons (IV's wheel down and pendulum, V's weight) all hold.
+- **01:20** The bot (`chapter_bot.cpp`): a plate holds bridges too (it waits for the bridge to be *there*); `ride:<id>`
+  boards a moving platform from a floor or from another platform (the procession: the low figure, then the high one);
+  lifts on a line are ridden like the turning gears (chapters IV on). First runs: IV stopped at the striking train (a
+  waypoint asked for a drop the void cut forbids: the route now goes by the step), V at the shore and at my ladder (two
+  rungs stacked one over the other: no way down; staggered now). Then **both chapters played start to summit lamp, through
+  the dungeon and its bell, no death** (IV 13676 steps, V 19714).
+- **01:30** Looking at the five chapters' skeleton points side by side (the plate, the first rise, the townsperson, the
+  dungeon's house, the arena, the end): IV's forge still stood where I - III's do (x 108). Marenka is one of the Four
+  Neighbours: she now stands at their room's door on the river bank (x 79.6) with the forge's lamp; the bridge is 4 m
+  shorter. Remaining coincidences, by the brief's structure: the dungeon's house before act 3 (x 116 - 122 in all five),
+  the arena about x 151 - 154 (but at 0, 0, 0, 7.2 and 12 m), the summit at the end.
+- **01:40** IV's record re-made: the bot found a camping spot - **the stopped wheels' teeth I had put in Cark Ustasi's
+  arena (two ledges 3.2 m up) were out of the keeper's reach: it waited there for ever.** A design fault a player would
+  find too: the ledges are gone (the wheels stay on the hall's back wall). Records: **IV `f5e97f5a8a5e494f`** (13014
+  steps, 108.5 s, no death), **V `3cb6f4c0d5c33052`** (19714 steps, 164.3 s, no death); `chapter_records_b` in the Makefile,
+  the replays in each configuration's run, `test_chapters.cpp` (chapter4/5, their ways, their records: 15 tests, 189
+  checks), `test_play.cpp` (IV and V as built). Keeper fights in the records (the bot plans on copies of the lab, so it is
+  far better than a person): I 22 s, II 50 s (one death), III 45 s, IV 21 s, V 63 s.
+- **01:50** The skeleton check (`tests/test_stage2b.py test_their_own_shapes`: the plate, the first rise, the townsperson,
+  the dungeon's house, the arena with its floor, the end; two chapters may share at most two of the six within 6 m) caught
+  **V sharing four points with II and three with III** (its plate at 35, its first rise at 48.6, Signe at 104, the Lens
+  Room at 117). V re-paced: a long, low act 1 on the ice (four floes, three leads, the fishing lantern, rust beetles on
+  the far floe, lamp_1 on the ice), the boathouse's plate at x 50 and the gangway up at 61; the fleet 60 - 111; Signe and
+  the forge at 117 (past the fleet); the Lens Room at 130; act 3 compressed into 141 - 178 (the shelf and its sunken boat,
+  the hoist, the keepers' gate, the walk, the lamp). V's skeleton now shares no point with any other chapter; IV shares
+  one (its dungeon's house at 122, as I and III).
+- **02:00** A zero-length floor (the Lens Room's chasm ended at the module's end) was ignored by the lab with a warning:
+  `build.py` now refuses a zero-length segment (`check_segments`); the chasm narrowed by 0.4 m. Records re-made and
+  pinned: **V `31fdb1f35b0c368f`** (20913 steps, 174.3 s, no death).
+- **02:05** Drafts looked at (`previews/levels/ch4_*`, `ch5_*`: two schematics, ten / twelve frames and a contact sheet
+  each) and fixed where they read wrong: IV's pendulum frame showed the bob only where it starts (she floated): the frames
+  now draw every moving platform's path and a pendulum's rod; the pit round the pendulum was bare wall: four more of the
+  works' wheels; V's lantern line hung under a rope that crossed the air she bounces through: the rope is behind her plane
+  now; the widest lead showed empty air under the lanterns: the frozen harbour beyond (farther ships, two masts) stands
+  behind it; the hoist's ledge was the cliff's own grey: snow on it; the hoist ran up a gap that showed the sky: the
+  cleft's rock behind it; the last arena had a 6 m wall where the open walk under the sky belongs: a low railing and the
+  keepers' cottage behind. The bare places' table names each stand-in's module (it used the first word of its name).
+- **02:10** `make -C native/demo test JOBS=2` started (all five configurations, the levels' Python suite).

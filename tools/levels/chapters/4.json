@@ -67,7 +67,8 @@
     "dg_end": "the works' end wall (generated)",
     "dg_gallery": "a floor of the works in dark gold: plates of brass on iron frames (generated)",
     "exit": "the clockmaker's door back to the street (generated)",
-    "machine": "the clock's frames and arbors under the floor above (generated)"
+    "machine": "the clock's frames and arbors under the floor above (generated)",
+    "gate_walls": "the castle clock hall's doors: the walls over its gates (generated)"
   },
   "backdrop": [
     {"asset": "bkd_ch4_far", "x": 68.0, "y": -34.0, "z": 80.0, "width": 195.0, "height": 112.0, "nits": 0.94},
@@ -403,10 +404,6 @@
           "roof": 16.2,
           "sds": [{"x": [2.0, 17.4], "y": [7.2, 16.2], "z": [3.8, 4.4], "needs": "back", "tint": "arena", "what": "castle the clock hall's back wall"}, {"x": [1.0, 18.4], "y": [16.2, 17.4], "z": [0.0, 4.0], "needs": "hall_vault", "tint": "tower", "what": "castle the hall's vault"}]
         },
-        "ledges": [
-          {"x": [5.6, 7.2], "y": 10.4, "what": "castle a stopped wheel's tooth (west)", "storey": 2, "sd": {"tint": "wheel", "needs": "wheel"}},
-          {"x": [11.6, 13.2], "y": 10.4, "what": "castle a stopped wheel's tooth (east)", "storey": 2, "sd": {"tint": "wheel", "needs": "wheel"}}
-        ],
         "discs": [
           {"at": [6.4, 12.4], "r": 3.0, "z": 3.6, "tint": "wheel", "what": "castle the great wheel (west)"},
           {"at": [12.4, 11.8], "r": 2.4, "z": 3.6, "tint": "wheel", "what": "castle the great wheel (east)"}
@@ -506,7 +503,11 @@
           {"at": [38.0, 11.4], "r": 1.4, "z": 3.8, "what": "works the escapement wheel", "needs": "dg_back"},
           {"at": [52.4, 14.2], "r": 0.6, "z": 3.8, "what": "works the pendulum's pivot", "needs": "dg_back"},
           {"at": [44.0, 2.4], "r": 1.8, "z": 3.8, "what": "works the striking wheel", "needs": "dg_back"},
-          {"at": [3.0, 13.0], "r": 1.2, "z": 3.8, "what": "works the dial's back", "needs": "dg_back"}
+          {"at": [3.0, 13.0], "r": 1.2, "z": 3.8, "what": "works the dial's back", "needs": "dg_back"},
+          {"at": [49.6, 10.4], "r": 2.0, "z": 3.8, "what": "works the going train's wheel", "needs": "dg_back"},
+          {"at": [55.6, 10.8], "r": 1.2, "z": 3.8, "what": "works the escapement's pallet wheel", "needs": "dg_back"},
+          {"at": [58.0, 6.8], "r": 0.9, "z": 3.8, "what": "works the striking train's fly", "needs": "dg_back"},
+          {"at": [36.0, 2.6], "r": 1.4, "z": 3.8, "what": "works the count wheel", "needs": "dg_back"}
         ],
         "route": [
           ["the dungeon's entry", 2.6, 10.6, "in_dungeon", 1],
