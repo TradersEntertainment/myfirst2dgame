@@ -1,0 +1,7 @@
+# Builder 3's target (8.2, 8.3): what she owns and wears is what the fight reads (gear_mods).
+gear staff 3 vessel 2 shell 1
+charm quick_mainspring last_breath_bell
+run 1 -
+expect staff_damage == 1.9
+expect max_flames == 6
+expect strike_speed == 0.75

@@ -1,0 +1,20 @@
+# Builder 4 (REWORK 9): he follows at a tortoise's walk and hurries when she is far; she runs on for eleven seconds and
+# leaves him more than 16 m behind out of view: hidden. When she stops he is placed out of view behind her and hurries in
+# (never seen teleporting), then walks the last metres and waits 2 m behind her.
+seed 1
+arena 0 160
+start 10
+lokum 8
+run 200 r
+expect lokum_mode == hurry
+run 1100 r
+expect lokum_visible == 0
+run 40 -
+expect lokum_visible == 1
+expect lokum_mode == hurry
+run 600 -
+expect lokum_mode == wait
+# (the integration, 2026-12-01: 2 m behind her; phase 1's stop is over in 4 steps, so she stands 0.1 m further on than
+# when this was written: 74.95, he 72.95 - the bounds moved with her)
+expect lokum_x > 72.9
+expect lokum_x < 73.0

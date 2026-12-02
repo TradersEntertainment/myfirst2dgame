@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "about": "Atolye ve tilsimlar (the forge and the charms): REWORK_2026_12.md 8. Read by Core/st_gear (parse_gear); gear_defaults() equals this file (native test gear_defaults_equal_the_file). Levels list level 1 first (its price [0, 0]: had from the start); a price is [sparks, mainspring cores] to reach that level. Steps at 120 Hz: focus 0.85 / 0.78 / 0.70 / 0.60 s = 102 / 94 / 84 / 72 steps; the shell's cooldown 2.8 / 2.3 / 1.9 / 1.5 s = 336 / 276 / 228 / 180, its golden shield 25 / 22 / 19 / 16 s = 3000 / 2640 / 2280 / 1920. A charm is 'bought' (price in sparks) or 'found' (found_in: the chapter 1 .. 5 whose dungeon or niche holds it); its effect keys are the CombatMods it changes (st_combat_types.h), each optional (left out: the neutral value). Texts are [Turkish, English].",
+  "fragments_per_core": 3,
+  "charm_slots": 3,
+  "upgrades": {
+    "staff": {
+      "name": ["Saat Asası", "The Clock Staff"],
+      "line": ["Asanın vuruşu ağırlaşır, erimi uzar, alevi altına döner.", "Her strikes hit harder and reach farther; the staff's flame turns to gold."],
+      "levels": [
+        {"damage": 1.0, "reach": 0.0, "flame": "copper", "price": [0, 0]},
+        {"damage": 1.4, "reach": 0.15, "flame": "amber", "price": [60, 0]},
+        {"damage": 1.9, "reach": 0.3, "flame": "gold", "price": [140, 1]},
+        {"damage": 2.5, "reach": 0.45, "flame": "pale_gold", "price": [260, 1]},
+        {"damage": 3.2, "reach": 0.6, "flame": "sun_white", "price": [420, 2]}
+      ]
+    },
+    "vessel": {
+      "name": ["Alev Kabı", "The Flame Vessel"],
+      "line": ["Kaba bir alev daha sığar; odaklanınca daha çabuk tutuşur.", "The vessel holds one more flame, and focus kindles it sooner."],
+      "levels": [
+        {"flames": 5, "focus_steps": 102, "price": [0, 0]},
+        {"flames": 6, "focus_steps": 94, "price": [80, 0]},
+        {"flames": 7, "focus_steps": 84, "price": [160, 1]},
+        {"flames": 8, "focus_steps": 72, "price": [300, 1]}
+      ]
+    },
+    "shell": {
+      "name": ["Lokum'un Pirinç Kabuğu", "Lokum's Brass Shell"],
+      "line": ["Kabuk daha sert çarpar, daha çabuk döner; altın kabuk daha sık açılır.", "The shell strikes harder and comes back sooner; the golden shell returns more often."],
+      "levels": [
+        {"damage": 2.0, "poise": 3.0, "cooldown_steps": 336, "shield_steps": 3000, "price": [0, 0]},
+        {"damage": 3.0, "poise": 4.0, "cooldown_steps": 276, "shield_steps": 2640, "price": [70, 0]},
+        {"damage": 4.0, "poise": 5.0, "cooldown_steps": 228, "shield_steps": 2280, "price": [150, 1]},
+        {"damage": 5.0, "poise": 6.0, "cooldown_steps": 180, "shield_steps": 1920, "price": [260, 1]}
+      ]
+    }
+  },
+  "charms": {
+    "quick_mainspring": {
+      "name": ["Hızlı Zemberek", "Quick Mainspring"],
+      "line": ["Vuruşlar dörtte bir hızlanır, seri vuruşun penceresi genişler.", "Strikes come a quarter faster and the combo's window widens."],
+      "source": "bought",
+      "price": 120,
+      "strike_speed": 0.75,
+      "combo_window_add": 6
+    },
+    "mirror_gear": {
+      "name": ["Ayna Dişlisi", "Mirror Gear"],
+      "line": ["Karşılama penceresi uzar; karşılama iki kat enerji verir, ardından gelen vuruş çift keser.", "The parry window grows; a parry gives twice the energy and the next hit strikes double."],
+      "source": "found",
+      "found_in": 2,
+      "parry_window_add": 4,
+      "parry_energy_mult": 2.0,
+      "parry_crit": true,
+      "crit_mult": 2.0
+    },
+    "ember_cloak": {
+      "name": ["Kor Pelerini", "Ember Cloak"],
+      "line": ["Atılma daha çabuk döner; içinden geçtiğin düşmanı yakar.", "The dash comes back sooner and singes the foes it passes through."],
+      "source": "bought",
+      "price": 150,
+      "dash_cooldown_mult": 0.7,
+      "dash_singe": true,
+      "singe_damage": 1.0,
+      "singe_stun_steps": 48
+    },
+    "heavy_hammer": {
+      "name": ["Ağır Çekiç Çarkı", "Heavy Hammer Gear"],
+      "line": ["Bekçilerin dengesini daha çabuk kırarsın.", "You break the keepers' poise sooner."],
+      "source": "found",
+      "found_in": 3,
+      "poise_mult": 1.45
+    },
+    "spark_magnet": {
+      "name": ["Kıvılcım Mıknatısı", "Spark Magnet"],
+      "line": ["Daha çok kıvılcım düşer; sen ve Lokum onları uzaktan çekersiniz.", "More sparks fall, and you and Lokum draw them from farther away."],
+      "source": "bought",
+      "price": 90,
+      "spark_mult": 1.4,
+      "draw_radius": 3.0,
+      "lokum_radius": 14.0
+    },
+    "last_breath_bell": {
+      "name": ["Son Nefes Çanı", "Last Breath Bell"],
+      "line": ["Bir ya da iki alevin kalınca vuruşların ağırlaşır, altın bir hale yanar.", "With one or two flames left your strikes grow heavier and a gold aura burns."],
+      "source": "found",
+      "found_in": 4,
+      "last_breath": true,
+      "last_breath_flames": 2,
+      "last_breath_mult": 1.45
+    }
+  },
+  "texts": {
+    "title": ["Atölye", "The Forge"],
+    "wallet": ["{sparks} kıvılcım, {cores} çekirdek, {fragments}/{per_core} parça", "Sparks {sparks}, cores {cores}, fragments {fragments}/{per_core}"],
+    "level": ["Sv. {n} / {max}", "Lv. {n} / {max}"],
+    "price_sparks": ["{price} kıvılcım", "{price} sparks"],
+    "price_both": ["{price} kıvılcım + {cores} çekirdek", "{price} sparks + {cores} cores"],
+    "price_one_core": ["{price} kıvılcım + {cores} çekirdek", "{price} sparks + {cores} core"],
+    "max_level": ["En yüksek seviye", "Highest level"],
+    "worn": ["Takılı", "Worn"],
+    "owned": ["Sende", "Owned"],
+    "found_in": ["{chapter}. bölümde bulunur", "Found in chapter {chapter}"],
+    "slots": ["Yuvalar {n} / {max}", "Slots {n} / {max}"],
+    "close": ["Kapat", "Close"],
+    "help": ["W/S: seç; Enter ya da sol tık: al, tak ya da çıkar; Esc ya da sağ tık: kapat", "W/S: choose; Enter or left click: buy, wear or take off; Esc or right click: close"],
+    "next_staff": ["Sonraki seviye: vuruş {damage}, erim +{reach} m", "Next level: damage {damage}, reach +{reach} m"],
+    "next_vessel": ["Sonraki seviye: {flames} alev, odak {focus} sn", "Next level: {flames} flames, focus {focus} s"],
+    "next_shell": ["Sonraki seviye: kabuk vuruşu {damage}, dönüş {cooldown} sn, altın kabuk {shield} sn'de bir", "Next level: shell damage {damage}, back in {cooldown} s, a golden shell every {shield} s"],
+    "why_max_level": ["Bu zaten en yüksek seviye.", "This is already the highest level."],
+    "why_need_sparks": ["Kıvılcım yetmiyor: {need} gerekli, {have} var.", "Not enough sparks: {need} needed, you have {have}."],
+    "why_need_cores": ["Zemberek çekirdeği yetmiyor: {need} gerekli, {have} var.", "Not enough mainspring cores: {need} needed, you have {have}."],
+    "why_need_both": ["Kıvılcım da zemberek çekirdeği de yetmiyor: {need} kıvılcım ve {need_cores} çekirdek gerekli; {have} kıvılcım, {have_cores} çekirdek var.", "Not enough sparks or mainspring cores: needed {need} and {need_cores}, you have {have} and {have_cores}."],
+    "why_found_only": ["Bu tılsım satılmaz: {chapter}. bölümde bulunur.", "This charm is not sold: it is found in chapter {chapter}."],
+    "why_owned": ["Bu tılsım zaten sende.", "You already own this charm."],
+    "why_slots_full": ["Bütün yuvalar dolu: önce birini çıkar.", "Every slot is full: take one off first."],
+    "why_not_owned": ["Bu tılsım sende değil.", "You do not own this charm."],
+    "why_not_at_forge": ["Bunu yalnız atölyede yapabilirsin: bir kasabalının yanında ya da yanan bir fenerin dibinde.", "Only at the forge: beside a townsperson or at a lit lamp."],
+    "about": "Every word of the forge's page, Turkish first. {sparks} {cores} {fragments} {per_core} {n} {max} {price} {need} {have} {need_cores} {have_cores} {chapter} {damage} {reach} {flames} {focus} {cooldown} {shield} are replaced (st_gear gear_format); {chapter} is the chapter's Roman numeral; numbers take a decimal comma in Turkish and a point in English. Inside one language the parts of a line are separated by commas or semicolons: the page joins the two languages with ' · '. price_one_core is price_both with exactly one core (English singular). next_*: what the next level of a line brings."
+  }
+}

@@ -6,7 +6,8 @@ Format (version 1, do not change without changing the shell):
   "version": 1,
   "engine_version": "5.x.y",
   "generated_at": "2026-01-01T12:00:00+00:00",
-  "meshes": { "<assetId>": { "path": "/Game/Sunturn/Gen/Meshes/<assetId>/<Name>.<Name>",
+  "meshes": { "<assetId>": { "path": "/Game/Sunturn/Gen/Meshes/<assetId>/<Name>.<Name>",   (or a set's own root:
+                                                     Backdrops, Kit, CombatFx, Props, Foes: config.SET_ROOTS)
                              "slots": ["opaque", "emit_window"],
                              "bounds_cm": [minx, miny, minz, maxx, maxy, maxz] } },
   "audio":  { "<id>": { "path": "/Game/Sunturn/Gen/Audio/<Name>.<Name>" } },
@@ -112,7 +113,7 @@ def validate(manifest):
             problems.append("meshes.%s not an object" % mid)
             continue
         p = e.get("path")
-        roots = (config.MESH_ROOT, config.BACKDROP_ROOT, config.KIT_ROOT)
+        roots = config.mesh_roots()
         if not isinstance(p, str) or not any(p.startswith(r + "/" + mid + "/") for r in roots) or "." not in p:
             problems.append("meshes.%s.path bad: %r" % (mid, p))
         slots = e.get("slots")

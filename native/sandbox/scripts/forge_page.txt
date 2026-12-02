@@ -1,0 +1,40 @@
+# Builder 3 (REWORK 8.2): the forge's page as the player uses it at a lit lamp: W/S choose (wrapping), Enter buys or
+# wears, a refusal leaves its one-line reason, Esc closes; the book's page away from a forge only shows.
+wallet 200 0 0
+forge lamp
+expect forge_open == 1
+expect forge_selected == 0
+forgekey confirm          # the staff, 60
+expect forge_action == bought
+expect level:staff == 2
+forgekey up               # up from the first row wraps to Close
+expect forge_selected == 9
+forgekey down
+forgekey down             # the vessel, 80
+forgekey confirm
+expect forge_action == bought
+expect level:vessel == 2
+expect sparks == 60
+forgekey down
+forgekey down             # Hizli Zemberek, 120: 60 is not enough
+forgekey confirm
+expect forge_action == refused
+expect refusal == need_sparks
+forgekey down             # Ayna Dislisi: found, not sold
+forgekey confirm
+expect refusal == found_only
+forgekey down
+forgekey down
+forgekey down
+forgekey down
+forgekey down             # Close
+forgekey confirm
+expect forge_action == closed
+expect forge_open == 0
+forge book
+forgekey confirm
+expect refusal == not_at_forge
+expect level:staff == 2
+run 1 -
+expect max_flames == 6
+expect staff_damage == 1.4

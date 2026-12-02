@@ -2195,3 +2195,81 @@ patern öğrenerek") wins over his means, as the camera's proportion did: the ba
 and guardians' health are scaled** (keeper I from 160) for a competent player at the chapter's expected gear to take
 50–80 s (I) up to 100–150 s (V), guardians 30–50 s; the tells go back to readable lengths (keeper I's halberd 0.55 s,
 the leap 0.45 s, none under 0.4 s); every spammer loses. The owner is told plainly.
+
+## 70. The effects and props are merged as stand-ins; the disk ran out once (2026-12-01, evening)
+
+The assets engineer finished the seventeen pieces the fights need (`docs/handoff/reports/fx__final.md`): nine effects
+(the slash arc in the five staff tints, the sun crescent of the wave, the shock ring, the ember, the smoke orb, the dust,
+the crow's feather, the spanner, the saw wheel) and eight props (crate, barrel, gear platform, ground lamp, plate door,
+pogo bulb, weight plate, arena gate), all by code, byte-stable, routed by the editor setup into cooked folders, with
+the parts splitter that will cut the four creatures made on the owner's PC into moving parts. I looked at the sheet
+(`previews/assets/combatfx_props_sheet.jpg`): each reads as what it is at a glance; the sun crescent still reads a
+little like a solid gold moon, and the light pieces are opaque emissive meshes that may look solid against a bright
+sky. **They are stand-ins** (the props and the solid projectiles are code-built, marked `"standin": true`); §54 holds:
+the generated pieces come in a later round with the owner's word. What they lack is in `GAP_PLAN.md`.
+
+**Ruling for the PC:** the phase 1 round merges exactly `27e869c` (before these import sets); the effects reach the
+engine in the integration round, so that a first run of new setup code cannot stall the round that checks her camera,
+her size and her grip.
+
+**The disk.** Around 20:25 UTC the session's disk allowance ran out (eight old worktrees of about 2 GB each, every
+one already merged, and old scratch builds): the gate's core step failed with "No space left on device", not with a
+code error. Freed 23 GB; integration A was told to rerun anything that failed in that window. **Rule from now on: a
+worktree is removed (`git worktree remove`; its branch stays) as soon as its pass is merged, and a gate's scratch
+folder after its result is read.**
+
+## 71. The loop, the view and chapter I are on the branch; four small rulings (2026-12-01, late evening)
+
+Merged as `1516cbd` (gate green on `b9d5611`, the lab suite green in five configurations): integration A (the loop:
+fights, the forge, Lokum, checkpoints, regions, record format 5), integration B (the world view for the shell, the
+Memory Bell's reward, turning platforms, the combat test chapter `probe_combat_lab.json` with six records) and content
+stage 1 (the level builder `tools/levels/`, the reachability check, chapter I rebuilt at 178.5 m in three storeys with
+its 65 m memory dungeon; a bot plays it from the start lamp through the dungeon, the bell, the ember-dash run and the
+keeper to the summit lamp without dying, `6b356f0139d8d0dc`). I looked at B's drafts (the slash arc, sparks, the
+beetle's flash, the keeper kneeling under her third blow with its name and bars at the bottom, Lokum on the plate, the
+forge page Turkish first) and at chapter I's schematic and frames: the acts read, the storeys read; the houses,
+balconies, arcades, the tower hall and the whole dungeon are code-built stand-ins (`content__stage1.md`, bare places).
+The Unreal shell does not draw any of it yet: integration C, now.
+
+Rulings made while they worked:
+1. **One mainspring core per dungeon, from the Memory Bell** (§10's "a core" and §8.1's "a guardian 1" are the same
+   core): guardians give none, keepers one.
+2. **The help strip teaches, it does not list**: at most four lines, one verb each, chosen by the moment (movement at
+   the start, the strike near a foe, the dash and the parry where the chapter teaches them, F and R when the energy
+   allows, Q near Lokum's tasks, U and E at a lamp or the townsperson), each fading after she has used it; the full
+   list only on the pause screen. B's first strip (eleven verbs in two languages) covered a third of the screen.
+3. **A keeper wakes only on its own floor** (her feet within 2.5 m of the arena's floor): in a chapter with storeys a
+   keeper must not wake from the roof above.
+4. **A charm can lie in a niche's breakable** (`breakables[].charm`, given once).
+
+**Balance after the dash change.** With the body's own dash (no stand-in), the competent bot is hit more and keeper I
+lasted 100 s; B retuned health by data (keeper I 160 → 100, II 62 → 105, IV 275 → 245, three guardians lower, two
+guardians' low blows made heavy so that a masher at their feet dies). In the game's own loop keeper I now takes the
+competent bot 74–91 s (median 83 s), the sandbox 65 s: the gap is not fully explained (hit-stop is 4 s of it). I accept
+the loop's numbers as the truth: the target stays a hard, learnable fight of about a minute and a half for keeper I;
+the play review measures it in the loop, never in the sandbox again.
+
+## 72. Three chapters in one skeleton; the PC's first look at phase 1 (2026-12-02, after midnight)
+
+**Content stage 2a** rebuilt Kapadokya and Kyoto on the builder (177 m streets, three storeys, their dungeons; reach
+157/157 and 151/151; 408 and 432 sparks; the warm column retuned so that it truly lifts her: a jump in it peaks at
+9.4 m against 2.4 m, and the gully cannot be crossed without it; II's record has one death at Kızıl Rüzgâr). Looking at
+the three chapters' frames side by side I saw what a player would feel in the second chapter: **one skeleton in three
+colours** — the same order of set pieces at nearly the same distances (a street, a stair near 45 m, roofs over a gap
+near 70-90 m, a forge square near 110 m, a hall near 150 m, a tower), and three memory dungeons with the same gears at
+the same places. Each works; together they are a template. **Ruling:** the drafts stay as the working base (they are
+proved and recorded), chapters IV and V are each planned first on a page of their own (shape, signature set piece,
+how the storeys are used, where the chapter breathes and where it presses), their dungeons get layouts of their own,
+and then the dungeons of I-III are rebuilt from their own memories (the grandfather's workshop, the balloon room's
+shaft of warm air, the belfry of hanging bells) and the streets' shared sequence is broken. Stage 2b does this.
+
+**The PC's phase 1 round** (the owner approved it; installed as `0.1.0+27e869c`; the old build with the prototype's
+fights is kept under `Saved/Builds`): she stands about 140 px of a 900 px frame (15.5 %, inside the order's 14-17 %);
+the four records exact; the Shipping start silent and clean. Found: her feet creep forward about a quarter of her
+speed in the run (the run clips' measured ground speeds go into `Data/body.json` when the report is on the branch);
+in a macro the staff sinks into the glove (not visible at game size); and **the editor setup breaks what it does not
+import** — it rewrote `gen_manifest.json` (dropped the townspeople, moved hero and kit ids into a never-cooked folder,
+picked up a raw Tripo file as an asset) and replaced the 17 chapter cards' 2K materials, so the helper repaired by hand
+and packaged twice. Engineer C makes a targeted setup mode that imports only the named sets and merges, with tests;
+round 1 uses only that mode and stops if anything outside its sets changed. The helper also advised the owner to
+renew the Tripo key he once pasted into a chat; I agree and told him.

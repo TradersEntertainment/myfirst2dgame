@@ -1,0 +1,18 @@
+# Builder 4 (REWORK 9): his shell is a springboard. A full jump straight up from his spot comes down onto his top
+# faster than 2 m/s: she bounces as a 2.6 m jump with her double jump back, and again each time she comes down on him.
+seed 1
+arena 0 40
+start 10
+lokum 10
+# (the integration, 2026-12-01: re-timed for phase 1's movement - she comes down on him on step 59 now, the bounce's
+# height on step 96, the next bounce on step 125; the expects are unchanged)
+run 59 J
+expect vy > 14
+expect air_jumps == 1
+mark bounced
+run 37 -
+expect y > 3.0
+expect y < 3.2
+run 29 -
+expect vy > 14
+mark again

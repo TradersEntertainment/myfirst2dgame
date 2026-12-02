@@ -504,3 +504,44 @@ charmotion report has the numbers and the rest of the spring requests (capsules,
   the strike fires on press); st_body's std::pow / std::tan (feel lab's files).
 - **Open:** @DIRECTOR P2 (Appendix B 34), V2 tracing of integrators / positional reads, the
   unit of play for the town (day counter, town state), F1's high lamp; @PC the /fp and /arch switches.
+
+## 2026-12-01 · GAMEPLAY-ARCH · The rework's gameplay core: five modules, two data files, a fight sandbox
+
+- **New core modules** (portable, linted, stubs where marked `STUB (ARCH)`): `Core/st_combat_types.{h,cpp}` (the shared
+  vocabulary), `Core/st_combat.{h,cpp}` (her side of the fight and the CombatWorld), `Core/st_foes.{h,cpp}` (moth,
+  beetle, crow, elders, projectiles, sparks, breakables, the terrain view), `Core/st_boss.{h,cpp}` (keepers and memory
+  guardians), `Core/st_gear.{h,cpp}` (wallet, forge, charms, mods, the progress file's "gear" section),
+  `Core/st_lokum.{h,cpp}` (Lokum for the lab's runtime). No existing module changed.
+- **New data:** `Content/Sunturn/Data/combat.json`, `gear.json` (every number of REWORK_2026_12.md 5, 7, 8, 9, 10).
+- **Native:** `native/sandbox/` (a deterministic fight on the real body, strike, breath and hit-stop clock; scripts in
+  `native/sandbox/scripts/`), `native/tests/test_{combat,foes,boss,gear,lokum}.cpp`, Makefile targets
+  `combat-test` (the combat tests alone) and `combat-sandbox` (`build/st_combat_sandbox`, also in `make` / `make test`);
+  the sandbox library is linked into every `st_tests`.
+- **Who is affected:** the integration pass (feel lab + shell) steps them in the order of `Core/st_combat.h` "THE SEAM"
+  (copy `native/sandbox/combat_sandbox.cpp CombatSandbox::step`), in combat chapters only (REWORK 15.2); the default
+  strip and the four lab records never call them. The contract follows REWORK 15 (the dash is st_body's: @MOVEMENT,
+  please expose it as the fight's `DashView` needs, let `launch_body` give the air dash back, take a caller-written
+  cooldown multiplier, lock the arc (A1.4) only for down strikes in combat chapters, and give kindling a monotonic clock;
+  architecture §9.1). st_breath needs an external link entry for the fight's airborne hits and pogo bounces (REWORK
+  15.11, @INTEGRATOR). The shell's `SaveFeelProgress` must keep the progress file's `"gear"` member
+  (`gear_progress_text`).
+- Contract, ownership, data formats, risks: `docs/handoff/reports/gameplay__architecture.md`; builders' state:
+  `docs/handoff/reports/gameplay__PROGRESS.md`.
+
+## 2026-12-01 · INTEGRATOR (rework integration, engineer A) · the playable loop of a combat chapter
+- **Core (additions; nothing else moves with the switch off):** `st_body.h` `CollisionName`, `Collision::names`,
+  `collision_named` (every collision segment kind may carry an `"id"`; barrier ids survive the parser, REWORK 15.25; a
+  duplicate id is an error); `place_body` keeps `BodyMotion::step` when `combat` is set (the strike's monotonic kindle
+  clock, ruling 15 / R1.4: answers the architecture's request 9.1(e)). `st_breath.h` `breath_link_external` (the
+  fight's airborne hits and pogo bounces as links, REWORK 15.11: answers the @INTEGRATOR request above).
+- **Lab (Shell/Demo):** `st_play.{h,cpp}` (new: `PlayChapter`, `read_probe_play`, `LabPlay`, `play_gate_point`);
+  `st_feel_lab.{h,cpp}`: `Strip::play`, `Strip::probe`, `Strip::probe_hash`, `FeelLab::play()`, `set_play_texts`,
+  `set_gear`, `set_screen`, `gate_point`, six new `LabInput` fields (record letters `F R Q G M L`), record format 5. The
+  lab suite links the combat modules and st_rng.
+- **Sandbox (builder 1's, a contract change):** `SandboxDash` is gone: the sandbox steps the body's own dash (REWORK
+  15.6); `dashing()`, `dash_left()`, `dash_cooldown_left()` read the body. Seven scripts re-timed for phase 1's movement
+  (each says why), two combat tests and one Lokum test reworded to the same rules (see the integration report).
+- **Data:** the five chapter probes gain `"seams"` and `"townsperson"` (from the shell's tables), `probe_chapter2.json`
+  `"updrafts"`.
+- **Who is affected:** the world view (engineer B) and the shell (engineer C): the lists in
+  `docs/handoff/reports/integration__PROGRESS.md` ("For engineer B", "For engineer C").

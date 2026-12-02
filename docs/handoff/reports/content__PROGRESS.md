@@ -1,0 +1,184 @@
+# The rework's content — progress (stage 1: the builder, the reachability check, chapter I and its memory dungeon)
+
+Brief: `docs/handoff/briefs/rework_content.md` (stage 1 of two). Binding: `docs/design/REWORK_2026_12.md` (§3, §4, §5,
+§7, §8, §9, §10, §11, §15, §17 win). Working copy `/home/user/wt/content` (base `bde3390`). The director commits.
+**Stage 1 is done: the report is `content__stage1.md`.**
+
+**Sahip için (Türkçe):** Bölüm I (Saatli) baştan kuruldu: kodla yazılan bir bölüm tarifinden (modüller) üretiliyor,
+üç kat (sokak, balkon ve damlar, gizli geçitler), üç perde, dedenin atölyesinin anı zindanı, bekçinin arenası ve
+saat kulesinin tepesindeki fener. Her platformun erişilebilirliği hesapla kanıtlandı; bir bot bölümü gerçek
+laboratuvarda zindandaki Anı Çanı'na kadar oynadı ve kaydı sabitlendi (çanın ödülü B'nin kodu gelince sonuna kadar).
+
+## Plan (2026-12-01, evening)
+
+1. `tools/levels/` (Python 3, stdlib + numpy): a chapter description `tools/levels/chapters/<id>.json` (modules with
+   parameters) -> the chapter's probe sections, merged into the chapter file; the sections it does not own are kept
+   byte for byte. Modules: street run, stair up, balcony run, roof run with gaps, hidden niche, pogo chain over a drop,
+   Lokum plate door, beetle gate, crow gap, moth lamp square, gear-platform climb, seam house, forge square, keeper's
+   arena, tower climb with the summit lamp (+ the dungeon's rooms). Each a function with tests; deterministic bytes.
+2. `tools/levels/reach.py`: conservative jump envelopes from feel.json / combat.json (jump, double jump, dash, pogo,
+   Lokum's springboard, the abilities owned at each stage), every platform and niche reachable, the critical path
+   walkable; a table; non-zero exit on failure; tests (and the model checked against the lab's own arcs).
+3. Chapter I (`probe_feel.json`), 150-180 m, and its memory dungeon (a region of the same file).
+4. A scripted bot record through the real lab (C++, native/demo, my files), pinned, replayed in all five
+   configurations; a chapter test target added to the lab's Makefile.
+5. Drafts under `previews/levels/` (schematics, frames at 19 m), looked at.
+6. `content__stage1.md`.
+
+## Log (times from the files' own clock; the first entries are approximate)
+
+- **20:45** Read the brief, the design, A's and B's progress (B announced the Memory Bell's data: `regions[].bell`),
+  the code map. Found the existing checks that pin chapter I's old content (see "Edits outside my files").
+- **21:00 - 21:40** `tools/levels/` written: `geom.py` (the pieces, the shared kit's templates copied from chapter I's
+  file), `modules.py` (15 modules + the dungeon's three storeys), `build.py` (assembly, sections, the span-keeping
+  merge, the backdrop's cover, the spark count, `--check`, `--route`), `jsonw.py` (deterministic numbers; members kept
+  byte for byte), `reach.py`, `draft.py` (schematics, frames at 19 m, a contact sheet), `chapters/1.json`.
+- **about 21:15** The director fixed integration B's Memory Bell data (regions[].bell, the Time Bridge a bridge row with
+  no plate): chapter I's description writes it (`"emit_bell": true`); `build.py --no-bell --out <file>` writes the
+  variant this copy's lab reads until B's code is merged (the committed `probe_feel.json` carries the bell).
+- **21:33** The three edits outside my files (below).
+- **21:45** reach.py found and the chapter fixed: a lane under the balconies with no way out (an awning added); the
+  dash gap sized from the envelopes (conservative jump + double + dash 5.74 m lip to lip; 5.2 m chosen); the chasm of the
+  Time Bridge 8.5 m (the optimistic model, coyote and all, crosses about 7.3 m).
+- **21:55** The bot (`native/demo/chapter_bot.cpp`) found two things the model and I had missed: (1) **the body cuts back
+  any drop deeper than `void_drop_depth` (4 m) below the ground she last left** (`st_body` check_void, A14.2): a roof at
+  5.2 m cannot be left by dropping to the street. reach.py now models it; the roofs step down by an awning. (2) **an
+  arena's fight begins when her feet pass its `enter_x` on any storey** (st_boss): the dungeon's guardian woke while she
+  walked the storey below. The dungeon is rebuilt so nothing she walks lies under the arena (storeys A and B end at a
+  machine block that carries the crown); see the requests. Python tests: 42, all pass.
+- **22:07** The stage-1 record pinned: `native/demo/chapter1_record.txt`, digest `d82aca1ff0be3468` (10447 steps, 87.1 s
+  of play: from the start lamp through the street and the dungeon to the Memory Bell, the guardian beaten), made on
+  `native/demo/probe_chapter1_stage1.json` (the variant); `test_chapters.cpp` and the Makefile's `chapter_tests`,
+  `levels` and `chapter_record` targets. With integration B's code (a read-only copy built in my scratch folder) the same
+  bot played the whole chapter: guardian, bell (Kor Atilmasi), exit, Time Bridge, the rusted teeth, the keeper, the
+  summit lamp, chapter end; 16577 steps, 138.1 s, no death (digest `049cf3007d53cb78` under B's code of that hour; not
+  pinned: B's code is not in this copy).
+- **22:10 - 22:18** All five configurations (`make -j2 run-gcc17 run-gcc20 run-clang17 run-clang20 run-asan`, under
+  nice) with the variant swapped in as chapter I for the run: everything passes but the one check that chapter I carries
+  the bell's data (by design); chapter I's record replays byte for byte to `d82aca1ff0be3468` in all five. **The
+  director's snapshot `fa8f613` (22:09) was taken while the variant stood in `Data/probe_feel.json`;** the working copy
+  holds chapter I again (with the bell; `build.py 1 --check` passes) - the next snapshot carries the right file.
+- **22:15** The director's answer on the requests (B adds the arena's height check and `breakables[].charm`): the
+  arenas' data is right for it (`floor_y` is the floor under each: the street hall 0, the guardian's crown 10;
+  `build.py` now refuses an arena whose `floor_y` is not the floor under its `enter_x` and home); the builder writes a
+  niche's `"charm"` when a description names one (checked against gear.json: a found charm of that chapter, in a niche,
+  once; a chapter's found charm must lie somewhere); chapter I has none (§8.3). Tests: 45, all pass.
+- **22:20** Drafts regenerated from the chapter file and looked at. Fixed what read wrong: the street balconies hung in
+  the air (house fronts added behind them: stand-ins, no collision, listed as bare places; the record's probe hash
+  does not cover statics, so the record stands); the schematics' labels (a doubled crow-gap note, the keeper's notes
+  over each other, the niche labels under crates; the Memory Bell and the dungeon's exit door named).
+- **22:35** `content__stage1.md` written; my scratch folder deleted.
+
+## Edits outside my files (minimal; why)
+
+The content pass makes chapter I a combat chapter with its own strike world and moves its houses: three checks pinned
+the old chapter and could not stay as they were.
+- `native/demo/feel_tool.cpp` `probe-owned`: the generator owns version, demo and looks of chapter I (no longer its
+  "strike": the chapter's lamps are the chapter's). The Makefile's line that calls it is unchanged (its echo still says
+  "and strike").
+- `native/demo/test_feel_lab.cpp` `test_probe_feel_json`: chapter I's strike world is its own (it has lamps), not zone 2;
+  the "combat is off by default" check reads `probe_lab.json` (the lab's strip) instead of chapter I.
+- `native/demo/test_play.cpp` `test_chapters_seams_and_townspeople`: chapter I's row checks what its houses and its
+  townsperson are (assets, texts, house 0 opens the dungeon, combat on); where they stand is the builder's (tested by
+  `build.py --check` and the chapter's own test).
+- `native/demo/Makefile`: the chapter test target only (variables `DIGEST_CHAPTER1`, `CH1_*`; the `chapter_tests` and
+  `chapter_bot` rules; three lines appended to each configuration's run; `levels` and `chapter_record`; `test: lint
+  levels`).
+
+## Requests to the integration
+
+1. **An arena's fight should begin only when her feet are on (or near) the arena's floor.** *Being added by B (the
+   director, 22:15).* Chapter I's arenas carry the right `floor_y`; nothing else is written (no `enter_y0`/`enter_y1`:
+   B's default needs none). Chapter I keeps its layout (nothing walkable under either arena): now a choice, no longer a
+   need.
+2. **A niche's charm** (`breakables[].charm`). *Being added by B.* The builder writes it; chapter I has no found charm
+   (§8.3: II, III, IV), so stage 2 uses it.
+3. **The shell still draws the seam houses and the townsperson from its tables** (SunturnProbeDemo.cpp, NpcDefs) at
+   chapter I's old x (55.4 / 94.0, 61.6): engineer C's switch to `strip().play.seams` / `.townsperson` must land before
+   this chapter goes to the PC, or the houses stand where the street no longer is. *C's, next (the director).*
+4. **After B's merge into this copy:** in `native/demo/Makefile` set `CH1_DATA := $(DATA)` and `CH1_STEM := probe_feel`,
+   run `make -C native/demo chapter_record`, pin the printed digest (`DIGEST_CHAPTER1` there, `chapter1_digest` in
+   `test_chapters.cpp`); `probe_chapter1_stage1.json` and the stage-1 record can then go.
+
+---
+
+# Stage 2a — chapters II (Kapadokya) and III (Kyoto) and their memory dungeons (started 2026-12-01, 22:50)
+
+Brief: the director's prompt of 2026-12-01 (stage 2a). Working copy `/home/user/wt/content` (base `b9d5611`: phase 1, the
+gameplay core, the effects and props, integrations A and B, content stage 1 merged). The director commits. Scratch:
+the session's `scratchpad/content2a/` only.
+
+**Stage 2a is done: the report is `content__stage2a.md`.**
+
+**Sahip için (Türkçe):** Bölüm II (Kapadokya) ve Bölüm III (Kyoto) baştan kuruldu: ikisi de 177 m, üç kat, üç perde,
+birer anı zindanı (II: Hıdır'ın Balon Odası, III: Shokei'nin Çan Odası), bekçinin arenası ve tepedeki fener. Kapadokya'nın
+sıcak hava sütunu artık seni kaldırıyor (saniyede 5 m, 9,4 m'ye kadar): ilk peri bacasına ancak onunla çıkılıyor. II'nin
+üçüncü perdesi Güneş Çakılması'nı (çatlak taşı kırıp yeraltı geçidine inmek), III'ünkü Yankı Kesmesi'ni (galerinin
+sonundaki kapı) istiyor. Her platform hesapla kanıtlandı; bir bot iki bölümü de gerçek laboratuvarda baştan tepe fenere
+kadar oynadı, kayıtlar beş derlemede birebir oynuyor. Bölüm I'e yardım şeridinin "öğret" satırları eklendi.
+
+## Plan (22:50)
+
+1. The builder: per-chapter names for the stand-ins (`vocab`), a far scenery layer and module `props` (the chapter's own
+   ids placed again), `updrafts` owned (Kapadokya's column, retuned), `combat.teach` rows, turning gear platforms
+   (`path: circle | arc`), cracked floors (Güneş Çakılması), doors opened by an ability, arena updrafts, a backing
+   stand-in under roof runs; new modules: the warm gully (II), the slam descent into the underground city (II act 3),
+   the echo gallery and its gate (III act 3); chapter I's output unchanged but for its teach rows.
+2. reach.py: the column as a lift, turning platforms, cracked floors broken by the slam, the abilities a chapter starts
+   with, doors by ability, the mantle in the optimistic model; shut checks for the column crossing and act 3.
+3. `chapters/2.json`, `chapters/3.json`: 150 - 180 m, three storeys, three acts; dungeons 50 - 65 m.
+4. The bot generalized (the chapter's gear and abilities at the start, the bell's ability, the column, the slam, turning
+   platforms); records pinned; `test_chapters.cpp`; the Makefile's chapter targets.
+5. Drafts (schematics, four frames each, contact sheets), looked at and fixed; the bare places; the report.
+
+## Log
+- **22:50 - 23:05** Read the brief, the reports and the code (the loop's data format: updrafts, cracked floors as breakables
+  whose segment the loop owns, doors by ability, turning platforms, arena updrafts, teach rows; what the echo can hit:
+  foes, keepers, breakables only). The gcc20 lab tools built in `native/demo/build` (2 jobs, nice).
+- **23:05 - 23:15** The builder: `vocab` (each country names the generated piece a stand-in needs; chapter I keeps its
+  words), the far scenery layer, module `props` and extra `foes`, `updrafts` owned, `combat.teach`, the street's frame
+  range down to a passage under it; modules: the roof run from a lip with a warm column, several crows and a backing
+  wall under the roofs; turning gears (`gear_turn`: circle and arc) in the dungeon's hall and gallery; arena columns;
+  cracked floors; a street cellar under a cracked slab; `slam_descent` (II act 3) and `echo_gallery` (III act 3).
+  `build.py 1 --check` passes after every change (chapter I's bytes unchanged).
+- **23:15** reach.py: the warm column as a lift (absolute flights through it, ride strategies), turning platforms
+  (sampled places joined by ride edges), cracked floors (a floor until broken; the slam edge and the way back out),
+  doors by ability, the abilities a chapter starts with and the bell's gift, the mantle in the optimistic model,
+  ceilings never landed on, "shut" checks from the description (a world without the column, without the slam, without
+  the echo). Chapter I: 145 / 145.
+- **23:20** `chapters/2.json` (Kapadokya, 177 m + a 62 m dungeon): reach 157 / 157 at the first pass after two fixes
+  (a walk-off start inside a slab's wall; the vents' waypoint off its floor). Sparks 408.
+- **23:25** The bot generalized (`chapter_bot.cpp`): the route's header names the gear and abilities (format 5 records
+  them), the bell's gift read from the region, rides on the warm column, the slam, boarding and riding turning gears,
+  walking foes on another storey ignored. Chapter II: start to the summit lamp, 160 s of play, one death (the keeper);
+  its record replays byte for byte with `feel_tool`.
+- **23:28** `chapters/3.json` (Kyoto, 177 m + a 60 m dungeon): reach 152 / 152 (after moving the cellar's step under its
+  hole). Sparks 432. The bot: start to the summit lamp, 135 s of play, no death.
+- **23:30** The generalized bot replays chapter I to its pinned record byte for byte (`6b356f0139d8d0dc`).
+- **23:35** Chapter I's `combat.teach` rows (the parry in the moth square, under the crow and in the keeper's hall; the
+  dash at the beetle's alley and the dash gap): its record still replays to `6b356f0139d8d0dc` (teach rows are not in a
+  record's hash), so it is not re-made.
+- **23:38** Drafts looked at: the gully drawn as chapter I's slate water, the passage and the cellar hanging in the sky
+  card, the dungeon's title. Fixed: each chapter's `tints` for its stand-ins, the rock under the passage, the ground the
+  cellar is cut into, the dungeon's name; the frames outline the warm columns.
+- **23:40** `test_chapters.cpp` (chapters II and III, II's column measured: 9.438 m with it, 2.400 m without; III's gate;
+  the two records), the Makefile's chapter targets, `test_play.cpp`'s two checks that pinned II and III's old data.
+  Records made and pinned: II `3e63f0578093cfd9` (19253 steps, one death at the keeper), III `9f9510c9dfcfcf56`
+  (16247 steps, none).
+- **23:45** `tests/test_stage2a.py` (27 tests). Found by it: the far layer was skipped where a chapter has no lane
+  dressing (fixed), and III's cellar step sat too high under the slab (the conservative box could not stand on it; the
+  step went: she jumps out through the hole). III's record re-made on the final file: the same digest (her path never
+  enters the cellar; the record's probe hash changed with the collision).
+- **23:50** `make -C native/demo test JOBS=2`: all five configurations pass (the three chapter records replayed by
+  `chapter_tests` and `feel_tool` in each; every older record at its digest); 72 Python tests pass.
+- **23:55** `content__stage2a.md` written (the owner's lines, the chapters, the column's numbers, the reach tables, the
+  economy, the records, the drafts read, the bare places, the requests).
+
+## Requests to the integration (stage 2a)
+
+1. `combat.buttons[].echo: true`: a button her echo presses (never Lokum's shell), so Kyoto's gate can name a gong
+   (`geometry[].button`) instead of `"ability": "echo_cut"`.
+2. `PlayVerb` `slam` and `echo` for `combat.teach` (II's and III's act 3).
+3. The view draws cracked floors (`pk_prop_cracked_slab` while not broken) and niches.
+4. The shell's shimmer for the arena's columns (`chapter().arenas[k].updrafts`), not only the chapter's.
+5. III's dungeon opens from house 1 (`seam_2`): the shell takes it from `seams[].dungeon`.

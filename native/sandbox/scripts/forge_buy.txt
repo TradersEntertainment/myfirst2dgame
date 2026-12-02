@@ -1,0 +1,55 @@
+# Builder 3 (REWORK 8.1 - 8.3): what she buys at the forge is what the fight reads at once (gear_mods): the first price of
+# every line, a refusal and its reason, level 3's core (three fragments make one), a bought charm worn and its effect,
+# a found charm that is not sold.
+wallet 60 0 0
+buy staff
+expect level:staff == 2
+expect sparks == 0
+expect staff_damage == 1.4
+expect reach_add == 0.15
+buy staff                 # 140 + 1: neither
+expect refusal == need_both
+wallet 140 0 0
+buy staff
+expect refusal == need_cores
+loot 0 0 3                # three fragments make a core
+expect cores == 1
+expect fragments == 0
+buy staff
+expect refusal == none
+expect level:staff == 3
+expect staff_damage == 1.9
+expect reach_add == 0.3
+expect sparks == 0
+expect cores == 0
+wallet 80 0 0
+buy vessel
+expect max_flames == 6
+expect focus_steps == 94
+wallet 70 0 0
+buy shell
+expect level:shell == 2
+wallet 119 0 0
+buy quick_mainspring
+expect refusal == need_sparks
+expect owned:quick_mainspring == 0
+wallet 120 0 0
+buy quick_mainspring
+expect owned:quick_mainspring == 1
+expect worn:quick_mainspring == 0
+expect strike_speed == 1
+wear quick_mainspring
+expect worn:quick_mainspring == 1
+expect strike_speed == 0.75
+buy mirror_gear
+expect refusal == found_only
+wear mirror_gear
+expect refusal == not_owned
+find mirror_gear          # chapter II's dungeon
+wear mirror_gear
+expect parry_window == 4
+takeoff quick_mainspring
+expect strike_speed == 1
+run 1 -
+expect max_flames == 6
+expect flames == 6

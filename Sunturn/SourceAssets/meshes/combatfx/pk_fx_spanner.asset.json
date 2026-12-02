@@ -1,0 +1,66 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_fx_spanner",
+  "set": "combatfx",
+  "category": "kit",
+  "tags": [
+    "combatfx",
+    "projectile",
+    "spanner",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_spanner.glb",
+  "fileBytes": 51992,
+  "glb_sha1": "d165df72d7d3b2af9cdd8645042f432340386999",
+  "bounds": {
+    "min": [
+      -0.2382,
+      -0.052,
+      -0.008
+    ],
+    "max": [
+      0.2409,
+      0.052,
+      0.008
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.4791,
+    0.104,
+    0.016
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 980,
+  "budget": 15000,
+  "materials": [
+    "opaque_steel"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_spanner_iron",
+      "mime": "image/jpeg",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 5000
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_spanner.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "1cca6d667b21fb733e7b269925480055b744838f",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). The gear master's spanner (REWORK §5.7, IV): a double open-ended spanner 0.5 m long lying in the x-y plane (it faces the camera), its jaws turned 12 degrees, a handle flaring into them with a ridge down each face, worn steel; origin at its middle (it spins about z in flight).",
+  "standin": true
+}

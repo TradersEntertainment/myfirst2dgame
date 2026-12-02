@@ -1,0 +1,28 @@
+# Builder 2 (REWORK 5.7 II): Kizil Ruzgar rides the warm air 3.5 m over its floor and drifts over her; its columns
+# of fire rise from the ground where she stands (a 0.4 s glow, then 0.3 s risen) and its embers fall at her. Running
+# at it she is caught by a column (step 359); under it, a full jump and an up-slash at the apex reach its body (3.5 ..
+# 6.1 m: the hit on step 638). The balance pass's second iteration: its health was 62 (105 since the integration's re-run; the owner's 26 before) and its
+# tells carry it toward above her at 4.5 m/s (the Float move made for it: with the idle between attacks at 0.05 -
+# 0.15 s it hung over one spot, out of her reach), the embers' tell is 0.48 s (it was 0.4 s, 0.34 s in phase 2;
+# now 0.4 s there).
+seed 5
+arena 0 40
+start 3
+keeper kizil_ruzgar 6 34 28
+run 100 r
+expect keeper_stage == intro
+run 420 r
+expect flames < 5
+run 1 J
+run 20 j
+run 1 UXj
+run 40 j
+run 30 -
+run 1 J
+run 20 j
+run 1 UXj
+run 40 j
+run 30 -
+expect keeper_health < 105
+expect keeper_stage != waiting
+mark upslash

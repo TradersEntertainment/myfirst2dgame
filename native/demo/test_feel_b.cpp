@@ -355,8 +355,10 @@ void test_zone2_statics(Suite& s) {
         palette = palette && (q.tint == stdemo::LabTint::Chalk || q.tint == stdemo::LabTint::Brass || q.tint == stdemo::LabTint::Polish);
     }
     s.expect(palette, "zone 2's statics are chalk, brass and polish only (the only colour is light)");
-    // the moving parts: a lantern with brass and polish per port, the bell, the signs, the pigeon
+    // the moving parts: a lantern with brass and polish per port, the bell, the signs, the pigeon (the whole strip at
+    // once: the integration's camera culling off, as a tool would)
     FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    lab.set_view_cull(false);
     stdemo::LabWorldView v;
     lab.world_view(v);
     std::int32_t polish = 0;
@@ -1761,8 +1763,10 @@ void test_kit_fallback(Suite& s) {
     const std::string named = lines.size() > 1 ? lines[1] : std::string();
     s.expect(want.size() == 2 && named == "kit: not imported, drawn as the pale shapes: " + want[0] + ", " + want[1],
              "the missing pieces named once each, by the whole name (" + named + ")");
-    // the moving parts: with every mesh the lab draws 25 pieces and no lantern glass; without, the shapes of before
+    // the moving parts: with every mesh the lab draws 25 pieces and no lantern glass; without, the shapes of before (the
+    // whole strip at once: the integration's camera culling off)
     FeelLab lab = make_lab(stdemo::default_strip().start_b);
+    lab.set_view_cull(false);
     stdemo::LabWorldView before;
     lab.world_view(before);
     lab.set_kit(kit, all);
@@ -2112,8 +2116,10 @@ void test_kit_strike_marks(Suite& s) {
     s.expect(discs == 20 && pale == 0, "every mesh: the 20 marks of the posts and bollards as small discs, no pale patch (" + st::fmt_int(discs) + ", " +
                                            st::fmt_int(pale) + ")");
     s.expect(patches == 20, "no mesh: the 20 polished patches come back with the pale shapes (" + st::fmt_int(patches) + ")");
-    // a hung piece's mark swings with it: struck, the lantern's mark keeps its place on the lantern
+    // a hung piece's mark swings with it: struck, the lantern's mark keeps its place on the lantern (the whole strip at
+    // once: the integration's camera culling off)
     FeelLab lab = make_lab(strip.start_b);
+    lab.set_view_cull(false);
     lab.set_kit(kit, all);
     stdemo::LabWorldView v;
     lab.world_view(v);

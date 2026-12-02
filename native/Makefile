@@ -23,6 +23,13 @@ JOBS     ?= 4
 CORE_SRC := $(sort $(wildcard $(CORE_DIR)/*.cpp))
 TEST_SRC := $(sort $(wildcard tests/*.cpp))
 SIM_SRC  := sim/st_sim.cpp
+# The gameplay rework (2026-12-01, docs/handoff/reports/gameplay__architecture.md): the fight sandbox's library is
+# linked into every st_tests (the combat tests drive it) and into build/st_combat_sandbox. Its sources are not core
+# (never linted, never in Unreal); they include the core headers through -I$(CORE_DIR).
+SANDBOX_SRC := sandbox/combat_sandbox.cpp
+# The combat modules' own tests (their builders run these alone: make combat-test).
+COMBAT_TEST_SRC := tests/test_main.cpp tests/test_combat.cpp tests/test_foes.cpp tests/test_boss.cpp tests/test_gear.cpp \
+                   tests/test_lokum.cpp
 
 # TECH_SPEC 4.1 flags: every configuration uses exactly these plus its own extras.
 WARN := -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wundef -Wconversion \
@@ -62,6 +69,8 @@ libcxx_LDFLAGS := -stdlib=libc++
 define CONFIG_RULES
 $(1)_CORE_OBJ := $$(patsubst $(CORE_DIR)/%.cpp,$(BUILD)/$(1)/core/%.o,$(CORE_SRC))
 $(1)_TEST_OBJ := $$(patsubst tests/%.cpp,$(BUILD)/$(1)/tests/%.o,$(TEST_SRC))
+$(1)_SANDBOX_OBJ := $$(patsubst sandbox/%.cpp,$(BUILD)/$(1)/sandbox/%.o,$(SANDBOX_SRC))
+$(1)_COMBAT_TEST_OBJ := $$(patsubst tests/%.cpp,$(BUILD)/$(1)/tests/%.o,$(COMBAT_TEST_SRC))
 
 $(BUILD)/$(1)/core/%.o: $(CORE_DIR)/%.cpp
 	@mkdir -p $$(@D)
@@ -73,8 +82,18 @@ $(BUILD)/$(1)/tests/%.o: tests/%.cpp
 	@echo "  CXX [$(1)] tests/$$*"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $$< -o $$@
 
-$(BUILD)/$(1)/st_tests: $$($(1)_CORE_OBJ) $$($(1)_TEST_OBJ)
+$(BUILD)/$(1)/sandbox/%.o: sandbox/%.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] sandbox/$$*"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/st_tests: $$($(1)_CORE_OBJ) $$($(1)_TEST_OBJ) $$($(1)_SANDBOX_OBJ)
 	@echo "  LD  [$(1)] st_tests"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+# the combat modules' tests alone (make combat-test CONFIG=<cfg>): the core, the sandbox library and their five files
+$(BUILD)/$(1)/st_combat_tests: $$($(1)_CORE_OBJ) $$($(1)_COMBAT_TEST_OBJ) $$($(1)_SANDBOX_OBJ)
+	@echo "  LD  [$(1)] st_combat_tests"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 run-$(1): $(BUILD)/$(1)/st_tests
@@ -83,7 +102,7 @@ run-$(1): $(BUILD)/$(1)/st_tests
 	  (cat $(BUILD)/$(1)/test.log; echo "*** tests FAILED in configuration $(1)"; exit 1)
 	@tail -n 1 $(BUILD)/$(1)/test.log | sed 's/^/        [$(1)] /'
 
--include $$($(1)_CORE_OBJ:.o=.d) $$($(1)_TEST_OBJ:.o=.d)
+-include $$($(1)_CORE_OBJ:.o=.d) $$($(1)_TEST_OBJ:.o=.d) $$($(1)_SANDBOX_OBJ:.o=.d)
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
@@ -223,6 +242,51 @@ $(BUILD)/st_motion_dump: $(gcc20_CORE_OBJ) $(MOTION_DUMP_OBJ)
 	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
 all: $(BUILD)/st_motion_dump
 test-all: $(BUILD)/st_motion_dump
+
+# Gameplay rework (2026-12-01, docs/handoff/reports/gameplay__architecture.md): st_combat_sandbox plays a scripted
+# fight with the real body, strike, breath and hit-stop clock and the combat modules (native/sandbox/combat_sandbox.h;
+# scripts in native/sandbox/scripts). Built with the gcc20 objects; part of `make` and `make test` so it never rots.
+#   make combat-sandbox && build/st_combat_sandbox sandbox/scripts/smoke.txt --trace
+# make combat-test [CONFIG=gcc20] [FILTER=combat]: the combat modules' tests alone (test_combat, test_foes, test_boss,
+# test_gear, test_lokum), so their builders never wait on the rest of the suite. JOBS=1 while iterating.
+SANDBOX_MAIN_OBJ := $(BUILD)/gcc20/sandbox_main/st_combat_sandbox.o
+$(SANDBOX_MAIN_OBJ): sandbox/st_combat_sandbox.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] sandbox/st_combat_sandbox"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(SANDBOX_MAIN_OBJ:.o=.d)
+$(BUILD)/st_combat_sandbox: $(gcc20_CORE_OBJ) $(gcc20_SANDBOX_OBJ) $(SANDBOX_MAIN_OBJ)
+	@echo "  LD  st_combat_sandbox"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+combat-sandbox: $(BUILD)/st_combat_sandbox
+all: $(BUILD)/st_combat_sandbox
+test-all: $(BUILD)/st_combat_sandbox
+
+# The balance pass's play check (2026-12-01, docs/handoff/reports/gameplay__PROGRESS.md "Balance with the owner's
+# numbers"): reactive players (competent, naive, masher) for every keeper and guardian on the sandbox, each fight
+# written as a replayable sandbox script. Built with the gcc20 objects; not part of `make` or `make test`.
+#   make play-check && build/st_play_check golge_bekcisi competent 1 [--staff 1 --vessel 1] [--out fight.txt]
+#   python3 sandbox/play_check.py [--seeds 8] [--scripts <dir>]   (every keeper and guardian, the three players, the
+#                                                                    report's tables; --scripts replays every fight)
+PLAY_CHECK_OBJ := $(BUILD)/gcc20/sandbox_main/st_play_check.o
+$(PLAY_CHECK_OBJ): sandbox/st_play_check.cpp
+	@mkdir -p $(@D)
+	@echo "  CXX [gcc20] sandbox/st_play_check"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $(WARN) -I$(CORE_DIR) -MMD -MP -c $< -o $@
+-include $(PLAY_CHECK_OBJ:.o=.d)
+$(BUILD)/st_play_check: $(gcc20_CORE_OBJ) $(gcc20_SANDBOX_OBJ) $(PLAY_CHECK_OBJ)
+	@echo "  LD  st_play_check"
+	@$(gcc20_CXX) $(gcc20_FLAGS) $^ -o $@
+play-check: $(BUILD)/st_play_check
+.PHONY: play-check
+
+COMBAT_CONFIG := $(if $(CONFIG),$(CONFIG),gcc20)
+combat-test: $(BUILD)/$(COMBAT_CONFIG)/st_combat_tests
+	@echo "  RUN [$(COMBAT_CONFIG)] st_combat_tests"
+	@ST_DATA_DIR=$(DATA_DIR) $(BUILD)/$(COMBAT_CONFIG)/st_combat_tests $(FILTER) 2> $(BUILD)/$(COMBAT_CONFIG)/combat_test.log || \
+	  (cat $(BUILD)/$(COMBAT_CONFIG)/combat_test.log; echo "*** combat tests FAILED in configuration $(COMBAT_CONFIG)"; exit 1)
+	@tail -n 1 $(BUILD)/$(COMBAT_CONFIG)/combat_test.log | sed 's/^/        [$(COMBAT_CONFIG)] /'
+.PHONY: combat-sandbox combat-test
 
 # core fix round (review, 2026-11-27): tonight's MSVC error class was a PARTIAL SNAPSHOT - the
 # Linux gate builds the working tree (CORE_SRC is a wildcard) while the owner's PC builds the

@@ -1,0 +1,27 @@
+# Builder 2 (REWORK 5.7): at the fight's start iron gates rise at both ends of the arena (real geometry: a wall from
+# the first rising step, 4.5 m tall), so she cannot walk or jump back out; the keeper gathers through its intro
+# (untouchable) and fights. 05:17 Golge Bekcisi's arena is 6 .. 34; she enters past 7.
+seed 11
+arena 0 40
+start 3
+keeper golge_bekcisi 6 34 28
+run 60 r
+expect keeper_stage == waiting
+run 40 r
+expect keeper_stage == intro
+# back out: the gate's wall at x = 6 holds her
+run 120 l
+expect x > 6.15
+# a jump and a double jump at the gate: 4.5 m is above her reach
+run 1 lJ
+run 30 lj
+run 1 lJ
+run 80 lj
+run 30 l
+expect x > 6.15
+expect y == 0
+expect flames == 5
+run 60 -
+expect keeper_stage != intro
+expect keeper_stage != waiting
+mark gated

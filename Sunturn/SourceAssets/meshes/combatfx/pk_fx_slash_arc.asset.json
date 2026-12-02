@@ -1,0 +1,86 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "fx",
+  "assetId": "pk_fx_slash_arc",
+  "set": "combatfx",
+  "category": "fx",
+  "tags": [
+    "combatfx",
+    "effect",
+    "light",
+    "slash"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_slash_arc.glb",
+  "fileBytes": 228604,
+  "glb_sha1": "24526ae5af9ca97b7820eec5f56ed4940da53000",
+  "bounds": {
+    "min": [
+      1.1584,
+      -1.2983,
+      -0.06
+    ],
+    "max": [
+      1.75,
+      1.029,
+      0.0127
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    0.5916,
+    2.3273,
+    0.0727
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 6824,
+  "budget": 8000,
+  "materials": [
+    "emit_slash"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_slash_arc_light",
+      "mime": "image/png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 8085
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_slash_arc.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "468b593583a327b254e5cba5b603916e2fab7376",
+  "kit_version": "1.0",
+  "notes": "the slash: a thin crescent of light 2.20 m along its cutting edge (a clean circle of radius 1.75 m about the origin, the swing's centre: her grip), 0.35 m at its widest: a curved band whose inner edge runs concentric with the cutting edge from 56 to 72 % along the arc, tapering slowly to the tail and quickly to the head, sharp at both ends, its tail fraying into four thin streaks that run on past the tip; a lens 1.6 cm thick at most, bowed 6 cm toward the camera; it lies in the x-y plane, its middle on +x. emit_slash: the picture (a white-hot line inside the cutting edge, a body that glows all through, dimmer toward the inner edge, the tail fading, streaks along the arc) x EmissiveFactor (the staff level's tint, \"tints\"; level 1 copper as authored) x EmissiveStrength (8 nits as authored; the shell fades it over its 120 ms). The shell scales it by reach / 1.75 and turns it by the strike's angle; turned 180 degrees about x it sweeps the other way.",
+  "standin": false,
+  "arc": {
+    "centre": [
+      0,
+      0,
+      0
+    ],
+    "radius": 1.75,
+    "degrees": 72.03,
+    "length": 2.2,
+    "width": 0.35
+  },
+  "life_ms": 120,
+  "tints": {
+    "1": "#c8743a",
+    "2": "#e3963f",
+    "3": "#efbf4f",
+    "4": "#f2db98",
+    "5": "#fff5e3"
+  },
+  "uv": "u along the arc: 0 at the tail (-36 deg, below +x) .. 1 at the head (+36 deg); v across: 0 at the cutting edge .. 1 at the inner edge, on both faces (a fade from the edge reads v; a sweep reads u); the tail's streaks, past the tip, take u 0 .. 0.03 (the oldest light) and v by their depth"
+}

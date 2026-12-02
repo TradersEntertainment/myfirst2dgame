@@ -922,7 +922,38 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
-  - **Running:** integration A (the loop `Shell/Demo/st_play.{h,cpp}`, the chapters' `"combat"` data, seams and
+  - **Update 2 Dec, 01:45 UTC:** the cloud machine restarted twice (00:15 and 01:40 UTC); each time the files survived,
+    the director committed every working copy and resumed the stopped agents with SendMessage (they keep their
+    context). Integration C is done and was reviewed (Unreal side: no compile blocker found; two round blockers, three
+    majors; `integration__final.md`). **Running:** the repair (`/home/user/wt/repair`, from `d4c278f` = C merged with
+    chapters II-III; it also fixes the gate, which skips the audio manifest the new retired-sound check needs) and
+    content stage 2b (`/home/user/wt/content`). Neither C's merge nor the repair is on the branch yet: they go in
+    together when the repair's gate is green. Snapshots every 20 minutes (`pass_Repair_wip.patch`,
+    `pass_Content_wip.patch`). **If the machine restarts:** commit each `/home/user/wt/*` copy, snapshot, then resume
+    the agents; never push a local merge before its gate (the snapshot script refuses to).
+  - **Update 2 Dec, 00:15 UTC:** content stage 2a (chapters II and III with their dungeons) is MERGED (`e51fe23`, gate
+    green). The PC's phase 1 round is done (installed `0.1.0+27e869c`; her ~140 px of 900; its report waits on the PC for
+    the owner's "Evet, push et"; `DIRECTOR_NOTES.md` §72: the setup breaks the manifest and the 2K cards, C fixes it).
+    **Running:** integration C in `/home/user/wt/shell` (base `b9d5611`) and content stage 2b (IV Prag and V Kuzey on
+    plans of their own, then distinct dungeons for I-III; §72) in `/home/user/wt/content` (base `ed83443`).
+  - **Update 23:30 UTC:** integration A + B and content stage 1 are MERGED (`1516cbd`; gate green on `b9d5611`, the
+    lab suite green; `DIRECTOR_NOTES.md` §71). **Running:** integration C (the Unreal shell: `SunturnProbeCombat.cpp`,
+    the HUD, the forge panel, keys and pad, saving, the setup's `_raw` skip, `use_enemies.py --check`, the PC brief
+    `rework_pc_round1.md` with the owner's seven stills) in `/home/user/wt/shell` (branch `wt/shell`), and content stage
+    2a (chapters II and III with their dungeons) in `/home/user/wt/content`; both from `b9d5611`; text patches
+    `docs/handoff/wip/pass_Shell_wip.patch` and `pass_Content_wip.patch` against `b9d5611`. Next: four reviews (rules,
+    play, unreal, screen; prompts in the session's `scratchpad/intReview_fn.txt`), the repair, the merge, then the PC
+    round 1 and content stage 2b (IV and V). The PC's phase 1 round runs on `27e869c` (the owner approved it).
+  - **Update 21:00 UTC:** the effects and props pass is merged (gate green, `DIRECTOR_NOTES.md` §70); integration A
+    is done (`integration__PROGRESS.md`, commit `5597601` in `wt/integrate`). **Running now:** integration B (the
+    world view, the Memory Bell's reward, a turning platform, `probe_combat_lab.json` and its records, the play check
+    re-run) in `/home/user/wt/integrate`, and content stage 1 (the level builder `tools/levels/`, the reachability
+    check, chapter I at 150–180 m with its memory dungeon, a bot record) in `/home/user/wt/content` (branch
+    `wt/content`); both from `bde3390`. Their text patches: `docs/handoff/wip/pass_Integration_wip.patch` and
+    `pass_Content_wip.patch`, both against `ccc8586` (a branch commit). The PC's phase 1 round is pinned to
+    `27e869c`. Prompts: the session's `scratchpad/intB_final.txt`, `content1_final.md`; C, reviews and repair in
+    `intC_prompt.txt`, `intReview_fn.txt`, `intRepair_prompt.txt`.
+  - **Earlier (20:00):** integration A (the loop `Shell/Demo/st_play.{h,cpp}`, the chapters' `"combat"` data, seams and
     the townsperson as data, checkpoints and death, inputs F R Q U, record format 5) in `/home/user/wt/integrate`
     (branch `wt/integrate`, base `15c4cba`, the core merged in); the fx finisher (the `combatfx` and `props` meshes,
     the setup's routing, the parts splitter) in `/home/user/wt/fx` (base `be5b99d`). **If this machine is

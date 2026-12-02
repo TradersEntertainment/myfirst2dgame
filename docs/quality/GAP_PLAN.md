@@ -385,3 +385,15 @@ technology-production §5, with the household count from Q12).
 | A turn at 6 m/s that reads as a turn: the body is round in 4 steps and crosses 0.6 m in what was pass L2's square beat | the brake and the drive are drawn; the post (the pole dug in at her side) is switched off, both feet are down wide only as she comes round | the animation pass: a turn about a pole planted where she will be, or a skid-turn, judged by the blind jury |
 | No single-step pops in the new records | A 28 / 5, B 37 / 8, the goal 4 / 0, the showpiece 17 / 9 (body / cloth); worst: a chained plant's latch throws her right hand 1.10 m (B 3290), the tap's mantle her right foot 0.40 m (A 2697) | taken out one by one; `pops_ceiling.awk` only comes down |
 | The new verbs posed with care (ruling 31): dash, hurt, focus kneel, light-out kneel, up-slash, pogo, combos, wave, parry | the dash has a first procedural pose (low and long, the pole trailing); the others have none in the lab yet | each verb's pose kind as it is built; the animation pass with the blind jury polishes them |
+
+## The rework's effects and props (2026-12-01; `docs/handoff/reports/fx__final.md`)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| Light that reads as light: a slash, a crescent, a ring that glow and never look like solid objects | opaque emissive meshes (the asset contract's rule); their dim parts can read as a shape against a bright backdrop; the sun crescent still reads a little like a solid gold moon | an additive or translucent emissive material chosen by the shell for the `combatfx` set, verified in the engine's frame on the PC |
+| A slash whose head is a true crescent close up | a slight hook at its head at 1.75 m radius | try a 1.15 m radius once the engine shows it at the 19 m camera |
+| Brightness judged where it is seen | the emissive strengths are guesses from Blender previews | the PC round's stills of a fight at night and at noon |
+| Dust and smoke that move like dust and smoke | stylised meshes (a billow of lumps, twisted bands) | the engine's particles where the shell can drive them from the portable view, or flipbook cards |
+| Every object a generated piece (`DIRECTOR_NOTES.md` §54) | the eight props and three solid projectiles are code-built stand-ins, marked `"standin": true` | a generated round with the owner's word |
+| Creature parts that never show a gap | the splitter's cut edges are open; a part turned far shows a hole; the specs are untested on the four real creatures | the PC's fit pictures, then caps on the cuts if the engine shows holes |
+| The kit's own tests all green | `pipeline/tests/test_cozykit.py`: 4 red since before the fx pass (the self-test's probe category exists in two profiles only; the catalogue fragment is stale); not in the gate | refresh the fragment, give the probe category to every profile, then add the file to the gate |

@@ -1,0 +1,90 @@
+{
+  "format": "cozykit-sidecar/1",
+  "profile": "kit",
+  "assetId": "pk_fx_saw_wheel",
+  "set": "combatfx",
+  "category": "kit",
+  "tags": [
+    "combatfx",
+    "projectile",
+    "saw",
+    "brass",
+    "standin"
+  ],
+  "default_layer": "play",
+  "sway": "none",
+  "file": "pk_fx_saw_wheel.glb",
+  "fileBytes": 179256,
+  "glb_sha1": "33e55b26bc1dde33dc94e5d2cd3f41e296046267",
+  "bounds": {
+    "min": [
+      -0.696,
+      -0.696,
+      -0.057
+    ],
+    "max": [
+      0.696,
+      0.696,
+      0.045
+    ],
+    "space": "S",
+    "units": "m"
+  },
+  "size": [
+    1.392,
+    1.392,
+    0.102
+  ],
+  "origin": "custom",
+  "front": [
+    0,
+    0,
+    -1
+  ],
+  "triangles": 3196,
+  "budget": 15000,
+  "materials": [
+    "opaque_brass",
+    "opaque_iron"
+  ],
+  "textures": [
+    {
+      "name": "pk_fx_saw_wheel_brass",
+      "mime": "image/jpeg",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 19307
+    },
+    {
+      "name": "pk_fx_saw_wheel_iron",
+      "mime": "image/jpeg",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 1146
+    }
+  ],
+  "sockets": {},
+  "preview": "previews/assets/combatfx/pk_fx_saw_wheel.jpg",
+  "generator": "pipeline/cozykit/fxprops.py",
+  "source_hash": "fa3fbc87589a25eaaf09a5b3fcb12ff9662baa9d",
+  "kit_version": "1.0",
+  "notes": "STAND-IN (code-built until a generated piece replaces it). The gear master's saw wheel (REWORK §5.7, IV): brass, 1.4 m across the tooth tips (36 hooked teeth), a blade 2.8 cm thick on six spokes, an iron hub with six bolts; it stands in the x-y plane facing the camera; origin at the axle (z): the shell sets it at y 0.70 on the floor and turns it by distance / 0.70.",
+  "standin": true,
+  "axle": {
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ]
+  },
+  "roll_radius": 0.7
+}

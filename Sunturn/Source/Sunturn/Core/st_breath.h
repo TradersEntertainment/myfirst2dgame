@@ -120,6 +120,14 @@ void step_breath(BreathState& s, BodyMotion& body, const BodyEvents& body_events
 // A7.5 her hands, a placement: ends a breath now (no-op when none is alive). Appends to `out` (does not clear).
 void end_breath(BreathState& s, BodyMotion& body, StrikeState& strike, const FeelStrike& p, BreathEnd why,
                 std::uint32_t step, BreathEvents& out);
+// The rework (REWORK 15.11): a link from outside the strike - an airborne hit on a foe or a pogo bounce, which st_combat
+// marks (CombatEvent::links_breath, breath_key). Called after step_breath on the same step. `key` is the thing's key
+// (st::combat_breath_key: apart from strike points (>= 0) and karaltilar (-2 - index)), so A7.3 holds: the same thing
+// again in one breath is a Repeat. It links only while a breath is alive and `airborne` (grounded combo hits are never
+// links). Appends to `out` (does not clear); the run cap (A7.6), the answer (A7.7) and the ribbon follow as in
+// step_breath. Never called in a chapter whose combat switch is off.
+void breath_link_external(BreathState& s, BodyMotion& body, std::int32_t key, Vec2 at, bool airborne, const FeelBody& bp,
+                          const FeelStrike& p, BreathEvents& out);
 
 std::string_view breath_event_name(BreathEventKind k);
 std::string_view breath_end_name(BreathEnd e);
