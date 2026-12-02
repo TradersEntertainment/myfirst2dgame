@@ -157,16 +157,18 @@ struct PlayGeometryDef {
 // Her verbs as the help strip teaches them (the director's ruling, 2026-12-01: one line a verb, only what the moment
 // teaches; st_play_view.h PlayHelpLine). Move A / D, Jump Space, Strike the left click, Dash Shift, Parry the right
 // click (the cap), Focus F held, Wave R, Lokum Q (his shell), Talk E, Forge U; the dungeons' abilities (the content
-// pass's request, the repair after the review): Slam S + Space in the air (Gunes Cakilmasi, II), Echo the combo's
-// finisher (Yanki Kesmesi, III) - their lines show only while she owns the ability.
-enum class PlayVerb : std::uint8_t { Move, Jump, Strike, Dash, Parry, Focus, Wave, Lokum, Talk, Forge, Slam, Echo, Count };
+// pass's requests, the repair after the review): Slam S + Space in the air (Gunes Cakilmasi, II), Echo the combo's
+// finisher (Yanki Kesmesi, III), Slow a parry at the last moment (05:17 Agir Cekim, IV), Seal the keepers' gate it
+// opens (Gundondu Muhru, V: no key of its own) - their lines show only while she owns the ability.
+enum class PlayVerb : std::uint8_t { Move, Jump, Strike, Dash, Parry, Focus, Wave, Lokum, Talk, Forge, Slam, Echo, Slow, Seal, Count };
 constexpr std::size_t play_verb_count = static_cast<std::size_t>(PlayVerb::Count);
 std::string_view play_verb_key(PlayVerb v);                     // "move", "jump", ... (the probe's "teach" rows)
 bool play_verb_from_key(std::string_view key, PlayVerb& out);
 // Uses after which a verb counts as learned (its help line fades out over a second, then stays away): walking counts
 // a use a second; a strike, a dash, a jump, the wave, Q, E, U a use a press that acted; a parry a blow met; focus one
-// begun; a slam one begun, an echo one sent. [arch] presentation numbers (no rule reads them).
-constexpr std::array<std::int32_t, play_verb_count> play_verb_learn_uses = {3, 3, 4, 3, 2, 2, 2, 3, 2, 2, 2, 2};
+// begun; a slam one begun, an echo one sent, a slow one begun; the seal once the gate it opens let her in (the fight
+// behind it began). [arch] presentation numbers (no rule reads them).
+constexpr std::array<std::int32_t, play_verb_count> play_verb_learn_uses = {3, 3, 4, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 1};
 
 // Where the chapter teaches a verb (combat "teach": [{"verb": "dash", "x": [x0, x1]}]): its help line shows while her
 // feet are inside x0 - x1 and she has not learned it. Presentation only: not hashed (records never depend on it).

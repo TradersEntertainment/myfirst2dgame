@@ -132,7 +132,7 @@ def probe():
          'bell': {'point': 'memory_bell', 'ability': 'ember_dash', 'cores': 1, 'bridge': 'time_bridge'}},
     ]
     p['seams'] = [
-        {'id': 'seam_dungeon', 'at': [21.0, 0.0], 'asset': 'pk_dio_ege', 'title': ['Saatçinin Evi', 'The Clockmaker’s House'],
+        {'id': 'seam_dungeon', 'at': [21.0, 0.0], 'asset': 'pk_dio_ege', 'title': ['Saatçinin Evi', "The Clockmaker's House"],
          'hour_tag': ['18:47 · Akşam', '18:47 · Evening'], 'memory_title': ['Kurulmamış Saat', 'The Unwound Clock'],
          'secret': ['“Kapı aralandı: içeride saatler hâlâ dönüyor.”', '“The door parts: inside, the clocks still turn.”'],
          'dungeon': 'dungeon', 'reach': 1.5},
