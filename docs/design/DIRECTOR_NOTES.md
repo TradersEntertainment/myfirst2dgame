@@ -2273,3 +2273,27 @@ picked up a raw Tripo file as an asset) and replaced the 17 chapter cards' 2K ma
 and packaged twice. Engineer C makes a targeted setup mode that imports only the named sets and merges, with tests;
 round 1 uses only that mode and stops if anything outside its sets changed. The helper also advised the owner to
 renew the Tripo key he once pasted into a chat; I agree and told him.
+
+## 73. The whole rework is on the branch; the PC builds it next; the generation plan waits for the owner's money (2026-12-02, early morning)
+
+`815317f` (gate green, the lab suite green in five configurations, mock compile's self-test 112/112): integration C
+(the Unreal shell draws the fight: parts, flashes, the HUD, the help lines that teach, the forge page, the curtain, the
+gear's save; the controller of design §2; the setup's targeted mode), its adversarial Unreal review and the repair
+(two round blockers — comma lists cut at the first comma, the lab records on the wrong probe — and three majors — the
+owner's gear erased from his save, a guard that stopped packaging, the memory dungeon under the street's sun — all
+fixed and guarded by new self-test cases), and the content of all five chapters: IV Prag and V Kuzey built on plans of
+their own (a climbing city with the clock's walking figures; a crossing of a frozen fleet, then the lighthouse), the
+dungeons of I-III rebuilt from their own memories (the workshop, the balloon room's shaft of warm air, the belfry), the
+streets of II and III reordered; a test now proves that no two chapters share more than one point of their skeleton.
+
+Two restarts of the cloud machine (00:15 and 01:40 UTC) cost nothing: every working copy was committed and the agents
+resumed with their context. The rule that came out of it: verification runs in its own working copy, the branch only
+fast-forwards to a green state, and the snapshot timer never pushes a merge that waits for its gate.
+
+**The generation plan** (`docs/design/env/rework_generation_plan.md`): 97 new pieces in six rounds (A-F), at most 118
+calls and about 1,940 credits (2,360 with every retry), plus the four keepers already proposed (6 calls). We already
+own more than expected (the street kit's house fronts and clock tower serve chapter I; the warden is keeper I with the
+kit's bell in its hand). Round A (chapter I and the props every chapter shows) stops after three pieces for a look test
+beside the hero buildings. **Ruling: water is a surface like the sky, not an object** (no pieces for the harbour, the
+pond, the river or the leads). Whether the chapters' own ground on the PC is generated or code-built is checked for
+free before round A (a round Z of 35-40 calls if it is code). The money is the owner's: he was given the sentences.
