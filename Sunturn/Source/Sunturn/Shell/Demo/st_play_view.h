@@ -36,7 +36,7 @@
 // never change their mesh because something else entered the view.
 //
 // The shell's id blocks (each kind has its own map in the shell; the blocks keep clear of the lab's and of the shell's own
-// hand-picked ids: dynamics 100 - 142, 300 - 427, 780 - 886; glows 690 - 1451; lights 5100 - 5310):
+// hand-picked ids: dynamics 100 - 142, 300 - 427, 780 - 886; glows 690 - 1451; lights 5100 - 5330):
 //   dynamics  play_view_dynamic_base + PlayPart::id      glows  play_view_glow_base + PlayGlow::id
 //   lights    play_view_light_base + PlayLight::id       (the lab's own glows: lab_glow_id_base + index, st_feel_lab.h)
 //
@@ -286,5 +286,25 @@ std::string_view play_lokum_pose_name(PlayLokumPose p);
 // (native/demo/draw_play.py draws the same boxes). False: not an asset of this view, or an effect of light (the slash arc,
 // the shock ring, the sun crescent: a missing light effect is not drawn at all).
 bool play_part_box(const st::CombatData& d, std::string_view asset, st::Vec3& lo, st::Vec3& hi);
+
+// The seam house that opens a region (engineer C, the director after content stage 2a: a chapter's memory dungeon may
+// open from any of its houses, Kyoto's from its second): the index in PlayChapter::seams of the seam whose "dungeon"
+// names the region, -1 for a region no house opens (the street) or a region out of range. The shell parts that house as
+// she goes in, counts the dungeon's Memory Bell as that house's memory, and draws it as the dungeon's door (no small
+// room's bell or relic in it: ruling 21, the other house keeps its small room).
+std::int32_t play_dungeon_house(const PlayChapter& c, std::int32_t region);
+
+// One warm column of air that lifts her now (a heat shimmer over it in the shell: SunturnProbeSeams.cpp).
+struct PlayColumn {
+    st::ArenaUpdraft column;
+    bool arena = false;                   // her region's arena's (only while its fight is on), else the chapter's
+};
+constexpr std::int32_t play_max_columns = 8;
+
+// Every warm column that lifts her now, as the lab steps them (ruling 28): each of the chapter's ("updrafts", every
+// chapter, combat or not), then her region's arena's while its fight is on (content stage 2a: the two inside Kizil
+// Ruzgar's arena). Writes at most play_max_columns into out and counts the rest in dropped (never a silent cap); returns
+// how many it wrote.
+std::int32_t play_warm_columns(const FeelLab& lab, std::array<PlayColumn, play_max_columns>& out, std::int32_t& dropped);
 
 }  // namespace stdemo

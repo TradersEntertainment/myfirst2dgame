@@ -102,6 +102,9 @@ DIGEST_LAB_DUNGEON := 28f46c662a41fde6
 # to the summit lamp (15366 steps). probe_chapter1_stage1.json (the chapter without the bell's data) is kept for its read test.
 DIGEST_CHAPTER1 := 6b356f0139d8d0dc
 CH1_RECORD := chapter1_record.txt
+# The integration's shell (engineer C): the PC replays it by -SunturnDemoReplay, which reads Content/Sunturn/Data only, so a
+# byte copy lives there (rework PC round 1's stills); the suite fails when the two differ (make chapter_record writes both).
+CH1_DATA_COPY := $(DATA)/chapter1_replay.txt
 CH1_DATA := $(DATA)
 CH1_STEM := probe_feel
 
@@ -392,6 +395,8 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
 	 grep -q "end digest $(DIGEST_CHAPTER1) expected $(DIGEST_CHAPTER1) OK" $(BUILD)/$(1)/chapter1_replay.log || \
 	  (tail -n 5 $(BUILD)/$(1)/chapter1_replay.log; echo "*** chapter I's record does not replay to $(DIGEST_CHAPTER1) in configuration $(1) (make -C native/demo chapter_record)"; exit 1)
 	@echo "        [$(1)] chapter I's record (the content pass): feel_tool loads its probe and replays it byte for byte to $(DIGEST_CHAPTER1)"
+	@cmp -s $(CH1_RECORD) $(CH1_DATA_COPY) || \
+	  (echo "*** Content/Sunturn/Data/chapter1_replay.txt differs from native/demo/$(CH1_RECORD) (make -C native/demo chapter_record)"; exit 1)
 
 -include $$($(1)_OBJ:.o=.d) $(BUILD)/$(1)/tools/test_demo.d $(BUILD)/$(1)/tools/demo_tool.d \
          $(BUILD)/$(1)/tools/demo_script.d $(BUILD)/$(1)/tools/test_replay.d $(BUILD)/$(1)/tools/test_rumble_page.d \
@@ -449,7 +454,8 @@ chapter_record: $(BUILD)/gcc20/chapter_bot
 	@$(PY) $(REPO)/tools/levels/build.py 1 --route chapter1_route.txt
 	@$(PY) $(REPO)/tools/levels/build.py 1 --no-bell --out probe_chapter1_stage1.json
 	@$(BUILD)/gcc20/chapter_bot --data $(CH1_DATA) --probe $(CH1_STEM) --route chapter1_route.txt --record $(CH1_RECORD)
-	@echo "wrote native/demo/$(CH1_RECORD) on $(CH1_DATA)/$(CH1_STEM).json (pin its digest: DIGEST_CHAPTER1 here, chapter1_digest in test_chapters.cpp)"
+	@cp $(CH1_RECORD) $(CH1_DATA_COPY)
+	@echo "wrote native/demo/$(CH1_RECORD) on $(CH1_DATA)/$(CH1_STEM).json and its copy Content/Sunturn/Data/chapter1_replay.txt (pin its digest: DIGEST_CHAPTER1 here, chapter1_digest in test_chapters.cpp)"
 
 play_record: $(BUILD)/gcc20/play_tests
 	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record

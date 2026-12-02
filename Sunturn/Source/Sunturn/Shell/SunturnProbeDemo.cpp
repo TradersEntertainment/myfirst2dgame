@@ -4689,10 +4689,20 @@ void FSunturnProbe::SetupFeelDioramas()
 	}
 	if (ForcedDioramaMode >= 2 && FeelDioramas.Num() > 0)
 	{
+		// the small memory room: in a combat chapter the first house that is not the dungeon's door (seams[].dungeon)
+		int32 RoomIdx = 0;
+		for (int32 I = 0; I < FeelDioramas.Num(); ++I)
+		{
+			if (!(FeelDioramas[I].bDungeon && FeelLab.combat()))
+			{
+				RoomIdx = I;
+				break;
+			}
+		}
 		FeelDepthLayer = 1;
-		FeelDepthDioramaIdx = 0;
+		FeelDepthDioramaIdx = RoomIdx;
 		FeelDepthZ = 4.45f;
-		FeelDepthRoomX = FeelDioramas[0].X;
+		FeelDepthRoomX = FeelDioramas[RoomIdx].X;
 	}
 }
 
@@ -4883,6 +4893,10 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
 		const float SwingYaw = 15.0f * Ease;
 		const uint32 MemBit = 1u << uint32(FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + Di);
 		const bool bMemCollected = (CollectedMemoriesMask & MemBit) != 0u;
+		// ruling 21: in a combat chapter the house whose seam opens the memory dungeon (seams[].dungeon, any house) is the
+		// dungeon's door: parted, its warm interior shows the way in, but the small room's bell and relic are the other
+		// house's (the dungeon's own Memory Bell rings inside it, SunturnProbeCombat.cpp)
+		const bool bDungeonDoor = Dio.bDungeon && IsFeelCombat();
 
 		// Left Half Shell (Tripo 2K PBR Hero Building - slides left & swings open like a living pop-up book!)
 		FSunturnDynamicState HalfL;
@@ -4970,7 +4984,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
 			}
 
 			// Hanging Brass Memory Bell swinging gently from the sanctuary ceiling beam!
-			if (bFeelBellMesh && Ease > 0.28f)
+			if (bFeelBellMesh && Ease > 0.28f && !bDungeonDoor)
 			{
 				const float BellSwing = Dio.BellSwingAmp * std::sin(Dio.BellSwingPhase) + 1.8f * std::sin(TimeSeconds * 1.4f + float(Di) * 1.9f);
 				FSunturnDynamicState BellProp;
@@ -4984,7 +4998,7 @@ void FSunturnProbe::DrawFeelDioramasAndScenery(FSunturnFrame& Out)
 			}
 
 			// Floating Rotating Collectible Zaman Hatirasi Relic (glimmers clearly in center until collected!)
-			if (bFeelShardMesh && !bMemCollected && Ease > 0.35f)
+			if (bFeelShardMesh && !bMemCollected && Ease > 0.35f && !bDungeonDoor)
 			{
 				const float BobY = 0.11f * std::sin(TimeSeconds * 2.5f + float(Di) * 1.7f);
 				const float ShardPop = FMath::Clamp((Ease - 0.35f) / 0.35f, 0.0f, 1.0f);

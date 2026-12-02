@@ -18,8 +18,9 @@ Phases (one or a few steps per editor tick, the editor stays responsive):
   save           save everything under /Game/Sunturn/Gen, state + details files
   finish         summary line, unregister the tick callback
 
-Public: start(force=False), run_blocking(force=False), status(). Running again is
-always safe: unchanged files are skipped, the manifest is rebuilt from what really exists.
+Public: start(force=False, sets=None), run_blocking(force=False, sets=None), status().
+Running again is always safe: unchanged files are skipped, and the manifest is rebuilt
+from what really exists plus every entry this run does not own (below).
 
 run_blocking (stage 2 of the play line, after PC round O): the same phases, driven
 start to end in ONE call by a loop instead of the editor's tick, for the command-line
@@ -28,9 +29,28 @@ never ticks. Asynchronous strategies need ticks, so a blocking run skips them (t
 synchronous AssetTools strategies come first anyway). It ends with one fixed line:
 
     SunturnSetup: blocking run done, N imported, M failed
+
+What a run never does (the PC's phase 1 round, 2026-12-02, whose full run had to be undone by hand):
+  - drop an entry it did not import: every entry of the previous manifest whose id has no
+    source file in this run's scan stays as it is (the townspeople, kept as dot-files and
+    imported by their own tool into Gen/TripoNpcs; anything a round imported by hand);
+  - move an id that already has a cooked home: a mesh whose previous entry names an existing
+    asset under Gen outside the never-cooked folders (config.is_cooked_path) and outside the
+    setup's own folder for it is neither imported nor moved (the hero buildings in
+    Gen/TripoDiorama, the hand-imported scenery in Gen/Kit, the creatures in Gen/TripoEnemies);
+  - replace a backdrop card's own material MI_<id>_Card: such a card is never imported again
+    (cards.own_card_material).
+All three hold with force=True too; the log names what was kept.
+
+A run of named sets (sets=["combatfx", "props", "foes", "kit"]): only SourceAssets/meshes/<set>/
+of each named set is scanned and imported; the new entries are merged into the existing manifest
+and nothing else changes: no other entry (sounds, bodies and enhancements included), no other
+asset (no enhancement material is built, only the named sets' folders are saved), no card. Its
+manifest "errors" keep every earlier line except those of the named sets.
 """
 from __future__ import annotations
 
+import re
 import time
 
 import unreal
@@ -131,10 +151,11 @@ class Runner(object):
         self.engine_version = "unknown"
         self.fatal_count = 0
         self.wait_logged = False
+        self.sets = None                            # a run of named sets: their folder names (None: the full run)
 
     # ------------------------------------------------------------------ API
-    def start(self, force=False):
-        if not self._begin(force, blocking=False):
+    def start(self, force=False, sets=None):
+        if not self._begin(force, blocking=False, sets=sets):
             return False
         try:
             self.handle = unreal.register_slate_post_tick_callback(self._tick)
@@ -144,13 +165,16 @@ class Runner(object):
             return False
         return True
 
-    def run_blocking(self, force=False):
+    def run_blocking(self, force=False, sets=None):
         """The whole setup in one call, no tick callback (the commandlet path).
+
+        sets: None for the full run, or the folder names of SourceAssets/meshes/ to import and
+        merge alone (a run of named sets, see the module text).
 
         Returns the number of failed imports plus setup errors (0 = clean), or -1 if it
         did not start. The last log line is always
         "SunturnSetup: blocking run done, N imported, M failed"."""
-        if not self._begin(force, blocking=True):
+        if not self._begin(force, blocking=True, sets=sets):
             LOG.info("SunturnSetup: blocking run done, 0 imported, 0 failed (not started)")
             return -1
         LOG.info("blocking run: no editor tick; every phase runs in this call (asynchronous imports skipped)")
@@ -184,7 +208,7 @@ class Runner(object):
             LOG.info(line)
         return failed + len(self.errors)
 
-    def _begin(self, force, blocking):
+    def _begin(self, force, blocking, sets=None):
         if self.handle is not None or self.blocking or self.phase not in ("idle", "done"):
             LOG.warn("setup already running (phase %s); not started again" % self.phase)
             return False
@@ -198,11 +222,18 @@ class Runner(object):
         self.paths = config.resolve_paths(LOG.warn)
         LOG.begin(self.paths.log_path)
         self.engine_version = manifest.engine_version_string()
-        LOG.info("Sunturn setup %s starting (force=%s, engine %s)" % (
-            config.PACKAGE_VERSION, self.force, self.engine_version))
+        names, problem = set_names(sets)
+        LOG.info("Sunturn setup %s starting (force=%s, engine %s%s)" % (
+            config.PACKAGE_VERSION, self.force, self.engine_version,
+            (", only the sets %s" % ", ".join(names)) if names else ""))
+        if problem:
+            LOG.error("setup not started: %s" % problem)
+            self.phase = "done"
+            return False
         for key in ("project_dir", "source_dir", "manifest_path", "state_path", "log_path"):
             LOG.info("  %-13s %s" % (key, getattr(self.paths, key)))
         importer.reset_caches()
+        self.sets = names
         self.blocking = bool(blocking)
         self.phase = "wait_registry"
         return True
@@ -213,6 +244,7 @@ class Runner(object):
             "running": self.handle is not None or self.blocking,
             "blocking": self.blocking,
             "force": self.force,
+            "sets": list(self.sets) if self.sets else [],
             "jobs_total": self.jobs_total,
             "jobs_done": self.jobs_done,
             "errors": list(self.errors),
@@ -265,15 +297,18 @@ class Runner(object):
         p = self.paths
         self.state = scan.load_state(p.state_path, LOG)
         self.prev = manifest.load_previous(p.manifest_path, LOG)
-        files, errs = scan.scan_sources(p, LOG)
+        files, errs = scan.scan_sources(p, LOG, self.sets)
         self.errors.extend(errs)
         self.files = files
-        todo = scan.plan_imports(files, self.state, self.force, asset_exists)
+        # A mesh with a cooked home of its own elsewhere is neither imported nor moved.
+        held = self._held_elsewhere(files)
+        rest = [f for f in files if f.rel not in held]
+        todo = scan.plan_imports(rest, self.state, self.force, asset_exists)
         # Files that are up to date keep their entry: from the previous manifest when
         # it agrees with the state record, else rebuilt from the state record (the
         # manifest may be missing them after an interrupted first run).
         queued = set(f.rel for f in todo)
-        for f in files:
+        for f in rest:
             if f.rel in queued:
                 continue
             entry = self._entry_from_record(f)
@@ -282,12 +317,19 @@ class Runner(object):
                 todo.append(f)
             else:
                 self.carried[f.kind][f.id] = entry
-        self.first_sounds = scan.priority_sound_ids(p, LOG)
+        # A backdrop card with its own card material is never imported again (the import would replace it).
+        held.update(self._held_cards(todo))
+        todo = [f for f in todo if f.rel not in held]
+        for f in files:
+            if held.get(f.rel) is not None:
+                self.carried[f.kind][f.id] = held[f.rel]
+        self.first_sounds = scan.priority_sound_ids(p, LOG) if self.sets is None else []
         todo = scan.order_jobs(todo, self.first_sounds)
         n_mesh = sum(1 for f in files if f.kind == "mesh")
         n_body = sum(1 for f in files if f.kind == "body")
-        LOG.info("found %d meshes and %d sounds in %s; %d to import" % (
-            n_mesh, len(files) - n_mesh - n_body, p.source_dir, len(todo)))
+        LOG.info("found %d meshes and %d sounds in %s%s; %d to import" % (
+            n_mesh, len(files) - n_mesh - n_body, p.source_dir,
+            (" (only meshes/%s)" % ", meshes/".join(self.sets)) if self.sets else "", len(todo)))
         for f in files:
             if f.kind == "body":
                 LOG.info("body %s: routes %s (tried in this order)%s" % (
@@ -342,6 +384,81 @@ class Runner(object):
             return None
         LOG.info("mesh %s: manifest entry rebuilt from the import state (%s)" % (f.id, path))
         return entry
+
+    def _held_elsewhere(self, files):
+        """{rel: previous entry} of every mesh source whose id the previous manifest already places in a cooked home
+        other than the setup's own folder for it (an asset that exists, under Gen, outside the folders never cooked):
+        a piece another tool imported (the hero buildings in Gen/TripoDiorama, the hand-imported rooms, bridge and
+        kits in Gen/Kit, the prototype's creatures). Importing its file would move the id into the setup's folder for
+        its set, which for every set without a root of its own is Gen/Meshes, never cooked: the PC's phase 1 round
+        (2026-12-02) lost those ids from its package that way. Such a file is not imported (force=True included) and
+        its entry is kept. An entry whose asset is gone does not hold: the file is imported as before."""
+        prev_meshes = (self.prev or {}).get("meshes") or {}
+        held = {}
+        names = []
+        for f in files:
+            if f.kind != "mesh":
+                continue
+            old = prev_meshes.get(f.id)
+            path = old.get("path") if isinstance(old, dict) else None
+            if not isinstance(path, str) or not path:
+                continue
+            own = config.mesh_folder(f.category, f.id)
+            if path.startswith(own + "/") or not config.is_cooked_path(path):
+                continue
+            if not asset_exists(path):
+                LOG.warn("mesh %s: its manifest entry names %s, which is not in the project; importing %s into %s"
+                         % (f.id, path, f.rel, own))
+                continue
+            held[f.rel] = old
+            names.append("%s (%s)" % (f.id, path.rsplit("/", 1)[0]))
+        if held:
+            LOG.info("%d meshes kept where they are (a cooked home of their own, made by another tool; the setup neither "
+                     "imports nor moves them, even with force=True): %s"
+                     % (len(held), ", ".join(names[:20]) + (" ..." if len(names) > 20 else "")))
+        return held
+
+    def _held_cards(self, todo):
+        """{rel: entry, or None when there is no card mesh to keep} of every backdrop card about to be imported that
+        has its own card material MI_<id>_Card (cards.use_unlit_cards, or the PC's own 2K pictures): an import empties
+        the card's folder and puts the importer's emit_card with the GLB's own picture back on the mesh. The PC's
+        phase 1 round (2026-12-02) lost the 2K materials of the 17 chapter cards that way, six cards showing their
+        older 1376 px paintings. Such a card is never imported again (force=True included); its entry is kept."""
+        wanted = [f for f in todo if f.kind == "mesh" and f.category in config.BACKDROP_SETS]
+        if not wanted:
+            return {}
+        from . import cards
+        listed = cards.card_materials()
+        prev_meshes = (self.prev or {}).get("meshes") or {}
+        held = {}
+        for f in wanted:
+            old = prev_meshes.get(f.id)
+            old_path = old.get("path") if isinstance(old, dict) else ""
+            rec_path = ((self.state or {}).get("files", {}).get(f.rel) or {}).get("path") or ""
+            material = cards.own_card_material(f.id, [p for p in (old_path, rec_path) if p], listed)
+            if not material:
+                continue
+            entry = None
+            if isinstance(old_path, str) and old_path and asset_exists(old_path):
+                entry = old
+            else:
+                mesh_path = rec_path if rec_path and asset_exists(rec_path) else cards.card_mesh(f.id)
+                if mesh_path:
+                    entry, _details, err = discover.describe_mesh(mesh_path)
+                    if err:
+                        LOG.warn("backdrop card %s: %s" % (f.id, err))
+                        entry = None
+            held[f.rel] = entry
+            if entry is None:
+                self.errors.append("backdrop card %s: it has its own card material %s but no card mesh to go with it; "
+                                   "not imported (the import would delete that material: delete the card's folder by "
+                                   "hand to import it again)" % (f.id, material))
+                LOG.error(self.errors[-1])
+            else:
+                LOG.warn("backdrop card %s: not imported (%s) - it has its own card material %s, which an import would "
+                         "replace; to import it all the same, delete that material first, then run "
+                         "sunturn_setup.cards.use_unlit_cards() again" % (f.id, f.reason or "?", material))
+        return held
 
     def _phase_import(self, dt):
         if not self.queue:
@@ -443,7 +560,7 @@ class Runner(object):
             return
         meshes, audio, bodies = self._assemble(final=False)
         m = manifest.build(meshes, audio, dict((self.prev or {}).get("enhancements") or {}),
-                           self.errors, self.engine_version, bodies)
+                           self._manifest_errors(), self.engine_version, bodies)
         # One log line (the real log had two per intermediate manifest).
         manifest.write(self.paths.manifest_path, m, LOG,
                        note="intermediate, %d/%d imports done; in Play press F5 to load what is ready"
@@ -467,9 +584,20 @@ class Runner(object):
         return None if err else entry
 
     def _assemble(self, final):
-        """Manifest entries for every source file that has a usable asset."""
+        """Manifest entries for every source file that has a usable asset, and every entry of the previous manifest
+        whose id this run has no source file for, as it was: an entry is never dropped by a run that did not import
+        it (the townspeople kept as dot-files and imported by their own tool, a round's hand imports; in a run of
+        named sets, everything outside them)."""
         prev = self.prev or {}
         meshes, audio, bodies = {}, {}, {}
+        present = {"mesh": set(), "audio": set(), "body": set()}
+        for f in self.files:
+            present[f.kind].add(f.id)
+        for kind, target in (("mesh", meshes), ("audio", audio), ("body", bodies)):
+            old = prev.get(self._section(kind)) or {}
+            for oid in sorted(old):
+                if oid not in present[kind] and isinstance(old[oid], dict) and old[oid].get("path"):
+                    target[oid] = old[oid]
         for f in self.files:
             target = {"mesh": meshes, "audio": audio, "body": bodies}[f.kind]
             if f.id in self.fresh[f.kind]:
@@ -502,15 +630,28 @@ class Runner(object):
         meshes, audio, bodies = self._assemble(final=True)
         self._allow_instancing(meshes)
         for kind, old in (("mesh", prev["meshes"]), ("audio", prev["audio"]), ("body", prev.get("skeletal") or {})):
-            gone = sorted(set(old) - present[kind])
-            if gone:
-                LOG.info("%d %s entries dropped (source file removed): %s" % (
-                    len(gone), kind, ", ".join(gone[:10]) + (" ..." if len(gone) > 10 else "")))
+            kept = sorted(oid for oid in set(old) - present[kind]
+                          if isinstance(old[oid], dict) and old[oid].get("path"))
+            if not kept:
+                continue
+            if self.sets is not None:
+                LOG.info("%d %s entries outside the sets %s kept as they are" % (len(kept), kind, ", ".join(self.sets)))
+                continue
+            LOG.info("%d %s entries kept from the previous manifest with no source file in this scan (imported by "
+                     "another tool, or their source was removed): %s" % (
+                         len(kept), kind, ", ".join(kept[:10]) + (" ..." if len(kept) > 10 else "")))
+            missing = [oid for oid in kept if not asset_exists(old[oid]["path"])]
+            if missing:
+                LOG.warn("%d of those %s entries name an asset that is not in the project (kept all the same; the "
+                         "game shows a stand-in for it): %s" % (
+                             len(missing), kind, ", ".join(missing[:10]) + (" ..." if len(missing) > 10 else "")))
         self.meshes, self.audio, self.bodies = meshes, audio, bodies
         self.phase = "manifest"
 
     def _allow_instancing(self, meshes):
-        """Instanced-mesh usage on the material instances of every mesh in the manifest.
+        """Instanced-mesh usage on the material instances of every mesh the setup owns: a mesh of this run's scan
+        whose entry is in the setup's own folder for it (an entry kept where another tool put it, or kept without a
+        source, is that tool's: it is not loaded and not changed).
 
         Meshes imported by an older setup (skipped as up to date) need it too. A mesh whose
         instances all have it is marked in its import-state record ("instancing_done" = the
@@ -518,13 +659,18 @@ class Runner(object):
         away with the record when the file is imported again; a missing, unreadable or older
         state file simply has no marks, and every mesh is checked once more."""
         records = {}
+        owned = {}
         for f in self.files:
             if f.kind == "mesh":
                 rec = (self.state or {}).get("files", {}).get(f.rel)
                 if isinstance(rec, dict):
                     records[f.id] = rec
+                entry = meshes.get(f.id)
+                path = entry.get("path") if isinstance(entry, dict) else None
+                if isinstance(path, str) and path.startswith(config.mesh_folder(f.category, f.id) + "/"):
+                    owned[f.id] = entry
         checked = skipped = changed = incomplete = 0
-        for mid, entry in sorted(meshes.items()):
+        for mid, entry in sorted(owned.items()):
             path = entry.get("path") if isinstance(entry, dict) else None
             if not path:
                 continue
@@ -545,14 +691,30 @@ class Runner(object):
         LOG.info("instancing: %d meshes checked, %d skipped (marked), %d material instances changed, %d incomplete"
                  % (checked, skipped, changed, incomplete))
 
+    def _manifest_errors(self):
+        """The manifest's "errors": this run's own; a run of named sets keeps every earlier line that is not about one
+        of its sets (a line naming meshes/<set>/ or "set <set>:") and adds its own."""
+        if self.sets is None:
+            return list(self.errors)
+        marks = tuple("meshes/%s/" % s for s in self.sets) + tuple("set %s:" % s for s in self.sets)
+        earlier = [e for e in ((self.prev or {}).get("errors") or []) if isinstance(e, str)]
+        out = [e for e in earlier if not any(m in e for m in marks)]
+        return out + [e for e in self.errors if e not in out]
+
     def _write_manifest(self, enhancements):
-        m = manifest.build(self.meshes, self.audio, enhancements, self.errors, self.engine_version, self.bodies)
+        m = manifest.build(self.meshes, self.audio, enhancements, self._manifest_errors(), self.engine_version,
+                           self.bodies)
         manifest.write(self.paths.manifest_path, m, LOG)
 
     def _phase_manifest(self, dt):
         # Enhancements from the previous run are kept until rebuilt below.
         prev_enh = dict((self.prev or {}).get("enhancements") or {})
         self._write_manifest(prev_enh)
+        if self.sets is not None:
+            # A run of named sets builds no enhancement material: they and their entries stay as they are.
+            LOG.info("enhancement materials not touched (a run of named sets)")
+            self.phase = "save"
+            return
         self.enh_todo = list(materials.REGISTRY)
         self.enh = {}
         self.phase = "materials"
@@ -574,17 +736,35 @@ class Runner(object):
         self._write_manifest(self.enh)
         self.phase = "save"
 
+    def _save_named_sets(self):
+        """A run of named sets saves only the folders of the meshes it imported (each import and its fix-ups saved
+        themselves already; nothing else is written). True when every save reported success."""
+        folders = sorted(set(config.mesh_folder(f.category, f.id) for f in self.files
+                             if f.kind == "mesh" and f.id in self.fresh["mesh"]))
+        ok = True
+        for folder in folders:
+            try:
+                ok = bool(unreal.EditorAssetLibrary.save_directory(folder, True, True)) and ok
+            except Exception as exc:
+                LOG.warn("save_directory(%s) failed: %s" % (folder, exc))
+                ok = False
+        LOG.info("%d folders of the named sets saved" % len(folders))
+        return ok
+
     def _phase_save(self, dt):
         saved = False
-        try:
-            saved = bool(unreal.EditorAssetLibrary.save_directory(config.GEN_ROOT, True, True))
-        except Exception as exc:
-            LOG.warn("save_directory(%s) failed: %s" % (config.GEN_ROOT, exc))
-        if not saved:
+        if self.sets is not None:
+            saved = self._save_named_sets()
+        else:
             try:
-                saved = bool(unreal.EditorLoadingAndSavingUtils.save_dirty_packages(False, True))
+                saved = bool(unreal.EditorAssetLibrary.save_directory(config.GEN_ROOT, True, True))
             except Exception as exc:
-                LOG.warn("save_dirty_packages failed: %s" % exc)
+                LOG.warn("save_directory(%s) failed: %s" % (config.GEN_ROOT, exc))
+            if not saved:
+                try:
+                    saved = bool(unreal.EditorLoadingAndSavingUtils.save_dirty_packages(False, True))
+                except Exception as exc:
+                    LOG.warn("save_dirty_packages failed: %s" % exc)
         LOG.info("assets saved" if saved else "saving reported no success (check the Content Browser)")
         if self.state is not None:
             scan.save_state(self.paths.state_path, self.state, LOG)
@@ -601,10 +781,14 @@ class Runner(object):
                      u" / If the game is running in Play (PIE), press F5 or Stop and Play again to load the new assets.")
         # Keep the start of this line unchanged: docs/KURULUM.md and the shell's
         # "assets missing" hint tell the owner to look for "Sunturn setup finished".
-        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors%s (%.0f s)" % (
+        named = ""
+        if self.sets is not None:
+            named = ", only the sets %s: %d imported, %d already in place" % (
+                ", ".join(self.sets), len(self.fresh["mesh"]), len(self.carried["mesh"]))
+        self.summary = "Sunturn setup finished: %d meshes, %d sounds, %d errors%s%s (%.0f s)" % (
             len(self.meshes), len(self.audio), len(self.errors),
             (", %d skeletal (%s)" % (len(self.bodies), ", ".join(sorted(self.bodies)))) if self.bodies else "",
-            max(0.0, _now() - self.started_at))
+            named, max(0.0, _now() - self.started_at))
         if self.errors:
             LOG.warn(self.summary + " (see %s)" % (self.paths.log_path if self.paths else "the log"))
         else:
@@ -637,17 +821,40 @@ def _running_in_editor():
         return True
 
 
+_SET_NAME_RE = re.compile(config.SET_NAME_PATTERN)
+
+
+def set_names(sets):
+    """(names, problem) for the sets argument: None -> (None, "") for the full run; a list of folder names of
+    SourceAssets/meshes (or one string of names separated by commas) -> (sorted unique names, ""); anything else
+    -> (None, what is wrong), and the run does not start."""
+    if sets is None:
+        return None, ""
+    if isinstance(sets, str):
+        sets = sets.split(",")
+    if not isinstance(sets, (list, tuple, set, frozenset)):
+        return None, "sets must be a list of folder names of SourceAssets/meshes, e.g. [\"combatfx\", \"props\"]"
+    names = sorted(set(str(s).strip() for s in sets if str(s).strip()))
+    if not names:
+        return None, "sets is empty: name at least one folder of SourceAssets/meshes (or leave sets out for a full run)"
+    bad = [n for n in names if not _SET_NAME_RE.match(n)]
+    if bad:
+        return None, "not a set folder name: %s (lowercase letters, digits and _, not starting with _)" % (
+            ", ".join(repr(b) for b in bad))
+    return tuple(names), ""
+
+
 RUNNER = Runner()
 
 
-def start(force=False):
+def start(force=False, sets=None):
     """Start the setup (returns at once; work happens on editor ticks)."""
-    return RUNNER.start(force)
+    return RUNNER.start(force, sets)
 
 
-def run_blocking(force=False):
+def run_blocking(force=False, sets=None):
     """The whole setup in one call (the commandlet path, no editor tick)."""
-    return RUNNER.run_blocking(force)
+    return RUNNER.run_blocking(force, sets)
 
 
 def status():

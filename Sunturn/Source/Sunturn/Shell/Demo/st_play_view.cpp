@@ -462,6 +462,39 @@ bool play_part_box(const st::CombatData& d, std::string_view asset, st::Vec3& lo
     return true;
 }
 
+std::int32_t play_dungeon_house(const PlayChapter& c, std::int32_t region) {
+    if (region < 0 || static_cast<std::size_t>(region) >= c.regions.size()) return -1;
+    const std::string& id = c.regions[static_cast<std::size_t>(region)].id;
+    for (std::size_t i = 0; i < c.seams.size(); ++i) {
+        if (!c.seams[i].dungeon.empty() && c.seams[i].dungeon == id) return static_cast<std::int32_t>(i);
+    }
+    return -1;
+}
+
+std::int32_t play_warm_columns(const FeelLab& lab, std::array<PlayColumn, play_max_columns>& out, std::int32_t& dropped) {
+    std::int32_t n = 0;
+    dropped = 0;
+    auto add = [&](const st::ArenaUpdraft& u, bool arena) {
+        if (n >= play_max_columns) {
+            ++dropped;
+            return;
+        }
+        out[static_cast<std::size_t>(n)].column = u;
+        out[static_cast<std::size_t>(n)].arena = arena;
+        ++n;
+    };
+    for (const st::ArenaUpdraft& u : lab.strip().play.updrafts) add(u, false);
+    const LabPlay& play = lab.play();
+    if (lab.combat() && play.begun()) {
+        const PlayRegionState& r = play.region_state(play.region());
+        const std::vector<st::ArenaDef>& arenas = play.chapter().arenas;
+        if (r.arena >= 0 && static_cast<std::size_t>(r.arena) < arenas.size() && st::keeper_fight_on(r.world.keeper)) {
+            for (const st::ArenaUpdraft& u : arenas[static_cast<std::size_t>(r.arena)].updrafts) add(u, true);
+        }
+    }
+    return n;
+}
+
 namespace view_detail {
 
 // The foes (5.6) as parts. Ids: slot x 8 + part.

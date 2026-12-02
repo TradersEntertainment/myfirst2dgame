@@ -582,6 +582,7 @@ private:
 	bool bForcedSeamFx = false;
 	bool bUpdraftWasIn = false;
 	bool bUpdraftWhispered = false;
+	bool bFeelColumnsDroppedLogged = false;   // a chapter with more warm columns than the shell shows: logged once
 	float FeelBellEchoTime = 0.0f;
 	FSunturnVecS FeelBellEchoPos;
 	bool bBellEchoWhispered = false;

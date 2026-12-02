@@ -593,23 +593,21 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 	}
 
 	// ---- 3. a region changed: into a memory dungeon through its house (the house stays parted), or back out ----
+	// (the house is the seam whose "dungeon" names the region, any of the chapter's: Kyoto's opens from its second)
 	if (R.region_to >= 0 && R.region_to != R.region_from)
 	{
 		const stdemo::PlayRegion& To = Play.region_def(R.region_to);
 		Cue(TEXT("sfx_cmn_door_wood"), 0.70f, To.seam.empty() ? 0.90f : 1.0f);
-		const std::vector<stdemo::PlaySeam>& Seams = FeelLab.strip().play.seams;
-		for (int32 I = 0; I < static_cast<int32>(Seams.size()) && I < FeelDioramas.Num(); ++I)
+		const int32 House = stdemo::play_dungeon_house(FeelLab.strip().play, R.region_to);
+		if (House >= 0 && House < FeelDioramas.Num() && !FeelDioramas[House].bOpen)
 		{
-			if (!To.seam.empty() && Seams[static_cast<std::size_t>(I)].id == To.seam && !FeelDioramas[I].bOpen)
-			{
-				FeelDioramas[I].bOpen = true;
-				FeelWhisperText = FeelDioramas[I].SecretWhisperTr;
-				FeelWhisperTextEn = FeelDioramas[I].SecretWhisperEn;
-				FeelWhisperMax = 6.2f;
-				FeelWhisperTimer = 6.2f;
-			}
+			FeelDioramas[House].bOpen = true;
+			FeelWhisperText = FeelDioramas[House].SecretWhisperTr;
+			FeelWhisperTextEn = FeelDioramas[House].SecretWhisperEn;
+			FeelWhisperMax = 6.2f;
+			FeelWhisperTimer = 6.2f;
 		}
-		UE_LOG(LogSunturn, Log, TEXT("combat: she is in region %d (%s)"), R.region_to, *CombatUtf8(To.id));
+		UE_LOG(LogSunturn, Log, TEXT("combat: she is in region %d (%s), through house %d"), R.region_to, *CombatUtf8(To.id), House);
 	}
 
 	// ---- 4. the Memory Bell's gifts, a bell rung too early, a charm found in a niche ----
@@ -625,6 +623,20 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 		Cue(TEXT("tun_bell_lokum_1"), 0.95f, 0.50f);
 		Cue(TEXT("sfx_prg_clockwork_ratchet"), 0.70f, 0.85f);
 		UE_LOG(LogSunturn, Log, TEXT("combat: the Memory Bell of region %d rang: ability %d, the gear changed"), R.bell_rung, Ability);
+		// ruling 21: the "n / 10 memories" count stays; the dungeon's bell is the memory of the house that opens it
+		// (the seam whose "dungeon" names the region, any house of the chapter), kept at once (never in a replay)
+		const int32 House = stdemo::play_dungeon_house(FeelLab.strip().play, R.bell_rung);
+		if (bLive && !bReplayStarted && !bReplayLoaded && House >= 0 && House < FeelDioramas.Num())
+		{
+			const uint32 MemBit = 1u << uint32(FMath::Clamp(FeelChapter - 1, 0, 4) * 2 + FMath::Min(House, 1));
+			FeelDioramas[House].bSanctuaryRung = true;
+			if ((CollectedMemoriesMask & MemBit) == 0u)
+			{
+				CollectedMemoriesMask |= MemBit;
+				SaveFeelProgress();
+				UE_LOG(LogSunturn, Log, TEXT("combat: house %d's memory kept (the dungeon's bell)"), House);
+			}
+		}
 	}
 	else if (R.bell_waits >= 0)
 	{

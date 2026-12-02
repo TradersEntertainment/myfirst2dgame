@@ -606,3 +606,118 @@ without `--data` with one digest (the three keeper scripts' "health went down" e
   after a while unused too. The five chapter files have no `"teach"` rows yet (the content pass: the format above).
 - The play check's remaining edges (above): the Prag guardian on its band's edge, the North's guardian beating the
   competent player once in 8, the Kapadokya guardian falling to the masher 3 times in 24 on the robustness seeds.
+
+---
+
+## Engineer C: the shell
+
+Owns: the brief's items 4 and 6 (the controller; `Shell/SunturnProbeCombat.cpp` new: the fight on the screen), the
+editor setup's routing and its safety, `Paketle.bat`'s guard for the creatures' parts, the PC brief
+(`docs/handoff/briefs/rework_pc_round1.md`), the shell-facing portable helpers (`Shell/Demo/st_play_view` additions,
+the lab's frame-merged report), their tests, this section and `integration__final.md`. Working copy
+`/home/user/wt/shell` (base `b9d5611`).
+
+**Sahip için (Türkçe):** Kabuk artık savaş bölümünü çiziyor: yaratıklar ve bekçiler parçalarından (parça yoksa gri
+kutu, asla parlayan küre değil), vuruşun beyaz-altın parlaması, sol üstte alevler ve enerji, altta bekçinin çubukları,
+yalnızca anın yardım satırları, demirci sayfası, ışığı sönünce perde. Tuşlar tasarımdaki gibi (F, R, Q, U, Shift,
+W yalnız yukarı). Editör kurulumu artık başka araçların yaptığı kayıtları düşürmüyor, taşımıyor, kartların 2K
+malzemesini değiştirmiyor; PC turu yalnızca yeni parçaları içe aktarıyor ve listenin yedeğiyle karşılaştırıyor.
+
+### Plan (2026-12-01, late evening)
+1. The portable seams the shell needs first, tested on Linux: the lab's report merged over a frame's steps (the shell
+   runs 1 - 4 steps a frame), the arena camera (ruling 20), the stand-in boxes of every asset the view emits.
+2. The controller of design 2 (item 4), its facts entry, the rumble page out of the pad and Shipping.
+3. `SunturnProbeCombat.cpp` (item 6) and its wiring in `SunturnProbeDemo.cpp`; the scenery's per-part material
+   instances (ruling 30); the gear's save; the sounds (ruling 32) and the glyphs (ruling 36) with `uht_lint` checks and
+   self-test cases.
+4. The editor setup (`_` folders skipped, the foes' emissive add), `use_enemies.py --check` in `Paketle.bat`.
+5. The seven stills' switch, the records' steps for them, the PC brief; the mock compile and its self-test; the reports.
+
+### Log
+- **Frame report** (`st_play.h` `play_report_merge`, `FeelLab::play_frame_report / play_frame_events`): flags OR'd over
+  the frame's world steps, the last interact / forge action / room, the first `region_from`, the last `region_to`,
+  `bell_rung`, `bell_waits`, `charm_found`; the events of every world step. Test `frame_report` (`test_play.cpp`).
+- **Arena camera** (`st_feel_lab.cpp` `step_camera`): 19 m on the street, 21.0 m while `out().arena_on` (eased in 0.6 s,
+  out 1.0 s), the arena's middle framed (or her, clamped inside it). Test `shell_view` (`test_combat_lab.cpp`): 19 m,
+  20.95 - 21.05 m in the keeper's and the guardian's fights, the arena framed in every frame, back to 19 m.
+- **Stand-ins** (`play_part_box`): a box for every asset the view emits (the creatures' from the parts specs, the
+  props' and solid projectiles' from their sidecars, keeper n by its height); false for the three light effects.
+- **Controller** (`SunturnPlayerController.cpp`, `SunturnFrame.h`): W up only; Space / pad A jump; F / Y focus; R / B
+  wave; Q / LT Lokum; U the forge; Left Shift / RB dash; E / V / D-pad up the hands; Tab / View the book; Esc / Menu
+  pause; pad B back; Enter confirm; T the rumble page only `#if !UE_BUILD_SHIPPING` and only from the keyboard.
+  `EKeys::U` added to `docs/ue_api_facts.json` (KNOWN, unverified).
+- **`SunturnProbeCombat.cpp`**: the view's parts as dynamics by asset id (a missing mesh: a grey `shape_cube` of its
+  stand-in box, logged once; a missing light effect not drawn), glows and lights; the HUD of ruling 22; E's and U's
+  pills; the help strip (at most four lines, small, bottom right) and the pause screen's full list; the forge's page
+  (the menus' pattern, Turkish first); the curtain (ruling 34); sounds mapped onto kept ones; the gear loaded from and
+  saved to `Saved/SunturnProgress.json` (temp file + rename, never in a replay).
+- **Scenery** (`SunturnScenery.cpp` `ApplyPartLook`): one dynamic material instance per slot, `EmissiveFactor` (the
+  flash white-gold, the tint), `EmissiveStrength` 1, `BaseColorFactor`; logged once per asset (`part look: ...`).
+- **`SunturnProbeDemo.cpp`**: the lab's new inputs; screens stop the fight (`set_screen`, ruling 23); keys a screen
+  used never reach the lab (`bScreenUsedKeys`); the pause screen's "SON FENERE DÖN"; the forge owns its keys; the gate
+  from `gate_point`; the seam houses and the townsperson from the data; Lokum's v1.0 walk skipped in combat; retired
+  sounds and the music beds unwired; the header of ruling 22.
+- **Checks in the mock compile:** `uht_lint` "retired-sound" (a retired id from `audio_manifest.json` wired in the
+  shell) and "glyph" (a player string outside the Turkish / English letters and `· — … “ ”`); self-test cases for both.
+- **Setup:** `_` / `.` folders never entered (the phase 1 round's bogus `model`); the foes' emissive add at import
+  (`cards._foe_emissive_add`); `use_enemies.py --check` (17 parts, exit 0 / 2 / 1, Turkish lines) run by `Paketle.bat`.
+- **Stills:** `-SunturnReplayStills=<step>:<name>,...` (non-shipping) and the steps found by replaying the records:
+  chapter I 812 (the wide jump), 7412 (the dungeon), 12896 (the boss); foes 1300; forge 120; Lokum 1302.
+- `Content/Sunturn/Data/chapter1_replay.txt`: a byte copy of `native/demo/chapter1_record.txt` the shell can replay
+  (`-SunturnProbeFile=probe_feel`); the Makefile checks the copy in every configuration.
+
+### The director's findings of 2 December and what caused each (fixed in the setup)
+- **The townspeople dropped:** `runner._phase_discover` built the manifest only from the scan's files; the townspeople
+  are dot-files the scan skips (their own tool imports them into `Gen/TripoNpcs`), so their entries fell out as
+  "source file removed". Now every previous entry with no source in the scan is kept (intermediate manifests too).
+- **Hero / diorama / kit / creature ids moved into `Gen/Meshes`:** the destination came only from the source's set
+  folder (`config.mesh_root_for`), and every set without a root of its own goes to `Gen/Meshes`; the other tools' ids
+  had no import-state record (imported as "new") or a record of an earlier run's stand-in import (rebuilt from it).
+  Now an id whose previous entry names an existing asset in a cooked folder other than the setup's own for it is
+  neither imported nor moved (`config.is_cooked_path`, `runner._held_elsewhere`), force included.
+- **The bogus `model`:** the scan walked into `tripo_enemies/_raw` (fixed before: `_` / `.` folders are never entered).
+- **The 17 chapter cards' 2K materials replaced:** the cards had no import-state record (another tool imported them),
+  so the run imported them as new; an import empties the card's folder (`MeshJob.prepare`) and the glTF importer puts
+  its `emit_card` with the GLB's own (1376 px) picture back. The 2K `MI_<id>_Card` is made by `cards.use_unlit_cards`
+  (parent `M_Sunturn_Card`, its `Picture` the card's texture) or by the PC's own script. Now a card that has an
+  `MI_<id>_Card` (under `Gen/Backdrops`, or on its mesh wherever it lives) is never imported again
+  (`runner._held_cards`, `cards.own_card_material`).
+- **The targeted mode:** `run_blocking(sets=[...])` / `run(sets=...)` scans only `SourceAssets/meshes/<set>/`, merges
+  the entries, builds no enhancement material, saves only the imported folders, keeps every earlier `errors` line not
+  about its sets. `tools/manifest_guard.py` is the PC's own check against the copy taken before.
+- Tests (`pipeline/tests/test_setup.py`, 96 -> 115): `NeverDropOrMoveTests` (6), `CardMaterialTests` (3),
+  `NamedSetsTests` (5), `ManifestGuardTests` (5); each rule's removal (8 mutations) turns at least one red.
+
+### The director's two shell items after content stage 2a
+- **The dungeon's house from the data:** `stdemo::play_dungeon_house(chapter, region)` (the seam whose `dungeon` names
+  the region); the shell parts that house as she goes in, counts the dungeon's Memory Bell as that house's memory
+  (ruling 21: "n / 10" stays; saved at once, never in a replay) and draws it as the dungeon's door (no small room's bell
+  or relic); `-SunturnEnterDiorama` picks the first house that is not a door. Test `shell_houses_and_columns`: the combat
+  lab's dungeon record replayed byte for byte with its two houses swapped enters through house 1.
+- **Every warm column:** `stdemo::play_warm_columns(lab, ...)` (every chapter column, then her region's arena's while its
+  fight is on, as the lab steps them); `SunturnProbeSeams.cpp` shows each one's embers, heat glow and warm light (placed
+  from its top; v1.0's gully column keeps its picture) and the gust and whisper for any of them. Test: the keeper record
+  with one far chapter column and two in the keeper's arena: 3 during the fight, 1 outside, the record byte for byte.
+
+### Checks (2026-12-02, `nice -n 10`, at most 2 jobs, builds in my scratch folder)
+| check | result |
+|---|---|
+| `make -C native/demo test` (gcc17 gcc20 clang17 clang20 asan) | see `integration__final.md` (last run) |
+| `native/mock_compile.sh` | all passed; `uht_lint` 0 errors, 11 warnings (none new) |
+| `native/mock_compile.sh --selftest` | 107 / 107 injected errors caught |
+| `pipeline/tests/test_setup.py` | 115 tests OK |
+| `native/lint_core.py` | 96 files, 0 findings |
+
+### For the content pass
+- Ruling 36 in the data: the curly apostrophe U+2019 is in `probe_chapter2..5.json` (seams, the townsperson,
+  subtitles), `probe_feel.json` `chapter_subtitle_en` and `probe_combat_lab.json` `seams[0].title`: write a plain `'`.
+- A dungeon may open from any house (`seams[].dungeon`); the shell draws that house as its door and the other as the
+  small room. Arena columns (`combat.arena.updrafts`) are shown while the arena's fight is on.
+
+### What is left or weak (engineer C)
+- **Nothing of the shell has been compiled by Unreal.** It passes the mock compile against the stubs generated from the
+  facts; `EKeys::U`, the per-part material instances' parameter names and the emissive add's `EmissiveTexture` are
+  unverified until PC round 1.
+- The help strip, the forge's page and the HUD were laid out on the virtual 1920 x 1080 canvas by numbers, never seen.
+- Sounds: every combat cue borrows a kept sound; steps, landings, the crow, a bell's theme, a crate, the keeper's
+  toll and the music have none of their own (`GAP_PLAN.md`).

@@ -145,21 +145,26 @@ if exist "%STAGE%\" rmdir /s /q "%STAGE%"
 
 rem ---- 1b. guard (v1.0): the generated pieces the game loads by path must point at their own meshes - the ten
 rem  hero-building halves (tripo_diorama) and the five townspeople (tripo_npcs). A normal editor start (without
-rem  SUNTURN_SETUP_DISABLE=1) can repoint or drop them, and a package made then shows stand-ins or nobody. Both
-rem  checks only read; a failure stops here and names the fix.
+rem  SUNTURN_SETUP_DISABLE=1) can repoint or drop them, and a package made then shows stand-ins or nobody. The rework
+rem  (2026-12-01): the four combat creatures' parts too (tripo_enemies\_tools\use_enemies.py: the moth, the beetle,
+rem  the crow and 05:17 Golge Bekcisi split into Gen\Foes; missing, the game draws grey stand-in boxes). The checks
+rem  only read; a failure stops here and names the fix.
 if not defined PY goto guards_done
 "%PY%" -I "%~dp0SourceAssets\meshes\tripo_diorama\_tools\use_hero_buildings.py" --check >> "%LOG_FILE%" 2>&1
 if errorlevel 1 goto guard_failed
 "%PY%" -I "%~dp0SourceAssets\meshes\tripo_npcs\_tools\use_npcs.py" --check >> "%LOG_FILE%" 2>&1
 if errorlevel 1 goto guard_failed
->> "%LOG_FILE%" echo guard: hero buildings and townspeople are in gen_manifest.json
+"%PY%" -I "%~dp0SourceAssets\meshes\tripo_enemies\_tools\use_enemies.py" --check >> "%LOG_FILE%" 2>&1
+if errorlevel 1 goto guard_failed
+>> "%LOG_FILE%" echo guard: hero buildings, townspeople and the combat creatures' parts are in gen_manifest.json
 goto guards_done
 :guard_failed
-echo  HATA: Kahraman binalar ya da kasabalilar oyunun listesinde yerinde degil (ayrinti gunlukte).
-echo  ERROR: the hero buildings or the townspeople are not in the game's manifest (details in the log).
+echo  HATA: Kahraman binalar, kasabalilar ya da yaratik parcalari oyunun listesinde yerinde degil (ayrinti gunlukte).
+echo  ERROR: the hero buildings, the townspeople or the creatures' parts are not in the game's manifest (details in the log).
 echo  Duzeltmek icin / to fix, then package again:
 echo    "%PY%" -I "%~dp0SourceAssets\meshes\tripo_diorama\_tools\use_hero_buildings.py"
 echo    "%PY%" -I "%~dp0SourceAssets\meshes\tripo_npcs\_tools\use_npcs.py"
+echo    yaratik parcalari / the creatures' parts: docs\handoff\briefs\rework_pc_round1.md (split, then the editor setup once)
 >> "%LOG_FILE%" echo ERROR guard: a generated piece is not in gen_manifest.json (see the check lines above)
 set "RESULT=guard"
 goto failure

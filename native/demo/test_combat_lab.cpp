@@ -1589,12 +1589,151 @@ void test_shell_view(Suite& s) {
     }
     s.expect(parts_seen > 0 && missing_box == 0, "every part has its stand-in box, the three light effects none (" + st::fmt_int(parts_seen) +
                                                      " parts; first wrong: " + (first_missing.empty() ? std::string("-") : first_missing) + ")");
-    s.expect(street_most > 18.9f && street_most < 19.1f, "the street camera at 19 m (" + f1(street_most) + ")");
+    s.expect(street_most > 18.9f && street_most < 19.1f, "the street camera at 19 m (" + f1(static_cast<double>(street_most)) + ")");
     s.expect(arena_frames > 0 && arena_least > 20.95f && arena_most < 21.05f,
-             "in a fight the arena camera at 21 m (" + f1(arena_least) + " - " + f1(arena_most) + ", " + st::fmt_int(arena_frames) + " frames)");
+             "in a fight the arena camera at 21 m (" + f1(static_cast<double>(arena_least)) + " - " + f1(static_cast<double>(arena_most)) + ", " + st::fmt_int(arena_frames) + " frames)");
     s.expect(framed_bad == 0, "the arena framed: its middle or her look inside it (" + st::fmt_int(framed_bad) + " frames off)");
-    s.expect(after_dist > 18.9f && after_dist < 19.1f, "back to 19 m after the fight (" + f1(after_dist) + ")");
+    s.expect(after_dist > 18.9f && after_dist < 19.1f, "back to 19 m after the fight (" + f1(static_cast<double>(after_dist)) + ")");
     s.expect(report_bad == 0, "a replay's frame report and events are its step's own (" + st::fmt_int(report_bad) + " differ)");
+}
+
+// ---- engineer C, the director after content stage 2a: the house that opens a dungeon comes from the data (Kyoto's
+// opens from its second house), and the warm columns the shell shimmers over are every column that lifts her (the
+// chapter's and, while its fight is on, the arena's: Kizil Ruzgar has two) ----
+
+// A committed record replayed on the combat lab's chapter changed by `change` (the strip's probe hash is the file's, so
+// the record still begins; a change that never touches her keeps the replay byte for byte). The record r is the caller's:
+// the replay reads it to the end.
+template <typename Change>
+bool replay_changed(const char* name, Change change, FeelLab& lab, stdemo::FeelReplay& rp, stdemo::FeelRecord& r, std::string& why) {
+    std::string text;
+    stdemo::ReplayError err;
+    if (!read_file(g_data_dir + "/combat_lab_" + std::string(name) + "_replay.txt", text) || !stdemo::parse_feel_record(text, r, err)) {
+        why = std::string("the committed ") + name + " record does not read";
+        return false;
+    }
+    stdemo::Strip strip;
+    stdemo::LabCameraParams cam;
+    std::vector<std::string> m;
+    if (!load_chapter(strip, cam, m)) {
+        why = "the combat lab's probe does not read";
+        return false;
+    }
+    change(strip);
+    lab.init(strip, st::feel_defaults(), "");
+    lab.set_camera_params(cam);
+    return rp.begin(r, lab, 0.0f, why);
+}
+
+void test_shell_houses_and_columns(Suite& s) {
+    // the house: the combat lab's dungeon opens from its first house; with the two houses' order swapped, from its second
+    std::int32_t houses[2] = {-9, -9};
+    std::int32_t street_house[2] = {-9, -9};
+    for (std::int32_t swapped = 0; swapped < 2; ++swapped) {
+        FeelLab lab;
+        stdemo::FeelReplay rp;
+        stdemo::FeelRecord record;
+        std::string why;
+        auto swap_houses = [swapped](stdemo::Strip& strip) {
+            if (swapped == 1 && strip.play.seams.size() == 2) std::swap(strip.play.seams[0], strip.play.seams[1]);
+        };
+        if (!replay_changed("dungeon", swap_houses, lab, rp, record, why)) {
+            s.expect(false, "the dungeon record begins on its chapter: " + why);
+            continue;
+        }
+        while (!rp.finished()) {
+            rp.step(lab, nullptr);
+            const stdemo::PlayStepReport& rep = lab.play_frame_report();
+            if (rep.region_to > 0 && rep.region_to != rep.region_from && houses[swapped] == -9) {
+                houses[swapped] = stdemo::play_dungeon_house(lab.strip().play, rep.region_to);
+            }
+        }
+        street_house[swapped] = stdemo::play_dungeon_house(lab.strip().play, 0);
+        s.expect(rp.finish(lab) && rp.marks_bad() == 0 && rp.event_mismatches() == 0 && stdemo::lab_digest(lab) == record.final_digest,
+                 std::string("the dungeon record replays byte for byte") + (swapped == 1 ? " with its houses swapped" : ""));
+    }
+    s.expect(houses[0] == 0 && houses[1] == 1, "the dungeon's house is the seam that names it: the first house, then the second "
+                                                "with the order swapped (" + st::fmt_int(houses[0]) + ", " + st::fmt_int(houses[1]) + ")");
+    s.expect(street_house[0] == -1 && street_house[1] == -1, "no house opens the street");
+    stdemo::PlayChapter none;
+    s.expect(stdemo::play_dungeon_house(none, 0) == -1 && stdemo::play_dungeon_house(none, -1) == -1, "a region out of range: no house");
+
+    // the columns: one of the chapter's and two in the keeper's arena, far from anything she does (the record stays its own)
+    FeelLab lab;
+    stdemo::FeelReplay rp;
+    stdemo::FeelRecord record;
+    std::string why;
+    auto add_columns = [](stdemo::Strip& strip) {
+        st::ArenaUpdraft c;
+        c.x0 = -500.0f;
+        c.x1 = -497.0f;
+        c.top_y = 2.9f;
+        strip.play.updrafts.push_back(c);
+        for (st::ArenaDef& a : strip.play.arenas) {
+            if (a.keeper.empty()) continue;
+            c.x0 = -480.0f;
+            c.x1 = -478.0f;
+            a.updrafts.push_back(c);
+            c.x0 = -470.0f;
+            c.x1 = -468.0f;
+            a.updrafts.push_back(c);
+        }
+    };
+    std::int32_t outside_most = 0;
+    std::int32_t fight_least = 99;
+    std::int32_t fight_steps = 0;
+    std::int32_t arena_flags_bad = 0;
+    std::int32_t dropped_any = 0;
+    if (!replay_changed("keeper", add_columns, lab, rp, record, why)) {
+        s.expect(false, "the keeper record begins on its chapter with the columns: " + why);
+        return;
+    }
+    std::array<stdemo::PlayColumn, stdemo::play_max_columns> cols;
+    while (!rp.finished()) {
+        rp.step(lab, nullptr);
+        std::int32_t dropped = 0;
+        const std::int32_t n = stdemo::play_warm_columns(lab, cols, dropped);
+        dropped_any += dropped;
+        const stdemo::PlayRegionState& r = lab.play().region_state(lab.play().region());
+        const bool fight = r.arena >= 0 && st::keeper_fight_on(r.world.keeper);
+        if (fight) {
+            ++fight_steps;
+            fight_least = st::min_of(fight_least, n);
+        } else {
+            outside_most = st::max_of(outside_most, n);
+        }
+        for (std::int32_t i = 0; i < n; ++i) {
+            const stdemo::PlayColumn& c = cols[static_cast<std::size_t>(i)];
+            const bool want_arena = c.column.x0 > -490.0f;
+            if (c.arena != want_arena || (i == 0 && c.column.x0 != -500.0f)) ++arena_flags_bad;
+        }
+    }
+    s.expect(rp.finish(lab) && rp.marks_bad() == 0 && rp.event_mismatches() == 0 && stdemo::lab_digest(lab) == record.final_digest,
+             "the keeper record replays byte for byte with the far columns");
+    s.expect(fight_steps > 0 && fight_least == 3, "in the keeper's fight: the chapter's column and the arena's two (" +
+                                                      st::fmt_int(fight_least) + " over " + st::fmt_int(fight_steps) + " steps)");
+    s.expect(outside_most == 1, "outside the fight: the chapter's column alone (" + st::fmt_int(outside_most) + ")");
+    s.expect(arena_flags_bad == 0 && dropped_any == 0, "each column marked as the arena's or the chapter's, the chapter's first, none dropped");
+    // past the cap: counted, never silent
+    stdemo::Strip many;
+    FeelLab big;
+    {
+        stdemo::LabCameraParams cam;
+        std::vector<std::string> m;
+        load_chapter(many, cam, m);
+        for (std::int32_t i = 0; i < stdemo::play_max_columns + 3; ++i) {
+            st::ArenaUpdraft c;
+            c.x0 = -900.0f + 4.0f * static_cast<float>(i);
+            c.x1 = c.x0 + 2.0f;
+            c.top_y = 2.0f;
+            many.play.updrafts.push_back(c);
+        }
+        big.init(many, st::feel_defaults(), "");
+        big.set_camera_params(cam);
+    }
+    std::int32_t dropped = 0;
+    const std::int32_t n = stdemo::play_warm_columns(big, cols, dropped);
+    s.expect(n == stdemo::play_max_columns && dropped == 3, "eleven columns: eight written, three counted as dropped");
 }
 
 // ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
@@ -1777,6 +1916,7 @@ int main(int argc, char** argv) {
         {"view_fights", test_view_fights},
         {"help_moments", test_help_moments},
         {"shell_view", test_shell_view},
+        {"shell_houses_and_columns", test_shell_houses_and_columns},
     };
     Suite s;
     std::int32_t run_count = 0;

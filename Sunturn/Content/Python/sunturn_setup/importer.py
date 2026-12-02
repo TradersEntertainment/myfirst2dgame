@@ -407,7 +407,7 @@ class MeshJob(_Job):
 
     def __init__(self, src):
         _Job.__init__(self, src)
-        self.dest = "%s/%s" % (config.mesh_root_for(src.category), src.id)   # pass K: cards in Backdrops; stage 2: the kit in Kit
+        self.dest = config.mesh_folder(src.category, src.id)   # pass K: cards in Backdrops; stage 2: the kit in Kit
         self.before = set()
         self.replace_mode = False
 

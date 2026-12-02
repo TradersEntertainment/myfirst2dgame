@@ -103,9 +103,35 @@ def mesh_root_for(category):
     return MESH_ROOT
 
 
+def mesh_folder(category, asset_id):
+    """The setup's own folder for one mesh: <root of its set>/<asset id>/ (what an import empties and fills)."""
+    return "%s/%s" % (mesh_root_for(category), asset_id)
+
+
 def mesh_roots():
     """Every content root a mesh may be imported into (MESH_ROOT first)."""
     return (MESH_ROOT,) + tuple(root for _sets, root in SET_ROOTS)
+
+
+# The folders under GEN_ROOT that the packaged game never cooks (Config/DefaultGame.ini: GEN_ROOT is in
+# DirectoriesToAlwaysCook, these two in DirectoriesToNeverCook). A manifest entry anywhere else under GEN_ROOT has a
+# cooked home, and the setup never moves such an id into a folder of its own (runner, "kept where they are"): the PC's
+# phase 1 round (2026-12-02) saw a full run move the hand-imported hero buildings, rooms, kits and creatures from
+# Gen/TripoDiorama, Gen/Kit and Gen/TripoEnemies into Gen/Meshes, which the game's package never carries.
+NEVER_COOKED_ROOTS = (MESH_ROOT, GEN_ROOT + "/Exp")
+
+
+def is_cooked_path(object_path):
+    """True for an asset under GEN_ROOT outside NEVER_COOKED_ROOTS (the packaged game carries it)."""
+    path = str(object_path or "")
+    return path.startswith(GEN_ROOT + "/") and not any(path.startswith(r + "/") for r in NEVER_COOKED_ROOTS)
+
+
+# A run of named sets (sunturn_setup.run_blocking(sets=["combatfx", "props", "foes", "kit"])): only the folders
+# SourceAssets/meshes/<set>/ are scanned and imported, and their entries are merged into the existing manifest; every
+# other entry, the sounds, the bodies, the enhancement materials and every other asset stay as they are. A set name is
+# a folder name of lowercase letters, digits and "_", not starting with "_" (such folders are never scanned).
+SET_NAME_PATTERN = r"^[a-z0-9][a-z0-9_]*$"
 
 
 # --- Source file types -------------------------------------------------------
