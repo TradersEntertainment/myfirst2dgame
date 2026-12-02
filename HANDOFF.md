@@ -922,6 +922,15 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Update 2 Dec, 01:45 UTC:** the cloud machine restarted twice (00:15 and 01:40 UTC); each time the files survived,
+    the director committed every working copy and resumed the stopped agents with SendMessage (they keep their
+    context). Integration C is done and was reviewed (Unreal side: no compile blocker found; two round blockers, three
+    majors; `integration__final.md`). **Running:** the repair (`/home/user/wt/repair`, from `d4c278f` = C merged with
+    chapters II-III; it also fixes the gate, which skips the audio manifest the new retired-sound check needs) and
+    content stage 2b (`/home/user/wt/content`). Neither C's merge nor the repair is on the branch yet: they go in
+    together when the repair's gate is green. Snapshots every 20 minutes (`pass_Repair_wip.patch`,
+    `pass_Content_wip.patch`). **If the machine restarts:** commit each `/home/user/wt/*` copy, snapshot, then resume
+    the agents; never push a local merge before its gate (the snapshot script refuses to).
   - **Update 2 Dec, 00:15 UTC:** content stage 2a (chapters II and III with their dungeons) is MERGED (`e51fe23`, gate
     green). The PC's phase 1 round is done (installed `0.1.0+27e869c`; her ~140 px of 900; its report waits on the PC for
     the owner's "Evet, push et"; `DIRECTOR_NOTES.md` §72: the setup breaks the manifest and the 2K cards, C fixes it).
