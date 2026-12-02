@@ -362,7 +362,8 @@ class World:
         self.seg_set = set((self.ax[i], self.ay[i], self.bx[i], self.by[i], int(self.kind[i])) for i in range(self.n))
         self.voids = [(v['min'], v['max']) for v in col.get('voids', [])]
         self.hazards = [(h['min'], h['max'], h['id']) for h in cb.get('hazards', [])]
-        self.bulbs = [(b['at'], b.get('radius', 0.3), b['id']) for b in cb.get('bulbs', [])]
+        # stage 2b: a "needs it" proof may take the pogo's bulbs away ("bulbs": false: the chain is the way)
+        self.bulbs = [(b['at'], b.get('radius', 0.3), b['id']) for b in cb.get('bulbs', [])] if state.get('bulbs', True) else []
         self.ember = bool(state.get('ember'))
         self._pieces()
 
@@ -1038,7 +1039,8 @@ def shut_without(root, feel, combat, sh):
     state = {'doors_open': set(st.get('doors_open', [])), 'plates': set(st.get('plates', [])),
              'platforms': bool(st.get('platforms', True)), 'bridge': bool(st.get('bridge', False)),
              'ember': 'ember_dash' in st.get('abilities', []), 'abilities': set(st.get('abilities', [])),
-             'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True))}
+             'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True)),
+             'bulbs': bool(st.get('bulbs', True))}
     w = World(root, mv, state)
     a = w.node_at(sh['from'][0], sh['from'][1])
     b = w.node_at(sh['to'][0], sh['to'][1])
@@ -1050,7 +1052,8 @@ def shut_without(root, feel, combat, sh):
     if b in seen:
         return False, 'the optimistic model gets there without it: %s' % route_text(seen, b)
     what = ', '.join(k for k, v in (('no warm column', not state['columns']), ('no Time Bridge', not state['bridge']),
-                                    ('no moving platform', not state['platforms']), ('no plate held', not state['plates'])) if v)
+                                    ('no moving platform', not state['platforms']), ('no plate held', not state['plates']),
+                                    ('no pogo bulb', not state['bulbs'])) if v)
     return True, 'nothing gets there (optimistic: jump %.2f, double %.2f incl. the mantle, dash %.2f m, the springboard; %s; owned: %s)' % (
         mv.jump_apex, mv.double_apex, mv.dash_len, what or 'the world after the bell', ', '.join(sorted(state['abilities'])) or 'none')
 

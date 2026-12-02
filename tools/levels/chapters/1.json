@@ -15,6 +15,16 @@
     "behind": [{"asset": "pk_ege_parapet", "z": 1.16}, {"asset": "pk_ege_planter", "z": 1.08}, {"asset": "pk_ege_planter", "z": 1.1}],
     "behind_step": 4.4
   },
+  "vocab": {
+    "dg_back": "the memory workshop's back wall: shelves, clock faces, gear trains in dark gold (generated)",
+    "dg_boards": "the workshop's floor boards (generated)",
+    "dg_ceiling": "the workshop's ceiling beams with the lamps hanging from them (generated)",
+    "dg_end": "the workshop's end wall (generated)",
+    "dg_gallery": "the workshop's loft or a shelf in dark gold (generated)",
+    "dg_gears": "a clock on the workshop's wall: its face, its gear train (generated)",
+    "dg_partition": "the workshop's partition over the plate door (generated)",
+    "exit": "the workshop's door back to the street (generated)"
+  },
   "backdrop": [
     {"asset": "bkd_ch1_far", "x": 65.0, "y": -30.0, "z": 78.0, "width": 160.0, "height": 90.0, "nits": 0.94},
     {"asset": "bkd_ch1_west", "x": 33.0, "y": -6.9, "z": 17.8, "width": 32.0, "height": 18.0, "nits": 0.94},
@@ -24,6 +34,12 @@
   "combat": {"seed": 11, "view_half": 7.5, "lokum_hour": "18:30",
              "teach": [{"verb": "parry", "x": [11.0, 29.0]}, {"verb": "dash", "x": [29.0, 38.0]}, {"verb": "parry", "x": [80.0, 89.0]},
                        {"verb": "dash", "x": [89.0, 100.0]}, {"verb": "parry", "x": [150.0, 168.0]}]},
+  "shut": [
+    {"label": "the workshop's high shelves without the great movement", "from": [304.6, 3.6], "to": [311.6, 8.8],
+     "state": {"doors_open": ["workshop_door"], "plates": ["workshop_plate"], "platforms": false}, "window": [295.0, 330.0]},
+    {"label": "the workshop's loft without the work lamps (the pogo chain)", "from": [315.0, 9.6], "to": [326.0, 10.4],
+     "state": {"doors_open": ["workshop_door"], "plates": ["workshop_plate"], "bulbs": false}, "window": [300.0, 345.0]}
+  ],
   "street": {
     "x0": 0.0,
     "modules": [
@@ -107,25 +123,210 @@
   "dungeon": {
     "id": "dungeon_1", "seam": "seam_1", "x0": 280.0, "length": 65.0,
     "modules": [
-      {"type": "dungeon_hall", "name": "hall_a", "length": 65.0, "a_x1": 24.0, "base_top": 9.55, "entry": 3.0, "ceiling_y": 14.5,
-       "wall_gears": [[6.0, 3.2, 1.6], [13.0, 7.6, 2.6], [21.0, 2.6, 1.2], [27.5, 12.0, 1.8], [34.0, 12.4, 2.2], [41.0, 12.0, 1.6],
-                      [47.5, 12.6, 1.4], [53.0, 12.2, 2.0], [59.5, 12.4, 1.6], [64.0, 13.0, 1.2], [2.5, 11.5, 2.0], [18.5, 12.6, 1.5]],
-       "lamp": {"id": "dg_lamp_1", "at": 5.0},
-       "plate": [7.0, 8.0], "door": 10.0, "door_h": 3.0, "door_wall_top": 4.55, "send_off": 1.8,
-       "fight": {"beetle": {"at": 14.5, "patrol": [12.0, 17.0]}, "moths": [[13.0, 2.6], [16.5, 2.4]]},
-       "crates": [[11.6, 3], [21.6, 4], [17.2, 4]],
-       "gears": {"ledge": [17.4, 19.0, 1.9], "lift": {"at": 20.0, "low": 1.9, "high": 5.0, "period": 300, "phase": 0}}},
-      {"type": "dungeon_gallery", "name": "gallery_b", "length": 65.0, "by": 5.0, "cy": 10.0,
-       "by_gear": [18.0, 19.6], "hole": [8.0, 18.0], "bulbs": 4, "bulb_y": 1.4, "west": [0.0, 8.0],
-       "climb": [[0.3, 2.2, 7.0]],
-       "crates": [[6.6, 3]]},
-      {"type": "dungeon_crown", "name": "crown_c", "length": 65.0, "cy": 10.0, "floor": [4.15, 65.0],
-       "entry_ledge": [0.0, 4.15],
-       "fight": {"elder": [10.0, 2.6], "moth": [15.0, 2.2]},
-       "lamp": {"id": "dg_lamp_2", "at": 21.5},
-       "guardian": {"keeper": "muhafiz_saatli", "gates": [26.0, 44.0], "enter": 28.5, "home": 38.0},
-       "bell": {"at": 48.0, "y": 1.6, "reach": 1.5, "reach_up": 3.0}, "ability": "ember_dash", "bell_cores": 1, "bridge_id": "time_bridge",
-       "door": 54.0, "niche": {"at": 61.0, "loot": 20}, "crates": [[50.5, 4], [57.5, 5], [19.0, 3]]}
+      {
+        "type": "dungeon_room",
+        "name": "workshop",
+        "length": 65.0,
+        "ceiling_y": 15.0,
+        "floor_y": 0.0,
+        "entry": [2.6, 0.0],
+        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 0.0]},
+        "floors": [
+          {
+            "x": [0.0, 12.0],
+            "y": 0.0,
+            "slab": 0.4,
+            "what": "workshop the floor by the door",
+            "storey": 1,
+            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
+          },
+          {
+            "x": [15.0, 17.0],
+            "y": 0.0,
+            "slab": 0.4,
+            "what": "workshop the floor between the benches",
+            "storey": 1,
+            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
+          },
+          {
+            "x": [19.4, 65.0],
+            "y": 0.0,
+            "slab": 0.4,
+            "what": "workshop the floor",
+            "storey": 1,
+            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
+          },
+          {
+            "x": [44.0, 65.0],
+            "y": 10.4,
+            "under": true,
+            "what": "workshop the loft",
+            "storey": 3,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          }
+        ],
+        "blocks": [
+          {
+            "x": [12.0, 15.0],
+            "y": [0.0, 1.0],
+            "what": "workshop the workbench",
+            "storey": 1,
+            "sd": {
+              "needs": "grandfather's workbench: the vice, the lamp, the clocks waiting to be mended (generated)",
+              "tint": "dungeon_floor",
+              "z": [-0.4, 1.0]
+            }
+          },
+          {
+            "x": [17.0, 19.4],
+            "y": [0.0, 1.0],
+            "what": "workshop the lathe bench",
+            "storey": 1,
+            "sd": {"needs": "the watchmaker's lathe on its bench (generated)", "tint": "dungeon_floor", "z": [-0.4, 1.0]}
+          }
+        ],
+        "ledges": [
+          {
+            "x": [20.6, 23.0],
+            "y": 2.4,
+            "what": "workshop a low shelf",
+            "storey": 1.5,
+            "sd": {
+              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
+              "tint": "dungeon_gallery"
+            }
+          },
+          {
+            "x": [23.6, 25.6],
+            "y": 3.6,
+            "what": "workshop the second shelf",
+            "storey": 1.5,
+            "sd": {
+              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
+              "tint": "dungeon_gallery"
+            }
+          },
+          {
+            "x": [30.0, 33.4],
+            "y": 8.8,
+            "what": "workshop the high shelf",
+            "storey": 2.5,
+            "sd": {
+              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
+              "tint": "dungeon_gallery"
+            }
+          },
+          {
+            "x": [33.8, 36.4],
+            "y": 9.6,
+            "what": "workshop the top shelf",
+            "storey": 2.5,
+            "sd": {
+              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
+              "tint": "dungeon_gallery"
+            }
+          }
+        ],
+        "plates": [
+          {
+            "id": "plate",
+            "x": [6.4, 7.4],
+            "y": 0.0,
+            "holds": [
+              {"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 5.0, "sd": {"needs": "dg_partition", "tint": "dungeon_wall"}}}
+            ]
+          }
+        ],
+        "platforms": [
+          {
+            "id": "movement",
+            "path": "circle",
+            "centre": [28.4, 6.2],
+            "r": 2.6,
+            "period": 720,
+            "phase": 0,
+            "start_deg": -90.0,
+            "storey": 2,
+            "note": [28.4, 9.6, "the great movement's wheel"]
+          }
+        ],
+        "bulbs": [[38.0, 11.0], [39.8, 11.0], [41.6, 11.0]],
+        "bulb_note": [39.8, 12.2, "the hanging work lamps (3 bulbs)"],
+        "ground_lamps": [{"id": "dg_lamp_2", "at": [44.8, 10.4]}],
+        "arena": {
+          "role": "guardian",
+          "keeper": "muhafiz_saatli",
+          "gates": [45.8, 60.4],
+          "y": 10.4,
+          "enter": 48.0,
+          "home": 53.6
+        },
+        "memory_bell": {
+          "at": [61.8, 10.4],
+          "dy": 1.6,
+          "ability": "ember_dash",
+          "cores": 1,
+          "bridge_id": "time_bridge",
+          "reach": 1.5,
+          "reach_up": 3.0
+        },
+        "exit": [63.8, 10.4],
+        "foes": [
+          {"kind": "beetle", "at": [22.0, 0.0], "patrol": [20.0, 26.0]},
+          {"kind": "moth", "at": [14.0, 2.4], "pair": "bench"},
+          {"kind": "moth", "at": [18.0, 2.6], "pair": "bench"},
+          {"kind": "moth", "at": [32.0, 10.6], "elder": true, "fragment": true},
+          {"kind": "moth", "at": [35.0, 11.2]}
+        ],
+        "niches": [{"at": [61.0, 0.0], "loot": 20, "storey": 1}],
+        "crates": [[11.0, 3, 0.0], [13.6, 4, 1.0], [24.6, 4, 3.6], [35.4, 3, 9.6], [30.6, 4, 0.0]],
+        "standins": [
+          {
+            "x": [0.4, 3.4],
+            "y": [0.0, 1.4],
+            "z": [2.2, 3.0],
+            "tint": "dungeon_floor",
+            "what": "workshop the table and the stove",
+            "needs": "grandfather's table with two tea glasses on it, the stove beside it (generated)"
+          },
+          {
+            "x": [20.0, 37.0],
+            "y": [2.0, 12.4],
+            "z": [3.6, 4.2],
+            "tint": "dungeon_gallery",
+            "what": "workshop the wall of shelves",
+            "needs": "the wall of shelves full of clocks, each stopped at its own hour (generated)"
+          }
+        ],
+        "discs": [
+          {
+            "at": [28.4, 6.2],
+            "r": 3.4,
+            "z": 3.2,
+            "what": "workshop the great movement",
+            "needs": "the great movement of the tower clock grandfather kept mending, in dark gold (generated)",
+            "tint": "dungeon_gear"
+          },
+          {"at": [6.0, 7.0], "r": 1.4, "z": 3.8, "what": "workshop a clock face", "needs": "dg_gears"},
+          {"at": [52.0, 13.4], "r": 1.2, "z": 3.8, "what": "workshop a clock face", "needs": "dg_gears"},
+          {"at": [57.0, 4.0], "r": 2.2, "z": 3.8, "what": "workshop a wheel under the loft", "needs": "dg_gears"}
+        ],
+        "route": [
+          ["the dungeon's entry", 2.6, 0.0, "in_dungeon", 1],
+          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 0.0, "", 1],
+          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:workshop_plate", 1],
+          ["through the door", 10.6, 0.0, "door_open:workshop_door", 1],
+          ["the first fight", 16.0, 0.0, "", 1],
+          ["the shelves of clocks", 24.6, 3.6, "", 1],
+          ["up the great movement", 31.6, 8.8, "gear", 1],
+          ["the second fight (an elder)", 32.0, 8.8, "", 1],
+          ["over the work lamps", 45.2, 10.4, "pogo", 1],
+          ["lamp dg_lamp_2 (before the guardian)", 43.7, 10.4, "", 1],
+          ["the guardian beaten", 52.9, 10.4, "guardian", 1],
+          ["the Memory Bell (rung)", 60.8, 10.4, "bell", 1],
+          ["the exit door (E: back to the house)", 63.8, 10.4, "leave", 1]
+        ]
+      }
     ]
   }
 }

@@ -51,7 +51,9 @@
     "dg_gallery": "the balloon room's floor or gallery in dark gold (generated)",
     "dg_partition": "the balloon room's partition over the plate door (generated)",
     "dg_machine": "the balloon's great burner and its clockwork under the upper gallery (generated)",
-    "dg_door": "the balloon room's door back to the valley (generated)"
+    "dg_door": "the balloon room's door back to the valley (generated)",
+    "exit": "the balloon room's door back to the valley (generated)",
+    "dg_shaft": "the shaft of warm air over the burner: its brass ribs, the rising baskets on their ropes (generated)"
   },
   "backdrop": [
     {"asset": "bkd_ch2_far", "x": 68.0, "y": -32.0, "z": 82.0, "width": 170.0, "height": 96.0, "nits": 0.94},
@@ -67,7 +69,13 @@
     {"label": "the first fairy chimney without the warm column", "from": [69.0, 0.0], "to": [76.0, 5.6],
      "state": {"abilities": ["ember_dash"], "columns": false}, "window": [52.0, 100.0]},
     {"label": "past the rock without Gunes Cakilmasi", "from": [131.0, 0.0], "to": [149.0, 0.0],
-     "state": {"abilities": ["ember_dash"], "bridge": true}, "window": [118.0, 160.0]}
+     "state": {"abilities": ["ember_dash"], "bridge": true}, "window": [118.0, 160.0]},
+    {"label": "the balloon room's east gallery without the warm air", "from": [322.0, 0.0], "to": [334.0, 6.0],
+     "state": {"abilities": ["ember_dash"], "doors_open": ["balloon_door"], "plates": ["balloon_plate"], "columns": false}, "window": [310.0, 362.0]},
+    {"label": "the balloon room's east crown without the winch wheel", "from": [334.0, 6.0], "to": [336.0, 11.2],
+     "state": {"abilities": ["ember_dash"], "doors_open": ["balloon_door"], "plates": ["balloon_plate"], "platforms": false}, "window": [310.0, 362.0]},
+    {"label": "the balloon room's west crown without the sandbags (the pogo chain)", "from": [334.0, 11.2], "to": [318.0, 11.2],
+     "state": {"abilities": ["ember_dash"], "doors_open": ["balloon_door"], "plates": ["balloon_plate"], "bulbs": false}, "window": [300.0, 362.0]}
   ],
   "street": {
     "x0": 0.0,
@@ -160,27 +168,164 @@
   "dungeon": {
     "id": "dungeon_2", "seam": "seam_1", "x0": 300.0, "length": 62.0,
     "modules": [
-      {"type": "dungeon_hall", "name": "hall_a", "length": 62.0, "a_x1": 25.0, "base_top": 9.55, "entry": 3.0, "ceiling_y": 14.5,
-       "wall_gears": [[5.0, 2.8, 1.4], [12.0, 7.8, 2.4], [22.4, 2.4, 1.1], [28.0, 12.2, 2.0], [35.5, 12.6, 1.6], [42.0, 12.0, 2.2],
-                      [49.0, 12.8, 1.3], [54.5, 12.0, 1.8], [60.0, 12.6, 1.4], [3.0, 11.8, 1.8], [17.0, 12.2, 1.6], [8.5, 3.6, 0.9]],
-       "lamp": {"id": "dg_lamp_1", "at": 5.0},
-       "plate": [7.0, 8.0], "door": 10.0, "door_h": 3.0, "door_wall_top": 4.55, "send_off": 1.8,
-       "fight": {"beetle": {"at": 14.5, "patrol": [12.0, 16.6]}, "moths": [[13.0, 2.6], [16.0, 2.4]]},
-       "crates": [[11.6, 3], [23.6, 4], [16.8, 4]],
-       "gears": {"ledge": [16.6, 18.0, 1.0],
-                 "lift": {"at": 20.6, "low": 1.8, "high": 5.4, "path": "circle", "period": 540, "phase": 0, "waypoint": [18.0, 5.0]}}},
-      {"type": "dungeon_gallery", "name": "gallery_b", "length": 62.0, "by": 5.0, "cy": 10.0,
-       "by_gear": [17.0, 19.0], "hole": [8.0, 17.0], "bulbs": 4, "bulb_y": 1.4, "west": [0.0, 8.0],
-       "turn": {"centre": [3.6, 7.75], "r": 2.55, "path": "arc", "start_deg": -90.0, "sweep_deg": -180.0, "period": 600,
-                "phase": 0, "waypoint": [1.4, 10.0]},
-       "crates": [[6.4, 3]]},
-      {"type": "dungeon_crown", "name": "crown_c", "length": 62.0, "cy": 10.0, "floor": [4.15, 62.0],
-       "entry_ledge": [0.0, 4.15],
-       "fight": {"elder": [10.0, 2.6], "moth": [15.0, 2.2]},
-       "lamp": {"id": "dg_lamp_2", "at": 21.5},
-       "guardian": {"keeper": "muhafiz_kapadokya", "gates": [26.0, 44.0], "enter": 28.5, "home": 38.0},
-       "bell": {"at": 48.0, "y": 1.6, "reach": 1.5, "reach_up": 3.0}, "ability": "sun_slam", "bell_cores": 1, "bridge_id": "time_bridge",
-       "door": 54.0, "niche": {"at": 59.0, "loot": 20}, "crates": [[50.5, 4], [56.0, 5], [19.0, 3]]}
+      {
+        "type": "dungeon_room",
+        "name": "balloon",
+        "length": 62.0,
+        "ceiling_y": 16.0,
+        "floor_y": 0.0,
+        "entry": [2.6, 0.0],
+        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 0.0]},
+        "floors": [
+          {
+            "x": [0.0, 62.0],
+            "y": 0.0,
+            "slab": 0.4,
+            "what": "balloon the floor",
+            "storey": 1,
+            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
+          },
+          {
+            "x": [30.0, 38.0],
+            "y": 6.0,
+            "under": true,
+            "what": "balloon the east gallery",
+            "storey": 2,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          },
+          {
+            "x": [30.0, 39.8],
+            "y": 11.2,
+            "under": true,
+            "what": "balloon the east crown",
+            "storey": 3,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          },
+          {
+            "x": [0.0, 21.0],
+            "y": 11.2,
+            "under": true,
+            "what": "balloon the west crown",
+            "storey": 3,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          }
+        ],
+        "plates": [
+          {
+            "id": "plate",
+            "x": [6.4, 7.4],
+            "y": 0.0,
+            "holds": [
+              {"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 5.0, "sd": {"needs": "dg_partition", "tint": "dungeon_wall"}}}
+            ]
+          }
+        ],
+        "columns": [
+          {
+            "x": [26.4, 29.6],
+            "top_y": 8.4,
+            "up_speed": 5.0,
+            "accel": 180.0,
+            "about": "the burner's warm air in Hidir's balloon room (the memory dungeon): it lifts her from the floor to the east gallery (8.4 m: not to the crowns)"
+          }
+        ],
+        "platforms": [
+          {
+            "id": "winch",
+            "path": "circle",
+            "centre": [41.0, 8.6],
+            "r": 2.6,
+            "period": 720,
+            "phase": 0,
+            "start_deg": -90.0,
+            "storey": 2.5,
+            "note": [41.0, 11.9, "the winch wheel"]
+          }
+        ],
+        "bulbs": [[24.0, 12.6], [26.4, 12.6], [28.8, 12.6], [31.0, 12.6]],
+        "bulb_note": [27.5, 13.8, "the sandbags over the shaft (4 bulbs)"],
+        "ground_lamps": [{"id": "dg_lamp_2", "at": [20.2, 11.2]}],
+        "arena": {
+          "role": "guardian",
+          "keeper": "muhafiz_kapadokya",
+          "gates": [3.6, 19.0],
+          "y": 11.2,
+          "enter": 16.6,
+          "home": 10.0
+        },
+        "memory_bell": {
+          "at": [2.0, 11.2],
+          "dy": 1.6,
+          "ability": "sun_slam",
+          "cores": 1,
+          "bridge_id": "time_bridge",
+          "reach": 1.5,
+          "reach_up": 3.0
+        },
+        "exit": [0.9, 11.2],
+        "foes": [
+          {"kind": "beetle", "at": [16.0, 0.0], "patrol": [12.0, 20.0]},
+          {"kind": "moth", "at": [14.0, 2.4], "pair": "tables"},
+          {"kind": "moth", "at": [18.0, 2.6], "pair": "tables"},
+          {"kind": "beetle", "at": [34.0, 6.0], "patrol": [31.0, 37.6], "elder": true, "fragment": true},
+          {"kind": "moth", "at": [32.0, 8.2]}
+        ],
+        "niches": [{"at": [58.0, 0.0], "loot": 20, "storey": 1}],
+        "crates": [[11.0, 3, 0.0], [21.6, 4, 0.0], [36.8, 4, 6.0], [38.6, 3, 11.2], [44.0, 4, 0.0]],
+        "standins": [
+          {
+            "x": [26.0, 30.0],
+            "y": [0.0, 1.6],
+            "z": [1.2, 2.4],
+            "tint": "#7A3A22",
+            "what": "balloon the burner",
+            "needs": "the balloon's burner and its fuel cans, in dark gold (generated)"
+          },
+          {
+            "x": [8.0, 22.0],
+            "y": [0.0, 1.0],
+            "z": [2.0, 3.0],
+            "tint": "dungeon_floor",
+            "what": "balloon the sewing tables",
+            "needs": "the sewing tables with the nineteen patches (generated)"
+          },
+          {
+            "x": [25.8, 30.2],
+            "y": [0.0, 9.0],
+            "z": [3.0, 3.6],
+            "tint": "#6A4A2A",
+            "what": "balloon the shaft of warm air",
+            "needs": "dg_shaft"
+          }
+        ],
+        "discs": [
+          {
+            "at": [28.0, 13.8],
+            "r": 6.0,
+            "z": 4.6,
+            "what": "balloon the envelope",
+            "tint": "#8A6A3A",
+            "needs": "the balloon's envelope hanging from the beams, its ribs and its patches (generated)"
+          },
+          {"at": [41.0, 8.8], "r": 2.9, "z": 3.4, "what": "balloon the winch", "needs": "dg_gears"},
+          {"at": [50.0, 4.0], "r": 1.8, "z": 3.8, "what": "balloon the pressure dial", "needs": "dg_gears"}
+        ],
+        "route": [
+          ["the dungeon's entry", 2.6, 0.0, "in_dungeon", 1],
+          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 0.0, "", 1],
+          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:balloon_plate", 1],
+          ["through the door", 10.6, 0.0, "door_open:balloon_door", 1],
+          ["the first fight", 16.0, 0.0, "", 1],
+          ["up the warm air", 32.4, 6.0, "updraft", 1],
+          ["the second fight (an elder)", 34.0, 6.0, "", 1],
+          ["up the winch wheel", 37.6, 11.2, "gear", 1],
+          ["over the sandbags", 20.6, 11.2, "pogo", 1],
+          ["lamp dg_lamp_2 (before the guardian)", 19.1, 11.2, "", 1],
+          ["the guardian beaten", 11.3, 11.2, "guardian", 1],
+          ["the Memory Bell (rung)", 3.0, 11.2, "bell", 1],
+          ["the exit door (E: back to the house)", 0.9, 11.2, "leave", 1]
+        ]
+      }
     ]
   }
 }

@@ -4,7 +4,7 @@ Chapters I - III were built from one sequence of fixed set pieces. Stage 2b give
 its own layout, so its modules describe a place by its parts instead of choosing one of a few templates:
 
   set_piece      a stretch of a chapter described by its parts (floors, blocks, ledges, slopes, water, arches, moving
-                 platforms, Lokum's plates and what they hold, gates that open to an ability, lamps, kit, foes, crates,
+                 platforms, warm columns, Lokum's plates and what they hold, gates that open to an ability, lamps, kit, foes, crates,
                  niches, bulbs, a seam house, the townsperson, a keeper's or guardian's arena, the Memory Bell, the
                  dungeon's entry and exit, stand-ins) and by its route (the critical path's waypoints in order). The
                  clock square, the stone bridge, the frozen harbour, the lighthouse: each is one set piece of its own.
@@ -235,6 +235,14 @@ def apply(ctx, pc, x0, p):
             pc.reach_platforms[-1]['storey'] = e.get('storey', 2)
         if e.get('note'):
             pc.note(X(e['note'][0]), float(e['note'][1]), e['note'][2])
+
+    # ---- warm columns (ruling 28's updrafts: chapter data the lab steps; stage 2b: Hidir's balloon room's shaft) ----
+    for e in p.get('columns', []):
+        cx0, cx1, top = X(e['x'][0]), X(e['x'][1]), float(e['top_y'])
+        pc.updrafts.append({'about': e.get('about', 'a warm column (ruling 28): chapter data stepped by the lab'),
+                            'x0': r4(cx0), 'x1': r4(cx1), 'top_y': r4(top), 'up_speed': float(e['up_speed']),
+                            'accel': float(e['accel'])})
+        pc.note(0.5 * (cx0 + cx1), top + 0.5, 'warm column (to %.1f m)' % top)
 
     # ---- Lokum's plates and what they hold: doors (open while held) and bridges (there while held) ----
     for e in p.get('plates', []):

@@ -55,7 +55,9 @@
     "dg_gallery": "the bell room's floor or gallery in dark gold (generated)",
     "dg_partition": "the bell room's partition over the plate door (generated)",
     "dg_machine": "the great bell's clockwork under the upper gallery (generated)",
-    "dg_door": "the bell room's door back to the temple (generated)"
+    "dg_door": "the bell room's door back to the temple (generated)",
+    "exit": "the bell room's door back to the temple (generated)",
+    "gate_walls": "the bell room's beams and frames over the guardian's gates (generated)"
   },
   "backdrop": [
     {"asset": "bkd_ch3_far", "x": 66.0, "y": -40.0, "z": 74.0, "width": 195.0, "height": 115.0, "nits": 0.98}
@@ -66,7 +68,13 @@
   },
   "shut": [
     {"label": "past the gallery's gate without Yanki Kesmesi", "from": [134.5, 0.0], "to": [149.0, 0.0],
-     "state": {"abilities": ["ember_dash", "sun_slam"], "bridge": true}, "window": [120.0, 160.0]}
+     "state": {"abilities": ["ember_dash", "sun_slam"], "bridge": true}, "window": [120.0, 160.0]},
+    {"label": "the bell room's west beam without the bell wheel", "from": [315.0, 0.0], "to": [322.8, 7.6],
+     "state": {"abilities": ["ember_dash", "sun_slam"], "doors_open": ["belfry_door"], "plates": ["belfry_plate"], "platforms": false}, "window": [300.0, 345.0]},
+    {"label": "across the bell pit without the swinging bell", "from": [322.8, 7.6], "to": [334.4, 8.0],
+     "state": {"abilities": ["ember_dash", "sun_slam"], "doors_open": ["belfry_door"], "plates": ["belfry_plate"], "platforms": false}, "window": [300.0, 345.0]},
+    {"label": "the bell room's east beam without the small bells (the pogo chain)", "from": [334.4, 8.0], "to": [348.0, 8.0],
+     "state": {"abilities": ["ember_dash", "sun_slam"], "doors_open": ["belfry_door"], "plates": ["belfry_plate"], "bulbs": false}, "window": [300.0, 360.0]}
   ],
   "street": {
     "x0": 0.0,
@@ -163,28 +171,178 @@
   "dungeon": {
     "id": "dungeon_3", "seam": "seam_2", "x0": 300.0, "length": 60.0,
     "modules": [
-      {"type": "dungeon_hall", "name": "hall_a", "length": 60.0, "a_x1": 24.5, "base_top": 9.55, "entry": 3.0, "ceiling_y": 14.5,
-       "wall_gears": [[4.5, 3.0, 1.2], [11.0, 8.4, 2.8], [21.0, 2.8, 1.0], [27.5, 12.4, 1.6], [33.0, 12.0, 2.4], [40.5, 12.6, 1.4],
-                      [46.0, 12.2, 2.0], [52.0, 12.6, 1.6], [57.5, 12.0, 1.2], [2.0, 11.6, 1.6], [16.0, 12.4, 1.8], [8.0, 3.4, 0.8]],
-       "lamp": {"id": "dg_lamp_1", "at": 5.0},
-       "plate": [7.0, 8.0], "door": 10.0, "door_h": 3.0, "door_wall_top": 4.55, "send_off": 1.8,
-       "fight": {"beetle": {"at": 13.0, "patrol": [11.0, 15.0]}},
-       "foes": [{"kind": "beetle", "at": [17.0, 0.0], "patrol": [15.6, 19.0]}, {"kind": "moth", "at": [15.0, 2.6]}],
-       "crates": [[11.6, 3], [23.4, 4], [19.6, 4]],
-       "gears": {"ledge": [16.6, 18.0, 1.0],
-                 "lift": {"at": 20.4, "low": 1.8, "high": 5.4, "path": "arc", "sweep_deg": 180.0, "period": 480, "phase": 0,
-                          "waypoint": [18.0, 5.0]}}},
-      {"type": "dungeon_gallery", "name": "gallery_b", "length": 60.0, "by": 5.0, "cy": 10.0,
-       "by_gear": [17.0, 19.0], "hole": [7.0, 17.0], "bulbs": 5, "bulb_y": 1.4, "west": [0.0, 7.0],
-       "turn": {"centre": [3.5, 7.65], "r": 2.45, "path": "circle", "period": 600, "phase": 0, "waypoint": [1.4, 10.0]},
-       "crates": [[5.6, 3]]},
-      {"type": "dungeon_crown", "name": "crown_c", "length": 60.0, "cy": 10.0, "floor": [7.0, 60.0],
-       "entry_ledge": [0.0, 7.0],
-       "fight": {"elder": [12.0, 0.0], "elder_kind": "beetle", "elder_patrol": [9.4, 15.0], "moth": [16.0, 2.2]},
-       "lamp": {"id": "dg_lamp_2", "at": 21.5},
-       "guardian": {"keeper": "muhafiz_kyoto", "gates": [25.0, 43.0], "enter": 27.5, "home": 37.0},
-       "bell": {"at": 47.0, "y": 1.6, "reach": 1.5, "reach_up": 3.0}, "ability": "echo_cut", "bell_cores": 1, "bridge_id": "time_bridge",
-       "door": 52.5, "niche": {"at": 57.5, "loot": 20}, "crates": [[49.5, 4], [55.0, 5], [19.0, 3]]}
+      {
+        "type": "dungeon_room",
+        "name": "belfry",
+        "length": 60.0,
+        "ceiling_y": 15.0,
+        "floor_y": 0.0,
+        "entry": [2.6, 0.0],
+        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 0.0]},
+        "floors": [
+          {
+            "x": [0.0, 22.0],
+            "y": 0.0,
+            "slab": 0.4,
+            "what": "belfry the west floor",
+            "storey": 1,
+            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
+          },
+          {
+            "x": [34.0, 60.0],
+            "y": 0.0,
+            "slab": 0.4,
+            "what": "belfry the bell floor",
+            "storey": 1,
+            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
+          },
+          {
+            "x": [21.6, 24.0],
+            "y": 7.6,
+            "under": true,
+            "what": "belfry the west beam",
+            "storey": 2,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          },
+          {
+            "x": [32.4, 36.4],
+            "y": 8.0,
+            "under": true,
+            "what": "belfry the middle beam",
+            "storey": 2,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          },
+          {
+            "x": [43.8, 56.4],
+            "y": 8.0,
+            "under": true,
+            "what": "belfry the east beam",
+            "storey": 2,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          }
+        ],
+        "water": [
+          {
+            "x": [22.0, 34.0],
+            "y": -1.0,
+            "bottom": -6.0,
+            "walls": [[22.0, 0.0], [34.0, 0.0]],
+            "what": "belfry the bell pit",
+            "sd": {"needs": "the great bell's pit: its stone walls and the dark below (generated)", "tint": "dungeon_wall"}
+          }
+        ],
+        "ledges": [
+          {
+            "x": [56.6, 58.2],
+            "y": 5.4,
+            "what": "belfry the ringers' upper step",
+            "storey": 1.5,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          },
+          {
+            "x": [58.4, 60.0],
+            "y": 2.7,
+            "what": "belfry the ringers' lower step",
+            "storey": 1.5,
+            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
+          }
+        ],
+        "plates": [
+          {
+            "id": "plate",
+            "x": [6.4, 7.4],
+            "y": 0.0,
+            "holds": [
+              {"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 5.0, "sd": {"needs": "dg_partition", "tint": "dungeon_wall"}}}
+            ]
+          }
+        ],
+        "platforms": [
+          {
+            "id": "bellwheel",
+            "path": "circle",
+            "centre": [20.0, 4.6],
+            "r": 2.6,
+            "period": 720,
+            "phase": 0,
+            "start_deg": -90.0,
+            "storey": 2,
+            "note": [20.0, 7.8, "the bell wheel"]
+          },
+          {
+            "id": "swing",
+            "path": "arc",
+            "centre": [27.6, 14.2],
+            "r": 6.0,
+            "period": 720,
+            "phase": 0,
+            "start_deg": -125.0,
+            "sweep_deg": 70.0,
+            "storey": 2,
+            "note": [27.6, 7.4, "the swinging bell"]
+          }
+        ],
+        "bulbs": [[38.2, 9.6], [40.2, 9.6], [42.2, 9.6]],
+        "bulb_note": [40.2, 10.8, "the small bells (3 bulbs)"],
+        "ground_lamps": [{"id": "dg_lamp_2", "at": [57.4, 0.0]}],
+        "arena": {
+          "role": "guardian",
+          "keeper": "muhafiz_kyoto",
+          "gates": [40.6, 56.0],
+          "y": 0.0,
+          "enter": 53.6,
+          "home": 47.0,
+          "over": 7.55
+        },
+        "memory_bell": {
+          "at": [36.4, 0.0],
+          "dy": 1.6,
+          "ability": "echo_cut",
+          "cores": 1,
+          "bridge_id": "time_bridge",
+          "reach": 1.5,
+          "reach_up": 3.0
+        },
+        "exit": [34.8, 0.0],
+        "foes": [
+          {"kind": "beetle", "at": [15.0, 0.0], "patrol": [12.0, 18.0]},
+          {"kind": "beetle", "at": [19.6, 0.0], "patrol": [18.4, 21.6]},
+          {"kind": "moth", "at": [17.0, 2.6]},
+          {"kind": "beetle", "at": [34.4, 8.0], "patrol": [32.8, 36.0], "elder": true, "fragment": true},
+          {"kind": "moth", "at": [35.0, 10.0]}
+        ],
+        "niches": [{"at": [59.0, 0.0], "loot": 20, "storey": 1}],
+        "crates": [[11.0, 3, 0.0], [22.8, 4, 7.6], [45.0, 4, 8.0], [55.0, 3, 8.0], [59.2, 4, 2.7]],
+        "discs": [
+          {
+            "at": [28.0, 3.6],
+            "r": 3.0,
+            "z": 3.4,
+            "what": "belfry the great bronze bell (still)",
+            "tint": "#8A6A2E",
+            "needs": "the early bronze bell in its frame, its clockwork striker five minutes fast (generated)"
+          },
+          {"at": [20.0, 4.6], "r": 3.0, "z": 3.4, "what": "belfry the bell wheel's frame", "needs": "dg_gears"},
+          {"at": [46.0, 12.0], "r": 1.6, "z": 3.8, "what": "belfry a hanging bell", "needs": "dg_gears"},
+          {"at": [52.0, 11.6], "r": 1.2, "z": 3.8, "what": "belfry a hanging bell", "needs": "dg_gears"}
+        ],
+        "route": [
+          ["the dungeon's entry", 2.6, 0.0, "in_dungeon", 1],
+          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 0.0, "", 1],
+          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:belfry_plate", 1],
+          ["through the door", 10.6, 0.0, "door_open:belfry_door", 1],
+          ["the first fight", 15.0, 0.0, "", 1],
+          ["up the bell wheel", 22.8, 7.6, "gear", 1],
+          ["across on the swinging bell", 33.4, 8.0, "gear", 1],
+          ["the second fight (an elder)", 34.4, 8.0, "", 1],
+          ["over the small bells", 45.0, 8.0, "pogo", 1],
+          ["down the ringers' steps", 59.2, 2.7, "", 1],
+          ["lamp dg_lamp_2 (before the guardian)", 56.3, 0.0, "", 1],
+          ["the guardian beaten", 48.3, 0.0, "guardian", 1],
+          ["the Memory Bell (rung)", 37.4, 0.0, "bell", 1],
+          ["the exit door (E: back to the house)", 34.8, 0.0, "leave", 1]
+        ]
+      }
     ]
   }
 }

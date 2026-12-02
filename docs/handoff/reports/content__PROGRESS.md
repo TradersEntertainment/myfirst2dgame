@@ -185,7 +185,7 @@ kadar oynadı, kayıtlar beş derlemede birebir oynuyor. Bölüm I'e yardım şe
 
 ---
 
-# Stage 2b — chapters IV (Prag) and V (Kuzey), each from its own plan; then the dungeons of I - III (started 2026-12-02, 00:30)
+# Stage 2b — chapters IV (Prag) and V (Kuzey), each from its own plan; then the dungeons of I - III (started 2026-12-01, about 23:55)
 
 Brief: the director's prompt of 2026-12-02 (stage 2b) and his verdict on stages 1 and 2a (`DIRECTOR_NOTES.md` §72: "one
 skeleton in three colours"). Working copy `/home/user/wt/content` (base `ed83443`). The director commits. Scratch: the
@@ -282,22 +282,23 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
 
 (Step 3 then rebuilds I - III's dungeons and breaks their shared street sequence.)
 
-## Log (stage 2b)
+## Log (stage 2b; times corrected at 01:35 from the files' own clock - the first draft of this log ran about
+50 minutes ahead; "≈" marks a time read from the order of the files)
 
-- **00:30** Read the brief, the reports, the design (§3 - §17), the integration's data format, the code (st_play: plates
+- **≈ 23:55** Read the brief, the reports, the design (§3 - §17), the integration's data format, the code (st_play: plates
   hold doors *and* bridges, doors by ability, line / circle / arc platforms; st_combat: the slow parry slows foes,
   projectiles and the keeper only; st_boss: an arena entered from the east when its enter_x lies near x1; st_lokum: he
   hides when lost and is placed behind her at her next stop). gcc20 lab tools built; the baseline chapter tests green.
-- **00:40** The two plans above written. **00:15 - 00:45 the machine restarted** (the director committed the copy as
-  `fd27af2`); work resumed from the files.
-- **00:50** Ruling 36 (engineer C, via the director): the curly apostrophe U+2019 replaced by `'` in the kept subtitles
+- **≈ 00:10** The two plans above written. **At 00:15 the machine restarted** (the director committed the copy as
+  `fd27af2` at 00:18); work resumed from the files at about 00:20.
+- **≈ 00:22** Ruling 36 (engineer C, via the director): the curly apostrophe U+2019 replaced by `'` in the kept subtitles
   of `probe_feel.json` (1), `probe_chapter2.json` (2), `probe_chapter3.json` (2), the old `probe_chapter4.json` /
   `probe_chapter5.json` (11 / 7: seams, townsperson, subtitles; IV and V are rebuilt anyway) and the stage-1 variant
   `native/demo/probe_chapter1_stage1.json` (1). The subtitles are kept members (the builder keeps their bytes, so the
   edit stays); no text enters a chapter's hash: `build.py 1 / 2 / 3 --check` pass and the three records replay to
   their pinned digests unchanged (nothing to re-pin). `probe_combat_lab.json` still has one (engineer B's file: not
   mine to edit; noted for the integration).
-- **01:00** The builder's stage 2b part: `tools/levels/modules_b.py` (a place described by its parts: `set_piece`,
+- **≈ 00:30** The builder's stage 2b part: `tools/levels/modules_b.py` (a place described by its parts: `set_piece`,
   `terraces`, `ship`, `dungeon_room`; floors, blocks, ledges, slopes, water, arches, moving platforms on a line / circle /
   arc, Lokum's plates holding doors *or bridges*, gates by ability, lamps, kit, loot, a keeper's or guardian's arena with
   `requires` and walls over its gates, the Memory Bell, the dungeon's entry and exit, stand-ins, the route), registered in
@@ -305,30 +306,30 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   ruling 36's set (`check_glyphs`). reach.py: a bridge held by a plate is there once the plate is held; a "needs it"
   proof may take the moving platforms away (`"platforms": false`); a long lift is sampled every 2 m (she may step off
   where it passes a ledge, as for the turning gears).
-- **01:10** `chapters/4.json` (Prag) and `chapters/5.json` (Kuzey) on their plans. reach.py IV 142 / 142 at the first
+- **≈ 00:40** `chapters/4.json` (Prag) and `chapters/5.json` (Kuzey) on their plans. reach.py IV 142 / 142 at the first
   full run; V found my mistakes: a pocket under each ship's castle (the deck ran under it: a dead end) - `ship` now lays
   no deck under a castle; a slope's record at its top height (now its middle); the walk's floor under the lantern's plinth.
   Six "needs it" proofs (the drawbridge, the clock's figures, the hour gate, the great wheel; the gangway, the hoist, the
   keepers' gate) and three in the dungeons (IV's wheel down and pendulum, V's weight) all hold.
-- **01:20** The bot (`chapter_bot.cpp`): a plate holds bridges too (it waits for the bridge to be *there*); `ride:<id>`
+- **≈ 00:45** The bot (`chapter_bot.cpp`): a plate holds bridges too (it waits for the bridge to be *there*); `ride:<id>`
   boards a moving platform from a floor or from another platform (the procession: the low figure, then the high one);
   lifts on a line are ridden like the turning gears (chapters IV on). First runs: IV stopped at the striking train (a
   waypoint asked for a drop the void cut forbids: the route now goes by the step), V at the shore and at my ladder (two
   rungs stacked one over the other: no way down; staggered now). Then **both chapters played start to summit lamp, through
   the dungeon and its bell, no death** (IV 13676 steps, V 19714).
-- **01:30** Looking at the five chapters' skeleton points side by side (the plate, the first rise, the townsperson, the
+- **≈ 00:55** Looking at the five chapters' skeleton points side by side (the plate, the first rise, the townsperson, the
   dungeon's house, the arena, the end): IV's forge still stood where I - III's do (x 108). Marenka is one of the Four
   Neighbours: she now stands at their room's door on the river bank (x 79.6) with the forge's lamp; the bridge is 4 m
   shorter. Remaining coincidences, by the brief's structure: the dungeon's house before act 3 (x 116 - 122 in all five),
   the arena about x 151 - 154 (but at 0, 0, 0, 7.2 and 12 m), the summit at the end.
-- **01:40** IV's record re-made: the bot found a camping spot - **the stopped wheels' teeth I had put in Cark Ustasi's
+- **01:04** IV's record re-made: the bot found a camping spot - **the stopped wheels' teeth I had put in Cark Ustasi's
   arena (two ledges 3.2 m up) were out of the keeper's reach: it waited there for ever.** A design fault a player would
   find too: the ledges are gone (the wheels stay on the hall's back wall). Records: **IV `f5e97f5a8a5e494f`** (13014
   steps, 108.5 s, no death), **V `3cb6f4c0d5c33052`** (19714 steps, 164.3 s, no death); `chapter_records_b` in the Makefile,
   the replays in each configuration's run, `test_chapters.cpp` (chapter4/5, their ways, their records: 15 tests, 189
   checks), `test_play.cpp` (IV and V as built). Keeper fights in the records (the bot plans on copies of the lab, so it is
   far better than a person): I 22 s, II 50 s (one death), III 45 s, IV 21 s, V 63 s.
-- **01:50** The skeleton check (`tests/test_stage2b.py test_their_own_shapes`: the plate, the first rise, the townsperson,
+- **≈ 01:08** The skeleton check (`tests/test_stage2b.py test_their_own_shapes`: the plate, the first rise, the townsperson,
   the dungeon's house, the arena with its floor, the end; two chapters may share at most two of the six within 6 m) caught
   **V sharing four points with II and three with III** (its plate at 35, its first rise at 48.6, Signe at 104, the Lens
   Room at 117). V re-paced: a long, low act 1 on the ice (four floes, three leads, the fishing lantern, rust beetles on
@@ -336,10 +337,10 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   the forge at 117 (past the fleet); the Lens Room at 130; act 3 compressed into 141 - 178 (the shelf and its sunken boat,
   the hoist, the keepers' gate, the walk, the lamp). V's skeleton now shares no point with any other chapter; IV shares
   one (its dungeon's house at 122, as I and III).
-- **02:00** A zero-length floor (the Lens Room's chasm ended at the module's end) was ignored by the lab with a warning:
+- **01:13** A zero-length floor (the Lens Room's chasm ended at the module's end) was ignored by the lab with a warning:
   `build.py` now refuses a zero-length segment (`check_segments`); the chasm narrowed by 0.4 m. Records re-made and
   pinned: **V `31fdb1f35b0c368f`** (20913 steps, 174.3 s, no death).
-- **02:05** Drafts looked at (`previews/levels/ch4_*`, `ch5_*`: two schematics, ten / twelve frames and a contact sheet
+- **01:18** Drafts looked at (`previews/levels/ch4_*`, `ch5_*`: two schematics, ten / twelve frames and a contact sheet
   each) and fixed where they read wrong: IV's pendulum frame showed the bob only where it starts (she floated): the frames
   now draw every moving platform's path and a pendulum's rod; the pit round the pendulum was bare wall: four more of the
   works' wheels; V's lantern line hung under a rope that crossed the air she bounces through: the rope is behind her plane
@@ -347,4 +348,16 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   behind it; the hoist's ledge was the cliff's own grey: snow on it; the hoist ran up a gap that showed the sky: the
   cleft's rock behind it; the last arena had a 6 m wall where the open walk under the sky belongs: a low railing and the
   keepers' cottage behind. The bare places' table names each stand-in's module (it used the first word of its name).
-- **02:10** `make -C native/demo test JOBS=2` started (all five configurations, the levels' Python suite).
+- **01:19** `make -C native/demo test JOBS=2` started (all five configurations, the levels' Python suite).
+- **01:28** **All five configurations green** (gcc17, gcc20, clang17, clang20, asan; the levels' Python suite 98 OK; IV
+  and V replay byte for byte to `f5e97f5a8a5e494f` / `31fdb1f35b0c368f` in each). **IV and V are done and pinned.**
+- **01:32** Step 3 begun: the three earlier dungeons drawn from their memories, each as a `dungeon_room` with its own
+  layout (the old hall / gallery / crown modules shared one plan): **I, Dedenin Atölyesi** - a diagonal climb through the
+  workshop's clutter (the floor with the workbench and the lathe, the shelves of clocks as steps, the great movement's
+  wheel turning her up to the high shelves, the hanging work lamps as the pogo chain, the loft with the guardian, the bell
+  and the door); **II, Hıdır's balloon room** - a shaft of warm air (the burner's column lifts her from the sewing floor
+  to the east gallery, the winch wheel to the east crown, the sandbags over the shaft back west, the west crown with the
+  guardian, the bell and the door over the entry); **III, Shokei's bell room** - an arch over the bell pit (the west
+  floor, the bell wheel up to the west beam, the swinging bell across the pit, the small bells to the east beam, the
+  ringers' steps down, the guardian on the bell floor entered from the east, the bell and the door at the pit's edge).
+  The parts engine gained warm columns. Sparks I 371, II 400, III 414. reach.py running.
