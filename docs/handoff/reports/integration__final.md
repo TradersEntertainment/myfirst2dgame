@@ -169,7 +169,8 @@ Against the base `b9d5611` (the director's commits `16669c5` and `6cce720` hold 
 3. İçerik ekibinin üç isteği de yapıldı (yankının vurduğu gong, yardım şeridinde çakılma ve yankı satırları, nişler ve
    çatlak zeminlerin çizilmesi). Hiçbiri henüz Unreal'da derlenmedi; Linux'taki bütün sınamalar yeşil.
 
-Working copy `/home/user/wt/repair` (base `d4c278f`; the director's `3f14c26` holds the work up to the second restart).
+Working copy `/home/user/wt/repair` (base `d4c278f`; the director's `3f14c26` holds the work up to the second restart, his
+snapshot `d2109b9` most of the rest).
 The review was adversarial and Unreal-side, on engineer C's final state; every finding above a nit is repaired, the nits
 too. Nothing here was compiled by Unreal: the mock compile and its self-test are the shell's proof (section 7.4).
 
@@ -231,12 +232,12 @@ too. Nothing here was compiled by Unreal: the mock compile and its self-test are
 | `make -C native test` (gcc17, gcc20, clang17, clang20, asan, libcxx) | **all 6 configurations passed**: 562 tests each, 0 failed; the 50 core headers compile on their own; `lint_core.py` 96 files, 0 findings |
 | `make -C native combat-test` | 149 tests, 0 failed |
 | `make -C native/demo test JOBS=2` (gcc17, gcc20, clang17, clang20, asan) | **all configurations passed**; each: core 30 tests / 525 checks, replay 7 / 275, rumble page 14 tests, feel lab 55 / 1010, phase B 25 / 278, body 8 / 135, wear 6 / 86, play 24 / 221 (`echo_button`, `help_abilities`, `view_niches_and_floors` new), combat lab 13 / 125 (`region_look` new, `probe_reads` with the test rig), 0 failures; the level tools 72 tests OK (1 skipped) |
-| `bash native/mock_compile.sh` (the whole shell against the stubs from the facts) | 26 files, every mode PASS; `uht_lint` 0 errors, 11 warnings (the base's; none new). After it, three small shell edits (the gear's chapter-end moment, the flush before the rig's check, the hidden cards copied at the door): @@MOCK2@@ |
-| `bash native/mock_compile.sh --selftest` | @@SELFTEST@@ |
-| item 14, the gate's way: a copy of the tree without `Sunturn/SourceAssets/audio` but its `audio_manifest.json` (Source, Config, the project file, `native`, `tools`, the facts), its `native/mock_compile.sh --selftest` | @@GATE@@ |
+| `bash native/mock_compile.sh` (the whole shell against the stubs from the facts) | 26 files, every mode PASS; `uht_lint` 0 errors, 11 warnings (the base's; none new). After it, three small shell edits (the gear's chapter-end moment, the flush before the rig's check, the hidden cards copied at the door): the self-test's baseline below compiled the whole shell with them, every mode, and its lint (all passed, 0 errors, 11 warnings), and `mock_compile.sh SunturnProbeCombat.cpp SunturnProbeDemo.cpp` again: PASS in every mode, `uht_lint` 0 errors, 11 warnings |
+| `bash native/mock_compile.sh --selftest` | **112 / 112 injected errors caught** (the four new shell cases and `audio-catalogue-missing` among them); its baseline (the unmodified sources, the last edits in): all passed |
+| item 14, the gate's way: a copy of the tree without `Sunturn/SourceAssets/audio` but its `audio_manifest.json` (Source, Config, the project file, `native`, `tools`, the facts), its `native/mock_compile.sh --selftest` | **111 / 111 caught**: `retired-sound-wired` CAUGHT (the catalogue is read in the extract's shape), `audio-catalogue-missing` CAUGHT, `facts-evidence-slipped-line` skipped as in every extract (no git history: not counted); baseline all passed. And the gate itself on the director's snapshot of this work, `GATE_TMP=<scratch>/gate GATE_JOBS=2 bash tools/ci/gate.sh --head --only mock-selftest` (HEAD `d2109b9`): **green**, 111 / 111, the same three lines |
 | `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` | 117 tests OK |
 | `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
-| `st_sim --check-data` (the gate's data check: the new `region_looks.json` among the files) | @@SIM@@ |
+| `st_sim --check-data` (the gate's data check: the new `region_looks.json` among the files) | 48 files checked, 0 with errors |
 
 **No digest changed; nothing was re-pinned.** Every record replays byte for byte to its pinned digest in every
 configuration: the four lab records (A `d7c27cca8c3a693b`, B `49e19c47460284cd`, goal `3b3a1a6e86e4e6de`, showpiece
@@ -247,7 +248,7 @@ the six combat lab records (foes `12b9f61ab39320b8`, keeper `edfb2726b63c6292`, 
 one (none does yet), the region look is presentation, the breakable's `"asset"` is never hashed, and `"test_rig"` is read
 by the shell only.
 
-### 7.5 Files changed or added (against the base `d4c278f`; the director's `3f14c26` holds most of it; I ran no git command that changes anything)
+### 7.5 Files changed or added (against the base `d4c278f`; the director's `3f14c26` and `d2109b9` hold most of it; I ran no git command that changes anything)
 - added `Sunturn/Content/Sunturn/Data/region_looks.json`
 - changed `Sunturn/Content/Sunturn/Data/probe_combat_lab.json`
 - changed `Sunturn/Paketle.bat`

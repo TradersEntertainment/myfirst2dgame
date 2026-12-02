@@ -790,11 +790,11 @@ içerik ekibinin üç isteği yapıldı. Hiçbiri henüz Unreal'da derlenmedi; L
 | `make -C native combat-test` | 149 tests, 0 failed |
 | `make -C native/demo test JOBS=2` (five configurations) | all passed (play 24 / 221, combat lab 13 / 125 with the new tests); every record at its digest, none re-pinned |
 | `bash native/mock_compile.sh` | 26 files PASS in every mode; `uht_lint` 0 errors, 11 warnings (the base's) |
-| `bash native/mock_compile.sh --selftest` | @@SELFTEST@@ |
-| item 14, the gate's way (a copy without the sounds, the catalogue kept) | @@GATE@@ |
+| `bash native/mock_compile.sh --selftest` | 112 / 112 caught (the four new shell cases and `audio-catalogue-missing` among them); the baseline, with the last edits: all passed |
+| item 14, the gate's way (a copy without the sounds, the catalogue kept) | 111 / 111 caught (`retired-sound-wired` and `audio-catalogue-missing` CAUGHT, the facts-evidence case skipped without history); the gate on the director's snapshot `d2109b9` (`--head --only mock-selftest`): green, 111 / 111 |
 | `pipeline/tests/test_setup.py` | 117 tests OK |
 | `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
-| `st_sim --check-data` | @@SIM@@ |
+| `st_sim --check-data` | 48 files checked, 0 with errors |
 
 ### What is left or weak (the repair)
 - **Nothing of the shell has run in Unreal.** The memory look's numbers are first guesses; whether a black sky leaves the
