@@ -83,7 +83,9 @@ DIGEST_GOAL := 3b3a1a6e86e4e6de
 DIGEST_SHOWPIECE := a497135f402f0e0f
 # The integration (engineer A, 2026-12-01): the first combat record, on the tests' own strip (native/demo/probe_play_test.json:
 # one moth, one beetle, a lamp checkpoint, a death and a wake; test_play.cpp first_record). Pinned in test_play.cpp too.
-DIGEST_PLAY_FIRST := c43c834bfb2b6dff
+# Re-made by the balance designer's chapter check (2026-12-02; make play_record): her wake resets the strip's Saatli guardian
+# to its new full health, which the digest folds (the same keys and steps); it was c43c834bfb2b6dff.
+DIGEST_PLAY_FIRST := b21dbfb04542e09e
 PLAY_RECORD := play_first_record.txt
 PLAY_PROBE := probe_play_test.json
 # The integration (engineer B, 2026-12-01): the combat test chapter (Content/Sunturn/Data/probe_combat_lab.json, written by

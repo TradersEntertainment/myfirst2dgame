@@ -1852,7 +1852,10 @@ void test_help_slow_and_seal(Suite& s) {
 // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 // byte to the pinned digest in every configuration.
 // Pinned (engineer A, 2026-12-01; native/demo/Makefile DIGEST_PLAY_FIRST): every configuration plays it to this digest.
-constexpr std::uint64_t first_record_digest = 0xc43c834bfb2b6dffull;
+// Re-made by the balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md; make
+// play_record): the strip carries the Saatli guardian's arena, and her wake resets it to its new full health (110, was
+// 135), which the digest folds; the same keys, the same 3303 steps. It was c43c834bfb2b6dff.
+constexpr std::uint64_t first_record_digest = 0xb21dbfb04542e09eull;
 
 std::string play_first_record(FeelLab& lab, Watch& w) {
     make_lab(lab, ProbeOpts{});

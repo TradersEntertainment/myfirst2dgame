@@ -1,7 +1,7 @@
 # The rework's fights where the player meets them — the balance designer's chapter check (2026-12-02)
 
 **Sahip için:**
-1. Beş bekçinin her biri artık kendi bölümünün salonunda, o bölümün donanımıyla, dikkatli bir oyuncuya 1 dakika 20 saniye (I, II) ile 1 dakika 50 saniye (V) arasında sürüyor; düğmeye basıp duran ya da yalnızca yürüyüp vuran oyuncu hiçbirini yenemiyor (32 tohumda 320 dövüşte 0).
+1. Beş bekçinin her biri artık kendi bölümünün salonunda, o bölümün donanımıyla, dikkatli bir oyuncuya 1 dakika 20 saniye (I, II) ile 1 dakika 50 saniye (V) arasında sürüyor; düğmeye basıp duran ya da yalnızca yürüyüp vuran oyuncu hiçbirini yenemiyor (320 denemenin hiçbirinde).
 2. Neden: önceki ölçümler 28 metrelik bir test sahnesindeydi, gerçek salonlar 15 metre; orada bazı bekçiler ve muhafızlar havaya vuruyor, dibine yapışan, kafasının üstünde zıplayan ya da içinden atılıp arkasına geçen oyuncuya hiç dokunamıyordu (canını hiç yitirmeden kazanılan dövüşler buldum) — bu açıkları verilerle kapattım: vuruş yalnızca ulaştığı yerden seçiliyor, yakın vuruşlar başın üstünü ve gövdeyi de tarıyor, bekçi vurmadan hemen önce bir kez daha dönüp nişan alıyor; sonra canları yeniden ayarladım.
 3. Muhafızlar 40-50 saniye sürüyor; durmadan zıplayıp havada vuran oyuncu Kyoto muhafızını hâlâ çoğu zaman yeniyor (canının yarıdan fazlasını yitirerek) — bunu kapatmak bir kural değişikliği ister, kararı yönetmene bıraktım; III. bekçi (Çan Gölgesi) en yıpratıcısı: dikkatli oyuncu dövüş boyunca 19 kez iyileşiyor.
 
@@ -202,17 +202,17 @@ halberd 0.33 s at its last tolls, as designed); the re-aim tells are the last 0.
 | combat lab `keeper` | `make -C native/demo combat_lab_records` | `edfb2726b63c6292` | `ca5f30d656d96614` | keeper I's health and blows (the same competent player, seed 1: 96.7 s in the 28 m test hall, hurt 4) |
 | combat lab `dungeon` | same | `28f46c662a41fde6` | `6485fb5cb819d9ed` | the Saatli guardian's health, swipe and hop (61.1 s of record) |
 | combat lab `death` | same | `53ecae4ea9175513` | `bcbe89bd14d3feb4` | no keeper fights in it, but her wake resets the world, which writes the keepers' new full health into the state the digest folds (same steps: 1837) |
+| the first combat record (`native/demo/play_first_record.txt`) | `make -C native/demo play_record` | `c43c834bfb2b6dff` | `b21dbfb04542e09e` | the same cause: its test strip carries the Saatli guardian's arena and her wake resets it to 110 (same keys, same 3303 steps; its probe file unchanged) |
 | chapter I | `make -C native/demo chapter_record` (also `Data/chapter1_replay.txt`) | `f0aec0be1b0e640f` | `69acb9a5d77b14df` | its guardian and keeper (14704 steps, 122.5 s of play, no death) |
 | chapter II | `make -C native/demo chapter_records` | `42db39833827db33` | `f587265b2cef13f8` | its guardian and keeper (17249 steps, 1 death at Kızıl Rüzgâr; 2 before) |
 | chapter III | same | `ac0a40b76fa32f3c` | `7d3a7316b1f5202c` | (18495 steps, no death) |
 | chapter IV | `make -C native/demo chapter_records_b` | `f5e97f5a8a5e494f` | `e991f9c6e744b6de` | (14897 steps, no death) |
 | chapter V | same | `31fdb1f35b0c368f` | `5a51007011d05dfc` | (22196 steps, no death) |
 
-Pinned in `native/demo/Makefile` (`DIGEST_LAB_KEEPER`, `_DUNGEON`, `_DEATH`, `DIGEST_CHAPTER1` - `5`), `native/demo/test_combat_lab.cpp`
-and `native/demo/test_chapters.cpp`, the old digest written beside each. The routes and the chapter files the targets
+Pinned in `native/demo/Makefile` (`DIGEST_LAB_KEEPER`, `_DUNGEON`, `_DEATH`, `DIGEST_CHAPTER1` - `5`, `DIGEST_PLAY_FIRST`),
+`native/demo/test_combat_lab.cpp`, `native/demo/test_chapters.cpp` and `native/demo/test_play.cpp`, the old digest written beside each. The routes and the chapter files the targets
 rewrite came out byte for byte the same. **Not moved:** the four lab records (probe_lab: `d7c27cca8c3a693b`,
-`49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`), the first combat record (`c43c834bfb2b6dff`), the combat lab's
-`foes`, `lokum` and `forge` records.
+`49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`), the combat lab's `foes`, `lokum` and `forge` records.
 
 **Keeper II at 140, not 135:** at 135 (measured equal: median 73 s) the chapter bot's chapter II cascade ended stranded —
 after Kızıl Rüzgâr it slammed into the underground passage, pogoed off a moth up through the slab's hole and found no plan
@@ -280,9 +280,16 @@ them, so nothing was tuned; what would make them press is in section 8.
 - The competent bot is still a bot: exact dodges once it has read an attack; a human loses more flames than these tables say.
 - The two Kyoto masher wins of 32 (chance parries of the arrival slash, then a kneel).
 
-## 10. Checks
+## 10. Checks (`nice -n 10`, at most 2 jobs, builds in the working copy's own build folders)
 
-(Filled in below as each finished; `nice -n 10`, at most 2 jobs.)
+| check | result |
+|---|---|
+| `make -C native test` (six configurations) | all passed: gcc17, gcc20, clang17, clang20, asan, libcxx 562 tests each, 0 failed; 50 core headers alone; lint 96 files, 0 findings |
+| `make -C native combat-test` | 149 tests, 0 failed (`boss_data_defaults_equal_combat_json`: the compiled defaults equal the file) |
+| the play check (`make -C native play-check`, `python3 native/sandbox/play_check.py --seeds 8 --scripts <scratch>`) | every naive and masher fight lost (160 of 160); all 240 fights' scripts replay to their players' digests. Its competent times are the sandbox's (28 m / 18 m stand-in arenas, no Lokum), not the chapters': I 107.5 s, II 100.7, III 117.2 (lost 2 of 8 there), IV 207.5, V 118.2; guardians 41.8, 53.5, 52.3, 52.0, 52.8. The chapters' own halls are the measure (DIRECTOR_NOTES §71) |
+| `make -C native/demo test JOBS=2` (five configurations) | all passed (gcc17, gcc20, clang17, clang20, asan; the levels' 110 tests and `build.py 1 - 5 --check`): every record at its digest - the four lab records `d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f` (not moved), the first combat record and the six combat lab records and the five chapter records at the digests of section 6; play 26 / 226, combat lab 14 / 128, replay 7 / 275. (A first run stopped at the first combat record's old pin: it was re-made and pinned, section 6, and the whole suite run again.) |
+| `native/lint_core.py` | Core 96 files, 0 findings; Shell/Demo 21 files, 0 findings |
+| the tool itself | `balance_chapters` builds warning-free under the lab's flags with gcc20, clang17 and clang20 and gives the same fights and digests under gcc20 and clang20 |
 
 ## Files
 
@@ -291,5 +298,6 @@ New: `native/demo/balance_chapters.cpp` (the tool), this report. Changed: `Suntu
 `native/tests/test_boss.cpp`, `native/sandbox/scripts/keeper_golge_parry_lunge.txt`, `keeper_kizil_ruzgar.txt`,
 `keeper_can_golgesi.txt`, `keeper_cark_ustasi.txt`, `keeper_muhafiz_saatli.txt`, `native/demo/Makefile` (the balance
 targets; the re-pinned digests), `native/demo/test_combat_lab.cpp`, `native/demo/test_chapters.cpp`,
-`native/demo/chapter1_record.txt` - `chapter5_record.txt`, `Sunturn/Content/Sunturn/Data/chapter1_replay.txt`,
-`combat_lab_keeper_replay.txt`, `combat_lab_dungeon_replay.txt`, `combat_lab_death_replay.txt`.
+`native/demo/test_play.cpp`, `native/demo/chapter1_record.txt` - `chapter5_record.txt`, `native/demo/play_first_record.txt`,
+`Sunturn/Content/Sunturn/Data/chapter1_replay.txt`, `combat_lab_keeper_replay.txt`, `combat_lab_dungeon_replay.txt`,
+`combat_lab_death_replay.txt`.
