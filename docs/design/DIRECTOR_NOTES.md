@@ -2297,3 +2297,21 @@ kit's bell in its hand). Round A (chapter I and the props every chapter shows) s
 beside the hero buildings. **Ruling: water is a surface like the sky, not an object** (no pieces for the harbour, the
 pond, the river or the leads). Whether the chapters' own ground on the PC is generated or code-built is checked for
 free before round A (a round Z of 35-40 calls if it is code). The money is the owner's: he was given the sentences.
+
+## 74. The fights balanced where the player meets them (2026-12-02, morning)
+
+A balance designer measured every keeper and memory guardian in its own chapter's arena through the game's own loop,
+at the gear each chapter assumes, with the play check's three players and probes that look for risk-free wins
+(`docs/handoff/reports/balance__chapters.md`; the tool `native/demo/balance_chapters.cpp`). The real halls are about
+15 m wide, not the 28 m of every earlier measurement, and that changed everything: keepers chose melee attacks from
+beyond their reach and swung at the air, blows began in front of the body so a player pressed against it was never
+hit, every blow was low so a player above it was safe, a keeper turned to her only when a tell began, and the small
+guardians knelt to two or three chance parries. **Fixed by data only**: attacks chosen within their real reach, close
+blows over the body and the head, a 12-step re-aim beat at the end of single tells (their length unchanged), three
+blows made unparryable outside chapter I (which teaches the parry), new health. Now the competent player takes keepers
+I-V in 77, 76, 86, 90 and 111 s and the guardians in 41-49 s; the naive player and the masher lose 638 of 640 fights
+over 32 seeds; no probe wins without losing half its flames. Left, and mine to decide later: the Kyoto guardian can be
+beaten by jump- and dash-mashing (it needs a fourth attack or a rule), keeper III is attritional (about 19 heals a
+fight), and the Saatli guardian never hits the bot (a human who jumps its hop will be hit). The chapters' records were
+re-made: the PC's round 1, which runs on `a2e4a8a`, keeps its own digests; round 2's brief must find chapter I's
+stills again on the new record.
