@@ -1725,6 +1725,129 @@ void test_view_niches_and_floors(Suite& s) {
     s.expect(!load_strip(bad, refused, m), "an asset that is no id is refused");
 }
 
+// a part's rotation (x, y, z, w in scene axes) applied to v: v' = q v q*
+st::Vec3 turned(const std::array<float, 4>& q, st::Vec3 v) {
+    const float tx = 2.0f * (q[1] * v.z - q[2] * v.y);
+    const float ty = 2.0f * (q[2] * v.x - q[0] * v.z);
+    const float tz = 2.0f * (q[0] * v.y - q[1] * v.x);
+    return st::Vec3{v.x + q[3] * tx + (q[1] * tz - q[2] * ty), v.y + q[3] * ty + (q[2] * tx - q[0] * tz), v.z + q[3] * tz + (q[0] * ty - q[1] * tx)};
+}
+
+// Stage 2b's request 2: a swinging platform (an arc: IV's pendulum, III's bell) hangs from its pivot on a rod the view
+// draws from the pivot to the platform's middle, turned with the swing (pk_prop_pendulum_rod, a stand-in box until its
+// piece exists); a turning platform (a circle) has none.
+void test_view_rod(Suite& s) {
+    FeelLab lab;
+    make_bell_lab(lab, st::Gear{});
+    const std::int32_t swing = lab.play().geometry_index("swing_1");
+    const std::int32_t wheel = lab.play().geometry_index("wheel_1");
+    s.expect(swing >= 0 && wheel >= 0, "the swing and the wheel have their rows");
+    if (swing < 0 || wheel < 0) return;
+    lab.restart(lab.numbers(), lab.preset(), st::Vec2{111.0f, 0.0f});
+    stdemo::PlayView v;
+    auto rod_of = [&v](std::int32_t row) -> const stdemo::PlayPart* {
+        for (std::int32_t i = 0; i < v.part_count; ++i) {
+            const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
+            if (p.asset == "pk_prop_pendulum_rod" && p.owner == row) return &p;
+        }
+        return nullptr;
+    };
+    std::int32_t checked = 0;
+    float widest = 0.0f;
+    bool all_on = true;
+    for (std::int32_t k = 0; k < 8; ++k) {
+        wait(lab, 37);
+        stdemo::play_view(lab, v);
+        const st::CollisionSegment& seg = lab.play().geometry(swing).shape;
+        const st::Vec2 mid{0.5f * (seg.a.x + seg.b.x), 0.5f * (seg.a.y + seg.b.y)};
+        const stdemo::PlayPart* rod = rod_of(swing);
+        if (rod == nullptr) {
+            all_on = false;
+            continue;
+        }
+        const st::Vec3 tip = turned(rod->rot, st::Vec3{0.0f, -rod->scale.y, 0.0f});
+        const bool on = rod->id == 1000 + swing && rod->pos.x == 116.0f && rod->pos.y == 4.0f && std::fabs(rod->scale.y - 1.5f) < 1.0e-3f &&
+                        std::fabs(rod->pos.x + tip.x - mid.x) < 1.0e-3f && std::fabs(rod->pos.y + tip.y - mid.y) < 1.0e-3f;
+        all_on = all_on && on;
+        widest = st::max_of(widest, std::fabs(mid.x - 116.0f));
+        ++checked;
+    }
+    s.expect(checked == 8 && all_on && widest > 0.7f,
+             "the rod from the pivot (116, 4) to the platform's middle at every moment, 1.5 m, turned with the swing (widest " +
+                 f3(widest) + " m off the pivot's line)");
+    s.expect(rod_of(wheel) == nullptr, "a turning platform has no rod");
+    st::Vec3 lo;
+    st::Vec3 hi;
+    s.expect(stdemo::play_part_box(lab.play().data(), "pk_prop_pendulum_rod", lo, hi) && hi.y == 0.0f && lo.y == -1.0f,
+             "its stand-in box: 1 m hanging from its origin (the shell's grey box until the piece exists)");
+}
+
+// Stage 2b's request 3: the help strip's slow parry (IV) and seal (V): the teach rows' keys "slow" and "seal", their lines
+// only while she owns the ability, the seal's learned once the gate it opens let her in (the fight behind it began).
+void test_help_slow_and_seal(Suite& s) {
+    stdemo::PlayVerb v = stdemo::PlayVerb::Move;
+    s.expect(stdemo::play_verb_from_key("slow", v) && v == stdemo::PlayVerb::Slow && stdemo::play_verb_from_key("seal", v) &&
+                 v == stdemo::PlayVerb::Seal && stdemo::play_verb_key(stdemo::PlayVerb::Seal) == "seal" &&
+                 stdemo::play_verb_learn_uses[static_cast<std::size_t>(stdemo::PlayVerb::Slow)] == 2 &&
+                 stdemo::play_verb_learn_uses[static_cast<std::size_t>(stdemo::PlayVerb::Seal)] == 1,
+             "the teach rows' keys \"slow\" and \"seal\"; two slows or one gate passed and they are learned");
+    // the slow taught in the street, the seal in the dungeon up to and inside the guardian's arena, which requires it
+    std::string t = storey_probe_text(", \"requires\": \"seal\"");
+    const std::string from = " \"tower_lamp\": \"lamp_c\"}";
+    const std::size_t at = t.find(from);
+    if (at != std::string::npos) {
+        t.replace(at, from.size(), " \"teach\": [{\"verb\": \"slow\", \"x\": [0, 60]}, {\"verb\": \"seal\", \"x\": [205, 250]}],\n \"tower_lamp\": \"lamp_c\"}");
+    }
+    stdemo::PlayView view;
+    auto line = [&view](const FeelLab& lab, stdemo::PlayVerb verb) -> const stdemo::PlayHelpLine* {
+        stdemo::play_view(lab, view);
+        for (std::int32_t i = 0; i < view.hud.help_count; ++i) {
+            if (view.hud.help[static_cast<std::size_t>(i)].verb == verb) return &view.hud.help[static_cast<std::size_t>(i)];
+        }
+        return nullptr;
+    };
+    for (const bool owned : {false, true}) {
+        stdemo::Strip strip;
+        std::vector<std::string> m;
+        s.expect(load_strip(t, strip, m), "the rows and the arena's \"requires\" read" + (m.empty() ? std::string() : ": " + m[0]));
+        FeelLab lab;
+        st::Gear g;
+        if (owned) g.abilities = st::ability_bit(st::AbilityId::SlowParry) | st::ability_bit(st::AbilityId::Seal);
+        lab.set_gear(g);
+        lab.init(strip, st::feel_defaults(), "");
+        wait(lab, 2);
+        // (each line read before the next view: the pointers are into the view)
+        const stdemo::PlayHelpLine* slow = line(lab, stdemo::PlayVerb::Slow);
+        const bool slow_shown = slow != nullptr;
+        const bool slow_text = slow != nullptr && slow->why == stdemo::PlayHelpWhy::Taught && slow->keys == "Sol t\xC4\xB1k (son anda)" &&
+                               slow->tr == "a\xC4\x9F\xC4\xB1r \xC3\xA7" "ekim" && slow->en == "slow parry";
+        lab.restart(lab.numbers(), lab.preset(), st::Vec2{212.0f, 0.0f});
+        wait(lab, 2);
+        const bool slow_in_dungeon = line(lab, stdemo::PlayVerb::Slow) != nullptr;
+        const stdemo::PlayHelpLine* seal = line(lab, stdemo::PlayVerb::Seal);
+        if (!owned) {
+            s.expect(!slow_shown && seal == nullptr, "not owned: neither is taught");
+            continue;
+        }
+        s.expect(slow_shown && slow_text, "owned: the slow's line in the street (Sol tik (son anda)  agir cekim / slow parry)");
+        s.expect(!slow_in_dungeon, "the slow's row is the street's: not in the dungeon");
+        s.expect(seal != nullptr && seal->why == stdemo::PlayHelpWhy::Taught && seal->keys == "M\xC3\xBCh\xC3\xBCr" &&
+                     seal->tr == "bek\xC3\xA7ilerin kap\xC4\xB1s\xC4\xB1n\xC4\xB1 a\xC3\xA7" "ar" && seal->en == "opens the keepers' gate",
+                 "owned: the seal's line before its gate (Muhur  bekcilerin kapisini acar / opens the keepers' gate)");
+        // through the gate: the fight begins, the seal is learned and its line fades
+        bool woke = false;
+        for (std::int32_t i = 0; i < 900 && !woke; ++i) {
+            run(lab, 1, 1.0f, "");
+            woke = guardian_woke(lab);
+        }
+        s.expect(woke && lab.play().verb_uses(stdemo::PlayVerb::Seal) == 1 && lab.play().verb_learned_at(stdemo::PlayVerb::Seal) > 0u,
+                 "the gate let her in: the guardian woke, the seal learned in one (" + st::fmt_int(lab.play().verb_uses(stdemo::PlayVerb::Seal)) +
+                     " use)");
+        wait(lab, 130);
+        s.expect(line(lab, stdemo::PlayVerb::Seal) == nullptr, "learned: its line gone inside the row");
+    }
+}
+
 // Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
 // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 // byte to the pinned digest in every configuration.
@@ -1865,6 +1988,8 @@ int main(int argc, char** argv) {
         {"echo_button", test_echo_button},
         {"help_abilities", test_help_abilities},
         {"view_niches_and_floors", test_view_niches_and_floors},
+        {"view_rod", test_view_rod},
+        {"help_slow_and_seal", test_help_slow_and_seal},
         {"first_record", test_first_record},
     };
     Suite s;

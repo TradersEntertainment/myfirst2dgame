@@ -9,7 +9,9 @@ it; **three plain Turkish lines for the owner first**. Push only on the owner's 
 **Nothing of this build has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and
 its self-test, the editor setup's tests and `native/lint_core.py` are green; every record below replays byte for
 byte to its digest. What is new: `docs/handoff/reports/integration__final.md` (and its section "Repair after review": an
-adversarial Unreal review of this brief and the shell, 2 December, and what was repaired before this round).
+adversarial Unreal review of this brief and the shell, 2 December, and what was repaired before this round). Content
+stage 2b is merged in (chapters IV and V, the dungeons of I - III rebuilt, every chapter record made again): chapter I's
+record below is the new one, and its stills were found again on it (`integration__final.md` section 7.6).
 
 ## How the game is started (binding)
 `docs/handoff/briefs/pc_silent_path.md` is binding, with the owner's rules of the v1.0 sprint as the phase 1 brief gave
@@ -172,6 +174,9 @@ forge, the bell, a charm, a keeper and the chapter's end and at a quit; a failed
 progress write at all in a replay run or after the combat test chapter (`"test_rig": true`), the stand-in boxes' tint
 instances made once per slot, the niches and cracked floors drawn (grey boxes `pk_prop_niche`, `pk_prop_cracked_slab`
 until their pieces exist), the gong her echo strikes (a button `"echo": true`), the help strip's slam and echo lines.
+After stage 2b's merge: a swinging platform hangs on a rod (III's bell, IV's pendulum: `pk_prop_pendulum_rod`, a grey box
+until its piece exists), the help strip's lines for the slow parry (IV) and the seal (V), a pogo bulb's light kept in its
+glass while it swings (it was drawn half a metre to the other side).
 
 ## 4. The records (silent, each against its digest; the log ends `digest <a> expected <b> RESULT OK`)
 One start per record: the launch line with its `-SunturnProbeFile=` set to the record's probe below (in place of the
@@ -188,7 +193,7 @@ the default strip on any other collision, and `probe_feel` is chapter I now (101
 | `combat_lab_forge_replay.txt` | `probe_combat_lab` | `ec66d89d7fe848a7` |
 | `combat_lab_death_replay.txt` | `probe_combat_lab` | `53ecae4ea9175513` |
 | `combat_lab_dungeon_replay.txt` | `probe_combat_lab` | `28f46c662a41fde6` |
-| `chapter1_replay.txt` (chapter I, 128 s: the street, the dungeon, keeper I, the summit lamp) | `probe_feel` | `6b356f0139d8d0dc` |
+| `chapter1_replay.txt` (chapter I, 124 s: the street, Dedenin Atölyesi, keeper I, the summit lamp) | `probe_feel` | `f0aec0be1b0e640f` |
 
 Record B once more with `-SunturnDemoReplayKeys`, on `probe_lab` as above (0 key warnings). **Never
 `-SunturnDemoReplayKeys` with a combat record** (a format-5 record replays through the lab only). A replay run neither
@@ -216,12 +221,18 @@ repair after the review; before it, only the first item came through). **Check t
 | `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_lokum_replay.txt -SunturnReplayStills="1302:verify_lokum_action"` | one |
 | `-SunturnProbeFile=probe_feel -SunturnDemoReplay=chapter1_replay.txt -SunturnMacroHand -SunturnMacroHandPose="idle,run,jump,strike"` | `macro_hand_<moment>.png` × 4 → **`verify_hand_grip_macro.png`**: the four as one 2 × 2 sheet (keep the four beside it) |
 
-If a still misses its moment (say what it shows instead), the second choice: the wide jump at 628; the boss at 12988
-(13972: its orbs); the dungeon at 5310 or 5250 (the turning gear platforms); Lokum at 3140 (on his plate, holding the door
-open: take it too if 1302 shows him sliding as it should, named `verify_lokum_plate`). Questions:
-- `verify_wide_camera_jump`: the apex of a full jump near chapter I's start: is the ground under her in view; how tall
-  is she in pixels (about 15 % of the frame's height is the aim); is any backdrop card's edge visible; are the foes
-  ahead in the frame?
+Chapter I's three steps were found again on the new record (stage 2b's merge) by replaying it through the lab's loop,
+as before: its street is the same run up to the dungeon's door (step 3978), so the jump is the same apex; 7412 and 12896
+now fall in the new dungeon's guardian fight and in keeper I's (each frame drawn as a draft and looked at). If a still
+misses its moment (say what it shows instead), the second choice: the wide jump at 628; the boss at 12988 (14090: its
+smoke orbs over it, its health spent); the dungeon at 8300 (the guardian's leap, her sun crescent in the air) or 6360
+(she rides the great movement's wheel up beside the high shelf); Lokum at 3140 (on his plate, holding the door open: take it
+too if 1302 shows him sliding as it should, named `verify_lokum_plate`). Questions (the Linux replay's answer in brackets
+where it has one):
+- `verify_wide_camera_jump`: the apex of a full jump near chapter I's start (her feet 2.4 m over the street at x 28.5):
+  is the ground under her in view; how tall is she in pixels (about 15 % of the frame's height is the aim: 15.4 % at the
+  lab's 19 m); is any backdrop card's edge visible; are the foes ahead in the frame (the beetle at x 31.2; the balcony
+  storey 6 m up at the frame's top right; Lokum behind her at the left; three help lines)?
 - `verify_hand_grip_macro`: does the fist close round the shaft in all four; does the staff slide in the hand; are the
   wrists strained? Copy each `macro hand: <moment> (facing ..., her fist on the ... side ...)` line; if all four face
   right, take the same four once from record B on the lab's strip (`-SunturnProbeFile=probe_lab
@@ -230,16 +241,21 @@ open: take it too if 1302 shows him sliding as it should, named `verify_lokum_pl
 - `verify_combat_slash_poise`: is the slash a crisp warm arc (never a neon bar); are the moth and the beetle made of
   their generated parts (or grey boxes: which); does the struck one flash white-gold (ruling 30); her pose?
 - `verify_boss_duel_rework`: keeper I of its parts, its health and poise bars at the bottom centre, her flames and the
-  energy top-left (ruling 22: nothing overlaps), both of them in the arena's frame (21 m), the gates up?
+  energy top-left (ruling 22: nothing overlaps), both of them in the arena's frame (21 m), the gates up? (She strikes in
+  the air at x 163.7, the keeper at 161.7 flashing white-gold, its health 0.57 and poise 0.72; her flames 4 of 5; Lokum at
+  the arena's west end; one help line, F.)
 - `verify_forge_upgrade_ui`: the forge's page: Turkish first and English under it, the wallet, the rows, legible at
   1600 × 900; only the Turkish and English letters and `· — … “ ”` (ruling 36: any other glyph is a bug)?
-- `verify_memory_dungeon`: the dungeon's own light (the repair after the review: `region_looks.json`'s "memory" over
-  the street's sky, eased in over 0.6 s at its door, whole long before step 7412): no sun, no sky, no backdrop card, a
-  dark gold haze; do her light and the lamps' lights carry the scene, are its storeys readable, is it too dark or too
-  flat to play in? Does anything of the street show through (a card, the sky, the street's sunlight)? (No help line is
-  due at this step.) Copy the log's `statics: bkd_... hidden (a region's own look)` lines (one per card of the street at
-  the door in, `shown` at the door out) and `feel lab: region_looks.json: 1 region look(s)`. If it is too dark or too
-  bright, say by how much; the numbers are first guesses in that file, and the director tunes them from your words.
+- `verify_memory_dungeon`: Dedenin Atölyesi, the grandfather's workshop (stage 2b: a diagonal climb from the benches
+  to the loft) at its guardian's fight: she leaps over the Memory Guardian on the loft, 10.4 m up (its health 0.90), both
+  in the arena's 21 m frame, its gates up, its bars at the bottom, the loft's lamp lit at the frame's left edge. The
+  dungeon's own light (the repair after the review: `region_looks.json`'s "memory" over the street's sky, eased in over
+  0.6 s at its door at step 3978, whole long before step 7412): no sun, no sky, no backdrop card, a dark gold haze; do
+  her light and the lamps' lights carry the scene, are its storeys readable, is it too dark or too flat to play in? Does
+  anything of the street show through (a card, the sky, the street's sunlight)? (No help line is due at this step.) Copy
+  the log's `statics: bkd_... hidden (a region's own look)` lines (one per card of the street at the door in, `shown` at
+  the door out) and `feel lab: region_looks.json: 1 region look(s)`. If it is too dark or too bright, say by how much; the
+  numbers are first guesses in that file, and the director tunes them from your words.
 - `verify_lokum_action`: at 1302 Lokum is mid-task: his shell sliding on (x 25, sent by her staff from behind it) past the
   beetle it has just struck (x 22.6, thrown up as it is flipped onto its back), his candle's flame trailing behind it;
   is the shell read as his, the trail as fire, the beetle as flipped? (On the plate, holding the door open: 3140, the
@@ -250,8 +266,9 @@ open: take it too if 1302 shows him sliding as it should, named `verify_lokum_pl
   creature (ruling 30: the hit's flash and the elders' tint go through these; a part with no `EmissiveFactor` among its
   vector parameters cannot flash: say which).
 - Every `combat: <asset> is not imported: ...` line (after section 2 none should name a `pk_foe_`, `pk_keeper1_`,
-  `pk_fx_` or `pk_prop_` asset, but `pk_prop_niche` and `pk_prop_cracked_slab`: the niches' and cracked floors' pieces
-  are not made yet, grey boxes until then; a creature you could not cut in section 1 is named too).
+  `pk_fx_` or `pk_prop_` asset, but `pk_prop_niche`, `pk_prop_cracked_slab` and `pk_prop_pendulum_rod`: the niches',
+  cracked floors' and swinging platforms' pieces are not made yet, grey boxes until then; a creature you could not cut in
+  section 1 is named too).
 - From a replay start: `gear: a replay run - the progress file is neither read nor written ...` and no `progress written:`
   line (section 4). The combat lab's records are replays; were the combat lab ever started live, its log says
   `progress: a test rig ("test_rig": true) - nothing is written to Saved/SunturnProgress.json in this session`.

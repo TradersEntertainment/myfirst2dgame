@@ -1897,6 +1897,62 @@ void test_shell_houses_and_columns(Suite& s) {
     s.expect(n == stdemo::play_max_columns && dropped == 3, "eleven columns: eight written, three counted as dropped");
 }
 
+// A pogo bulb's light stays in its glass while it swings (found on stage 2b's merge: the view turned the glass one way and
+// put its glow the other, up to 0.5 m apart): chapter I's committed record replayed to the first steps her bounces swing
+// the workshop's work lamps (its loft needs them: the content pass's proof), the glow at the glass the part's rotation
+// gives (1.2 m under the hang point).
+void test_bulb_glow(Suite& s) {
+    std::string probe_text;
+    std::string rec_text;
+    stdemo::Strip strip;
+    stdemo::LabCameraParams cam;
+    std::vector<std::string> m;
+    stdemo::FeelRecord r;
+    stdemo::ReplayError err;
+    const bool ok = read_file(g_data_dir + "/probe_feel.json", probe_text) && read_file(g_data_dir + "/chapter1_replay.txt", rec_text) &&
+                    stdemo::read_probe_feel(probe_text, strip, cam, m) && stdemo::parse_feel_record(rec_text, r, err);
+    s.expect(ok, "chapter I's probe and record read");
+    if (!ok) return;
+    strip.probe = "probe_feel";
+    FeelLab lab;
+    lab.init(strip, st::feel_defaults(), "");
+    stdemo::FeelReplay rp;
+    std::string why;
+    s.expect(rp.begin(r, lab, 0.0f, why), "it replays (" + why + ")");
+    stdemo::PlayView v;
+    std::int32_t seen = 0;
+    float worst = 0.0f;
+    float widest = 0.0f;
+    while (!rp.finished() && seen < 24) {
+        rp.step(lab, nullptr);
+        const st::CombatWorld& w = lab.play().world();
+        bool swinging = false;
+        for (std::int32_t i = 0; i < w.bulb_count; ++i) swinging = swinging || (w.bulbs[static_cast<std::size_t>(i)].used && w.bulbs[static_cast<std::size_t>(i)].swing_left > 0);
+        if (!swinging) continue;
+        stdemo::play_view(lab, v);
+        for (std::int32_t k = 0; k < v.part_count; ++k) {
+            const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(k)];
+            if (p.asset != "pk_prop_pogo_bulb" || std::fabs(p.roll_deg) < 2.0f) continue;
+            // the glass: (0, -1.2) turned about +Z by the part's roll (the view's q_roll: +X toward +Y)
+            const float a = p.roll_deg * 3.14159265f / 180.0f;
+            const float gx = p.pos.x + 1.2f * std::sin(a);
+            const float gy = p.pos.y - 1.2f * std::cos(a);
+            float best = 1.0e9f;
+            for (std::int32_t j = 0; j < v.glow_count; ++j) {
+                const stdemo::PlayGlow& g = v.glows[static_cast<std::size_t>(j)];
+                if (std::fabs(g.pos.y - gy) > 0.05f || std::fabs(g.size - 0.42f) > 1.0e-4f) continue;   // the bulbs' glows
+                best = st::min_of(best, std::fabs(g.pos.x - gx));
+            }
+            worst = st::max_of(worst, best);
+            widest = st::max_of(widest, std::fabs(p.roll_deg));
+            ++seen;
+        }
+    }
+    s.expect(seen >= 8 && worst < 1.0e-3f && widest > 5.0f,
+             "every swinging bulb's glow at its glass (" + st::fmt_int(seen) + " frames, swings up to " + st::fmt_fixed(static_cast<double>(widest), 1) +
+                 " degrees, the farthest glow " + st::fmt_fixed(static_cast<double>(worst), 4) + " m off)");
+}
+
 // ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
 // the lab's world view and the fight's view written as JSON (the draft draws them in the game's frame) ----
 
@@ -2080,6 +2136,7 @@ int main(int argc, char** argv) {
         {"shell_view", test_shell_view},
         {"shell_houses_and_columns", test_shell_houses_and_columns},
         {"region_look", test_region_look},
+        {"bulb_glow", test_bulb_glow},
     };
     Suite s;
     std::int32_t run_count = 0;

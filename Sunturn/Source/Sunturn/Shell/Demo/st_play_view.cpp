@@ -382,7 +382,7 @@ struct StandinBox {
     float lx, ly, lz, hx, hy, hz;
 };
 
-constexpr std::array<StandinBox, 26> standin_boxes = {{
+constexpr std::array<StandinBox, 27> standin_boxes = {{
     {"pk_foe_moth_body", -0.18f, -0.08f, -0.05f, 0.20f, 0.08f, 0.05f},
     {"pk_foe_moth_wing_l", -0.14f, -0.01f, 0.0f, 0.12f, 0.01f, 0.34f},
     {"pk_foe_moth_wing_r", -0.14f, -0.01f, -0.34f, 0.12f, 0.01f, 0.0f},
@@ -407,6 +407,8 @@ constexpr std::array<StandinBox, 26> standin_boxes = {{
     {"pk_prop_plate_door", -0.155f, 0.0f, -0.62f, 0.155f, 2.99f, 0.62f},
     {"pk_prop_pogo_bulb", -0.11f, -1.43f, -0.10f, 0.11f, 0.0f, 0.10f},
     {"pk_prop_gear_platform", -1.19f, -0.32f, -1.19f, 1.19f, 0.0f, 1.19f},
+    // stage 2b's request: a swinging platform's rod, 1 m hanging from its origin (scaled to the rod's length by the view)
+    {"pk_prop_pendulum_rod", -0.04f, -1.0f, -0.04f, 0.04f, 0.0f, 0.04f},
     {"pk_fx_ember", -0.055f, -0.04f, -0.045f, 0.055f, 0.04f, 0.045f},
     {"pk_fx_feather", -0.225f, -0.045f, -0.015f, 0.225f, 0.045f, 0.015f},
     {"pk_fx_smoke_orb", -0.24f, -0.25f, -0.24f, 0.24f, 0.25f, 0.24f},
@@ -772,6 +774,9 @@ constexpr std::array<HelpText, play_verb_count> help_texts = {{
     // the dungeons' abilities (the content pass's request, the repair after the review): shown only while she owns them
     {"S + Bo\xC5\x9Fluk (havada)", "g\xC3\xBCne\xC5\x9F \xC3\xA7" "ak\xC4\xB1lmas\xC4\xB1", "sun slam"},
     {"Sol t\xC4\xB1k x3", "yank\xC4\xB1 kesmesi", "echo cut"},
+    // stage 2b's request: IV's slow parry (the parry's strike at the last moment) and V's seal (no key: its gate opens)
+    {"Sol t\xC4\xB1k (son anda)", "a\xC4\x9F\xC4\xB1r \xC3\xA7" "ekim", "slow parry"},
+    {"M\xC3\xBCh\xC3\xBCr", "bek\xC3\xA7ilerin kap\xC4\xB1s\xC4\xB1n\xC4\xB1 a\xC3\xA7" "ar", "opens the keepers' gate"},
 }};
 
 // The moment's lines, most urgent first, at most four, one a verb: 1. the strike when a foe is near (or the keeper's
@@ -793,6 +798,8 @@ void help_strip(const LabPlay& play, const st::BodyMotion& body, const st::Comba
         // an ability's verb only while she owns it (a chapter teaches the slam or the echo where act 3 asks for it)
         if (verb == PlayVerb::Slam && !st::gear_has_ability(play.gear(), st::AbilityId::SunSlam)) return;
         if (verb == PlayVerb::Echo && !st::gear_has_ability(play.gear(), st::AbilityId::EchoCut)) return;
+        if (verb == PlayVerb::Slow && !st::gear_has_ability(play.gear(), st::AbilityId::SlowParry)) return;
+        if (verb == PlayVerb::Seal && !st::gear_has_ability(play.gear(), st::AbilityId::Seal)) return;
         float alpha = 1.0f;
         const std::uint32_t learned = play.verb_learned_at(verb);
         if (learned > 0u) {
@@ -1082,7 +1089,9 @@ void build_view(const FeelLab& lab, PlayView& v) {
         const Quat q = q_roll(swing);
         p.rot = {q.x, q.y, q.z, q.w};
         o.part(p);
-        o.glow(800 + i, st::Vec3{b.at.x - 1.2f * std::sin(swing * rad), b.at.y + 1.2f - 1.2f * std::cos(swing * rad), plane_z - 0.2f}, 0.42f,
+        // its light stays in its glass: q_roll turns the glass (1.2 m under the hang point) to +sin, so the glow goes there
+        // too (it went to -sin, 0.5 m off the glass at the swing's height: found on chapter I's work lamps, stage 2b's merge)
+        o.glow(800 + i, st::Vec3{b.at.x + 1.2f * std::sin(swing * rad), b.at.y + 1.2f - 1.2f * std::cos(swing * rad), plane_z - 0.2f}, 0.42f,
                1.0f, 0.78f, 0.40f, 5.0f);
     }
     const PlayChapter& ch = play.chapter();
@@ -1147,6 +1156,27 @@ void build_view(const FeelLab& lab, PlayView& v) {
         const Quat q = q_ypr(p.yaw_deg, p.pitch_deg, p.roll_deg);
         p.rot = {q.x, q.y, q.z, q.w};
         o.part(p);
+        // stage 2b's request: a swinging platform (an arc: IV's pendulum, III's bell) hangs from its pivot on a rod, drawn
+        // from the pivot to the platform's middle (pk_prop_pendulum_rod: 1 m hanging down from its origin, scaled to the
+        // rod's length and turned about the pivot; a stand-in until its piece exists). Presentation only.
+        if (g.kind == PlayGeometryKind::Platform && gd.path == PlayPath::Arc) {
+            const float dx = cx - gd.centre.x;
+            const float dy = 0.5f * (g.shape.a.y + g.shape.b.y) - gd.centre.y;
+            const float rod = std::sqrt(dx * dx + dy * dy);
+            if (rod > 0.05f) {
+                PlayPart r;
+                r.id = 1000 + gi;
+                r.asset = "pk_prop_pendulum_rod";
+                r.role = PlayPartRole::Prop;
+                r.owner = gi;
+                r.pos = st::Vec3{gd.centre.x, gd.centre.y, plane_z};
+                r.scale = st::Vec3{1.0f, rod, 1.0f};
+                r.roll_deg = std::atan2(dx, -dy) / rad;   // its hanging end (-Y) turned to the platform
+                const Quat rq = q_roll(r.roll_deg);
+                r.rot = {rq.x, rq.y, rq.z, rq.w};
+                o.part(r);
+            }
+        }
     }
     const st::StrikeWorld& sw = lab.world();
     for (std::size_t i = 0; i < ch.ground_lamps.size() && i < 64u; ++i) {

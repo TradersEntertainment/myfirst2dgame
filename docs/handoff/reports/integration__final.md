@@ -284,3 +284,77 @@ by the shell only.
 - changed `native/ue_stubs/uht_lint.py`
 - changed `pipeline/tests/test_setup.py`
 - changed `tools/ci/gate.sh`
+
+### 7.6 After content stage 2b's merge (the director's follow-up, 2026-12-02)
+
+**Sahip için (Türkçe):**
+1. Bölüm I'in yeni kaydında üç fotoğrafın anları yeniden bulundu: sokaktaki geniş zıplama aynı an (sokak aynı koşu), zindan
+   fotoğrafı artık dedenin atölyesinde Anı Muhafızı ile dövüşü, bekçi fotoğrafı 05:17 Gölge Bekçisi ile düelloyu gösteriyor.
+2. İçerik ekibinin yeni isteklerinden ikisi yapıldı: sallanan platformların (Kyoto'nun çanı, Prag'ın sarkacı) çubuğu
+   çiziliyor; yardım şeridinde ağır çekim ve mühür satırları var. İkisi bırakıldı, çünkü dövüşün kuralını ve kayıtları
+   değiştirir: ağır çekimin platformları yavaşlatması ve sıcak hava sütununun altında yakan bir ızgara.
+3. Ayrıca bir hata düzeltildi: sallanan bir lambanın ışığı camının ters tarafında çiziliyordu.
+
+The merged state: `8c82e3f` (my repair `07050c3` with content stage 2b `39a5104`: chapters IV and V, the dungeons of
+I - III rebuilt, every chapter record made again). What I changed on it is below; the content pass's records are theirs
+(I `f0aec0be1b0e640f`, II `42db39833827db33`, III `ac0a40b76fa32f3c`, IV `f5e97f5a8a5e494f`, V `31fdb1f35b0c368f`) and
+nothing of mine moved any digest.
+
+**1. Chapter I's stills, found again on the new record** (the lab's loop replaying `Content/Sunturn/Data/chapter1_replay.txt`
+on `probe_feel`, as engineer C found them: a scratch tool wrote her place, the region and its look, the camera's 16:9
+frame, the fights' bars, the foes in the frame and the help lines for every one of the record's 14 924 steps; each
+candidate drawn as a draft with `native/demo/draw_play.py`'s frame drawer and looked at). The new record is the old run in
+the street up to the dungeon's door (the bot's inputs are the same until step 3978, where it enters), then the new
+dungeon (3978 - 10403: the guardian's fight 6916 - 10166), the street to the arena, keeper I's fight (11719 - 14192) and
+the summit lamp (14924).
+
+| still | step | what the new record shows there | second choices |
+|---|---|---|---|
+| `verify_wide_camera_jump` | 812 (kept) | the apex of a full jump, her feet 2.4 m over the street at x 28.5; the beetle ahead at x 31.2 and the balcony storey (6 m) in the frame; Lokum behind her; her 15.4 % of the frame's height at the lab's 19 m; three help lines | 628 (the same kind of apex, the beetle at 31.6) |
+| `verify_memory_dungeon` | 7412 (now the guardian) | Dedenin Atölyesi's loft (10.4 m up): she at her jump's apex over the Memory Guardian (health 0.90), both in the arena's 21 m frame, the gates up, the bars at the bottom, the loft's lamp lit at the left edge; the look whole since step 4050; no help line | 8300 (the guardian's leap, her sun crescent in the air); 6360 (she rides the great movement's wheel beside the high shelf) |
+| `verify_boss_duel_rework` | 12896 (kept) | keeper I's fight: she strikes in the air at x 163.7, the keeper at 161.7 flashing, health 0.57 and poise 0.72; her flames 4 of 5; Lokum at the arena's west end; the gates up; one help line (F) | 12988 (beside it on the ground); 14090 (its smoke orbs over it, its health spent) |
+
+The brief (`rework_pc_round1.md`: its header and sections 3, 4, 5 and 6) says so, with each still's expected answers
+in brackets; chapter I's row in section 4 now names `f0aec0be1b0e640f` and 124 s. The combat lab's stills (1300, 120,
+1302, 3140) are on records the merge did not touch. The second choices of the old dungeon (5310, 5250: its turning
+gears) and the old orbs (13972) are gone with the old record.
+
+**2. The curly apostrophe of `probe_combat_lab.json`:** "The Clockmaker’s House" is "The Clockmaker's House" in
+`native/demo/make_probe_combat_lab.py`, and the file was written again by it (`make -C native/demo probe_combat_lab`: that
+one line differs). A seam's title is not in the strip's hash, so the probe's hash and the six combat lab records stand.
+
+**3. The content pass's requests of stage 2b** (`content__PROGRESS.md`, "Requests to the integration (stage 2b)"):
+
+| # | request | done or left |
+|---|---|---|
+| 1 | the slow parry reaching moving platforms (IV's hour gate answering it) | **left**: it changes the fight's rule (what 05:17 Ağır Çekim slows) and with it every record whose slow meets a moving platform; it wants the design's word on what the slow reaches first, then the gate in the data and the bot (`GAP_PLAN.md`) |
+| 2 | an arc platform's rod drawn | **done**: the view hangs each swinging platform (III's bell, IV's pendulum) on a rod from its pivot to the platform's middle, turned with the swing (`pk_prop_pendulum_rod`, part id 1000 + its row; a grey stand-in box 1 m long until its piece exists; the shell lists it among its combat meshes; `draw_play.py` draws it). Test `test_play.cpp view_rod`; drawn on IV's record at its pendulum and looked at |
+| 3 | teach verbs for the slow parry and the seal | **done**: `PlayVerb::Slow` and `Seal` (teach keys `"slow"`, `"seal"`), their lines `Sol tık (son anda)  ağır çekim · slow parry` and `Mühür  bekçilerin kapısını açar · opens the keepers' gate`, shown only while she owns the ability; the slow learned after two slows, the seal once its gate let her in (the fight behind the arena that requires it began). The teach rows' error names every key now. Test `help_slow_and_seal` |
+| 4 | a hazard under a warm column | **left**: the loop has hazards (`combat.hazards`), so it is the content pass's data and bot (II's record made again); a help line for a danger would be a new kind of line (the director's call; `GAP_PLAN.md`) |
+| 5 | the curly apostrophe of `probe_combat_lab.json` | **done** (2 above) |
+
+**Found on the way:** a swinging pogo bulb's light was drawn on the wrong side of its glass (the view turned the glass with
+`q_roll` toward +sin and put the glow at -sin: up to 0.55 m apart on chapter I's work lamps); the glow now follows the
+glass. Test `test_combat_lab.cpp bulb_glow` (chapter I's record replayed to its swinging work lamps; it fails with the old
+sign: 0.5486 m).
+
+**Checks on the merged state** (2026-12-02; `nice -n 10`, at most 2 jobs, one after another in the background):
+
+| check | result |
+|---|---|
+@@CHECKS@@
+
+**Files changed in this follow-up** (against `8c82e3f`):
+- changed `Sunturn/Content/Sunturn/Data/probe_combat_lab.json`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.h`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp`
+- changed `docs/handoff/briefs/rework_pc_round1.md`
+- changed `docs/handoff/reports/integration__PROGRESS.md`
+- changed `docs/handoff/reports/integration__final.md`
+- changed `docs/quality/GAP_PLAN.md`
+- changed `native/demo/draw_play.py`
+- changed `native/demo/make_probe_combat_lab.py`
+- changed `native/demo/test_combat_lab.cpp`
+- changed `native/demo/test_play.cpp`

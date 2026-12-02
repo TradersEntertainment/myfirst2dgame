@@ -308,7 +308,8 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
         PlayTeach t;
         const std::string verb = f.req_str("verb");
         if (!play_verb_from_key(verb, t.verb) && f.has("verb")) {
-            diag.error(arr.at(i), st::cat({"combat.teach[].verb must be move, jump, strike, dash, parry, focus, wave, lokum, talk or forge (got '",
+            diag.error(arr.at(i), st::cat({"combat.teach[].verb must be move, jump, strike, dash, parry, focus, wave, lokum, talk, forge, slam, "
+                                           "echo, slow or seal (got '",
                                            verb, "')"}));
         }
         float x[2] = {0.0f, 0.0f};
@@ -1603,6 +1604,16 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
             case st::CombatEventKind::WaveCast: used(PlayVerb::Wave); break;
             case st::CombatEventKind::SlamBegan: used(PlayVerb::Slam); break;   // the content pass's request: II's act 3
             case st::CombatEventKind::EchoSent: used(PlayVerb::Echo); break;    // ... and III's
+            case st::CombatEventKind::SlowBegan: used(PlayVerb::Slow); break;   // IV's hour gate (stage 2b's request)
+            case st::CombatEventKind::KeeperBegan: {
+                // V: the seal has no key; its gate let her in once the fight behind it began (the arena that requires it)
+                const PlayRegionState& here = region_state(region_);
+                if (here.arena >= 0 &&
+                    chapter_.arenas[static_cast<std::size_t>(here.arena)].requires_ability == static_cast<std::int32_t>(st::AbilityId::Seal)) {
+                    used(PlayVerb::Seal);
+                }
+                break;
+            }
             default: break;
         }
         switch (e.kind) {
@@ -1911,6 +1922,8 @@ std::string_view play_verb_key(PlayVerb v) {
         case PlayVerb::Forge: return "forge";
         case PlayVerb::Slam: return "slam";
         case PlayVerb::Echo: return "echo";
+        case PlayVerb::Slow: return "slow";
+        case PlayVerb::Seal: return "seal";
         case PlayVerb::Count: break;
     }
     return "?";

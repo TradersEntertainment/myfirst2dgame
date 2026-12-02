@@ -169,7 +169,7 @@ namespace
 			TEXT("pk_fx_feather"), TEXT("pk_fx_smoke_orb"), TEXT("pk_fx_spanner"), TEXT("pk_fx_saw_wheel"),
 			TEXT("pk_prop_arena_gate"), TEXT("pk_prop_pogo_bulb"), TEXT("pk_prop_weight_plate"), TEXT("pk_prop_plate_door"),
 			TEXT("pk_prop_gear_platform"), TEXT("pk_prop_crate"), TEXT("pk_prop_barrel"), TEXT("pk_prop_ground_lamp"),
-			TEXT("pk_prop_niche"), TEXT("pk_prop_cracked_slab")};
+			TEXT("pk_prop_niche"), TEXT("pk_prop_cracked_slab"), TEXT("pk_prop_pendulum_rod")};
 		for (const TCHAR* Id : Others)
 		{
 			Out.AddUnique(FString(Id));
