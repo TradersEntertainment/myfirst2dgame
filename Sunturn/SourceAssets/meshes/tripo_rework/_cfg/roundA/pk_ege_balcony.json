@@ -1,0 +1,48 @@
+{
+ "id": "pk_ege_balcony",
+ "set": "env",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "length",
+  "metres": 3.4
+ },
+ "yaw": 0,
+ "budget": 60000,
+ "texture_px": 2048,
+ "tags": [
+  "env",
+  "ege",
+  "balcony",
+  "wood"
+ ],
+ "slices": [
+  {
+   "id": "pk_ege_balcony_crop",
+   "box": [
+    0.15,
+    0.0,
+    0.0,
+    0.85,
+    1.0,
+    1.0
+   ],
+   "notes": "a crop of the balcony (its middle 70 %) for the short ledges of 2.0 - 2.4 m"
+  }
+ ],
+ "expect": {
+  "size": [
+   3.4,
+   1.4,
+   1.3
+  ],
+  "tolerance": [
+   0.1,
+   0.6,
+   1.0
+  ]
+ },
+ "notes": "the wooden balcony every street storey uses (11 on I's street, the tower's five ledges, the hidden passage) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; ahşap balkon)",
+ "fit_note": "Its top on the one-way ledge. Lengths 2.0 - 5.0 m: uniform scale 0.75 - 1.25 (2.6 - 4.2 m); two copies for 5.0 m; a crop for 2.0 - 2.4 m. Nothing in front of her plane (z < 0).",
+ "size_reason": "a generated piece (Tripo HD, face limit 60000) with its three 2K pictures: base colour, ORM, normal"
+}

@@ -8,6 +8,14 @@ dungeon's), becomes the chapter's probe sections, merged into the chapter file.
                                                                          writes (the chapter's test)
     ... --report        print the chapter's numbers (length, storeys, lamps, foes, the spark count)
     ... --out <file>    write there instead (the file is still read from the data folder)
+    ... --bare          the table of the places still drawn by code-built stand-ins
+    ... --pieces        the table of the places a generated piece now fills (the description's "pieces")
+    ... --meshes <dir>  look for the generated pieces there (default Sunturn/SourceAssets/meshes)
+
+The generation rounds (docs/design/env/rework_generation_plan.json; round A: docs/handoff/briefs/rework_gen_roundA_pc.md):
+a description's "pieces" names the generated piece each kind of stand-in becomes and how it is fitted to the stand-in's
+box (tools/levels/genpieces.py). A piece is placed only once its cozykit sidecar is on disk (ingested and fitted on the
+PC, not a stand-in); until then the stand-in stays and the chapter file does not change. Presentation only: statics.
 
 WHAT THE BUILDER OWNS in the chapter file (and writes whole): "about", "backdrop", "statics", "kit", "collision",
 "strike", "regions", "seams", "townsperson", "combat", and inside "lab" its "strip" and its "combat" switch; "updrafts"
@@ -81,10 +89,11 @@ def load_data_json(data, name):
 # Assembly
 # =================================================================================================
 
-def assemble(desc):
+def assemble(desc, meshes=None):
     """Runs the modules: the street's from its x0 eastward, each where the last ended; the dungeon's all from the
-    dungeon's x0 (its storeys share the region). Returns (street, dungeon, chapter) pieces."""
-    ctx = Ctx(desc)
+    dungeon's x0 (its storeys share the region). Returns (street, dungeon, chapter) pieces. `meshes`: where the
+    generated pieces the description's "pieces" names are looked for (default Sunturn/SourceAssets/meshes)."""
+    ctx = Ctx(desc, meshes)
     street = Piece('street')
     x = float(desc['street']['x0'])
     street.x0 = x
@@ -440,9 +449,9 @@ def about_text(desc):
         'table of bare places).%s' % (desc['title'], desc['id'], desc.get('about_more', '')))
 
 
-def build_sections(desc, data=DATA, file_text=None):
+def build_sections(desc, data=DATA, file_text=None, meshes=None):
     """(street, dungeon, chapter, top-level owned [(key, text)], lab owned [(key, text)], report)."""
-    street, dungeon, chapter = assemble(desc)
+    street, dungeon, chapter = assemble(desc, meshes)
     if file_text is None:
         with open(os.path.join(data, desc['probe']), encoding='utf-8') as f:
             file_text = f.read()
@@ -586,6 +595,9 @@ def main(argv=None):
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--bare', action='store_true', help='print the table of bare places (stand-ins) as markdown')
+    ap.add_argument('--pieces', action='store_true', help='print the table of the places a generated piece now fills '
+                    '(the description\'s "pieces" whose piece is present: genpieces.py)')
+    ap.add_argument('--meshes', help='look for the generated pieces there (default Sunturn/SourceAssets/meshes)')
     ap.add_argument('--data', default=DATA)
     ap.add_argument('--out')
     ap.add_argument('--no-bell', action='store_true', help='leave the Memory Bell\'s data out (needs --out)')
@@ -602,7 +614,7 @@ def main(argv=None):
     path = os.path.join(a.data, desc['probe'])
     with open(path, encoding='utf-8') as f:
         text = f.read()
-    _, _, chapter, owned, lab_owned, rep = build_sections(desc, a.data, text)
+    _, _, chapter, owned, lab_owned, rep = build_sections(desc, a.data, text, a.meshes)
     new = merge(text, owned, lab_owned)
     if a.route:
         with open(a.route, 'w', encoding='utf-8') as f:
@@ -612,6 +624,10 @@ def main(argv=None):
         print_report(rep)
     if a.bare:
         print(bare_table(chapter))
+    if a.pieces:
+        from genpieces import describe
+        print(describe(chapter.gen_placed) if chapter.gen_placed else
+              'no generated piece placed (none of the description\'s "pieces" is present yet)')
     if a.check:
         if new != text:
             print('build.py: %s differs from what the builder writes from chapters/%s.json (run tools/levels/build.py %s)'

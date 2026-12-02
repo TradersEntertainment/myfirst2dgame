@@ -231,9 +231,12 @@ class TestChapterOne(unittest.TestCase):
                 self.assertIn(m['point'], point_ids)
 
     def test_scenery_ids_are_the_chapters_own(self):
-        # never a new asset id: the scenery is chapter I's own (and code-built stand-ins, called so)
+        # never a new asset id: the scenery is chapter I's own (and code-built stand-ins, called so), and the generated
+        # pieces its "pieces" names once a generation round has made them (genpieces.py: placed only when present)
+        import genpieces
         allowed = set(self.desc['scenery']['walk']) | {self.desc['scenery']['edge'], self.desc['scenery']['stair']} | \
-            {b['asset'] for b in self.desc['scenery']['behind']} | {'shape_cube', 'shape_sphere', 'shape_cylinder'}
+            {b['asset'] for b in self.desc['scenery']['behind']} | {'shape_cube', 'shape_sphere', 'shape_cylinder'} | \
+            genpieces.named_assets(self.desc)
         for st in self.root['statics']:
             self.assertIn(st['asset'], allowed)
         kit_ids = {'pk_post_full_a', 'pk_post_full_b', 'pk_post_full_c', 'pk_post_plain_a', 'pk_post_plain_b', 'pk_lantern_a',

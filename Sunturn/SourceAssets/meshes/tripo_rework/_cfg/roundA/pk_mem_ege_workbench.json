@@ -1,0 +1,33 @@
+{
+ "id": "pk_mem_ege_workbench",
+ "set": "mem",
+ "profile": "gen",
+ "category": "hero_prop",
+ "size": {
+  "axis": "length",
+  "metres": 2.6
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "workbench",
+  "timber"
+ ],
+ "expect": {
+  "size": [
+   2.6,
+   1.0,
+   0.8
+  ],
+  "tolerance": [
+   0.1,
+   0.6,
+   1.0
+  ]
+ },
+ "notes": "grandfather's workbench, the lathe on its bench, the long bench under the shelves (tiled) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; saatçi tezgâhı)",
+ "fit_note": "Three placements: 292 - 295, 297 - 299.4 (mirrored), 306 - 320 (five copies, varied by mirroring).",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

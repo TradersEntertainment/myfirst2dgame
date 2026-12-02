@@ -46,8 +46,14 @@ from geom import (Piece, STREET, TINT, KIT_Z, vary, lamp_post, bollard, bell, si
 # =================================================================================================
 
 class Ctx:
-    def __init__(self, desc):
+    def __init__(self, desc, meshes=None):
         self.desc = desc
+        # the generated pieces the description names for its stand-ins ("pieces"), placed once they are present in
+        # Sunturn/SourceAssets/meshes (or `meshes`): genpieces.py; a description without "pieces" draws every stand-in
+        self.gen = None
+        if desc.get('pieces'):
+            from genpieces import GenPieces
+            self.gen = GenPieces(desc, meshes)
         self.seed = int(desc.get('seed', 1))
         sc = desc.get('scenery', {})
         self.walk = sc.get('walk', [])                  # the walkway's pieces in turn (scenery ids)
@@ -69,7 +75,7 @@ class Ctx:
         self.module_index = 0
 
     def piece(self, name, x0, x1):
-        pc = Piece(name, x0, x1, vocab=self.vocab, tints=self.desc.get('tints', {}))
+        pc = Piece(name, x0, x1, vocab=self.vocab, tints=self.desc.get('tints', {}), gen=self.gen)
         pc.foe_hour = self.foe_hour
         return pc
 

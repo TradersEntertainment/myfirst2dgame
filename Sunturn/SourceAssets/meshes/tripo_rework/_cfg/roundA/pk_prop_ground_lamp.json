@@ -1,0 +1,48 @@
+{
+ "id": "pk_prop_ground_lamp",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_small",
+ "size": {
+  "axis": "height",
+  "metres": 0.79
+ },
+ "yaw": 0,
+ "budget": 30000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "lamp",
+  "ground_lamp",
+  "iron"
+ ],
+ "sockets": {
+  "light_port": {
+   "pos": [
+    0,
+    0.45,
+    0
+   ],
+   "color": "#ffb05a",
+   "cd": 15,
+   "radius": 4
+  }
+ },
+ "replaces_standin": true,
+ "expect": {
+  "size": [
+   0.34,
+   0.79,
+   0.34
+  ],
+  "tolerance": [
+   0.35,
+   0.1,
+   0.35
+  ],
+  "note": "its cup open 0.45 m up, where the shell draws the flame"
+ },
+ "notes": "the low lamp of the dungeons (2 in each) and V's fisherman's lantern on the ice (generated, round A of the rework: docs/design/env/rework_generation_plan.json; yer lambası)",
+ "fit_note": "The light_port socket at the cup's mouth, 0.45 m up (the shell draws the flame there).",
+ "size_reason": "a generated piece (Tripo HD, face limit 30000) with its three 2K pictures: base colour, ORM, normal"
+}

@@ -1,0 +1,34 @@
+{
+ "id": "pk_ege_gateway",
+ "set": "env",
+ "profile": "gen",
+ "category": "building",
+ "size": {
+  "axis": "height",
+  "metres": 7.5
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "env",
+  "ege",
+  "house",
+  "gateway"
+ ],
+ "expect": {
+  "size": [
+   3.6,
+   7.5,
+   0.8
+  ],
+  "tolerance": [
+   0.45,
+   0.1,
+   1.5
+  ]
+ },
+ "notes": "the house the plate door opens through (generated, round A of the rework: docs/design/env/rework_generation_plan.json; kemerli kapı geçidi (Lokum'un kapısı))",
+ "fit_note": "The opening must stay empty: the game's plate door leaf stands in it and falls open.",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

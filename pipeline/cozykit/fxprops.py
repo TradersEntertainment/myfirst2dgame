@@ -1366,10 +1366,31 @@ def source_hash(aid):
     return h.hexdigest()
 
 
+def generated_holder(aid, out_root=None):
+    """The sidecar of a generated piece that holds this stand-in's id (the rework's generation rounds: cozykit.ingest
+    with "replaces_standin" wrote it over the code-built one, rework_gen_roundA_pc.md), or None. A sidecar there that
+    is not a stand-in of this module ("standin" true, or this module as its generator) is a generated piece."""
+    r = RECIPES[aid]
+    try:
+        with open(os.path.join(paths.mesh_dir(r['set'], out_root), aid + '.asset.json'), encoding='utf-8') as f:
+            sc = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(sc, dict) or sc.get('standin') or sc.get('generator') == 'pipeline/cozykit/fxprops.py':
+        return None
+    return sc
+
+
 def build_one(aid, out_root=None, log=print):
-    """Build one asset: GLB, sidecar (validated). Returns (glb path, errors)."""
+    """Build one asset: GLB, sidecar (validated). Returns (glb path, errors). A generated piece that already holds the
+    id is never overwritten by its stand-in: it is kept as it is and named in the log."""
     from .validate import check_file
     r = RECIPES[aid]
+    held = generated_holder(aid, out_root)
+    if held is not None:
+        log('kept  %-24s %-8s a generated piece holds this id (%s, %s): its code-built stand-in is not written over it'
+            % (aid, r['set'], held.get('generator') or '?', held.get('glb_sha1') or '?'))
+        return os.path.join(paths.mesh_dir(r['set'], out_root), aid + '.glb'), []
     out = r['fn']()
     raw = assemble(aid, out)
     P = profmod.get(r['profile'])
@@ -1445,6 +1466,8 @@ def build(which='all', ids=None, out_root=None, catalog=True, preview=False, log
     if preview and not errors:
         from . import fxstudio
         for aid in todo:
+            if generated_holder(aid, out_root) is not None:
+                continue            # a generated piece's preview is its ingest's (cozykit.studio)
             r = RECIPES[aid]
             outs = fxstudio.preview(aid, r['set'], out_root)
             log('prev  %-24s %s' % (aid, ', '.join(os.path.basename(o) for o in outs)))

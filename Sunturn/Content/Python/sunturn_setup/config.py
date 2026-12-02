@@ -66,6 +66,21 @@ PROPS_SETS = ("props",)
 # pk_foe_<kind>_<part> and pk_keeper<n>_<part>, set "foes"): cooked like the rest of Gen, never into Gen/Meshes.
 FOES_ROOT = GEN_ROOT + "/Foes"
 FOES_SETS = ("foes",)
+# The rework's generation rounds (docs/design/env/rework_generation_plan.json, rounds A - E): the generated street and
+# dungeon pieces (Tripo, fitted on the owner's PC by cozykit.ingest with profile "gen") get content folders of their
+# own, one sub-folder per piece, imported like the kit's (the glTF importer's own lit materials; the normal and ORM
+# pictures are data: cozykit.ingest names them <id>_<slot>_normal and _orm, read by INGEST_DATA_TEXTURES below):
+#   env: a country's street pieces (pk_ege_*, pk_kap_*, pk_jpn_*, pk_prg_*, pk_kzy_*: balconies, arcades, walls, ...)
+#   mem: the memory dungeons' pieces (pk_mem_*: the clockwork wall, the beams, the floors, the furniture)
+# Without a root of their own they would land in Gen/Meshes, which the package never cooks. The round's props keep
+# their ids and their set (props, Gen/Props): a generated crate replaces the code-built one in its own folder.
+ENV_ROOT = GEN_ROOT + "/Env"
+ENV_SETS = ("env",)
+MEM_ROOT = GEN_ROOT + "/Mem"
+MEM_SETS = ("mem",)
+# cozykit.ingest's picture names (<asset id>_<slot>_<kind>, docs/COZYKIT.md 4) by their ending: (suffix, wanted
+# compression, wanted flip of the green channel), read and logged like KIT_DATA_TEXTURES (an OpenGL normal map).
+INGEST_DATA_TEXTURES = (("_normal", "TC_NORMALMAP", True), ("_orm", "TC_MASKS", False))
 # Ruling 30: every foe or keeper part's opaque slot gets an emissive add at import (cards._foe_emissive_add): the glTF
 # material instance's emissive factor set to black and its emissive picture to the engine's white square, so the shell's
 # dynamic instance lights the part by the factor alone (the hit's flash, the elders' tint). The names are the glTF
@@ -81,6 +96,8 @@ SET_ROOTS = (
     (COMBATFX_SETS, COMBATFX_ROOT),
     (PROPS_SETS, PROPS_ROOT),
     (FOES_SETS, FOES_ROOT),
+    (ENV_SETS, ENV_ROOT),
+    (MEM_SETS, MEM_ROOT),
 )
 
 
@@ -127,8 +144,8 @@ def is_cooked_path(object_path):
     return path.startswith(GEN_ROOT + "/") and not any(path.startswith(r + "/") for r in NEVER_COOKED_ROOTS)
 
 
-# A run of named sets (sunturn_setup.run_blocking(sets=["combatfx", "props", "foes", "kit"])): only the folders
-# SourceAssets/meshes/<set>/ are scanned and imported, and their entries are merged into the existing manifest; every
+# A run of named sets (sunturn_setup.run_blocking(sets=["combatfx", "props", "foes", "kit"]); the rework's generation
+# round A: sets=["props", "env", "mem"]): only the folders SourceAssets/meshes/<set>/ are scanned and imported, and their entries are merged into the existing manifest; every
 # other entry, the sounds, the bodies, the enhancement materials and every other asset stay as they are. A set name is
 # a folder name of lowercase letters, digits and "_", not starting with "_" (such folders are never scanned).
 SET_NAME_PATTERN = r"^[a-z0-9][a-z0-9_]*$"

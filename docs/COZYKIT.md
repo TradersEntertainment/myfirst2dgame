@@ -177,6 +177,35 @@ Each took about one second after decoding. The exported material carries `normal
 `occlusionTexture` and `metallicRoughnessTexture` (occlusion and metallic-roughness share the ORM
 image), no extensions.
 
+### 4.1 The rework's generation rounds (2026-12-02: the cut step, origins, the size check, stand-ins replaced)
+For the rounds of `docs/design/env/rework_generation_plan.json` (round A's PC brief:
+`docs/handoff/briefs/rework_gen_roundA_pc.md`; one intent per piece in
+`Sunturn/SourceAssets/meshes/tripo_rework/_cfg/round<R>/<id>.json`). Profile **`gen`** (`profiles/gen.json`): lit like the
+kit (the generator's base colour, normal and ORM, 2048 px), up to four slots, an `emit_*` slot only where a piece glows,
+budgets = the plan's face limits (building, landform, hero_prop 100 000; prop_medium 60 000; prop_small 30 000), every
+file under 8 MB (measured: an 84 500-triangle round-1 facade with its three 2K pictures is 4.1 MB). New intent keys
+(`ingest.py`'s docstring has them all; the Blender side is `cut.py`):
+- `"set"` (required for a `pk_` id: `props`, `env`, `mem`); `"origin": "top"` (the bounds' middle at the top: a gear
+  walked on its top, a lamp hung from its ring; the sidecar says `custom` and `origin_at`).
+- The cut step: `"trim"` (the piece cut to a box: clean planar ends for tiling), `"slices"` (derived pieces with ids of
+  their own, cut with clean ends: a vault band, a pilaster, one shelf; each its own GLB, sidecar with `slice_of` and
+  `box`, preview), `"slot_boxes"` (faces in a box take a slot: the pogo bulb's glass into `emit_bulb`, its pictures
+  shared, encoded once), `"repeat"` (a band of the height copied under itself, `add_m`, `copies` or `slot_at_m`: the
+  bulb's chain made long enough to hang its glass 1.2 m under its ring). Boxes are fractions of the bounds after the yaw.
+- `"socket_at_slot"` (a socket at the middle of a slot's faces: the bulb's light at its glass).
+- `"expect"` (`size` [x, y, z] in scene space and a tolerance, one or per axis): the size the game's view needs for a
+  piece that keeps a drawn id; a fit that misses it is refused, nothing written (a door turned the wrong way).
+- **A code-built stand-in is replaced only explicitly:** when the sidecar on disk says `"standin": true`
+  (`cozykit/fxprops.py`), the intent must say `"replaces_standin": true`, else nothing is written; the new sidecar has
+  no `standin` and records the stand-in it replaced in `"replaces"` (kept when fitted again). `python -m cozykit.fxprops`
+  never writes over a generated piece (`kept  <id> ... a generated piece holds this id`). After a clean run a `pk_`
+  piece's catalogue entry is merged into `Content/Sunturn/Data/assets.json` (`--no-catalog` skips it).
+- `python -m cozykit.lineup --out <jpg> <glb> ...`: pieces side by side at the game camera (19 m, panned along the row
+  in frames), daylight and dusk: the pilot gate's picture. The studio preview lifts a piece hung from its origin onto
+  the floor.
+Tests: `pipeline/tests/test_cozykit_gen.py` (synthetic sources made in Blender: trim, slices, the glass, the chain,
+the stand-in path, the catalogue, fxprops' guard, round A's intents against the plan, `tools/gen_round_check.py`).
+
 ## 5. Textures, sizes, byte stability
 
 - Atlases: `paint.Atlas` paints regions at 2x and downsamples once; the encoded file is cached in

@@ -1,0 +1,36 @@
+{
+ "id": "pk_prop_crate",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_small",
+ "size": {
+  "axis": "height",
+  "metres": 0.76
+ },
+ "yaw": 0,
+ "budget": 30000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "breakable",
+  "wood",
+  "crate"
+ ],
+ "replaces_standin": true,
+ "expect": {
+  "size": [
+   0.77,
+   0.76,
+   0.77
+  ],
+  "tolerance": [
+   0.3,
+   0.15,
+   0.3
+  ],
+  "note": "the view scales a crate by 0.77 x 0.76"
+ },
+ "notes": "the breakable crate (about 30 in every chapter) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; sandık)",
+ "fit_note": "Replaces the stand-in in place (same id; the view's box 0.77 x 0.76 x 0.77, origin on the ground at its middle).",
+ "size_reason": "a generated piece (Tripo HD, face limit 30000) with its three 2K pictures: base colour, ORM, normal"
+}

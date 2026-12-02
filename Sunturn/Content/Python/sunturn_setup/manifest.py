@@ -7,7 +7,8 @@ Format (version 1, do not change without changing the shell):
   "engine_version": "5.x.y",
   "generated_at": "2026-01-01T12:00:00+00:00",
   "meshes": { "<assetId>": { "path": "/Game/Sunturn/Gen/Meshes/<assetId>/<Name>.<Name>",   (or a set's own root:
-                                                     Backdrops, Kit, CombatFx, Props, Foes: config.SET_ROOTS;
+                                                     Backdrops, Kit, CombatFx, Props, Foes, Env, Mem:
+                                                     config.SET_ROOTS;
                                                      or, for an entry another tool made, its own cooked folder
                                                      under Gen, which the setup keeps: runner.py)
                              "slots": ["opaque", "emit_window"],

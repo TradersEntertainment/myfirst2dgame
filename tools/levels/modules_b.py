@@ -199,11 +199,9 @@ def apply(ctx, pc, x0, p):
     for k, e in enumerate(p.get('discs', [])):
         # a wheel or a dial seen face on (a flattened sphere: no rotation asked of the shell)
         gx, gy, gr = X(e['at'][0]), float(e['at'][1]), float(e['r'])
-        pc.static('shape_sphere', gx, gy - gr, float(e.get('z', 3.7)), scale=(2 * gr, 2 * gr, float(e.get('depth', 0.25))),
-                  tint=_tint(pc, e.get('tint'), 'dungeon_gear'))
-        pc.standins.append({'x0': r4(gx - gr), 'x1': r4(gx + gr), 'y0': r4(gy - gr), 'y1': r4(gy + gr),
-                            'what': e.get('what', '%s wheel %d' % (name, k + 1)), 'storey': e.get('storey', 0),
-                            'needs': _need(pc, e.get('needs', 'wheel')), 'module': name})
+        pc.standin_disc(gx, gy, gr, float(e.get('z', 3.7)), float(e.get('depth', 0.25)),
+                        _tint(pc, e.get('tint'), 'dungeon_gear'), e.get('what', '%s wheel %d' % (name, k + 1)),
+                        e.get('storey', 0), _need(pc, e.get('needs', 'wheel')))
 
     # ---- the chapter's own scenery along a stretch (walkway pieces, the lane's dressing, the far layer) ----
     for e in p.get('dress', []):

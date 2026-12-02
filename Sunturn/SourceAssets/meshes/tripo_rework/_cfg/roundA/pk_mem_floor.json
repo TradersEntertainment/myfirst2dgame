@@ -1,0 +1,55 @@
+{
+ "id": "pk_mem_floor",
+ "set": "mem",
+ "profile": "gen",
+ "category": "landform",
+ "size": {
+  "axis": "length",
+  "metres": 4.0
+ },
+ "yaw": 0,
+ "budget": 60000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "floor",
+  "timber"
+ ],
+ "trim": [
+  0.01,
+  0.0,
+  0.0,
+  0.99,
+  1.0,
+  1.0
+ ],
+ "slices": [
+  {
+   "id": "pk_mem_floor_thin",
+   "box": [
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "notes": "the floor's upper half: a thin board for the one-way galleries of II - III"
+  }
+ ],
+ "expect": {
+  "size": [
+   4.0,
+   0.4,
+   1.2
+  ],
+  "tolerance": [
+   0.1,
+   0.8,
+   0.8
+  ]
+ },
+ "notes": "the floor boards, galleries, the loft and the shelves' ledges of the dungeons of I - III (IV and V walk on pk_mem_plate_floor) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; ahşap döşeme ve galeri kenarı (I-III))",
+ "fit_note": "Tiled; the galleries' edges at 0.4 - 0.5 m; the one-way shelves at 0.2 m by a slice.",
+ "size_reason": "a generated piece (Tripo HD, face limit 60000) with its three 2K pictures: base colour, ORM, normal"
+}

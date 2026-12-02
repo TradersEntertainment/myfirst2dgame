@@ -1,0 +1,36 @@
+{
+ "id": "pk_prop_weight_plate",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "length",
+  "metres": 1.2
+ },
+ "yaw": 0,
+ "budget": 30000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "plate",
+  "brass",
+  "lokum"
+ ],
+ "replaces_standin": true,
+ "expect": {
+  "size": [
+   1.2,
+   0.08,
+   1.2
+  ],
+  "tolerance": [
+   0.15,
+   1.0,
+   0.15
+  ],
+  "note": "flat on the floor, 1.2 m across"
+ },
+ "notes": "Lokum's plate (two in every chapter: one on the street, one in the dungeon) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; Lokum'un ağırlık levhası)",
+ "fit_note": "Replaces the stand-in in place; flush with the floor (origin at its top middle as the view expects).",
+ "size_reason": "a generated piece (Tripo HD, face limit 30000) with its three 2K pictures: base colour, ORM, normal"
+}

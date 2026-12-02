@@ -1,0 +1,60 @@
+{
+ "id": "pk_ege_tower_bay",
+ "set": "env",
+ "profile": "gen",
+ "category": "building",
+ "size": {
+  "axis": "height",
+  "metres": 10.0
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "env",
+  "ege",
+  "tower",
+  "stone"
+ ],
+ "slices": [
+  {
+   "id": "pk_ege_tower_bay_band",
+   "box": [
+    0.0,
+    0.0,
+    0.88,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "notes": "the tower bay's top band: the hall's vault over its back wall"
+  },
+  {
+   "id": "pk_ege_tower_bay_pier",
+   "box": [
+    0.0,
+    0.0,
+    0.45,
+    0.25,
+    1.0,
+    0.9
+   ],
+   "notes": "a pilaster of the tower bay, its upper half: the wall over a gate of the hall"
+  }
+ ],
+ "expect": {
+  "size": [
+   5.2,
+   10.0,
+   1.0
+  ],
+  "tolerance": [
+   0.45,
+   0.1,
+   1.5
+  ]
+ },
+ "notes": "keeper I's hall (back wall, vault band, the walls over its two gates) and the tower climb's inner wall (generated, round A of the rework: docs/design/env/rework_generation_plan.json; saat kulesinin iç duvarı)",
+ "fit_note": "Hall: three bays across 151.9 - 167.4; the vault band is its top slice, the walls over the gates its pilaster slices. Tower: two bays stacked behind the ledges (169.5 - 178.5, to 15 m).",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

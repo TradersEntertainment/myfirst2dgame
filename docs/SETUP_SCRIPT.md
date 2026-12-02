@@ -51,6 +51,15 @@ the run does not own (below).
    the instance has `EmissiveTexture`, that picture to the engine's white square, so the shell's per-part dynamic
    instance lights it by the factor alone (the hit's flash, the elders' tint); one log line per part:
    `foes emissive add pk_foe_moth_body: opaque (EmissiveFactor black, EmissiveTexture white)`.
+8. Rework üretim turları (2026-12-02) / The rework's generation rounds (`docs/design/env/rework_generation_plan.json`):
+   `env` → `Gen/Env` (a country's generated street pieces, `pk_ege_*`, `pk_kap_*`, ...) and `mem` → `Gen/Mem` (the
+   memory dungeons' pieces, `pk_mem_*`), both cooked, one folder per piece; the round's props keep their ids and their
+   set (`props` → `Gen/Props`): a generated `pk_prop_crate.glb` written over the code-built one (`cozykit.ingest`, the
+   stand-in replaced explicitly) is imported again into its own folder (`cleared ...`, then `(changed)`). A generated
+   piece's normal and ORM pictures (`<id>_<slot>_normal`, `<id>_<slot>_orm`, `config.INGEST_DATA_TEXTURES`) are data:
+   `env textures pk_ege_balcony: pk_ege_balcony_opaque_normal (compression ..., srgb False, ...; wanted TC_NORMALMAP,
+   srgb False, flip_green True), ...`. Round A imports with `run_blocking(sets=["props", "env", "mem"])`
+   (`docs/handoff/briefs/rework_gen_roundA_pc.md`).
 
 ## Bir koşunun asla yapmadığı / What a run never does (the PC's phase 1 round, 2026-12-02)
 Turun tam koşusu `gen_manifest.json`'u yeniden yazdı; kasabalıların kayıtlarını düşürdü, başka araçların pişirilen

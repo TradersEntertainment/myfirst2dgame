@@ -151,13 +151,18 @@ def after_kit_import(asset_id, folder):
 
 
 def after_rework_import(asset_id, folder, set_name):
-    """The rework's sets (combatfx in Gen/CombatFx, props in Gen/Props, the foes' and keepers' parts in Gen/Foes): one
-    log line per asset after its import, the kit's reading (its textures, each slot's material with its parent), each
-    emit_* slot marked as emissive with the EmissiveStrength it arrived with (the shell sets EmissiveFactor and
-    EmissiveStrength per slot):
+    """The rework's sets (combatfx in Gen/CombatFx, props in Gen/Props, the foes' and keepers' parts in Gen/Foes, the
+    generated street and dungeon pieces in Gen/Env and Gen/Mem): one log line per asset after its import, the kit's
+    reading (its textures, each slot's material with its parent), each emit_* slot marked as emissive with the
+    EmissiveStrength it arrived with (the shell sets EmissiveFactor and EmissiveStrength per slot):
 
         combatfx pk_fx_slash_arc: 1 textures (...), materials emit_slash (parent ..., emissive, EmissiveStrength 8.0)
         props pk_prop_crate: 2 textures (...), materials opaque_wood (parent ...), opaque_iron (parent ...)
+        env pk_ege_balcony: 3 textures (...), materials opaque (parent ...)
+
+    A generated piece (props, env, mem: cozykit.ingest) brings the generator's normal and ORM pictures: data, read and
+    logged as the kit's (`env textures pk_ege_balcony: pk_ege_balcony_opaque_normal (compression ..., srgb False ...)`);
+    a code-built prop has none (`props textures pk_prop_barrel: no normal or ORM texture`).
     """
     mesh_path, tex, _mis = _parts(folder)
     mesh = load(mesh_path) if mesh_path else None
@@ -184,6 +189,9 @@ def after_rework_import(asset_id, folder, set_name):
         _kit_data_textures(asset_id, tex, "foes")
         if mesh is not None:
             _foe_emissive_add(asset_id, mesh)
+    elif set_name in config.PROPS_SETS + config.ENV_SETS + config.MEM_SETS:
+        # the rework's generated pieces carry the generator's normal and ORM maps (cozykit.ingest's names)
+        _kit_data_textures(asset_id, tex, set_name)
 
 
 def _foe_emissive_add(asset_id, mesh):
@@ -256,6 +264,10 @@ def _kit_data_textures(asset_id, tex, label="kit"):
         want = None
         for prefix, comp, flip in config.KIT_DATA_TEXTURES:
             if name.startswith(prefix):
+                want = (comp, flip)
+        # the rework's generated pieces (cozykit.ingest): <asset id>_<slot>_normal, <asset id>_<slot>_orm
+        for suffix, comp, flip in config.INGEST_DATA_TEXTURES:
+            if want is None and name.endswith(suffix):
                 want = (comp, flip)
         if want is None:
             continue

@@ -1,0 +1,55 @@
+{
+ "id": "pk_mem_ege_clock_shelf",
+ "set": "mem",
+ "profile": "gen",
+ "category": "building",
+ "size": {
+  "axis": "length",
+  "metres": 2.4
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "shelf",
+  "clocks"
+ ],
+ "trim": [
+  0.01,
+  0.0,
+  0.0,
+  0.99,
+  1.0,
+  1.0
+ ],
+ "slices": [
+  {
+   "id": "pk_mem_ege_clock_shelf_ledge",
+   "box": [
+    0.0,
+    0.0,
+    0.3,
+    1.0,
+    1.0,
+    0.55
+   ],
+   "notes": "one shelf of the clock shelves with its clocks: the one-way ledges she climbs"
+  }
+ ],
+ "expect": {
+  "size": [
+   2.4,
+   3.0,
+   0.4
+  ],
+  "tolerance": [
+   0.1,
+   0.5,
+   1.5
+  ]
+ },
+ "notes": "the wall of shelves full of clocks, the shelves she climbs, the loft's shelves (generated, round A of the rework: docs/design/env/rework_generation_plan.json; saat rafları)",
+ "fit_note": "Tiled over 300 - 317 (17 x 10.4 m) and 324 - 345 (the loft's shelves); one shelf sliced as the one-way ledges.",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

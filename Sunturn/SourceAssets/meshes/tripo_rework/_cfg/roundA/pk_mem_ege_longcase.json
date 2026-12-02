@@ -1,0 +1,33 @@
+{
+ "id": "pk_mem_ege_longcase",
+ "set": "mem",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "height",
+  "metres": 2.4
+ },
+ "yaw": 0,
+ "budget": 60000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "clock",
+  "longcase"
+ ],
+ "expect": {
+  "size": [
+   0.6,
+   2.4,
+   0.45
+  ],
+  "tolerance": [
+   0.5,
+   0.1,
+   1.0
+  ]
+ },
+ "notes": "the tall clock cases under the loft, the row of still pendulums under the work lamps (generated, round A of the rework: docs/design/env/rework_generation_plan.json; boy saati)",
+ "fit_note": "A row of copies at 326 - 338; at 317 - 323.8 taller copies (scale 1.4) make the row of pendulums.",
+ "size_reason": "a generated piece (Tripo HD, face limit 60000) with its three 2K pictures: base colour, ORM, normal"
+}

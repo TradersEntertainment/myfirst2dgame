@@ -1,0 +1,34 @@
+{
+ "id": "pk_ege_arcade",
+ "set": "env",
+ "profile": "gen",
+ "category": "building",
+ "size": {
+  "axis": "length",
+  "metres": 6.6
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "env",
+  "ege",
+  "arcade",
+  "stone"
+ ],
+ "expect": {
+  "size": [
+   6.6,
+   6.0,
+   1.0
+  ],
+  "tolerance": [
+   0.1,
+   0.5,
+   1.5
+  ]
+ },
+ "notes": "the arcade over the alley (opening 2.2 m) and the sea wall's low arcade the ember dash runs under (1.62 m) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; alçak kemerler (sokak ve deniz duvarı))",
+ "fit_note": "Alley at true size; the sea wall at uniform scale 0.8 (openings 1.6 m), two copies for its 8 m.",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

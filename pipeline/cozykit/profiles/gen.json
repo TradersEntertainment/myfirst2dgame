@@ -1,0 +1,16 @@
+{
+  "name": "gen",
+  "about": "The rework's generated pieces (docs/design/env/rework_generation_plan.json, rounds A - E): the street pieces of set env, the memory dungeons' of set mem and the props that replace the code-built stand-ins in set props, Tripo models fitted by cozykit.ingest (a yaw, one uniform scale from a named measure, an origin; decimated only above the category budget) and the pieces the ingest's cut step derives from them (slices with clean cut ends, tinted copies). LIT like the kit (the kit's own profile is for its small cut iron: 15 000 triangles, two slots, no emissive): the generator's base colour, normal and occlusion-roughness-metallic pictures re-encoded at most 2048 px (measured: an 84 500-triangle round-1 facade with its three 2K pictures is 4.1 MB); an emit_* slot only where a piece glows (the pogo bulb's glass, split at ingest); up to four slots. Budgets are the plan's face limits: building, landform and hero_prop 100 000; prop_medium 60 000; prop_small 30 000. Every file under 8 MB (the rule of every generation round: a file in git stays under 8 MB); above 6 MB the sidecar gives its reason.",
+  "max_slots": 4,
+  "budgets": {"building": 100000, "landform": 100000, "hero_prop": 100000, "prop_medium": 60000, "prop_small": 30000},
+  "tex_max_px": 2048,
+  "texture_kinds": {
+    "baseColorTexture": "allow", "emissiveTexture": "allow", "metallicRoughnessTexture": "allow",
+    "normalTexture": "allow", "occlusionTexture": "allow"
+  },
+  "opaque_base_formats": ["jpeg", "png"],
+  "data_formats": ["png", "jpeg"],
+  "size_guide_kb": 6144,
+  "size_hard_kb": 8192,
+  "allowed_extensions": ["KHR_materials_emissive_strength"]
+}

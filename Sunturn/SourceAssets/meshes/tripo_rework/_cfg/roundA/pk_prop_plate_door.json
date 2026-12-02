@@ -1,0 +1,36 @@
+{
+ "id": "pk_prop_plate_door",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "height",
+  "metres": 2.99
+ },
+ "yaw": 0,
+ "budget": 40000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "door",
+  "bridge",
+  "iron"
+ ],
+ "replaces_standin": true,
+ "expect": {
+  "size": [
+   0.31,
+   2.99,
+   1.24
+  ],
+  "tolerance": [
+   0.6,
+   0.1,
+   0.3
+  ],
+  "note": "the view draws the leaf edge-on: 0.31 m across the screen, 1.24 m deep; add 90 to the yaw that turns its face to the camera"
+ },
+ "notes": "the leaf a plate holds: a door standing, a drawbridge or gangway lying (every chapter) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; kapı kanadı / köprü)",
+ "fit_note": "The hinge along z at its foot (the view swings it down to open, lays it along a bridge): origin on the hinge.",
+ "size_reason": "a generated piece (Tripo HD, face limit 40000) with its three 2K pictures: base colour, ORM, normal"
+}

@@ -41,3 +41,6 @@ Sunturn/SourceAssets/**/*.fbm/
 /Oyun_eski/
 # the combat prototype's raw Tripo downloads (about 180 MB, 2026-12-01): never in git (docs/legal/GENERATIONS.md section 9)
 Sunturn/SourceAssets/meshes/tripo_enemies/_raw/
+# the rework's generation rounds A - F: the raw Tripo downloads, their task records and previews (rework_gen_roundA_pc.md);
+# never in git: the fitted pieces in meshes/props, env and mem and the round's manifest.json are what is pushed
+Sunturn/SourceAssets/meshes/tripo_rework/_raw/

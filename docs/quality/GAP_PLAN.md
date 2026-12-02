@@ -408,6 +408,16 @@ technology-production §5, with the household count from Q12).
 | A memory dungeon's door told from the small room's in the street | the dungeon's house (from `seams[].dungeon`, any house) is drawn parted without the small room's bell and relic; the street's E pill says "Zaman Dikişinden Gir"; nothing else marks it | a door piece of its own for the dungeon's house (a generated piece) once the dungeons have their art |
 | The editor setup run safely by anyone | a full run no longer drops, moves or replaces what other tools made (`docs/SETUP_SCRIPT.md`); the round tools (`use_hero_buildings.py`, `use_npcs.py`) still restore what older runs undid | fold the round tools' imports (townspeople, hero buildings, the chapter scenery and cards of `.render-scratch`) into the setup's own sets, so one run owns every entry |
 
+## The rework's generation round A, the Linux side (2026-12-02; `docs/handoff/reports/genprep__final.md`)
+
+| What the best game of this kind would have | State | Next |
+|---|---|---|
+| Water that reads as water in chapter I's harbour inlet (a surface, not an object: the plan's section 10) | the shell draws no water surface; the inlet's stand-in slab stays (the description's rule keeps it, `keep_standin`) and the generated quay walls stand behind it | a water material plane drawn by the shell (like the sky), then the slab's rule loses `keep_standin` |
+| Rusted teeth on the sea wall (the plan: copies of the gear on edge, sunk, with a rust tint) | the builder stands the generated gear on its edge and sinks it (`fit: edge`); a static's tint does not reach a generated piece's own material, and the cut step has no tinted copy yet | a slice with a `grade` (cozykit `prep.grade` exists) written as its own piece (`pk_prop_gear_platform_rust`), named by the rule |
+| Tiles that never read as tiles (the workshop's 13 x 5 wall, its floor, its benches) | alternate copies are mirrored (negative x scale); a mirrored instance in an instanced static mesh is unverified in this project's engine | round A's stills (`genA_workshop_*`); inside-out copies: the rules' `"mirror"` off, or a second variant piece (one call) |
+| Arches whose openings match the way she runs under them (the alley's 2.2 m, the sea wall's 1.62 m) | the arcade is fitted by its length and a fixed scale; its opening's height is the generator's | round A's stills; then a fit by the opening (a measured soffit height in the intent, the rule scaling to it) |
+| Street lamps that hang from something | a pogo bulb's chain ends in the air on the street (the workshop's hang under the beams) | a hook or a bracket piece over the street's bulbs (a generated piece; the view hangs it at the bulb's origin) |
+
 ## The repair after the integration's Unreal review (2026-12-02; `docs/handoff/reports/integration__final.md`, "Repair after review")
 
 | What the best game of this kind would have | State | Next |

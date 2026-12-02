@@ -1,0 +1,36 @@
+{
+ "id": "pk_prop_arena_gate",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "height",
+  "metres": 4.5
+ },
+ "yaw": 0,
+ "budget": 40000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "gate",
+  "iron",
+  "arena"
+ ],
+ "replaces_standin": true,
+ "expect": {
+  "size": [
+   1.2,
+   4.5,
+   0.25
+  ],
+  "tolerance": [
+   0.25,
+   0.1,
+   1.0
+  ],
+  "note": "one 1.2 m module of bars facing the camera"
+ },
+ "notes": "the iron gates that rise at both ends of every keeper's and guardian's arena (REWORK 13 names them for Tripo) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; arena kapısı)",
+ "fit_note": "One 1.2 m module, repeated by the view across the gate's width.",
+ "size_reason": "a generated piece (Tripo HD, face limit 40000) with its three 2K pictures: base colour, ORM, normal"
+}

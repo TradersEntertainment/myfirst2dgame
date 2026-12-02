@@ -1,0 +1,41 @@
+{
+ "id": "pk_mem_beams",
+ "set": "mem",
+ "profile": "gen",
+ "category": "building",
+ "size": {
+  "axis": "length",
+  "metres": 6.0
+ },
+ "yaw": 0,
+ "budget": 60000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "beams",
+  "timber"
+ ],
+ "trim": [
+  0.01,
+  0.0,
+  0.0,
+  0.99,
+  1.0,
+  1.0
+ ],
+ "expect": {
+  "size": [
+   6.0,
+   1.2,
+   1.2
+  ],
+  "tolerance": [
+   0.1,
+   0.6,
+   1.0
+  ]
+ },
+ "notes": "the ceiling band of all five dungeons (generated, round A of the rework: docs/design/env/rework_generation_plan.json; tavan kirişleri (beşi için))",
+ "fit_note": "Tiled along each dungeon's ceiling (56 - 67 m); the pogo bulbs hang from its hooks.",
+ "size_reason": "a generated piece (Tripo HD, face limit 60000) with its three 2K pictures: base colour, ORM, normal"
+}

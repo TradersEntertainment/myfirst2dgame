@@ -1,0 +1,81 @@
+{
+ "id": "pk_prop_pogo_bulb",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_small",
+ "size": {
+  "axis": "width",
+  "metres": 0.22
+ },
+ "yaw": 0,
+ "budget": 30000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "lamp",
+  "pogo",
+  "brass"
+ ],
+ "origin": "top",
+ "slots": {
+  "*": "opaque_brass"
+ },
+ "slot_boxes": [
+  {
+   "box": [
+    0.2,
+    0.2,
+    0.0,
+    0.8,
+    0.8,
+    0.42
+   ],
+   "slot": "emit_bulb"
+  }
+ ],
+ "emit": 4.0,
+ "repeat": {
+  "band": [
+   0.8,
+   0.92
+  ],
+  "slot_at_m": {
+   "slot": "emit_bulb",
+   "metres": 1.2
+  }
+ },
+ "sockets": {
+  "hang": {
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "socket_at_slot": {
+  "light_bulb": {
+   "slot": "emit_bulb",
+   "color": "#ffb060",
+   "cd": 12,
+   "radius": 5
+  }
+ },
+ "replaces_standin": true,
+ "expect": {
+  "size": [
+   0.22,
+   1.43,
+   0.2
+  ],
+  "tolerance": [
+   0.4,
+   0.25,
+   0.5
+  ],
+  "note": "the view hangs it from its origin and draws its light 1.2 m under it"
+ },
+ "notes": "the hanging bulb she pogoes on (street squares, every dungeon's chain: the work lamps, sandbags, small bells, weight shaft, spare lamps are drawn with it) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; asılı lamba (seke seke geçilen ampul))",
+ "fit_note": "Origin at the ring (the hang point); the chain lengthened to 1.0 m by copies of its own links (as the kit's sign chains); the glass split into the emit_bulb slot at ingest, the brass into opaque_brass.",
+ "size_reason": "a generated piece (Tripo HD, face limit 30000) with its three 2K pictures: base colour, ORM, normal"
+}

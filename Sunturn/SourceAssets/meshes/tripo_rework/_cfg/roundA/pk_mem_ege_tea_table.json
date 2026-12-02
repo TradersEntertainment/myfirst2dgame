@@ -1,0 +1,33 @@
+{
+ "id": "pk_mem_ege_tea_table",
+ "set": "mem",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "length",
+  "metres": 3.0
+ },
+ "yaw": 0,
+ "budget": 60000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "table",
+  "tea"
+ ],
+ "expect": {
+  "size": [
+   3.0,
+   1.4,
+   1.0
+  ],
+  "tolerance": [
+   0.1,
+   0.6,
+   1.0
+  ]
+ },
+ "notes": "grandfather's table with two tea glasses, the stove beside it (the dungeon's secret: the second glass) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; iki çay bardaklı masa ve soba)",
+ "fit_note": "At 280.4 - 283.4 by the entry. The two glasses must read at the camera: check them in the PC's still.",
+ "size_reason": "a generated piece (Tripo HD, face limit 60000) with its three 2K pictures: base colour, ORM, normal"
+}

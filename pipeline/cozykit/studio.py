@@ -188,6 +188,13 @@ def _scene(glb_path, sc, night):
     # S z -> B y: s_to_b gives (x, z, y) so bmin.y = S min z (front). Recompute min/max per axis.
     lo = Vector([min(bmin[i], bmax[i]) for i in range(3)])
     hi = Vector([max(bmin[i], bmax[i]) for i in range(3)])
+    # a piece that hangs from its origin (origin "custom" at its top: the generated pogo bulb, cozykit.cut) is lifted
+    # for its preview so it hangs over the floor with its lowest point on it, its light sockets with it
+    lift = -lo.z if sc.get('origin') == 'custom' and lo.z < -0.01 else 0.0
+    if lift:
+        ob.location.z += lift
+        lo.z += lift
+        hi.z += lift
     size = hi - lo
     centre = (lo + hi) / 2
     span = max(size.x, size.z * 1.05, 0.35)
@@ -231,7 +238,8 @@ def _scene(glb_path, sc, night):
             col = sk.get('color', '#ffc070')
             if isinstance(col, str):
                 col = tuple(int(col[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
-            _point(name, vocab.s_to_b(sk['pos']), col[:3], cd_to_watts(sk['cd']))
+            p = vocab.s_to_b(sk['pos'])
+            _point(name, (p[0], p[1], p[2] + lift), col[:3], cd_to_watts(sk['cd']))
     return ob
 
 

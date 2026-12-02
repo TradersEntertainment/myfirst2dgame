@@ -1,0 +1,42 @@
+{
+ "id": "pk_ege_quay_wall",
+ "set": "env",
+ "profile": "gen",
+ "category": "landform",
+ "size": {
+  "axis": "length",
+  "metres": 6.0
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "env",
+  "ege",
+  "quay",
+  "stone"
+ ],
+ "trim": [
+  0.01,
+  0.0,
+  0.0,
+  0.99,
+  1.0,
+  1.0
+ ],
+ "expect": {
+  "size": [
+   6.0,
+   5.0,
+   1.0
+  ],
+  "tolerance": [
+   0.1,
+   0.6,
+   1.5
+  ]
+ },
+ "notes": "the harbour inlet's quay walls under the roof run (the water itself is a surface, not an object) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; liman rıhtım duvarı)",
+ "fit_note": "Tiled along 73 - 100; the existing round-1 house fronts stand on it as the four roof-run houses.",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

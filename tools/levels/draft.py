@@ -379,8 +379,30 @@ def hexrgb(h, k=1.0):
     return tuple(int(max(0, min(255, int(h[i:i + 2], 16) * k))) for i in (0, 2, 4))
 
 
+GEN_TINT = {'pk_ege_': '#C8B08A', 'pk_mem_': '#8A6A3A', 'pk_prop_': '#A08050'}
+_GEN = {}
+
+
+def gen_box(st):
+    """A generated piece's box as placed (genpieces.py: its sidecar's bounds, the static's scale and pitch), or None
+    when no sidecar of it is present: drawn so a draft shows where a round's pieces went."""
+    from genpieces import GenPieces, _pitched, _scaled
+    meshes = os.environ.get('SUNTURN_LEVELS_MESHES') or None
+    if meshes not in _GEN:
+        _GEN[meshes] = GenPieces({}, meshes)
+    b = _GEN[meshes].bounds(st['asset'])
+    if b is None:
+        return None
+    lo, hi = _pitched(b[0], b[1], int(st.get('pitch', 0)))
+    sx, sy, sz = st.get('scale', [1, 1, 1])
+    slo, shi = _scaled(lo, hi, sx, sy, sz)
+    x, y, z = st['pos']
+    return x + slo[0], x + shi[0], y + slo[1], y + shi[1], z + slo[2], z + shi[2]
+
+
 def frame_items(root, chapter):
-    """Boxes (x0, x1, y0, y1, z0, z1, rgb, kind) of everything a frame draws, and the glows."""
+    """Boxes (x0, x1, y0, y1, z0, z1, rgb, kind) of everything a frame draws, and the glows. A generated piece placed
+    by the builder (its sidecar present: in Sunturn/SourceAssets/meshes or $SUNTURN_LEVELS_MESHES) is its fitted box."""
     items = []
     for c in root.get('backdrop', []):
         s = c.get('scale', [1, 1])
@@ -398,6 +420,11 @@ def frame_items(root, chapter):
             sc = st.get('scale', [1, 1, 1])
             kind = 'disc' if a == 'shape_sphere' else 'standin'
             items.append((x - sc[0] / 2, x + sc[0] / 2, y, y + sc[1], z - sc[2] / 2, z + sc[2] / 2, hexrgb(st.get('tint', '#888888')), kind))
+            continue
+        gb = gen_box(st) if a.startswith('pk_') else None
+        if gb is not None:
+            tint = next((t for k, t in GEN_TINT.items() if a.startswith(k)), '#B09070')
+            items.append(gb + (hexrgb(tint), 'generated'))
             continue
         for key, (w, ylo, yhi, zlo, zhi, tint) in SCENERY_BOX.items():
             if a.endswith(key):

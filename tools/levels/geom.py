@@ -62,15 +62,18 @@ class Piece:
     LISTS = ('ground', 'one_way', 'barriers', 'voids', 'points', 'lamps', 'kit', 'statics', 'foes', 'breakables',
              'hazards', 'bulbs', 'plates', 'buttons', 'geometry', 'platforms', 'ground_lamps', 'seams', 'regions',
              'updrafts', 'standins', 'notes', 'bare', 'reach_platforms', 'reach_niches', 'waypoints', 'springs',
-             'ember_strips')
+             'ember_strips', 'gen_placed')
     SINGLE = ('arena', 'guardian', 'townsperson', 'tower_lamp', 'gate', 'start', 'lokum', 'bell', 'pigeon', 'time_bridge',
               'dungeon_entry', 'dungeon_door')
 
-    def __init__(self, name='', x0=0.0, x1=0.0, vocab=None, tints=None):
+    def __init__(self, name='', x0=0.0, x1=0.0, vocab=None, tints=None, gen=None):
         self.name = name
         self.x0 = x0
         self.x1 = x1
         self.exit_y = STREET
+        # the generated pieces that take a stand-in's place once they exist (genpieces.GenPieces, the description's
+        # "pieces"; None: every stand-in is drawn)
+        self.gen = gen
         # the chapter's names for what a stand-in stands for (the description's "vocab": key -> the generated piece it
         # needs); a key it does not name keeps chapter I's words (stage 2a: each country names its own pieces)
         self.vocab = vocab or {}
@@ -148,12 +151,14 @@ class Piece:
         self.voids.append({'min': vec(x0, floor_y), 'max': vec(x1, vt)})
 
     # ---- scenery and stand-ins ----
-    def static(self, asset, x, y, z, scale=None, yaw=None, tint=None, shadows=None):
+    def static(self, asset, x, y, z, scale=None, yaw=None, tint=None, shadows=None, pitch=None):
         s = {'asset': asset, 'pos': vec(x, y, z)}
         if scale is not None:
             s['scale'] = vec(*scale)
         if yaw is not None:
             s['yaw'] = r4(yaw)
+        if pitch is not None:
+            s['pitch'] = r4(pitch)          # the shell's pitch about x (+Y toward +Z): a piece stood on its edge
         if tint is not None:
             s['tint'] = tint
         if shadows is not None:
@@ -161,12 +166,43 @@ class Piece:
         self.statics.append(s)
         return s
 
+    def _generated(self, box, what, needs, storey, disc=None):
+        """The generated piece the description names for this stand-in, placed when it is present (genpieces.py):
+        (placed, the stand-in stays too)."""
+        if self.gen is None:
+            return False, False
+        placed = self.gen.place(self, box, needs, what, disc)
+        if placed is None:
+            return False, False
+        from genpieces import place_statics
+        rule, n = place_statics(self, placed)
+        self.gen_placed.append({'x0': r4(box[0]), 'x1': r4(box[1]), 'y0': r4(box[2]), 'y1': r4(box[3]), 'what': what,
+                                'storey': storey, 'needs': needs, 'asset': rule['asset'], 'fit': rule.get('fit', 'span'),
+                                'copies': n, 'module': self.name})
+        return True, bool(rule.get('keep_standin'))
+
     def standin_box(self, x0, x1, y0, y1, z0, z1, tint, what, storey, needs):
         """A code-built box drawn where no generated piece exists yet (a stand-in: DIRECTOR_NOTES 54), recorded for
-        the report's table of bare places."""
+        the report's table of bare places. When the description names a generated piece for it and that piece is
+        present, the piece is placed instead (genpieces.py) and the place is no longer bare."""
+        done, keep = self._generated((x0, x1, y0, y1, z0, z1), what, needs, storey)
+        if done and not keep:
+            return None
         s = self.static('shape_cube', 0.5 * (x0 + x1), y0, 0.5 * (z0 + z1), scale=(x1 - x0, y1 - y0, z1 - z0), tint=tint)
         self.standins.append({'x0': r4(x0), 'x1': r4(x1), 'y0': r4(y0), 'y1': r4(y1), 'what': what, 'storey': storey,
                               'needs': needs, 'module': self.name})
+        return s
+
+    def standin_disc(self, gx, gy, gr, z, depth, tint, what, storey, needs):
+        """A wheel or a dial seen face on (a flattened sphere: no rotation asked of the shell), a stand-in like the
+        boxes; its generated piece, when present, is centred on it at its diameter."""
+        done, keep = self._generated((gx - gr, gx + gr, gy - gr, gy + gr, z - 0.5 * depth, z + 0.5 * depth), what,
+                                     needs, storey, disc=(gx, gy, gr, z))
+        if done and not keep:
+            return None
+        s = self.static('shape_sphere', gx, gy - gr, z, scale=(2 * gr, 2 * gr, depth), tint=tint)
+        self.standins.append({'x0': r4(gx - gr), 'x1': r4(gx + gr), 'y0': r4(gy - gr), 'y1': r4(gy + gr), 'what': what,
+                              'storey': storey, 'needs': needs, 'module': self.name})
         return s
 
     # ---- the reachability check's records ----

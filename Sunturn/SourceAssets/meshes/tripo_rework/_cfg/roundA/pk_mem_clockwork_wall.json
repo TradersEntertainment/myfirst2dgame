@@ -1,0 +1,67 @@
+{
+ "id": "pk_mem_clockwork_wall",
+ "set": "mem",
+ "profile": "gen",
+ "category": "building",
+ "size": {
+  "axis": "length",
+  "metres": 6.0
+ },
+ "yaw": 0,
+ "budget": 100000,
+ "texture_px": 2048,
+ "tags": [
+  "mem",
+  "wall",
+  "clockwork"
+ ],
+ "trim": [
+  0.01,
+  0.0,
+  0.0,
+  0.99,
+  1.0,
+  1.0
+ ],
+ "slices": [
+  {
+   "id": "pk_mem_clockwork_wall_strip",
+   "box": [
+    0.42,
+    0.0,
+    0.0,
+    0.58,
+    1.0,
+    1.0
+   ],
+   "notes": "a vertical strip of the clockwork wall: the dungeons' end walls and the partitions over their plate doors"
+  },
+  {
+   "id": "pk_mem_clockwork_wall_panel",
+   "box": [
+    0.42,
+    0.0,
+    0.3,
+    0.58,
+    1.0,
+    0.64
+   ],
+   "notes": "a panel of the clockwork wall, about 0.9 x 2 m: the workshop's partition over its plate door"
+  }
+ ],
+ "expect": {
+  "size": [
+   6.0,
+   6.0,
+   0.6
+  ],
+  "tolerance": [
+   0.1,
+   0.5,
+   1.5
+  ]
+ },
+ "notes": "the back wall of all five memory dungeons (the workshop, the balloon room, the bell room, the works, the lens room), their end walls and the partitions over their plate doors (slices) (generated, round A of the rework: docs/design/env/rework_generation_plan.json; anı zindanlarının saat makineli duvarı (beşi için))",
+ "fit_note": "Tiled over 60 - 77 m x 27 m per dungeon (mirrored and turned copies against repetition); each dungeon's own pieces stand in front of it; the region's dark gold look (region_looks.json) does the rest.",
+ "size_reason": "a generated piece (Tripo HD, face limit 100000) with its three 2K pictures: base colour, ORM, normal"
+}

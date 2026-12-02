@@ -72,6 +72,26 @@ def _write_dummy_glb(path, materials, size=(1.0, 1.0, 1.0)):
         fh.write(data)
 
 
+# the rework's generated street pieces, by country (set env, Gen/Env); pk_mem_* is the memory dungeons' (set mem, Gen/Mem)
+GEN_ENV_PREFIXES = ("pk_ege_", "pk_kap_", "pk_jpn_", "pk_prg_", "pk_kzy_")
+
+
+def _write_generated_glb(path, slots=("opaque",), size=(1.0, 1.0, 1.0)):
+    """A tiny GLB as cozykit.ingest writes a generated piece: its slots, and per slot the generator's three pictures
+    named <asset id>_<slot>_base / _orm / _normal (the glTF image names the importer gives the textures)."""
+    _write_dummy_glb(path, list(slots), size)
+    aid = os.path.splitext(os.path.basename(path))[0]
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    clen = struct.unpack_from("<I", raw, 12)[0]
+    gltf = json.loads(raw[20:20 + clen].decode("utf-8"))
+    gltf["images"] = [{"name": "%s_%s_%s" % (aid, s, kind)} for s in slots for kind in ("base", "orm", "normal")]
+    js = json.dumps(gltf).encode("utf-8")
+    js += b" " * ((4 - len(js) % 4) % 4)
+    with open(path, "wb") as fh:
+        fh.write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js)) + struct.pack("<II", len(js), 0x4E4F534A) + js)
+
+
 def _cal_sidecars():
     out = {}
     if os.path.isdir(CAL_DIR):
@@ -225,6 +245,8 @@ class SetupTestBase(unittest.TestCase):
                     "/Game/Sunturn/Gen/CombatFx/" if aid.startswith("pk_fx_") else
                     "/Game/Sunturn/Gen/Props/" if aid.startswith("pk_prop_") else
                     "/Game/Sunturn/Gen/Foes/" if aid.startswith("pk_foe_") or aid.startswith("pk_keeper") else
+                    "/Game/Sunturn/Gen/Mem/" if aid.startswith("pk_mem_") else
+                    "/Game/Sunturn/Gen/Env/" if aid.startswith(GEN_ENV_PREFIXES) else
                     "/Game/Sunturn/Gen/Kit/" if aid.startswith("pk_") else "/Game/Sunturn/Gen/Meshes/")
             self.assertTrue(e["path"].startswith(root + "%s/" % aid))
         for aid, e in m["audio"].items():
@@ -1563,6 +1585,138 @@ class ReworkSetTests(SetupTestBase):
         kept["meshes"]["pk_npc_ege"] = {"path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/pk_npc_ege.pk_npc_ege",
                                         "slots": ["opaque"], "bounds_cm": [0, 0, 0, 1, 1, 1]}
         self.assertEqual(man.validate(kept), [])
+
+
+class GenRoundTests(SetupTestBase):
+    """The rework's generation round A (docs/design/env/rework_generation_plan.json, docs/handoff/briefs/
+    rework_gen_roundA_pc.md): the generated street pieces (set env) import into Gen/Env and the memory dungeons' (set mem)
+    into Gen/Mem, one folder per piece, both cooked; their normal and ORM pictures (cozykit.ingest's names
+    <id>_<slot>_normal / _orm) are data. The round's props keep their ids and their set: a generated pk_prop_crate.glb in
+    meshes/props replaces the code-built one in its own folder Gen/Props/pk_prop_crate/, and a run of the round's named
+    sets (props, env, mem) touches nothing else (tools/manifest_guard.py agrees)."""
+
+    def setUp(self):
+        SetupTestBase.setUp(self)
+        self.runner = importlib.import_module("sunturn_setup.runner")
+        self._orig_sleep = self.runner._sleep
+        self.runner._sleep = lambda _s: None
+
+    def tearDown(self):
+        self.runner._sleep = self._orig_sleep
+        SetupTestBase.tearDown(self)
+
+    def _piece(self, set_name, aid, slots=("opaque",)):
+        folder = self.path("SourceAssets", "meshes", set_name)
+        os.makedirs(folder, exist_ok=True)
+        _write_generated_glb(os.path.join(folder, aid + ".glb"), slots)
+
+    def test_roots_of_the_new_sets(self):
+        cfg = self.cfg
+        self.assertEqual(cfg.mesh_root_for("env"), "/Game/Sunturn/Gen/Env")
+        self.assertEqual(cfg.mesh_root_for("mem"), "/Game/Sunturn/Gen/Mem")
+        self.assertEqual(cfg.mesh_folder("env", "pk_ege_balcony"), "/Game/Sunturn/Gen/Env/pk_ege_balcony")
+        self.assertEqual(cfg.mesh_folder("mem", "pk_mem_beams"), "/Game/Sunturn/Gen/Mem/pk_mem_beams")
+        roots = cfg.mesh_roots()
+        self.assertIn(cfg.ENV_ROOT, roots)
+        self.assertIn(cfg.MEM_ROOT, roots)
+        self.assertEqual(len(set(roots)), len(roots))
+        with io.open(os.path.join(REPO, "Sunturn", "Config", "DefaultGame.ini"), encoding="utf-8") as fh:
+            ini = fh.read()
+        always = re.findall(r'^\+DirectoriesToAlwaysCook=\(Path="([^"]+)"\)', ini, re.M)
+        never = re.findall(r'^\+DirectoriesToNeverCook=\(Path="([^"]+)"\)', ini, re.M)
+        for root in (cfg.ENV_ROOT, cfg.MEM_ROOT):
+            self.assertTrue(any(root == a or root.startswith(a + "/") for a in always), (root, always))
+            self.assertFalse(any(root == n or root.startswith(n + "/") for n in never), (root, never))
+            self.assertTrue(cfg.is_cooked_path(root + "/pk_x/pk_x.pk_x"))
+
+    def test_generated_pieces_import_into_their_roots(self):
+        self._piece("env", "pk_ege_balcony")
+        self._piece("mem", "pk_mem_beams")
+        self._piece("mem", "pk_mem_clockwork_wall_end")         # a slice the cut step made: a piece of its own
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertEqual(self.summary()[2], 0)
+        log = self.log_text()
+        for set_name, root, aid in (("env", "Env", "pk_ege_balcony"), ("mem", "Mem", "pk_mem_beams"),
+                                    ("mem", "Mem", "pk_mem_clockwork_wall_end")):
+            self.assertTrue(m["meshes"][aid]["path"].startswith("/Game/Sunturn/Gen/%s/%s/" % (root, aid)), aid)
+            self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/" + aid), [])
+            self.assertEqual(m["meshes"][aid]["slots"], ["opaque"])
+            self.assertRegex(log, r"%s %s: 3 textures \(.*\), materials opaque \(parent \S+\)" % (set_name, aid))
+            # the generator's normal and ORM maps are data: their sRGB cleared, the wanted settings logged
+            self.assertRegex(log, r"%s textures %s: %s_opaque_normal \(compression \S+, srgb False, flip_green \S+ "
+                                  r"\(srgb set False\); wanted TC_NORMALMAP, srgb False, flip_green True\), "
+                                  r"%s_opaque_orm \(compression \S+, srgb False, flip_green \S+ \(srgb set False\); "
+                                  r"wanted TC_MASKS, srgb False, flip_green False\)\n" % (set_name, aid, aid, aid))
+            # the colour picture keeps its sRGB
+            names = self._names("/Game/Sunturn/Gen/%s/%s" % (root, aid))
+            self.assertIn(aid + "_opaque_base", names)
+            base = names[aid + "_opaque_base"]
+            self.assertIsNot(unreal.EditorAssetLibrary.load_asset(base).get_editor_property("srgb"), False)
+
+    @staticmethod
+    def _names(folder):
+        """{asset name: object path} of every asset under a folder of the fake project."""
+        out = {}
+        for p in SIM.assets_under(folder):
+            name = p.rsplit("/", 1)[-1].split(".", 1)[0]
+            out[name] = p if "." in p.rsplit("/", 1)[-1] else "%s.%s" % (p, name)
+        return out
+
+    def test_a_generated_prop_replaces_the_code_built_one_in_its_folder(self):
+        # the project as the PC has it: the code-built crate imported, a townsperson another tool imported
+        folder = self.path("SourceAssets", "meshes", "props")
+        os.makedirs(folder)
+        shutil.copyfile(os.path.join(ReworkSetTests.MESHES, "props", "pk_prop_crate.glb"),
+                        os.path.join(folder, "pk_prop_crate.glb"))
+        shutil.copyfile(os.path.join(ReworkSetTests.MESHES, "props", "pk_prop_barrel.glb"),
+                        os.path.join(folder, "pk_prop_barrel.glb"))
+        m0 = self.run_setup()
+        old = m0["meshes"]["pk_prop_crate"]
+        self.assertTrue(old["path"].startswith("/Game/Sunturn/Gen/Props/pk_prop_crate/"))
+        self.assertEqual(old["slots"], ["opaque_wood", "opaque_iron"])
+        npc = "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/StaticMeshes/pk_npc_ege.pk_npc_ege"
+        _place_mesh(npc)
+        m0["meshes"]["pk_npc_ege"] = _entry(npc)
+        self.write_manifest(m0)
+        backup = os.path.join(self.tmp, "gen_manifest_before.json")
+        shutil.copyfile(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), backup)
+        # the code-built crate's two painted pictures (its glTF image names)
+        self.assertTrue({"pk_prop_crate_wood", "pk_prop_crate_iron"} <= set(self._names("/Game/Sunturn/Gen/Props/pk_prop_crate")))
+        # round A: the generated crate under the same id (cozykit.ingest wrote it over the code-built one), two pieces
+        _write_generated_glb(os.path.join(folder, "pk_prop_crate.glb"))
+        self._piece("env", "pk_ege_balcony")
+        self._piece("mem", "pk_mem_floor")
+        SIM.import_calls[:] = []
+        self.assertEqual(self.pkg.run_blocking(sets=["props", "env", "mem"]), 0)
+        m = self.manifest()
+        self.assertEqual(importlib.import_module("sunturn_setup.manifest").validate(m), [])
+        # the crate imported again ("changed"), into its own folder; the barrel unchanged; the pieces new
+        self.assertEqual(sorted(s for _x, s in SIM.import_calls), ["pk_ege_balcony", "pk_mem_floor", "pk_prop_crate"])
+        crate = m["meshes"]["pk_prop_crate"]
+        self.assertTrue(crate["path"].startswith("/Game/Sunturn/Gen/Props/pk_prop_crate/"))
+        self.assertEqual(crate["slots"], ["opaque"])
+        self.assertEqual(m["meshes"]["pk_prop_barrel"], m0["meshes"]["pk_prop_barrel"])
+        self.assertEqual(m["meshes"]["pk_npc_ege"], _entry(npc))
+        # the folder was emptied and filled again: the code-built crate's pictures are gone, the generator's are there
+        names = set(self._names("/Game/Sunturn/Gen/Props/pk_prop_crate"))
+        self.assertFalse({"pk_prop_crate_wood", "pk_prop_crate_iron"} & names, sorted(names))
+        self.assertTrue({"pk_prop_crate_opaque_base", "pk_prop_crate_opaque_orm", "pk_prop_crate_opaque_normal"} <= names,
+                        sorted(names))
+        log = self.log_text()
+        self.assertIn("cleared /Game/Sunturn/Gen/Props/pk_prop_crate (", log)
+        self.assertIn("mesh pk_prop_crate (meshes/props/pk_prop_crate.glb): strategy assettools_default (changed)", log)
+        self.assertRegex(log, r"props textures pk_prop_crate: pk_prop_crate_opaque_normal \(.*wanted TC_NORMALMAP.*\), "
+                              r"pk_prop_crate_opaque_orm \(.*wanted TC_MASKS")
+        self.assertIn("only the sets env, mem, props: 3 imported, 1 already in place", log)
+        # the guard of the round: only the named sets' entries changed
+        p = subprocess.run([sys.executable, "-I", ManifestGuardTests.TOOL, "--before", backup,
+                            "--after", self.path("Content", "Sunturn", "Data", "gen_manifest.json"),
+                            "--sets", "props,env,mem", "--source", self.path("SourceAssets", "meshes")],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("3 entries of the named sets changed", p.stdout)
+        self.assertIn("meshes.pk_prop_crate changed", p.stdout)
 
 
 class BodyTests(SetupTestBase):

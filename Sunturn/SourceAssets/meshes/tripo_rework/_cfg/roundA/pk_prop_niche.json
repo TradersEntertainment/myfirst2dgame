@@ -1,0 +1,35 @@
+{
+ "id": "pk_prop_niche",
+ "set": "props",
+ "profile": "gen",
+ "category": "prop_medium",
+ "size": {
+  "axis": "height",
+  "metres": 1.2
+ },
+ "yaw": 0,
+ "budget": 30000,
+ "texture_px": 2048,
+ "tags": [
+  "props",
+  "breakable",
+  "niche",
+  "stone"
+ ],
+ "expect": {
+  "size": [
+   1.0,
+   1.2,
+   0.6
+  ],
+  "tolerance": [
+   0.3,
+   0.1,
+   0.6
+  ],
+  "note": "the view scales a niche by its box, 1.0 x 1.2"
+ },
+ "notes": "the hidden niche she breaks open (4 a chapter: one each storey, one in the dungeon); the default for every chapter until its own niche exists, chapter I's own (generated, round A of the rework: docs/design/env/rework_generation_plan.json; gizli niş (genel))",
+ "fit_note": "Replaces the grey box the repair draws for a niche (pk_prop_niche, 1.0 x 1.2 x 0.6).",
+ "size_reason": "a generated piece (Tripo HD, face limit 30000) with its three 2K pictures: base colour, ORM, normal"
+}
