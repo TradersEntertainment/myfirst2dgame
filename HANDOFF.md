@@ -922,6 +922,13 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Update 2 Dec, 03:45 UTC: THE WHOLE REWORK IS ON THE BRANCH (`815317f`, gate green, lab green; `DIRECTOR_NOTES.md`
+    §73).** The PC helper has the round 1 work order (`docs/handoff/briefs/rework_pc_round1.md`; it starts only on the
+    owner's word in its window; its phase 1 report `053cc38` is still unpushed there). **Running:** the preparation of
+    generation round A (`/home/user/wt/genprep`: cooked sets for the new pieces, their placement in chapter I, the PC
+    brief `rework_gen_roundA_pc.md`). **Waiting for the owner's money:** the plan `docs/design/env/rework_generation_plan.md`
+    (round A: "Rework A turu için en fazla 25 Tripo çağrısına onay veriyorum."; the keepers: "Savaş modelleri 1. tur için
+    en fazla 6 Tripo çağrısına onay veriyorum.").
   - **Update 2 Dec, 01:45 UTC:** the cloud machine restarted twice (00:15 and 01:40 UTC); each time the files survived,
     the director committed every working copy and resumed the stopped agents with SendMessage (they keep their
     context). Integration C is done and was reviewed (Unreal side: no compile blocker found; two round blockers, three
