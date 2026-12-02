@@ -702,7 +702,7 @@ malzemesini değiştirmiyor; PC turu yalnızca yeni parçaları içe aktarıyor 
 ### Checks (2026-12-02, `nice -n 10`, at most 2 jobs, builds in my scratch folder)
 | check | result |
 |---|---|
-| `make -C native/demo test` (gcc17 gcc20 clang17 clang20 asan) | see `integration__final.md` (last run) |
+| `make -C native/demo test` (gcc17 gcc20 clang17 clang20 asan, the final state) | all configurations passed (ended 00:17:16 UTC, before the machine's restart at 00:17:52; the binaries still current after it) |
 | `native/mock_compile.sh` | all passed; `uht_lint` 0 errors, 11 warnings (none new) |
 | `native/mock_compile.sh --selftest` | 107 / 107 injected errors caught |
 | `pipeline/tests/test_setup.py` | 115 tests OK |
