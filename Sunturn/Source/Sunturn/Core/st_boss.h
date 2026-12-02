@@ -15,7 +15,10 @@
 // Health and poise are combat.json's. The second balance iteration (2026-12-01, PROGRESS "Balance, second iteration")
 // scaled the owner's healths (20 / 26 / 32 / 38 / 50, guardians 12 - 20) so that a competent player at the chapter's
 // gear needs 50 - 150 s for a keeper and 30 - 50 s for a guardian (the bars show no numbers); the guardians' gold bars
-// grew with them (10 - 14).
+// grew with them (10 - 14). The balance designer's chapter check (2026-12-02, docs/handoff/reports/balance__chapters.md)
+// measured every fight in its own chapter's arena through the lab's loop and answered the risk-free wins it found in the
+// data (blows chosen within their reach, close blows over the keeper's body and head, re-aim tells, four guardian blows
+// not parryable): healths I 118, II 140, III 600, IV 500, V 1200, guardians 110 / 100 / 150 / 200 / 410.
 // No damage ever comes from standing next to a keeper's body: only its attack boxes and projectiles hurt (5.4, 5.7).
 //
 // Owner: builder 2. How the world uses it (st_combat.cpp; the keeper never touches her body or vessel: it hands the

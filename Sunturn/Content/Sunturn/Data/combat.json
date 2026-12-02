@@ -519,7 +519,7 @@
     "bulb_swing_steps": 60
   },
   "keeper_framework": {
-    "about": "The keepers' framework (5.7, tuned by the balance pass below): poise +0.1 a hit, +0.2 a finisher or the wave, +3 a parry (+8 a parried lunge), Lokum's shell 3 - 6 by its level, x1.45 with Agir Cekic Carki; it drains 1.5 a second after 2 s = 240 steps without poise damage; full poise: it kneels 2.4 s = 288 steps, takes x1.25 damage, does not attack, the bar empties; a phase change lasts 1.2 s = 144 (invulnerable), later phases' tells x0.85 (a phase's own tell_mult wins). [arch]: the gates (rise 0.5 s, sink 0.75 s, 4.5 m tall, 0.4 m wide; the wall stands from the rise's first step), the intro, the idle between attacks (rolled 6 - 18 steps), the defeat's 1 s, the idle turn (she 0.15 s behind it), the idle approach (a walker closes to 3 m), the floating keeper's climb 2 m/s, a lifted keeper's fall 9 m/s, the hit's flash. Read by Core/st_boss parse_keeper_framework. The keepers and guardians below (parse_keeper_defs): steps at 120 Hz; a beat's box -> box_to is the weapon's path over the active beat in the keeper's facing frame (x ahead of its centre, y up from its feet), their union the design's box; tells x the phase's tell_mult; V's tolls quicken every beat and speed (integer thousandths); toll_phase -1 = no tolls. 05:17 Golge Bekcisi is the design's (5.7); II - V and the guardians are [arch] around each one's idea. The balance pass of 2026-12-01 (PROGRESS 'Balance with the owner's numbers'; native/sandbox/st_play_check.cpp and play_check.py): a parried lunge gives 8 (its large reward, 8 of 05:17's 10, no longer the whole bar; V's lunge likewise), the bar drains after 2 s (240), the idle between attacks is 6 - 18 steps; 05:17's pause between its slashes 0.25 s, its leap at any distance (weight 4, the halberd 2) and higher (5.5 m: out of reach sooner), punish windows 0.2 - 0.25 s; III - V and the guardians: recoveries 0.3 - 0.4 s; II keeps its own (its floating body is reached in them). It measured that the owner's healths (20 / 26 / 32 / 38 / 50, guardians 12 - 20) end the fights in 4 - 14 s against the staff's damage. Its second iteration (PROGRESS 'Balance, second iteration'; the director's ruling: the owner's goal - hard fights learned by their patterns - wins over his numbers, and the bars show none): health 160 / 62 / 480 / 275 / 1200, the guardians 135 / 95 / 235 / 295 / 460, so that the play check's competent player at the chapter's gear needs 50 - 80 s for I, 60 - 90 for II, 70 - 100 for III, 80 - 110 for IV, 100 - 150 for V and 30 - 50 for a guardian, while a player who presses whenever free or hammers the strike loses every fight (II floats out of reach most of its fight and IV's saws keep her jumping: their healths are below the staff's growth); the guardians' bars 10 - 14 (6 - 10 knelt them at two parries, a hammered button's accidental ones too); a hit 0.1 poise, a finisher or the wave 0.2, a parry 3 (0.25 / 0.5 / 0.5 / 4: with the scaled healths the kneels carried 43 % of the damage, now at most 34 %); readable tells: 05:17's halberd 0.55 s and leap 0.45 s again, none under 0.4 s but a combo's second strike (IV's paired saws and the guardians' hop, embers and spanners 0.4 s; II's embers, IV's spanners and the North's slash 0.48 s, 0.4 s in their phase 2); II and the Kapadokya guardian float toward above her through their columns' and embers' tells (4.5 m/s; with the short idle they hung over one spot); IV's and the Prag guardian's saws are not rolled again within 2 s (the arena held up to ten); the Saatli guardian hops at any distance (as 05:17 leaps). The integration's re-run after the body's dash became the only dash and phase 1's movement (integration PROGRESS, engineer B, 'The play check after the dash change'): the competent player took I 100.7 s, II 47.1, IV 116.2, the Kyoto guardian 56.9, the Prag 76.0, and both spammers beat the North's guardian once in 8; now I 100, II 105, IV 245, the Kyoto guardian 175 (its bar 16), the Prag 210 and the North's 430, the Prag guardian's press and the North's low slash heavy (2 flames: a guardian punishes whoever stands at its feet). The director (2026-12-01, the Memory Bell): one core a dungeon, from the bell rung after its guardian falls (design 10's 'a core' and 8.1's 'a guardian 1' are that core), so a guardian's reward_cores is 0 (its 25 sparks stay); a keeper's stays 1.",
+    "about": "The keepers' framework (5.7, tuned by the balance pass below): poise +0.1 a hit, +0.2 a finisher or the wave, +3 a parry (+8 a parried lunge), Lokum's shell 3 - 6 by its level, x1.45 with Agir Cekic Carki; it drains 1.5 a second after 2 s = 240 steps without poise damage; full poise: it kneels 2.4 s = 288 steps, takes x1.25 damage, does not attack, the bar empties; a phase change lasts 1.2 s = 144 (invulnerable), later phases' tells x0.85 (a phase's own tell_mult wins). [arch]: the gates (rise 0.5 s, sink 0.75 s, 4.5 m tall, 0.4 m wide; the wall stands from the rise's first step), the intro, the idle between attacks (rolled 6 - 18 steps), the defeat's 1 s, the idle turn (she 0.15 s behind it), the idle approach (a walker closes to 3 m), the floating keeper's climb 2 m/s, a lifted keeper's fall 9 m/s, the hit's flash. Read by Core/st_boss parse_keeper_framework. The keepers and guardians below (parse_keeper_defs): steps at 120 Hz; a beat's box -> box_to is the weapon's path over the active beat in the keeper's facing frame (x ahead of its centre, y up from its feet), their union the design's box; tells x the phase's tell_mult; V's tolls quicken every beat and speed (integer thousandths); toll_phase -1 = no tolls. 05:17 Golge Bekcisi is the design's (5.7); II - V and the guardians are [arch] around each one's idea. The balance pass of 2026-12-01 (PROGRESS 'Balance with the owner's numbers'; native/sandbox/st_play_check.cpp and play_check.py): a parried lunge gives 8 (its large reward, 8 of 05:17's 10, no longer the whole bar; V's lunge likewise), the bar drains after 2 s (240), the idle between attacks is 6 - 18 steps; 05:17's pause between its slashes 0.25 s, its leap at any distance (weight 4, the halberd 2) and higher (5.5 m: out of reach sooner), punish windows 0.2 - 0.25 s; III - V and the guardians: recoveries 0.3 - 0.4 s; II keeps its own (its floating body is reached in them). It measured that the owner's healths (20 / 26 / 32 / 38 / 50, guardians 12 - 20) end the fights in 4 - 14 s against the staff's damage. Its second iteration (PROGRESS 'Balance, second iteration'; the director's ruling: the owner's goal - hard fights learned by their patterns - wins over his numbers, and the bars show none): health 160 / 62 / 480 / 275 / 1200, the guardians 135 / 95 / 235 / 295 / 460, so that the play check's competent player at the chapter's gear needs 50 - 80 s for I, 60 - 90 for II, 70 - 100 for III, 80 - 110 for IV, 100 - 150 for V and 30 - 50 for a guardian, while a player who presses whenever free or hammers the strike loses every fight (II floats out of reach most of its fight and IV's saws keep her jumping: their healths are below the staff's growth); the guardians' bars 10 - 14 (6 - 10 knelt them at two parries, a hammered button's accidental ones too); a hit 0.1 poise, a finisher or the wave 0.2, a parry 3 (0.25 / 0.5 / 0.5 / 4: with the scaled healths the kneels carried 43 % of the damage, now at most 34 %); readable tells: 05:17's halberd 0.55 s and leap 0.45 s again, none under 0.4 s but a combo's second strike (IV's paired saws and the guardians' hop, embers and spanners 0.4 s; II's embers, IV's spanners and the North's slash 0.48 s, 0.4 s in their phase 2); II and the Kapadokya guardian float toward above her through their columns' and embers' tells (4.5 m/s; with the short idle they hung over one spot); IV's and the Prag guardian's saws are not rolled again within 2 s (the arena held up to ten); the Saatli guardian hops at any distance (as 05:17 leaps). The integration's re-run after the body's dash became the only dash and phase 1's movement (integration PROGRESS, engineer B, 'The play check after the dash change'): the competent player took I 100.7 s, II 47.1, IV 116.2, the Kyoto guardian 56.9, the Prag 76.0, and both spammers beat the North's guardian once in 8; now I 100, II 105, IV 245, the Kyoto guardian 175 (its bar 16), the Prag 210 and the North's 430, the Prag guardian's press and the North's low slash heavy (2 flames: a guardian punishes whoever stands at its feet). The director (2026-12-01, the Memory Bell): one core a dungeon, from the bell rung after its guardian falls (design 10's 'a core' and 8.1's 'a guardian 1' are that core), so a guardian's reward_cores is 0 (its 25 sparks stay); a keeper's stays 1. The balance designer's chapter check (2026-12-02, docs/handoff/reports/balance__chapters.md; native/demo/balance_chapters.cpp, make -C native/demo balance): every keeper and guardian measured in its own chapter's arena (15 m wide, not the sandbox's 28) through the lab's loop at the chapter's gear, the play check's three players and exploit probes, seeds 1 - 32. It found risk-free wins and answered them in the data: a melee blow is chosen only within the reach of its boxes (range_hi = its farthest box edge + her half width - 0.1: the guardians swung at the air from 3 m while her staff reached them); a close blow's first box covers the keeper's own body and the air over its head (a player pressed against it, jumping in place at it or riding it with the pogo was never reached; I's and V's rising slash ends over the head, I's leap and the Saatli hop land 2.2 / 2.0 m high, the Saatli hop carries a box over its head through the leap); a single-tell melee blow ends its tell with a 12-step re-aim tell (same total: the keeper turns to her at a tell's start, so a dash through it early in the tell no longer leaves its blow cutting the air); the Kapadokya and Kyoto swipes, the Prag press and the North's slash are not parryable (a hammered button met them by chance and knelt the small guardians); IV's press is heavy. Healths for the competent player's bands in the chapters: I 118, II 140, III 600, IV 500, V 1200; the guardians 110 / 100 / 150 / 200 / 410.",
     "poise_per_hit": 0.1,
     "poise_per_finisher": 0.2,
     "poise_per_wave": 0.2,
@@ -551,7 +551,7 @@
       "idea": "halberd",
       "chapter": 1,
       "name": ["05:17 Gölge Bekçisi", "05:17 Shadow Keeper"],
-      "health": 100.0,
+      "health": 118.0,
       "poise": 10.0,
       "height": 3.7,
       "walk_speed": 1.6,
@@ -566,7 +566,7 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 4.5],
+          "range": [0.0, 3.68],
           "cooldown_steps": 0,
           "beats": [
             {"kind": "tell", "steps": 66, "pose": "crouch_raise"},
@@ -576,7 +576,7 @@
               "pose": "slash_low",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.5, 2.2, 1.0, 2.2],
+              "box": [-0.6, 2.2, 1.0, 2.2],
               "box_to": [1.8, 3.6, 0.0, 1.2]
             },
             {"kind": "pause", "steps": 30},
@@ -588,7 +588,7 @@
               "damage": 1.0,
               "parryable": true,
               "box": [1.2, 3.4, 0.5, 1.7],
-              "box_to": [0.3, 2.0, 2.3, 3.5]
+              "box_to": [-0.6, 2.0, 2.3, 6.2]
             },
             {"kind": "recovery", "steps": 24, "pose": "recover"}
           ]
@@ -609,7 +609,7 @@
               "pose": "land",
               "damage": 2.0,
               "parryable": false,
-              "box": [-1.6, 1.6, 0.0, 1.2],
+              "box": [-1.6, 1.6, 0.0, 2.2],
               "heavy": true,
               "spawn": {
                 "kind": "shock_wave",
@@ -684,7 +684,7 @@
       "idea": "columns",
       "chapter": 2,
       "name": ["Kızıl Rüzgâr", "The Red Wind"],
-      "health": 105.0,
+      "health": 140.0,
       "poise": 12.0,
       "height": 3.4,
       "walk_speed": 1.6,
@@ -779,7 +779,7 @@
       "idea": "copies",
       "chapter": 3,
       "name": ["Çan Gölgesi", "The Bell's Shadow"],
-      "health": 480.0,
+      "health": 600.0,
       "poise": 14.0,
       "height": 3.6,
       "walk_speed": 1.6,
@@ -817,17 +817,18 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 4.0],
+          "range": [0.0, 2.88],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 60, "pose": "bell_lift"},
+            {"kind": "tell", "steps": 48, "pose": "bell_lift"},
+            {"kind": "tell", "steps": 12, "pose": "bell_lift"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "slam",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.0, 2.8, 1.2, 2.4],
+              "box": [-0.7, 2.8, 1.2, 6.0],
               "box_to": [0.0, 2.8, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 42, "pose": "recover"}
@@ -869,7 +870,7 @@
       "idea": "saws",
       "chapter": 4,
       "name": ["Çark Ustası", "The Gear Master"],
-      "health": 245.0,
+      "health": 500.0,
       "poise": 16.0,
       "height": 3.5,
       "walk_speed": 1.6,
@@ -924,17 +925,19 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 3.08],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 66, "pose": "press_raise"},
+            {"kind": "tell", "steps": 54, "pose": "press_raise"},
+            {"kind": "tell", "steps": 12, "pose": "press_raise"},
             {
               "kind": "active",
               "steps": 12,
               "pose": "press",
               "damage": 1.0,
+              "heavy": true,
               "parryable": true,
-              "box": [0.0, 1.6, 0.4, 1.5],
+              "box": [-0.7, 1.6, 0.4, 5.4],
               "box_to": [0.8, 3.0, 0.0, 1.0]
             },
             {"kind": "recovery", "steps": 48, "pose": "recover"}
@@ -992,7 +995,7 @@
           "weight": 3,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 4.5],
+          "range": [0.0, 3.68],
           "cooldown_steps": 0,
           "beats": [
             {"kind": "tell", "steps": 66, "pose": "crouch_raise"},
@@ -1002,7 +1005,7 @@
               "pose": "slash_low",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.5, 2.2, 1.0, 2.2],
+              "box": [-0.6, 2.2, 1.0, 2.2],
               "box_to": [1.8, 3.6, 0.0, 1.2]
             },
             {"kind": "pause", "steps": 48},
@@ -1014,7 +1017,7 @@
               "damage": 1.0,
               "parryable": true,
               "box": [1.2, 3.4, 0.5, 1.7],
-              "box_to": [0.3, 2.0, 2.3, 3.5]
+              "box_to": [-0.6, 2.0, 2.3, 6.4]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
           ]
@@ -1125,7 +1128,7 @@
       "idea": "halberd",
       "chapter": 1,
       "name": ["Saatli'nin Anı Muhafızı", "The Memory Guardian of Saatli"],
-      "health": 135.0,
+      "health": 110.0,
       "poise": 10.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1139,17 +1142,18 @@
           "weight": 3,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.28],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 48, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 36, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 12, "pose": "swipe_raise"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "swipe",
               "damage": 1.0,
               "parryable": true,
-              "box": [0.3, 1.6, 0.6, 1.8],
+              "box": [-0.6, 1.6, 0.6, 4.8],
               "box_to": [0.8, 2.2, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
@@ -1164,14 +1168,23 @@
           "cooldown_steps": 0,
           "beats": [
             {"kind": "tell", "steps": 48, "pose": "crouch"},
-            {"kind": "move", "steps": 60, "move": "leap", "pose": "leap", "height": 2.0},
+            {
+              "kind": "active",
+              "steps": 60,
+              "pose": "leap",
+              "damage": 1.0,
+              "parryable": false,
+              "box": [-0.7, 0.7, 2.0, 4.4],
+              "move": "leap",
+              "height": 2.0
+            },
             {
               "kind": "active",
               "steps": 6,
               "pose": "land",
               "damage": 1.0,
               "parryable": false,
-              "box": [-1.2, 1.2, 0.0, 1.0]
+              "box": [-1.2, 1.2, 0.0, 2.0]
             },
             {"kind": "recovery", "steps": 42, "pose": "recover"}
           ]
@@ -1192,7 +1205,7 @@
       "idea": "columns",
       "chapter": 2,
       "name": ["Kapadokya'nın Anı Muhafızı", "The Memory Guardian of Cappadocia"],
-      "health": 95.0,
+      "health": 100.0,
       "poise": 11.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1253,17 +1266,18 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.28],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 48, "pose": "swipe_raise", "move": "sink"},
+            {"kind": "tell", "steps": 36, "pose": "swipe_raise", "move": "sink"},
+            {"kind": "tell", "steps": 12, "pose": "swipe_raise", "move": "sink"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "swipe",
               "damage": 1.0,
-              "parryable": true,
-              "box": [0.3, 1.6, 0.6, 1.8],
+              "parryable": false,
+              "box": [-0.6, 1.6, 0.6, 4.8],
               "box_to": [0.8, 2.2, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
@@ -1285,7 +1299,7 @@
       "idea": "copies",
       "chapter": 3,
       "name": ["Kyoto'nun Anı Muhafızı", "The Memory Guardian of Kyoto"],
-      "health": 175.0,
+      "health": 150.0,
       "poise": 16.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1322,17 +1336,18 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.28],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 48, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 36, "pose": "swipe_raise"},
+            {"kind": "tell", "steps": 12, "pose": "swipe_raise"},
             {
               "kind": "active",
               "steps": 10,
               "pose": "swipe",
               "damage": 1.0,
-              "parryable": true,
-              "box": [0.3, 1.6, 0.6, 1.8],
+              "parryable": false,
+              "box": [-0.6, 1.6, 0.6, 4.8],
               "box_to": [0.8, 2.2, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}
@@ -1374,7 +1389,7 @@
       "idea": "saws",
       "chapter": 4,
       "name": ["Prag'ın Anı Muhafızı", "The Memory Guardian of Prague"],
-      "health": 210.0,
+      "health": 200.0,
       "poise": 13.0,
       "height": 2.6,
       "walk_speed": 1.6,
@@ -1428,18 +1443,19 @@
           "weight": 2,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.0],
+          "range": [0.0, 2.48],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 60, "pose": "press_raise"},
+            {"kind": "tell", "steps": 48, "pose": "press_raise"},
+            {"kind": "tell", "steps": 12, "pose": "press_raise"},
             {
               "kind": "active",
               "steps": 12,
               "pose": "press",
               "damage": 1.0,
               "heavy": true,
-              "parryable": true,
-              "box": [0.0, 1.3, 0.3, 1.3],
+              "parryable": false,
+              "box": [-0.6, 1.3, 0.3, 4.6],
               "box_to": [0.6, 2.4, 0.0, 0.9]
             },
             {"kind": "recovery", "steps": 42, "pose": "recover"}
@@ -1461,7 +1477,7 @@
       "idea": "halberd",
       "chapter": 5,
       "name": ["Kuzey'in Anı Muhafızı", "The Memory Guardian of the North"],
-      "health": 430.0,
+      "health": 410.0,
       "poise": 14.0,
       "height": 2.8,
       "walk_speed": 1.6,
@@ -1476,18 +1492,19 @@
           "weight": 3,
           "phase_from": 0,
           "phase_to": 99,
-          "range": [0.0, 3.5],
+          "range": [0.0, 2.88],
           "cooldown_steps": 0,
           "beats": [
-            {"kind": "tell", "steps": 57, "pose": "crouch_raise"},
+            {"kind": "tell", "steps": 45, "pose": "crouch_raise"},
+            {"kind": "tell", "steps": 12, "pose": "crouch_raise"},
             {
               "kind": "active",
               "steps": 12,
               "pose": "slash_low",
               "damage": 1.0,
               "heavy": true,
-              "parryable": true,
-              "box": [0.4, 1.9, 0.8, 2.0],
+              "parryable": false,
+              "box": [-0.6, 1.9, 0.8, 5.0],
               "box_to": [1.4, 2.8, 0.0, 1.2]
             },
             {"kind": "recovery", "steps": 36, "pose": "recover"}

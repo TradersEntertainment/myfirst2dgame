@@ -73,16 +73,21 @@ bool read_file(const std::string& path, std::string& text) {
 // climb, the elder, the guardian) to the Memory Bell, where the stage-1 record stops (the bell's reward is integration B's).
 // Re-made in stage 2b's step 3 (2026-12-02): the workshop's own layout (the benches, the shelves of clocks, the great
 // movement's wheel, the work lamps' pogo chain, the loft with the guardian), then on to the summit lamp.
-constexpr std::uint64_t chapter1_digest = 0xf0aec0be1b0e640full;
+// All five re-made by the balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md) with
+// their own targets (make chapter_record, chapter_records, chapter_records_b) after its keeper and guardian data change:
+// the same bot, the same routes and chapter files (byte for byte), now beating the re-tuned guardian and keeper of each
+// chapter to the summit lamp (I 0 deaths, II 1 at Kizil Ruzgar (2 before), III - V 0). They were f0aec0be1b0e640f,
+// 42db39833827db33, ac0a40b76fa32f3c, f5e97f5a8a5e494f, 31fdb1f35b0c368f.
+constexpr std::uint64_t chapter1_digest = 0x69acb9a5d77b14dfull;
 constexpr const char* chapter1_record = "chapter1_record.txt";
 constexpr const char* chapter1_stage1_probe = "probe_chapter1_stage1";
 // Stage 2a: chapters II and III's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER2 / DIGEST_CHAPTER3);
 // re-made in stage 2b's step 3: their streets re-sequenced, their dungeons their own (a shaft of warm air, a belfry)
-constexpr std::uint64_t chapter2_digest = 0x42db39833827db33ull;
-constexpr std::uint64_t chapter3_digest = 0xac0a40b76fa32f3cull;
+constexpr std::uint64_t chapter2_digest = 0xf587265b2cef13f8ull;
+constexpr std::uint64_t chapter3_digest = 0x7d3a7316b1f5202cull;
 // Stage 2b: chapters IV and V's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER4 / DIGEST_CHAPTER5)
-constexpr std::uint64_t chapter4_digest = 0xf5e97f5a8a5e494full;
-constexpr std::uint64_t chapter5_digest = 0x31fdb1f35b0c368full;
+constexpr std::uint64_t chapter4_digest = 0xe991f9c6e744b6deull;
+constexpr std::uint64_t chapter5_digest = 0x5a51007011d05dfcull;
 
 // What a chapter's file must say (stage 2a: the chapters differ in their townsperson, the house that opens the dungeon,
 // their cards and the ability their bell gives).

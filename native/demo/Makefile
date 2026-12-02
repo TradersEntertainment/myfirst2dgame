@@ -83,7 +83,9 @@ DIGEST_GOAL := 3b3a1a6e86e4e6de
 DIGEST_SHOWPIECE := a497135f402f0e0f
 # The integration (engineer A, 2026-12-01): the first combat record, on the tests' own strip (native/demo/probe_play_test.json:
 # one moth, one beetle, a lamp checkpoint, a death and a wake; test_play.cpp first_record). Pinned in test_play.cpp too.
-DIGEST_PLAY_FIRST := c43c834bfb2b6dff
+# Re-made by the balance designer's chapter check (2026-12-02; make play_record): her wake resets the strip's Saatli guardian
+# to its new full health, which the digest folds (the same keys and steps); it was c43c834bfb2b6dff.
+DIGEST_PLAY_FIRST := b21dbfb04542e09e
 PLAY_RECORD := play_first_record.txt
 PLAY_PROBE := probe_play_test.json
 # The integration (engineer B, 2026-12-01): the combat test chapter (Content/Sunturn/Data/probe_combat_lab.json, written by
@@ -92,17 +94,23 @@ PLAY_PROBE := probe_play_test.json
 # Content/Sunturn/Data/combat_lab_<name>_replay.txt and pinned here and in test_combat_lab.cpp.
 COMBAT_LAB_RECORDS := foes keeper lokum forge death dungeon
 DIGEST_LAB_FOES := 12b9f61ab39320b8
-DIGEST_LAB_KEEPER := edfb2726b63c6292
+# The balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md) re-made keeper, dungeon
+# and death with their own tool after its data change (keeper I and the Saatli guardian: health, blows; death: her wake
+# resets the keepers to their new full health); they were edfb2726b63c6292, 28f46c662a41fde6, 53ecae4ea9175513.
+DIGEST_LAB_KEEPER := ca5f30d656d96614
 DIGEST_LAB_LOKUM := 3843236d0bfed623
 DIGEST_LAB_FORGE := ec66d89d7fe848a7
-DIGEST_LAB_DEATH := 53ecae4ea9175513
-DIGEST_LAB_DUNGEON := 28f46c662a41fde6
+DIGEST_LAB_DEATH := bcbe89bd14d3feb4
+DIGEST_LAB_DUNGEON := 6485fb5cb819d9ed
 
 # The content pass (2026-12-01): chapter I's bot record (chapter_bot.cpp: make chapter_record), pinned here and in test_chapters.cpp.
 # Since integration B's merge (the director, 2026-12-01 23:10): made on chapter I itself (Data/probe_feel.json); the bot plays
 # from the start lamp through the street, the memory dungeon and its bell (Kor Atilmasi), the ember-dash run and the keeper
 # to the summit lamp (15366 steps). probe_chapter1_stage1.json (the chapter without the bell's data) is kept for its read test.
-DIGEST_CHAPTER1 := f0aec0be1b0e640f
+# Re-made (all five) by the balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md) after
+# its keeper and guardian data change, with these targets: the same bot, routes and chapter files; I was f0aec0be1b0e640f,
+# II 42db39833827db33, III ac0a40b76fa32f3c, IV f5e97f5a8a5e494f, V 31fdb1f35b0c368f.
+DIGEST_CHAPTER1 := 69acb9a5d77b14df
 CH1_RECORD := chapter1_record.txt
 # The integration's shell (engineer C): the PC replays it by -SunturnDemoReplay, which reads Content/Sunturn/Data only, so a
 # byte copy lives there (rework PC round 1's stills); the suite fails when the two differ (make chapter_record writes both).
@@ -113,15 +121,15 @@ CH1_STEM := probe_feel
 # bot records (make chapter_records) start owning the abilities and the forge levels each chapter assumes (the route's
 # header: II Kor Atilmasi, staff 2, vessel 2; III and Gunes Cakilmasi, staff 3, vessel 3) and play from the start lamp
 # through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
-DIGEST_CHAPTER2 := 42db39833827db33
-DIGEST_CHAPTER3 := ac0a40b76fa32f3c
+DIGEST_CHAPTER2 := f587265b2cef13f8
+DIGEST_CHAPTER3 := 7d3a7316b1f5202c
 CH2_RECORD := chapter2_record.txt
 CH3_RECORD := chapter3_record.txt
 # The content pass's stage 2b (2026-12-02): chapters IV (Prag) and V (Kuzey), each from its own plan (content__PROGRESS.md);
 # their records start owning chapters I - III's abilities (IV: staff 4, vessel 4) and I - IV's (V: staff 5, vessel 4) and play
 # from the start lamp through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
-DIGEST_CHAPTER4 := f5e97f5a8a5e494f
-DIGEST_CHAPTER5 := 31fdb1f35b0c368f
+DIGEST_CHAPTER4 := e991f9c6e744b6de
+DIGEST_CHAPTER5 := 5a51007011d05dfc
 CH4_RECORD := chapter4_record.txt
 CH5_RECORD := chapter5_record.txt
 
@@ -155,7 +163,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record chapter_records chapter_records_b $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record chapter_records chapter_records_b balance balance_exploits balance_streets $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -230,6 +238,18 @@ $(BUILD)/$(1)/chapter_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_chapters.o
 
 $(BUILD)/$(1)/chapter_bot: $$($(1)_OBJ) $(BUILD)/$(1)/tools/chapter_bot.o
 	@echo "  LD  [$(1)] chapter_bot"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+# the balance designer's chapter check (2026-12-02): the play check's players (native/sandbox/play_check_players.h) in
+# every keeper's and guardian's own arena through the lab's loop; like test_combat_lab.o it names the core's headers by
+# their own names
+$(BUILD)/$(1)/tools/balance_chapters.o: balance_chapters.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] balance_chapters"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) $(INC) -I../sandbox -I$(CORE_DIR) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/balance_chapters: $$($(1)_OBJ) $(BUILD)/$(1)/tools/balance_chapters.o
+	@echo "  LD  [$(1)] balance_chapters"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
@@ -435,7 +455,8 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
          $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
          $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d $(BUILD)/$(1)/tools/test_combat_lab.d \
-         $(BUILD)/$(1)/tools/test_chapters.d $(BUILD)/$(1)/tools/chapter_bot.d
+         $(BUILD)/$(1)/tools/test_chapters.d $(BUILD)/$(1)/tools/chapter_bot.d \
+         $(BUILD)/$(1)/tools/balance_chapters.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
@@ -510,6 +531,18 @@ chapter_records_b: $(BUILD)/gcc20/chapter_bot
 	@$(BUILD)/gcc20/chapter_bot --data $(DATA) --probe probe_chapter4 --route chapter4_route.txt --record $(CH4_RECORD) | tail -n 1
 	@$(BUILD)/gcc20/chapter_bot --data $(DATA) --probe probe_chapter5 --route chapter5_route.txt --record $(CH5_RECORD) | tail -n 1
 	@echo "wrote native/demo/$(CH4_RECORD) and $(CH5_RECORD) (pin their digests: DIGEST_CHAPTER4 / 5 here, chapter4_digest / chapter5_digest in test_chapters.cpp)"
+
+# The balance designer's chapter check (balance_chapters.cpp; docs/handoff/reports/balance__chapters.md): every keeper and
+# guardian in its chapter's arena at the chapter's gear, through the lab's loop, seeds 1 - 8 - the play check's three
+# players (balance), the exploit probes (balance_exploits), the act-3 foe groups (balance_streets). Markdown on stdout.
+balance: $(BUILD)/gcc20/balance_chapters
+	@$(BUILD)/gcc20/balance_chapters --data $(DATA) --routes . --players core --seeds 8
+
+balance_exploits: $(BUILD)/gcc20/balance_chapters
+	@$(BUILD)/gcc20/balance_chapters --data $(DATA) --routes . --players exploits --seeds 8
+
+balance_streets: $(BUILD)/gcc20/balance_chapters
+	@$(BUILD)/gcc20/balance_chapters --data $(DATA) --routes . --no-fights --streets --seeds 8
 
 play_record: $(BUILD)/gcc20/play_tests
 	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record

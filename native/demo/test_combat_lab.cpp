@@ -1314,13 +1314,20 @@ void test_view(Suite& s) {
 // The records' digests (engineer B, 2026-12-01; native/demo/Makefile DIGEST_LAB_*): every configuration plays each to
 // this digest, and its committed file (Content/Sunturn/Data/combat_lab_<name>_replay.txt) replays to it byte for byte.
 constexpr std::uint64_t digest_foes = 0x12b9f61ab39320b8ull;
-constexpr std::uint64_t digest_keeper = 0xedfb2726b63c6292ull;
+// The balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md) re-made three of them with
+// this file's own players (make combat_lab_records) after its data change: keeper (05:17 Golge Bekcisi 118 health, its
+// slashes over its body and head, its landing 2.2 m high: the same competent player wins in 96.7 s; was
+// edfb2726b63c6292), dungeon (the Saatli guardian 110 health, its re-aimed swipe over its head, its hop's box: was
+// 28f46c662a41fde6), death (no keeper fights in it, but her wake resets the world's keepers to their new full health,
+// which the digest folds: was 53ecae4ea9175513). foes, lokum and forge did not move.
+constexpr std::uint64_t digest_keeper = 0xca5f30d656d96614ull;
 constexpr std::uint64_t digest_lokum = 0x3843236d0bfed623ull;
 constexpr std::uint64_t digest_forge = 0xec66d89d7fe848a7ull;
-constexpr std::uint64_t digest_death = 0x53ecae4ea9175513ull;
-constexpr std::uint64_t digest_dungeon = 0x28f46c662a41fde6ull;
+constexpr std::uint64_t digest_death = 0xbcbe89bd14d3feb4ull;
+constexpr std::uint64_t digest_dungeon = 0x6485fb5cb819d9edull;
 // the keeper's record is the play check's competent player with its rng seeded as seed 1 (in the lab's real loop seeds
-// 1 - 8 won 74 - 90 s: test explore_keeper_seeds)
+// 1 - 8 won 74 - 90 s: test explore_keeper_seeds; since the balance designer's chapter check this 28 m test arena is
+// not where keeper I is balanced - its chapter's 15.5 m hall is: native/demo/balance_chapters.cpp)
 constexpr std::uint64_t keeper_seed = 1u;
 
 // Played twice to one text; written (--records); parsed; replayed byte for byte on a fresh lab of the chapter (its replay

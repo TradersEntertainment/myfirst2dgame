@@ -26,5 +26,6 @@ run 29 j
 run 20 -
 expect flames == 5
 expect energy >= 35
-expect keeper_health < 245
+# (the balance designer's chapter check, 2026-12-02: its health 500, was 245)
+expect keeper_health < 500
 mark sent_back
