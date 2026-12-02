@@ -32,6 +32,10 @@ TINT = {
     'niche': '#6F6458', 'channel': '#5F6A70',
     # stage 2a
     'backing': '#8C7A68', 'rock': '#A88A78', 'tunnel': '#4A3B30', 'gallery': '#5E4632', 'gate': '#7A2E22',
+    # stage 2b (each chapter's description may override them in its "tints")
+    'water': '#4E5E66', 'deck': '#7A6650', 'hull': '#4A3A2E', 'mast': '#5A4636', 'ice': '#C8D6DC', 'snow': '#E4ECEE',
+    'statue': '#8A8478', 'pier': '#7E7466', 'clock': '#6E5A3E', 'dial': '#B08A3A', 'wheel': '#7A6440',
+    'figure': '#8A6E44', 'lighthouse': '#C9C2B6', 'lantern_room': '#3E4A50', 'bridge_deck': '#8E8272',
 }
 
 
