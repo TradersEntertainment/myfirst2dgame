@@ -35,9 +35,15 @@
 //   --fights   k<n> keeper of chapter n, g<n> its guardian (default all ten)
 //   --players  default core (competent, naive, masher); exploits = greedy, stand@0 - 4, pogo, dasher, jumper
 //   --seeds    8 (seeds 1 - 8), --seed-from 1
-//   --streets  also the act-3 foe groups of every chapter (the competent foes player, --seeds seeds each)
+//   --streets  also the act-3 foe groups of every chapter (the competent foes player, --seeds seeds each): the street's
+//              foes past the dungeon's seam house joined while less than 6 m apart, each group alone (no keeper, the
+//              level's hazards left out: what she loses is the foes' doing), she starts 5 m before it on its floor
 //   --lines    one line per fight (else only the tables)
+//   --log      every blow (where the keeper and she stand) and every hurt (by what), parry, kneel and phase
 // Output: Markdown tables (the balance report's), one per fight with its attacks, then a summary.
+// The regions' seed of seed s in chapter n is 1000 n + s (the keeper's choices), the competent player's own Rng s.
+// To try a data change: a scratch folder holding links to Data's files and an edited combat.json, then --data there
+// (the tool hands the lab that folder's combat.json and gear.json; both must be there).
 //
 // Deterministic: every number comes from the lab's integer steps and the seeds; the clock is never read.
 // Native only: a tool (not core, never in Unreal), written like its neighbours (no exceptions, no RTTI, snake_case).

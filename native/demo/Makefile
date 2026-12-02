@@ -92,17 +92,23 @@ PLAY_PROBE := probe_play_test.json
 # Content/Sunturn/Data/combat_lab_<name>_replay.txt and pinned here and in test_combat_lab.cpp.
 COMBAT_LAB_RECORDS := foes keeper lokum forge death dungeon
 DIGEST_LAB_FOES := 12b9f61ab39320b8
-DIGEST_LAB_KEEPER := edfb2726b63c6292
+# The balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md) re-made keeper, dungeon
+# and death with their own tool after its data change (keeper I and the Saatli guardian: health, blows; death: her wake
+# resets the keepers to their new full health); they were edfb2726b63c6292, 28f46c662a41fde6, 53ecae4ea9175513.
+DIGEST_LAB_KEEPER := ca5f30d656d96614
 DIGEST_LAB_LOKUM := 3843236d0bfed623
 DIGEST_LAB_FORGE := ec66d89d7fe848a7
-DIGEST_LAB_DEATH := 53ecae4ea9175513
-DIGEST_LAB_DUNGEON := 28f46c662a41fde6
+DIGEST_LAB_DEATH := bcbe89bd14d3feb4
+DIGEST_LAB_DUNGEON := 6485fb5cb819d9ed
 
 # The content pass (2026-12-01): chapter I's bot record (chapter_bot.cpp: make chapter_record), pinned here and in test_chapters.cpp.
 # Since integration B's merge (the director, 2026-12-01 23:10): made on chapter I itself (Data/probe_feel.json); the bot plays
 # from the start lamp through the street, the memory dungeon and its bell (Kor Atilmasi), the ember-dash run and the keeper
 # to the summit lamp (15366 steps). probe_chapter1_stage1.json (the chapter without the bell's data) is kept for its read test.
-DIGEST_CHAPTER1 := f0aec0be1b0e640f
+# Re-made (all five) by the balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md) after
+# its keeper and guardian data change, with these targets: the same bot, routes and chapter files; I was f0aec0be1b0e640f,
+# II 42db39833827db33, III ac0a40b76fa32f3c, IV f5e97f5a8a5e494f, V 31fdb1f35b0c368f.
+DIGEST_CHAPTER1 := 69acb9a5d77b14df
 CH1_RECORD := chapter1_record.txt
 # The integration's shell (engineer C): the PC replays it by -SunturnDemoReplay, which reads Content/Sunturn/Data only, so a
 # byte copy lives there (rework PC round 1's stills); the suite fails when the two differ (make chapter_record writes both).
@@ -113,15 +119,15 @@ CH1_STEM := probe_feel
 # bot records (make chapter_records) start owning the abilities and the forge levels each chapter assumes (the route's
 # header: II Kor Atilmasi, staff 2, vessel 2; III and Gunes Cakilmasi, staff 3, vessel 3) and play from the start lamp
 # through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
-DIGEST_CHAPTER2 := 42db39833827db33
-DIGEST_CHAPTER3 := ac0a40b76fa32f3c
+DIGEST_CHAPTER2 := f587265b2cef13f8
+DIGEST_CHAPTER3 := 7d3a7316b1f5202c
 CH2_RECORD := chapter2_record.txt
 CH3_RECORD := chapter3_record.txt
 # The content pass's stage 2b (2026-12-02): chapters IV (Prag) and V (Kuzey), each from its own plan (content__PROGRESS.md);
 # their records start owning chapters I - III's abilities (IV: staff 4, vessel 4) and I - IV's (V: staff 5, vessel 4) and play
 # from the start lamp through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
-DIGEST_CHAPTER4 := f5e97f5a8a5e494f
-DIGEST_CHAPTER5 := 31fdb1f35b0c368f
+DIGEST_CHAPTER4 := e991f9c6e744b6de
+DIGEST_CHAPTER5 := 5a51007011d05dfc
 CH4_RECORD := chapter4_record.txt
 CH5_RECORD := chapter5_record.txt
 

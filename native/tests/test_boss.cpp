@@ -229,7 +229,12 @@ ST_TEST(boss_5_7_the_five_keepers_and_five_guardians) {
     // Kyoto guardian 56.9 and the Prag 76.0, and both spammers beat the North's guardian once in 8: I 160 -> 100, II
     // 62 -> 105, IV 275 -> 245, the Kyoto guardian 235 -> 175 (its bar 12 -> 16), the Prag 295 -> 210, the North's
     // 460 -> 430 (the Prag guardian's press and the North's low slash heavy: 2 flames).
-    const float health[] = {100.0f, 105.0f, 480.0f, 245.0f, 1200.0f, 135.0f, 95.0f, 175.0f, 210.0f, 430.0f};
+    // The balance designer's chapter check (2026-12-02; docs/handoff/reports/balance__chapters.md): measured in each
+    // chapter's own arena (15 m, not the sandbox's 28 m) through the lab's loop, with the blows' answers to the risk-free
+    // wins it found (a blow chosen only within its reach, close blows over the body and the head, a re-aim tell): I
+    // 100 -> 118, II 105 -> 140, III 480 -> 600, IV 245 -> 500 (its press heavy), the guardians 135 / 95 / 175 / 210 /
+    // 430 -> 110 / 100 / 150 / 200 / 410.
+    const float health[] = {118.0f, 140.0f, 600.0f, 500.0f, 1200.0f, 110.0f, 100.0f, 150.0f, 200.0f, 410.0f};
     const float poise[] = {10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 10.0f, 11.0f, 16.0f, 13.0f, 14.0f};
     const KeeperIdea ideas[] = {KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies, KeeperIdea::Saws,
                                 KeeperIdea::Composite, KeeperIdea::Halberd, KeeperIdea::Columns, KeeperIdea::Copies,
@@ -643,20 +648,21 @@ ST_TEST(boss_5_7_golge_double_halberd_timing_and_boxes) {
     ST_EXPECT_EQ(at, total);
     duel.tick();
     ST_EXPECT(duel.k.stage == KeeperStage::Idle);
-    // the weapon's path covers exactly the design's boxes: slash 1 0.5..3.6 ahead x 0..2.2 up, slash 2 (rising)
-    // 0.3..3.4 x 0.5..3.5
+    // the weapon's path covers the design's boxes and, since the balance designer's chapter check (2026-12-02:
+    // a player pressed against its body, or riding it with the pogo, was never reached), its own body and the air over
+    // its head: slash 1 -0.6..3.6 ahead (0.5 before) x 0..2.2 up, slash 2 (rising) -0.6..3.4 (0.3) x 0.5..6.2 (3.5)
     float x0 = 0.0f;
     float x1 = 0.0f;
     boss_test::frame_x(slash[0], Vec2{20.0f, 0.0f}, -1, x0, x1);
-    ST_EXPECT_NEAR(x0, 0.5f, 1e-4);
+    ST_EXPECT_NEAR(x0, -0.6f, 1e-4);
     ST_EXPECT_NEAR(x1, 3.6f, 1e-4);
     ST_EXPECT_NEAR(slash[0].lo.y, 0.0f, 1e-4);
     ST_EXPECT_NEAR(slash[0].hi.y, 2.2f, 1e-4);
     boss_test::frame_x(slash[1], Vec2{20.0f, 0.0f}, -1, x0, x1);
-    ST_EXPECT_NEAR(x0, 0.3f, 1e-4);
+    ST_EXPECT_NEAR(x0, -0.6f, 1e-4);
     ST_EXPECT_NEAR(x1, 3.4f, 1e-4);
     ST_EXPECT_NEAR(slash[1].lo.y, 0.5f, 1e-4);
-    ST_EXPECT_NEAR(slash[1].hi.y, 3.5f, 1e-4);
+    ST_EXPECT_NEAR(slash[1].hi.y, 6.2f, 1e-4);
     // the second slash rises: its box ends higher than it began
     ST_EXPECT(a.beats[4].box_to.y1 > a.beats[4].box.y1);
 }
@@ -724,13 +730,15 @@ ST_TEST(boss_5_7_golge_leap_and_crack) {
     ST_EXPECT_NEAR(top, 5.5f, 1e-3);                 // the leap's arc (5.5 m since the balance pass: out of reach sooner)
     ST_EXPECT_NEAR(duel.k.feet.x, 15.0f, 1e-4);
     ST_EXPECT_NEAR(duel.k.lift, 0.0f, 1e-5);
-    // the landing: 6 steps, 1.6 m around, 2 damage (heavy), not parryable; two shock waves both ways on its first step
+    // the landing: 6 steps, 1.6 m around, 2 damage (heavy), not parryable; two shock waves both ways on its first step.
+    // 2.2 m up since the balance designer's chapter check (2026-12-02; 1.2 before: a player jumping in place at its feet
+    // was always over it)
     for (std::int32_t s = 1; s <= 6; ++s) {
         duel.tick();
         const AttackBox* b = duel.own_box();
         ST_EXPECT(b != nullptr);
         if (b == nullptr) continue;
-        ST_EXPECT(boss_test::box_near(b->box, make_box(13.4f, 0.0f, 16.6f, 1.2f), 1e-4f));
+        ST_EXPECT(boss_test::box_near(b->box, make_box(13.4f, 0.0f, 16.6f, 2.2f), 1e-4f));
         ST_EXPECT(b->hit.heavy);
         ST_EXPECT_NEAR(b->hit.damage, 2.0f, 1e-6);
         ST_EXPECT(!b->hit.parryable);
@@ -1707,8 +1715,9 @@ ST_TEST(boss_5_7_v_three_phases_bring_their_attacks) {
 ST_TEST(boss_10_guardians_fight_with_the_framework) {
     const std::vector<KeeperDef> v = keeper_defaults();
     // the second balance iteration's healths and bars (the owner's 12 - 20 and the design's 6 - 10 before: PROGRESS
-    // "Balance, second iteration"), the Kyoto, Prag and North ones re-tuned by the integration's re-run (engineer B)
-    const float health[] = {135.0f, 95.0f, 175.0f, 210.0f, 430.0f};
+    // "Balance, second iteration"), the Kyoto, Prag and North ones re-tuned by the integration's re-run (engineer B),
+    // all five by the balance designer's chapter check (2026-12-02; balance__chapters.md: in their own dungeon rooms)
+    const float health[] = {110.0f, 100.0f, 150.0f, 200.0f, 410.0f};
     for (std::size_t i = 5; i < 10 && i < v.size(); ++i) {
         const KeeperDef& g = v[i];
         ST_EXPECT(g.kind == KeeperKind::Guardian);

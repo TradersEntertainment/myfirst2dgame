@@ -84,7 +84,7 @@ feel 0000000000000000
 preset -
 start x40266666 0
 tunes 0
-counts 20913 22 475 0 369 455
+counts 22196 22 525 0 376 455
 mark 0 start d277a38c78306f44
 in 12 1 -
 in 4 0 -
@@ -1032,615 +1032,683 @@ in 12 0 -
 sev 7818 whiff none none -1 0 x439be0cd x414a7cbf
 in 1 0 Ss
 stick 7828 0 0 0 0
-in 28 0 -
+in 36 0 -
 sev 7831 whiff none none -1 0 x439bcb79 x41442368
 sev 7850 whiff none none -1 0 x439bcb79 x41329006
-in 1 x3e99999a -
-in 1 0 Ss
-stick 7858 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 7871 0 0 0 0
-in 12 0 -
-ev 7872 landed 0 18 x439afc30 x410ccccd 83
-sev 7873 whiff none none -1 0 x439be422 x4114dfe3
-in 1 0 Ss
-stick 7884 0 0 0 0
-in 28 0 -
-sev 7892 whiff none none -1 0 x439bb045 x4128bb2c
-sev 7911 whiff none none -1 0 x439b9047 x4128bb2c
-in 1 x3e99999a -
-in 1 0 R
+in 1 1 -
+in 1 0 A
+ev 7866 dashed 1 18 x439afa30 x410cdc00 -1
 in 10 0 -
-in 1 x3e99999a -
+in 1 -1 Jj
+in 9 -1 j
+ev 7880 dash_ended 0 x40c4cccd x439c1a2d x410cdc00 -1
+ev 7881 took_off 4 x415cbd76 x439c1a2d x410cdc00 -1
+in 1 -1 jSs
+stick 7887 0 0 0 0
+in 29 -1 j
+sev 7902 whiff none none -1 0 x439ac94b x4129aae0
+in 10 -1 -
+in 1 xbe99999a -
 in 1 0 Ss
-stick 7926 0 0 0 0
+stick 7928 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 7939 0 0 0 0
+stick 7941 0 0 0 0
 in 12 0 -
+sev 7943 whiff none none -1 0 x439a1a0e x410ee90d
+ev 7944 landed 0 18 x439aeb1d x410ccccd 83
 in 1 0 Ss
-stick 7952 0 0 0 0
+stick 7954 0 0 0 0
 in 28 0 -
-sev 7961 whiff none none -1 0 x439b5d92 x4128bb2c
-in 1 x3e99999a -
+sev 7962 whiff none none -1 0 x439a367a x4128bb2c
+sev 7981 whiff none none -1 0 x439a5678 x4128bb2c
+in 1 xbe99999a -
 in 1 0 Ss
-stick 7982 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 7995 0 0 0 0
-in 12 0 -
-sev 7997 whiff none none -1 0 x439b3f55 x4128bb2c
-in 1 0 Ss
-stick 8008 0 0 0 0
-in 28 0 -
-sev 8033 whiff none none -1 0 x439b1f57 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 8038 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8051 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8064 0 0 0 0
-in 28 0 -
-sev 8070 whiff none none -1 0 x439b063a x4128bb2c
-sev 8083 whiff none none -1 0 x439ae63c x4128bb2c
-in 1 x3e99999a -
-in 1 0 R
+stick 7984 0 0 0 0
+in 22 0 -
+sev 8005 whiff none none -1 0 x439a74b5 x4128bb2c
+in 1 -1 -
+in 1 0 A
+ev 8008 dashed 0 18 x439b4253 x410ccccd 83
 in 10 0 -
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 8118 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8131 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8144 0 0 0 0
-in 28 0 -
-sev 8171 whiff none none -1 0 x439ac055 x4128bb2c
-in 1 x3e99999a -
-ev 8173 footstep 1 x3fa00001 x4399f3ff x410ccccd 83
-in 1 0 Ss
-stick 8174 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8187 0 0 0 0
-in 12 0 -
-sev 8190 whiff none none -1 0 x439aa360 x4128bb2c
-in 1 0 Ss
-stick 8200 0 0 0 0
-in 28 0 -
-sev 8208 whiff none none -1 0 x439a8362 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 8230 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8243 0 0 0 0
-in 12 0 -
-sev 8245 whiff none none -1 0 x439a6a45 x4128bb2c
-in 1 0 Ss
-stick 8256 0 0 0 0
-in 28 0 -
-sev 8258 whiff none none -1 0 x439a4a47 x4128bb2c
 in 1 1 Jj
-in 17 1 j
-ev 8290 took_off 0 x4186dc57 x43995b56 x410ccccd -1
-sev 8290 whiff none none -1 0 x439a3019 x412aea34
+in 9 1 j
+ev 8022 dash_ended 0 x40c28889 x439a2256 x410ccccd 83
+ev 8023 took_off 0 x4186dc57 x439a2256 x410ccccd -1
 in 1 1 jSs
-stick 8303 0 0 0 0
-in 21 1 j
+stick 8029 0 0 0 0
+in 29 1 j
+sev 8044 whiff none none -1 0 x439b4a28 x41302393
 in 10 1 -
-sev 8327 whiff none none -1 0 x439afaeb x413459c6
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
 in 1 x3e99999a -
 in 1 0 Ss
-stick 8348 0 0 0 0
-in 12 0 -
-ev 8357 landed 0 18 x439a81d6 x410ccccd 83
-in 1 0 Ss
-stick 8361 0 0 0 0
+stick 8070 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 8374 0 0 0 0
+stick 8083 0 0 0 0
+in 12 0 -
+sev 8085 whiff none none -1 0 x439bf965 x411f3ae3
+ev 8092 landed 0 18 x439b2b3e x410ccccd 83
+in 1 0 Ss
+stick 8096 0 0 0 0
 in 28 0 -
-sev 8379 whiff none none -1 0 x439b35eb x4128bb2c
-sev 8392 whiff none none -1 0 x439b15ed x4128bb2c
-in 1 x3e99999a -
-in 1 0 R
+sev 8104 whiff none none -1 0 x439c1330 x4114dfe3
+sev 8117 whiff none none -1 0 x439c05b9 x4128bb2c
+in 1 xbe99999a -
+in 1 0 Ss
+stick 8126 0 0 0 0
+in 22 0 -
+sev 8141 whiff none none -1 0 x439a8758 x4128bb2c
+in 1 -1 -
+in 1 0 A
+ev 8150 dashed 0 18 x439b54f6 x410ccccd 83
 in 10 0 -
-in 1 x3e99999a -
+in 1 1 Jj
+in 9 1 j
+ev 8164 dash_ended 0 x40c28889 x439a34f9 x410ccccd 83
+ev 8165 took_off 0 x4186dc57 x439a34f9 x410ccccd -1
+in 1 1 jSs
+stick 8171 0 0 0 0
+in 29 1 j
+sev 8186 whiff none none -1 0 x439b5ccb x41302393
+in 10 1 -
+in 1 xbe99999a -
 in 1 0 Ss
-stick 8416 0 0 0 0
+stick 8212 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 8429 0 0 0 0
+stick 8225 0 0 0 0
 in 12 0 -
+sev 8227 whiff none none -1 0 x439a6031 x411f3ae3
+ev 8234 landed 0 18 x439b34b0 x410ccccd 83
 in 1 0 Ss
-stick 8442 0 0 0 0
+stick 8238 0 0 0 0
 in 28 0 -
-sev 8448 whiff none none -1 0 x439ae338 x4128bb2c
-sev 8467 whiff none none -1 0 x439ac33a x4128bb2c
-in 1 x3e99999a -
+sev 8246 whiff none none -1 0 x439a4cbe x4114dfe3
+sev 8265 whiff none none -1 0 x439a809b x4128bb2c
+in 1 xbe99999a -
+in 1 0 R
+in 34 0 -
+in 1 -1 -
+in 1 0 A
+in 10 0 -
+ev 8306 dashed 0 18 x439b6765 x410ccccd 83
+in 1 1 Jj
+in 9 1 j
+ev 8320 dash_ended 0 x40c20000 x439a4768 x410ccccd 83
+ev 8321 took_off 0 x4186dc57 x439a4768 x410ccccd -1
+in 1 1 jSs
+stick 8325 0 0 0 0
+in 29 1 j
+sev 8340 whiff none none -1 0 x439b6256 x412da058
+in 10 1 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 8366 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 8379 0 0 0 0
+in 12 0 -
+sev 8381 whiff none none -1 0 x439a65bc x4121505b
+ev 8389 landed 0 18 x439b3a3b x410ccccd 83
+in 1 0 Ss
+stick 8392 0 0 0 0
+in 28 0 -
+sev 8400 whiff none none -1 0 x439a5249 x4114dfe3
+sev 8419 whiff none none -1 0 x439a8626 x4128bb2c
+in 1 xbe99999a -
+in 1 0 Ss
+stick 8422 0 0 0 0
+in 22 0 -
+sev 8438 whiff none none -1 0 x439aa463 x4128bb2c
+in 1 -1 -
+in 1 0 A
+ev 8446 dashed 0 18 x439b7201 x410ccccd 83
+in 10 0 -
+in 1 1 Jj
+in 9 1 j
+ev 8460 dash_ended 0 x40c30000 x439a5204 x410ccccd 83
+ev 8461 took_off 0 x4186dc57 x439a5204 x410ccccd -1
+in 1 1 jSs
+stick 8467 0 0 0 0
+in 29 1 j
+sev 8482 whiff none none -1 0 x439b79ca x41302393
+in 10 1 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 8508 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 8521 0 0 0 0
+in 12 0 -
+sev 8523 whiff none none -1 0 x439a7d30 x411f3ae3
+ev 8530 landed 0 18 x439b51af x410ccccd 83
+in 1 0 Ss
+stick 8534 0 0 0 0
+in 28 0 -
+sev 8542 whiff none none -1 0 x439a69bd x4114dfe3
+sev 8561 whiff none none -1 0 x439a9d9a x4128bb2c
+in 1 xbe99999a -
+in 1 0 R
+in 34 0 -
+in 1 -1 -
+in 1 0 A
+in 10 0 -
+ev 8602 dashed 0 18 x439b8464 x410ccccd 83
+in 1 1 Jj
+in 9 1 j
+ev 8616 dash_ended 0 x40c20000 x439a6467 x410ccccd 83
+ev 8617 took_off 0 x4186dc57 x439a6467 x410ccccd -1
+in 1 1 jSs
+stick 8621 0 0 0 0
+in 29 1 j
+sev 8636 whiff none none -1 0 x439b7f55 x412da058
+in 10 1 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 8662 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 8675 0 0 0 0
+in 12 0 -
+sev 8677 whiff none none -1 0 x439a82bb x4121505b
+ev 8685 landed 0 18 x439b573a x410ccccd 83
+in 1 0 Ss
+stick 8688 0 0 0 0
+in 28 0 -
+sev 8696 whiff none none -1 0 x439a6f48 x4114dfe3
+sev 8715 whiff none none -1 0 x439aa325 x4128bb2c
+in 1 xbe99999a -
 in 1 0 R
 in 26 0 -
-in 1 1 Jj
-in 31 1 j
-ev 8506 took_off 3 4 x4399dc70 x410ccccd -1
-ev 8528 landed 0 x409b7489 x4399bc3f x410ccccd 83
+in 1 -1 Jj
+in 31 -1 j
+ev 8751 took_off 3 4 x439b89ef x410ccccd -1
+ev 8773 landed 0 x409b7489 x439baa20 x410ccccd 83
 in 1 0 djSs
-stick 8531 0 0 0 0
+stick 8777 0 0 0 0
 in 7 0 dj
 in 4 0 d
 in 16 0 -
-sev 8558 whiff none none -1 0 x439a7054 x4128bb2c
-in 1 x3e99999a -
+sev 8803 whiff none none -1 0 x439af60b x4128bb2c
+in 1 xbe99999a -
 in 1 0 Ss
-stick 8560 0 0 0 0
+stick 8806 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 8573 0 0 0 0
+stick 8819 0 0 0 0
 in 12 0 -
-sev 8577 whiff none none -1 0 x439a5217 x4128bb2c
+sev 8822 whiff none none -1 0 x439b1448 x4128bb2c
 in 1 0 Ss
-stick 8586 0 0 0 0
+stick 8832 0 0 0 0
 in 28 0 -
-sev 8601 whiff none none -1 0 x439a3219 x4128bb2c
+sev 8846 whiff none none -1 0 x439b3446 x4128bb2c
+in 1 xbe99999a -
+in 1 0 Ss
+stick 8862 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 8875 0 0 0 0
+in 12 0 -
+sev 8883 whiff none none -1 0 x439b4d63 x4128bb2c
+in 1 0 Ss
+stick 8888 0 0 0 0
+in 28 0 -
+sev 8902 whiff none none -1 0 x439b6d61 x4128bb2c
+in 1 1 Jj
+in 39 1 j
+ev 8920 took_off 0 x4186dc57 x439c42ba x410ccccd -1
+sev 8926 whiff none none -1 0 x439bb993 x4136ac8d
+in 10 1 -
+in 1 -1 Jj
+ev 8967 took_off 4 x415cbd76 x439d8876 x412c4eca -1
+in 9 -1 j
+in 1 -1 jSs
+stick 8977 0 0 0 0
+in 29 -1 j
+sev 8986 whiff none none -1 0 x439c208c x414bbdab
+in 10 -1 -
+in 1 xbe99999a -
+in 1 0 R
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 R
+in 26 0 -
+ev 9031 landed 0 18 x439c1f8b x410ccccd 83
+in 1 -1 Jj
+in 21 -1 j
+ev 9068 took_off 3 4 x439c3923 x410ccccd -1
+in 1 -1 Jj
+in 29 -1 j
+ev 9092 landed 0 x409b7489 x439c5954 x410ccccd 83
+in 18 -1 -
+ev 9118 footstep 1 6 x439c18cf x410ccccd 83
+in 1 1 Jj
+ev 9127 took_off 0 x4186dc57 x439be59f x410ccccd -1
+in 9 1 j
+in 1 1 jSs
+stick 9137 0 0 0 0
+in 29 1 j
+sev 9146 whiff none none -1 0 x439d267a x4134658d
+in 10 1 -
 in 1 x3e99999a -
 in 1 0 R
 in 10 0 -
 in 1 1 Jj
-in 9 1 j
-in 1 1 jSs
-stick 8637 0 0 0 0
-in 29 1 j
-ev 8665 footstep 0 x40566666 x439956af x410ccccd 83
-in 10 1 -
-sev 8667 whiff none none -1 0 x439a1ffc x4128bb2c
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-in 1 1 Jj
-in 9 1 j
-in 1 1 jSs
-stick 8699 0 0 0 0
-in 29 1 j
-ev 8708 took_off 0 x4186dc57 x4399724f x410ccccd -1
-sev 8723 whiff none none -1 0 x439a9a74 x4127d566
-in 10 1 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 8740 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8753 0 0 0 0
-in 12 0 -
-sev 8755 whiff none none -1 0 x439b0eaa x41219b42
-ev 8764 landed 0 18 x439a4083 x410ccccd 83
-in 1 0 Ss
-stick 8766 0 0 0 0
-in 28 0 -
-sev 8768 whiff none none -1 0 x439b2875 x4114dfe3
-sev 8787 whiff none none -1 0 x439af498 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 8796 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8809 0 0 0 0
-in 12 0 -
-sev 8811 whiff none none -1 0 x439ad65b x4128bb2c
-in 1 0 Ss
-stick 8822 0 0 0 0
-in 28 0 -
-sev 8835 whiff none none -1 0 x439ab65d x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 8852 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 8865 0 0 0 0
-in 12 0 -
-sev 8872 whiff none none -1 0 x439a9d40 x4128bb2c
-in 1 0 Ss
-stick 8878 0 0 0 0
-in 28 0 -
-sev 8891 whiff none none -1 0 x439a7d42 x4128bb2c
-in 1 1 Jj
+ev 9189 landed 0 18 x439d2659 x410ccccd 83
 in 17 1 j
-ev 8909 took_off 0 x4186dc57 x4399a7e9 x410ccccd -1
-sev 8915 whiff none none -1 0 x439a8978 x4136ac8d
+ev 9201 took_off 0 x4186dc57 x439d269c x410ccccd -1
 in 1 1 jSs
-stick 8925 0 0 0 0
+stick 9207 0 0 0 0
 in 21 1 j
+sev 9222 whiff none none -1 0 x439e7458 x41302393
 in 10 1 -
-sev 8952 whiff none none -1 0 x439b544a x41340a6b
 in 1 x3e99999a -
 in 1 0 Ss
-stick 8958 0 0 0 0
+stick 9240 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 8971 0 0 0 0
+stick 9253 0 0 0 0
 in 12 0 -
-sev 8973 whiff none none -1 0 x439b95af x411f6ec5
-ev 8980 landed 0 18 x439ac788 x410ccccd 83
+sev 9255 whiff none none -1 0 x439ec7c3 x4121fed4
 in 1 0 Ss
-stick 8984 0 0 0 0
+stick 9266 0 0 0 0
 in 28 0 -
-sev 8992 whiff none none -1 0 x439baf7a x4114dfe3
-sev 9011 whiff none none -1 0 x439b7b9d x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9014 0 0 0 0
-in 12 0 -
-sev 9024 whiff none none -1 0 x439b5d60 x4128bb2c
-in 1 0 Ss
-stick 9027 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9040 0 0 0 0
-in 28 0 -
-sev 9048 whiff none none -1 0 x439b3d62 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9070 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9083 0 0 0 0
-in 12 0 -
-sev 9085 whiff none none -1 0 x439b2445 x4128bb2c
-in 1 0 Ss
-stick 9096 0 0 0 0
-in 140 0 -
-sev 9104 whiff none none -1 0 x439b0447 x4128bb2c
-sev 9130 whiff none none -1 0 x439ae449 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9238 0 0 0 0
-in 12 0 -
-sev 9247 whiff none none -1 0 x439af192 x4128bb2c
-in 1 0 Ss
-stick 9251 0 0 0 0
-in 12 0 -
-sev 9260 whiff none none -1 0 x439af2da x4128bb2c
-in 1 0 Ss
-stick 9264 0 0 0 0
-in 28 0 -
-sev 9286 whiff none none -1 0 x439ad2dc x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9294 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9307 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9320 0 0 0 0
-in 28 0 -
-sev 9323 whiff none none -1 0 x439ab9bf x4128bb2c
-sev 9342 whiff none none -1 0 x439a99c1 x4128bb2c
-in 1 x3e99999a -
-ev 9349 footstep 1 x3fa00001 x4399cc23 x410ccccd 83
-in 1 0 Ss
-stick 9350 0 0 0 0
-in 22 0 -
-sev 9372 whiff none none -1 0 x439a7b84 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9374 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9387 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9400 0 0 0 0
-in 28 0 -
-sev 9409 whiff none none -1 0 x439a6267 x4128bb2c
-sev 9426 whiff none none -1 0 x439a4269 x4128bb2c
-in 1 x3e99999a -
-in 1 0 R
+ev 9270 landed 0 18 x439df99c x410ccccd 83
+sev 9274 whiff none none -1 0 x439ee18e x4114dfe3
+sev 9293 whiff none none -1 0 x439eadb1 x4128bb2c
+in 9 1 -
+in 1 0 A
+ev 9304 dashed 0 18 x439e0cde x410ccccd 83
 in 10 0 -
-in 1 1 Jj
-in 9 1 j
-in 1 1 jSs
-stick 9451 0 0 0 0
-in 29 1 j
-in 10 1 -
-sev 9482 whiff none none -1 0 x439a304c x4128bb2c
 in 1 x3e99999a -
 in 1 0 Ss
-ev 9492 footstep 0 x3fc9fc3c x43999530 x410ccccd 83
-stick 9492 0 0 0 0
+stick 9316 0 0 0 0
+in 12 0 -
+ev 9318 dash_ended 0 x40c3bbbc x439f2cdb x410ccccd 83
+ev 9319 footstep 0 x40534aab x439f3061 x410ccccd 83
+sev 9328 whiff none none -1 0 x439fe08a x4128bb2c
+in 1 0 Ss
+stick 9329 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 9505 0 0 0 0
-in 12 0 -
-sev 9507 whiff none none -1 0 x439a44c6 x4128bb2c
-in 1 0 Ss
-stick 9518 0 0 0 0
+stick 9342 0 0 0 0
 in 28 0 -
-sev 9533 whiff none none -1 0 x439a24c8 x4128bb2c
-in 1 1 Jj
-ev 9547 took_off 0 x4186dc57 x439955d5 x410ccccd -1
-in 17 1 j
-in 1 1 jSs
-stick 9565 0 0 0 0
-in 21 1 j
-sev 9574 whiff none none -1 0 x439af126 x4139d794
-in 10 1 -
+sev 9354 whiff none none -1 0 x439fc08c x4128bb2c
 in 1 x3e99999a -
 in 1 0 Ss
-stick 9598 0 0 0 0
+stick 9372 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 9611 0 0 0 0
+stick 9385 0 0 0 0
 in 12 0 -
-sev 9613 whiff none none -1 0 x439b6beb x4120501f
-ev 9621 landed 0 18 x439a9dc4 x410ccccd 83
+sev 9391 whiff none none -1 0 x439fa76f x4128bb2c
 in 1 0 Ss
-stick 9624 0 0 0 0
-in 28 0 -
-sev 9632 whiff none none -1 0 x439b85b6 x4114dfe3
-sev 9651 whiff none none -1 0 x439b51d9 x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9654 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9667 0 0 0 0
-in 12 0 -
-sev 9670 whiff none none -1 0 x439b339c x4128bb2c
-in 1 0 Ss
-stick 9680 0 0 0 0
-in 28 0 -
-sev 9688 whiff none none -1 0 x439b139e x4128bb2c
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9710 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9723 0 0 0 0
-in 12 0 -
-sev 9725 whiff none none -1 0 x439afa81 x4128bb2c
-in 1 0 Ss
-stick 9736 0 0 0 0
-in 28 0 -
-sev 9744 whiff none none -1 0 x439ada83 x4128bb2c
-in 1 1 Jj
-ev 9765 took_off 0 x4186dc57 x4399fec4 x410ccccd -1
-in 9 1 j
-sev 9774 whiff none none -1 0 x439ae053 x4134dfc3
-in 1 1 jSs
-stick 9775 0 0 0 0
-in 29 1 j
-in 10 1 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 9816 0 0 0 0
-in 12 0 -
-sev 9825 whiff none none -1 0 x439be2f0 x411f3ae3
-in 1 0 Ss
-stick 9829 0 0 0 0
-in 12 0 -
-ev 9832 landed 0 18 x439b13fc x410ccccd 83
-sev 9838 whiff none none -1 0 x439bfbee x4114dfe3
-in 1 0 Ss
-stick 9842 0 0 0 0
-in 28 0 -
-sev 9857 whiff none none -1 0 x439bc811 x4128bb2c
-in 1 xbe99999a -
-in 1 0 Ss
-stick 9872 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9885 0 0 0 0
-in 12 0 -
-sev 9887 whiff none none -1 0 x439a4868 x4128bb2c
-in 1 0 Ss
-stick 9898 0 0 0 0
-in 28 0 -
-sev 9913 whiff none none -1 0 x439a6866 x4128bb2c
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 9940 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9953 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 9966 0 0 0 0
-in 28 0 -
-sev 9979 whiff none none -1 0 x439a9b1b x4128bb2c
-in 1 xbe99999a -
-in 1 0 R
-sev 9996 whiff none none -1 0 x439ab958 x4128bb2c
+stick 9398 0 0 0 0
+in 44 0 -
+sev 9410 whiff none none -1 0 x439f8771 x4128bb2c
+sev 9436 whiff none none -1 0 x439f6773 x4128bb2c
+in 1 1 -
+in 1 0 A
+ev 9444 dashed 0 18 x439e99d5 x410ccccd 83
 in 10 0 -
 in 1 -1 Jj
-ev 10007 took_off 0 x4186dc57 x439b884b x410ccccd -1
-in 17 -1 j
+in 9 -1 j
+ev 9458 dash_ended 0 6 x439fb9d2 x410ccccd 83
+ev 9459 took_off 0 x4186dc57 x439fb9d2 x410ccccd -1
 in 1 -1 jSs
-stick 10025 0 0 0 0
-in 21 -1 j
+stick 9465 0 0 0 0
+in 29 -1 j
+sev 9480 whiff none none -1 0 x439e91c2 x41302393
 in 10 -1 -
-sev 10051 whiff none none -1 0 x439a4b81 x4133eab3
-in 1 xbe99999a -
-in 1 0 Ss
-stick 10058 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 10071 0 0 0 0
-in 12 0 -
-sev 10073 whiff none none -1 0 x439a038d x4121505b
-ev 10081 landed 0 18 x439ad1b4 x410ccccd 83
-in 1 0 Ss
-stick 10084 0 0 0 0
-in 28 0 -
-sev 10086 whiff none none -1 0 x4399e9c2 x4114dfe3
-sev 10105 whiff none none -1 0 x439a1d9f x4128bb2c
+in 1 x3e99999a -
+in 1 0 R
+in 130 0 -
+ev 9528 landed 0 18 x439eb9dd x410ccccd 83
 in 1 x3e99999a -
 in 1 0 Ss
-stick 10114 0 0 0 0
+stick 9638 0 0 0 0
 in 12 0 -
+sev 9647 whiff none none -1 0 x439f9619 x4128bb2c
 in 1 0 Ss
-stick 10127 0 0 0 0
+stick 9651 0 0 0 0
 in 12 0 -
-sev 10129 whiff none none -1 0 x439b9d48 x4128bb2c
+sev 9660 whiff none none -1 0 x439f9761 x4128bb2c
 in 1 0 Ss
-stick 10140 0 0 0 0
-in 28 0 -
-sev 10153 whiff none none -1 0 x439b7d4a x4128bb2c
+stick 9664 0 0 0 0
+in 36 0 -
+sev 9686 whiff none none -1 0 x439f7763 x4128bb2c
+in 1 x3e99999a -
+in 1 0 R
+in 34 0 -
+in 1 1 -
+in 1 0 A
+ev 9738 dashed 0 18 x439e91ee x410ccccd 83
+in 10 0 -
+in 1 -1 Jj
+in 9 -1 j
+ev 9752 dash_ended 0 6 x439fb1eb x410ccccd 83
+ev 9753 took_off 0 x4186dc57 x439fb1eb x410ccccd -1
+in 1 -1 jSs
+stick 9759 0 0 0 0
+in 29 -1 j
+sev 9774 whiff none none -1 0 x439e89db x41302393
+in 10 -1 -
 in 1 x3e99999a -
 in 1 0 Ss
-stick 10170 0 0 0 0
+stick 9800 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 10183 0 0 0 0
+stick 9813 0 0 0 0
 in 12 0 -
-sev 10190 whiff none none -1 0 x439b642d x4128bb2c
+sev 9815 whiff none none -1 0 x439f8675 x411f3ae3
+ev 9822 landed 0 18 x439eb1f6 x410ccccd 83
+in 1 0 Ss
+stick 9826 0 0 0 0
+in 28 0 -
+sev 9834 whiff none none -1 0 x439f99e8 x4114dfe3
+sev 9853 whiff none none -1 0 x439f660b x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 9856 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 9869 0 0 0 0
+in 12 0 -
+sev 9872 whiff none none -1 0 x439f47ce x4128bb2c
+in 1 0 Ss
+stick 9882 0 0 0 0
+in 28 0 -
+sev 9896 whiff none none -1 0 x439f27d0 x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 9912 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 9925 0 0 0 0
+in 12 0 -
+sev 9927 whiff none none -1 0 x439f0eb3 x4128bb2c
+in 1 0 Ss
+stick 9938 0 0 0 0
+in 28 0 -
+sev 9946 whiff none none -1 0 x439eeeb5 x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 9968 0 0 0 0
+in 12 0 -
+sev 9972 whiff none none -1 0 x439ed078 x4128bb2c
+in 1 0 Ss
+stick 9981 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 9994 0 0 0 0
+in 28 0 -
+sev 10019 whiff none none -1 0 x439eb59a x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 10024 0 0 0 0
+in 12 0 -
+sev 10033 whiff none none -1 0 x439e975d x4128bb2c
+in 1 0 Ss
+stick 10037 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10050 0 0 0 0
+in 28 0 -
+sev 10051 whiff none none -1 0 x439e775f x4128bb2c
+in 1 x3e99999a -
+ev 10079 footstep 1 x3fa00001 x439da9c1 x410ccccd 83
+in 1 0 Ss
+stick 10080 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10093 0 0 0 0
+in 12 0 -
+sev 10095 whiff none none -1 0 x439e5e42 x4128bb2c
+in 1 0 Ss
+stick 10106 0 0 0 0
+in 28 0 -
+sev 10114 whiff none none -1 0 x439e3e44 x4128bb2c
+in 1 1 Jj
+ev 10135 took_off 0 x4186dc57 x439d6285 x410ccccd -1
+in 23 1 j
+sev 10150 whiff none none -1 0 x439e4414 x4134dfc3
+in 1 0 djSs
+stick 10159 0 0 0 0
+in 11 0 dj
+in 4 0 j
+in 20 0 -
+sev 10181 whiff none none -1 0 x439eb532 x41352325
+in 1 x3e99999a -
 in 1 0 Ss
 stick 10196 0 0 0 0
+in 12 0 -
+sev 10205 whiff none none -1 0 x439eb887 x411206d3
+ev 10207 landed 0 18 x439de5e9 x410ccccd 83
+in 1 0 Ss
+stick 10209 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10222 0 0 0 0
 in 28 0 -
-sev 10209 whiff none none -1 0 x439b442f x4128bb2c
+sev 10224 whiff none none -1 0 x439e99fe x4128bb2c
+sev 10243 whiff none none -1 0 x439e7a00 x4128bb2c
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
 in 1 x3e99999a -
 in 1 0 Ss
-stick 10226 0 0 0 0
-in 12 0 -
-sev 10233 whiff none none -1 0 x439b2431 x4128bb2c
-in 1 0 Ss
-stick 10239 0 0 0 0
+stick 10264 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 10252 0 0 0 0
+stick 10277 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10290 0 0 0 0
 in 28 0 -
-sev 10276 whiff none none -1 0 x439b0953 x4128bb2c
+sev 10299 whiff none none -1 0 x439e474b x4128bb2c
+sev 10318 whiff none none -1 0 x439e274d x4128bb2c
 in 1 x3e99999a -
 in 1 0 Ss
-stick 10282 0 0 0 0
-in 12 0 -
-sev 10291 whiff none none -1 0 x439aeb16 x4128bb2c
-in 1 0 Ss
-stick 10295 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 10308 0 0 0 0
-in 28 0 -
-sev 10309 whiff none none -1 0 x439acb18 x4128bb2c
+stick 10320 0 0 0 0
+in 22 0 -
+sev 10336 whiff none none -1 0 x439e0910 x4128bb2c
 in 1 1 Jj
-ev 10337 took_off 0 x4186dc57 x4399fc25 x410ccccd -1
-in 15 1 j
-in 1 1 jA
-ev 10353 dashed 1 18 x439a61ef x4128107d -1
-in 23 1 j
-ev 10367 dash_ended 0 6 x439b81ec x4128107d -1
-in 30 1 -
-ev 10389 landed 0 18 x439c0eb0 x410ccccd 83
-ev 10399 footstep 1 6 x439c4eac x410ccccd 83
-in 4 0 -
-mark 10411 mark d359bb07d984d01d
+in 9 1 j
+ev 10345 took_off 0 x4186dc57 x439d3a1d x410ccccd -1
+in 1 1 jSs
+stick 10353 0 0 0 0
+in 29 1 j
+sev 10368 whiff none none -1 0 x439e9572 x4132654f
+in 10 1 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 10394 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10407 0 0 0 0
+in 12 0 -
+sev 10409 whiff none none -1 0 x439f44af x411d96a2
+ev 10416 landed 0 18 x439e7688 x410ccccd 83
+in 1 0 Ss
+stick 10420 0 0 0 0
+in 28 0 -
+sev 10428 whiff none none -1 0 x439f5e7a x4114dfe3
+sev 10447 whiff none none -1 0 x439f2a9d x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 10450 0 0 0 0
+in 12 0 -
+sev 10460 whiff none none -1 0 x439f0c60 x4128bb2c
+in 1 0 Ss
+stick 10463 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10476 0 0 0 0
+in 28 0 -
+sev 10486 whiff none none -1 0 x439eec62 x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 10506 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10519 0 0 0 0
+in 12 0 -
+sev 10521 whiff none none -1 0 x439ed345 x4128bb2c
+in 1 0 Ss
+stick 10532 0 0 0 0
+in 28 0 -
+sev 10540 whiff none none -1 0 x439eb347 x4128bb2c
+in 1 1 Jj
+ev 10561 took_off 0 x4186dc57 x439dd788 x410ccccd -1
+in 17 1 j
+sev 10566 whiff none none -1 0 x439eb917 x4134dfc3
+in 1 1 jSs
+stick 10579 0 0 0 0
+in 21 1 j
+in 10 1 -
+sev 10603 whiff none none -1 0 x439f83e9 x4134dd1c
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 10624 0 0 0 0
+in 12 0 -
+ev 10634 landed 0 18 x439f0ad4 x410ccccd 83
+in 1 0 Ss
+stick 10637 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10650 0 0 0 0
+in 28 0 -
+sev 10657 whiff none none -1 0 x439fbee9 x4128bb2c
+sev 10674 whiff none none -1 0 x439f9eeb x4128bb2c
+in 1 x3e99999a -
+in 1 0 SsUu
+stick 10680 0 0 0 0
+in 7 0 u
+in 15 0 -
+sev 10697 whiff none none -1 0 x439fa0ac x4128bb2c
+in 1 x3e99999a -
+in 1 0 Ss
+stick 10704 0 0 0 0
+in 12 0 -
+sev 10713 whiff none none -1 0 x439f878f x4128bb2c
+in 1 0 Ss
+stick 10717 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 10730 0 0 0 0
+in 28 0 -
+sev 10732 whiff none none -1 0 x439f6791 x4128bb2c
+sev 10750 whiff none none -1 0 x439f4793 x4128bb2c
 in 1 -1 Jj
-ev 10411 took_off 0 x4186dc57 x439c8138 x410ccccd -1
+ev 10759 took_off 0 x4186dc57 x439e78a0 x410ccccd -1
+in 21 -1 j
+in 1 -1 Jj
+ev 10781 took_off 4 x415cbd76 x439dec72 x412e1137 -1
+in 29 -1 j
+in 28 -1 -
+in 11 0 -
+ev 10845 landed 0 18 x439c55df x410ccccd 83
+mark 10850 mark 5836c8c220de0264
+in 1 -1 Jj
+ev 10850 took_off 0 x4186dc57 x439c52d5 x410ccccd -1
 in 37 -1 j
 in 1 -1 Jj
-ev 10449 took_off 4 x415cbd76 x439b8eaa x4132f995 -1
+ev 10888 took_off 4 x415cbd76 x439b6047 x4132f995 -1
 in 9 -1 j
 in 1 -1 jA
-ev 10459 dashed 1 18 x439b4eae x4141da28 -1
+ev 10898 dashed 1 18 x439b204b x4141da28 -1
 in 19 -1 j
-ev 10473 dash_ended 0 6 x439a2eb1 x4141da28 -1
+ev 10912 dash_ended 0 6 x439a004e x4141da28 -1
 in 12 -1 -
 in 18 0 -
-ev 10506 landed 0 18 x439988db x410ccccd 83
+ev 10945 landed 0 18 x43995a78 x410ccccd 83
 in 1 -1 A
-ev 10509 dashed 0 18 x43998898 x410ccccd 83
+ev 10948 dashed 0 18 x43995a35 x410ccccd 83
 in 19 -1 -
-ev 10523 dash_ended 0 6 x4398689b x410ccccd 83
+ev 10962 dash_ended 0 6 x43983a38 x410ccccd 83
 in 4 0 -
-ev 10529 footstep 0 x404ed4c8 x4398452b x410ccccd 83
+ev 10968 footstep 0 x404ed4c8 x439816c8 x410ccccd 83
 in 1 0 Hh
 in 31 0 -
-mark 10565 mark da4464afbba81b6a
+mark 11004 mark 313802e260926aac
 in 1 0 Jj
-ev 10565 took_off 0 x4186dc57 x439842db x410ccccd -1
-in 9 0 j
-in 30 -1 j
+ev 11004 took_off 0 x4186dc57 x43981478 x410ccccd -1
+in 29 0 j
+in 1 0 Jj
+ev 11034 took_off 4 x415cbd76 x43981478 x41327d43 -1
+in 3 0 j
+in 26 -1 j
 in 20 -1 -
-in 23 0 -
-ev 10647 landed 1 18 x4396d4ef x40b9999a 108
+in 37 0 -
+ev 11120 landed 1 18 x4396c024 x40b9999a 108
 in 1 0 Jj
-ev 10648 took_off 0 x4186dc57 x4396d4ef x40b9999a -1
+ev 11121 took_off 0 x4186dc57 x4396c024 x40b9999a -1
 in 9 0 j
 in 30 1 j
 in 20 1 -
 in 23 0 -
-ev 10730 landed 1 18 x43976aba x40333333 109
+ev 11203 landed 1 18 x43976aba x40333333 109
 in 30 1 -
-ev 10747 footstep 1 6 x4397ab3f x40333333 109
-ev 10756 took_off 2 0 x4397e4d5 x40333333 -1
+ev 11220 footstep 1 6 x4397ab3f x40333333 109
+ev 11229 took_off 2 0 x4397e4d5 x40333333 -1
 in 25 0 -
-ev 10785 landed 1 18 x439838b0 0 82
+ev 11258 landed 1 18 x439838b0 0 82
 in 12 -1 -
 in 4 0 -
-ev 10798 footstep 0 x404ed4c8 x439814b7 0 82
+ev 11271 footstep 0 x404ed4c8 x439814b7 0 82
 in 1 0 Hh
 in 11 0 -
-mark 10814 mark 82638f87f9baa600
+mark 11287 mark 9b026317444f8fa6
 in 1 1 Jj
-ev 10814 took_off 0 x4186dc57 x4301cccd 0 -1
+ev 11287 took_off 0 x4186dc57 x4301cccd 0 -1
 in 37 1 j
 in 1 1 Jj
-ev 10852 took_off 4 x415cbd76 x4303b20e x4018b323 -1
+ev 11325 took_off 4 x415cbd76 x4303b20e x4018b323 -1
 in 9 1 j
 in 1 1 jA
-ev 10862 dashed 1 18 x43043210 x40543570 -1
+ev 11335 dashed 1 18 x43043210 x40543570 -1
 in 19 1 j
-ev 10876 dash_ended 0 6 x4306720a x40543570 -1
+ev 11349 dash_ended 0 6 x4306720a x40543570 -1
 in 12 1 -
 in 18 0 -
-ev 10909 landed 0 18 x4307bdc7 0 113
+ev 11382 landed 0 18 x4307bdc7 0 113
 in 1 1 Jj
-ev 10912 took_off 0 x4186dc57 x4307be4d 0 -1
+ev 11385 took_off 0 x4186dc57 x4307be4d 0 -1
 in 37 1 j
 in 1 1 Jj
-ev 10950 took_off 4 x415cbd76 x4309a38e x4018b323 -1
+ev 11423 took_off 4 x415cbd76 x4309a38e x4018b323 -1
 in 9 1 j
 in 1 1 jA
-ev 10960 dashed 1 18 x430a2390 x40543570 -1
+ev 11433 dashed 1 18 x430a2390 x40543570 -1
 in 19 1 j
-ev 10974 dash_ended 0 6 x430c638a x40543570 -1
+ev 11447 dash_ended 0 6 x430c638a x40543570 -1
 in 12 1 -
 in 18 0 -
-ev 11007 landed 0 18 x430daf47 0 49
+ev 11480 landed 0 18 x430daf47 0 49
 in 1 x3e99999a -
 in 1 0 Ss
-stick 11011 0 0 0 0
+stick 11484 0 0 0 0
 in 12 0 -
-sev 11015 contact port flame_gives 26 0 x430e999a x400ccccd
-sev 11015 kindle port none 26 0 x430e999a x400ccccd
+sev 11488 contact port flame_gives 26 0 x430e999a x400ccccd
+sev 11488 kindle port none 26 0 x430e999a x400ccccd
 in 1 0 Ss
-stick 11024 0 0 0 0
+stick 11497 0 0 0 0
 in 12 0 -
-sev 11034 contact port pole_takes_from_younger 26 0 x430e999a x400ccccd
-sev 11034 kindle pole none -1 0 x430e999a x400ccccd
+sev 11507 contact port pole_takes_from_younger 26 0 x430e999a x400ccccd
+sev 11507 kindle pole none -1 0 x430e999a x400ccccd
 in 1 0 Ss
-stick 11037 0 0 0 0
+stick 11510 0 0 0 0
 in 28 0 -
-sev 11065 whiff none none -1 0 x430edb6f x3fdf72f7
+sev 11538 whiff none none -1 0 x430edb6f x3fdf72f7
 in 1 1 Jj
-ev 11066 took_off 0 x4186dc57 x430d3d89 0 -1
+ev 11539 took_off 0 x4186dc57 x430d3d89 0 -1
 in 21 1 j
 in 1 1 Jj
-ev 11088 took_off 4 x415cbd76 x430e55fa x400511a7 -1
+ev 11561 took_off 4 x415cbd76 x430e55fa x400511a7 -1
 in 29 1 j
 in 18 1 -
 in 1 x3e99999a -
@@ -1649,1754 +1717,1810 @@ in 10 0 -
 in 1 1 Jj
 in 9 1 j
 in 1 1 jSs
-stick 11158 0 0 0 0
+stick 11631 0 0 0 0
 in 29 1 j
-ev 11160 landed 0 18 x43107799 0 49
-ev 11161 took_off 0 x4186dc57 x43107a28 0 -1
-sev 11175 whiff none none -1 0 x4312a028 x403520d8
+ev 11633 landed 0 18 x43107799 0 49
+ev 11634 took_off 0 x4186dc57 x43107a28 0 -1
+sev 11648 whiff none none -1 0 x4312a028 x403520d8
 in 10 1 -
 in 1 x3e99999a -
 in 1 0 Ss
-stick 11199 0 0 0 0
+stick 11672 0 0 0 0
 in 22 0 -
-sev 11216 whiff none none -1 0 x43141908 x3fa901ac
+sev 11689 whiff none none -1 0 x43141908 x3fa901ac
 in 1 -1 Jj
-ev 11222 took_off 4 x415cbd76 x43127cbb x3f02dc52 -1
+ev 11695 took_off 4 x415cbd76 x43127cbb x3f02dc52 -1
 in 15 -1 j
 in 1 -1 jA
-ev 11238 dashed 1 18 x4311a5ab x3fe74c7b -1
+ev 11711 dashed 1 18 x4311a5ab x3fe74c7b -1
 in 23 -1 j
-ev 11252 dash_ended 0 x40c9999a x430f65b1 x3fe74c7b -1
+ev 11725 dash_ended 0 x40c9999a x430f65b1 x3fe74c7b -1
 in 30 -1 -
-ev 11275 landed 0 18 x430e308a 0 49
-ev 11285 footstep 0 x40c9999a x430daa20 0 49
+ev 11748 landed 0 18 x430e308a 0 49
+ev 11758 footstep 0 x40c9999a x430daa20 0 49
 in 4 0 -
 in 6 x3e99999a -
 in 4 0 -
 in 1 0 Ss
-stick 11306 0 0 0 0
+stick 11779 0 0 0 0
 in 29 0 -
-sev 11310 contact port flame_gives 26 0 x430e999a x400ccccd
-sev 11310 kindle port none 26 0 x430e999a x400ccccd
-mark 11336 lamp_5 70d23b0d667374d2
+sev 11783 contact port flame_gives 26 0 x430e999a x400ccccd
+sev 11783 kindle port none 26 0 x430e999a x400ccccd
+mark 11809 lamp_5 885236df1cefc961
 in 1 1 Jj
-ev 11336 took_off 0 x4186dc57 x430d7f77 0 -1
+ev 11809 took_off 0 x4186dc57 x430d7f77 0 -1
 in 37 1 j
 in 1 1 Jj
-ev 11374 took_off 4 x415cbd76 x430f6c95 x4018b323 -1
+ev 11847 took_off 4 x415cbd76 x430f6c95 x4018b323 -1
 in 9 1 j
 in 1 1 jA
-ev 11384 dashed 1 18 x430fed19 x40543570 -1
+ev 11857 dashed 1 18 x430fed19 x40543570 -1
 in 19 1 j
-ev 11398 dash_ended 0 6 x43122d13 x40543570 -1
+ev 11871 dash_ended 0 6 x43122d13 x40543570 -1
 in 12 1 -
 in 18 0 -
-ev 11431 landed 0 18 x431378d0 0 50
+ev 11904 landed 0 18 x431378d0 0 50
 in 1 1 Jj
-ev 11434 took_off 0 x4186dc57 x43137956 0 -1
+ev 11907 took_off 0 x4186dc57 x43137956 0 -1
 in 39 1 j
 in 10 1 -
 in 16 0 -
-ev 11496 landed 0 18 x431661ed 0 58
+ev 11969 landed 0 18 x431661ed 0 58
 in 1 xbe99999a -
 in 1 0 R
 in 10 0 -
 in 1 -1 Jj
 in 9 -1 j
 in 1 -1 jSs
-stick 11522 0 0 0 0
+stick 11995 0 0 0 0
 in 29 -1 j
-ev 11538 took_off 0 x4186dc57 x4316939f 0 -1
+ev 12011 took_off 0 x4186dc57 x4316939f 0 -1
 in 10 -1 -
-sev 11553 whiff none none -1 0 x431444e7 x3fd57fdc
+sev 12026 whiff none none -1 0 x431444e7 x3fd57fdc
 in 24 0 -
-ev 11581 landed 0 x418a4644 x431539dc 0 50
+ev 12054 landed 0 x418a4644 x431539dc 0 50
 in 30 1 -
-ev 11597 footstep 1 6 x4315baef 0 58
-in 574 0 -
-ev 11616 footstep 0 x404ed4c8 x4316a83e 0 58
+ev 12070 footstep 1 6 x4315baef 0 58
+in 130 0 -
+ev 12089 footstep 0 x404ed4c8 x4316a83e 0 58
 in 1 1 Jj
-ev 12190 took_off 0 x4186dc57 x4316acde 0 -1
+ev 12219 took_off 0 x4186dc57 x4316acde 0 -1
 in 23 1 j
 in 1 1 Jj
-ev 12214 took_off 4 x415cbd76 x4317dee9 x400b06ab -1
+ev 12243 took_off 4 x415cbd76 x4317dee9 x400b06ab -1
 in 15 1 j
 in 10 0 j
-in 186 0 -
-ev 12243 landed 0 x3ffdc27a x431918ea x40733333 114
-in 1 x3e99999a -
-in 1 0 SsUu
-stick 12427 0 0 0 0
-in 7 0 u
-in 15 0 -
-sev 12442 whiff none none -1 0 x431abbad x40315314
-in 1 x3e99999a -
-in 1 0 SsUu
-stick 12451 0 0 0 0
-in 7 0 u
-in 63 0 -
-sev 12464 whiff none none -1 0 x431abf2f x404e1fe2
-in 1 0 Jj
-ev 12522 took_off 0 x419edc61 x43192149 x40399999 -1
-in 29 0 j
-in 1 0 Jj
-ev 12552 took_off 4 x415cbd76 x43192149 x40c02dc3 -1
-in 3 0 j
-in 26 -1 j
-in 20 -1 -
-ev 12592 landed 0 x4111d2b4 x43176031 x40e66666 107
-in 4 0 -
-ev 12602 footstep 1 x404ed4c8 x4316e617 x40e66666 107
+in 196 0 -
+ev 12269 landed 0 x3caaa500 x43190c84 x40733333 114
 in 1 1 Jj
-ev 12606 took_off 0 x4186dc57 x4316e177 x40e66666 -1
+ev 12465 took_off 0 x419edc5b x43190fc7 x3f899999 -1
+in 9 1 j
+in 1 1 jSs
+stick 12475 0 0 0 0
+in 29 1 j
+sev 12490 whiff none none -1 0 x431b3c8f x408197e7
+in 10 1 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 12516 0 0 0 0
+in 744 0 -
+sev 12533 whiff none none -1 0 x431b11e8 x4051999b
+ev 12565 landed 1 18 x43196cac xbfc00000 59
+in 1 -1 Jj
+ev 13261 took_off 0 x4186dc57 x43196cac xbfc00000 -1
+in 17 -1 j
+in 2 0 j
+in 1 0 Jj
+ev 13281 took_off 4 x415cbd76 x43186fd6 x3ef0b548 -1
+in 29 0 j
+ev 13310 landed 0 x3c9b29e0 x431812e9 x40080000 114
+in 34 0 -
+in 1 1 Jj
+ev 13345 took_off 0 x4186dc57 x431812e9 x3fa33334 -1
 in 37 1 j
 in 1 1 Jj
-ev 12644 took_off 4 x415cbd76 x4318c6b8 x41195ffb -1
+ev 13383 took_off 4 x415cbd76 x43196cac x406a4cbe -1
 in 29 1 j
 in 12 1 -
-in 23 0 -
-ev 12708 landed 0 18 x43196cac x40f26667 114
+in 25 0 -
+ev 13449 landed 0 18 x43196cac x3faccccc 114
 in 1 1 Jj
-ev 12709 took_off 0 x419edc3f x43196cac x40f26667 -1
+ev 13450 took_off 0 x419edc5b x43196cac x3faccccc -1
 in 37 1 j
 in 1 1 Jj
-ev 12747 took_off 4 x415cbd76 x43196cac x412e6af1 -1
-in 9 1 j
-in 1 1 jA
-ev 12757 dashed 1 18 x43196cac x413d4b84 -1
-ev 12757 dash_ended 1 0 x43196cac x413d4b84 -1
-in 19 1 j
-ev 12758 mantled 0 0 x4319999a 12 63
-ev 12776 mantle_ended 0 0 x4319e021 12 63
+ev 13488 took_off 4 x415cbd76 x43196cac x4095a2d4 -1
+in 29 1 j
 in 12 1 -
-ev 12788 footstep 0 6 x431a6134 12 63
+in 16 0 -
+ev 13545 landed 0 18 x43196cac x40700000 114
+in 1 1 Jj
+ev 13546 took_off 0 x419edc55 x43196cac x40700000 -1
+in 37 1 j
+in 1 1 Jj
+ev 13584 took_off 4 x415cbd76 x43196cac x40e26f99 -1
+in 29 1 j
+in 12 1 -
+in 16 0 -
+ev 13641 landed 0 18 x43196cac x40c4cccc 114
+in 1 1 Jj
+ev 13642 took_off 0 x419edc6c x43196cac x40c4cccc -1
+in 37 1 j
+in 1 1 Jj
+ev 13680 took_off 4 x415cbd76 x43196cac x41179e41 -1
+in 29 1 j
+in 12 1 -
+in 16 0 -
+ev 13737 landed 0 18 x43196cac x4108cccc 114
+in 1 0 Jj
+ev 13738 took_off 0 x419edc6c x43196cac x4108cccc -1
+in 9 0 j
+in 30 1 j
+ev 13769 mantled 0 0 x4319999a 12 63
+in 20 1 -
+ev 13787 mantle_ended 0 0 x4319e021 12 63
 in 4 0 -
-mark 12793 mark 5aaba14d671d49f5
-in 1 1 A
-in 19 1 -
+ev 13798 footstep 1 x404ed4c8 x431a4e7f 12 63
+mark 13802 mark e288756fdf039eb0
+in 12 1 -
 in 4 0 -
-ev 12813 footstep 1 x404ed4c8 x431b5b19 12 63
+ev 13814 footstep 0 x404ed4c8 x431adb17 12 63
+in 12 1 -
+in 4 0 -
+ev 13831 footstep 1 x3fc9fc3c x431b6b0d 12 63
 in 12 -1 -
 in 4 0 -
-ev 12829 footstep 0 x404ed4c8 x431ad7c1 12 63
+ev 13847 footstep 0 x3fc9fc3c x431ae0f9 12 63
+in 6 xbe99999a -
+in 4 0 -
 in 1 x3e99999a -
 in 4 0 -
 in 1 0 Ss
-stick 12838 0 0 0 0
+stick 13865 0 0 0 0
 in 29 0 -
-sev 12842 contact port flame_gives 34 0 x431bcccd x41633333
-sev 12842 kindle port none 34 0 x431bcccd x41633333
-mark 12868 lamp_6 450a74b613d20475
+sev 13869 contact port flame_gives 34 0 x431bcccd x41633333
+sev 13869 kindle port none 34 0 x431bcccd x41633333
+mark 13895 lamp_6 87624e9a2aa7753b
 in 1 1 Jj
-ev 12868 took_off 0 x4186dc57 x431af039 12 -1
+ev 13895 took_off 0 x4186dc57 x431ae53b 12 -1
 in 37 1 j
 in 1 1 Jj
-ev 12906 took_off 4 x415cbd76 x431cd57a x41662cc8 -1
+ev 13933 took_off 4 x415cbd76 x431cca7c x41662cc8 -1
 in 9 1 j
 in 1 1 jA
-ev 12916 dashed 1 18 x431d557c x41750d5b -1
+ev 13943 dashed 1 18 x431d4a7e x41750d5b -1
 in 19 1 j
-ev 12930 dash_ended 0 6 x431f9576 x41750d5b -1
+ev 13957 dash_ended 0 6 x431f8a78 x41750d5b -1
 in 12 1 -
 in 18 0 -
-ev 12963 landed 0 18 x4320e133 12 63
+ev 13990 landed 0 18 x4320d635 12 63
 in 1 1 Jj
-ev 12966 took_off 0 x4186dc57 x4320e1b9 12 -1
+ev 13993 took_off 0 x4186dc57 x4320d6bb 12 -1
 in 21 1 j
 in 1 1 Jj
-ev 12988 took_off 4 x415cbd76 x4321fa2a x4161446a -1
+ev 14015 took_off 4 x415cbd76 x4321ef2c x4161446a -1
 in 29 1 j
 in 18 1 -
 in 8 0 -
 in 1 1 Jj
 in 23 1 j
-ev 13052 landed 0 18 x43251f89 12 63
-ev 13053 took_off 0 x4186dc57 x43251f89 12 -1
+ev 14079 landed 0 18 x4325148b 12 63
+ev 14080 took_off 0 x4186dc57 x4325148b 12 -1
 in 1 0 djSs
-stick 13068 0 0 0 0
+stick 14095 0 0 0 0
 in 11 0 dj
 in 4 0 j
 in 20 0 -
-ev 13096 took_off 3 x41439141 x43265412 x4162ccd7 -1
+ev 14123 took_off 3 x41439141 x43264914 x4162ccd7 -1
 in 1 xbe99999a -
 in 1 0 R
 in 10 0 -
 in 1 xbe99999a -
 in 1 0 Ss
-stick 13117 0 0 0 0
+stick 14144 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 13130 0 0 0 0
+stick 14157 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 13143 0 0 0 0
+stick 14170 0 0 0 0
 in 28 0 -
-sev 13155 whiff none none -1 0 x4324a82b x416d4f7d
-in 1 xbe99999a -
-in 1 0 Ss
-stick 13173 0 0 0 0
-in 12 0 -
-sev 13174 whiff none none -1 0 x4324a22b x415079b0
-ev 13181 landed 0 18 x432646bc 12 63
-in 1 0 Ss
-stick 13186 0 0 0 0
-in 12 0 -
-sev 13193 whiff none none -1 0 x432476d9 x41481316
-in 1 0 Ss
-stick 13199 0 0 0 0
-in 28 0 -
-sev 13206 whiff none none -1 0 x4324de9b x415bee5f
-sev 13219 whiff none none -1 0 x43251e9c x415bee5f
-in 1 xbe99999a -
-in 1 0 R
+sev 14182 whiff none none -1 0 x43249d2d x416d4f7d
+in 1 0 Jj
+ev 14199 took_off 4 x415cbd76 x43264269 x4155a8c9 -1
+in 5 0 j
+sev 14201 whiff none none -1 0 x43247286 x4162de5e
+in 1 0 jSsUu
+stick 14205 0 0 0 0
+in 7 0 ju
+in 26 0 j
+sev 14220 whiff none none -1 0 x43247286 x417277a9
 in 10 0 -
 in 1 xbe99999a -
 in 1 0 Ss
-stick 13241 0 0 0 0
+stick 14250 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 13254 0 0 0 0
+stick 14263 0 0 0 0
 in 12 0 -
+sev 14265 whiff none none -1 0 x43249682 x414e1c3e
+ev 14271 landed 0 18 x43263bbe 12 63
 in 1 0 Ss
-stick 13267 0 0 0 0
+stick 14276 0 0 0 0
 in 28 0 -
-sev 13275 whiff none none -1 0 x43258415 x415bee5f
-sev 13294 whiff none none -1 0 x4325c416 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 13297 0 0 0 0
-in 22 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 13321 0 0 0 0
-in 12 0 -
-sev 13324 whiff none none -1 0 x43260095 x415bee5f
-in 1 0 Ss
-stick 13334 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 13347 0 0 0 0
-in 28 0 -
-sev 13355 whiff none none -1 0 x4326365a x415bee5f
-sev 13374 whiff none none -1 0 x4326765b x415bee5f
+sev 14284 whiff none none -1 0 x43246bdb x41481316
+sev 14303 whiff none none -1 0 x4324d39d x415bee5f
 in 1 xbe99999a -
 in 1 0 R
-in 10 0 -
-in 1 -1 Jj
-in 9 -1 j
-in 1 -1 jSs
-stick 13398 0 0 0 0
-in 29 -1 j
-in 10 -1 -
-ev 13428 footstep 1 x40566666 x43282d3c 12 63
-sev 13430 whiff none none -1 0 x43269aa4 x415bee5f
-in 8 0 -
+in 34 0 -
 in 1 -1 -
 in 1 0 A
-ev 13447 dashed 0 18 x4327d9b5 12 63
+in 10 0 -
+ev 14344 dashed 0 18 x4326a137 12 63
+in 1 1 Jj
+in 9 1 j
+ev 14358 dash_ended 0 x40c1eeef x4324613d 12 63
+ev 14359 took_off 0 x4186dc57 x4324613d 12 -1
+in 1 1 jSs
+stick 14363 0 0 0 0
+in 29 1 j
+sev 14378 whiff none none -1 0 x43269728 x4160d38b
+in 10 1 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 14404 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14417 0 0 0 0
+in 12 0 -
+sev 14419 whiff none none -1 0 x43249e11 x4154838e
+ev 14427 landed 0 18 x43264710 12 63
+in 1 0 Ss
+stick 14430 0 0 0 0
+in 28 0 -
+sev 14438 whiff none none -1 0 x4324772d x41481316
+sev 14457 whiff none none -1 0 x4324deef x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 34 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+ev 14496 took_off 3 4 x4326ac89 12 -1
+stick 14496 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14509 0 0 0 0
+in 12 0 -
+ev 14518 landed 0 x409b7489 x43266c22 12 63
+in 1 0 Ss
+stick 14522 0 0 0 0
+in 28 0 -
+sev 14548 whiff none none -1 0 x43250401 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 14552 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14565 0 0 0 0
+in 12 0 -
+sev 14567 whiff none none -1 0 x43254080 x415bee5f
+in 1 0 Ss
+stick 14578 0 0 0 0
+in 28 0 -
+sev 14591 whiff none none -1 0 x43258081 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 14608 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14621 0 0 0 0
+in 12 0 -
+sev 14628 whiff none none -1 0 x4325b2c4 x415bee5f
+in 1 0 Ss
+stick 14634 0 0 0 0
+in 28 0 -
+sev 14647 whiff none none -1 0 x4325f2c5 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 14664 0 0 0 0
+in 12 0 -
+sev 14671 whiff none none -1 0 x432632c6 x415bee5f
+in 1 0 Ss
+stick 14677 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14690 0 0 0 0
+in 28 0 -
+sev 14708 whiff none none -1 0 x4326688b x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 R
 in 10 0 -
 in 1 xbe99999a -
 in 1 0 Ss
-stick 13459 0 0 0 0
-in 12 0 -
-ev 13461 dash_ended 0 6 x432599bb 12 63
-in 1 0 Ss
-stick 13472 0 0 0 0
-in 12 0 -
-sev 13477 whiff none none -1 0 x43242862 x415bee5f
-in 1 0 Ss
-stick 13485 0 0 0 0
-in 28 0 -
-sev 13496 whiff none none -1 0 x43246863 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 13515 0 0 0 0
-in 12 0 -
-sev 13520 whiff none none -1 0 x4324a4e2 x415bee5f
-in 1 0 Ss
-stick 13528 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 13541 0 0 0 0
-in 28 0 -
-sev 13557 whiff none none -1 0 x4324daa7 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 13571 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 13584 0 0 0 0
-in 12 0 -
-sev 13586 whiff none none -1 0 x43251726 x415bee5f
-in 1 0 Ss
-stick 13597 0 0 0 0
-in 28 0 -
-sev 13610 whiff none none -1 0 x43255727 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 13627 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 13640 0 0 0 0
-in 12 0 -
-sev 13647 whiff none none -1 0 x4325896a x415bee5f
-in 1 0 Ss
-stick 13653 0 0 0 0
-in 28 0 -
-sev 13666 whiff none none -1 0 x4325c96b x415bee5f
+stick 14744 0 0 0 0
+in 22 0 -
 in 1 -1 Jj
+in 21 -1 j
+ev 14777 took_off 0 x4186dc57 x4328695b 12 -1
+ev 14777 took_off 3 4 x43285dbb x41422f08 -1
+in 1 -1 Jj
+in 29 -1 j
+ev 14804 landed 0 x40f10e24 x43289e22 12 63
+in 18 -1 -
+ev 14827 footstep 1 6 x43281d0f 12 63
+in 1 xbe99999a -
+in 1 0 Ss
+stick 14838 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14851 0 0 0 0
+in 12 0 -
+sev 14853 whiff none none -1 0 x43263634 x415bee5f
+in 1 0 Ss
+stick 14864 0 0 0 0
+in 28 0 -
+sev 14872 whiff none none -1 0 x43267635 x415bee5f
+in 1 -1 Jj
+ev 14893 took_off 0 x4186dc57 x43282db5 12 -1
+in 23 -1 j
+sev 14908 whiff none none -1 0 x43266a95 x416812f6
+in 1 0 djSs
+stick 14917 0 0 0 0
+in 11 0 dj
+in 4 0 j
+in 20 0 -
+sev 14939 whiff none none -1 0 x43258851 x41685658
+in 1 xbe99999a -
+in 1 0 Ss
+stick 14954 0 0 0 0
+in 12 0 -
+sev 14963 whiff none none -1 0 x432581a6 x41453a06
+ev 14965 landed 0 18 x432726e2 12 63
+in 1 0 Ss
+stick 14967 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 14980 0 0 0 0
+in 28 0 -
+sev 14982 whiff none none -1 0 x4325bec1 x415bee5f
+sev 15001 whiff none none -1 0 x4325fec2 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15010 0 0 0 0
+in 22 0 -
+sev 15032 whiff none none -1 0 x43263b41 x415bee5f
+in 1 -1 -
+in 1 0 A
+ev 15034 dashed 0 18 x4327d67c 12 63
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15046 0 0 0 0
+in 12 0 -
+ev 15048 dash_ended 0 x40c25555 x43259682 12 63
+ev 15050 footstep 0 x3f6aaf15 x43258b01 12 63
+in 1 0 Ss
+stick 15059 0 0 0 0
+in 12 0 -
+sev 15064 whiff none none -1 0 x43242504 x415bee5f
+in 1 0 Ss
+stick 15072 0 0 0 0
+in 28 0 -
+sev 15081 whiff none none -1 0 x43246505 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15102 0 0 0 0
+in 12 0 -
+sev 15105 whiff none none -1 0 x4324a184 x415bee5f
+in 1 0 Ss
+stick 15115 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 15128 0 0 0 0
+in 28 0 -
+sev 15142 whiff none none -1 0 x4324d749 x415bee5f
+in 110 0 F
+ev 15161 took_off 3 4 x4326b530 12 -1
+sev 15161 whiff none none -1 0 x4325174a x415bee5f
+ev 15177 landed 0 x409b7489 x432674c9 12 63
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15268 0 0 0 0
+in 22 0 -
+sev 15283 whiff none none -1 0 x43250926 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15292 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 15305 0 0 0 0
+in 12 0 -
+sev 15317 whiff none none -1 0 x432545a5 x415bee5f
+in 1 0 Ss
+stick 15318 0 0 0 0
+in 28 0 -
+sev 15343 whiff none none -1 0 x432585a6 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15348 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 15361 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+sev 15374 whiff none none -1 0 x4325b7e9 x415bee5f
+stick 15374 0 0 0 0
+in 28 0 -
+sev 15387 whiff none none -1 0 x4325f7ea x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 18 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15424 0 0 0 0
+in 22 0 -
+in 1 -1 -
+ev 15447 footstep 1 x3fa00001 x4327ebd1 12 63
+in 1 0 A
+sev 15448 whiff none none -1 0 x432659e1 x415bee5f
+in 10 0 -
+ev 15450 dashed 0 18 x4327f7c7 12 63
+in 1 xbe99999a -
+in 1 0 Ss
+stick 15460 0 0 0 0
+in 12 0 -
+ev 15464 dash_ended 0 6 x4325b7cd 12 63
+in 1 0 Ss
+stick 15473 0 0 0 0
+in 12 0 -
+sev 15480 whiff none none -1 0 x432450b0 x415bee5f
+in 1 0 Ss
+stick 15486 0 0 0 0
+in 28 0 -
+sev 15506 whiff none none -1 0 x432490b1 x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 10 0 -
+in 1 -1 Jj
+ev 15527 took_off 0 x4186dc57 x43262b15 12 -1
 in 17 -1 j
-ev 13684 took_off 0 x4186dc57 x4327741e 12 -1
-sev 13690 whiff none none -1 0 x4325b0fe x4169dfc0
 in 1 -1 jSs
-stick 13700 0 0 0 0
+stick 15545 0 0 0 0
 in 21 -1 j
 in 10 -1 -
-sev 13727 whiff none none -1 0 x43241b3b x41673d9e
+sev 15571 whiff none none -1 0 x4323b180 x41671de6
 in 1 x3e99999a -
 in 1 0 Ss
-stick 13733 0 0 0 0
+stick 15578 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 13746 0 0 0 0
+sev 15591 whiff none none -1 0 x4326793d x4154838e
+stick 15591 0 0 0 0
 in 12 0 -
-sev 13748 whiff none none -1 0 x4326f017 x4152a1f8
-ev 13755 landed 0 18 x43254718 12 63
+ev 15599 landed 0 18 x4324d03e 12 63
 in 1 0 Ss
-stick 13759 0 0 0 0
+stick 15604 0 0 0 0
 in 28 0 -
-sev 13767 whiff none none -1 0 x432716fb x41481316
-sev 13786 whiff none none -1 0 x4326af39 x415bee5f
+sev 15610 whiff none none -1 0 x4326a021 x41481316
+sev 15629 whiff none none -1 0 x4326385f x415bee5f
 in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
+in 1 0 Ss
+stick 15634 0 0 0 0
+in 12 0 -
+sev 15643 whiff none none -1 0 x4325fbe0 x415bee5f
+in 1 0 Ss
+stick 15647 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 15660 0 0 0 0
+in 28 0 -
+sev 15669 whiff none none -1 0 x4325bbdf x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 15690 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 15703 0 0 0 0
+in 12 0 -
+sev 15706 whiff none none -1 0 x4325899c x415bee5f
+in 1 0 Ss
+stick 15716 0 0 0 0
+in 28 0 -
+sev 15723 whiff none none -1 0 x4325499b x415bee5f
 in 1 1 Jj
+ev 15745 took_off 0 x4186dc57 x4323854e 12 -1
 in 17 1 j
+sev 15753 whiff none none -1 0 x4325486e x416635cc
 in 1 1 jSs
-stick 13818 0 0 0 0
+stick 15763 0 0 0 0
 in 21 1 j
-ev 13835 footstep 0 x4058206e x4324f31d 12 63
-sev 13836 whiff none none -1 0 x43268b6a x415bee5f
 in 10 1 -
+sev 15790 whiff none none -1 0 x4326de31 x41677e06
 in 1 x3e99999a -
-ev 13850 footstep 1 x40509561 x43259340 12 63
 in 1 0 Ss
-stick 13851 0 0 0 0
+stick 15796 0 0 0 0
 in 12 0 -
+sev 15805 whiff none none -1 0 x432760fe x4154f8e5
 in 1 0 Ss
-stick 13864 0 0 0 0
+stick 15809 0 0 0 0
 in 12 0 -
-sev 13866 whiff none none -1 0 x4326f5d7 x415bee5f
+ev 15820 landed 0 18 x4325c4b1 12 63
 in 1 0 Ss
-stick 13877 0 0 0 0
+stick 15822 0 0 0 0
 in 28 0 -
-sev 13892 whiff none none -1 0 x4326b5d6 x415bee5f
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
+sev 15824 whiff none none -1 0 x43279494 x41481316
+sev 15843 whiff none none -1 0 x43272cd2 x415bee5f
 in 1 x3e99999a -
 in 1 0 Ss
-stick 13919 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 13932 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 13945 0 0 0 0
-in 28 0 -
-sev 13958 whiff none none -1 0 x4326505d x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-sev 13975 whiff none none -1 0 x432613de x415bee5f
-stick 13975 0 0 0 0
+stick 15852 0 0 0 0
 in 22 0 -
+sev 15867 whiff none none -1 0 x4326f053 x415bee5f
 in 1 1 -
 in 1 0 A
-sev 13999 whiff none none -1 0 x4325d75f x415bee5f
-in 10 0 -
-ev 14001 dashed 0 18 x43243979 12 63
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14011 0 0 0 0
-in 12 0 -
-ev 14015 dash_ended 0 6 x43267973 12 63
-in 1 0 Ss
-stick 14024 0 0 0 0
-in 12 0 -
-sev 14031 whiff none none -1 0 x4327eacc x415bee5f
-in 1 0 Ss
-stick 14037 0 0 0 0
-in 28 0 -
-sev 14044 whiff none none -1 0 x4327aacb x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14067 0 0 0 0
-in 12 0 -
-sev 14070 whiff none none -1 0 x43276e4c x415bee5f
-in 1 0 Ss
-stick 14080 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14093 0 0 0 0
-in 28 0 -
-sev 14107 whiff none none -1 0 x43273887 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14123 0 0 0 0
-in 22 0 -
-sev 14126 whiff none none -1 0 x4326fc08 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14147 0 0 0 0
-in 12 0 -
-sev 14152 whiff none none -1 0 x4326bf89 x415bee5f
-in 1 0 Ss
-stick 14160 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14173 0 0 0 0
-in 28 0 -
-sev 14189 whiff none none -1 0 x432689c4 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14203 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-sev 14216 whiff none none -1 0 x43264d45 x415bee5f
-stick 14216 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14229 0 0 0 0
-in 28 0 -
-sev 14240 whiff none none -1 0 x43260d44 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14259 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14272 0 0 0 0
-in 12 0 -
-sev 14277 whiff none none -1 0 x4325db01 x415bee5f
-in 1 0 Ss
-stick 14285 0 0 0 0
-in 28 0 -
-sev 14296 whiff none none -1 0 x43259b00 x415bee5f
-in 1 1 Jj
-in 17 1 j
-ev 14316 took_off 0 x4186dc57 x4323f04d 12 -1
-sev 14322 whiff none none -1 0 x4325b36d x4169dfc0
-in 1 1 jSs
-stick 14332 0 0 0 0
-in 21 1 j
-in 10 1 -
-sev 14359 whiff none none -1 0 x43274930 x41673d9e
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14365 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-sev 14378 whiff none none -1 0 x4327cbfd x4152a1f8
-stick 14378 0 0 0 0
-in 12 0 -
-ev 14385 landed 0 18 x43262fb0 12 63
-in 1 0 Ss
-stick 14391 0 0 0 0
-in 28 0 -
-sev 14397 whiff none none -1 0 x4327ff93 x41481316
-sev 14416 whiff none none -1 0 x432797d1 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14421 0 0 0 0
-in 12 0 -
-sev 14430 whiff none none -1 0 x43275b52 x415bee5f
-in 1 0 Ss
-stick 14434 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14447 0 0 0 0
-in 28 0 -
-sev 14456 whiff none none -1 0 x43271b51 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 14477 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14490 0 0 0 0
-in 12 0 -
-sev 14493 whiff none none -1 0 x4326e90e x415bee5f
-in 1 0 Ss
-stick 14503 0 0 0 0
-in 28 0 -
-sev 14510 whiff none none -1 0 x4326a90d x415bee5f
-in 1 1 Jj
-ev 14532 took_off 0 x4186dc57 x4324e4c0 12 -1
-in 17 1 j
-sev 14536 whiff none none -1 0 x4326a7e0 x416635cc
-in 1 1 jSs
-stick 14550 0 0 0 0
-in 21 1 j
-in 10 1 -
-sev 14573 whiff none none -1 0 x43283da3 x41683dac
-in 1 xbe99999a -
-in 1 0 Ss
-stick 14583 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14596 0 0 0 0
-in 12 0 -
-sev 14598 whiff none none -1 0 x43259d43 x41508b46
-ev 14605 landed 0 18 x43274642 12 63
-in 1 0 Ss
-stick 14609 0 0 0 0
-in 28 0 -
-sev 14617 whiff none none -1 0 x4325765f x41481316
-sev 14634 whiff none none -1 0 x4325de21 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 14639 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14652 0 0 0 0
-in 12 0 -
-sev 14654 whiff none none -1 0 x43261aa0 x415bee5f
-in 1 0 Ss
-stick 14665 0 0 0 0
-in 28 0 -
-sev 14672 whiff none none -1 0 x43265aa1 x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 26 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 14723 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14736 0 0 0 0
-in 12 0 -
-sev 14743 whiff none none -1 0 x4326734e x415bee5f
-in 1 0 Ss
-stick 14749 0 0 0 0
-in 28 0 -
-sev 14762 whiff none none -1 0 x4326b0c0 x415bee5f
-in 1 -1 Jj
-in 23 -1 j
-ev 14782 took_off 0 x4186dc57 x43285b73 12 -1
-sev 14788 whiff none none -1 0 x43269853 x4169dfc0
-in 1 0 djSs
-stick 14802 0 0 0 0
-in 11 0 dj
-ev 14813 took_off 3 x41439141 x43272a38 x416627bd -1
-in 4 0 j
-in 20 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 14839 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14852 0 0 0 0
-in 12 0 -
-sev 14854 whiff none none -1 0 x43256f63 x41786bb7
-in 1 0 Ss
-stick 14865 0 0 0 0
-in 28 0 -
-sev 14873 whiff none none -1 0 x43256f63 x41623afa
-sev 14892 whiff none none -1 0 x43256f63 x414307cc
-ev 14893 landed 0 18 x4327149f 12 63
-in 1 xbe99999a -
-in 1 0 Ss
-stick 14895 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14908 0 0 0 0
-in 12 0 -
-sev 14911 whiff none none -1 0 x4325a8fc x415bee5f
-in 1 0 Ss
-stick 14921 0 0 0 0
-in 28 0 -
-sev 14930 whiff none none -1 0 x4325e8fd x415bee5f
-sev 14948 whiff none none -1 0 x432628fe x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 14951 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14964 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 14977 0 0 0 0
-in 28 0 -
-sev 14985 whiff none none -1 0 x43265b41 x415bee5f
-sev 15004 whiff none none -1 0 x43269b42 x415bee5f
-in 1 xbe99999a -
-in 1 0 R
+ev 15876 dashed 0 18 x43255518 12 63
 in 10 0 -
 in 1 -1 Jj
 in 9 -1 j
+ev 15890 dash_ended 0 x40c2aaab x43279512 12 63
+ev 15891 took_off 0 x4186dc57 x43279512 12 -1
 in 1 -1 jSs
-stick 15028 0 0 0 0
+stick 15897 0 0 0 0
 in 29 -1 j
+sev 15912 whiff none none -1 0 x43254574 x416356c6
 in 10 -1 -
-ev 15058 footstep 0 x40566666 x43285223 12 63
-sev 15060 whiff none none -1 0 x4326bf8b x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15069 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15082 0 0 0 0
-in 12 0 -
-sev 15084 whiff none none -1 0 x4326a362 x415bee5f
-in 1 0 Ss
-stick 15095 0 0 0 0
-in 28 0 -
-sev 15108 whiff none none -1 0 x4326e363 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15125 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15138 0 0 0 0
-in 12 0 -
-sev 15145 whiff none none -1 0 x432715a6 x415bee5f
-in 1 0 Ss
-stick 15151 0 0 0 0
-in 28 0 -
-sev 15164 whiff none none -1 0 x432755a7 x415bee5f
-in 1 -1 Jj
-in 17 -1 j
-ev 15182 took_off 0 x4186dc57 x4329005a 12 -1
-sev 15188 whiff none none -1 0 x43273d3a x4169dfc0
-in 1 -1 jSs
-stick 15198 0 0 0 0
-in 21 -1 j
-in 10 -1 -
-sev 15225 whiff none none -1 0 x4325a777 x41673d9e
-in 1 xbe99999a -
-in 1 0 R
-in 26 0 -
-ev 15253 landed 0 18 x4326c0f7 12 63
-in 1 -1 -
-in 1 0 A
-in 10 0 -
-ev 15264 dashed 0 18 x4326c0f7 12 63
-in 1 1 Jj
-in 9 1 j
-ev 15278 dash_ended 0 x40c4cccd x432480fd 12 63
-ev 15279 took_off 0 x4186dc57 x432480fd 12 -1
-in 1 1 jSs
-stick 15280 0 0 0 0
-in 29 1 j
-sev 15295 whiff none none -1 0 x43268e7a x415c93e5
-in 10 1 -
 in 1 x3e99999a -
 in 1 0 Ss
-stick 15321 0 0 0 0
+stick 15938 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 15334 0 0 0 0
+stick 15951 0 0 0 0
 in 12 0 -
-sev 15336 whiff none none -1 0 x4327ed0c x41551c0a
+sev 15953 whiff none none -1 0 x43273e8b x41526e16
+ev 15960 landed 0 18 x4325958c 12 63
 in 1 0 Ss
-stick 15347 0 0 0 0
+stick 15964 0 0 0 0
 in 28 0 -
-ev 15351 landed 0 18 x432650bf 12 63
-sev 15355 whiff none none -1 0 x432820a2 x41481316
-sev 15374 whiff none none -1 0 x4327b8e0 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15377 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15390 0 0 0 0
-in 12 0 -
-sev 15393 whiff none none -1 0 x4324b993 x415bee5f
-in 1 0 Ss
-stick 15403 0 0 0 0
-in 28 0 -
-sev 15417 whiff none none -1 0 x4324f994 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15433 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15446 0 0 0 0
-in 12 0 -
-sev 15448 whiff none none -1 0 x43252bd7 x415bee5f
-in 1 0 Ss
-stick 15459 0 0 0 0
-in 28 0 -
-sev 15467 whiff none none -1 0 x43256bd8 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15489 0 0 0 0
-in 12 0 -
-sev 15493 whiff none none -1 0 x4325a857 x415bee5f
-in 1 0 Ss
-stick 15502 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15515 0 0 0 0
-in 124 0 -
-sev 15530 whiff none none -1 0 x4325de1c x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15641 0 0 0 0
-in 12 0 -
-sev 15650 whiff none none -1 0 x4325c393 x415bee5f
-in 1 0 Ss
-stick 15654 0 0 0 0
-in 12 0 -
-sev 15663 whiff none none -1 0 x4325c104 x415bee5f
-in 1 0 Ss
-stick 15667 0 0 0 0
-in 28 0 -
-sev 15689 whiff none none -1 0 x43260105 x415bee5f
-in 1 xbe99999a -
-ev 15696 footstep 1 x3fa00001 x43279c40 12 63
-in 1 0 Ss
-stick 15697 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15710 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15723 0 0 0 0
-in 28 0 -
-sev 15726 whiff none none -1 0 x43263348 x415bee5f
-sev 15745 whiff none none -1 0 x43267349 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15753 0 0 0 0
-in 22 0 -
-sev 15775 whiff none none -1 0 x4326afc8 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15777 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15790 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15803 0 0 0 0
-in 28 0 -
-sev 15812 whiff none none -1 0 x4326e20b x415bee5f
-sev 15829 whiff none none -1 0 x4327220c x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15845 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15858 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 15871 0 0 0 0
-in 28 0 -
-sev 15885 whiff none none -1 0 x43278785 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 15901 0 0 0 0
-in 22 0 -
-sev 15904 whiff none none -1 0 x4327c404 x415bee5f
-sev 15922 whiff none none -1 0 x43280405 x415bee5f
-in 1 -1 -
-in 1 0 A
-in 10 0 -
-ev 15930 dashed 0 18 x4329a1eb 12 63
-in 1 1 Jj
-in 9 1 j
-ev 15944 dash_ended 0 6 x432761f1 12 63
-ev 15945 took_off 0 x4186dc57 x432761f1 12 -1
-in 1 1 jSs
-stick 15946 0 0 0 0
-in 29 1 j
-sev 15961 whiff none none -1 0 x432971c8 x415c93e5
-in 10 1 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 15987 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16000 0 0 0 0
-in 12 0 -
-sev 16002 whiff none none -1 0 x432ad05a x41551c0a
-in 1 0 Ss
-stick 16013 0 0 0 0
-in 28 0 -
-ev 16017 landed 0 18 x4329340d 12 63
-sev 16021 whiff none none -1 0 x432b03f0 x41481316
-sev 16040 whiff none none -1 0 x432a9c2e x415bee5f
-in 1 x3e99999a -
-in 1 0 R
-in 26 0 -
-in 1 1 Jj
-in 31 1 j
-ev 16078 took_off 3 4 x4328ce94 12 -1
-ev 16100 landed 0 x409b7489 x43288e2d 12 63
-in 1 0 djSs
-stick 16102 0 0 0 0
-in 7 0 dj
-in 4 0 d
-in 16 0 -
-in 1 x3e99999a -
-sev 16130 whiff none none -1 0 x4329f8f9 x415bee5f
-in 1 0 Ss
-stick 16131 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16144 0 0 0 0
-in 12 0 -
-sev 16149 whiff none none -1 0 x4329b9cf x415bee5f
-in 1 0 Ss
-stick 16157 0 0 0 0
-in 28 0 -
-sev 16173 whiff none none -1 0 x432979ce x415bee5f
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 16199 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16212 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16225 0 0 0 0
-in 28 0 -
-sev 16239 whiff none none -1 0 x43291455 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 16255 0 0 0 0
-in 12 0 -
-sev 16258 whiff none none -1 0 x4328d7d6 x415bee5f
-in 1 0 Ss
-stick 16268 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16281 0 0 0 0
-in 28 0 -
-sev 16282 whiff none none -1 0 x432897d5 x415bee5f
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-in 1 1 Jj
-in 9 1 j
-in 1 1 jSs
-stick 16332 0 0 0 0
-in 29 1 j
-ev 16334 took_off 0 x4186dc57 x4326ca3b 12 -1
-sev 16355 whiff none none -1 0 x432918f3 x415b0899
-in 10 1 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 16373 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16386 0 0 0 0
-in 12 0 -
-sev 16388 whiff none none -1 0 x432a05e7 x41553207
-in 1 0 Ss
-stick 16399 0 0 0 0
-in 28 0 -
-ev 16403 landed 0 18 x43286800 12 63
-sev 16407 whiff none none -1 0 x432a37e3 x41481316
-sev 16426 whiff none none -1 0 x4329d021 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 16429 0 0 0 0
-in 12 0 -
-sev 16439 whiff none none -1 0 x432993a2 x415bee5f
-in 1 0 Ss
-stick 16442 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16455 0 0 0 0
-in 28 0 -
-sev 16457 whiff none none -1 0 x432953a1 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 16485 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16498 0 0 0 0
-in 12 0 -
-sev 16500 whiff none none -1 0 x4329215e x415bee5f
-in 1 0 Ss
-stick 16511 0 0 0 0
-in 28 0 -
-sev 16519 whiff none none -1 0 x4328e15d x415bee5f
-in 1 1 Jj
-ev 16540 took_off 0 x4186dc57 x432729dd 12 -1
-in 31 1 j
-sev 16545 whiff none none -1 0 x4328ecfd x416812f6
-in 1 0 djSs
-stick 16572 0 0 0 0
-in 7 0 dj
-in 4 0 d
-in 16 0 -
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-ev 16608 landed 0 18 x4328ca4c 12 63
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-in 1 1 Jj
-in 17 1 j
-in 1 1 jSs
-stick 16642 0 0 0 0
-in 21 1 j
-in 10 1 -
-in 1 x3e99999a -
-ev 16674 footstep 0 x3fe66666 x4328774a 12 63
-in 1 0 Ss
-stick 16675 0 0 0 0
-in 12 0 -
-sev 16676 whiff none none -1 0 x4329fd4c x415bee5f
-in 1 0 Ss
-stick 16688 0 0 0 0
-in 12 0 -
-sev 16695 whiff none none -1 0 x4329bd4b x415bee5f
-in 1 0 Ss
-stick 16701 0 0 0 0
-in 28 0 -
-sev 16719 whiff none none -1 0 x43297d4a x415bee5f
+sev 15972 whiff none none -1 0 x4327656f x41481316
+sev 15991 whiff none none -1 0 x4326fdad x415bee5f
 in 8 1 -
 in 1 x3e99999a -
-in 1 0 Ss
-stick 16739 0 0 0 0
-in 22 0 -
-ev 16753 took_off 3 4 x4328296a 12 -1
-in 1 x3e99999a -
-in 1 0 Ss
-stick 16763 0 0 0 0
-in 12 0 -
-ev 16769 landed 0 x409b7489 x4327e903 12 63
-in 1 0 Ss
-stick 16776 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16789 0 0 0 0
-in 28 0 -
-sev 16799 whiff none none -1 0 x43295124 x415bee5f
-in 1 x3e99999a -
-sev 16818 whiff none none -1 0 x432913ce x415bee5f
+ev 16001 footstep 0 x40546824 x4325b5ff 12 63
 in 1 0 R
 in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16014 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16027 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16040 0 0 0 0
+in 28 0 -
+sev 16047 whiff none none -1 0 x4326efc1 x415bee5f
+sev 16060 whiff none none -1 0 x4326afc0 x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16082 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16095 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16108 0 0 0 0
+in 28 0 -
+sev 16116 whiff none none -1 0 x43264a47 x415bee5f
+sev 16135 whiff none none -1 0 x43260a46 x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16150 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16163 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16176 0 0 0 0
+in 28 0 -
+sev 16191 whiff none none -1 0 x4325a4cd x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16206 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16219 0 0 0 0
+in 12 0 -
+sev 16221 whiff none none -1 0 x4325684e x415bee5f
+in 1 0 Ss
+stick 16232 0 0 0 0
+in 28 0 -
+sev 16245 whiff none none -1 0 x4325284d x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16262 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16275 0 0 0 0
+in 12 0 -
+sev 16282 whiff none none -1 0 x4324f60a x415bee5f
+in 1 0 Ss
+stick 16288 0 0 0 0
+in 28 0 -
+sev 16301 whiff none none -1 0 x4324b609 x415bee5f
 in 1 1 Jj
-ev 16830 took_off 0 x4186dc57 x432776bf 12 -1
-in 9 1 j
+in 17 1 j
+ev 16319 took_off 0 x4186dc57 x43230b56 12 -1
+sev 16325 whiff none none -1 0 x4324ce76 x4169dfc0
 in 1 1 jSs
-stick 16840 0 0 0 0
-in 29 1 j
+stick 16335 0 0 0 0
+in 21 1 j
 in 10 1 -
-sev 16874 whiff none none -1 0 x4329f054 x41671de6
+sev 16362 whiff none none -1 0 x43266439 x41673d9e
 in 1 x3e99999a -
 in 1 0 Ss
-stick 16881 0 0 0 0
+stick 16368 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 16894 0 0 0 0
+stick 16381 0 0 0 0
 in 12 0 -
-sev 16896 whiff none none -1 0 x432a8040 x4154838e
-ev 16904 landed 0 18 x4328e3f3 12 63
+sev 16383 whiff none none -1 0 x4326e706 x4152a1f8
+ev 16390 landed 0 18 x43254ab9 12 63
 in 1 0 Ss
-stick 16907 0 0 0 0
-in 36 0 -
-sev 16909 whiff none none -1 0 x432ab3d6 x41481316
-sev 16928 whiff none none -1 0 x432a4c14 x415bee5f
-in 1 1 -
-in 1 0 A
-ev 16945 dashed 0 18 x4328b0d9 12 63
-in 10 0 -
+stick 16394 0 0 0 0
+in 28 0 -
+sev 16402 whiff none none -1 0 x43271a9c x41481316
+sev 16421 whiff none none -1 0 x4326b2da x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16424 0 0 0 0
+in 12 0 -
+sev 16434 whiff none none -1 0 x4326765b x415bee5f
+in 1 0 Ss
+stick 16437 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16450 0 0 0 0
+in 28 0 -
+sev 16458 whiff none none -1 0 x4326365a x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16480 0 0 0 0
+in 22 0 -
+sev 16495 whiff none none -1 0 x43260417 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16504 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 16517 0 0 0 0
+in 12 0 -
+sev 16525 whiff none none -1 0 x4325c798 x415bee5f
+in 1 0 Ss
+stick 16530 0 0 0 0
+in 28 0 -
+sev 16549 whiff none none -1 0 x43258797 x415bee5f
 in 1 x3e99999a -
 in 1 0 R
 in 10 0 -
-ev 16959 dash_ended 0 x40c34444 x432af0d3 12 63
-in 1 xbe99999a -
-in 1 0 Ss
-stick 16969 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16982 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 16995 0 0 0 0
-in 36 0 -
-sev 17003 whiff none none -1 0 x432c318b x415bee5f
-sev 17026 whiff none none -1 0 x432c318b x415bee5f
-in 1 xbe99999a -
-ev 17032 footstep 1 x3fa00001 x432a90fa 12 63
-in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 17045 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17058 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17071 0 0 0 0
-in 28 0 -
-sev 17078 whiff none none -1 0 x43295b38 x415bee5f
-sev 17091 whiff none none -1 0 x43299b39 x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 -1 Jj
-in 17 -1 j
-in 1 -1 jSs
-stick 17142 0 0 0 0
-in 21 -1 j
-in 10 -1 -
-in 1 xbe99999a -
-in 1 0 Ss
-sev 17175 whiff none none -1 0 x4329fba2 x415bee5f
-stick 17175 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17188 0 0 0 0
-in 12 0 -
-sev 17194 whiff none none -1 0 x432a01f9 x415bee5f
-in 1 0 Ss
-stick 17201 0 0 0 0
-in 28 0 -
-sev 17218 whiff none none -1 0 x432a01f9 x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 -1 Jj
-in 9 -1 j
-in 1 -1 jSs
-stick 17252 0 0 0 0
-in 29 -1 j
-in 10 -1 -
-sev 17284 whiff none none -1 0 x4329f68e x415bee5f
-in 1 xbe99999a -
-ev 17292 footstep 0 x404ed4c8 x432b3cea 12 63
-in 1 0 Ss
-stick 17293 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17306 0 0 0 0
-in 12 0 -
-sev 17308 whiff none none -1 0 x4329da65 x415bee5f
-in 1 0 Ss
-stick 17319 0 0 0 0
-in 28 0 -
-sev 17334 whiff none none -1 0 x432a01f9 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 17349 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17362 0 0 0 0
-in 12 0 -
-sev 17369 whiff none none -1 0 x432a01f9 x415bee5f
-in 1 0 Ss
-stick 17375 0 0 0 0
-in 28 0 -
-sev 17388 whiff none none -1 0 x432a01f9 x415bee5f
-in 1 -1 Jj
-in 17 -1 j
-ev 17406 took_off 0 x4186dc57 x432b9fdf 12 -1
-sev 17412 whiff none none -1 0 x4329db92 x4169dfc0
-in 1 -1 jSs
-stick 17422 0 0 0 0
-in 21 -1 j
-in 10 -1 -
-sev 17449 whiff none none -1 0 x432845cf x41673d9e
-in 1 xbe99999a -
-in 1 0 Ss
-stick 17455 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17468 0 0 0 0
-in 12 0 -
-sev 17470 whiff none none -1 0 x4327c302 x4152a1f8
-ev 17477 landed 0 18 x43295f4f 12 63
-in 1 0 Ss
-stick 17481 0 0 0 0
-in 28 0 -
-sev 17489 whiff none none -1 0 x43278f6c x41481316
-sev 17508 whiff none none -1 0 x4327f72e x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 17511 0 0 0 0
-in 12 0 -
-sev 17521 whiff none none -1 0 x432833ad x415bee5f
-in 1 0 Ss
-stick 17524 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17537 0 0 0 0
-in 28 0 -
-sev 17545 whiff none none -1 0 x432873ae x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 -1 Jj
-in 9 -1 j
-in 1 -1 jSs
-stick 17588 0 0 0 0
-in 29 -1 j
-ev 17609 footstep 1 x40566666 x432a2a8f 12 63
-sev 17611 whiff none none -1 0 x432897f7 x415bee5f
-in 10 -1 -
-in 1 xbe99999a -
-ev 17628 footstep 0 x404ed4c8 x43296b1e 12 63
-in 1 0 Ss
-stick 17629 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17642 0 0 0 0
-in 12 0 -
-sev 17644 whiff none none -1 0 x43280899 x415bee5f
-in 1 0 Ss
-stick 17655 0 0 0 0
-in 28 0 -
-sev 17670 whiff none none -1 0 x4328489a x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 17697 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17710 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17723 0 0 0 0
-in 28 0 -
-sev 17736 whiff none none -1 0 x4328ae13 x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-sev 17753 whiff none none -1 0 x4328ea92 x415bee5f
-in 10 0 -
-in 1 -1 Jj
-ev 17764 took_off 0 x4186dc57 x432a8878 12 -1
-in 17 -1 j
-in 1 -1 jSs
-stick 17782 0 0 0 0
-in 21 -1 j
-in 10 -1 -
-sev 17808 whiff none none -1 0 x43280ee3 x41671de6
-in 1 xbe99999a -
-in 1 0 Ss
-stick 17815 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17828 0 0 0 0
-in 12 0 -
-sev 17830 whiff none none -1 0 x43277ef7 x4154838e
-ev 17838 landed 0 18 x43291b44 12 63
-in 1 0 Ss
-stick 17841 0 0 0 0
-in 28 0 -
-sev 17843 whiff none none -1 0 x43274b61 x41481316
-sev 17862 whiff none none -1 0 x4327b323 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 17871 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17884 0 0 0 0
-in 12 0 -
-sev 17886 whiff none none -1 0 x432ab270 x415bee5f
-in 1 0 Ss
-stick 17897 0 0 0 0
-in 28 0 -
-sev 17910 whiff none none -1 0 x432a726f x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 17927 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 17940 0 0 0 0
-in 12 0 -
-sev 17947 whiff none none -1 0 x432a402c x415bee5f
-in 1 0 Ss
-stick 17953 0 0 0 0
-in 140 0 -
-sev 17966 whiff none none -1 0 x432a002b x415bee5f
-sev 17990 whiff none none -1 0 x4329c02a x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18095 0 0 0 0
-in 12 0 -
-sev 18104 whiff none none -1 0 x4329dab3 x415bee5f
-in 1 0 Ss
-stick 18108 0 0 0 0
-in 12 0 -
-sev 18117 whiff none none -1 0 x4329dd42 x415bee5f
-in 1 0 Ss
-stick 18121 0 0 0 0
-in 28 0 -
-sev 18143 whiff none none -1 0 x43299d41 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18151 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18164 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18177 0 0 0 0
-in 28 0 -
-sev 18180 whiff none none -1 0 x43296afe x415bee5f
-sev 18199 whiff none none -1 0 x43292afd x415bee5f
 in 1 0 Jj
-ev 18206 took_off 0 x4186dc57 x43278d17 12 -1
+ev 16571 took_off 0 x4186dc57 x4323ed33 12 -1
 in 11 0 j
 in 1 0 jSsUu
-stick 18218 0 0 0 0
+stick 16583 0 0 0 0
 in 7 0 ju
 in 20 0 j
-sev 18227 whiff none none -1 0 x43295cfa x41695780
 in 10 0 -
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18257 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18270 0 0 0 0
-in 12 0 -
-sev 18272 whiff none none -1 0 x432938fe x41526e16
-ev 18279 landed 0 18 x432793c2 12 63
-in 1 0 Ss
-stick 18283 0 0 0 0
-in 28 0 -
-sev 18285 whiff none none -1 0 x432963a5 x41481316
-sev 18304 whiff none none -1 0 x4328fbe3 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18313 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18326 0 0 0 0
-in 12 0 -
-sev 18328 whiff none none -1 0 x4328bf64 x415bee5f
-in 1 0 Ss
-stick 18339 0 0 0 0
-in 28 0 -
-sev 18346 whiff none none -1 0 x43287f63 x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18369 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18382 0 0 0 0
-in 12 0 -
-sev 18384 whiff none none -1 0 x43284d20 x415bee5f
-in 1 0 Ss
-stick 18395 0 0 0 0
-in 28 0 -
-sev 18403 whiff none none -1 0 x43280d1f x415bee5f
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18425 0 0 0 0
-in 12 0 -
-sev 18433 whiff none none -1 0 x4327d0a0 x415bee5f
-in 1 0 Ss
-stick 18438 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18451 0 0 0 0
-in 28 0 -
-sev 18470 whiff none none -1 0 x43279adb x415bee5f
+sev 16615 whiff none none -1 0 x4325926f x41671de6
 in 1 x3e99999a -
 in 1 0 R
 in 10 0 -
 in 1 x3e99999a -
+in 1 0 R
+in 26 0 -
+ev 16645 landed 0 18 x4323f3de 12 63
+in 1 1 Jj
+in 21 1 j
+ev 16671 took_off 3 4 x4323d1ba 12 -1
+in 1 1 Jj
+in 29 1 j
+ev 16693 landed 0 x409b7489 x43239153 12 63
+in 18 1 -
+ev 16719 footstep 1 x40c32222 x43241430 12 63
+in 1 x3e99999a -
 in 1 0 Ss
-stick 18493 0 0 0 0
+ev 16732 footstep 0 x3fcd6948 x4324ad67 12 63
+stick 16732 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 18506 0 0 0 0
+stick 16745 0 0 0 0
 in 12 0 -
+sev 16747 whiff none none -1 0 x432616d8 x415bee5f
 in 1 0 Ss
-stick 18519 0 0 0 0
+stick 16758 0 0 0 0
+in 116 0 -
+sev 16766 whiff none none -1 0 x4325d6d7 x415bee5f
+sev 16784 whiff none none -1 0 x4325d6d7 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 16876 0 0 0 0
+in 12 0 -
+sev 16885 whiff none none -1 0 x4325f160 x415bee5f
+in 1 0 Ss
+stick 16889 0 0 0 0
+in 12 0 -
+sev 16898 whiff none none -1 0 x4325f3ef x415bee5f
+in 1 0 Ss
+stick 16902 0 0 0 0
 in 28 0 -
-sev 18526 whiff none none -1 0 x432744be x415bee5f
-sev 18547 whiff none none -1 0 x432737f1 x415bee5f
+sev 16924 whiff none none -1 0 x4325b3ee x415bee5f
+in 1 1 Jj
+ev 16931 took_off 0 x4186dc57 x43241608 12 -1
+in 9 1 j
+in 1 1 jSs
+stick 16941 0 0 0 0
+in 29 1 j
+sev 16956 whiff none none -1 0 x4326e65c x416798c0
+in 10 1 -
 in 1 xbe99999a -
-ev 18548 footstep 1 x3fa00001 x43259760 12 63
 in 1 0 R
 in 10 0 -
 in 1 xbe99999a -
 in 1 0 Ss
-stick 18561 0 0 0 0
+stick 16994 0 0 0 0
+in 12 0 -
+ev 17004 landed 0 18 x43269644 12 63
+in 1 0 Ss
+stick 17007 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 18574 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18587 0 0 0 0
+stick 17020 0 0 0 0
 in 28 0 -
-sev 18601 whiff none none -1 0 x4324619e x415bee5f
-sev 18614 whiff none none -1 0 x4324a19f x415bee5f
-in 1 xbe99999a -
-in 1 0 R
-in 18 0 -
-in 1 xbe99999a -
+sev 17036 whiff none none -1 0 x43252e23 x415bee5f
+in 1 x3e99999a -
+sev 17049 whiff none none -1 0 x432530ce x415bee5f
+in 1 0 SsUu
+stick 17050 0 0 0 0
+in 7 0 u
+in 15 0 -
+sev 17062 whiff none none -1 0 x432531a5 x415bee5f
+in 1 x3e99999a -
 in 1 0 Ss
-stick 18637 0 0 0 0
+stick 17074 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17087 0 0 0 0
+in 12 0 -
+sev 17089 whiff none none -1 0 x43283b2e x415bee5f
+in 1 0 Ss
+stick 17100 0 0 0 0
+in 28 0 -
+sev 17102 whiff none none -1 0 x4327fb2d x415bee5f
+sev 17128 whiff none none -1 0 x4327bb2c x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17130 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17143 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17156 0 0 0 0
+in 28 0 -
+sev 17175 whiff none none -1 0 x432788e9 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17186 0 0 0 0
 in 22 0 -
-in 1 -1 -
-in 1 0 A
-in 10 0 -
-sev 18670 whiff none none -1 0 x43250718 x415bee5f
-in 1 xbe99999a -
-ev 18672 dashed 0 18 x4326a4fe 12 63
+sev 17188 whiff none none -1 0 x43274c6a x415bee5f
+in 1 x3e99999a -
+ev 17209 footstep 1 x3fa00001 x43257dfb 12 63
 in 1 0 Ss
-stick 18673 0 0 0 0
+stick 17210 0 0 0 0
+in 12 0 -
+sev 17212 whiff none none -1 0 x43270feb x415bee5f
+in 1 0 Ss
+stick 17223 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-ev 18686 dash_ended 0 6 x43246504 12 63
-stick 18686 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18699 0 0 0 0
+stick 17236 0 0 0 0
 in 28 0 -
-sev 18702 whiff none none -1 0 x4322fde7 x415bee5f
-in 1 -1 Jj
-ev 18728 took_off 0 x4186dc57 x4324dbce 12 -1
-sev 18728 whiff none none -1 0 x43233248 x415e1d67
-in 31 -1 j
-in 1 0 djSs
-stick 18760 0 0 0 0
-in 7 0 dj
-ev 18763 took_off 3 x41439141 x432316d3 x41666574 -1
-in 4 0 d
-in 16 0 -
+sev 17249 whiff none none -1 0 x4326da26 x415bee5f
+sev 17262 whiff none none -1 0 x43269a25 x415bee5f
 in 1 x3e99999a -
 in 1 0 Ss
-stick 18789 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 18802 0 0 0 0
-in 12 0 -
-sev 18804 whiff none none -1 0 x43247abc x417c2315
-in 1 0 Ss
-stick 18815 0 0 0 0
-in 28 0 -
-sev 18823 whiff none none -1 0 x43247abc x416f32b0
-sev 18842 whiff none none -1 0 x43247abc x4151abe7
-in 1 x3e99999a -
-in 1 0 Ss
-stick 18845 0 0 0 0
-in 12 0 -
-ev 18849 landed 0 18 x4322dc2b 12 63
-in 1 0 Ss
-stick 18858 0 0 0 0
-in 12 0 -
-sev 18861 whiff none none -1 0 x4324ac0e x41481316
-in 1 0 Ss
-stick 18871 0 0 0 0
-in 28 0 -
-sev 18874 whiff none none -1 0 x4324444c x415bee5f
-sev 18887 whiff none none -1 0 x4324044b x415bee5f
+stick 17266 0 0 0 0
+in 22 0 -
 in 1 1 -
 in 1 0 A
-ev 18901 dashed 0 18 x43226910 12 63
+in 10 0 -
+sev 17294 whiff none none -1 0 x43265da6 x415bee5f
+ev 17296 dashed 0 18 x4324bfc0 12 63
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
+ev 17310 dash_ended 0 6 x4326ffba 12 63
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17314 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17327 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17340 0 0 0 0
+in 28 0 -
+sev 17352 whiff none none -1 0 x4328402a x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17370 0 0 0 0
+in 22 0 -
+sev 17371 whiff none none -1 0 x432803ab x415bee5f
+sev 17389 whiff none none -1 0 x4327c3aa x415bee5f
+in 1 1 -
+in 1 0 A
+ev 17394 dashed 0 18 x4326286f 12 63
+in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17406 0 0 0 0
+in 12 0 -
+ev 17408 dash_ended 0 6 x43286869 12 63
+in 1 0 Ss
+stick 17419 0 0 0 0
+in 12 0 -
+sev 17424 whiff none none -1 0 x4329d9c2 x415bee5f
+in 1 0 Ss
+stick 17432 0 0 0 0
+in 28 0 -
+sev 17443 whiff none none -1 0 x432999c1 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17462 0 0 0 0
+in 12 0 -
+sev 17469 whiff none none -1 0 x432959c0 x415bee5f
+in 1 0 Ss
+stick 17475 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17488 0 0 0 0
+in 28 0 -
+sev 17506 whiff none none -1 0 x432923fb x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17518 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+sev 17531 whiff none none -1 0 x4328e77c x415bee5f
+stick 17531 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17544 0 0 0 0
+in 28 0 -
+sev 17555 whiff none none -1 0 x4328a77b x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 26 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17602 0 0 0 0
+in 22 0 -
+ev 17610 took_off 3 4 x4326e41d 12 -1
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17626 0 0 0 0
+in 12 0 -
+ev 17634 landed 0 x409b7489 x4326a3b6 12 63
+in 1 0 Ss
+stick 17639 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17652 0 0 0 0
+in 28 0 -
+sev 17664 whiff none none -1 0 x43280bd7 x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
+sev 17683 whiff none none -1 0 x4327cf58 x415bee5f
+in 1 1 Jj
+ev 17693 took_off 0 x4186dc57 x43263172 12 -1
+in 17 1 j
+in 1 1 jSs
+stick 17711 0 0 0 0
+in 21 1 j
+in 10 1 -
+sev 17737 whiff none none -1 0 x4328ab07 x41671de6
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17744 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17757 0 0 0 0
+in 12 0 -
+sev 17759 whiff none none -1 0 x43293af3 x4154838e
+ev 17767 landed 0 18 x43279ea6 12 63
+in 1 0 Ss
+stick 17770 0 0 0 0
+in 28 0 -
+sev 17772 whiff none none -1 0 x43296e89 x41481316
+sev 17791 whiff none none -1 0 x432906c7 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 17800 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 17813 0 0 0 0
+in 12 0 -
+sev 17815 whiff none none -1 0 x4328ca48 x415bee5f
+in 1 0 Ss
+stick 17826 0 0 0 0
+in 28 0 -
+sev 17839 whiff none none -1 0 x43288a47 x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 34 0 -
+in 10 -1 -
+in 1 x3e99999a -
+ev 17901 turn_skid 0 6 x43265534 12 63
+ev 17901 footstep 0 x404bffff x43264e67 12 63
+in 1 0 R
 in 10 0 -
 in 1 x3e99999a -
 in 1 0 R
-in 18 0 -
-ev 18915 dash_ended 0 x40c28889 x4324a90a 12 63
-in 1 xbe99999a -
+in 10 0 -
+in 1 x3e99999a -
 in 1 0 Ss
-stick 18933 0 0 0 0
+stick 17926 0 0 0 0
 in 22 0 -
-in 1 -1 Jj
-ev 18956 took_off 0 x4186dc57 x43247232 12 -1
-in 31 -1 j
-sev 18959 whiff none none -1 0 x4325b792 x41644842
-ev 18960 took_off 3 4 x43240cda x414a476d -1
+in 1 1 Jj
+in 31 1 j
+ev 17954 took_off 3 4 x4325e372 12 -1
+ev 17978 landed 0 x409b7489 x4325a30b 12 63
 in 1 0 djSs
-stick 18988 0 0 0 0
+stick 17981 0 0 0 0
 in 7 0 dj
-ev 18993 landed 0 x414e20aa x4323cc73 12 63
 in 4 0 d
 in 16 0 -
-sev 19014 whiff none none -1 0 x43226452 x415bee5f
+sev 18008 whiff none none -1 0 x43270b2c x415bee5f
 in 1 xbe99999a -
 in 1 0 Ss
-stick 19017 0 0 0 0
+stick 18010 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 19030 0 0 0 0
+stick 18023 0 0 0 0
 in 12 0 -
-sev 19031 whiff none none -1 0 x4322a0d1 x415bee5f
+sev 18025 whiff none none -1 0 x43240bdf x415bee5f
 in 1 0 Ss
-stick 19043 0 0 0 0
+stick 18036 0 0 0 0
 in 28 0 -
-sev 19049 whiff none none -1 0 x4322e0d2 x415bee5f
+sev 18049 whiff none none -1 0 x43244be0 x415bee5f
 in 1 xbe99999a -
 in 1 0 Ss
-stick 19073 0 0 0 0
+stick 18066 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18079 0 0 0 0
+in 12 0 -
+sev 18086 whiff none none -1 0 x43247e23 x415bee5f
+in 1 0 Ss
+stick 18092 0 0 0 0
+in 28 0 -
+sev 18105 whiff none none -1 0 x4324be24 x415bee5f
+in 1 -1 Jj
+in 9 -1 j
+ev 18125 took_off 0 x4186dc57 x432668d7 12 -1
+in 1 -1 jSs
+sev 18131 whiff none none -1 0 x4324a5b7 x4169dfc0
+stick 18131 0 0 0 0
+in 29 -1 j
+in 10 -1 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18172 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18185 0 0 0 0
+in 12 0 -
+sev 18191 whiff none none -1 0 x4322605b x414ed39e
+ev 18197 landed 0 18 x4323fe42 12 63
+in 1 0 Ss
+stick 18198 0 0 0 0
+in 28 0 -
+sev 18210 whiff none none -1 0 x43222e5f x41481316
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18228 0 0 0 0
+in 12 0 -
+sev 18229 whiff none none -1 0 x4322929f x415bee5f
+in 1 0 Ss
+stick 18241 0 0 0 0
+in 12 0 -
+sev 18248 whiff none none -1 0 x4322d2a0 x415bee5f
+in 1 0 Ss
+stick 18254 0 0 0 0
+in 28 0 -
+sev 18266 whiff none none -1 0 x432312a1 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18284 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+sev 18297 whiff none none -1 0 x432344e4 x415bee5f
+stick 18297 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18310 0 0 0 0
+in 28 0 -
+sev 18316 whiff none none -1 0 x432384e5 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18340 0 0 0 0
+in 12 0 -
+sev 18342 whiff none none -1 0 x4323c164 x415bee5f
+in 1 0 Ss
+stick 18353 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18366 0 0 0 0
+in 28 0 -
+sev 18379 whiff none none -1 0 x4323f729 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18396 0 0 0 0
 in 22 0 -
-sev 19088 whiff none none -1 0 x43231315 x415bee5f
+sev 18398 whiff none none -1 0 x432433a8 x415bee5f
 in 1 xbe99999a -
+ev 18419 footstep 1 x3fa00001 x43260ee4 12 63
 in 1 0 Ss
-stick 19097 0 0 0 0
+sev 18420 whiff none none -1 0 x43247027 x415bee5f
+stick 18420 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 19110 0 0 0 0
+stick 18433 0 0 0 0
 in 12 0 -
-sev 19120 whiff none none -1 0 x43234f94 x415bee5f
 in 1 0 Ss
-stick 19123 0 0 0 0
+stick 18446 0 0 0 0
 in 28 0 -
-sev 19144 whiff none none -1 0 x43238f95 x415bee5f
+sev 18457 whiff none none -1 0 x4324a5ec x415bee5f
 in 1 xbe99999a -
 in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-ev 19164 footstep 0 x3fa00001 x4325274e 12 63
-in 1 0 Ss
-stick 19165 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19178 0 0 0 0
-in 12 0 -
-sev 19179 whiff none none -1 0 x4323be56 x415bee5f
-in 1 0 Ss
-stick 19191 0 0 0 0
-in 28 0 -
-sev 19192 whiff none none -1 0 x4323fe57 x415bee5f
-sev 19216 whiff none none -1 0 x43243e58 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 19221 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19234 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19247 0 0 0 0
-in 28 0 -
-sev 19253 whiff none none -1 0 x4324709b x415bee5f
-sev 19272 whiff none none -1 0 x4324b09c x415bee5f
-in 1 xbe99999a -
-in 1 0 R
+sev 18476 whiff none none -1 0 x4324e26b x415bee5f
 in 10 0 -
 in 1 -1 Jj
+ev 18487 took_off 0 x4186dc57 x43268051 12 -1
 in 9 -1 j
 in 1 -1 jSs
-stick 19298 0 0 0 0
+stick 18497 0 0 0 0
 in 29 -1 j
 in 10 -1 -
-sev 19328 whiff none none -1 0 x4324d4e5 x415bee5f
+sev 18531 whiff none none -1 0 x432406bc x41671de6
 in 1 xbe99999a -
-ev 19338 footstep 1 x404ed4c8 x432601a7 12 63
 in 1 0 Ss
-stick 19339 0 0 0 0
+stick 18538 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 19352 0 0 0 0
+stick 18551 0 0 0 0
 in 12 0 -
-sev 19354 whiff none none -1 0 x43249f22 x415bee5f
+sev 18553 whiff none none -1 0 x432376d0 x4154838e
+ev 18561 landed 0 18 x4325131d 12 63
 in 1 0 Ss
-stick 19365 0 0 0 0
+stick 18564 0 0 0 0
 in 28 0 -
-sev 19378 whiff none none -1 0 x4324df23 x415bee5f
+sev 18566 whiff none none -1 0 x4323433a x41481316
+sev 18585 whiff none none -1 0 x4323aafc x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18594 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18607 0 0 0 0
+in 12 0 -
+sev 18609 whiff none none -1 0 x4323e77b x415bee5f
+in 1 0 Ss
+stick 18620 0 0 0 0
+in 28 0 -
+sev 18633 whiff none none -1 0 x4324277c x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18650 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18663 0 0 0 0
+in 12 0 -
+sev 18670 whiff none none -1 0 x432459bf x415bee5f
+in 1 0 Ss
+stick 18676 0 0 0 0
+in 28 0 -
+sev 18689 whiff none none -1 0 x432499c0 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18706 0 0 0 0
+in 12 0 -
+sev 18713 whiff none none -1 0 x4324d9c1 x415bee5f
+in 1 0 Ss
+stick 18719 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18732 0 0 0 0
+in 28 0 -
+sev 18750 whiff none none -1 0 x43250f86 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18762 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18775 0 0 0 0
+in 12 0 -
+sev 18777 whiff none none -1 0 x43254c05 x415bee5f
+in 1 0 Ss
+stick 18788 0 0 0 0
+in 28 0 -
+sev 18801 whiff none none -1 0 x43258c06 x415bee5f
+in 1 -1 Jj
+ev 18817 took_off 0 x4186dc57 x432729ec 12 -1
+in 31 -1 j
+in 1 0 djSs
+stick 18849 0 0 0 0
+in 7 0 dj
+ev 18854 took_off 3 x41439141 x432552ad x41662cc8 -1
+in 4 0 d
+in 24 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18886 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 18899 0 0 0 0
+in 12 0 -
+sev 18901 whiff none none -1 0 x4323710c x417870c3
+in 1 0 Ss
+stick 18912 0 0 0 0
+in 28 0 -
+sev 18920 whiff none none -1 0 x4323710c x41624005
+sev 18939 whiff none none -1 0 x4323710c x41430cd7
+ev 18940 landed 0 18 x43251648 12 63
 in 1 xbe99999a -
 in 1 0 R
+in 34 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 18978 0 0 0 0
+in 22 0 -
+ev 18982 took_off 3 4 x43253bc0 12 -1
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19002 0 0 0 0
+in 12 0 -
+ev 19004 landed 0 x409b7489 x43257c27 12 63
+in 1 0 Ss
+stick 19015 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19028 0 0 0 0
+in 28 0 -
+sev 19034 whiff none none -1 0 x43241406 x415bee5f
+sev 19053 whiff none none -1 0 x43245407 x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 34 0 -
+in 1 1 Jj
+in 9 1 j
+ev 19094 took_off 0 x4186dc57 x432621a1 12 -1
+in 1 1 jSs
+stick 19103 0 0 0 0
+in 29 1 j
+sev 19118 whiff none none -1 0 x4328e528 x4166a0d1
+in 10 1 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19144 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19157 0 0 0 0
+in 12 0 -
+sev 19159 whiff none none -1 0 x4326ec11 x41504ec6
+ev 19165 landed 0 18 x43289510 12 63
+in 1 0 Ss
+stick 19170 0 0 0 0
+in 28 0 -
+sev 19178 whiff none none -1 0 x4326c52d x41481316
+sev 19197 whiff none none -1 0 x43272cef x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19200 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19213 0 0 0 0
+in 12 0 -
+sev 19216 whiff none none -1 0 x4327696e x415bee5f
+in 1 0 Ss
+stick 19226 0 0 0 0
+in 28 0 -
+sev 19240 whiff none none -1 0 x4327696e x415bee5f
+in 1 0 Jj
+ev 19255 took_off 0 x4186dc57 x43290754 12 -1
+in 5 0 j
+in 1 0 jSsUu
+stick 19261 0 0 0 0
+in 7 0 ju
+in 26 0 j
+sev 19270 whiff none none -1 0 x43273771 x416356c6
 in 10 0 -
-in 1 -1 Jj
-in 9 -1 j
-in 1 -1 jSs
-stick 19416 0 0 0 0
-in 29 -1 j
-sev 19444 whiff none none -1 0 x4324f410 x415bee5f
-in 10 -1 -
-in 1 xbe99999a -
-ev 19456 footstep 0 x404ed4c8 x43261405 12 63
+in 1 x3e99999a -
 in 1 0 Ss
-stick 19457 0 0 0 0
+stick 19306 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 19470 0 0 0 0
+stick 19319 0 0 0 0
 in 12 0 -
-sev 19472 whiff none none -1 0 x4324b180 x415bee5f
+sev 19321 whiff none none -1 0 x432ab33b x41453a06
+ev 19323 landed 0 18 x43290dff 12 63
 in 1 0 Ss
-stick 19483 0 0 0 0
+stick 19332 0 0 0 0
 in 28 0 -
-sev 19502 whiff none none -1 0 x4324f181 x415bee5f
-in 1 xbe99999a -
+sev 19340 whiff none none -1 0 x432a7620 x415bee5f
+sev 19359 whiff none none -1 0 x432a361f x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 18 0 -
+in 1 x3e99999a -
 in 1 0 Ss
-stick 19513 0 0 0 0
+stick 19382 0 0 0 0
+in 118 0 -
+sev 19409 whiff none none -1 0 x432a1d72 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 19502 0 0 0 0
 in 12 0 -
+sev 19511 whiff none none -1 0 x432a3a8a x415bee5f
 in 1 0 Ss
-stick 19526 0 0 0 0
+stick 19515 0 0 0 0
 in 12 0 -
-sev 19533 whiff none none -1 0 x432523c4 x415bee5f
+sev 19524 whiff none none -1 0 x432a3d19 x415bee5f
 in 1 0 Ss
-stick 19539 0 0 0 0
+stick 19528 0 0 0 0
 in 28 0 -
-sev 19546 whiff none none -1 0 x432523c4 x415bee5f
+sev 19550 whiff none none -1 0 x4329fd18 x415bee5f
+in 1 1 Jj
+ev 19557 took_off 0 x4186dc57 x43285f32 12 -1
+in 9 1 j
+in 1 1 jSs
+stick 19567 0 0 0 0
+in 29 1 j
+sev 19582 whiff none none -1 0 x432b2f86 x416798c0
+in 10 1 -
+in 1 x3e99999a -
+in 1 0 R
+in 34 0 -
+ev 19630 landed 0 18 x432af1cb 12 63
 in 1 -1 -
 in 1 0 A
+ev 19644 dashed 0 18 x432aef20 12 63
 in 10 0 -
-sev 19572 whiff none none -1 0 x43256043 x415bee5f
-ev 19578 dashed 0 18 x4326fe29 12 63
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19656 0 0 0 0
+in 12 0 -
+ev 19658 dash_ended 0 x40c4aaab x4328af26 12 63
+in 1 0 Ss
+stick 19669 0 0 0 0
+in 12 0 -
+sev 19674 whiff none none -1 0 x43273d84 x415bee5f
+in 1 0 Ss
+stick 19682 0 0 0 0
+in 28 0 -
+sev 19693 whiff none none -1 0 x43277d85 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19712 0 0 0 0
+in 12 0 -
+sev 19719 whiff none none -1 0 x4327bd86 x415bee5f
+in 1 0 Ss
+stick 19725 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19738 0 0 0 0
+in 28 0 -
+sev 19756 whiff none none -1 0 x4327f34b x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+ev 19768 footstep 0 x3ec9cd3e x43298daf 12 63
+stick 19768 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+sev 19781 whiff none none -1 0 x43282fca x415bee5f
+stick 19781 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19794 0 0 0 0
+in 28 0 -
+sev 19811 whiff none none -1 0 x43286fcb x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19836 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19849 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19862 0 0 0 0
+in 28 0 -
+sev 19877 whiff none none -1 0 x4328d544 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 19892 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 19905 0 0 0 0
+in 12 0 -
+sev 19907 whiff none none -1 0 x432911c3 x415bee5f
+in 1 0 Ss
+stick 19918 0 0 0 0
+in 28 0 -
+sev 19933 whiff none none -1 0 x432951c4 x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 18 0 -
 in 1 xbe99999a -
 in 1 0 R
 in 26 0 -
-ev 19592 dash_ended 0 6 x4324be2f 12 63
-in 1 xbe99999a -
-in 1 0 R
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 19621 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19634 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19647 0 0 0 0
-in 28 0 -
-sev 19664 whiff none none -1 0 x4323b0f5 x415bee5f
 in 1 -1 Jj
-ev 19676 took_off 0 x4186dc57 x43254edb 12 -1
-in 9 -1 j
-in 1 -1 jSs
-stick 19686 0 0 0 0
-in 29 -1 j
-sev 19707 whiff none none -1 0 x43227e87 x416798c0
-in 10 -1 -
+in 31 -1 j
+ev 20002 took_off 3 4 x432b4a0b 12 -1
+ev 20022 landed 0 x409b7489 x432b8a72 12 63
+in 1 0 djSs
+stick 20027 0 0 0 0
+in 7 0 dj
+in 4 0 d
+in 16 0 -
+sev 20052 whiff none none -1 0 x432a01f9 x415bee5f
 in 1 xbe99999a -
-in 1 0 Ss
-stick 19727 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19740 0 0 0 0
-in 12 0 -
-sev 19742 whiff none none -1 0 x43216eaf x4154838e
-ev 19750 landed 0 18 x43230afc 12 63
-in 1 0 Ss
-stick 19753 0 0 0 0
-in 28 0 -
-sev 19761 whiff none none -1 0 x43213b19 x41481316
-sev 19774 whiff none none -1 0 x4321a2db x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 19783 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19796 0 0 0 0
-in 12 0 -
-sev 19798 whiff none none -1 0 x4321df5a x415bee5f
-in 1 0 Ss
-stick 19809 0 0 0 0
-in 28 0 -
-sev 19816 whiff none none -1 0 x43221f5b x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 19839 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19852 0 0 0 0
-in 12 0 -
-sev 19854 whiff none none -1 0 x4322519e x415bee5f
-in 1 0 Ss
-stick 19865 0 0 0 0
-in 28 0 -
-sev 19873 whiff none none -1 0 x4322919f x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 19895 0 0 0 0
-in 12 0 -
-sev 19899 whiff none none -1 0 x4322ce1e x415bee5f
-in 1 0 Ss
-stick 19908 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19921 0 0 0 0
-in 28 0 -
-sev 19936 whiff none none -1 0 x432303e3 x415bee5f
-in 1 xbe99999a -
-in 1 0 Ss
-stick 19951 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-sev 19964 whiff none none -1 0 x43234062 x415bee5f
-stick 19964 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 19977 0 0 0 0
-in 28 0 -
-sev 19988 whiff none none -1 0 x43238063 x415bee5f
-in 1 xbe99999a -
-ev 20006 footstep 1 x3fa00001 x43251b9e 12 63
-in 1 0 Ss
-stick 20007 0 0 0 0
-in 22 0 -
-sev 20025 whiff none none -1 0 x4323b2a6 x415bee5f
-in 1 -1 -
-in 1 0 A
-ev 20031 dashed 0 18 x43254de1 12 63
-in 10 0 -
-in 1 xbe99999a -
-in 1 0 Ss
-stick 20043 0 0 0 0
-in 12 0 -
-ev 20045 dash_ended 0 6 x43230de7 12 63
 in 1 0 Ss
 stick 20056 0 0 0 0
 in 12 0 -
-sev 20061 whiff none none -1 0 x4321a6ca x415bee5f
 in 1 0 Ss
 stick 20069 0 0 0 0
-in 36 0 -
-sev 20087 whiff none none -1 0 x4321e6cb x415bee5f
+in 12 0 -
+sev 20071 whiff none none -1 0 x432a01f9 x415bee5f
+in 1 0 Ss
+stick 20082 0 0 0 0
+in 28 0 -
+sev 20097 whiff none none -1 0 x432a01f9 x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20124 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20137 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20150 0 0 0 0
+in 28 0 -
+sev 20161 whiff none none -1 0 x432a01f9 x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+sev 20180 whiff none none -1 0 x432a0122 x415bee5f
+in 10 0 -
+in 1 -1 Jj
+ev 20191 took_off 0 x4186dc57 x432b9f08 12 -1
+in 9 -1 j
+in 1 -1 jSs
+stick 20201 0 0 0 0
+in 29 -1 j
+in 10 -1 -
+sev 20235 whiff none none -1 0 x43292573 x41671de6
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20242 0 0 0 0
+in 12 0 -
+sev 20251 whiff none none -1 0 x43289587 x4154838e
+in 1 0 Ss
+stick 20255 0 0 0 0
+in 12 0 -
+ev 20259 landed 0 18 x432a31d4 12 63
+in 1 0 Ss
+stick 20268 0 0 0 0
+in 28 0 -
+sev 20270 whiff none none -1 0 x432861f1 x41481316
+sev 20289 whiff none none -1 0 x4328c9b3 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20298 0 0 0 0
+in 12 0 -
+sev 20309 whiff none none -1 0 x432909b4 x415bee5f
+in 1 0 Ss
+stick 20311 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20324 0 0 0 0
+in 28 0 -
+sev 20327 whiff none none -1 0 x432949b5 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20354 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20367 0 0 0 0
+in 12 0 -
+sev 20369 whiff none none -1 0 x43297bf8 x415bee5f
+in 1 0 Ss
+stick 20380 0 0 0 0
+in 28 0 -
+sev 20388 whiff none none -1 0 x4329bbf9 x415bee5f
 in 1 -1 -
 in 1 0 A
-ev 20107 dashed 0 18 x43238206 12 63
 in 10 0 -
-in 1 1 Jj
-in 9 1 j
-ev 20121 dash_ended 0 6 x4321420c 12 63
-ev 20122 took_off 0 x4186dc57 x4321420c 12 -1
-in 1 1 jSs
-stick 20128 0 0 0 0
-in 29 1 j
-sev 20137 whiff none none -1 0 x4323909c x416356c6
-in 10 1 -
-in 1 x3e99999a -
-in 1 0 R
-in 10 0 -
-in 1 x3e99999a -
-in 1 0 R
-in 26 0 -
-ev 20191 landed 0 18 x432352e1 12 63
-in 1 1 Jj
-in 21 1 j
-ev 20219 took_off 3 4 x43231fab 12 -1
-in 1 1 Jj
-in 29 1 j
-ev 20243 landed 0 x409b7489 x4322df44 12 63
-in 18 1 -
-ev 20269 footstep 0 x40c32222 x43236221 12 63
-in 1 xbe99999a -
-ev 20278 turn_skid 0 x40c2999a x4323ca0a 12 63
-in 1 0 Ss
-stick 20279 0 0 0 0
-in 12 0 -
-in 1 0 Ss
-stick 20292 0 0 0 0
-in 12 0 -
-sev 20294 whiff none none -1 0 x43226d99 x415bee5f
-in 1 0 Ss
-stick 20305 0 0 0 0
-in 28 0 -
-sev 20313 whiff none none -1 0 x4322ad9a x415bee5f
-in 1 -1 Jj
-ev 20334 took_off 0 x4186dc57 x4324651a 12 -1
-in 17 -1 j
-sev 20339 whiff none none -1 0 x4322a1f9 x416812f6
-in 1 -1 jSs
-stick 20352 0 0 0 0
-in 21 -1 j
-in 10 -1 -
-sev 20376 whiff none none -1 0 x43210c36 x4168104f
+sev 20414 whiff none none -1 0 x4329f878 x415bee5f
+ev 20416 dashed 0 18 x432b965e 12 63
 in 1 xbe99999a -
 in 1 0 R
 in 10 0 -
-in 1 0 Jj
-in 11 0 j
-ev 20405 landed 0 18 x4321fe59 12 63
-in 1 0 jSsUu
-stick 20408 0 0 0 0
-in 7 0 ju
-in 20 0 j
-sev 20434 whiff none none -1 0 x43206073 x415bee5f
-in 10 0 -
-in 1 x3e99999a -
+ev 20430 dash_ended 0 6 x43295664 12 63
+ev 20432 footstep 1 x3fc9fc3c x43294c21 12 63
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20434 0 0 0 0
+in 12 0 -
 in 1 0 Ss
 stick 20447 0 0 0 0
 in 12 0 -
 in 1 0 Ss
 stick 20460 0 0 0 0
-in 12 0 -
-sev 20462 whiff none none -1 0 x432369fc x415bee5f
-in 1 0 Ss
-stick 20473 0 0 0 0
 in 28 0 -
-sev 20475 whiff none none -1 0 x432329fb x415bee5f
-sev 20501 whiff none none -1 0 x4322e9fa x415bee5f
-in 1 x3e99999a -
+sev 20472 whiff none none -1 0 x432815f4 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20490 0 0 0 0
+in 12 0 -
 in 1 0 Ss
 stick 20503 0 0 0 0
 in 12 0 -
+sev 20505 whiff none none -1 0 x43285273 x415bee5f
 in 1 0 Ss
 stick 20516 0 0 0 0
+in 28 0 -
+sev 20531 whiff none none -1 0 x43289274 x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20558 0 0 0 0
 in 12 0 -
 in 1 0 Ss
-stick 20529 0 0 0 0
+stick 20571 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20584 0 0 0 0
 in 28 0 -
-sev 20536 whiff none none -1 0 x4322b7b7 x415bee5f
+sev 20597 whiff none none -1 0 x4328f7ed x415bee5f
+in 1 xbe99999a -
+in 1 0 R
+sev 20614 whiff none none -1 0 x4329346c x415bee5f
+in 10 0 -
+in 1 -1 Jj
+ev 20625 took_off 0 x4186dc57 x432ad252 12 -1
+in 17 -1 j
+in 1 -1 jSs
+stick 20643 0 0 0 0
+in 21 -1 j
+in 10 -1 -
+sev 20669 whiff none none -1 0 x432858bd x41671de6
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20676 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20689 0 0 0 0
+in 12 0 -
+sev 20691 whiff none none -1 0 x4327c8d1 x4154838e
+ev 20699 landed 0 18 x4329651e 12 63
+in 1 0 Ss
+stick 20702 0 0 0 0
+in 28 0 -
+sev 20704 whiff none none -1 0 x4327953b x41481316
+sev 20723 whiff none none -1 0 x4327fcfd x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20732 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20745 0 0 0 0
+in 12 0 -
+sev 20747 whiff none none -1 0 x4328397c x415bee5f
+in 1 0 Ss
+stick 20758 0 0 0 0
+in 28 0 -
+sev 20771 whiff none none -1 0 x4328797d x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 20788 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20801 0 0 0 0
+in 12 0 -
+sev 20808 whiff none none -1 0 x4328abc0 x415bee5f
+in 1 0 Ss
+stick 20814 0 0 0 0
+in 28 0 -
+sev 20827 whiff none none -1 0 x4328ebc1 x415bee5f
+in 1 -1 Jj
+in 17 -1 j
+ev 20845 took_off 0 x4186dc57 x432a9674 12 -1
+sev 20851 whiff none none -1 0 x4328d354 x4169dfc0
+in 1 -1 jSs
+stick 20861 0 0 0 0
+in 21 -1 j
+in 10 -1 -
+sev 20888 whiff none none -1 0 x43273d91 x41673d9e
+in 1 x3e99999a -
+in 1 0 Ss
+stick 20894 0 0 0 0
+in 22 0 -
+sev 20909 whiff none none -1 0 x432a126d x4152a1f8
+ev 20916 landed 0 18 x4328696e 12 63
+in 1 x3e99999a -
+in 1 0 Ss
+stick 20918 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 20931 0 0 0 0
+in 12 0 -
+sev 20933 whiff none none -1 0 x4329d511 x415bee5f
+in 1 0 Ss
+stick 20944 0 0 0 0
+in 28 0 -
+sev 20952 whiff none none -1 0 x43299510 x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 20974 0 0 0 0
+in 12 0 -
+sev 20976 whiff none none -1 0 x43295891 x415bee5f
+in 1 0 Ss
+stick 20987 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21000 0 0 0 0
+in 28 0 -
+sev 21013 whiff none none -1 0 x432922cc x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 21030 0 0 0 0
+in 22 0 -
+sev 21032 whiff none none -1 0 x4328e64d x415bee5f
+in 1 x3e99999a -
+in 1 0 Ss
+stick 21054 0 0 0 0
+in 12 0 -
+sev 21056 whiff none none -1 0 x4328a9ce x415bee5f
+in 1 0 Ss
+stick 21067 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21080 0 0 0 0
+in 28 0 -
+sev 21099 whiff none none -1 0 x43287409 x415bee5f
+in 1 xbe99999a -
+ev 21109 footstep 0 x3fa00001 x4326d378 12 63
+in 1 0 SsUu
+stick 21110 0 0 0 0
+in 7 0 u
+sev 21112 whiff none none -1 0 x43287087 x415bee5f
+in 15 0 -
+sev 21125 whiff none none -1 0 x43287087 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21134 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21147 0 0 0 0
+in 12 0 -
+sev 21149 whiff none none -1 0 x432566fe x415bee5f
+in 1 0 Ss
+stick 21160 0 0 0 0
+in 28 0 -
+sev 21168 whiff none none -1 0 x4325a6ff x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21190 0 0 0 0
+in 12 0 -
+sev 21192 whiff none none -1 0 x4325e37e x415bee5f
+in 1 0 Ss
+stick 21203 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21216 0 0 0 0
+in 28 0 -
+sev 21229 whiff none none -1 0 x43261943 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21246 0 0 0 0
+in 22 0 -
+sev 21248 whiff none none -1 0 x432655c2 x415bee5f
+in 1 0 Jj
+ev 21269 took_off 0 x4186dc57 x432826dc 12 -1
+in 11 0 j
+sev 21272 whiff none none -1 0 x432695c3 x41644842
+in 1 0 jSsUu
+stick 21281 0 0 0 0
+in 7 0 ju
+in 20 0 j
+in 10 0 -
+sev 21309 whiff none none -1 0 x43268e6d x416858c6
+in 1 -1 -
+in 1 0 A
+ev 21320 dashed 1 18 x432830fe x4160599e -1
+in 10 0 -
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21332 0 0 0 0
+in 12 0 -
+ev 21334 dash_ended 0 x40c4cccd x4325f104 x4160599e -1
+in 1 0 Ss
+stick 21345 0 0 0 0
+in 12 0 -
+sev 21350 whiff none none -1 0 x4323ed40 x415cbb12
+in 1 0 Ss
+stick 21358 0 0 0 0
+in 28 0 -
+sev 21369 whiff none none -1 0 x4323d12c x41440dda
+ev 21370 landed 0 18 x43257668 12 63
+in 1 xbe99999a -
+in 1 0 Ss
+sev 21388 whiff none none -1 0 x43240ac5 x415bee5f
+stick 21388 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21401 0 0 0 0
+in 12 0 -
+sev 21407 whiff none none -1 0 x43244ac6 x415bee5f
+in 1 0 Ss
+stick 21414 0 0 0 0
+in 28 0 -
+sev 21431 whiff none none -1 0 x43248ac7 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21444 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21457 0 0 0 0
+in 12 0 -
+sev 21462 whiff none none -1 0 x4324bd0a x415bee5f
+in 1 0 Ss
+stick 21470 0 0 0 0
+in 28 0 -
+sev 21481 whiff none none -1 0 x4324bd0a x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21500 0 0 0 0
+in 12 0 -
+sev 21507 whiff none none -1 0 x4324fd0b x415bee5f
+in 1 0 Ss
+stick 21513 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21526 0 0 0 0
+in 28 0 -
+sev 21544 whiff none none -1 0 x432532d0 x415bee5f
+in 1 xbe99999a -
+in 1 0 Ss
+stick 21556 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21569 0 0 0 0
+in 12 0 -
+sev 21571 whiff none none -1 0 x43256f4f x415bee5f
+in 1 0 Ss
+stick 21582 0 0 0 0
+in 28 0 -
+sev 21599 whiff none none -1 0 x4325af50 x415bee5f
 in 1 x3e99999a -
 in 1 0 R
-sev 20559 whiff none none -1 0 x4322bb39 x415bee5f
 in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 21624 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21637 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21650 0 0 0 0
+in 28 0 -
+sev 21665 whiff none none -1 0 x432885a3 x415bee5f
+in 1 x3e99999a -
+ev 21679 footstep 1 x3fa00001 x4326ea68 12 63
+in 1 0 Ss
+stick 21680 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21693 0 0 0 0
+in 12 0 -
+sev 21695 whiff none none -1 0 x43284924 x415bee5f
+in 1 0 Ss
+stick 21706 0 0 0 0
+in 28 0 -
+sev 21721 whiff none none -1 0 x43280923 x415bee5f
+in 1 x3e99999a -
+in 1 0 R
+in 10 0 -
+in 1 x3e99999a -
+in 1 0 Ss
+stick 21748 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21761 0 0 0 0
+in 12 0 -
+in 1 0 Ss
+stick 21774 0 0 0 0
+in 28 0 -
+sev 21787 whiff none none -1 0 x4327a3aa x415bee5f
 in 1 1 Jj
-ev 20570 took_off 0 x4186dc57 x43211d53 12 -1
+ev 21803 took_off 0 x4186dc57 x4325d290 12 -1
 in 9 1 j
+sev 21804 whiff none none -1 0 x43277c16 x41603c10
 in 1 1 jSs
-stick 20580 0 0 0 0
+stick 21813 0 0 0 0
 in 29 1 j
-sev 20602 whiff none none -1 0 x4323bff5 x416e5de7
-in 40 1 -
-ev 20632 landed 0 18 x43237018 12 63
-ev 20642 footstep 1 6 x4323f01a 12 63
+sev 21822 whiff none none -1 0 x43289617 x416798c0
+in 10 1 -
+in 1 -1 Jj
+ev 21853 took_off 4 x415cbd76 x43284fd6 x415b2538 -1
+in 13 -1 j
+in 1 -1 Jj
+in 29 -1 j
+in 36 -1 -
+ev 21915 landed 0 18 x43251535 12 63
+ev 21925 footstep 0 x40c4cccd x432491ff 12 63
 in 4 0 -
-mark 20654 mark 4a1a4d560cac037b
+mark 21937 mark 98585bba01208920
 in 1 1 Jj
-ev 20654 took_off 0 x4186dc57 x4324553a 12 -1
+ev 21937 took_off 0 x4186dc57 x43242a37 12 -1
 in 37 1 j
 in 1 1 Jj
-ev 20692 took_off 4 x415cbd76 x43263a7b x41662cc8 -1
+ev 21975 took_off 4 x415cbd76 x43261b52 x41662cc8 -1
 in 9 1 j
 in 1 1 jA
-ev 20702 dashed 1 18 x4326ba7d x41750d5b -1
+ev 21985 dashed 1 18 x43269e88 x41750d5b -1
 in 19 1 j
-ev 20716 dash_ended 0 6 x4328fa77 x41750d5b -1
+ev 21999 dash_ended 0 x40c4cccd x4328de82 x41750d5b -1
 in 12 1 -
 in 18 0 -
-ev 20749 landed 0 18 x432a4634 12 63
+ev 22032 landed 0 18 x432a34d1 12 63
 in 1 0 Jj
-ev 20752 took_off 0 x4186dc57 x432a46ba 12 -1
+ev 22035 took_off 0 x4186dc57 x432a3588 12 -1
 in 19 0 j
 in 20 1 j
 in 20 1 -
 in 7 0 -
-ev 20814 landed 0 18 x432c509f 12 63
+ev 22097 landed 0 18 x432c441b 12 63
 in 1 1 Jj
-ev 20819 took_off 0 x4186dc57 x432c59ce 12 -1
+ev 22102 took_off 0 x4186dc57 x432c4d5a 12 -1
 in 3 1 j
 in 46 1 -
-ev 20832 mantled 0 0 x432c999a x41533333 60
-ev 20850 mantle_ended 0 0 x432ce021 x41533333 60
-ev 20861 footstep 0 6 x432d5467 x41533333 60
+ev 22115 mantled 0 0 x432c999a x41533333 60
+ev 22133 mantle_ended 0 0 x432ce021 x41533333 60
+ev 22144 footstep 1 x40c03fbd x432d5485 x41533333 60
 in 4 0 -
 in 6 x3e99999a -
 in 4 0 -
 in 1 0 Ss
-stick 20883 0 0 0 0
+stick 22166 0 0 0 0
 in 29 0 -
-sev 20887 contact port flame_gives 40 0 175 x41766666
-sev 20887 kindle port none 40 0 175 x41766666
-mark 20913 mark 31fdb1f35b0c368f
-mark 20913 end 31fdb1f35b0c368f
-end 20913 31fdb1f35b0c368f
+sev 22170 contact port flame_gives 40 0 175 x41766666
+sev 22170 kindle port none 40 0 175 x41766666
+mark 22196 mark 5a51007011d05dfc
+mark 22196 end 5a51007011d05dfc
+end 22196 5a51007011d05dfc

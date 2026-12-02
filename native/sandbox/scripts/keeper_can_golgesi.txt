@@ -25,6 +25,7 @@ run 1 X
 run 13 -
 run 1 X
 run 30 -
-expect keeper_health < 480
+# (the balance designer's chapter check, 2026-12-02: its health 600, was 480)
+expect keeper_health < 600
 expect flames == 5
 mark punished

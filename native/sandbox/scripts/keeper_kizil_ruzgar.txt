@@ -23,6 +23,7 @@ run 20 j
 run 1 UXj
 run 40 j
 run 30 -
-expect keeper_health < 105
+# (the balance designer's chapter check, 2026-12-02: its health 140, was 105)
+expect keeper_health < 140
 expect keeper_stage != waiting
 mark upslash
