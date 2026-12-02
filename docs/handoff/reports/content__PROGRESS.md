@@ -368,7 +368,7 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   scratch folder survived. The second reach.py run had finished: III 152 / 152 (its three "needs it" proofs: the bell
   wheel, the swinging bell, the small bells' pogo chain), I 146 / 147 (a lamp's waypoint off the loft's edge), II 154 /
   155 (the warm air's ride to the east gallery, conservatively). The six other dungeon proofs hold.
-- **01:50** The three dungeons reach-proved: **I 147 / 147, II 155 / 155, III 152 / 152**, with eight new "needs it"
+- **≈ 01:47** The three dungeons reach-proved: **I 147 / 147, II 155 / 155, III 152 / 152**, with eight new "needs it"
   proofs (I: the great movement, the work lamps' pogo chain; II: the warm air, the winch wheel, the sandbags' pogo chain;
   III: the bell wheel, the swinging bell, the small bells' pogo chain; reach.py's proofs can take the bulbs away now).
   Fixes on the way: I's floor ran under its benches (pieces no one could stand on: split round them); I's loft was a
@@ -376,7 +376,7 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   and of the gallery (the column now tops at 8.4 m, the gallery 6 m, the east crown over all of it). **reach.py fault
   found**: a flight from an open floor was judged by its path *without* the column (it met nothing, so it was never
   flown): near a column every flight is flown now (a unit test holds it).
-- **02:00** **The street skeleton of I - III broken** (they shared all six skeleton points; the check now holds every
+- **≈ 01:50** **The street skeleton of I - III broken** (they shared all six skeleton points; the check now holds every
   pair): **II** - the tunnel at the valley's mouth, the steps up at once, the cave balconies, down to the dovecote square
   and the stone door (the plate at 61), Hidir's square *before* the gully (the townsperson at 74), the chimneys, the
   balloon room, then the church *first* (the keeper at 132) and the rock after it, the last chimney climbed from its east
@@ -386,7 +386,7 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   share at most two of the six points (I/II: the townsperson's and the house's x; II/IV: the first rise and the
   townsperson; I/III, I/IV, IV/V one; the rest none). reach.py II 153 / 153, III 152 / 152. The bot's chapter gate
   removed (every chapter rides a lift on a line). Probes written; the records next.
-- **02:15** Records re-made on the final probes (the bot played each from the start lamp through its dungeon and bell to
+- **01:56** Records re-made on the final probes (the bot played each from the start lamp through its dungeon and bell to
   the summit lamp on the first try): **I `f0aec0be1b0e640f`** (14924 steps, 124.4 s, no death), **II `42db39833827db33`**
   (19278 steps, 160.7 s, two deaths, both in Kizil Ruzgar's fight: the old record had one), **III `ac0a40b76fa32f3c`**
   (17344 steps, 144.5 s, no death); pinned in the Makefile and `test_chapters.cpp`. Drafts looked at and fixed where
@@ -398,3 +398,26 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   `test_chapters.cpp`, `test_play.cpp`), the summit gate's height (II's chimney tops at 10 m), the arena floor check's
   wrong floor (the workshop's floor now lies under the loft). gcc20: chapters 15 / 190, play 20 / 179 pass.
   `make -C native/demo test JOBS=2` started (five configurations).
+- **02:04** II's final order (≈ 01:52: Hidir's square before the gully, the steps right after the tunnel) leaves every pair
+  of the five chapters sharing **at most one** skeleton point (I/II the house, I/III the end, I/IV the house, II/IV the
+  townsperson, IV/V the end; the rest none). The levels' Python suite: 102 tests OK (the step-3 tests: each dungeon its
+  own room and shape, its machine and pogo chain proved needed, the column over an open floor). The report written:
+  `content__stage2b.md`.
+- **02:07** **All five configurations green** with step 3 (gcc17, gcc20, clang17, clang20, asan; the levels' suite 102
+  OK): the five records replay byte for byte in each (I `f0aec0be1b0e640f`, II `42db39833827db33`, III `ac0a40b76fa32f3c`,
+  IV `f5e97f5a8a5e494f`, V `31fdb1f35b0c368f`). **Stage 2b done** (IV and V, then step 3 complete). Scratch deleted,
+  `make -C native/demo clean`.
+
+## Requests to the integration (stage 2b)
+
+Stage 2a's still open: the echo-struck gong, help verbs for the slam and the echo, the view drawing cracked floors and
+niches. New:
+
+1. **The slow parry and the platforms**: IV's hour gate is a door that opens for good once she owns Ağır Çekim; the
+   slow does not reach the clock city's moving parts (it slows foes, projectiles and the keeper only). A gate that answers
+   the slow (a wheel it slows enough to pass) would make IV's act 3 its own; it needs the slow to reach platforms.
+2. **The view should draw an arc platform's rod** (IV's pendulum, III's swinging bell): the platform is drawn, its rod is
+   not.
+3. **Teach verbs** for the slow parry and the seal.
+4. **A hazard under a warm column** (II's burner grate is decoration until the bot and the help handle it).
+5. `probe_combat_lab.json` still has one curly apostrophe (engineer B's file).
