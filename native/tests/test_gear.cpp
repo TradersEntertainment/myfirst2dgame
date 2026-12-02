@@ -867,6 +867,43 @@ ST_TEST(gear_8_4_other_members_kept) {
     ST_EXPECT_EQ(static_cast<std::int32_t>(root2.size()), static_cast<std::int32_t>(root.size()));
 }
 
+ST_TEST(gear_8_4_a_write_without_the_gear_keeps_it) {
+    // the repair after the integration's review (finding 3): the shell wrote its progress text (SaveFeelProgress: the
+    // chapter, the masks, the times) before it had read the gear, and the file lost the owner's gear. Written through
+    // gear_progress_keep, the file's gear stays, exactly as it was; the new text's own members win.
+    const std::string on_disk = gear_progress_text("{\"last_chapter\": 2, \"completed_mask\": 1}", gear_test::rich_gear());
+    const std::string fresh = "{\n  \"last_chapter\": 3,\n  \"completed_mask\": 3,\n  \"memories_mask\": 0,\n  \"finale_seen\": 0,\n"
+                              "  \"best_sec\": [0.0, 0.0, 0.0, 0.0, 0.0]\n}\n";
+    const std::string kept = gear_progress_keep(fresh, on_disk);
+    Gear back;
+    std::vector<std::string> log;
+    ST_EXPECT(gear_from_progress_text(kept, back, log));
+    ST_EXPECT(gear_equal(back, gear_test::rich_gear()));
+    json::Value root;
+    json::ParseError err;
+    ST_EXPECT(json::parse(kept, root, err));
+    ST_EXPECT_NEAR(root.find("last_chapter")->as_double(0.0), 3.0, 1e-9);
+    ST_EXPECT_NEAR(root.find("completed_mask")->as_double(0.0), 3.0, 1e-9);
+    ST_EXPECT_STR(root.member(0).key, "last_chapter");
+    ST_EXPECT_STR(root.member(root.size() - 1).key, "gear");
+    ST_EXPECT_EQ(kept.find("\"gear\""), kept.rfind("\"gear\""));
+    // a text that keeps its own gear, a broken text, an old file without a gear (or broken, or none): as it is
+    const std::string own = gear_progress_text(fresh, Gear{});
+    ST_EXPECT_STR(gear_progress_keep(own, on_disk), own);
+    ST_EXPECT_STR(gear_progress_keep("{ broken", on_disk), "{ broken");
+    ST_EXPECT_STR(gear_progress_keep(fresh, "{\"last_chapter\": 1}"), fresh);
+    ST_EXPECT_STR(gear_progress_keep(fresh, "{\"gear\": 5}"), fresh);
+    ST_EXPECT_STR(gear_progress_keep(fresh, "{ broken"), fresh);
+    ST_EXPECT_STR(gear_progress_keep(fresh, ""), fresh);
+    // written again by the gear's own writer afterwards: one gear, the new one
+    Gear more = gear_test::rich_gear();
+    more.wallet.sparks = 3;
+    const std::string again = gear_progress_text(kept, more);
+    ST_EXPECT(gear_from_progress_text(again, back, log));
+    ST_EXPECT_EQ(back.wallet.sparks, 3);
+    ST_EXPECT_EQ(again.find("\"gear\""), again.rfind("\"gear\""));
+}
+
 ST_TEST(gear_8_4_broken_file_is_a_fresh_start) {
     const char* broken[] = {"", "   \n", "{", "[1, 2]", "\"text\"", "{\"last_chapter\": 2}", "{\"gear\": 5}",
                             "{\"gear\": [1]}", "\xEF\xBB\xBF{\"gear\":", "{\"gear\": {}} trailing"};

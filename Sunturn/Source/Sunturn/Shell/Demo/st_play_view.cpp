@@ -382,7 +382,7 @@ struct StandinBox {
     float lx, ly, lz, hx, hy, hz;
 };
 
-constexpr std::array<StandinBox, 24> standin_boxes = {{
+constexpr std::array<StandinBox, 26> standin_boxes = {{
     {"pk_foe_moth_body", -0.18f, -0.08f, -0.05f, 0.20f, 0.08f, 0.05f},
     {"pk_foe_moth_wing_l", -0.14f, -0.01f, 0.0f, 0.12f, 0.01f, 0.34f},
     {"pk_foe_moth_wing_r", -0.14f, -0.01f, -0.34f, 0.12f, 0.01f, 0.0f},
@@ -399,6 +399,10 @@ constexpr std::array<StandinBox, 24> standin_boxes = {{
     {"pk_prop_arena_gate", -0.60f, 0.0f, -0.125f, 0.60f, 4.50f, 0.125f},
     {"pk_prop_ground_lamp", -0.17f, 0.0f, -0.17f, 0.17f, 0.79f, 0.17f},
     {"pk_prop_crate", -0.385f, 0.0f, -0.385f, 0.385f, 0.76f, 0.385f},
+    // the repair after the integration's review (the content pass's request): a niche's breakable and a cracked floor's
+    // slab at their kinds' sizes in combat.json (niche 1.0 x 1.2, cracked floor 2.0 x 0.3), until generated pieces exist
+    {"pk_prop_niche", -0.50f, 0.0f, -0.30f, 0.50f, 1.20f, 0.30f},
+    {"pk_prop_cracked_slab", -1.00f, 0.0f, -1.00f, 1.00f, 0.30f, 1.00f},
     {"pk_prop_weight_plate", -0.60f, 0.0f, -0.60f, 0.60f, 0.08f, 0.60f},
     {"pk_prop_plate_door", -0.155f, 0.0f, -0.62f, 0.155f, 2.99f, 0.62f},
     {"pk_prop_pogo_bulb", -0.11f, -1.43f, -0.10f, 0.11f, 0.0f, 0.10f},
@@ -410,6 +414,16 @@ constexpr std::array<StandinBox, 24> standin_boxes = {{
 }};
 
 }  // namespace view_detail
+
+std::string_view play_breakable_asset(st::BreakableKind kind) {
+    switch (kind) {
+        case st::BreakableKind::Niche: return "pk_prop_niche";
+        case st::BreakableKind::CrackedFloor: return "pk_prop_cracked_slab";
+        case st::BreakableKind::Crate:
+        case st::BreakableKind::Count: break;
+    }
+    return "pk_prop_crate";
+}
 
 bool play_part_box(const st::CombatData& d, std::string_view asset, st::Vec3& lo, st::Vec3& hi) {
     for (const view_detail::StandinBox& b : view_detail::standin_boxes) {
@@ -755,6 +769,9 @@ constexpr std::array<HelpText, play_verb_count> help_texts = {{
     {"Q", "kabu\xC4\x9Fu g\xC3\xB6nder", "send the shell"},
     {"E", "konu\xC5\x9F", "talk"},
     {"U", "at\xC3\xB6lye", "the forge"},
+    // the dungeons' abilities (the content pass's request, the repair after the review): shown only while she owns them
+    {"S + Bo\xC5\x9Fluk (havada)", "g\xC3\xBCne\xC5\x9F \xC3\xA7" "ak\xC4\xB1lmas\xC4\xB1", "sun slam"},
+    {"Sol t\xC4\xB1k x3", "yank\xC4\xB1 kesmesi", "echo cut"},
 }};
 
 // The moment's lines, most urgent first, at most four, one a verb: 1. the strike when a foe is near (or the keeper's
@@ -773,6 +790,9 @@ void help_strip(const LabPlay& play, const st::BodyMotion& body, const st::Comba
         for (std::int32_t i = 0; i < hud.help_count; ++i) {
             if (hud.help[idx(i)].verb == verb) return;   // one line a verb
         }
+        // an ability's verb only while she owns it (a chapter teaches the slam or the echo where act 3 asks for it)
+        if (verb == PlayVerb::Slam && !st::gear_has_ability(play.gear(), st::AbilityId::SunSlam)) return;
+        if (verb == PlayVerb::Echo && !st::gear_has_ability(play.gear(), st::AbilityId::EchoCut)) return;
         float alpha = 1.0f;
         const std::uint32_t learned = play.verb_learned_at(verb);
         if (learned > 0u) {
@@ -1008,24 +1028,36 @@ void build_view(const FeelLab& lab, PlayView& v) {
                    7.0f * sv.fade * twinkle);
         }
     }
-    // ---- props: crates, pogo bulbs, plates, doors and bridges, platforms, ground lamps ----
+    // ---- props: crates, niches and cracked floors (until broken), pogo bulbs, plates, doors and bridges, platforms, ground
+    // lamps ----
     for (std::int32_t i = 0; i < w.breakable_count; ++i) {
         const st::Breakable& b = w.breakables[idx(i)];
-        if (!b.used || b.kind != st::BreakableKind::Crate || b.broken) continue;
+        if (!b.used || b.broken) continue;
         const float cx = 0.5f * (b.box.lo.x + b.box.hi.x);
         if (!o.inside(cx)) {
             ++v.culled;
             continue;
         }
+        // the repair after the integration's review (the content pass's request): a niche's breakable is drawn as a crate
+        // is (a prop fitted to its box, flashing when hit) and a cracked floor as its slab, each its kind's prop or the
+        // piece its data names ("asset"; its stand-in box then the kind's)
         PlayPart p;
         p.id = 700 + i;
-        p.asset = "pk_prop_crate";
+        const std::string_view own = play_breakable_asset(b.kind);
+        const bool named = b.layout_index >= 0 && static_cast<std::size_t>(b.layout_index) < w.layout.breakables.size() &&
+                           !w.layout.breakables[idx(b.layout_index)].asset.empty();
+        p.asset = named ? std::string_view(w.layout.breakables[idx(b.layout_index)].asset) : own;
+        p.standin = named ? own : std::string_view();
         p.role = PlayPartRole::Prop;
         p.owner = i;
         p.pos = st::Vec3{cx, b.box.lo.y, plane_z};
-        const float sx = (b.box.hi.x - b.box.lo.x) / 0.77f;
-        const float sy = (b.box.hi.y - b.box.lo.y) / 0.76f;
-        p.scale = st::Vec3{sx, sy, sx};
+        st::Vec3 lo;
+        st::Vec3 hi;
+        play_part_box(d, own, lo, hi);
+        const float sx = (b.box.hi.x - b.box.lo.x) / st::max_of(0.01f, b.kind == st::BreakableKind::Crate ? 0.77f : hi.x - lo.x);
+        const float sy = (b.box.hi.y - b.box.lo.y) / st::max_of(0.01f, b.kind == st::BreakableKind::Crate ? 0.76f : hi.y - lo.y);
+        // a crate and a niche's piece keep their depth to their width; a slab of floor keeps its own depth
+        p.scale = st::Vec3{sx, sy, b.kind == st::BreakableKind::CrackedFloor ? 1.0f : sx};
         p.flash = st::clamp01(static_cast<float>(b.flash_left) / 3.0f);
         o.part(p);
     }

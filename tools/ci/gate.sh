@@ -63,6 +63,11 @@ if [ "$MODE" = head ]; then
         ':(exclude)pipeline/_explore' ':(exclude)Sunturn/SourceAssets/audio' | tar -x -C "$TREE"; then
     echo "gate: git archive of HEAD failed"; exit 2
   fi
+  # The audio catalogue alone (the sounds stay out, about 120 MB): uht_lint's retired-sound check reads it; without it that
+  # check cannot run (an error since the repair after the integration's review, item 14) and its self-test case is missed.
+  if ! git -C "$REPO" archive HEAD -- Sunturn/SourceAssets/audio/audio_manifest.json | tar -x -C "$TREE"; then
+    echo "gate: git archive of HEAD's audio catalogue (Sunturn/SourceAssets/audio/audio_manifest.json) failed"; exit 2
+  fi
   # tree-wt reads the working tree's build inputs; with --plant it reads a scratch copy of them instead
   WT="$REPO"
   if [ "$PLANT" = 1 ]; then

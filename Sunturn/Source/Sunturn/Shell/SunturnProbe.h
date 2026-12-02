@@ -175,6 +175,10 @@ public:
 	FString GetDemoReplayMarkName(int32 Mark) const;
 	// Logs the summary line ("replay finished: ... RESULT OK|FAILED"); true when everything matched.
 	bool FinishDemoReplay();
+	// A replay was asked for on the command line (-SunturnDemoReplay; the director says so before the first Load): in this
+	// run the owner's progress file is neither written nor read for the gear (8.4), from the first load on (the repair after
+	// the integration's review: the first load's write came before the record was read and erased his gear).
+	void SetReplayRequested(bool bRequested) { bReplayRequested = bRequested; }
 
 	// ---- the feel lab strip (probe_feel.json, "demo": "feel_lab"; SunturnProbeDemo.cpp) ----
 	// The same replay calls above play a feel lab record ("sunturn_feel_replay 1") when the lab runs.
@@ -210,7 +214,13 @@ public:
 	bool GetFeelReplayNextInput(stdemo::LabInput& Out) const;
 	// Writes the owner's session record now (the director calls it in EndPlay, so a quit keeps the
 	// last seconds and a session shorter than 10 s still leaves its file). Does nothing in a replay.
-	void FlushFeelSession() { SaveFeelSession(); }
+	// The repair after the integration's review (finding 9): also saves a change of her gear not saved yet (the gear is
+	// saved at most every 2 s, a quit keeps the last change).
+	void FlushFeelSession()
+	{
+		SaveFeelSession();
+		FlushFeelGear();
+	}
 	// Body stage 2: the director could not pose her mesh (SunturnBody::Spawn gave nothing, or the mesh has no pelvis or
 	// none of the lab's bones): the lab takes her body off (pass O's measures) and the next frame draws the capsule
 	// figure again, as with her asset missing. Does nothing while the lab wears no body.
@@ -258,7 +268,7 @@ private:
 	void NoteFeelReplayMarks();
 	void BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunturnUiCmd>& Ui) const;
 	void LoadFeelProgress();
-	void SaveFeelProgress() const;
+	void SaveFeelProgress();
 	void TriggerChapterFade(const FString& TargetStem);
 	bool SampleFeelGroundY(float X, float& OutY) const;
 	void UpdateFeelLokum(float Dt, const FSunturnInput& Input);
@@ -315,7 +325,16 @@ private:
 	void BuildFeelCombatCurtain(TArray<FSunturnUiCmd>& Ui) const;  // ruling 34: her light out, the chapter kept
 	void BuildFeelPauseHelp(TArray<FSunturnUiCmd>& Ui) const;      // ruling 22: every verb's keys on the pause screen
 	void SaveFeelGear();                             // the gear's section of Saved/SunturnProgress.json (never in a replay)
-	bool WriteFeelProgressText(const FString& Text) const;   // the progress file through a temp file and a rename
+	// The repair after the integration's review (findings 3, 9, 11, 13): the gear is read once a session beside the progress,
+	// before anything can write the file (never in a replay run); nothing is written in a replay run or after a test rig
+	// was loaded; a gear change is saved at most every 2 s (at once at a lamp, the forge, the bell, a charm, a keeper, the
+	// chapter's end) and at a quit; a failed write waits longer each time; every write is logged in non-shipping builds.
+	void LoadFeelGearOnce(FSunturnDiagnostics& Diag);
+	bool CanWriteFeelProgress() const;
+	void FlushFeelGear();                            // a gear change not saved yet: now (a quit, the chapter's end)
+	bool ReadFeelProgressText(std::string& Out) const;   // the file, or its .tmp when a crash left only that
+	bool WriteFeelProgressText(const FString& Text, const TCHAR* Why);   // the progress file through a temp file and a rename
+	const FString& CombatAssetName(std::string_view Asset);   // one FString per asset id the view emits (no per-frame copy)
 	bool IsFeelForgeHere() const;                    // U (or Tab) opens the forge's page where she stands
 	bool IsFeelChapterDone() const;                  // ruling 16: a combat chapter's tower lamp after its keeper; else every lamp
 
@@ -611,14 +630,23 @@ private:
 	stdemo::PlayView FeelPlayView;       // this frame's view of the fight (parts, glows, lights, the HUD's numbers)
 	st::Gear FeelGear;                   // what she owns: the progress file's "gear" (8.4), kept across chapters
 	bool bFeelGearLoaded = false;        // read once a session (a broken or missing file: a fresh start, one log line)
-	uint64 FeelGearSavedDigest = 0;      // st::gear_digest of what the file holds (a change is saved at once)
+	uint64 FeelGearSavedDigest = 0;      // st::gear_digest of what the file holds
+	uint64 FeelGearDigest = 0;           // st::gear_digest of FeelGear (the lab's gear, copied when it changes)
+	float FeelGearSaveAt = 0.0f;         // a pending change waits for this time (TimeSeconds; at most one save every 2 s)
+	float FeelGearRetryAt = 0.0f;        // after a failed write: no new try before this time ...
+	float FeelGearRetryDelay = 0.0f;     // ... which doubles from 5 s to at most 60 s (0: the last write worked)
+	bool bReplayRequested = false;       // -SunturnDemoReplay was given: this run writes nothing to the progress file
+	bool bFeelTestRig = false;           // a test rig was loaded this session (probe "test_rig": true): no progress write
 	TSet<FString> FeelCombatMeshes;      // the combat asset ids gen_manifest.json lists (decided in PlaceFeelCombat)
 	TSet<FString> FeelStandinLogged;     // the missing ones already named in the log as stand-ins
-	bool bFeelCombatMeshesKnown = false;
+	std::vector<std::string> FeelCombatNameKeys;   // the asset ids the view has emitted (CombatAssetName) ...
+	TArray<FString> FeelCombatNames;                // ... and their FStrings, the same order (cleared at each placement)
 	bool bFeelBackRequest = false;       // the pause screen's "Son fenere don" (the next lab step's back / hands press)
 	bool bFeelForgeRequest = false;      // Tab where U opens the forge (the next lab step's forge press)
 	stdemo::PlayLokumPose FeelLokumPoseBefore = stdemo::PlayLokumPose::Hidden;   // his sounds come from his pose's changes
 	int32 FeelCombatDroppedLogged = 0;   // view.dropped already logged (never a silent cap)
-	int32 FeelCombatBellCycle = 0;       // the struck bells' round robin (Lokum's bell, lower)
 	float FeelSparkSoundCooldown = 0.0f; // gathered sparks: one soft pickup at most every 0.12 s
+	// ---- the repair after the integration's review (finding 5): a region's own look (the memory dungeon's) ----
+	std::vector<stdemo::LabRegionLook> FeelRegionLooks;   // Data/region_looks.json (F5 reads it again)
+	TArray<FString> FeelCardAssets;      // the street's backdrop cards' asset ids (hidden while a region's look says so)
 };

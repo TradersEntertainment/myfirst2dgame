@@ -440,6 +440,14 @@ struct LabLook {
     float key_elevation_deg = 30.0f;        // [2, 89]
     bool has_key_azimuth_deg = false;
     float key_azimuth_deg = 0.0f;           // [-180, 180]
+    // The repair after the integration's review (finding 5): what a region's own look also says (region_looks.json, the
+    // memory dungeon's: design 10), and the street's "look" may say too.
+    bool has_sun = false;
+    bool sun = true;                        // false: no sun (no light, no disc; set below the horizon, no twilight floor)
+    bool has_sky_luminance = false;
+    float sky_luminance = 1.0f;             // the visible sky's brightness (the atmosphere's luminance factor), [0, 100]
+    bool has_cards = false;
+    bool cards = true;                      // false: the street's backdrop cards are hidden (the shell's statics)
     bool any() const;
 };
 
@@ -461,15 +469,48 @@ struct LabSkyFields {
     LabLookRgb moon_color;
     float moon_elevation_deg = 0.0f;
     st::Vec3 moon_dir{0.0f, 1.0f, 0.0f};   // unit, toward the moon (scene space: +X right, +Y up, +Z into the screen)
+    // the repair after the integration's review (finding 5): the sun and the visible sky
+    float sun_lux = 0.0f;
+    float sun_disc_scale = 1.0f;
+    float sun_elevation_deg = 0.0f;
+    st::Vec3 sun_dir{0.0f, 1.0f, 0.0f};    // unit, toward the sun
+    float sky_luminance = 1.0f;             // the atmosphere's luminance factor (r = g = b)
 };
+
+// A sun set off by a look ("sun": false) stands this far below the horizon: the sky rig's twilight floor is 0 at
+// -16 degrees and below (SunturnSkyRig.cpp), so no light comes from it (the elevation KF1 gives its sun).
+constexpr float lab_look_sun_off_elevation_deg = -21.0f;
+
+// A region's own look (the repair after the integration's review, finding 5; design 10: the memory dungeon's dark gold,
+// clockwork light): Content/Sunturn/Data/region_looks.json {"format": 1, "looks": {"<name>": {LabLook's fields}}}, named
+// by a region's "look" ("memory"). The street's look is the probe's "look" (or the hour's sky); a region whose look has
+// no entry keeps it. Presentation only: no digest reads it.
+struct LabRegionLook {
+    std::string name;
+    LabLook look;
+};
+constexpr std::string_view lab_street_look = "street";   // a region's "look" that is the street's own
+constexpr std::int32_t lab_region_look_ease_steps = 72;   // the ease into a region's own look and back (the door): 0.6 s
 
 // probe_feel.json "look". has_backdrop false: the look is empty (and, if the file has one, one message says it
 // is ignored). Not an object: empty, one message. A field of the wrong type is left out (one message each); an
 // unknown field is named (one message, ignored); out-of-range values are clamped and ALL of them are named in
 // ONE message ("look: clamped key_lux 25 -> 20, ..."). Returns true when a look was read.
 bool read_probe_feel_look(const st::json::Value& root, bool has_backdrop, LabLook& look, std::vector<std::string>& messages);
+// region_looks.json's text. Every look is read as the probe's "look" is (the same fields, ranges and messages, each
+// message naming "region_looks.<name>"); a broken file, a "format" other than 1 or "looks" not an object: no looks, one
+// message. Returns the number of looks read.
+std::int32_t read_region_looks(std::string_view text, std::vector<LabRegionLook>& out, std::vector<std::string>& messages);
+// The look of that name (nullptr: none, or an empty name).
+const LabLook* find_region_look(const std::vector<LabRegionLook>& looks, std::string_view name);
+// The street's sky eased toward a region's own (t 0 = a, 1 = b): every number and colour in a straight line, the moon's
+// direction along the arc between; the sun's direction and elevation, which the rig's twilight floor reads, are a's
+// until t reaches one half and b's from then on (its light and disc fade with t), so no twilight lights up mid-way.
+LabSkyFields blend_lab_sky(const LabSkyFields& a, const LabSkyFields& b, float t);
 // Applies the look to the hour's sky (absent fields untouched). The key: lux and colour replace the moon's;
 // an elevation or an azimuth rebuilds the moon's direction (the other angle kept from the hour's direction).
+// "sun": false sets the sun's lux and disc to 0 and stands it lab_look_sun_off_elevation_deg below the horizon (its
+// azimuth kept); "sky_luminance" replaces the atmosphere's luminance factor. "cards" is the shell's (its statics).
 void apply_lab_look(const LabLook& look, LabSkyFields& sky);
 // The lab's words take the cream ink whenever the sky is dark: a picture behind the strip, the goal's end,
 // or the sky's hour outside the probe's day (sunset 18:00 .. sunrise 06:00 on its arc).
@@ -1052,6 +1093,16 @@ public:
     const BodyPose& body_pose() const { return body_pose_; }        // of the last step (world, scene space)
     const std::vector<std::string>& body_bone_names() const { return body_names_; }
     const LabCameraView& camera() const { return camera_; }
+    // The region's own look (the repair after the integration's review, finding 5; design 10): the "look" of her region
+    // when it is not the street's ("memory": a memory dungeon) and how far the frame has eased into it: 0 the street's ..
+    // 1 its own (smoothstepped), lab_region_look_ease_steps each way at its door, snapped at a start. region_look() keeps
+    // the name while the frame eases back out; region_look_on(): her region's own look is the target now (the shell
+    // hides the street's backdrop cards then: the camera cuts at a door). Presentation only (no digest reads it).
+    const std::string& region_look() const { return region_look_; }
+    float region_look_weight() const {
+        return st::smoothstep(0.0f, 1.0f, static_cast<float>(region_look_steps_) / static_cast<float>(lab_region_look_ease_steps));
+    }
+    bool region_look_on() const { return region_look_on_; }
     const LabMeasures& measures() const { return measures_; }
     std::uint32_t steps() const { return steps_; }
     st::Vec2 start_position() const { return start_; }   // where this run began (E returns here)
@@ -1170,6 +1221,8 @@ private:
     void count_goal();
     // frozen: a hit-stop step: the follow holds (only the kick and shake move it, A8.2).
     void step_camera(bool snap, bool frozen = false);
+    // The region's own look (the repair, finding 5): start snaps it to her region's; otherwise it eases (frozen holds).
+    void step_region_look(bool start, bool frozen);
     // The camera's x clamp: the strip's, or in a combat chapter the region she is in (presentation only).
     float camera_lo() const { return strip_.combat ? play_.camera_x_lo(strip_.camera_x_lo) : strip_.camera_x_lo; }
     float camera_hi() const { return strip_.combat ? play_.camera_x_hi(strip_.camera_x_hi) : strip_.camera_x_hi; }
@@ -1263,6 +1316,9 @@ private:
     float arena_mix_ = 0.0f;               // engineer C: the arena camera (ruling 20), 0 the street's .. 1 the arena's
     float arena_lo_ = 0.0f;                // ... and the arena it frames (kept while it eases back)
     float arena_hi_ = 0.0f;
+    std::string region_look_;              // the repair (finding 5): her region's own look, kept while the frame eases out
+    std::int32_t region_look_steps_ = 0;   // ... 0 the street's .. lab_region_look_ease_steps its own (steps each way)
+    bool region_look_on_ = false;          // ... her region's own look is the target now
     // the fight's step in place of the body / strike / breath block of FeelLab::step (held: a screen or the forge's
     // page holds it; frozen: a hit-stop step). returned: she was placed (a door, the last lamp, her wake)
     void step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned);

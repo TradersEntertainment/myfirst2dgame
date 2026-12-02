@@ -156,15 +156,17 @@ struct PlayGeometryDef {
 
 // Her verbs as the help strip teaches them (the director's ruling, 2026-12-01: one line a verb, only what the moment
 // teaches; st_play_view.h PlayHelpLine). Move A / D, Jump Space, Strike the left click, Dash Shift, Parry the right
-// click (the cap), Focus F held, Wave R, Lokum Q (his shell), Talk E, Forge U.
-enum class PlayVerb : std::uint8_t { Move, Jump, Strike, Dash, Parry, Focus, Wave, Lokum, Talk, Forge, Count };
+// click (the cap), Focus F held, Wave R, Lokum Q (his shell), Talk E, Forge U; the dungeons' abilities (the content
+// pass's request, the repair after the review): Slam S + Space in the air (Gunes Cakilmasi, II), Echo the combo's
+// finisher (Yanki Kesmesi, III) - their lines show only while she owns the ability.
+enum class PlayVerb : std::uint8_t { Move, Jump, Strike, Dash, Parry, Focus, Wave, Lokum, Talk, Forge, Slam, Echo, Count };
 constexpr std::size_t play_verb_count = static_cast<std::size_t>(PlayVerb::Count);
 std::string_view play_verb_key(PlayVerb v);                     // "move", "jump", ... (the probe's "teach" rows)
 bool play_verb_from_key(std::string_view key, PlayVerb& out);
 // Uses after which a verb counts as learned (its help line fades out over a second, then stays away): walking counts
 // a use a second; a strike, a dash, a jump, the wave, Q, E, U a use a press that acted; a parry a blow met; focus one
-// begun. [arch] presentation numbers (no rule reads them).
-constexpr std::array<std::int32_t, play_verb_count> play_verb_learn_uses = {3, 3, 4, 3, 2, 2, 2, 3, 2, 2};
+// begun; a slam one begun, an echo one sent. [arch] presentation numbers (no rule reads them).
+constexpr std::array<std::int32_t, play_verb_count> play_verb_learn_uses = {3, 3, 4, 3, 2, 2, 2, 3, 2, 2, 2, 2};
 
 // Where the chapter teaches a verb (combat "teach": [{"verb": "dash", "x": [x0, x1]}]): its help line shows while her
 // feet are inside x0 - x1 and she has not learned it. Presentation only: not hashed (records never depend on it).
@@ -189,6 +191,9 @@ struct PlayChapter {
     std::vector<st::ArenaDef> arenas;     // the keeper's ("arena") and a guardian's ("guardian"): one per region
     std::vector<st::LokumPlate> plates;
     std::vector<st::LokumButton> buttons;
+    // combat.buttons[] with "echo": true (the content pass's request: Kyoto's gong): pressed for good by her echo
+    // (Yanki Kesmesi) overlapping its box, never by Lokum's shell; a door or bridge names it as any button
+    std::vector<st::LokumButton> echo_buttons;
     std::vector<PlayGeometryDef> geometry;
     std::vector<PlayRegion> regions;      // none: one region over the whole strip
     std::string tower_lamp;               // the chapter's end lamp (16): lit after the keeper, the chapter ends
@@ -286,6 +291,8 @@ struct PlayStepReport {
                                                   // gives nothing)
     std::int32_t charm_found = -1;                // a charm (CharmId) found in a breakable broken this step (a hidden
                                                   // niche, 8.3): the gear owns it from now on (the shell's words, the save)
+    std::int32_t echo_struck = -1;                // an echo button (PlayChapter::echo_buttons index) her echo struck this
+                                                  // step: pressed for good (the shell's sound)
 };
 
 // The geometry as it stands (presentation and tests): one row per changing segment.
@@ -375,6 +382,7 @@ public:
     const st::CombatOut& out() const { return out_; }               // the last world step's
     const st::LokumState& lokum() const { return lokum_; }
     const st::LokumWorld& lokum_world() const { return lokum_world_; }
+    const std::vector<st::LokumButton>& echo_buttons() const { return echo_buttons_; }   // her echo's (Kyoto's gong)
     const st::LokumOut& lokum_out() const { return lokum_out_; }
     bool lokum_on() const { return lokum_on_; }
     const st::ForgePage& forge() const { return forge_; }
@@ -438,6 +446,7 @@ private:
     bool lokum_on_ = false;
     st::LokumState lokum_;
     st::LokumWorld lokum_world_;
+    std::vector<st::LokumButton> echo_buttons_;   // the chapter's echo buttons (pressed by her echo, never by his shell)
     st::LokumOut lokum_out_;
     st::ForgePage forge_;
     std::vector<PlayGeometry> geometry_;

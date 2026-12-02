@@ -1761,6 +1761,22 @@ const RgbField rgb_fields[] = {
     {"key_color", &LabLook::has_key_color, &LabLook::key_color, 0.0f, 4.0f},
 };
 
+// the repair after the integration's review (finding 5): a region's own look also says these (the street's may too)
+const NumField more_num_fields[] = {
+    {"sky_luminance", &LabLook::has_sky_luminance, &LabLook::sky_luminance, 0.0f, 100.0f},
+};
+
+struct BoolField {
+    const char* key;
+    bool LabLook::*has;
+    bool LabLook::*value;
+};
+
+const BoolField bool_fields[] = {
+    {"sun", &LabLook::has_sun, &LabLook::sun},
+    {"cards", &LabLook::has_cards, &LabLook::cards},
+};
+
 constexpr float deg_to_rad = 3.14159265f / 180.0f;
 constexpr float lab_day_from_hour = 6.0f;   // the probe sky's arc: sunrise 06:00 ...
 constexpr float lab_day_to_hour = 18.0f;    // ... sunset 18:00 (SunturnProbeSky.cpp)
@@ -1774,10 +1790,94 @@ float clamp_note(float x, float lo, float hi, const std::string& name, std::stri
     return c;
 }
 
+// One look object's fields (the probe's "look", a region's own): `where` starts every message ("look", "region_looks.memory").
+void read_look_object(const st::json::Value& v, const std::string& where, LabLook& look, std::vector<std::string>& messages) {
+    std::string clamped;
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        const st::json::Member& m = v.member(i);
+        if (m.key == "about") {
+            continue;
+        }
+        bool known = false;
+        auto try_number = [&](const NumField& f) {
+            if (known || m.key != f.key) {
+                return;
+            }
+            known = true;
+            if (!m.value.is_number()) {
+                messages.push_back(where + ": " + m.key + ": not a number (ignored)");
+                return;
+            }
+            look.*(f.value) = clamp_note(m.value.as_float(0.0f), f.lo, f.hi, m.key, clamped);
+            look.*(f.has) = true;
+        };
+        for (const NumField& f : num_fields) {
+            try_number(f);
+        }
+        for (const NumField& f : more_num_fields) {
+            try_number(f);
+        }
+        for (const RgbField& f : rgb_fields) {
+            if (known || m.key != f.key) {
+                continue;
+            }
+            known = true;
+            const st::json::Value& a = m.value;
+            if (!a.is_array() || a.size() != 3 || !a.at(0).is_number() || !a.at(1).is_number() || !a.at(2).is_number()) {
+                messages.push_back(where + ": " + m.key + ": not a colour [r, g, b] (ignored)");
+                break;
+            }
+            LabLookRgb c;
+            c.r = clamp_note(a.at(0).as_float(0.0f), f.lo, f.hi, m.key + "[0]", clamped);
+            c.g = clamp_note(a.at(1).as_float(0.0f), f.lo, f.hi, m.key + "[1]", clamped);
+            c.b = clamp_note(a.at(2).as_float(0.0f), f.lo, f.hi, m.key + "[2]", clamped);
+            look.*(f.value) = c;
+            look.*(f.has) = true;
+            break;
+        }
+        for (const BoolField& f : bool_fields) {
+            if (known || m.key != f.key) {
+                continue;
+            }
+            known = true;
+            if (!m.value.is_bool()) {
+                messages.push_back(where + ": " + m.key + ": not true or false (ignored)");
+                break;
+            }
+            look.*(f.value) = m.value.as_bool(true);
+            look.*(f.has) = true;
+            break;
+        }
+        if (!known) {
+            messages.push_back(where + ": unknown field \"" + m.key + "\" (ignored)");
+        }
+    }
+    if (!clamped.empty()) {
+        messages.push_back(where + ": clamped " + clamped);
+    }
+}
+
+st::Vec3 lerp3(st::Vec3 a, st::Vec3 b, float t) {
+    return st::Vec3{a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t};
+}
+
+LabLookRgb lerp_rgb(LabLookRgb a, LabLookRgb b, float t) {
+    LabLookRgb c;
+    c.r = a.r + (b.r - a.r) * t;
+    c.g = a.g + (b.g - a.g) * t;
+    c.b = a.b + (b.b - a.b) * t;
+    return c;
+}
+
 }  // namespace lab_look_detail
 
 bool LabLook::any() const {
     for (const lab_look_detail::NumField& f : lab_look_detail::num_fields) {
+        if (this->*(f.has)) {
+            return true;
+        }
+    }
+    for (const lab_look_detail::NumField& f : lab_look_detail::more_num_fields) {
         if (this->*(f.has)) {
             return true;
         }
@@ -1787,11 +1887,15 @@ bool LabLook::any() const {
             return true;
         }
     }
+    for (const lab_look_detail::BoolField& f : lab_look_detail::bool_fields) {
+        if (this->*(f.has)) {
+            return true;
+        }
+    }
     return false;
 }
 
 bool read_probe_feel_look(const st::json::Value& root, bool has_backdrop, LabLook& look, std::vector<std::string>& messages) {
-    using namespace lab_look_detail;
     look = LabLook();
     const st::json::Value* v = root.is_object() ? root.find("look") : nullptr;
     if (v == nullptr) {
@@ -1805,56 +1909,108 @@ bool read_probe_feel_look(const st::json::Value& root, bool has_backdrop, LabLoo
         messages.push_back("look: not an object (ignored)");
         return false;
     }
-    std::string clamped;
-    for (std::size_t i = 0; i < v->size(); ++i) {
-        const st::json::Member& m = v->member(i);
-        if (m.key == "about") {
+    lab_look_detail::read_look_object(*v, "look", look, messages);
+    return true;
+}
+
+std::int32_t read_region_looks(std::string_view text, std::vector<LabRegionLook>& out, std::vector<std::string>& messages) {
+    out.clear();
+    st::json::Value root;
+    st::json::ParseError err;
+    if (!st::json::parse(text, root, err)) {
+        messages.push_back("region_looks.json: " + err.format("region_looks.json"));
+        return 0;
+    }
+    if (!root.is_object()) {
+        messages.push_back("region_looks.json: not an object (no region looks)");
+        return 0;
+    }
+    const st::json::Value* format = root.find("format");
+    if (format == nullptr || !format->is_number() || format->as_float(0.0f) != 1.0f) {
+        messages.push_back("region_looks.json: \"format\" must be 1 (no region looks)");
+        return 0;
+    }
+    const st::json::Value* looks = root.find("looks");
+    if (looks == nullptr || !looks->is_object()) {
+        messages.push_back("region_looks.json: \"looks\" must be an object {\"<name>\": {...}} (no region looks)");
+        return 0;
+    }
+    for (std::size_t i = 0; i < root.size(); ++i) {
+        const std::string& key = root.member(i).key;
+        if (key != "format" && key != "about" && key != "looks") {
+            messages.push_back("region_looks.json: unknown field \"" + key + "\" (ignored)");
+        }
+    }
+    for (std::size_t i = 0; i < looks->size(); ++i) {
+        const st::json::Member& m = looks->member(i);
+        if (!m.value.is_object()) {
+            messages.push_back("region_looks." + m.key + ": not an object (ignored)");
             continue;
         }
-        bool known = false;
-        for (const NumField& f : num_fields) {
-            if (m.key != f.key) {
-                continue;
-            }
-            known = true;
-            if (!m.value.is_number()) {
-                messages.push_back("look: " + m.key + ": not a number (ignored)");
-                break;
-            }
-            look.*(f.value) = clamp_note(m.value.as_float(0.0f), f.lo, f.hi, m.key, clamped);
-            look.*(f.has) = true;
-            break;
-        }
-        for (const RgbField& f : rgb_fields) {
-            if (known || m.key != f.key) {
-                continue;
-            }
-            known = true;
-            const st::json::Value& a = m.value;
-            if (!a.is_array() || a.size() != 3 || !a.at(0).is_number() || !a.at(1).is_number() || !a.at(2).is_number()) {
-                messages.push_back("look: " + m.key + ": not a colour [r, g, b] (ignored)");
-                break;
-            }
-            LabLookRgb c;
-            c.r = clamp_note(a.at(0).as_float(0.0f), f.lo, f.hi, m.key + "[0]", clamped);
-            c.g = clamp_note(a.at(1).as_float(0.0f), f.lo, f.hi, m.key + "[1]", clamped);
-            c.b = clamp_note(a.at(2).as_float(0.0f), f.lo, f.hi, m.key + "[2]", clamped);
-            look.*(f.value) = c;
-            look.*(f.has) = true;
-            break;
-        }
-        if (!known) {
-            messages.push_back("look: unknown field \"" + m.key + "\" (ignored)");
+        LabRegionLook r;
+        r.name = m.key;
+        lab_look_detail::read_look_object(m.value, "region_looks." + m.key, r.look, messages);
+        out.push_back(r);
+    }
+    return static_cast<std::int32_t>(out.size());
+}
+
+const LabLook* find_region_look(const std::vector<LabRegionLook>& looks, std::string_view name) {
+    if (name.empty()) {
+        return nullptr;
+    }
+    for (const LabRegionLook& r : looks) {
+        if (r.name == name) {
+            return &r.look;
         }
     }
-    if (!clamped.empty()) {
-        messages.push_back("look: clamped " + clamped);
-    }
-    return true;
+    return nullptr;
+}
+
+LabSkyFields blend_lab_sky(const LabSkyFields& a, const LabSkyFields& b, float t) {
+    using lab_look_detail::lerp_rgb;
+    const float k = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    LabSkyFields s;
+    s.fog_density = st::lerp(a.fog_density, b.fog_density, k);
+    s.fog_color = lerp_rgb(a.fog_color, b.fog_color, k);
+    s.sky_light_intensity = st::lerp(a.sky_light_intensity, b.sky_light_intensity, k);
+    s.sky_light_tint = lerp_rgb(a.sky_light_tint, b.sky_light_tint, k);
+    s.exposure_bias_ev = st::lerp(a.exposure_bias_ev, b.exposure_bias_ev, k);
+    s.grade_temperature_k = st::lerp(a.grade_temperature_k, b.grade_temperature_k, k);
+    s.grade_tint = st::lerp(a.grade_tint, b.grade_tint, k);
+    s.grade_saturation = st::lerp(a.grade_saturation, b.grade_saturation, k);
+    s.grade_contrast = st::lerp(a.grade_contrast, b.grade_contrast, k);
+    s.grade_gain = lerp_rgb(a.grade_gain, b.grade_gain, k);
+    s.grade_shadow_tint = lerp_rgb(a.grade_shadow_tint, b.grade_shadow_tint, k);
+    s.grade_highlight_tint = lerp_rgb(a.grade_highlight_tint, b.grade_highlight_tint, k);
+    s.moon_lux = st::lerp(a.moon_lux, b.moon_lux, k);
+    s.moon_color = lerp_rgb(a.moon_color, b.moon_color, k);
+    s.moon_elevation_deg = st::lerp(a.moon_elevation_deg, b.moon_elevation_deg, k);
+    const st::Vec3 m = lab_look_detail::lerp3(a.moon_dir, b.moon_dir, k);
+    const float ml = std::sqrt(m.x * m.x + m.y * m.y + m.z * m.z);
+    s.moon_dir = ml > 1e-4f ? st::Vec3{m.x / ml, m.y / ml, m.z / ml} : (k < 0.5f ? a.moon_dir : b.moon_dir);
+    s.sun_lux = st::lerp(a.sun_lux, b.sun_lux, k);
+    s.sun_disc_scale = st::lerp(a.sun_disc_scale, b.sun_disc_scale, k);
+    s.sun_elevation_deg = k < 0.5f ? a.sun_elevation_deg : b.sun_elevation_deg;
+    s.sun_dir = k < 0.5f ? a.sun_dir : b.sun_dir;
+    s.sky_luminance = st::lerp(a.sky_luminance, b.sky_luminance, k);
+    return s;
 }
 
 void apply_lab_look(const LabLook& l, LabSkyFields& s) {
     using lab_look_detail::deg_to_rad;
+    if (l.has_sun && !l.sun) {
+        // below the horizon at its own azimuth: no light, no disc, no twilight floor (the rig's is 0 at -16 degrees)
+        const st::Vec3 d = s.sun_dir;
+        const float flat = std::sqrt(d.x * d.x + d.z * d.z);
+        const float ce = std::cos(lab_look_sun_off_elevation_deg * deg_to_rad);
+        const float se = std::sin(lab_look_sun_off_elevation_deg * deg_to_rad);
+        s.sun_dir = flat > 1e-6f ? st::Vec3{ce * d.x / flat, se, ce * d.z / flat} : st::Vec3{0.0f, se, ce};
+        s.sun_elevation_deg = lab_look_sun_off_elevation_deg;
+        s.sun_lux = 0.0f;
+        s.sun_disc_scale = 0.0f;
+    }
+    if (l.has_sky_luminance) s.sky_luminance = l.sky_luminance;
     if (l.has_fog_density_scale) s.fog_density *= l.fog_density_scale;
     if (l.has_fog_color) s.fog_color = l.fog_color;
     if (l.has_sky_light_intensity) s.sky_light_intensity = l.sky_light_intensity;
@@ -2129,6 +2285,7 @@ void FeelLab::reset_presentation() {
     body_restart_ = false;
     step_body(false);
     step_camera(true);
+    step_region_look(true, false);
 }
 
 // Pass L: the drawing changes, nothing else: the body, the strike, the camera and every counter stay as they are.
@@ -2579,6 +2736,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
         }
         body_restart_ = true;   // body stage 2: placed afresh, the coat's springs start again where she stands
         step_camera(true);
+        step_region_look(false, false);   // a door cuts the camera; the light eases (the repair, finding 5)
     } else {
         // A8.2: in a hit-stop everything holds but the fire: the coat tail and the camera's follow too
         // (only the kick and the shake move the camera; findings 19 and 31). J4: the motion layer holds too.
@@ -2609,6 +2767,7 @@ void FeelLab::step(const LabInput& in, bool keep_events) {
             }
         }
         step_camera(false, hold);
+        step_region_look(false, hold);
     }
     // body stage 2: her pose from the figure just drawn, the coat's springs and the braid: every step, a hit-stop
     // included (the springs settle through it as the lab's cloth does); presentation only
@@ -3799,6 +3958,32 @@ void FeelLab::step_camera(bool snap, bool frozen) {
     v.sensor_mm = cp.sensor_mm;
     v.distance = dist;
     v.zone = zone_cam_;
+}
+
+// The repair after the integration's review (finding 5, design 10): her region's own look ("memory": the dungeon's dark
+// gold) eases in over lab_region_look_ease_steps at its door and back out as long; a start snaps it; a hit-stop holds it.
+// Presentation only (no digest reads it).
+void FeelLab::step_region_look(bool start, bool frozen) {
+    const std::string* own = nullptr;
+    if (strike_on_ && strip_.combat && play_.begun()) {
+        const std::string& look = play_.region_def(play_.region()).look;
+        if (!look.empty() && look != lab_street_look) {
+            own = &look;
+        }
+    }
+    region_look_on_ = own != nullptr;
+    if (own != nullptr && region_look_ != *own) {
+        region_look_ = *own;
+    }
+    if (start) {
+        region_look_steps_ = own != nullptr ? lab_region_look_ease_steps : 0;
+        if (own == nullptr) {
+            region_look_.clear();
+        }
+    } else if (!frozen) {
+        // an integer step timer (TECH_SPEC: timers count 120 Hz steps)
+        region_look_steps_ = own != nullptr ? st::min_of(lab_region_look_ease_steps, region_look_steps_ + 1) : st::max_of(0, region_look_steps_ - 1);
+    }
 }
 
 // ---- zone 2 drawn (phase B) ----

@@ -3,6 +3,7 @@
  "about": "The combat test chapter of the rework (docs/handoff/briefs/rework_integration.md item 7; written by native/demo/make_probe_combat_lab.py, the integration's engineer B, 2026-12-01): a white test rig, never a chapter of the game. The street, x 0 - 124, two storeys (the floor at y 0, the balcony at 3.0 over x 49 - 61): Lokum and the first lamps (lamp_start lit 18:30 at x 4, lamp_1 at 8: the first checkpoint), a crate (11), the forge lamp (13, lit) and the townsperson (17), the seam houses (21: the memory dungeon; 30: a small room), a moth and a beetle (24 - 32), a weight plate (34.5 - 35.5) that holds the plate door at 38 open while Lokum's shell sits on it, a beetle behind it (39.5 - 43.5), lamp_2 (45), the step and the balcony (47 - 61) with a crow and an elder moth over it, a crate (63), the pit (66 - 78, 2.6 m deep) with its pogo chain of four bulbs, lamp_3 (81, lit: a forge lamp before the keeper), 05:17 Golge Bekcisi's arena (gates 86 and 114), the tower lamp (120). The dungeon, x 200 - 264: its entry lamp (206), a turning gear platform (212), the Saatli guardian's arena (220 - 248) and the Memory Bell (256: Kor Atilmasi; it wakes the Time Bridge over the pit). Records played on it through the real loop: native/demo/test_play.cpp (combat_lab_*), Content/Sunturn/Data/combat_lab_*_replay.txt.",
  "demo": "feel_lab",
  "chapter": 1,
+ "test_rig": true,
  "start_hour": 18.3,
  "texts": {
   "title": "Savaş laboratuvarı — deneme bölümü",

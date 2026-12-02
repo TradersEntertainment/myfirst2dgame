@@ -1,19 +1,23 @@
 # PC round 1 of the rework: the fights, the forge, Lokum's tasks and the memory dungeon in the engine
 
-From integration engineer C for the creative director, 2026-12-02. For the helper session on the owner's PC (Windows 11,
+From integration engineer C for the creative director, 2026-12-02; repaired after its Unreal review the same day (the
+review's findings: `docs/handoff/reports/integration__final.md`, "Repair after review"). For the helper session on the owner's PC (Windows 11,
 UE 5.8.4). Report to `docs/handoff/pc_runs/<date>/rework_round1/REPORT.md`, every still beside it; **three plain Turkish
 lines for the owner first**. Push only on the owner's word. Previous round: the rework's phase 1
 (`docs/handoff/briefs/rework_pc_round_phase1.md`; its helper's notes of 2 December are folded in here: section 2).
 
 **Nothing of this build has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and
-its self-test, the editor setup's tests (115) and `native/lint_core.py` are green; every record below replays byte for
-byte to its digest. What is new: `docs/handoff/reports/integration__final.md`.
+its self-test, the editor setup's tests and `native/lint_core.py` are green; every record below replays byte for
+byte to its digest. What is new: `docs/handoff/reports/integration__final.md` (and its section "Repair after review": an
+adversarial Unreal review of this brief and the shell, 2 December, and what was repaired before this round).
 
 ## How the game is started (binding)
 `docs/handoff/briefs/pc_silent_path.md` is binding, with the owner's rules of the v1.0 sprint as the phase 1 brief gave
 them (`SUNTURN_SETUP_DISABLE=1` before every Unreal command except the setup run this brief names, `-game` checks hidden
-and off-screen, never `-unattended` or a map path, test switches only in non-shipping builds). Its rules and its launch
-line, word for word:
+and off-screen, never `-unattended` or a map path in a `-game` start, test switches only in non-shipping builds). The
+`-unattended` rule is about the game's starts: section 2's setup run (`UnrealEditor-Cmd.exe -run=pythonscript`, no game,
+no window) keeps the line proved in the phase 1 round, `-unattended` included. Its rules and its launch line, word for
+word:
 
 ### The rules
 1. **No synthetic key, click or focus change** unless, immediately before EACH one, the foreground window is
@@ -54,7 +58,15 @@ fails the proof is deleted unread and no key is sent. Wait for that proof up to 
    istediğiniz yedi fotoğrafı çekecek; ekranınıza, klavyenize dokunmadan.
 3. Sizden istenen: kurulan kopyayı (Paketle.bat oyna) bir kez oynayıp tek cümle yazmanız: "dövüş elimde mi, ekran okunuyor mu?"
 
-## 0. Before pulling: the prototype out of the way (nothing of it is lost)
+## 0. Before anything starts: his saves out, then the prototype out of the way (nothing of either is lost)
+**First, before any start of the game or the editor in this round**, copy the owner's `Saved\SunturnProgress.json` and
+`Saved\SunturnSettings.json` (the project's `C:\Sunturn\Sunturn\Saved\`, and the installed copy's
+`%LOCALAPPDATA%\Sunturn\Saved\` if it has them; a `SunturnProgress.json.tmp` beside one too) to
+`.render-scratch\round1\saves\` (the project's and the installed copy's in two folders), and write down each file's
+SHA-256 (`Get-FileHash`). Section 8 puts them back at the end. (The repair after the review: a start that skipped the
+title used to rewrite the progress file without his gear; that is fixed, a replay now writes nothing and a live
+non-shipping start logs every write, but his saves are copied first all the same.)
+
 The branch now has its own `Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp` (the fight's drawing, its HUD, the
 forge's panel, the death curtain) and its own `SourceAssets/meshes/tripo_enemies/_tools/use_enemies.py` (it checks the
 creatures' **parts**). If your working copy still holds the combat prototype's untracked files of 1 December (the
@@ -94,7 +106,9 @@ New-Item -ItemType Directory -Force .render-scratch\parts | Out-Null
   left on the body, any claw on a leg?).
 - Commit the parts, their sidecars, the pictures, the four specs and `assets.json` locally (the GLBs too).
 - A creature that will not cut cleanly in 20 minutes: leave it, say why; the game draws its parts as grey stand-in
-  boxes (logged `combat: <part> is not imported: a grey stand-in box`), never a glowing sphere.
+  boxes (logged `combat: <part> is not imported: a grey stand-in box`), never a glowing sphere. `use_enemies.py --check`
+  then says `UYARI <part>: henuz parcalara bolunmedi ...` for each of its parts and still exits 0, so `Paketle.bat oyna`
+  goes on (section 7); a creature cut only in part is an error (`HATA`, exit 2): cut it again or leave all of it uncut.
 
 ## 2. The import: only the named sets, the manifest guarded (the phase 1 round's findings)
 The phase 1 round's full run of the setup rewrote `gen_manifest.json`: it dropped the townspeople (dot-files the scan
@@ -124,17 +138,24 @@ never does"), and this round uses **only its new mode for named sets**, guarded 
    touched (a run of named sets)`; `Sunturn setup finished: ..., only the sets combatfx, foes, kit, props: N imported,
    M already in place (...)`; the last line `SunturnSetup: blocking run done, N imported, 0 failed`. No line may name
    `Gen/Meshes`, a card, a townsperson or a hero building.
-4. **The guard** (plain Python, from `C:\Sunturn`):
+4. **The guard** (plain Python: the engine's own `python.exe`, as `Paketle.bat` uses it, every path in full; never a
+   bare `python`, whose Store alias opens a window; if that file is missing, `py -3` in its place):
    ```
-   python -I tools\manifest_guard.py --before .render-scratch\round1\gen_manifest_before.json --sets combatfx,props,foes,kit
+   $PY = '<engine>\Engine\Binaries\ThirdParty\Python3\Win64\python.exe'
+   & $PY -I C:\Sunturn\tools\manifest_guard.py --before C:\Sunturn\.render-scratch\round1\gen_manifest_before.json --sets combatfx,props,foes,kit
    ```
    Exit 0 (`TAMAM ...`): copy its output into the report. **Exit 2 (`DUR ...`): stop the round.** Put the copy back
-   (`Copy-Item .render-scratch\round1\gen_manifest_before.json Sunturn\Content\Sunturn\Data\gen_manifest.json`), report
-   its lines and the setup's log, and do nothing further: an entry outside the named sets changed.
-5. The three packaging guards, each exit 0: `tripo_diorama\_tools\use_hero_buildings.py --check`,
-   `tripo_npcs\_tools\use_npcs.py --check` and **`tripo_enemies\_tools\use_enemies.py --check`** (every one of the 17
-   parts in the manifest under `/Game/Sunturn/Gen/Foes/<id>/` and on disk; a creature you could not cut is its Turkish
-   line: report it).
+   (`Copy-Item C:\Sunturn\.render-scratch\round1\gen_manifest_before.json C:\Sunturn\Sunturn\Content\Sunturn\Data\gen_manifest.json`),
+   report its lines and the setup's log, and do nothing further: an entry outside the named sets changed.
+5. The three packaging guards, each exit 0, with the same `$PY` and full paths:
+   ```
+   & $PY -I C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_diorama\_tools\use_hero_buildings.py --check
+   & $PY -I C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_npcs\_tools\use_npcs.py --check
+   & $PY -I C:\Sunturn\Sunturn\SourceAssets\meshes\tripo_enemies\_tools\use_enemies.py --check
+   ```
+   `use_enemies.py`: every one of the 17 parts in the manifest under `/Game/Sunturn/Gen/Foes/<id>/` and on disk. A
+   creature you could not cut is its `UYARI` lines (exit 0: report them); a part that was cut but is not in place is a
+   `HATA` line (exit 2: run the setup of step 3 again for it, then report).
 
 ## 3. Build
 `Derle.bat`: 0 errors expected; report every warning. New in the shell: `Shell/SunturnProbeCombat.cpp` (the fight's
@@ -143,11 +164,24 @@ parts and glows, the HUD of ruling 22, the forge's panel, the death curtain, the
 (`SunturnScenery.cpp` ApplyPartLook: `CreateDynamicMaterialInstance`, `EmissiveFactor`, `EmissiveStrength`,
 `BaseColorFactor`), the controller of design 2 (F, R, Q, U, Left Shift for the dash, W up only; the pad's column; `EKeys::U`
 is unverified in the facts), `-SunturnReplayStills`, the warm columns and the dungeon's house from the data.
+From the repair after the review (no new engine name; every call one the shell already makes): the memory dungeon's own
+look (`Content/Sunturn/Data/region_looks.json`: no sun, no sky, no moon key, a dark gold haze and grade, eased over 0.6 s
+at its door; the street's backdrop cards hidden inside: `SunturnScenery.cpp` `SetStaticAssetsHidden` through
+`SetVisibility`), the gear's save (read beside the progress before any write, at most every 2 s, at once at a lamp, the
+forge, the bell, a charm, a keeper and the chapter's end and at a quit; a failed write waits 5 s doubling to 60), no
+progress write at all in a replay run or after the combat test chapter (`"test_rig": true`), the stand-in boxes' tint
+instances made once per slot, the niches and cracked floors drawn (grey boxes `pk_prop_niche`, `pk_prop_cracked_slab`
+until their pieces exist), the gong her echo strikes (a button `"echo": true`), the help strip's slam and echo lines.
 
 ## 4. The records (silent, each against its digest; the log ends `digest <a> expected <b> RESULT OK`)
+One start per record: the launch line with its `-SunturnProbeFile=` set to the record's probe below (in place of the
+launch line's `probe_feel`) and `-SunturnDemoReplay=<record>`. The four lab records are the lab's own strip's
+(`probe_lab`, as `docs/handoff/reports/phase1__final.md` section 6 replays them): `FeelReplay::begin` refuses a record of
+the default strip on any other collision, and `probe_feel` is chapter I now (101 segments against the lab's 55).
+
 | record (`-SunturnDemoReplay=`) | probe (`-SunturnProbeFile=`) | digest |
 |---|---|---|
-| `feel_playthrough_A_replay.txt`, `..._B_...`, `..._goal_...`, `..._breath_...` | as every round | `d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f` |
+| `feel_playthrough_A_replay.txt`, `..._B_...`, `..._goal_...`, `..._breath_...` | `probe_lab` | `d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f` |
 | `combat_lab_foes_replay.txt` | `probe_combat_lab` | `12b9f61ab39320b8` |
 | `combat_lab_keeper_replay.txt` | `probe_combat_lab` | `edfb2726b63c6292` |
 | `combat_lab_lokum_replay.txt` | `probe_combat_lab` | `3843236d0bfed623` |
@@ -156,48 +190,71 @@ is unverified in the facts), `-SunturnReplayStills`, the warm columns and the du
 | `combat_lab_dungeon_replay.txt` | `probe_combat_lab` | `28f46c662a41fde6` |
 | `chapter1_replay.txt` (chapter I, 128 s: the street, the dungeon, keeper I, the summit lamp) | `probe_feel` | `6b356f0139d8d0dc` |
 
-Record B once more with `-SunturnDemoReplayKeys` (0 key warnings). **Never `-SunturnDemoReplayKeys` with a combat
-record** (a format-5 record replays through the lab only). A replay never writes `Saved/SunturnProgress.json`: the log
-must have no `gear saved:` line during one. (The first combat record of the Linux suite is made on a test probe that is
-not in `Content/Sunturn/Data`: it is not replayed here.)
+Record B once more with `-SunturnDemoReplayKeys`, on `probe_lab` as above (0 key warnings). **Never
+`-SunturnDemoReplayKeys` with a combat record** (a format-5 record replays through the lab only). A replay run neither
+reads nor writes `Saved/SunturnProgress.json` (the director tells the game a replay was asked for before its first load):
+its log has `gear: a replay run - the progress file is neither read nor written (the record's gear is played)` and no
+`progress written:` or `gear saved:` line at all; report any. After each replay the file's SHA-256 is still the one of
+section 0 (check after the last one). (The first combat record of the Linux suite is made on a test probe that is not in
+`Content/Sunturn/Data`: it is not replayed here.)
 
 ## 5. The owner's seven stills (1600 × 900, silent, each looked at by you and described)
 Each is a picture the replay takes after that many recorded steps (`-SunturnReplayStills=<step>:<name>,...`, non-shipping:
 held and captured like a mark's, copied to `<name>.png` in the screenshot folder the log names; the log has one line
-`-SunturnReplayStills: a still at step N as <name>.png` per still). Copy each into the report folder. One start per record:
+`-SunturnReplayStills: a still at step N as <name>.png` per still). Copy each into the report folder. One start per record.
+The two list switches are written in double quotes (inside the launch line's single quotes, as `-ExecCmds="..."` is): the
+engine's switch reader ends an unquoted value at its first comma, and both now read the whole value either way (the
+repair after the review; before it, only the first item came through). **Check the log:** one
+`-SunturnReplayStills: a still at step N as <name>.png` line per still (three for chapter I), and
+`-SunturnMacroHandPose=idle,run,jump,strike: 4 still(s) of her grip`; fewer: stop and report the log's lines.
 
 | start | stills |
 |---|---|
-| `-SunturnProbeFile=probe_feel -SunturnDemoReplay=chapter1_replay.txt -SunturnReplayStills=812:verify_wide_camera_jump,7412:verify_memory_dungeon,12896:verify_boss_duel_rework` | three |
-| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_foes_replay.txt -SunturnReplayStills=1300:verify_combat_slash_poise` | one |
-| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_forge_replay.txt -SunturnReplayStills=120:verify_forge_upgrade_ui` | one |
-| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_lokum_replay.txt -SunturnReplayStills=1302:verify_lokum_action` | one |
-| `-SunturnProbeFile=probe_feel -SunturnDemoReplay=chapter1_replay.txt -SunturnMacroHand -SunturnMacroHandPose=idle,run,jump,strike` | `macro_hand_<moment>.png` × 4 → **`verify_hand_grip_macro.png`**: the four as one 2 × 2 sheet (keep the four beside it) |
+| `-SunturnProbeFile=probe_feel -SunturnDemoReplay=chapter1_replay.txt -SunturnReplayStills="812:verify_wide_camera_jump,7412:verify_memory_dungeon,12896:verify_boss_duel_rework"` | three |
+| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_foes_replay.txt -SunturnReplayStills="1300:verify_combat_slash_poise"` | one |
+| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_forge_replay.txt -SunturnReplayStills="120:verify_forge_upgrade_ui"` | one |
+| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_lokum_replay.txt -SunturnReplayStills="1302:verify_lokum_action"` | one |
+| `-SunturnProbeFile=probe_feel -SunturnDemoReplay=chapter1_replay.txt -SunturnMacroHand -SunturnMacroHandPose="idle,run,jump,strike"` | `macro_hand_<moment>.png` × 4 → **`verify_hand_grip_macro.png`**: the four as one 2 × 2 sheet (keep the four beside it) |
 
 If a still misses its moment (say what it shows instead), the second choice: the wide jump at 628; the boss at 12988
-(13972: its orbs); the dungeon at 5310 or 5250 (the turning gear platforms); Lokum at 3140 (on his plate). Questions:
+(13972: its orbs); the dungeon at 5310 or 5250 (the turning gear platforms); Lokum at 3140 (on his plate, holding the door
+open: take it too if 1302 shows him sliding as it should, named `verify_lokum_plate`). Questions:
 - `verify_wide_camera_jump`: the apex of a full jump near chapter I's start: is the ground under her in view; how tall
   is she in pixels (about 15 % of the frame's height is the aim); is any backdrop card's edge visible; are the foes
   ahead in the frame?
 - `verify_hand_grip_macro`: does the fist close round the shaft in all four; does the staff slide in the hand; are the
   wrists strained? Copy each `macro hand: <moment> (facing ..., her fist on the ... side ...)` line; if all four face
-  right, take the same four once from record B (`feel_playthrough_B_replay.txt`) and say whether any faces left.
+  right, take the same four once from record B on the lab's strip (`-SunturnProbeFile=probe_lab
+  -SunturnDemoReplay=feel_playthrough_B_replay.txt -SunturnMacroHand -SunturnMacroHandPose="idle,run,jump,strike"`) and
+  say whether any faces left.
 - `verify_combat_slash_poise`: is the slash a crisp warm arc (never a neon bar); are the moth and the beetle made of
   their generated parts (or grey boxes: which); does the struck one flash white-gold (ruling 30); her pose?
 - `verify_boss_duel_rework`: keeper I of its parts, its health and poise bars at the bottom centre, her flames and the
   energy top-left (ruling 22: nothing overlaps), both of them in the arena's frame (21 m), the gates up?
 - `verify_forge_upgrade_ui`: the forge's page: Turkish first and English under it, the wallet, the rows, legible at
   1600 × 900; only the Turkish and English letters and `· — … “ ”` (ruling 36: any other glyph is a bug)?
-- `verify_memory_dungeon`: the dungeon's own dark gold light, its storeys, the help strip small at the right (at most
-  four lines); does anything of the street show through?
-- `verify_lokum_action`: Lokum mid-task (sliding into his shell, or on the plate), his candle's light, the door it holds?
+- `verify_memory_dungeon`: the dungeon's own light (the repair after the review: `region_looks.json`'s "memory" over
+  the street's sky, eased in over 0.6 s at its door, whole long before step 7412): no sun, no sky, no backdrop card, a
+  dark gold haze; do her light and the lamps' lights carry the scene, are its storeys readable, is it too dark or too
+  flat to play in? Does anything of the street show through (a card, the sky, the street's sunlight)? (No help line is
+  due at this step.) Copy the log's `statics: bkd_... hidden (a region's own look)` lines (one per card of the street at
+  the door in, `shown` at the door out) and `feel lab: region_looks.json: 1 region look(s)`. If it is too dark or too
+  bright, say by how much; the numbers are first guesses in that file, and the director tunes them from your words.
+- `verify_lokum_action`: at 1302 Lokum is mid-task: his shell sliding on (x 25, sent by her staff from behind it) past the
+  beetle it has just struck (x 22.6, thrown up as it is flipped onto its back), his candle's flame trailing behind it;
+  is the shell read as his, the trail as fire, the beetle as flipped? (On the plate, holding the door open: 3140, the
+  plate at x 35 and the door at 38; the Linux replay of the record shows both moments.)
 
 ## 6. The log lines to copy (from the chapter I record's start and the foes record's)
 - `part look: <asset>: N opaque slot(s) EmissiveFactor, EmissiveStrength, BaseColorFactor; ...` for one part of each
   creature (ruling 30: the hit's flash and the elders' tint go through these; a part with no `EmissiveFactor` among its
   vector parameters cannot flash: say which).
 - Every `combat: <asset> is not imported: ...` line (after section 2 none should name a `pk_foe_`, `pk_keeper1_`,
-  `pk_fx_` or `pk_prop_` asset).
+  `pk_fx_` or `pk_prop_` asset, but `pk_prop_niche` and `pk_prop_cracked_slab`: the niches' and cracked floors' pieces
+  are not made yet, grey boxes until then; a creature you could not cut in section 1 is named too).
+- From a replay start: `gear: a replay run - the progress file is neither read nor written ...` and no `progress written:`
+  line (section 4). The combat lab's records are replays; were the combat lab ever started live, its log says
+  `progress: a test rig ("test_rig": true) - nothing is written to Saved/SunturnProgress.json in this session`.
 - `combat: she is in region 1 (dungeon_1), through house 0` (chapter I's dungeon opens from its first house; the house
   comes from the data, `seams[].dungeon`), and `combat: the Memory Bell of region 1 rang: ...`.
 - Any `sound ... not found` warning. The music is silent on purpose (ruling 32: the retired music is unwired until its new
@@ -205,15 +262,16 @@ If a still misses its moment (say what it shows instead), the second choice: the
 
 ## 7. The owner's copy and a smoke test
 `Paketle.bat oyna` (the director's mode; `Gen/Meshes` and the music parked and brought back as in every round): its
-guard lines (the three `use_*.py --check`, `use_enemies.py` included: 0 errors), the cook check (0 missing), the
+guard lines (the three `use_*.py --check`, `use_enemies.py` included: 0 errors; its `UYARI` lines for a creature not cut
+yet are only warnings and the package goes on), the cook check (0 missing), the
 container listing proof with the new rows **`Gen/Foes` (the 17 parts' folders), `Gen/CombatFx`, `Gen/Props`** > 0,
 `Gen/Kit/pk_staff_r3` present; then one silent start of the installed Shipping exe, exit 0. In Shipping the pad's
 rumble test page is gone (T was it; non-shipping keyboard only).
 
-## 8. The test saves out
-Before the first start of the game in this round, copy the owner's `Saved\SunturnProgress.json` and
-`Saved\SunturnSettings.json` (the project's, and the installed copy's if it has them) to `.render-scratch\round1\saves\`.
-At the end, delete what the round wrote there and put his back, byte for byte (compare the hashes); report both lists.
+## 8. His saves back
+His saves were copied in section 0, before the first start. At the end, delete what the round wrote in both `Saved`
+folders (the progress, the settings, a `.tmp` beside them, the `SunturnFeel_*.txt` session records of live starts) and
+put his back, byte for byte (compare the SHA-256 with section 0's); report both lists.
 
 ## 9. Needs the screen (rule 2 of the silent path; keys only under rule 1; `-nosound` at night)
 Only when the PC has been idle ten minutes; otherwise list them as not done. A waiter on idle time may start them. The
@@ -223,7 +281,7 @@ capture proof above comes first.
 2. Chapter I's memory dungeon entered from its house and left by its door.
 
 ## Report
-The three Turkish lines; section 0 (what you moved); the parts pictures with your reading; the setup's lines, the guard's
+The three Turkish lines; section 0 (his saves' hashes, what you moved); the parts pictures with your reading; the setup's lines, the guard's
 output and the three checks; the build card; the records' table; the seven stills with your answers; the log lines;
 the package's proof table; the saves; what of section 9 was done; every deviation. Leave nothing running except a
 waiter you say you left.

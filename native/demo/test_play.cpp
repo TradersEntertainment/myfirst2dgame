@@ -33,6 +33,7 @@
 #include "Core/st_strike.h"
 #include "st_feel_lab.h"
 #include "st_play.h"
+#include "st_play_view.h"
 
 namespace {
 
@@ -1461,6 +1462,265 @@ void test_charm_in_a_niche(Suite& s) {
              "an unknown charm key is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
 }
 
+// =================================================================================================
+// The repair after the integration's review: the content pass's three requests (an echo-struck button, the help strip's
+// slam and echo, the niches and cracked floors drawn)
+// =================================================================================================
+
+// The tests' strip (no foes, no crate) with a gong (a button "echo": true at x 27.4 - 27.9, 1.6 m high) and the door it
+// holds (x 30, 4 m); echo false: the same box as a button of Lokum's.
+std::string echo_probe_text(bool echo, std::string_view button_extra = "") {
+    ProbeOpts o;
+    o.foes = false;
+    o.crate = false;
+    std::string t = probe_text(o);
+    auto put = [&t](std::string_view from, const std::string& to) {
+        const std::size_t at = t.find(from);
+        if (at != std::string::npos) t.replace(at, from.size(), to);
+    };
+    put(" \"plates\": [{\"id\": \"plate_1\", \"min\": [76, 0], \"max\": [77, 0.1]}],\n",
+        st::cat({" \"plates\": [{\"id\": \"plate_1\", \"min\": [76, 0], \"max\": [77, 0.1]}],\n \"buttons\": [{\"id\": \"gong_1\", \"min\": [27.4, 0], "
+                 "\"max\": [27.9, 1.6]", echo ? ", \"echo\": true" : "", button_extra, "}],\n"}));
+    put(" \"geometry\": [", " \"geometry\": [{\"id\": \"gong_gate\", \"kind\": \"door\", \"a\": [30, 0], \"b\": [30, 4], \"button\": \"gong_1\"},\n   ");
+    return t;
+}
+
+bool make_echo_lab(FeelLab& lab, bool echo, const st::Gear& gear, std::vector<std::string>* messages = nullptr) {
+    stdemo::Strip strip;
+    std::vector<std::string> m;
+    const bool ok = load_strip(echo_probe_text(echo), strip, m);
+    if (messages != nullptr) *messages = m;
+    lab.set_gear(gear);
+    lab.init(strip, st::feel_defaults(), "");
+    return ok;
+}
+
+// Strikes pressed every `gap` steps, at most `presses`, until her combo's finisher sends an echo; true when one left.
+bool finisher(FeelLab& lab, std::int32_t gap, std::int32_t presses, bool& struck) {
+    Watch w;
+    g_watch = &w;
+    struck = false;
+    for (std::int32_t k = 0; k < presses && w.count(st::CombatEventKind::EchoSent) == 0; ++k) {
+        run(lab, 1, 0.0f, "X");
+        struck = struck || lab.play().report().echo_struck >= 0;
+        for (std::int32_t i = 1; i < gap; ++i) {
+            wait(lab, 1);
+            struck = struck || lab.play().report().echo_struck >= 0;
+        }
+    }
+    for (std::int32_t i = 0; i < 90; ++i) {   // the echo's 8 m at 14 m/s
+        wait(lab, 1);
+        struck = struck || lab.play().report().echo_struck >= 0;
+    }
+    g_watch = nullptr;
+    return w.count(st::CombatEventKind::EchoSent) > 0;
+}
+
+// Request 1: "combat.buttons[].echo": true - a gong her echo (Yanki Kesmesi, the combo's finisher) presses for good, never
+// Lokum's shell; a door names it as any button. Kyoto's gate by ability stays as it is (the builder's line to change).
+void test_echo_button(Suite& s) {
+    FeelLab lab;
+    std::vector<std::string> m;
+    st::Gear echo_gear;
+    echo_gear.abilities = st::ability_bit(st::AbilityId::EchoCut);
+    s.expect(make_echo_lab(lab, true, echo_gear, &m), "the gong's probe reads" + (m.empty() ? std::string() : ": " + m[0]));
+    s.expect(lab.play().chapter().echo_buttons.size() == 1u && lab.play().chapter().buttons.empty() && lab.play().echo_buttons().size() == 1u,
+             "an echo button is her echo's, not one of Lokum's");
+    s.expect(usable(lab, "gong_gate"), "at the start: the gong's door shut");
+    // her finisher's echo (the gap between presses found by trying: the combo's window)
+    bool struck = false;
+    std::int32_t gap_used = 0;
+    for (const std::int32_t gap : {14, 18, 22, 10, 26}) {
+        FeelLab trial;
+        make_echo_lab(trial, true, echo_gear);
+        walk_to(trial, 24.0f);
+        face(trial, 1);
+        if (finisher(trial, gap, 6, struck)) {
+            gap_used = gap;
+            break;
+        }
+    }
+    s.expect(gap_used > 0, "the combo's finisher sends an echo (strikes " + st::fmt_int(gap_used) + " steps apart)");
+    if (gap_used == 0) return;
+    walk_to(lab, 24.0f);
+    face(lab, 1);
+    const bool sent = finisher(lab, gap_used, 6, struck);
+    s.expect(sent && struck && lab.play().echo_buttons()[0].pressed && !usable(lab, "gong_gate"),
+             "the echo struck the gong (the report said so): pressed, its door open");
+    wait(lab, 600);
+    s.expect(lab.play().echo_buttons()[0].pressed && !usable(lab, "gong_gate"), "five seconds on: still pressed, the door still open");
+    // without Yanki Kesmesi: no echo, the gong untouched
+    FeelLab plain;
+    make_echo_lab(plain, true, st::Gear{});
+    walk_to(plain, 24.0f);
+    face(plain, 1);
+    const bool plain_sent = finisher(plain, gap_used, 6, struck);
+    s.expect(!plain_sent && !plain.play().echo_buttons()[0].pressed && usable(plain, "gong_gate"),
+             "without Yanki Kesmesi the finisher sends nothing: the gong untouched, its door shut");
+    // Lokum's shell slid through the gong's box: never pressed (with "echo": false the same box is his and he presses it)
+    for (const bool echo : {true, false}) {
+        FeelLab shell;
+        make_echo_lab(shell, echo, st::Gear{});
+        walk_to(shell, 24.0f);
+        wait(shell, 600);
+        face(shell, 1);
+        run(shell, 1, 0.0f, "Q");
+        float furthest = 0.0f;
+        for (std::int32_t i = 0; i < 200; ++i) {
+            wait(shell, 1);
+            furthest = st::max_of(furthest, shell.play().lokum().feet.x);
+        }
+        const bool pressed = echo ? shell.play().echo_buttons()[0].pressed : shell.play().lokum_world().buttons[0].pressed;
+        if (echo) {
+            s.expect(furthest > 27.9f && !pressed && usable(shell, "gong_gate"),
+                     "Lokum's shell through the gong's box (to x " + f3(furthest) + "): an echo button is never his, the door shut");
+        } else {
+            s.expect(furthest > 27.4f && pressed && !usable(shell, "gong_gate"), "the same box as his button: his shell presses it");
+        }
+    }
+    // the hash: an echo button is folded in (a probe without one keeps its hash: the first record and the combat lab's)
+    stdemo::Strip a;
+    stdemo::Strip b;
+    std::vector<std::string> ma;
+    load_strip(echo_probe_text(true), a, ma);
+    load_strip(echo_probe_text(false), b, ma);
+    s.expect(stdemo::play_chapter_hash(a.play) != stdemo::play_chapter_hash(b.play), "the chapter's hash tells an echo button from his");
+    // refused: "echo" not a flag; "echo" on a plate
+    stdemo::Strip bad;
+    std::vector<std::string> why;
+    s.expect(!load_strip(echo_probe_text(false, ", \"echo\": 1"), bad, why) && !why.empty(), "\"echo\" not a flag is refused");
+    why.clear();
+    std::string plate = probe_text(ProbeOpts{});
+    const std::string from = "\"max\": [77, 0.1]}";
+    const std::size_t at = plate.find(from);
+    if (at != std::string::npos) plate.replace(at, from.size(), "\"max\": [77, 0.1], \"echo\": true}");
+    s.expect(!load_strip(plate, bad, why) && !why.empty() && why[0].find("echo") != std::string::npos,
+             "\"echo\" on a weight plate is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
+}
+
+// Request 2: the help strip teaches the dungeons' abilities where a chapter's "teach" rows ask (II's slam, III's echo), only
+// while she owns them; their lines name design 2's keys, Turkish first; each fades out after two uses.
+void test_help_abilities(Suite& s) {
+    ProbeOpts o;
+    o.foes = false;
+    o.crate = false;
+    std::string t = probe_text(o);
+    const std::string from = " \"tower_lamp\": \"lamp_c\"}";
+    const std::size_t at = t.find(from);
+    if (at != std::string::npos) {
+        t.replace(at, from.size(), " \"teach\": [{\"verb\": \"slam\", \"x\": [0, 60]}, {\"verb\": \"echo\", \"x\": [0, 60]}],\n \"tower_lamp\": \"lamp_c\"}");
+    }
+    stdemo::PlayVerb v = stdemo::PlayVerb::Move;
+    s.expect(stdemo::play_verb_from_key("slam", v) && v == stdemo::PlayVerb::Slam && stdemo::play_verb_from_key("echo", v) &&
+                 v == stdemo::PlayVerb::Echo && stdemo::play_verb_key(stdemo::PlayVerb::Slam) == "slam",
+             "the teach rows' keys \"slam\" and \"echo\"");
+    stdemo::PlayView view;
+    auto lines = [&view](const FeelLab& lab, const stdemo::PlayHelpLine*& slam, const stdemo::PlayHelpLine*& echo) {
+        stdemo::play_view(lab, view);
+        slam = nullptr;
+        echo = nullptr;
+        for (std::int32_t i = 0; i < view.hud.help_count; ++i) {
+            const stdemo::PlayHelpLine& l = view.hud.help[static_cast<std::size_t>(i)];
+            if (l.verb == stdemo::PlayVerb::Slam) slam = &l;
+            if (l.verb == stdemo::PlayVerb::Echo) echo = &l;
+        }
+    };
+    for (const bool owned : {false, true}) {
+        stdemo::Strip strip;
+        std::vector<std::string> m;
+        s.expect(load_strip(t, strip, m), "the teach rows read" + (m.empty() ? std::string() : ": " + m[0]));
+        FeelLab lab;
+        st::Gear g;
+        if (owned) g.abilities = st::ability_bit(st::AbilityId::SunSlam) | st::ability_bit(st::AbilityId::EchoCut);
+        lab.set_gear(g);
+        lab.init(strip, st::feel_defaults(), "");
+        wait(lab, 2);
+        const stdemo::PlayHelpLine* slam = nullptr;
+        const stdemo::PlayHelpLine* echo = nullptr;
+        lines(lab, slam, echo);
+        if (!owned) {
+            s.expect(slam == nullptr && echo == nullptr, "not owned: neither ability is taught");
+            continue;
+        }
+        s.expect(slam != nullptr && echo != nullptr && slam != nullptr && slam->why == stdemo::PlayHelpWhy::Taught,
+                 "owned: both taught where the chapter's rows ask");
+        if (slam == nullptr || echo == nullptr) continue;
+        s.expect(slam->keys == "S + Bo\xC5\x9Fluk (havada)" && slam->tr == "g\xC3\xBCne\xC5\x9F \xC3\xA7" "ak\xC4\xB1lmas\xC4\xB1" && slam->en == "sun slam",
+                 "the slam's line: S + Bosluk (havada)  gunes cakilmasi / sun slam");
+        s.expect(echo->keys == "Sol t\xC4\xB1k x3" && echo->tr == "yank\xC4\xB1 kesmesi" && echo->en == "echo cut",
+                 "the echo's line: Sol tik x3  yanki kesmesi / echo cut (no glyph outside the owner's rule)");
+        // two slams: learned, the line fades and stays away
+        for (std::int32_t k = 0; k < 2; ++k) {
+            run(lab, 1, 0.0f, "J");
+            run(lab, 30, 0.0f, "j");
+            run(lab, 1, 0.0f, "DJ");
+            run(lab, 90, 0.0f, "D");
+            wait(lab, 30);
+        }
+        s.expect(lab.play().verb_uses(stdemo::PlayVerb::Slam) >= 2 && lab.play().verb_learned_at(stdemo::PlayVerb::Slam) > 0u,
+                 "two slams: the slam is learned (" + st::fmt_int(lab.play().verb_uses(stdemo::PlayVerb::Slam)) + " uses)");
+        wait(lab, 150);
+        lines(lab, slam, echo);
+        s.expect(slam == nullptr && echo != nullptr, "learned: the slam's line gone, the echo's still there");
+    }
+}
+
+// Request 3: the view draws a niche's breakable as a crate is drawn (its kind's prop fitted to its box, flashing when hit,
+// gone when broken) and a cracked floor's slab while it stands; a piece named by the data ("asset") is drawn in its place,
+// standing in as its kind's prop; the name is presentation (never in the hash); an asset that is no id is refused.
+void test_view_niches_and_floors(Suite& s) {
+    auto find = [](const stdemo::PlayView& v, std::string_view asset) -> const stdemo::PlayPart* {
+        for (std::int32_t i = 0; i < v.part_count; ++i) {
+            if (v.parts[static_cast<std::size_t>(i)].asset == asset) return &v.parts[static_cast<std::size_t>(i)];
+        }
+        return nullptr;
+    };
+    stdemo::PlayView v;
+    FeelLab lab;
+    make_niche_lab(lab, "mirror_gear", st::Gear{});
+    walk_to(lab, 23.0f);
+    stdemo::play_view(lab, v);
+    const stdemo::PlayPart* niche = find(v, "pk_prop_niche");
+    s.expect(niche != nullptr && niche->standin.empty() && niche->role == stdemo::PlayPartRole::Prop && niche->pos.x == 26.0f && niche->pos.y == 0.0f &&
+                 std::fabs(niche->scale.x - 1.0f) < 1.0e-5f && std::fabs(niche->scale.y - 1.0f) < 1.0e-5f,
+             "the niche's breakable: its kind's prop at its box (x 26, its 1.0 x 1.2 m at scale 1)");
+    st::Vec3 lo;
+    st::Vec3 hi;
+    s.expect(stdemo::play_part_box(lab.play().data(), "pk_prop_niche", lo, hi) && std::fabs(hi.y - lo.y - 1.2f) < 1.0e-6f &&
+                 stdemo::play_part_box(lab.play().data(), "pk_prop_cracked_slab", lo, hi) && std::fabs(hi.x - lo.x - 2.0f) < 1.0e-6f,
+             "both props have their stand-in boxes (the shell's grey boxes until generated pieces exist)");
+    break_niche(lab);
+    stdemo::play_view(lab, v);
+    s.expect(find(v, "pk_prop_niche") == nullptr, "broken: the niche's breakable is gone");
+    walk_to(lab, 66.0f);
+    stdemo::play_view(lab, v);
+    const stdemo::PlayPart* slab = find(v, "pk_prop_cracked_slab");
+    s.expect(slab != nullptr && slab->pos.x == 70.0f && std::fabs(slab->pos.y + 0.3f) < 1.0e-5f && std::fabs(slab->scale.z - 1.0f) < 1.0e-6f,
+             "the cracked floor's slab at its box (x 70, its top at the floor)");
+    // a piece of its own, named by the data
+    std::string named = niche_probe_text("mirror_gear");
+    const std::string from = "\"charm\": \"mirror_gear\"}";
+    const std::size_t at = named.find(from);
+    if (at != std::string::npos) named.replace(at, from.size(), "\"charm\": \"mirror_gear\", \"asset\": \"pk_kap_niche_tuff\"}");
+    stdemo::Strip strip;
+    std::vector<std::string> m;
+    s.expect(load_strip(named, strip, m), "a breakable's \"asset\" reads" + (m.empty() ? std::string() : ": " + m[0]));
+    stdemo::Strip plain;
+    load_strip(niche_probe_text("mirror_gear"), plain, m);
+    s.expect(stdemo::play_chapter_hash(strip.play) == stdemo::play_chapter_hash(plain.play), "the piece's name is never in the hash");
+    FeelLab own;
+    own.init(strip, st::feel_defaults(), "");
+    walk_to(own, 23.0f);
+    stdemo::play_view(own, v);
+    const stdemo::PlayPart* tuff = find(v, "pk_kap_niche_tuff");
+    s.expect(tuff != nullptr && tuff->standin == "pk_prop_niche", "drawn as the data's piece, standing in as the niche's prop");
+    std::string bad = named;
+    const std::size_t bad_at = bad.find("pk_kap_niche_tuff");
+    if (bad_at != std::string::npos) bad.replace(bad_at, 17, "Niche Tuff");
+    stdemo::Strip refused;
+    s.expect(!load_strip(bad, refused, m), "an asset that is no id is refused");
+}
+
 // Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
 // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
 // byte to the pinned digest in every configuration.
@@ -1598,6 +1858,9 @@ int main(int argc, char** argv) {
         {"turning_platforms", test_turning_platforms},
         {"arena_waits_for_her_floor", test_arena_waits_for_her_floor},
         {"charm_in_a_niche", test_charm_in_a_niche},
+        {"echo_button", test_echo_button},
+        {"help_abilities", test_help_abilities},
+        {"view_niches_and_floors", test_view_niches_and_floors},
         {"first_record", test_first_record},
     };
     Suite s;

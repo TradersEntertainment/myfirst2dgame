@@ -72,6 +72,60 @@ namespace
 		return FLinearColor(C.r, C.g, C.b);
 	}
 
+	// Pass K2 (and the repair after the integration's review: the sun and the visible sky too): the part of the frame's sky
+	// state a look touches, to and from the portable fields (field assignments only: the rig applies them as before).
+	stdemo::LabSkyFields SkyFieldsOf(const FSunturnSkyState& Sky)
+	{
+		stdemo::LabSkyFields Look;
+		Look.fog_density = Sky.FogDensity;
+		Look.fog_color = ToLook(Sky.FogColor);
+		Look.sky_light_intensity = Sky.SkyLightIntensity;
+		Look.sky_light_tint = ToLook(Sky.SkyLightTint);
+		Look.exposure_bias_ev = Sky.ExposureBiasEv;
+		Look.grade_temperature_k = Sky.GradeTemperatureK;
+		Look.grade_tint = Sky.GradeTint;
+		Look.grade_saturation = Sky.GradeSaturation;
+		Look.grade_contrast = Sky.GradeContrast;
+		Look.grade_gain = ToLook(Sky.GradeGain);
+		Look.grade_shadow_tint = ToLook(Sky.GradeShadowTint);
+		Look.grade_highlight_tint = ToLook(Sky.GradeHighlightTint);
+		Look.moon_lux = Sky.MoonLux;
+		Look.moon_color = ToLook(Sky.MoonColor);
+		Look.moon_elevation_deg = Sky.MoonElevationDeg;
+		Look.moon_dir = st::Vec3{Sky.MoonDir.X, Sky.MoonDir.Y, Sky.MoonDir.Z};
+		Look.sun_lux = Sky.SunLux;
+		Look.sun_disc_scale = Sky.SunDiscScale;
+		Look.sun_elevation_deg = Sky.SunElevationDeg;
+		Look.sun_dir = st::Vec3{Sky.SunDir.X, Sky.SunDir.Y, Sky.SunDir.Z};
+		Look.sky_luminance = Sky.SkyLuminanceFactor.R;
+		return Look;
+	}
+
+	void SetSkyFields(const stdemo::LabSkyFields& Look, FSunturnSkyState& Sky)
+	{
+		Sky.FogDensity = Look.fog_density;
+		Sky.FogColor = FromLook(Look.fog_color);
+		Sky.SkyLightIntensity = Look.sky_light_intensity;
+		Sky.SkyLightTint = FromLook(Look.sky_light_tint);
+		Sky.ExposureBiasEv = Look.exposure_bias_ev;
+		Sky.GradeTemperatureK = Look.grade_temperature_k;
+		Sky.GradeTint = Look.grade_tint;
+		Sky.GradeSaturation = Look.grade_saturation;
+		Sky.GradeContrast = Look.grade_contrast;
+		Sky.GradeGain = FromLook(Look.grade_gain);
+		Sky.GradeShadowTint = FromLook(Look.grade_shadow_tint);
+		Sky.GradeHighlightTint = FromLook(Look.grade_highlight_tint);
+		Sky.MoonLux = Look.moon_lux;
+		Sky.MoonColor = FromLook(Look.moon_color);
+		Sky.MoonElevationDeg = Look.moon_elevation_deg;
+		Sky.MoonDir = ToS(Look.moon_dir);
+		Sky.SunLux = Look.sun_lux;
+		Sky.SunDiscScale = Look.sun_disc_scale;
+		Sky.SunElevationDeg = Look.sun_elevation_deg;
+		Sky.SunDir = ToS(Look.sun_dir);
+		Sky.SkyLuminanceFactor = FLinearColor(Look.sky_luminance, Look.sky_luminance, Look.sky_luminance);
+	}
+
 	FSunturnQuatS Mul(const FSunturnQuatS& A, const FSunturnQuatS& B)
 	{
 		return FSunturnQuatS(
@@ -1382,11 +1436,24 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	bDemo = true;
 	bFeelLab = true;
 
+	// The repair after the integration's review (findings 3, 9, 11): a test rig (probe "test_rig": true, the combat test
+	// chapter) writes nothing to the owner's progress file, and nor does the rest of the session; a chapter changing hands
+	// first saves a gear change still waiting; the gear is read beside the progress, before anything can write the file.
+	if (SunturnFiles::GetBool(Root, "test_rig", false) && !bFeelTestRig)
+	{
+		bFeelTestRig = true;
+		Diag.Info(TEXT("progress: a test rig (\"test_rig\": true) - nothing is written to Saved/SunturnProgress.json in this session"));
+	}
+	if (bFirst)
+	{
+		FlushFeelGear();
+	}
 	// Chapter metadata (5 countries: I Saatli, II Kapadokya, III Kyoto, IV Prag, V Kuzey)
 	if (!bProgressLoaded)
 	{
 		LoadFeelProgress();
 	}
+	LoadFeelGearOnce(Diag);
 	if (!bUserSettingsLoaded)
 	{
 		LoadUserSettingsOnce();
@@ -1733,6 +1800,26 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	{
 		Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
 	}
+	// ---- the repair after the integration's review (finding 5): a region's own look (Data/region_looks.json: the memory
+	// dungeon's dark gold, design 10), read with the street's on every load (F5 too) ----
+	FeelRegionLooks.clear();
+	const FString RegionLooksPath = SunturnFiles::DataDir() / TEXT("region_looks.json");
+	TArray<uint8> RegionLookBytes;
+	if (FPaths::FileExists(RegionLooksPath) && FFileHelper::LoadFileToArray(RegionLookBytes, *RegionLooksPath))
+	{
+		std::vector<std::string> RegionLookMessages;
+		const std::string_view RegionLookText(reinterpret_cast<const char*>(RegionLookBytes.GetData()), static_cast<std::size_t>(RegionLookBytes.Num()));
+		const int32 RegionLookCount = stdemo::read_region_looks(RegionLookText, FeelRegionLooks, RegionLookMessages);
+		for (const std::string& Line : RegionLookMessages)
+		{
+			Diag.Warn(FString(TEXT("feel lab: ")) + SunturnFiles::Utf8ToString(Line));
+		}
+		Diag.Info(FString::Printf(TEXT("feel lab: region_looks.json: %d region look(s)"), RegionLookCount));
+	}
+	else
+	{
+		Diag.Warn(FString::Printf(TEXT("feel lab: %s not read - a region of its own look (a memory dungeon) keeps the street's"), *RegionLooksPath));
+	}
 	DemoGlows.Reset();
 	DemoMotes.Reset();
 	Status += TEXT("; feel lab strip (phases A and B)");
@@ -1741,6 +1828,7 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDiagnostics& Diag)
 {
 	FeelCardEmission.Reset();
+	FeelCardAssets.Reset();
 	if (!bFeelLab)
 	{
 		return;
@@ -1844,6 +1932,7 @@ void FSunturnProbe::PlaceFeelBackdrop(USunturnAssetLibrary& Library, FSunturnDia
 		Placement.Xform.Scale = ToS(Card.scale);   // the rework (ruling 4): a card's scale for the wider camera, as the kit's pieces do
 		Placement.bCastShadows = Card.shadows;
 		Statics.Add(Placement);
+		FeelCardAssets.AddUnique(Placement.AssetId);   // hidden inside a region of its own look (finding 5)
 		FSunturnSlotEmission Emission;
 		Emission.AssetId = Placement.AssetId;
 		Emission.Slot = SunturnFiles::Utf8ToString(Card.slot);
@@ -2463,9 +2552,9 @@ void FSunturnProbe::LogFeelLab()
 
 void FSunturnProbe::SaveFeelSession()
 {
-	if (!bFeelRecording || FeelSessionPath.IsEmpty() || FeelSavedSteps == FeelSession.step_count())
+	if (!bFeelRecording || bReplayRequested || FeelSessionPath.IsEmpty() || FeelSavedSteps == FeelSession.step_count())
 	{
-		return;
+		return;   // (a replay run writes nothing of the owner's: the repair after the integration's review)
 	}
 	const std::string Text = FeelSession.text(stdemo::lab_digest(FeelLab));
 	if (FFileHelper::SaveStringToFile(SunturnFiles::Utf8ToString(Text), *FeelSessionPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
@@ -2501,40 +2590,9 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	// absent fields keep the hour's values. Field assignments only: the rig applies them as before.
 	if (bFeelBackdrop && FeelLook.any())
 	{
-		stdemo::LabSkyFields Look;
-		Look.fog_density = Out.Sky.FogDensity;
-		Look.fog_color = ToLook(Out.Sky.FogColor);
-		Look.sky_light_intensity = Out.Sky.SkyLightIntensity;
-		Look.sky_light_tint = ToLook(Out.Sky.SkyLightTint);
-		Look.exposure_bias_ev = Out.Sky.ExposureBiasEv;
-		Look.grade_temperature_k = Out.Sky.GradeTemperatureK;
-		Look.grade_tint = Out.Sky.GradeTint;
-		Look.grade_saturation = Out.Sky.GradeSaturation;
-		Look.grade_contrast = Out.Sky.GradeContrast;
-		Look.grade_gain = ToLook(Out.Sky.GradeGain);
-		Look.grade_shadow_tint = ToLook(Out.Sky.GradeShadowTint);
-		Look.grade_highlight_tint = ToLook(Out.Sky.GradeHighlightTint);
-		Look.moon_lux = Out.Sky.MoonLux;
-		Look.moon_color = ToLook(Out.Sky.MoonColor);
-		Look.moon_elevation_deg = Out.Sky.MoonElevationDeg;
-		Look.moon_dir = st::Vec3{Out.Sky.MoonDir.X, Out.Sky.MoonDir.Y, Out.Sky.MoonDir.Z};
+		stdemo::LabSkyFields Look = SkyFieldsOf(Out.Sky);
 		stdemo::apply_lab_look(FeelLook, Look);
-		Out.Sky.FogDensity = Look.fog_density;
-		Out.Sky.FogColor = FromLook(Look.fog_color);
-		Out.Sky.SkyLightIntensity = Look.sky_light_intensity;
-		Out.Sky.SkyLightTint = FromLook(Look.sky_light_tint);
-		Out.Sky.ExposureBiasEv = Look.exposure_bias_ev;
-		Out.Sky.GradeTemperatureK = Look.grade_temperature_k;
-		Out.Sky.GradeTint = Look.grade_tint;
-		Out.Sky.GradeSaturation = Look.grade_saturation;
-		Out.Sky.GradeContrast = Look.grade_contrast;
-		Out.Sky.GradeGain = FromLook(Look.grade_gain);
-		Out.Sky.GradeShadowTint = FromLook(Look.grade_shadow_tint);
-		Out.Sky.GradeHighlightTint = FromLook(Look.grade_highlight_tint);
-		Out.Sky.MoonLux = Look.moon_lux;
-		Out.Sky.MoonColor = FromLook(Look.moon_color);
-		Out.Sky.MoonElevationDeg = Look.moon_elevation_deg;
-		Out.Sky.MoonDir = ToS(Look.moon_dir);
+		SetSkyFields(Look, Out.Sky);
 	}
 	// Progressive walk exposure & sky light modulation: moving east illuminates the street; retreating dims it back.
 	{
@@ -2550,6 +2608,24 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 		const float MinAerialFog = (FeelChapter == 3) ? 0.0042f : 0.0085f;
 		Out.Sky.FogDensity = FMath::Max(Out.Sky.FogDensity, MinAerialFog);
 		Out.Sky.FogHeightFalloff = FMath::Min(Out.Sky.FogHeightFalloff, 0.14f);
+	}
+	// ---- the region's own look (the repair after the integration's review, finding 5; design 10: the memory dungeon's
+	// dark gold, region_looks.json): drawn over the street's sky as computed above, eased by the lab over 0.6 s at the door
+	// (no sun, no sky, no moon key, a warm dark haze and grade: her own light and the lamps' carry the scene); the street's
+	// backdrop cards hidden while she is inside (the camera cuts at the door) ----
+	Out.HiddenStaticAssets.Reset();
+	const stdemo::LabLook* RegionLook = stdemo::find_region_look(FeelRegionLooks, FeelLab.region_look());
+	const float RegionWeight = (RegionLook != nullptr) ? FeelLab.region_look_weight() : 0.0f;
+	if (RegionWeight > 0.0f)
+	{
+		const stdemo::LabSkyFields Street = SkyFieldsOf(Out.Sky);
+		stdemo::LabSkyFields Own = Street;
+		stdemo::apply_lab_look(*RegionLook, Own);
+		SetSkyFields(stdemo::blend_lab_sky(Street, Own, RegionWeight), Out.Sky);
+	}
+	if (RegionLook != nullptr && FeelLab.region_look_on() && RegionLook->has_cards && !RegionLook->cards)
+	{
+		Out.HiddenStaticAssets = FeelCardAssets;
 	}
 
 	// ---- camera (Multi-Plane Studio-Ghibli Lens DOF + smooth dolly into parted Zaman Dikisi memory rooms!) ----
@@ -2629,19 +2705,21 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	};
 	// Ruling 32: only beds the audio catalogue keeps (docs/audio/TRIAGE.md: every journey place and the storybook beds are
 	// retired; the held dawn chorus gives way to the town's hush, the held evening city to nothing). One bed for every
-	// country until each has its own (docs/quality/GAP_PLAN.md).
-	AddBed(TEXT("amb_pro_town_hush"), FeelChapter == 1 ? 0.24f : 0.20f);
+	// country until each has its own (docs/quality/GAP_PLAN.md). The street's beds fade out with the street's look inside
+	// a region of its own (a memory dungeon; the repair after the integration's review): its own bed is a gap of GAP_PLAN.
+	const float StreetBeds = 1.0f - RegionWeight;
+	AddBed(TEXT("amb_pro_town_hush"), (FeelChapter == 1 ? 0.24f : 0.20f) * StreetBeds);
 	if (FeelChapter == 1)
 	{
-		AddBed(TEXT("amb_pro_crickets"), 0.14f);
+		AddBed(TEXT("amb_pro_crickets"), 0.14f * StreetBeds);
 	}
 	else if (FeelChapter == 3)
 	{
-		AddBed(TEXT("loop_cmn_stream"), 0.10f);
+		AddBed(TEXT("loop_cmn_stream"), 0.10f * StreetBeds);
 	}
 	else if (FeelChapter == 4)
 	{
-		AddBed(TEXT("loop_cmn_fountain"), 0.08f);
+		AddBed(TEXT("loop_cmn_fountain"), 0.08f * StreetBeds);
 	}
 	AddBed(TEXT("loop_cmn_lantern_flame"), FeelLab.strike().pole.lit ? 0.18f : 0.0f);
 	DemoGlows.Reset();
@@ -3442,10 +3520,18 @@ void FSunturnProbe::BuildFeelLabUi(const FSunturnProbeUiInfo& Info, TArray<FSunt
 void FSunturnProbe::LoadFeelProgress()
 {
 	bProgressLoaded = true;
+	if (bReplayRequested)
+	{
+		return;   // a replay run neither reads nor writes the owner's progress (8.4): its pictures never depend on his saves
+	}
 	const FString SavePath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SunturnProgress.json"));
+	// (the repair after the integration's review, finding 13) a write cut between the old file's removal and the rename
+	// leaves only the .tmp: that is the file then
+	const FString TempPath = SavePath + TEXT(".tmp");
+	const FString ReadPath = (!FPaths::FileExists(SavePath) && FPaths::FileExists(TempPath)) ? TempPath : SavePath;
 	st::json::Value Root;
 	FString Err;
-	if (!SunturnFiles::LoadJsonFile(SavePath, Root, Err) || !Root.is_object())
+	if (!SunturnFiles::LoadJsonFile(ReadPath, Root, Err) || !Root.is_object())
 	{
 		return;
 	}
@@ -3465,11 +3551,11 @@ void FSunturnProbe::LoadFeelProgress()
 	}
 }
 
-void FSunturnProbe::SaveFeelProgress() const
+void FSunturnProbe::SaveFeelProgress()
 {
-	if (bReplayStarted || bReplayLoaded)
+	if (!CanWriteFeelProgress())
 	{
-		return;
+		return;   // never in a replay run, never after a test rig (8.4; the repair after the integration's review)
 	}
 	const FString Json = FString::Printf(
 		TEXT("{\n  \"last_chapter\": %d,\n  \"completed_mask\": %u,\n  \"memories_mask\": %u,\n  \"finale_seen\": %d,\n  \"best_sec\": [%.1f, %.1f, %.1f, %.1f, %.1f]\n}\n"),
@@ -3481,9 +3567,20 @@ void FSunturnProbe::SaveFeelProgress() const
 		double(BestChapterSeconds[2]), double(BestChapterSeconds[3]),
 		double(BestChapterSeconds[4]));
 	// The rework (8.4): the file also keeps her gear ("gear": st::gear_progress_text keeps every other member as it is);
-	// written through a temp file and a rename (SunturnProbeCombat.cpp WriteFeelProgressText), never in a replay.
-	const std::string WithGear = bFeelGearLoaded ? st::gear_progress_text(std::string(TCHAR_TO_UTF8(*Json)), FeelGear) : std::string(TCHAR_TO_UTF8(*Json));
-	WriteFeelProgressText(SunturnFiles::Utf8ToString(WithGear));
+	// written through a temp file and a rename (SunturnProbeCombat.cpp WriteFeelProgressText), never in a replay. The
+	// repair after the integration's review (finding 3): a write before the gear was read keeps the gear the file had
+	// (st::gear_progress_keep), never a file without it.
+	std::string Old;
+	if (!bFeelGearLoaded)
+	{
+		ReadFeelProgressText(Old);
+	}
+	const std::string Fresh(TCHAR_TO_UTF8(*Json));
+	const std::string WithGear = bFeelGearLoaded ? st::gear_progress_text(Fresh, FeelGear) : st::gear_progress_keep(Fresh, Old);
+	if (WriteFeelProgressText(SunturnFiles::Utf8ToString(WithGear), TEXT("the chapters' progress")) && bFeelGearLoaded)
+	{
+		FeelGearSavedDigest = st::gear_digest(FeelGear);
+	}
 }
 
 // =================================================================================================
@@ -4488,7 +4585,8 @@ void FSunturnProbe::ResetSavedProgress()
 	bChapterCompletedThisRun = false;
 	FeelGear = st::Gear();   // the rework: what she owns starts over too (8.4)
 	FeelLab.set_gear(FeelGear);
-	FeelGearSavedDigest = st::gear_digest(FeelGear);
+	FeelGearDigest = st::gear_digest(FeelGear);
+	FeelGearSavedDigest = FeelGearDigest;
 	SaveFeelProgress();
 	FeelSettingsNoticeTime = 6.0f;   // counts through the fade and shows on the new title
 	// A fresh start: chapter I from its beginning, ending on the title screen.

@@ -43,6 +43,10 @@ public:
 	// Destroys every component (used by F5 before everything is rebuilt).
 	void Clear();
 
+	// A region's own look (the repair after the integration's review, finding 5): the static groups of these assets are
+	// hidden (the street's backdrop cards inside a memory dungeon), every other group shown. Only a change touches one.
+	void SetStaticAssetsHidden(const TArray<FString>& AssetIds);
+
 	int32 GetStaticGroupCount() const { return StaticGroups.Num(); }
 	int32 GetStaticInstanceCount() const { return StaticInstanceCount; }
 	int32 GetPropCount() const { return Props.Num(); }
@@ -51,8 +55,10 @@ public:
 private:
 	// The final U transform of one placement, including the stand-in size and pivot fix.
 	FTransform MakeTransform(const FSunturnXformS& Xform, const FSunturnMeshInfo& Info) const;
-	// bStandIn: engine shape or missing-asset box -> drawn with our tint_opaque material.
-	void ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn);
+	// bStandIn: engine shape or missing-asset box -> drawn with our tint_opaque material. bTintInstancesMade: the slots
+	// already hold that material's instances (made by an earlier call): they are reused, never made again (finding 10).
+	// True when the slots now hold the tint material's instances.
+	bool ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn, bool bTintInstancesMade = false);
 	// One dynamic material per matching slot: EmissiveFactor = colour, EmissiveStrength = nits. Returns slots set.
 	int32 ApplySlotEmission(UMeshComponent* Component, const FSunturnMeshInfo& Info, const FString& AssetId,
 		const TArray<FSunturnSlotEmission>& Emission);
@@ -90,6 +96,9 @@ private:
 	TMap<int32, FString> PropAsset;
 	TMap<int32, FSunturnMeshInfo> PropInfo;
 	TMap<int32, FString> PropTint;
+	TMap<int32, bool> PropTintInstances;         // finding 10: its slots hold the tint material's instances (reused)
+	TMap<FString, FString> StaticGroupAsset;     // finding 5: each static group's asset ...
+	TMap<FString, bool> StaticGroupHidden;       // ... and whether a region's look hid it
 	TMap<int32, float> PropEmissive;
 	TMap<int32, FLinearColor> PropLook;          // ruling 30: the applied flash, tint amount and emit flag (packed)
 	TMap<int32, FLinearColor> PropLookTint;      // ... the applied tint, and (below) the emit colour

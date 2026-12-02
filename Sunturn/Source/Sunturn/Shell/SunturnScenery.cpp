@@ -75,11 +75,11 @@ FTransform USunturnScenery::MakeTransform(const FSunturnXformS& Xform, const FSu
 	return SunturnSpace::Transform(Final);
 }
 
-void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn)
+bool USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHex, bool bStandIn, bool bTintInstancesMade)
 {
 	if (Component == nullptr || TintHex.IsEmpty())
 	{
-		return;
+		return false;
 	}
 	FColor Srgb;
 	if (!SunturnFiles::ParseHexColor(TintHex, Srgb))
@@ -88,7 +88,7 @@ void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHe
 		{
 			Diag->Warn(FString::Printf(TEXT("bad tint colour '%s' (expected #RRGGBB)"), *TintHex));
 		}
-		return;
+		return false;
 	}
 	// FLinearColor(FColor) converts sRGB to linear, which is what material parameters expect.
 	const FLinearColor Linear(Srgb);
@@ -100,19 +100,25 @@ void USunturnScenery::ApplyTint(UMeshComponent* Component, const FString& TintHe
 	{
 		for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
 		{
-			UMaterialInstanceDynamic* Mid = Component->CreateDynamicMaterialInstance(Slot, TintMaterial);
+			// The repair after the integration's review (finding 10): a component whose slots already hold this material's
+			// instances (an earlier tint of the same stand-in box: a hit's flash changes it every few frames) gets its own
+			// instance back, as ApplyPartLook's call without a source does; only the first tint makes them, with the tint
+			// material as their parent.
+			UMaterialInstanceDynamic* Mid = bTintInstancesMade ? Component->CreateDynamicMaterialInstance(Slot)
+				: Component->CreateDynamicMaterialInstance(Slot, TintMaterial);
 			if (Mid != nullptr)
 			{
 				Mid->SetVectorParameterValue(FName(TintColorParameter), Linear);
 			}
 		}
-		return;
+		return true;
 	}
 	// Otherwise (no tint_opaque yet, or a real asset): the old way, grey if ignored.
 	// Creates a dynamic material instance on every slot (kept alive by the component itself).
 	// Unknown parameter names are ignored silently by the engine.
 	Component->SetVectorParameterValueOnMaterials(FName(ShapeColorParameter),
 		FVector(double(Linear.R), double(Linear.G), double(Linear.B)));
+	return false;
 }
 
 int32 USunturnScenery::ApplySlotEmission(UMeshComponent* Component, const FSunturnMeshInfo& Info, const FString& AssetId,
@@ -181,6 +187,8 @@ void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, con
 		}
 	}
 	StaticGroups.Empty();
+	StaticGroupAsset.Empty();
+	StaticGroupHidden.Empty();
 	StaticInstanceCount = 0;
 
 	// Group placements: one instanced component per (asset, tint, shadow flag).
@@ -245,6 +253,7 @@ void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, con
 			ApplySlotEmission(Ism, Ref.Info, Example.AssetId, Emission);
 		}
 		StaticGroups.Add(Pair.Key, Ism);
+		StaticGroupAsset.Add(Pair.Key, Example.AssetId);
 		StaticInstanceCount += Pair.Value.Num();
 	}
 
@@ -254,6 +263,33 @@ void USunturnScenery::ApplyStatics(const TArray<FSunturnPlacement>& Statics, con
 	{
 		Diag->Info(FString::Printf(TEXT("statics built: %d placements in %d instanced groups (revision %u)"),
 			StaticInstanceCount, StaticGroups.Num(), Revision));
+	}
+}
+
+void USunturnScenery::SetStaticAssetsHidden(const TArray<FString>& AssetIds)
+{
+	// The repair after the integration's review (finding 5): a region's own look hides the street's backdrop cards (a
+	// memory dungeon's) and shows them again outside it; only a change touches a component (a freshly built group is shown).
+	for (const auto& Pair : StaticGroups)
+	{
+		UInstancedStaticMeshComponent* Ism = Pair.Value.Get();
+		const FString* Asset = StaticGroupAsset.Find(Pair.Key);
+		if (Ism == nullptr || Asset == nullptr)
+		{
+			continue;
+		}
+		const bool bHide = AssetIds.Contains(*Asset);
+		const bool* bWasHidden = StaticGroupHidden.Find(Pair.Key);
+		if ((bWasHidden != nullptr ? *bWasHidden : false) == bHide)
+		{
+			continue;
+		}
+		Ism->SetVisibility(!bHide);
+		StaticGroupHidden.Add(Pair.Key, bHide);
+		if (Diag != nullptr)
+		{
+			Diag->Info(FString::Printf(TEXT("statics: %s %s (a region's own look)"), *(*Asset), bHide ? TEXT("hidden") : TEXT("shown")));
+		}
 	}
 }
 
@@ -283,6 +319,7 @@ UStaticMeshComponent* USunturnScenery::CreateProp(int32 Id, const FSunturnDynami
 	PropAsset.Add(Id, State.AssetId);
 	PropInfo.Add(Id, Ref.Info);
 	PropTint.Add(Id, FString(TEXT("<unset>")));   // forces the first tint to be applied
+	PropTintInstances.Add(Id, false);             // a new component: no instances of the tint material on its slots yet
 	PropEmissive.Add(Id, -1.0f);                  // forces the first emissive value to be applied
 	PropLook.Add(Id, FLinearColor(0.0f, 0.0f, 0.0f, 0.0f));   // a new component: no part look applied yet
 	PropLookTint.Add(Id, FLinearColor(1.0f, 1.0f, 1.0f));
@@ -375,7 +412,13 @@ void USunturnScenery::ApplyDynamics(const TArray<FSunturnDynamicState>& Dynamics
 			{
 				Tint = PlaceholderTint;
 			}
-			ApplyTint(Comp, Tint, Info->bPlaceholder || Info->bCenteredPivot);
+			// the slots' own instances of the tint material once made (finding 10: never a new one at every tint change)
+			bool* bTintInstances = PropTintInstances.Find(State.Id);
+			const bool bMade = ApplyTint(Comp, Tint, Info->bPlaceholder || Info->bCenteredPivot, bTintInstances != nullptr && *bTintInstances);
+			if (bTintInstances != nullptr)
+			{
+				*bTintInstances = *bTintInstances || bMade;
+			}
 			*AppliedTint = State.TintHex;
 		}
 
@@ -546,11 +589,14 @@ void USunturnScenery::Clear()
 		}
 	}
 	StaticGroups.Empty();
+	StaticGroupAsset.Empty();
+	StaticGroupHidden.Empty();
 	Props.Empty();
 	LightComponents.Empty();
 	PropAsset.Empty();
 	PropInfo.Empty();
 	PropTint.Empty();
+	PropTintInstances.Empty();
 	PropEmissive.Empty();
 	PropLook.Empty();
 	PropLookTint.Empty();

@@ -211,7 +211,8 @@ void ASunturnDirector::BeginPlay()
 	// -SunturnReplayStills=<step>:<name>,... (the rework's PC round): during a replay, a still after that many recorded
 	// steps, held and captured as a mark's is, copied to <name>.png (names: A-Z, a-z, 0-9, _)
 	FString StillsText;
-	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnReplayStills="), StillsText))
+	// bShouldStopOnSeparator = false: by default FParse::Value ends the value at a comma (Misc/Parse.h:71; PC round 9)
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnReplayStills="), StillsText, false))
 	{
 		TArray<FString> Items;
 		StillsText.ParseIntoArray(Items, TEXT(","), true);
@@ -262,7 +263,8 @@ void ASunturnDirector::BeginPlay()
 	bMacroHandCam = FParse::Param(FCommandLine::Get(), TEXT("SunturnMacroHand"));
 	// -SunturnMacroHandPose=idle,run,jump,strike: the macro camera (implied) and one still per named moment, then the end.
 	FString MacroPoseText;
-	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnMacroHandPose="), MacroPoseText))
+	// bShouldStopOnSeparator = false: by default FParse::Value ends the value at a comma (Misc/Parse.h:71; PC round 9)
+	if (FParse::Value(FCommandLine::Get(), TEXT("SunturnMacroHandPose="), MacroPoseText, false))
 	{
 		TArray<FString> MacroParts;
 		MacroPoseText.ToLower().ParseIntoArray(MacroParts, TEXT(","), true);
@@ -387,6 +389,10 @@ void ASunturnDirector::BeginPlay()
 #endif
 		Probe.SetSkipTitleOnBoot(bSkipTitle);
 	}
+	// A replay was asked for (-SunturnDemoReplay): the probe writes nothing to the owner's progress file in this run, from
+	// its first load on (8.4; the repair after the integration's review: the load's first write came before the record was
+	// read, and a write without the gear erased his gear). Even when the record then fails to load: a test run.
+	Probe.SetReplayRequested(bReplayNameOk);
 	if (bDataDirFound)
 	{
 		AssetLibrary->LoadManifest(DataDir);
@@ -602,6 +608,7 @@ void ASunturnDirector::Tick(float DeltaSeconds)
 			}
 		}
 		Scenery->ApplyStatics(Frame.Statics, Frame.StaticEmission, Frame.StaticRevision);
+		Scenery->SetStaticAssetsHidden(Frame.HiddenStaticAssets);   // a region's own look (the memory dungeon: no street cards)
 		Scenery->ApplyDynamics(Frame.Dynamics);
 		ApplyBody(DeltaSeconds);
 #if !UE_BUILD_SHIPPING

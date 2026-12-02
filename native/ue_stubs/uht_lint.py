@@ -33,7 +33,14 @@ Checks (ERROR = the real toolchain or our policy rejects it; WARN = review it):
   retired-sound      every sound id a shell .cpp names (TEXT("sfx_...") and the tun_, ui_, amb_, mus_, loop_, fol_ ids)
                      is an active entry of Sunturn/SourceAssets/audio/audio_manifest.json, never a retired or held
                      one (docs/design/REWORK_2026_12.md ruling 32; docs/audio/TRIAGE.md). A variant id "<base>_NN"
-                     counts by its base.
+                     counts by its base. A catalogue that cannot be read (or has no "sounds") is an ERROR, never a
+                     silent pass (tools/ci/gate.sh --head extracts it beside the shell).
+  comma-list         a command-line switch whose value is a comma-separated list (the FString that FParse::Value fills
+                     is split on TEXT(",") afterwards) passes false as FParse::Value's fourth argument: by default the
+                     value ends at the first comma (Misc/Parse.h:71; seen in PC round 9).
+  progress-order     the calls that guard the owner's progress file come first: the director tells the probe that a
+                     replay was asked for before the probe's first load (a load can write the file), and the lab's load
+                     reads the gear before it can remember the chapter played (a write that dropped the gear erased it).
   glyph              the player's text keeps the owner's glyph rule (ruling 36): a TEXT("...") literal of a shell .cpp
                      escapes only Turkish and English Latin letters and the middle dot, the em dash, the ellipsis and
                      the curly double quotes (the files are ASCII: every other letter is written as a backslash-u escape).
@@ -695,7 +702,15 @@ class Lint:
             with open(path, encoding="utf-8") as fh:
                 manifest = json.load(fh)
         except (OSError, ValueError) as e:
-            self.warn("retired-sound", self.rel(path), "the audio catalogue could not be read (%s): not checked" % e)
+            # never a silent pass (the repair after the integration's review, item 14: the gate's extract of a commit left
+            # the catalogue out, this check passed with nothing checked and its self-test case was missed)
+            self.err("retired-sound", self.rel(path),
+                     "the audio catalogue could not be read (%s): the shell's sound ids cannot be checked against it (a "
+                     "tree without Sunturn/SourceAssets/audio needs at least its audio_manifest.json)" % e)
+            return
+        if not isinstance(manifest, dict) or not isinstance(manifest.get("sounds"), list) or not manifest.get("sounds"):
+            self.err("retired-sound", self.rel(path), "the audio catalogue has no \"sounds\" list: nothing to check the "
+                     "shell's sound ids against")
             return
         active = {e.get("id") for e in manifest.get("sounds", []) if e.get("status") != "held"}
         for cpp in self.files(".cpp"):
@@ -718,10 +733,114 @@ class Lint:
                                      "U+%s is outside the owner's glyph rule (ruling 36: Turkish and English Latin and "
                                      "the middle dot, the em dash, the ellipsis, the curly double quotes)" % u.upper())
 
+    # ------------------------------------------------------------------------------------------
+    # comma-list and progress-order (the repair after the integration's review, findings 1 and 3)
+    # ------------------------------------------------------------------------------------------
+    FPARSE_VALUE_RE = re.compile(r"\bFParse::Value\s*\(")
+
+    @staticmethod
+    def call_args(text, start):
+        """The top-level arguments of the call whose '(' ends just before `start`, and the index after its ')'."""
+        args, depth, cur, i, quote = [], 1, [], start, False
+        while i < len(text) and depth:
+            c = text[i]
+            if quote:
+                cur.append(c)
+                if c == "\\" and i + 1 < len(text):
+                    cur.append(text[i + 1])
+                    i += 1
+                elif c == '"':
+                    quote = False
+            elif c == '"':
+                quote = True
+                cur.append(c)
+            elif c in "([{":
+                depth += 1
+                cur.append(c)
+            elif c in ")]}":
+                depth -= 1
+                if depth:
+                    cur.append(c)
+            elif c == "," and depth == 1:
+                args.append("".join(cur).strip())
+                cur = []
+            else:
+                cur.append(c)
+            i += 1
+        args.append("".join(cur).strip())
+        return args, i
+
+    @staticmethod
+    def block_rest(text, start):
+        """From `start` to the end of the block that holds it (the first '}' that closes a brace opened before)."""
+        depth, i = 0, start
+        while i < len(text):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth < 0:
+                    break
+            i += 1
+        return text[start:i]
+
+    def check_comma_lists(self):
+        for cpp in self.files(".cpp"):
+            text = self.strip_comments(self.read(cpp).decode("utf-8", "replace"), strings=False)
+            for m in self.FPARSE_VALUE_RE.finditer(text):
+                args, end = self.call_args(text, m.end())
+                if len(args) < 3 or not re.match(r"^[A-Za-z_]\w*$", args[2]):
+                    continue
+                if len(args) >= 4 and args[3] == "false":
+                    continue   # the whole value, commas included
+                # the value is split on commas later in the same block: a list that the default cuts at its first comma
+                split = re.compile(r"\b%s\b(?:\s*\.\s*\w+\s*\(\s*\))*\s*\.\s*ParseIntoArray\s*\([^;]*TEXT\(\",\"\)"
+                                   % re.escape(args[2]))
+                if not split.search(self.block_rest(text, end)):
+                    continue
+                switch = re.search(r'TEXT\("([^"]*)"\)', args[1])
+                self.err("comma-list", "%s:%d" % (self.rel(cpp), text.count("\n", 0, m.start()) + 1),
+                         "-%s is a comma-separated list, but FParse::Value ends a value at its first comma unless its "
+                         "fourth argument is false (Misc/Parse.h:71; PC round 9: -SunturnKf1Rayleigh=0.373,0.493,1.0 "
+                         "arrived as 0.373): pass false" % (switch.group(1) if switch else args[1]))
+
+    # (file, function, the call that must come first, the call it must come before, why)
+    PROGRESS_ORDER = (
+        ("SunturnDirector.cpp", "ASunturnDirector::BeginPlay", "Probe.SetReplayRequested(", "Probe.Load(",
+         "the probe must know that a replay was asked for before its first load: a load can write the owner's progress "
+         "file, and a replay run writes nothing (8.4)"),
+        ("SunturnProbeDemo.cpp", "FSunturnProbe::LoadFeelLab", "LoadFeelGearOnce(", "RememberPlayedChapter(",
+         "the gear must be read before the chapter played is remembered: that write keeps the gear only when it was "
+         "read (a write without it erased the owner's gear)"),
+    )
+
+    def check_progress_order(self):
+        for name, func, first, then, why in self.PROGRESS_ORDER:
+            path = os.path.join(self.shell, name)
+            if not os.path.exists(path):
+                continue
+            text = self.strip_comments(self.read(path).decode("utf-8", "replace"))
+            head = re.search(r"\b%s\s*\([^;{]*\)\s*(?:const\s*)?\{" % re.escape(func), text)
+            if head is None:
+                self.err("progress-order", self.rel(path), "%s not found (%s)" % (func, why))
+                continue
+            body = self.block_rest(text, head.end())
+            line0 = text.count("\n", 0, head.end()) + 1
+            a = body.find(first)
+            b = body.find(then)
+            if a < 0:
+                self.err("progress-order", "%s:%d" % (self.rel(path), line0),
+                         "%s never calls %s...): %s" % (func, first, why))
+            elif 0 <= b < a:
+                self.err("progress-order", "%s:%d" % (self.rel(path), line0 + body.count("\n", 0, b)),
+                         "%s calls %s...) before %s...): %s" % (func, then, first, why))
+
     def run(self, refresh):
         self.check_ascii()
         self.check_sounds()
         self.check_glyphs()
+        self.check_comma_lists()
+        self.check_progress_order()
         self.check_headers()
         self.check_cpp_and_modules()
         self.check_result_includes()

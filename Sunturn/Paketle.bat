@@ -148,7 +148,8 @@ rem  hero-building halves (tripo_diorama) and the five townspeople (tripo_npcs).
 rem  SUNTURN_SETUP_DISABLE=1) can repoint or drop them, and a package made then shows stand-ins or nobody. The rework
 rem  (2026-12-01): the four combat creatures' parts too (tripo_enemies\_tools\use_enemies.py: the moth, the beetle,
 rem  the crow and 05:17 Golge Bekcisi split into Gen\Foes; missing, the game draws grey stand-in boxes). The checks
-rem  only read; a failure stops here and names the fix.
+rem  only read; a failure stops here and names the fix. A creature not split yet is only a warning in the log (exit 0:
+rem  the PC brief lets a creature that will not cut stay grey boxes); a part split but not imported stops it.
 if not defined PY goto guards_done
 "%PY%" -I "%~dp0SourceAssets\meshes\tripo_diorama\_tools\use_hero_buildings.py" --check >> "%LOG_FILE%" 2>&1
 if errorlevel 1 goto guard_failed

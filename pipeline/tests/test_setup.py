@@ -2331,15 +2331,38 @@ class UseEnemiesTests(unittest.TestCase):
         self.assertIn("17 creature parts checked", out)
         self.assertIn("0 errors", out)
 
-    def test_a_part_not_imported_or_not_split(self):
-        entries = [self._place(p) for p in self.PARTS[1:-1]]
+    def test_a_creature_not_split_yet_is_a_warning(self):
+        # the repair after the integration's review (finding 4): the PC brief lets a creature that will not cut stay grey
+        # stand-in boxes, so a creature none of whose parts is split is a Turkish warning and packaging goes on (exit 0)
+        keeper = [p for p in self.PARTS if p.startswith("pk_keeper1_")]
+        entries = [self._place(p) for p in self.PARTS if p not in keeper]
+        entries += [self._place(p, split=False, imported=False, listed=False) for p in keeper]
+        rc, out = self._run(entries)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("UYARI pk_keeper1_cloak: henuz parcalara bolunmedi (pk_boss_warden, tur keeper1): gri yer tutucu kutu", out)
+        self.assertIn("UYARI: 5 / 17 yaratik parcasi henuz bolunmedi", out)
+        self.assertIn("0 errors, 5 not split yet", out)
+        self.assertNotIn("HATA", out)
+
+    def test_a_part_split_but_not_imported_stops_it(self):
+        entries = [self._place(p) for p in self.PARTS[1:-5]]
         entries.append(self._place(self.PARTS[0], listed=False))                         # split, not imported
-        entries.append(self._place(self.PARTS[-1], split=False, imported=False, listed=False))   # not split at all
+        entries += [self._place(p, split=False, imported=False, listed=False) for p in self.PARTS[-5:]]   # keeper I not split
         rc, out = self._run(entries)
         self.assertEqual(rc, 2, out)
         self.assertIn("HATA pk_foe_moth_body: oyunun listesinde yok: editor kurulumunu bir kez calistirin", out)
-        self.assertIn("HATA pk_keeper1_cloak: henuz parcalara bolunmedi (pk_boss_warden, tur keeper1)", out)
-        self.assertIn("2 / 17 yaratik parcasi", out)
+        self.assertIn("UYARI pk_keeper1_cloak: henuz parcalara bolunmedi (pk_boss_warden, tur keeper1)", out)
+        self.assertIn("HATA: 1 / 17 yaratik parcasi", out)
+        self.assertIn("UYARI: 5 / 17 yaratik parcasi henuz bolunmedi", out)
+
+    def test_a_creature_split_only_in_part_stops_it(self):
+        # the moth's body split and imported, its wings never split: the split went wrong, not "not split yet"
+        entries = [self._place(p) for p in self.PARTS if not p.startswith("pk_foe_moth_wing")]
+        entries += [self._place(p, split=False, imported=False, listed=False) for p in self.PARTS if p.startswith("pk_foe_moth_wing")]
+        rc, out = self._run(entries)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("HATA pk_foe_moth_wing_l: pk_enemy_moth'in oteki parcalari bolundu, bu parca yok", out)
+        self.assertNotIn("UYARI", out)
 
     def test_a_part_listed_elsewhere_or_not_on_disk(self):
         entries = [self._place(p) for p in self.PARTS[2:]]

@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "about": "A region's own look (docs/design/REWORK_2026_12.md 10; the repair after the integration's review, finding 5). A region of a chapter's \"regions\" names its look (\"look\": \"memory\" in a memory dungeon); while she is in it the shell draws that look over the street's sky, eased over 0.6 s at its door (Shell/Demo/st_feel_lab.h FeelLab::region_look_weight), and back outside. The fields are those of the probe's \"look\" (Shell/Demo/st_feel_lab.h LabLook; colours linear [r, g, b]; key_* is the sky rig's moon light) and three more: \"sun\" (false: no sun light, no disc, set below the horizon so no twilight floor lights it), \"sky_luminance\" (the visible sky's brightness: 0 black, 1 the engine's) and \"cards\" (false: the street's backdrop cards are hidden while she is inside). First values from the design's words (its own light: dark gold, clockwork; her light and the lamps carry the scene), never seen in the engine: PC round 1 looks at verify_memory_dungeon.png; to tune, edit this file and start again (F5 reads it again).",
+  "looks": {
+    "memory": {
+      "about": "The memory dungeon: no sun, no moon key, no sky, the street's cards hidden; a low warm ambience from the sky light, a dark gold haze, the grade a little warmer, darker and harder than the street's.",
+      "sun": false,
+      "sky_luminance": 0.0,
+      "cards": false,
+      "key_lux": 0.0,
+      "sky_light_intensity": 0.35,
+      "sky_light_tint": [1.0, 0.74, 0.42],
+      "fog_density_scale": 1.6,
+      "fog_color": [0.16, 0.105, 0.05],
+      "exposure_bias_ev": -0.5,
+      "grade_saturation": 0.92,
+      "grade_contrast": 1.08,
+      "grade_gain": [1.04, 0.97, 0.84],
+      "grade_shadow_tint": [0.018, 0.01, 0.0],
+      "grade_highlight_tint": [0.06, 0.02, -0.06]
+    }
+  }
+}

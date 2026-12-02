@@ -1438,6 +1438,20 @@ std::string gear_progress_text(std::string_view old_text, const Gear& g) {
     return s;
 }
 
+std::string gear_progress_keep(std::string_view new_text, std::string_view old_text) {
+    json::Value fresh;
+    json::ParseError err;
+    if (!json::parse(new_text, fresh, err) || !fresh.is_object() || fresh.find("gear") != nullptr) return std::string(new_text);
+    json::Value old;
+    if (trim(old_text).empty() || !json::parse(old_text, old, err) || !old.is_object()) return std::string(new_text);
+    const json::Value* g = old.find("gear");
+    if (g == nullptr || !g->is_object()) return std::string(new_text);
+    fresh.set("gear", *g);
+    std::string s = json::write(fresh);
+    if (s.empty() || s.back() != '\n') s.push_back('\n');
+    return s;
+}
+
 std::string gear_record_text(const Gear& g) {
     json::WriteOptions o;
     o.pretty = false;

@@ -321,6 +321,11 @@ bool gear_from_progress_text(std::string_view text, Gear& out, std::vector<std::
 // The progress file's text with "gear" set to the gear and every other member kept as it was (a missing or broken old
 // text: just {"gear": ...}). Pretty JSON, '.' decimals, UTF-8.
 std::string gear_progress_text(std::string_view old_text, const Gear& g);
+// A progress text written by a writer that never read the gear (the repair after the integration's review: such a write
+// erased the owner's gear) keeps the gear the file had: new_text with old_text's "gear" member, as it was, when new_text
+// has none. A new text that has its own "gear" or does not parse, or an old text without a readable "gear", leaves
+// new_text as it is. A progress write never drops the gear the file held.
+std::string gear_progress_keep(std::string_view new_text, std::string_view old_text);
 // A replay never reads or writes the progress file (8.4): a combat record names the gear it was played with (REWORK 1.3,
 // 15.33) in one line, and its replay takes the gear from that line. One-line JSON of gear_to_json; read back with
 // gear_from_json's tolerance (false and warnings when something had to be defaulted).

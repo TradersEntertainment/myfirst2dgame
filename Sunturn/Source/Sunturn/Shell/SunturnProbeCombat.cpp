@@ -168,7 +168,8 @@ namespace
 			TEXT("pk_fx_slash_arc"), TEXT("pk_fx_shock_ring"), TEXT("pk_fx_sun_crescent"), TEXT("pk_fx_dust_puff"), TEXT("pk_fx_ember"),
 			TEXT("pk_fx_feather"), TEXT("pk_fx_smoke_orb"), TEXT("pk_fx_spanner"), TEXT("pk_fx_saw_wheel"),
 			TEXT("pk_prop_arena_gate"), TEXT("pk_prop_pogo_bulb"), TEXT("pk_prop_weight_plate"), TEXT("pk_prop_plate_door"),
-			TEXT("pk_prop_gear_platform"), TEXT("pk_prop_crate"), TEXT("pk_prop_barrel"), TEXT("pk_prop_ground_lamp")};
+			TEXT("pk_prop_gear_platform"), TEXT("pk_prop_crate"), TEXT("pk_prop_barrel"), TEXT("pk_prop_ground_lamp"),
+			TEXT("pk_prop_niche"), TEXT("pk_prop_cracked_slab")};
 		for (const TCHAR* Id : Others)
 		{
 			Out.AddUnique(FString(Id));
@@ -222,12 +223,16 @@ namespace
 		return true;
 	}
 
+	// The repair after the integration's review (finding 9): a gear change waits at most this long for its save, and a
+	// failed write waits the first delay, doubling up to the last, before the next try.
+	const float CombatGearSaveEvery = 2.0f;
+	const float CombatGearRetryFirst = 5.0f;
+	const float CombatGearRetryMost = 60.0f;
+
 	// The HUD's colours (the header's: SunturnProbeDemo.cpp BuildFeelLabUi)
 	const FColor CombatCream(248, 240, 220, 255);
 	const FColor CombatCreamSoft(242, 232, 210, 210);
 	const FColor CombatCreamFaint(235, 224, 200, 160);
-	const FColor CombatShadow(18, 15, 14, 175);
-	const FColor CombatBrass(228, 190, 114, 240);
 }
 
 bool FSunturnProbe::IsFeelCombat() const
@@ -281,23 +286,64 @@ void FSunturnProbe::LoadFeelCombatData(FSunturnDiagnostics& Diag)
 			Diag.Error(FString(TEXT("combat: ")) + CombatUtf8(Line));
 		}
 	}
-	// What she owns: read once a session from the progress file ("gear"); a broken or missing one is a fresh start, said in
-	// one log line. A replay never reads it (FeelReplay::begin plays with the record's gear).
-	if (!bFeelGearLoaded)
+	// (what she owns is read by LoadFeelGearOnce, beside the progress, before anything can write the file)
+}
+
+void FSunturnProbe::LoadFeelGearOnce(FSunturnDiagnostics& Diag)
+{
+	// What she owns: read once a session from the progress file ("gear"), beside the rest of its progress and before
+	// anything can write the file (the repair after the integration's review: the first write of a start that skips the
+	// title came before this read, and a write without the gear erased it); a broken or missing file is a fresh start,
+	// said in one log line. A replay run never reads it (8.4: FeelReplay::begin plays with the record's gear).
+	if (bFeelGearLoaded)
 	{
-		bFeelGearLoaded = true;
-		std::string Text;
-		CombatReadText(CombatProgressPath(), Text);
-		std::vector<std::string> Log;
-		st::gear_from_progress_text(Text, FeelGear, Log);
-		for (const std::string& Line : Log)
-		{
-			Diag.Info(FString(TEXT("gear: ")) + CombatUtf8(Line));
-		}
-		FeelGearSavedDigest = st::gear_digest(FeelGear);
-		Diag.Info(FString::Printf(TEXT("gear: %d sparks, %d cores, staff %d, vessel %d, shell %d"), FeelGear.wallet.sparks,
-			FeelGear.wallet.cores, FeelGear.levels[0], FeelGear.levels[1], FeelGear.levels[2]));
+		return;
 	}
+	bFeelGearLoaded = true;
+	if (bReplayRequested)
+	{
+		FeelGear = st::Gear();
+		FeelGearDigest = st::gear_digest(FeelGear);
+		FeelGearSavedDigest = FeelGearDigest;
+		Diag.Info(TEXT("gear: a replay run - the progress file is neither read nor written (the record's gear is played)"));
+		return;
+	}
+	std::string Text;
+	ReadFeelProgressText(Text);
+	std::vector<std::string> Log;
+	st::gear_from_progress_text(Text, FeelGear, Log);
+	for (const std::string& Line : Log)
+	{
+		Diag.Info(FString(TEXT("gear: ")) + CombatUtf8(Line));
+	}
+	FeelGearDigest = st::gear_digest(FeelGear);
+	FeelGearSavedDigest = FeelGearDigest;
+	Diag.Info(FString::Printf(TEXT("gear: %d sparks, %d cores, staff %d, vessel %d, shell %d"), FeelGear.wallet.sparks,
+		FeelGear.wallet.cores, FeelGear.levels[0], FeelGear.levels[1], FeelGear.levels[2]));
+}
+
+bool FSunturnProbe::CanWriteFeelProgress() const
+{
+	// never in a replay run (asked for on the command line, loaded or playing: 8.4) and never after a test rig was loaded in
+	// this session (probe "test_rig": true, the combat test chapter: its chapter I progress and gear are not the owner's)
+	return !bReplayRequested && !bReplayStarted && !bReplayLoaded && !bFeelTestRig;
+}
+
+bool FSunturnProbe::ReadFeelProgressText(std::string& Out) const
+{
+	// the file; when a write was cut between the old file's removal and the rename (IFileManager::Move deletes the old file
+	// first), only its .tmp is left: read that (the repair after the integration's review, finding 13)
+	const FString Path = CombatProgressPath();
+	if (CombatReadText(Path, Out))
+	{
+		return true;
+	}
+	if (CombatReadText(Path + TEXT(".tmp"), Out))
+	{
+		UE_LOG(LogSunturn, Warning, TEXT("progress: %s is missing, its .tmp is read (an earlier write was cut before its rename)"), *Path);
+		return true;
+	}
+	return false;
 }
 
 void FSunturnProbe::StartFeelCombat(FSunturnDiagnostics& Diag)
@@ -320,8 +366,18 @@ void FSunturnProbe::PlaceFeelCombat(USunturnAssetLibrary& Library, FSunturnDiagn
 {
 	FeelCombatMeshes.Empty();
 	FeelStandinLogged.Empty();
+	FeelCombatNameKeys.clear();
+	FeelCombatNames.Reset();
 	TArray<FString> Ids;
 	CombatAssetIds(Ids);
+	// a breakable's piece named by the chapter's data (the content pass's request: niches and cracked floors of their own)
+	for (const st::BreakableSpawn& Spawn : FeelLab.strip().play.layout.breakables)
+	{
+		if (!Spawn.asset.empty())
+		{
+			Ids.AddUnique(CombatUtf8(Spawn.asset));
+		}
+	}
 	TArray<FString> Missing;
 	for (const FString& Id : Ids)
 	{
@@ -334,7 +390,6 @@ void FSunturnProbe::PlaceFeelCombat(USunturnAssetLibrary& Library, FSunturnDiagn
 			Missing.Add(Id);
 		}
 	}
-	bFeelCombatMeshesKnown = true;
 	if (FeelLab.combat())
 	{
 		Diag.Info(FString::Printf(TEXT("combat: %d of %d combat meshes imported; the others are drawn as grey stand-in boxes (a light effect: not drawn): %s"),
@@ -342,11 +397,27 @@ void FSunturnProbe::PlaceFeelCombat(USunturnAssetLibrary& Library, FSunturnDiagn
 	}
 }
 
-bool FSunturnProbe::WriteFeelProgressText(const FString& Text) const
+const FString& FSunturnProbe::CombatAssetName(std::string_view Asset)
 {
-	if (bReplayStarted || bReplayLoaded)
+	// one FString per asset id the view emits, made the first time it comes (the repair after the integration's review,
+	// finding 13: no conversion per part per frame); a few dozen ids, cleared at each placement
+	for (std::size_t I = 0; I < FeelCombatNameKeys.size(); ++I)
 	{
-		return false;   // a replay never writes the progress file (8.4)
+		if (FeelCombatNameKeys[I] == Asset && static_cast<int32>(I) < FeelCombatNames.Num())
+		{
+			return FeelCombatNames[static_cast<int32>(I)];
+		}
+	}
+	FeelCombatNameKeys.push_back(std::string(Asset));
+	FeelCombatNames.Add(SunturnFiles::Utf8ToString(Asset));
+	return FeelCombatNames[FeelCombatNames.Num() - 1];
+}
+
+bool FSunturnProbe::WriteFeelProgressText(const FString& Text, const TCHAR* Why)
+{
+	if (!CanWriteFeelProgress())
+	{
+		return false;   // never in a replay run, never after a test rig (8.4; the repair after the integration's review)
 	}
 	const FString Path = CombatProgressPath();
 	const FString TempPath = Path + TEXT(".tmp");
@@ -360,24 +431,47 @@ bool FSunturnProbe::WriteFeelProgressText(const FString& Text) const
 		UE_LOG(LogSunturn, Warning, TEXT("progress: could not move %s over %s"), *TempPath, *Path);
 		return false;
 	}
+#if !UE_BUILD_SHIPPING
+	// every write of the owner's progress file, so that a PC round can see who wrote it and with which gear
+	UE_LOG(LogSunturn, Log, TEXT("progress written: %s (%s; gear %s)"), *Path, Why,
+		bFeelGearLoaded ? TEXT("written") : TEXT("kept as the file had it"));
+#endif
 	return true;
 }
 
 void FSunturnProbe::SaveFeelGear()
 {
-	if (bReplayStarted || bReplayLoaded || !bFeelGearLoaded)
+	if (!CanWriteFeelProgress() || !bFeelGearLoaded)
 	{
 		return;
 	}
 	// the file's other members are kept as they are (st::gear_progress_text sets "gear" only)
 	std::string Old;
-	CombatReadText(CombatProgressPath(), Old);
+	ReadFeelProgressText(Old);
 	const std::string Text = st::gear_progress_text(Old, FeelGear);
-	if (WriteFeelProgressText(CombatUtf8(Text)))
+	if (WriteFeelProgressText(CombatUtf8(Text), TEXT("the gear")))
 	{
 		FeelGearSavedDigest = st::gear_digest(FeelGear);
+		FeelGearRetryDelay = 0.0f;
+		FeelGearSaveAt = TimeSeconds + CombatGearSaveEvery;
 		UE_LOG(LogSunturn, Log, TEXT("gear saved: %d sparks, %d cores, %d fragments, staff %d, vessel %d, shell %d"), FeelGear.wallet.sparks,
 			FeelGear.wallet.cores, FeelGear.wallet.fragments, FeelGear.levels[0], FeelGear.levels[1], FeelGear.levels[2]);
+	}
+	else
+	{
+		// (finding 9) not every frame after a failure: the next try waits 5 s, then 10, 20, 40, 60 at most
+		FeelGearRetryDelay = FMath::Clamp(FeelGearRetryDelay * 2.0f, CombatGearRetryFirst, CombatGearRetryMost);
+		FeelGearRetryAt = TimeSeconds + FeelGearRetryDelay;
+		UE_LOG(LogSunturn, Warning, TEXT("gear: not saved - the next try in %.0f s"), double(FeelGearRetryDelay));
+	}
+}
+
+void FSunturnProbe::FlushFeelGear()
+{
+	// a quit (EndPlay, the menu's quit) or the chapter's end: a change still waiting for its save is written now
+	if (bFeelGearLoaded && FeelGearDigest != FeelGearSavedDigest && CanWriteFeelProgress())
+	{
+		SaveFeelGear();
 	}
 }
 
@@ -452,6 +546,9 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 		case st::CombatEventKind::SlamLanded:
 		case st::CombatEventKind::KeeperPhase:
 			Cue(TEXT("tun_clock_tock"), 0.95f, 0.55f);
+			break;
+		case st::CombatEventKind::EchoSent:
+			Cue(TEXT("tun_wind_gust_4"), 0.45f, 1.70f);   // Yanki Kesmesi's echo leaving the finisher (a stand-in sound)
 			break;
 		case st::CombatEventKind::Hurt:
 			Cue(TEXT("tun_clock_tock"), 0.85f, 0.55f);
@@ -645,6 +742,12 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 		FeelWhisperMax = 5.0f;
 		FeelWhisperTimer = 5.0f;
 	}
+	if (R.echo_struck >= 0)
+	{
+		// an echo button (Kyoto's gong): her echo struck it, what it holds opens for good (a stand-in sound: GAP_PLAN)
+		Cue(TEXT("tun_bell_lokum_1"), 0.90f, 0.42f);
+		UE_LOG(LogSunturn, Log, TEXT("combat: her echo struck the gong %d (what it holds opens)"), R.echo_struck);
+	}
 	if (R.charm_found >= 0 && R.charm_found < static_cast<int32>(st::charm_count))
 	{
 		const st::CharmDef& Charm = Play.gear_tuning().charms[static_cast<std::size_t>(R.charm_found)];
@@ -671,14 +774,31 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 		Cue(TEXT("sfx_cmn_page_turn"), 0.70f, 1.0f);
 	}
 
-	// ---- 6. saving: what she owns, at once when it changes (never in a replay) ----
+	// ---- 6. what she owns: the shell's copy follows the lab's at once (a chapter switch carries it); the save (never in a
+	// replay run or after a test rig) at most every 2 s, at once at a lamp, the forge, the bell, a charm, a keeper beaten and
+	// the chapter's end; after a failed write it waits (the repair after the integration's review, finding 9) ----
 	if (bLive && !bReplayStarted && !bReplayLoaded)
 	{
 		const st::Gear& Now = Play.gear();
-		if (st::gear_digest(Now) != FeelGearSavedDigest)
+		const uint64 NowDigest = st::gear_digest(Now);
+		if (NowDigest != FeelGearDigest)
 		{
 			FeelGear = Now;
-			SaveFeelGear();
+			FeelGearDigest = NowDigest;
+		}
+		if (FeelGearDigest != FeelGearSavedDigest && CanWriteFeelProgress() && TimeSeconds >= FeelGearRetryAt)
+		{
+			bool bMoment = R.bell_rung >= 0 || R.charm_found >= 0 || R.forge_action == st::ForgeAction::Bought ||
+				R.forge_action == st::ForgeAction::Wore || R.forge_action == st::ForgeAction::TookOff || IsFeelChapterDone();
+			for (int32 I = 0; I < Events.count && !bMoment; ++I)
+			{
+				const st::CombatEventKind Kind = Events.items[static_cast<std::size_t>(I)].kind;
+				bMoment = Kind == st::CombatEventKind::Checkpoint || Kind == st::CombatEventKind::KeeperDefeated;
+			}
+			if (bMoment || TimeSeconds >= FeelGearSaveAt)
+			{
+				SaveFeelGear();
+			}
 		}
 	}
 }
@@ -709,7 +829,7 @@ void FSunturnProbe::DrawFeelCombat(FSunturnFrame& Out)
 			continue;   // gone into light (or not yet gathered)
 		}
 		const bool bLight = P.role == stdemo::PlayPartRole::Slash || P.role == stdemo::PlayPartRole::Ring;
-		const FString Asset = SunturnFiles::Utf8ToString(P.asset);
+		const FString& Asset = CombatAssetName(P.asset);
 		const FSunturnQuatS Rot(P.rot[0], P.rot[1], P.rot[2], P.rot[3]);
 		FSunturnDynamicState State;
 		State.Id = stdemo::play_view_dynamic_base + P.id;
@@ -740,10 +860,11 @@ void FSunturnProbe::DrawFeelCombat(FSunturnFrame& Out)
 			continue;
 		}
 		// not imported: a grey stand-in box of its size about its pivot (design 12), named once in the log; a light
-		// effect is not drawn at all (no cheap lights)
+		// effect is not drawn at all (no cheap lights). A piece the chapter's data names (a breakable's "asset") stands in
+		// as its kind's prop (P.standin).
 		st::Vec3 Lo;
 		st::Vec3 Hi;
-		const bool bBox = stdemo::play_part_box(Data, P.asset, Lo, Hi);
+		const bool bBox = stdemo::play_part_box(Data, P.standin.empty() ? P.asset : P.standin, Lo, Hi);
 		if (!FeelStandinLogged.Contains(Asset))
 		{
 			FeelStandinLogged.Add(Asset);

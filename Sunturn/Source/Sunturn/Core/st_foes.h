@@ -510,6 +510,10 @@ struct BreakableSpawn {
     // a found charm it holds (8.3: a hidden niche), CharmId or -1: the loop gives it to the gear when it breaks, once
     // (the gear owns it from then on: broken again in a later sitting it gives nothing more). "charm": "<charm key>"
     std::int32_t charm = -1;
+    // the piece the view draws for it (presentation only, no rule or hash reads it; the content pass's request, the repair
+    // after the integration's review): "asset": "<asset id>"; empty: its kind's own prop (pk_prop_crate, pk_prop_niche,
+    // pk_prop_cracked_slab)
+    std::string asset;
 };
 
 struct Breakable {

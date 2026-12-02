@@ -30,6 +30,7 @@
 #include "Core/st_combat.h"
 #include "Core/st_feel.h"
 #include "Core/st_gear.h"
+#include "Core/st_json.h"
 #include "Core/st_str.h"
 #include "Core/st_strike.h"
 #include "st_feel_lab.h"
@@ -1067,6 +1068,22 @@ void test_probe_reads(Suite& s) {
     stdemo::Strip again;
     load_chapter(again, cam, m);
     s.expect(again.probe_hash == strip.probe_hash, "one hash");
+    // the repair after the integration's review (finding 11): the rig says it is one (the shell then writes no progress and
+    // no gear all session); no chapter of the game says so
+    auto test_rig = [](const std::string& name) {
+        std::string text;
+        st::json::Value root;
+        st::json::ParseError err;
+        if (!read_file(g_data_dir + "/" + name, text) || !st::json::parse(text, root, err) || !root.is_object()) return -1;
+        const st::json::Value* v = root.find("test_rig");
+        return v != nullptr && v->is_bool() && v->as_bool(false) ? 1 : 0;
+    };
+    s.expect(test_rig("probe_combat_lab.json") == 1, "the combat lab is a test rig (\"test_rig\": true)");
+    std::int32_t chapters_rig = 0;
+    for (const char* name : {"probe.json", "probe_feel.json", "probe_chapter2.json", "probe_chapter3.json", "probe_chapter4.json", "probe_chapter5.json"}) {
+        chapters_rig += test_rig(name) == 0 ? 0 : 1;
+    }
+    s.expect(chapters_rig == 0, "no chapter of the game is a test rig (" + st::fmt_int(chapters_rig) + ")");
 }
 
 // ---- the help strip (the director's ruling, 2026-12-01): only what the moment teaches ----
@@ -1546,7 +1563,7 @@ void test_shell_view(Suite& s) {
                 st::Vec3 lo;
                 st::Vec3 hi;
                 const bool light = p.asset == "pk_fx_slash_arc" || p.asset == "pk_fx_shock_ring" || p.asset == "pk_fx_sun_crescent";
-                const bool box = stdemo::play_part_box(lab.play().data(), p.asset, lo, hi);
+                const bool box = stdemo::play_part_box(lab.play().data(), p.standin.empty() ? p.asset : p.standin, lo, hi);
                 if (light == box || (box && !(lo.x < hi.x && lo.y < hi.y && lo.z < hi.z))) {
                     ++missing_box;
                     if (first_missing.empty()) first_missing = std::string(p.asset);
@@ -1623,6 +1640,150 @@ bool replay_changed(const char* name, Change change, FeelLab& lab, stdemo::FeelR
     lab.init(strip, st::feel_defaults(), "");
     lab.set_camera_params(cam);
     return rp.begin(r, lab, 0.0f, why);
+}
+
+// ---- the repair after the integration's review (finding 5, design 10): the memory dungeon's own look ----
+// The committed region_looks.json reads ("memory": no sun, no sky, no moon key, the street's cards hidden, its fog and
+// grade); its reader refuses and clamps as the probe's "look" does; the look applied to a sky and eased toward it (the
+// sun's direction at the half: no twilight mid-way); and the lab's ease at the door, replaying the dungeon record byte for
+// byte: 0 on the street, the dungeon's look the target from the step she enters, its weight 0.5 after 0.3 s and whole
+// after 0.6 s (hit-stops hold it), the name kept while it eases back out on the street, 0 again 0.6 s later.
+void test_region_look(Suite& s) {
+    std::string text;
+    std::vector<stdemo::LabRegionLook> looks;
+    std::vector<std::string> m;
+    const bool read = read_file(g_data_dir + "/region_looks.json", text);
+    const std::int32_t n = read ? stdemo::read_region_looks(text, looks, m) : 0;
+    const stdemo::LabLook* mem = stdemo::find_region_look(looks, "memory");
+    s.expect(read && n == 1 && m.empty() && mem != nullptr, "region_looks.json reads: one look, no message (" + st::fmt_int(n) + ", " +
+                                                             st::fmt_int(static_cast<std::int64_t>(m.size())) + " messages)");
+    if (mem == nullptr) return;
+    s.expect(mem->has_sun && !mem->sun && mem->has_cards && !mem->cards && mem->has_sky_luminance && mem->sky_luminance == 0.0f &&
+                 mem->has_key_lux && mem->key_lux == 0.0f && mem->has_fog_color && mem->has_sky_light_intensity && mem->has_grade_gain,
+             "the memory look: no sun, no sky, no moon key, no street cards; its haze, its ambience, its grade");
+    s.expect(stdemo::find_region_look(looks, "street") == nullptr && stdemo::find_region_look(looks, "") == nullptr,
+             "the street has no region look of its own (the probe's \"look\" is the street's)");
+    // the reader: as the probe's look, plus the three fields; a wrong file gives no looks and one message
+    auto messages_of = [](std::string_view t, std::int32_t& count) {
+        std::vector<stdemo::LabRegionLook> l;
+        std::vector<std::string> msg;
+        count = stdemo::read_region_looks(t, l, msg);
+        return msg;
+    };
+    std::int32_t c = 0;
+    std::vector<std::string> bad = messages_of("{\"format\": 2, \"looks\": {}}", c);
+    s.expect(c == 0 && bad.size() == 1u, "a format other than 1: no looks, one message");
+    bad = messages_of("{\"format\": 1, \"looks\": [1]}", c);
+    s.expect(c == 0 && bad.size() == 1u, "looks not an object: no looks, one message");
+    bad = messages_of("{\"format\": 1", c);
+    s.expect(c == 0 && bad.size() == 1u && bad[0].find("region_looks.json") == 0u, "a broken file: no looks, one message");
+    bad = messages_of("{\"format\": 1, \"looks\": {\"memory\": {\"sun\": 0, \"glow\": 1, \"sky_luminance\": 500, \"cards\": false}}}", c);
+    bool named_sun = false;
+    bool named_glow = false;
+    bool clamped = false;
+    for (const std::string& line : bad) {
+        named_sun = named_sun || line == "region_looks.memory: sun: not true or false (ignored)";
+        named_glow = named_glow || line == "region_looks.memory: unknown field \"glow\" (ignored)";
+        clamped = clamped || line == "region_looks.memory: clamped sky_luminance 500 -> 100";
+    }
+    s.expect(c == 1 && bad.size() == 3u && named_sun && named_glow && clamped,
+             "a field of the wrong type, an unknown field and a value out of range are each named, the look kept");
+    // applied to a sky at 32 degrees of sun, and eased toward it
+    stdemo::LabSkyFields street;
+    street.sun_lux = 3.0f;
+    street.sun_disc_scale = 1.0f;
+    street.sun_elevation_deg = 32.0f;
+    street.sun_dir = st::Vec3{-0.6f, 0.53f, 0.6f};
+    street.moon_lux = 0.6f;
+    street.sky_luminance = 1.0f;
+    street.fog_density = 0.01f;
+    street.sky_light_intensity = 2.0f;
+    stdemo::LabSkyFields own = street;
+    stdemo::apply_lab_look(*mem, own);
+    const float dir_len = std::sqrt(own.sun_dir.x * own.sun_dir.x + own.sun_dir.y * own.sun_dir.y + own.sun_dir.z * own.sun_dir.z);
+    s.expect(own.sun_lux == 0.0f && own.sun_disc_scale == 0.0f && own.sun_elevation_deg == stdemo::lab_look_sun_off_elevation_deg &&
+                 own.sun_dir.y < -0.35f && std::fabs(dir_len - 1.0f) < 1.0e-4f && own.sun_dir.x < 0.0f && own.sun_dir.z > 0.0f,
+             "applied: no sun light or disc, the sun 21 degrees below the horizon at its own azimuth");
+    s.expect(own.sky_luminance == 0.0f && own.moon_lux == 0.0f && std::fabs(own.fog_density - 0.016f) < 1.0e-6f &&
+                 own.sky_light_intensity == mem->sky_light_intensity,
+             "applied: no sky, no moon key, the street's haze x 1.6, the dungeon's ambience");
+    const stdemo::LabSkyFields quarter = stdemo::blend_lab_sky(street, own, 0.25f);
+    const stdemo::LabSkyFields three = stdemo::blend_lab_sky(street, own, 0.75f);
+    s.expect(std::fabs(quarter.sun_lux - 2.25f) < 1.0e-5f && quarter.sun_elevation_deg == 32.0f && three.sun_elevation_deg == own.sun_elevation_deg &&
+                 std::fabs(three.sky_luminance - 0.25f) < 1.0e-6f && std::fabs(quarter.fog_density - 0.0115f) < 1.0e-6f,
+             "eased: numbers in a straight line, the sun's direction the street's until the half and the dungeon's after it");
+    const stdemo::LabSkyFields none = stdemo::blend_lab_sky(street, own, 0.0f);
+    const stdemo::LabSkyFields all = stdemo::blend_lab_sky(street, own, 1.0f);
+    s.expect(none.sun_lux == street.sun_lux && none.sky_luminance == 1.0f && all.sun_lux == 0.0f && all.sky_luminance == 0.0f,
+             "eased: 0 is the street's sky, 1 the dungeon's");
+
+    // the lab's ease at the door, over the committed dungeon record
+    FeelLab lab;
+    stdemo::FeelReplay rp;
+    stdemo::FeelRecord record;
+    std::string why;
+    if (!replay_changed("dungeon", [](stdemo::Strip&) {}, lab, rp, record, why)) {
+        s.expect(false, "the dungeon record begins on its chapter: " + why);
+        return;
+    }
+    std::int32_t street_bad = 0;
+    std::int32_t steps_in = -1;     // non-frozen steps since she entered (-1: not yet)
+    std::int32_t steps_out = -1;    // ... since she left
+    float at_half = -1.0f;
+    float at_whole = -1.0f;
+    float before_whole = -1.0f;
+    std::int32_t inside_bad = 0;
+    std::int32_t out_named_bad = 0;
+    float out_at_whole = -1.0f;
+    bool entered = false;
+    bool left = false;
+    while (!rp.finished()) {
+        rp.step(lab, nullptr);
+        const bool memory = lab.play().region_def(lab.play().region()).look == "memory";
+        const float w = lab.region_look_weight();
+        if (!entered && !memory) {
+            street_bad += (w == 0.0f && !lab.region_look_on() && lab.region_look().empty()) ? 0 : 1;
+            continue;
+        }
+        if (memory && !left) {
+            if (!entered) {
+                entered = true;
+                steps_in = 0;
+            }
+            if (!lab.frozen()) ++steps_in;
+            if (steps_in == 36 && at_half < 0.0f) at_half = w;
+            if (steps_in == 71 && before_whole < 0.0f) before_whole = w;
+            if (steps_in == 72 && at_whole < 0.0f) at_whole = w;
+            if (steps_in > 72) inside_bad += (w == 1.0f && lab.region_look_on() && lab.region_look() == "memory") ? 0 : 1;
+            continue;
+        }
+        if (!memory) {
+            if (!left) {
+                left = true;
+                steps_out = 0;
+            }
+            if (!lab.frozen()) ++steps_out;
+            if (steps_out < 72) out_named_bad += (w > 0.0f && !lab.region_look_on() && lab.region_look() == "memory") ? 0 : 1;
+            if (steps_out == 72 && out_at_whole < 0.0f) out_at_whole = w;
+        }
+    }
+    s.expect(rp.finish(lab) && rp.marks_bad() == 0 && rp.event_mismatches() == 0 && stdemo::lab_digest(lab) == record.final_digest,
+             "the dungeon record replays byte for byte (the look is presentation)");
+    // the record ends soon after the door: she stands on, the frame easing out
+    for (std::int32_t i = 0; i < 200 && left && steps_out < 72; ++i) {
+        lab.step(LabInput{});
+        const float w = lab.region_look_weight();
+        if (!lab.frozen()) ++steps_out;
+        if (steps_out < 72) out_named_bad += (w > 0.0f && !lab.region_look_on() && lab.region_look() == "memory") ? 0 : 1;
+        if (steps_out == 72 && out_at_whole < 0.0f) out_at_whole = w;
+    }
+    s.expect(entered && left && street_bad == 0, "on the street before the door: the street's look, nothing named (" + st::fmt_int(street_bad) + " steps off)");
+    s.expect(std::fabs(at_half - 0.5f) < 0.02f && before_whole > 0.99f && before_whole < 1.0f && at_whole == 1.0f,
+             "through the door: half eased after 0.3 s (" + f2(static_cast<double>(at_half)) + "), whole after 0.6 s (" +
+                 f2(static_cast<double>(at_whole)) + ")");
+    s.expect(inside_bad == 0, "inside: the dungeon's look whole (" + st::fmt_int(inside_bad) + " steps off)");
+    s.expect(out_named_bad == 0 && out_at_whole == 0.0f, "back on the street: easing out under its name, the street's look again after 0.6 s (" +
+                                                             st::fmt_int(out_named_bad) + " steps off)");
 }
 
 void test_shell_houses_and_columns(Suite& s) {
@@ -1917,6 +2078,7 @@ int main(int argc, char** argv) {
         {"help_moments", test_help_moments},
         {"shell_view", test_shell_view},
         {"shell_houses_and_columns", test_shell_houses_and_columns},
+        {"region_look", test_region_look},
     };
     Suite s;
     std::int32_t run_count = 0;

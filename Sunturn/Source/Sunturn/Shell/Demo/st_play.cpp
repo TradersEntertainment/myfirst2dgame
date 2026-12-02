@@ -323,7 +323,9 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
     }
 }
 
-void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag) {
+// echo: a button may say "echo": true (the content pass's request: Kyoto's gong, pressed by her echo); null: no such key
+void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag,
+                std::vector<bool>* echo = nullptr) {
     if (!arr.is_array()) {
         diag.error(arr, st::cat({what, " must be an array"}));
         return;
@@ -336,11 +338,13 @@ void read_boxes(const Value& arr, std::string_view what, std::vector<std::string
         st::Vec2 hi;
         const bool a = read_vec(f, "min", lo, true);
         const bool b = read_vec(f, "max", hi, true);
+        const bool by_echo = echo != nullptr && f.flag("echo", false);
         f.opt("about");
         f.finish();
         if (!a || !b) continue;
         ids.push_back(id);
         boxes.push_back(st::make_box(lo.x, lo.y, hi.x, hi.y));
+        if (echo != nullptr) echo->push_back(by_echo);
     }
 }
 
@@ -517,6 +521,7 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
     ids.clear();
     for (const st::LokumPlate& p : c.plates) ids.push_back(p.id);
     for (const st::LokumButton& b : c.buttons) ids.push_back(b.id);
+    for (const st::LokumButton& b : c.echo_buttons) ids.push_back(b.id);
     unique(ids, "combat.plates and buttons");
     ids.clear();
     for (const PlaySeam& s : c.seams) ids.push_back(s.id);
@@ -553,6 +558,7 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
         if (!g.button.empty()) {
             bool found = false;
             for (const st::LokumButton& b : c.buttons) found = found || b.id == g.button;
+            for (const st::LokumButton& b : c.echo_buttons) found = found || b.id == g.button;
             if (!found) diag.error(root, st::cat({"combat.geometry '", g.id, "' names the button '", g.button, "', which does not exist"}));
         }
     }
@@ -604,11 +610,13 @@ float platform_turn(const PlayGeometryDef& d, std::uint32_t t) {
     return static_cast<float>(u) / static_cast<float>(period);
 }
 
-// Whether a door is open or a bridge there by what holds it: a plate Lokum sits on, a pressed button, an ability she owns.
-bool geometry_held(const PlayGeometryDef& d, const st::LokumWorld& lw, const st::Gear& gear) {
+// Whether a door is open or a bridge there by what holds it: a plate Lokum sits on, a pressed button (his shell's or one her
+// echo struck), an ability she owns.
+bool geometry_held(const PlayGeometryDef& d, const st::LokumWorld& lw, const std::vector<st::LokumButton>& echo_buttons, const st::Gear& gear) {
     bool held = false;
     for (const st::LokumPlate& p : lw.plates) held = held || (p.held && !d.plate.empty() && p.id == d.plate);
     for (const st::LokumButton& b : lw.buttons) held = held || (b.pressed && !d.button.empty() && b.id == d.button);
+    for (const st::LokumButton& b : echo_buttons) held = held || (b.pressed && !d.button.empty() && b.id == d.button);
     if (d.ability >= 0 && d.ability < static_cast<std::int32_t>(st::ability_count)) {
         held = held || st::gear_has_ability(gear, static_cast<st::AbilityId>(d.ability));
     }
@@ -698,12 +706,14 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
             if (const Value* v = f.opt("buttons")) {
                 std::vector<std::string> ids;
                 std::vector<st::Box2> boxes;
-                play_detail::read_boxes(*v, "combat.buttons[]", ids, boxes, diag);
+                std::vector<bool> echo;
+                play_detail::read_boxes(*v, "combat.buttons[]", ids, boxes, diag, &echo);
                 for (std::size_t i = 0; i < ids.size(); ++i) {
                     st::LokumButton b;
                     b.id = ids[i];
                     b.box = boxes[i];
-                    out.buttons.push_back(b);
+                    // "echo": true: pressed by her echo (Yanki Kesmesi), never by Lokum's shell (not his world's)
+                    (i < echo.size() && echo[i] ? out.echo_buttons : out.buttons).push_back(b);
                 }
             }
             if (const Value* v = f.opt("geometry")) play_detail::read_geometry(*v, false, collision, out.geometry, diag);
@@ -799,6 +809,15 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
         d.text(b.id);
         d.v2(b.box.lo);
         d.v2(b.box.hi);
+    }
+    if (!c.echo_buttons.empty()) {   // folded only where used (the repair after the review): a probe without them keeps its hash
+        d.put(1006);
+        d.put(static_cast<std::int64_t>(c.echo_buttons.size()));
+        for (const st::LokumButton& b : c.echo_buttons) {
+            d.text(b.id);
+            d.v2(b.box.lo);
+            d.v2(b.box.hi);
+        }
     }
     d.put(static_cast<std::int64_t>(c.geometry.size()));
     for (const PlayGeometryDef& g : c.geometry) {
@@ -1044,6 +1063,8 @@ void LabPlay::begin(const PlayChapter& chapter, st::Collision& collision, st::Ve
     lokum_world_.buttons = chapter.buttons;
     for (st::LokumPlate& p : lokum_world_.plates) p.held = false;
     for (st::LokumButton& b : lokum_world_.buttons) b.pressed = false;
+    echo_buttons_ = chapter.echo_buttons;
+    for (st::LokumButton& b : echo_buttons_) b.pressed = false;
     lokum_on_ = chapter.has_lokum;
     lokum_ = st::LokumState{};
     if (lokum_on_) st::init_lokum(lokum_, chapter.lokum_at, st::lokum_candle(lokum_t_, chapter.lokum_hour));
@@ -1142,7 +1163,7 @@ void LabPlay::apply_geometry(st::Collision& c) {
     for (PlayGeometry& g : geometry_) {
         if (g.def >= 0) {
             const PlayGeometryDef& d = chapter_.geometry[static_cast<std::size_t>(g.def)];
-            const bool held = play_detail::geometry_held(d, lokum_world_, gear_);
+            const bool held = play_detail::geometry_held(d, lokum_world_, echo_buttons_, gear_);
             if (d.kind == PlayGeometryKind::Door) g.there = !held;
             if (d.kind == PlayGeometryKind::Bridge) g.there = held;
             if (d.kind == PlayGeometryKind::Wall || d.kind == PlayGeometryKind::Platform) g.there = true;
@@ -1514,6 +1535,21 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
     if (lokum_on_) cio.allies = st::lokum_allies(lokum_, lokum_t_, shell_, lokum_out_);
     st::step_combat(R.world, her_, data_, mods_, cio, out_);
     if (lokum_on_) st::lokum_after_combat(lokum_, shell_, out_);
+    // an echo button (the content pass's request: Kyoto's gong): her echo (Yanki Kesmesi) overlapping its box presses it
+    // for good; Lokum's shell never does (it is not his world's button)
+    bool echo_struck = false;
+    for (std::size_t b = 0; b < echo_buttons_.size(); ++b) {
+        st::LokumButton& eb = echo_buttons_[b];
+        for (std::size_t p = 0; p < R.world.projectiles.size() && !eb.pressed; ++p) {
+            const st::Projectile& pr = R.world.projectiles[p];
+            if (!pr.live || pr.kind != st::ProjectileKind::Echo || pr.faction != st::Faction::Lale) continue;
+            if (!st::boxes_overlap(st::projectile_box(pr), eb.box)) continue;
+            eb.pressed = true;
+            report_.echo_struck = static_cast<std::int32_t>(b);
+            echo_struck = true;
+        }
+    }
+    if (echo_struck) apply_geometry(collision);
     // her strike meeting her region's Memory Bell rings it (engineer B; E rings it too, above)
     if (region_def(region_).bell.present && region_def(region_).bell.point_index >= 0) {
         for (std::int32_t i = 0; i < sev.count && i < st::strike_max_events; ++i) {
@@ -1565,6 +1601,8 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
             case st::CombatEventKind::DashBegan: used(PlayVerb::Dash); break;
             case st::CombatEventKind::FocusBegan: used(PlayVerb::Focus); break;
             case st::CombatEventKind::WaveCast: used(PlayVerb::Wave); break;
+            case st::CombatEventKind::SlamBegan: used(PlayVerb::Slam); break;   // the content pass's request: II's act 3
+            case st::CombatEventKind::EchoSent: used(PlayVerb::Echo); break;    // ... and III's
             default: break;
         }
         switch (e.kind) {
@@ -1753,6 +1791,7 @@ void LabPlay::fold_digest(std::uint64_t& h) const {
         for (const st::LokumPlate& p : lokum_world_.plates) d.put(p.held ? 1 : 0);
         for (const st::LokumButton& b : lokum_world_.buttons) d.put(b.pressed ? 1 : 0);
     }
+    for (const st::LokumButton& b : echo_buttons_) d.put(b.pressed ? 1 : 0);   // none in older probes: their digests stay
     // the gear (integers), the forge's page, the geometry
     d.u64(st::gear_digest(gear_));
     d.put(forge_.open ? 1 : 0);
@@ -1776,6 +1815,7 @@ std::uint64_t LabPlay::exact_digest() const {
     d.u64(lokum_on_ ? st::lokum_digest(lokum_) : 0u);
     for (const st::LokumPlate& p : lokum_world_.plates) d.put(p.held ? 1 : 0);
     for (const st::LokumButton& b : lokum_world_.buttons) d.put(b.pressed ? 1 : 0);
+    for (const st::LokumButton& b : echo_buttons_) d.put(b.pressed ? 1 : 0);   // none in older probes: their digests stay
     d.u64(st::gear_digest(gear_));
     d.put(forge_.open ? 1 : 0);
     d.put(forge_.selected);
@@ -1842,6 +1882,7 @@ void play_report_merge(PlayStepReport& into, const PlayStepReport& step) {
     if (step.bell_rung >= 0) into.bell_rung = step.bell_rung;
     if (step.bell_waits >= 0) into.bell_waits = step.bell_waits;
     if (step.charm_found >= 0) into.charm_found = step.charm_found;
+    if (step.echo_struck >= 0) into.echo_struck = step.echo_struck;
 }
 
 std::string_view play_interact_name(PlayInteract i) {
@@ -1868,6 +1909,8 @@ std::string_view play_verb_key(PlayVerb v) {
         case PlayVerb::Lokum: return "lokum";
         case PlayVerb::Talk: return "talk";
         case PlayVerb::Forge: return "forge";
+        case PlayVerb::Slam: return "slam";
+        case PlayVerb::Echo: return "echo";
         case PlayVerb::Count: break;
     }
     return "?";

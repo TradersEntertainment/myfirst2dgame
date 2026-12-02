@@ -318,6 +318,9 @@ struct FSunturnFrame
 	uint32 StaticRevision = 0;                  // changes when Statics must be rebuilt
 	TArray<FSunturnPlacement> Statics;
 	TArray<FSunturnSlotEmission> StaticEmission;   // applied with the statics (same revision)
+	// The static placements of these assets are hidden this frame, the others shown (a region's own look: the street's
+	// backdrop cards inside a memory dungeon; the repair after the integration's review). Empty: every static shown.
+	TArray<FString> HiddenStaticAssets;
 	TArray<FSunturnDynamicState> Dynamics;
 	TArray<FSunturnLightState> Lights;
 	FSunturnSkyState Sky;

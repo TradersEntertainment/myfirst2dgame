@@ -1244,6 +1244,7 @@ bool parse_combat_layout(const json::Value& v, CombatLayout& out, json::Diag& di
                     s.charm = static_cast<std::int32_t>(charm);
                 }
             }
+            s.asset = f.id("asset", false);   // the view's piece (presentation only: never hashed)
             f.finish();
             next.breakables.push_back(s);
         }

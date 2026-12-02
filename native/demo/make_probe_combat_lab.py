@@ -93,6 +93,9 @@ def probe():
                   "Content/Sunturn/Data/combat_lab_*_replay.txt.")
     p['demo'] = 'feel_lab'
     p['chapter'] = 1
+    # the repair after the integration's review (finding 11): a test rig writes nothing to the owner's progress file (its
+    # chapter I progress and gear are the rig's: the shell honours it for the whole session, SunturnProbeDemo.cpp LoadFeelLab)
+    p['test_rig'] = True
     p['start_hour'] = 18.3
     p['texts'] = {
         'title': 'Savaş laboratuvarı — deneme bölümü',

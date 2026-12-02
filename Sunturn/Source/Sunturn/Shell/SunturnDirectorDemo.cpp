@@ -9,7 +9,8 @@
 // The replay of the scripted play-through (-SunturnDemoReplay=<file>): one recorded update per rendered
 // frame; at every mark the picture stands still, is captured with the F9 path ("shot showui") and the
 // engine's ScreenShotNNNNN.png is copied to replay_<nn>_<name>.png beside it; the quit at the end.
-// A feel lab record (-SunturnProbeFile=probe_feel -SunturnDemoReplay=<file>) plays through the same
+// A feel lab record (-SunturnProbeFile=probe_lab -SunturnDemoReplay=<file>: the lab's records play on the lab's own strip;
+// a combat chapter's record on its own probe, probe_feel for chapter I's) plays through the same
 // path: one recorded body step per rendered frame; with -SunturnDemoReplayKeys its levels go through
 // the controller's feel-lab key reading (Space, J, S, K, E stand-ins).
 // Only engine API the shell already uses. Status: compiles against the stubs, unverified.

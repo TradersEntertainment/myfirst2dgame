@@ -88,7 +88,11 @@ enum class PlayPartRole : std::uint8_t { Foe, Keeper, KeeperCopy, Projectile, Ga
 
 struct PlayPart {
     std::int32_t id = 0;                  // stable (see the id blocks above)
-    std::string_view asset;               // "pk_foe_moth_wing_l" ... (static text: never freed)
+    std::string_view asset;               // "pk_foe_moth_wing_l" ... (static text, or a breakable's "asset" in the
+                                          // chapter's data: valid until the lab's next init)
+    // the asset whose stand-in box the shell draws while `asset` is not imported (a breakable named by the data: its
+    // kind's own prop, fitted to the same box); empty: `asset` itself
+    std::string_view standin;
     PlayPartRole role = PlayPartRole::Foe;
     std::int32_t owner = -1;              // a foe's or a projectile's slot, a geometry row, -1 none
     st::Vec3 pos;                         // the part's pivot (its mesh's origin), scene metres
@@ -286,6 +290,9 @@ std::string_view play_lokum_pose_name(PlayLokumPose p);
 // (native/demo/draw_play.py draws the same boxes). False: not an asset of this view, or an effect of light (the slash arc,
 // the shock ring, the sun crescent: a missing light effect is not drawn at all).
 bool play_part_box(const st::CombatData& d, std::string_view asset, st::Vec3& lo, st::Vec3& hi);
+// A breakable's own prop by its kind (the repair after the integration's review, the content pass's request: the view
+// draws niches and cracked floors as it draws crates): pk_prop_crate, pk_prop_niche, pk_prop_cracked_slab. Static text.
+std::string_view play_breakable_asset(st::BreakableKind kind);
 
 // The seam house that opens a region (engineer C, the director after content stage 2a: a chapter's memory dungeon may
 // open from any of its houses, Kyoto's from its second): the index in PlayChapter::seams of the seam whose "dungeon"

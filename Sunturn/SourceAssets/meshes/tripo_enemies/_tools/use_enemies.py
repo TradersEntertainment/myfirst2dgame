@@ -6,8 +6,10 @@
                                          mesh under /Game/Sunturn/Gen/Foes/<id>/, and is that .uasset on disk?
     python -I use_enemies.py             the same report (nothing is ever written: the editor setup owns these entries)
 
-Exit code: 0 = every part is there, 2 = something is missing (each line says what and the fix), 1 = the command line or a
-file is wrong.
+Exit code: 0 = every part that was split is there (a creature not split yet is a warning: the PC brief lets a creature
+that will not cut stay grey stand-in boxes, so packaging goes on), 2 = a part that was split is missing (not in the
+manifest, not under /Game/Sunturn/Gen/Foes/<id>/, not on disk, or a creature split only in part; each line says what and
+the fix), 1 = the command line or a file is wrong.
 
 Why: the creatures made on the owner's PC (pk_enemy_moth, pk_enemy_crab, pk_enemy_crow, pk_boss_warden) are split into
 their moving parts by pipeline/cozykit/parts.py into SourceAssets/meshes/foes/, and the editor setup imports those
@@ -56,29 +58,38 @@ def uasset_on_disk(object_path):
 
 
 def problems(gen):
-    """[(part id, Turkish line, English line)] for every part that is not where the game loads it."""
-    found = []
+    """([(part id, Turkish line, English line)] errors, [...] warnings) for every part that is not where the game loads it.
+    A creature none of whose parts is split yet is a warning (its parts are grey stand-in boxes, the brief allows it: the
+    repair after the integration's review); a part that was split, or whose creature's other parts were, is an error."""
+    errors = []
+    warnings = []
     meshes = gen.get("meshes") or {}
     for source, kind, parts in CREATURES:
+        split_any = any(os.path.isfile(os.path.join(PARTS_SOURCE, p + ".glb")) for p in parts)
         for part in parts:
             have = meshes.get(part)
             split = os.path.isfile(os.path.join(PARTS_SOURCE, part + ".glb"))
             if not isinstance(have, dict):
                 if split:
-                    found.append((part, "oyunun listesinde yok: editor kurulumunu bir kez calistirin",
-                                  "not in gen_manifest.json: run the editor setup once (it imports the parts)"))
+                    errors.append((part, "oyunun listesinde yok: editor kurulumunu bir kez calistirin",
+                                   "not in gen_manifest.json: run the editor setup once (it imports the parts)"))
+                elif split_any:
+                    errors.append((part, "%s'in oteki parcalari bolundu, bu parca yok: yeniden bolun (tur %s)" % (source, kind),
+                                   "the other parts of %s were split, this one is missing: split it again: "
+                                   "pipeline/cozykit/parts.py split <%s.glb> %s" % (source, source, kind)))
                 else:
-                    found.append((part, "henuz parcalara bolunmedi (%s, tur %s)" % (source, kind),
-                                  "not split yet: pipeline/cozykit/parts.py split <%s.glb> %s" % (source, kind)))
+                    warnings.append((part, "henuz parcalara bolunmedi (%s, tur %s): gri yer tutucu kutu" % (source, kind),
+                                     "not split yet: a grey stand-in box until pipeline/cozykit/parts.py split <%s.glb> %s"
+                                     % (source, kind)))
                 continue
             path = str(have.get("path", ""))
             if not path.startswith(DEST_ROOT + part + "/"):
-                found.append((part, "yanlis yeri gosteriyor (%s)" % path,
-                              "points at %s, not under %s%s/: run the editor setup once" % (path, DEST_ROOT, part)))
+                errors.append((part, "yanlis yeri gosteriyor (%s)" % path,
+                               "points at %s, not under %s%s/: run the editor setup once" % (path, DEST_ROOT, part)))
             elif not uasset_on_disk(path):
-                found.append((part, "parcanin dosyasi diskte yok (%s)" % path,
-                              "the mesh asset is not on disk (%s): run the editor setup once" % path))
-    return found
+                errors.append((part, "parcanin dosyasi diskte yok (%s)" % path,
+                               "the mesh asset is not on disk (%s): run the editor setup once" % path))
+    return errors, warnings
 
 
 def main(argv):
@@ -93,16 +104,22 @@ def main(argv):
     except (OSError, ValueError) as exc:
         print("HATA: gen_manifest.json okunamadi / cannot read gen_manifest.json: %s" % exc)
         return 1
-    found = problems(gen)
+    errors, warnings = problems(gen)
     total = sum(len(parts) for _s, _k, parts in CREATURES)
-    for part, tr, en in found:
+    for part, tr, en in warnings:
+        print("UYARI %s: %s / %s" % (part, tr, en))
+    for part, tr, en in errors:
         print("HATA %s: %s / %s" % (part, tr, en))
-    if found:
-        print("HATA: %d / %d yaratik parcasi oyunun listesinde yerinde degil; dort yaratik (guve, bocek, karga, "
-              "05:17 Golge Bekcisi) gri yer tutucu kutu olarak gorunur. / %d of %d creature parts are not in place."
-              % (len(found), total, len(found), total))
+    if warnings:
+        print("UYARI: %d / %d yaratik parcasi henuz bolunmedi; o yaratiklar gri yer tutucu kutu olarak gorunur (paketleme "
+              "surer). / %d of %d creature parts are not split yet: those creatures are grey stand-in boxes (packaging goes on)."
+              % (len(warnings), total, len(warnings), total))
+    if errors:
+        print("HATA: %d / %d yaratik parcasi oyunun listesinde yerinde degil; o parcalar gri yer tutucu kutu olarak gorunur. / "
+              "%d of %d creature parts are not in place." % (len(errors), total, len(errors), total))
         return 2
-    print("%d creature parts checked (moth, beetle, crow, keeper I), 0 errors / %d yaratik parcasi, 0 hata" % (total, total))
+    print("%d creature parts checked (moth, beetle, crow, keeper I), 0 errors, %d not split yet / %d yaratik parcasi, 0 hata, "
+          "%d henuz bolunmedi" % (total, len(warnings), total, len(warnings)))
     return 0
 
 
