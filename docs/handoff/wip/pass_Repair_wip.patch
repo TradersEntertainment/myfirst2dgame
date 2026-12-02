@@ -11324,10 +11324,20 @@ index 0fabc90..5ca207e 100644
      // page holds it; frozen: a hit-stop step). returned: she was placed (a door, the last lamp, her wake)
      void step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
-index c4d365e..ba6cda9 100644
+index c4d365e..2978c30 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp
-@@ -323,7 +323,9 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
+@@ -308,7 +308,8 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
+         PlayTeach t;
+         const std::string verb = f.req_str("verb");
+         if (!play_verb_from_key(verb, t.verb) && f.has("verb")) {
+-            diag.error(arr.at(i), st::cat({"combat.teach[].verb must be move, jump, strike, dash, parry, focus, wave, lokum, talk or forge (got '",
++            diag.error(arr.at(i), st::cat({"combat.teach[].verb must be move, jump, strike, dash, parry, focus, wave, lokum, talk, forge, slam, "
++                                           "echo, slow or seal (got '",
+                                            verb, "')"}));
+         }
+         float x[2] = {0.0f, 0.0f};
+@@ -323,7 +324,9 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
      }
  }
  
@@ -11338,7 +11348,7 @@ index c4d365e..ba6cda9 100644
      if (!arr.is_array()) {
          diag.error(arr, st::cat({what, " must be an array"}));
          return;
-@@ -336,11 +338,13 @@ void read_boxes(const Value& arr, std::string_view what, std::vector<std::string
+@@ -336,11 +339,13 @@ void read_boxes(const Value& arr, std::string_view what, std::vector<std::string
          st::Vec2 hi;
          const bool a = read_vec(f, "min", lo, true);
          const bool b = read_vec(f, "max", hi, true);
@@ -11352,7 +11362,7 @@ index c4d365e..ba6cda9 100644
      }
  }
  
-@@ -517,6 +521,7 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
+@@ -517,6 +522,7 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
      ids.clear();
      for (const st::LokumPlate& p : c.plates) ids.push_back(p.id);
      for (const st::LokumButton& b : c.buttons) ids.push_back(b.id);
@@ -11360,7 +11370,7 @@ index c4d365e..ba6cda9 100644
      unique(ids, "combat.plates and buttons");
      ids.clear();
      for (const PlaySeam& s : c.seams) ids.push_back(s.id);
-@@ -553,6 +558,7 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
+@@ -553,6 +559,7 @@ void check_play(const Value& root, PlayChapter& c, const st::StrikeWorld& world,
          if (!g.button.empty()) {
              bool found = false;
              for (const st::LokumButton& b : c.buttons) found = found || b.id == g.button;
@@ -11368,7 +11378,7 @@ index c4d365e..ba6cda9 100644
              if (!found) diag.error(root, st::cat({"combat.geometry '", g.id, "' names the button '", g.button, "', which does not exist"}));
          }
      }
-@@ -604,11 +610,13 @@ float platform_turn(const PlayGeometryDef& d, std::uint32_t t) {
+@@ -604,11 +611,13 @@ float platform_turn(const PlayGeometryDef& d, std::uint32_t t) {
      return static_cast<float>(u) / static_cast<float>(period);
  }
  
@@ -11384,7 +11394,7 @@ index c4d365e..ba6cda9 100644
      if (d.ability >= 0 && d.ability < static_cast<std::int32_t>(st::ability_count)) {
          held = held || st::gear_has_ability(gear, static_cast<st::AbilityId>(d.ability));
      }
-@@ -687,7 +695,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
+@@ -687,7 +696,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
              if (const Value* v = f.opt("plates")) {
                  std::vector<std::string> ids;
                  std::vector<st::Box2> boxes;
@@ -11393,7 +11403,7 @@ index c4d365e..ba6cda9 100644
                  for (std::size_t i = 0; i < ids.size(); ++i) {
                      st::LokumPlate p;
                      p.id = ids[i];
-@@ -698,12 +706,14 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
+@@ -698,12 +707,14 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
              if (const Value* v = f.opt("buttons")) {
                  std::vector<std::string> ids;
                  std::vector<st::Box2> boxes;
@@ -11410,7 +11420,7 @@ index c4d365e..ba6cda9 100644
                  }
              }
              if (const Value* v = f.opt("geometry")) play_detail::read_geometry(*v, false, collision, out.geometry, diag);
-@@ -800,6 +810,15 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
+@@ -800,6 +811,15 @@ std::uint64_t play_chapter_hash(const PlayChapter& c) {
          d.v2(b.box.lo);
          d.v2(b.box.hi);
      }
@@ -11426,7 +11436,7 @@ index c4d365e..ba6cda9 100644
      d.put(static_cast<std::int64_t>(c.geometry.size()));
      for (const PlayGeometryDef& g : c.geometry) {
          d.text(g.id);
-@@ -1044,6 +1063,8 @@ void LabPlay::begin(const PlayChapter& chapter, st::Collision& collision, st::Ve
+@@ -1044,6 +1064,8 @@ void LabPlay::begin(const PlayChapter& chapter, st::Collision& collision, st::Ve
      lokum_world_.buttons = chapter.buttons;
      for (st::LokumPlate& p : lokum_world_.plates) p.held = false;
      for (st::LokumButton& b : lokum_world_.buttons) b.pressed = false;
@@ -11435,7 +11445,7 @@ index c4d365e..ba6cda9 100644
      lokum_on_ = chapter.has_lokum;
      lokum_ = st::LokumState{};
      if (lokum_on_) st::init_lokum(lokum_, chapter.lokum_at, st::lokum_candle(lokum_t_, chapter.lokum_hour));
-@@ -1142,7 +1163,7 @@ void LabPlay::apply_geometry(st::Collision& c) {
+@@ -1142,7 +1164,7 @@ void LabPlay::apply_geometry(st::Collision& c) {
      for (PlayGeometry& g : geometry_) {
          if (g.def >= 0) {
              const PlayGeometryDef& d = chapter_.geometry[static_cast<std::size_t>(g.def)];
@@ -11444,7 +11454,7 @@ index c4d365e..ba6cda9 100644
              if (d.kind == PlayGeometryKind::Door) g.there = !held;
              if (d.kind == PlayGeometryKind::Bridge) g.there = held;
              if (d.kind == PlayGeometryKind::Wall || d.kind == PlayGeometryKind::Platform) g.there = true;
-@@ -1514,6 +1535,21 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
+@@ -1514,6 +1536,21 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
      if (lokum_on_) cio.allies = st::lokum_allies(lokum_, lokum_t_, shell_, lokum_out_);
      st::step_combat(R.world, her_, data_, mods_, cio, out_);
      if (lokum_on_) st::lokum_after_combat(lokum_, shell_, out_);
@@ -11466,16 +11476,26 @@ index c4d365e..ba6cda9 100644
      // her strike meeting her region's Memory Bell rings it (engineer B; E rings it too, above)
      if (region_def(region_).bell.present && region_def(region_).bell.point_index >= 0) {
          for (std::int32_t i = 0; i < sev.count && i < st::strike_max_events; ++i) {
-@@ -1565,6 +1601,8 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
+@@ -1565,6 +1602,18 @@ void LabPlay::step(PlayStepIo& io, bool frozen) {
              case st::CombatEventKind::DashBegan: used(PlayVerb::Dash); break;
              case st::CombatEventKind::FocusBegan: used(PlayVerb::Focus); break;
              case st::CombatEventKind::WaveCast: used(PlayVerb::Wave); break;
 +            case st::CombatEventKind::SlamBegan: used(PlayVerb::Slam); break;   // the content pass's request: II's act 3
 +            case st::CombatEventKind::EchoSent: used(PlayVerb::Echo); break;    // ... and III's
++            case st::CombatEventKind::SlowBegan: used(PlayVerb::Slow); break;   // IV's hour gate (stage 2b's request)
++            case st::CombatEventKind::KeeperBegan: {
++                // V: the seal has no key; its gate let her in once the fight behind it began (the arena that requires it)
++                const PlayRegionState& here = region_state(region_);
++                if (here.arena >= 0 &&
++                    chapter_.arenas[static_cast<std::size_t>(here.arena)].requires_ability == static_cast<std::int32_t>(st::AbilityId::Seal)) {
++                    used(PlayVerb::Seal);
++                }
++                break;
++            }
              default: break;
          }
          switch (e.kind) {
-@@ -1753,6 +1791,7 @@ void LabPlay::fold_digest(std::uint64_t& h) const {
+@@ -1753,6 +1802,7 @@ void LabPlay::fold_digest(std::uint64_t& h) const {
          for (const st::LokumPlate& p : lokum_world_.plates) d.put(p.held ? 1 : 0);
          for (const st::LokumButton& b : lokum_world_.buttons) d.put(b.pressed ? 1 : 0);
      }
@@ -11483,7 +11503,7 @@ index c4d365e..ba6cda9 100644
      // the gear (integers), the forge's page, the geometry
      d.u64(st::gear_digest(gear_));
      d.put(forge_.open ? 1 : 0);
-@@ -1776,6 +1815,7 @@ std::uint64_t LabPlay::exact_digest() const {
+@@ -1776,6 +1826,7 @@ std::uint64_t LabPlay::exact_digest() const {
      d.u64(lokum_on_ ? st::lokum_digest(lokum_) : 0u);
      for (const st::LokumPlate& p : lokum_world_.plates) d.put(p.held ? 1 : 0);
      for (const st::LokumButton& b : lokum_world_.buttons) d.put(b.pressed ? 1 : 0);
@@ -11491,7 +11511,7 @@ index c4d365e..ba6cda9 100644
      d.u64(st::gear_digest(gear_));
      d.put(forge_.open ? 1 : 0);
      d.put(forge_.selected);
-@@ -1819,6 +1859,32 @@ std::string_view play_geometry_kind_name(PlayGeometryKind k) {
+@@ -1819,6 +1870,32 @@ std::string_view play_geometry_kind_name(PlayGeometryKind k) {
      return "?";
  }
  
@@ -11524,12 +11544,14 @@ index c4d365e..ba6cda9 100644
  std::string_view play_interact_name(PlayInteract i) {
      switch (i) {
          case PlayInteract::None: return "none";
-@@ -1843,6 +1909,8 @@ std::string_view play_verb_key(PlayVerb v) {
+@@ -1843,6 +1920,10 @@ std::string_view play_verb_key(PlayVerb v) {
          case PlayVerb::Lokum: return "lokum";
          case PlayVerb::Talk: return "talk";
          case PlayVerb::Forge: return "forge";
 +        case PlayVerb::Slam: return "slam";
 +        case PlayVerb::Echo: return "echo";
++        case PlayVerb::Slow: return "slow";
++        case PlayVerb::Seal: return "seal";
          case PlayVerb::Count: break;
      }
      return "?";
@@ -11608,10 +11630,10 @@ index 7f86007..f2292de 100644
  std::string_view play_geometry_kind_name(PlayGeometryKind k);
  std::string_view play_interact_name(PlayInteract i);
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
-index d29a8a4..057d43a 100644
+index d29a8a4..2ad66f4 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
 +++ b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp
-@@ -375,6 +375,142 @@ std::string_view play_lokum_pose_name(PlayLokumPose p) {
+@@ -375,6 +375,144 @@ std::string_view play_lokum_pose_name(PlayLokumPose p) {
  
  namespace view_detail {
  
@@ -11622,7 +11644,7 @@ index d29a8a4..057d43a 100644
 +    float lx, ly, lz, hx, hy, hz;
 +};
 +
-+constexpr std::array<StandinBox, 26> standin_boxes = {{
++constexpr std::array<StandinBox, 27> standin_boxes = {{
 +    {"pk_foe_moth_body", -0.18f, -0.08f, -0.05f, 0.20f, 0.08f, 0.05f},
 +    {"pk_foe_moth_wing_l", -0.14f, -0.01f, 0.0f, 0.12f, 0.01f, 0.34f},
 +    {"pk_foe_moth_wing_r", -0.14f, -0.01f, -0.34f, 0.12f, 0.01f, 0.0f},
@@ -11647,6 +11669,8 @@ index d29a8a4..057d43a 100644
 +    {"pk_prop_plate_door", -0.155f, 0.0f, -0.62f, 0.155f, 2.99f, 0.62f},
 +    {"pk_prop_pogo_bulb", -0.11f, -1.43f, -0.10f, 0.11f, 0.0f, 0.10f},
 +    {"pk_prop_gear_platform", -1.19f, -0.32f, -1.19f, 1.19f, 0.0f, 1.19f},
++    // stage 2b's request: a swinging platform's rod, 1 m hanging from its origin (scaled to the rod's length by the view)
++    {"pk_prop_pendulum_rod", -0.04f, -1.0f, -0.04f, 0.04f, 0.0f, 0.04f},
 +    {"pk_fx_ember", -0.055f, -0.04f, -0.045f, 0.055f, 0.04f, 0.045f},
 +    {"pk_fx_feather", -0.225f, -0.045f, -0.015f, 0.225f, 0.045f, 0.015f},
 +    {"pk_fx_smoke_orb", -0.24f, -0.25f, -0.24f, 0.24f, 0.25f, 0.24f},
@@ -11754,27 +11778,32 @@ index d29a8a4..057d43a 100644
  // The foes (5.6) as parts. Ids: slot x 8 + part.
  void add_foes(Out& o, const st::CombatWorld& w, const st::CombatData& d, float plane_z) {
      for (std::int32_t i = 0; i < w.foe_count; ++i) {
-@@ -633,6 +769,9 @@ constexpr std::array<HelpText, play_verb_count> help_texts = {{
+@@ -633,6 +771,12 @@ constexpr std::array<HelpText, play_verb_count> help_texts = {{
      {"Q", "kabu\xC4\x9Fu g\xC3\xB6nder", "send the shell"},
      {"E", "konu\xC5\x9F", "talk"},
      {"U", "at\xC3\xB6lye", "the forge"},
 +    // the dungeons' abilities (the content pass's request, the repair after the review): shown only while she owns them
 +    {"S + Bo\xC5\x9Fluk (havada)", "g\xC3\xBCne\xC5\x9F \xC3\xA7" "ak\xC4\xB1lmas\xC4\xB1", "sun slam"},
 +    {"Sol t\xC4\xB1k x3", "yank\xC4\xB1 kesmesi", "echo cut"},
++    // stage 2b's request: IV's slow parry (the parry's strike at the last moment) and V's seal (no key: its gate opens)
++    {"Sol t\xC4\xB1k (son anda)", "a\xC4\x9F\xC4\xB1r \xC3\xA7" "ekim", "slow parry"},
++    {"M\xC3\xBCh\xC3\xBCr", "bek\xC3\xA7ilerin kap\xC4\xB1s\xC4\xB1n\xC4\xB1 a\xC3\xA7" "ar", "opens the keepers' gate"},
  }};
  
  // The moment's lines, most urgent first, at most four, one a verb: 1. the strike when a foe is near (or the keeper's
-@@ -651,6 +790,9 @@ void help_strip(const LabPlay& play, const st::BodyMotion& body, const st::Comba
+@@ -651,6 +795,11 @@ void help_strip(const LabPlay& play, const st::BodyMotion& body, const st::Comba
          for (std::int32_t i = 0; i < hud.help_count; ++i) {
              if (hud.help[idx(i)].verb == verb) return;   // one line a verb
          }
 +        // an ability's verb only while she owns it (a chapter teaches the slam or the echo where act 3 asks for it)
 +        if (verb == PlayVerb::Slam && !st::gear_has_ability(play.gear(), st::AbilityId::SunSlam)) return;
 +        if (verb == PlayVerb::Echo && !st::gear_has_ability(play.gear(), st::AbilityId::EchoCut)) return;
++        if (verb == PlayVerb::Slow && !st::gear_has_ability(play.gear(), st::AbilityId::SlowParry)) return;
++        if (verb == PlayVerb::Seal && !st::gear_has_ability(play.gear(), st::AbilityId::Seal)) return;
          float alpha = 1.0f;
          const std::uint32_t learned = play.verb_learned_at(verb);
          if (learned > 0u) {
-@@ -886,24 +1028,36 @@ void build_view(const FeelLab& lab, PlayView& v) {
+@@ -886,24 +1035,36 @@ void build_view(const FeelLab& lab, PlayView& v) {
                     7.0f * sv.fade * twinkle);
          }
      }
@@ -11817,6 +11846,45 @@ index d29a8a4..057d43a 100644
          p.flash = st::clamp01(static_cast<float>(b.flash_left) / 3.0f);
          o.part(p);
      }
+@@ -928,7 +1089,9 @@ void build_view(const FeelLab& lab, PlayView& v) {
+         const Quat q = q_roll(swing);
+         p.rot = {q.x, q.y, q.z, q.w};
+         o.part(p);
+-        o.glow(800 + i, st::Vec3{b.at.x - 1.2f * std::sin(swing * rad), b.at.y + 1.2f - 1.2f * std::cos(swing * rad), plane_z - 0.2f}, 0.42f,
++        // its light stays in its glass: q_roll turns the glass (1.2 m under the hang point) to +sin, so the glow goes there
++        // too (it went to -sin, 0.5 m off the glass at the swing's height: found on chapter I's work lamps, stage 2b's merge)
++        o.glow(800 + i, st::Vec3{b.at.x + 1.2f * std::sin(swing * rad), b.at.y + 1.2f - 1.2f * std::cos(swing * rad), plane_z - 0.2f}, 0.42f,
+                1.0f, 0.78f, 0.40f, 5.0f);
+     }
+     const PlayChapter& ch = play.chapter();
+@@ -993,6 +1156,27 @@ void build_view(const FeelLab& lab, PlayView& v) {
+         const Quat q = q_ypr(p.yaw_deg, p.pitch_deg, p.roll_deg);
+         p.rot = {q.x, q.y, q.z, q.w};
+         o.part(p);
++        // stage 2b's request: a swinging platform (an arc: IV's pendulum, III's bell) hangs from its pivot on a rod, drawn
++        // from the pivot to the platform's middle (pk_prop_pendulum_rod: 1 m hanging down from its origin, scaled to the
++        // rod's length and turned about the pivot; a stand-in until its piece exists). Presentation only.
++        if (g.kind == PlayGeometryKind::Platform && gd.path == PlayPath::Arc) {
++            const float dx = cx - gd.centre.x;
++            const float dy = 0.5f * (g.shape.a.y + g.shape.b.y) - gd.centre.y;
++            const float rod = std::sqrt(dx * dx + dy * dy);
++            if (rod > 0.05f) {
++                PlayPart r;
++                r.id = 1000 + gi;
++                r.asset = "pk_prop_pendulum_rod";
++                r.role = PlayPartRole::Prop;
++                r.owner = gi;
++                r.pos = st::Vec3{gd.centre.x, gd.centre.y, plane_z};
++                r.scale = st::Vec3{1.0f, rod, 1.0f};
++                r.roll_deg = std::atan2(dx, -dy) / rad;   // its hanging end (-Y) turned to the platform
++                const Quat rq = q_roll(r.roll_deg);
++                r.rot = {rq.x, rq.y, rq.z, rq.w};
++                o.part(r);
++            }
++        }
+     }
+     const st::StrikeWorld& sw = lab.world();
+     for (std::size_t i = 0; i < ch.ground_lamps.size() && i < 64u; ++i) {
 diff --git a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h b/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h
 index f21e521..2682f99 100644
 --- a/Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h
@@ -12428,7 +12496,7 @@ index 79551ce..032872a 100644
  };
 diff --git a/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp b/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp
 new file mode 100644
-index 0000000..b890417
+index 0000000..a089936
 --- /dev/null
 +++ b/Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp
 @@ -0,0 +1,1315 @@
@@ -12603,7 +12671,7 @@ index 0000000..b890417
 +			TEXT("pk_fx_feather"), TEXT("pk_fx_smoke_orb"), TEXT("pk_fx_spanner"), TEXT("pk_fx_saw_wheel"),
 +			TEXT("pk_prop_arena_gate"), TEXT("pk_prop_pogo_bulb"), TEXT("pk_prop_weight_plate"), TEXT("pk_prop_plate_door"),
 +			TEXT("pk_prop_gear_platform"), TEXT("pk_prop_crate"), TEXT("pk_prop_barrel"), TEXT("pk_prop_ground_lamp"),
-+			TEXT("pk_prop_niche"), TEXT("pk_prop_cracked_slab")};
++			TEXT("pk_prop_niche"), TEXT("pk_prop_cracked_slab"), TEXT("pk_prop_pendulum_rod")};
 +		for (const TCHAR* Id : Others)
 +		{
 +			Out.AddUnique(FString(Id));
@@ -16416,10 +16484,10 @@ index d87b3d1..942b642 100644
  Unreal Editor → **Window → Output Log** → alttaki kutuyu **Python** yapın ve yazın:
 diff --git a/docs/handoff/briefs/rework_pc_round1.md b/docs/handoff/briefs/rework_pc_round1.md
 new file mode 100644
-index 0000000..d0f24ed
+index 0000000..9f563da
 --- /dev/null
 +++ b/docs/handoff/briefs/rework_pc_round1.md
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,304 @@
 +# PC round 1 of the rework: the fights, the forge, Lokum's tasks and the memory dungeon in the engine
 +
 +From integration engineer C for the creative director, 2026-12-02; repaired after its Unreal review the same day (the
@@ -16431,7 +16499,9 @@ index 0000000..d0f24ed
 +**Nothing of this build has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and
 +its self-test, the editor setup's tests and `native/lint_core.py` are green; every record below replays byte for
 +byte to its digest. What is new: `docs/handoff/reports/integration__final.md` (and its section "Repair after review": an
-+adversarial Unreal review of this brief and the shell, 2 December, and what was repaired before this round).
++adversarial Unreal review of this brief and the shell, 2 December, and what was repaired before this round). Content
++stage 2b is merged in (chapters IV and V, the dungeons of I - III rebuilt, every chapter record made again): chapter I's
++record below is the new one, and its stills were found again on it (`integration__final.md` section 7.6).
 +
 +## How the game is started (binding)
 +`docs/handoff/briefs/pc_silent_path.md` is binding, with the owner's rules of the v1.0 sprint as the phase 1 brief gave
@@ -16594,6 +16664,9 @@ index 0000000..d0f24ed
 +progress write at all in a replay run or after the combat test chapter (`"test_rig": true`), the stand-in boxes' tint
 +instances made once per slot, the niches and cracked floors drawn (grey boxes `pk_prop_niche`, `pk_prop_cracked_slab`
 +until their pieces exist), the gong her echo strikes (a button `"echo": true`), the help strip's slam and echo lines.
++After stage 2b's merge: a swinging platform hangs on a rod (III's bell, IV's pendulum: `pk_prop_pendulum_rod`, a grey box
++until its piece exists), the help strip's lines for the slow parry (IV) and the seal (V), a pogo bulb's light kept in its
++glass while it swings (it was drawn half a metre to the other side).
 +
 +## 4. The records (silent, each against its digest; the log ends `digest <a> expected <b> RESULT OK`)
 +One start per record: the launch line with its `-SunturnProbeFile=` set to the record's probe below (in place of the
@@ -16610,7 +16683,7 @@ index 0000000..d0f24ed
 +| `combat_lab_forge_replay.txt` | `probe_combat_lab` | `ec66d89d7fe848a7` |
 +| `combat_lab_death_replay.txt` | `probe_combat_lab` | `53ecae4ea9175513` |
 +| `combat_lab_dungeon_replay.txt` | `probe_combat_lab` | `28f46c662a41fde6` |
-+| `chapter1_replay.txt` (chapter I, 128 s: the street, the dungeon, keeper I, the summit lamp) | `probe_feel` | `6b356f0139d8d0dc` |
++| `chapter1_replay.txt` (chapter I, 124 s: the street, Dedenin Atölyesi, keeper I, the summit lamp) | `probe_feel` | `f0aec0be1b0e640f` |
 +
 +Record B once more with `-SunturnDemoReplayKeys`, on `probe_lab` as above (0 key warnings). **Never
 +`-SunturnDemoReplayKeys` with a combat record** (a format-5 record replays through the lab only). A replay run neither
@@ -16638,12 +16711,18 @@ index 0000000..d0f24ed
 +| `-SunturnProbeFile=probe_combat_lab -SunturnDemoReplay=combat_lab_lokum_replay.txt -SunturnReplayStills="1302:verify_lokum_action"` | one |
 +| `-SunturnProbeFile=probe_feel -SunturnDemoReplay=chapter1_replay.txt -SunturnMacroHand -SunturnMacroHandPose="idle,run,jump,strike"` | `macro_hand_<moment>.png` × 4 → **`verify_hand_grip_macro.png`**: the four as one 2 × 2 sheet (keep the four beside it) |
 +
-+If a still misses its moment (say what it shows instead), the second choice: the wide jump at 628; the boss at 12988
-+(13972: its orbs); the dungeon at 5310 or 5250 (the turning gear platforms); Lokum at 3140 (on his plate, holding the door
-+open: take it too if 1302 shows him sliding as it should, named `verify_lokum_plate`). Questions:
-+- `verify_wide_camera_jump`: the apex of a full jump near chapter I's start: is the ground under her in view; how tall
-+  is she in pixels (about 15 % of the frame's height is the aim); is any backdrop card's edge visible; are the foes
-+  ahead in the frame?
++Chapter I's three steps were found again on the new record (stage 2b's merge) by replaying it through the lab's loop,
++as before: its street is the same run up to the dungeon's door (step 3978), so the jump is the same apex; 7412 and 12896
++now fall in the new dungeon's guardian fight and in keeper I's (each frame drawn as a draft and looked at). If a still
++misses its moment (say what it shows instead), the second choice: the wide jump at 628; the boss at 12988 (14090: its
++smoke orbs over it, its health spent); the dungeon at 8300 (the guardian's leap, her sun crescent in the air) or 6360
++(she rides the great movement's wheel up beside the high shelf); Lokum at 3140 (on his plate, holding the door open: take it
++too if 1302 shows him sliding as it should, named `verify_lokum_plate`). Questions (the Linux replay's answer in brackets
++where it has one):
++- `verify_wide_camera_jump`: the apex of a full jump near chapter I's start (her feet 2.4 m over the street at x 28.5):
++  is the ground under her in view; how tall is she in pixels (about 15 % of the frame's height is the aim: 15.4 % at the
++  lab's 19 m); is any backdrop card's edge visible; are the foes ahead in the frame (the beetle at x 31.2; the balcony
++  storey 6 m up at the frame's top right; Lokum behind her at the left; three help lines)?
 +- `verify_hand_grip_macro`: does the fist close round the shaft in all four; does the staff slide in the hand; are the
 +  wrists strained? Copy each `macro hand: <moment> (facing ..., her fist on the ... side ...)` line; if all four face
 +  right, take the same four once from record B on the lab's strip (`-SunturnProbeFile=probe_lab
@@ -16652,16 +16731,21 @@ index 0000000..d0f24ed
 +- `verify_combat_slash_poise`: is the slash a crisp warm arc (never a neon bar); are the moth and the beetle made of
 +  their generated parts (or grey boxes: which); does the struck one flash white-gold (ruling 30); her pose?
 +- `verify_boss_duel_rework`: keeper I of its parts, its health and poise bars at the bottom centre, her flames and the
-+  energy top-left (ruling 22: nothing overlaps), both of them in the arena's frame (21 m), the gates up?
++  energy top-left (ruling 22: nothing overlaps), both of them in the arena's frame (21 m), the gates up? (She strikes in
++  the air at x 163.7, the keeper at 161.7 flashing white-gold, its health 0.57 and poise 0.72; her flames 4 of 5; Lokum at
++  the arena's west end; one help line, F.)
 +- `verify_forge_upgrade_ui`: the forge's page: Turkish first and English under it, the wallet, the rows, legible at
 +  1600 × 900; only the Turkish and English letters and `· — … “ ”` (ruling 36: any other glyph is a bug)?
-+- `verify_memory_dungeon`: the dungeon's own light (the repair after the review: `region_looks.json`'s "memory" over
-+  the street's sky, eased in over 0.6 s at its door, whole long before step 7412): no sun, no sky, no backdrop card, a
-+  dark gold haze; do her light and the lamps' lights carry the scene, are its storeys readable, is it too dark or too
-+  flat to play in? Does anything of the street show through (a card, the sky, the street's sunlight)? (No help line is
-+  due at this step.) Copy the log's `statics: bkd_... hidden (a region's own look)` lines (one per card of the street at
-+  the door in, `shown` at the door out) and `feel lab: region_looks.json: 1 region look(s)`. If it is too dark or too
-+  bright, say by how much; the numbers are first guesses in that file, and the director tunes them from your words.
++- `verify_memory_dungeon`: Dedenin Atölyesi, the grandfather's workshop (stage 2b: a diagonal climb from the benches
++  to the loft) at its guardian's fight: she leaps over the Memory Guardian on the loft, 10.4 m up (its health 0.90), both
++  in the arena's 21 m frame, its gates up, its bars at the bottom, the loft's lamp lit at the frame's left edge. The
++  dungeon's own light (the repair after the review: `region_looks.json`'s "memory" over the street's sky, eased in over
++  0.6 s at its door at step 3978, whole long before step 7412): no sun, no sky, no backdrop card, a dark gold haze; do
++  her light and the lamps' lights carry the scene, are its storeys readable, is it too dark or too flat to play in? Does
++  anything of the street show through (a card, the sky, the street's sunlight)? (No help line is due at this step.) Copy
++  the log's `statics: bkd_... hidden (a region's own look)` lines (one per card of the street at the door in, `shown` at
++  the door out) and `feel lab: region_looks.json: 1 region look(s)`. If it is too dark or too bright, say by how much; the
++  numbers are first guesses in that file, and the director tunes them from your words.
 +- `verify_lokum_action`: at 1302 Lokum is mid-task: his shell sliding on (x 25, sent by her staff from behind it) past the
 +  beetle it has just struck (x 22.6, thrown up as it is flipped onto its back), his candle's flame trailing behind it;
 +  is the shell read as his, the trail as fire, the beetle as flipped? (On the plate, holding the door open: 3140, the
@@ -16672,8 +16756,9 @@ index 0000000..d0f24ed
 +  creature (ruling 30: the hit's flash and the elders' tint go through these; a part with no `EmissiveFactor` among its
 +  vector parameters cannot flash: say which).
 +- Every `combat: <asset> is not imported: ...` line (after section 2 none should name a `pk_foe_`, `pk_keeper1_`,
-+  `pk_fx_` or `pk_prop_` asset, but `pk_prop_niche` and `pk_prop_cracked_slab`: the niches' and cracked floors' pieces
-+  are not made yet, grey boxes until then; a creature you could not cut in section 1 is named too).
++  `pk_fx_` or `pk_prop_` asset, but `pk_prop_niche`, `pk_prop_cracked_slab` and `pk_prop_pendulum_rod`: the niches',
++  cracked floors' and swinging platforms' pieces are not made yet, grey boxes until then; a creature you could not cut in
++  section 1 is named too).
 +- From a replay start: `gear: a replay run - the progress file is neither read nor written ...` and no `progress written:`
 +  line (section 4). The combat lab's records are replays; were the combat lab ever started live, its log says
 +  `progress: a test rig ("test_rig": true) - nothing is written to Saved/SunturnProgress.json in this session`.
@@ -17412,10 +17497,10 @@ index 55a4fc3..0cde496 100644
 +- The pause screen's list does not show the abilities she owns (`GAP_PLAN.md`).
 diff --git a/docs/handoff/reports/integration__final.md b/docs/handoff/reports/integration__final.md
 new file mode 100644
-index 0000000..2558adf
+index 0000000..b62b289
 --- /dev/null
 +++ b/docs/handoff/reports/integration__final.md
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,360 @@
 +# The rework's integration: engineer C's final report (the shell)
 +
 +**Sahip için (Türkçe, önce bunu okuyun):**
@@ -17702,6 +17787,80 @@ index 0000000..2558adf
 +- changed `native/ue_stubs/uht_lint.py`
 +- changed `pipeline/tests/test_setup.py`
 +- changed `tools/ci/gate.sh`
++
++### 7.6 After content stage 2b's merge (the director's follow-up, 2026-12-02)
++
++**Sahip için (Türkçe):**
++1. Bölüm I'in yeni kaydında üç fotoğrafın anları yeniden bulundu: sokaktaki geniş zıplama aynı an (sokak aynı koşu), zindan
++   fotoğrafı artık dedenin atölyesinde Anı Muhafızı ile dövüşü, bekçi fotoğrafı 05:17 Gölge Bekçisi ile düelloyu gösteriyor.
++2. İçerik ekibinin yeni isteklerinden ikisi yapıldı: sallanan platformların (Kyoto'nun çanı, Prag'ın sarkacı) çubuğu
++   çiziliyor; yardım şeridinde ağır çekim ve mühür satırları var. İkisi bırakıldı, çünkü dövüşün kuralını ve kayıtları
++   değiştirir: ağır çekimin platformları yavaşlatması ve sıcak hava sütununun altında yakan bir ızgara.
++3. Ayrıca bir hata düzeltildi: sallanan bir lambanın ışığı camının ters tarafında çiziliyordu.
++
++The merged state: `8c82e3f` (my repair `07050c3` with content stage 2b `39a5104`: chapters IV and V, the dungeons of
++I - III rebuilt, every chapter record made again). What I changed on it is below; the content pass's records are theirs
++(I `f0aec0be1b0e640f`, II `42db39833827db33`, III `ac0a40b76fa32f3c`, IV `f5e97f5a8a5e494f`, V `31fdb1f35b0c368f`) and
++nothing of mine moved any digest.
++
++**1. Chapter I's stills, found again on the new record** (the lab's loop replaying `Content/Sunturn/Data/chapter1_replay.txt`
++on `probe_feel`, as engineer C found them: a scratch tool wrote her place, the region and its look, the camera's 16:9
++frame, the fights' bars, the foes in the frame and the help lines for every one of the record's 14 924 steps; each
++candidate drawn as a draft with `native/demo/draw_play.py`'s frame drawer and looked at). The new record is the old run in
++the street up to the dungeon's door (the bot's inputs are the same until step 3978, where it enters), then the new
++dungeon (3978 - 10403: the guardian's fight 6916 - 10166), the street to the arena, keeper I's fight (11719 - 14192) and
++the summit lamp (14924).
++
++| still | step | what the new record shows there | second choices |
++|---|---|---|---|
++| `verify_wide_camera_jump` | 812 (kept) | the apex of a full jump, her feet 2.4 m over the street at x 28.5; the beetle ahead at x 31.2 and the balcony storey (6 m) in the frame; Lokum behind her; her 15.4 % of the frame's height at the lab's 19 m; three help lines | 628 (the same kind of apex, the beetle at 31.6) |
++| `verify_memory_dungeon` | 7412 (now the guardian) | Dedenin Atölyesi's loft (10.4 m up): she at her jump's apex over the Memory Guardian (health 0.90), both in the arena's 21 m frame, the gates up, the bars at the bottom, the loft's lamp lit at the left edge; the look whole since step 4050; no help line | 8300 (the guardian's leap, her sun crescent in the air); 6360 (she rides the great movement's wheel beside the high shelf) |
++| `verify_boss_duel_rework` | 12896 (kept) | keeper I's fight: she strikes in the air at x 163.7, the keeper at 161.7 flashing, health 0.57 and poise 0.72; her flames 4 of 5; Lokum at the arena's west end; the gates up; one help line (F) | 12988 (beside it on the ground); 14090 (its smoke orbs over it, its health spent) |
++
++The brief (`rework_pc_round1.md`: its header and sections 3, 4, 5 and 6) says so, with each still's expected answers
++in brackets; chapter I's row in section 4 now names `f0aec0be1b0e640f` and 124 s. The combat lab's stills (1300, 120,
++1302, 3140) are on records the merge did not touch. The second choices of the old dungeon (5310, 5250: its turning
++gears) and the old orbs (13972) are gone with the old record.
++
++**2. The curly apostrophe of `probe_combat_lab.json`:** "The Clockmaker’s House" is "The Clockmaker's House" in
++`native/demo/make_probe_combat_lab.py`, and the file was written again by it (`make -C native/demo probe_combat_lab`: that
++one line differs). A seam's title is not in the strip's hash, so the probe's hash and the six combat lab records stand.
++
++**3. The content pass's requests of stage 2b** (`content__PROGRESS.md`, "Requests to the integration (stage 2b)"):
++
++| # | request | done or left |
++|---|---|---|
++| 1 | the slow parry reaching moving platforms (IV's hour gate answering it) | **left**: it changes the fight's rule (what 05:17 Ağır Çekim slows) and with it every record whose slow meets a moving platform; it wants the design's word on what the slow reaches first, then the gate in the data and the bot (`GAP_PLAN.md`) |
++| 2 | an arc platform's rod drawn | **done**: the view hangs each swinging platform (III's bell, IV's pendulum) on a rod from its pivot to the platform's middle, turned with the swing (`pk_prop_pendulum_rod`, part id 1000 + its row; a grey stand-in box 1 m long until its piece exists; the shell lists it among its combat meshes; `draw_play.py` draws it). Test `test_play.cpp view_rod`; drawn on IV's record at its pendulum and looked at |
++| 3 | teach verbs for the slow parry and the seal | **done**: `PlayVerb::Slow` and `Seal` (teach keys `"slow"`, `"seal"`), their lines `Sol tık (son anda)  ağır çekim · slow parry` and `Mühür  bekçilerin kapısını açar · opens the keepers' gate`, shown only while she owns the ability; the slow learned after two slows, the seal once its gate let her in (the fight behind the arena that requires it began). The teach rows' error names every key now. Test `help_slow_and_seal` |
++| 4 | a hazard under a warm column | **left**: the loop has hazards (`combat.hazards`), so it is the content pass's data and bot (II's record made again); a help line for a danger would be a new kind of line (the director's call; `GAP_PLAN.md`) |
++| 5 | the curly apostrophe of `probe_combat_lab.json` | **done** (2 above) |
++
++**Found on the way:** a swinging pogo bulb's light was drawn on the wrong side of its glass (the view turned the glass with
++`q_roll` toward +sin and put the glow at -sin: up to 0.55 m apart on chapter I's work lamps); the glow now follows the
++glass. Test `test_combat_lab.cpp bulb_glow` (chapter I's record replayed to its swinging work lamps; it fails with the old
++sign: 0.5486 m).
++
++**Checks on the merged state** (2026-12-02; `nice -n 10`, at most 2 jobs, one after another in the background):
++
++| check | result |
++|---|---|
++@@CHECKS@@
++
++**Files changed in this follow-up** (against `8c82e3f`):
++- changed `Sunturn/Content/Sunturn/Data/probe_combat_lab.json`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.h`
++- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp`
++- changed `Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp`
++- changed `docs/handoff/briefs/rework_pc_round1.md`
++- changed `docs/handoff/reports/integration__PROGRESS.md`
++- changed `docs/handoff/reports/integration__final.md`
++- changed `docs/quality/GAP_PLAN.md`
++- changed `native/demo/draw_play.py`
++- changed `native/demo/make_probe_combat_lab.py`
++- changed `native/demo/test_combat_lab.cpp`
++- changed `native/demo/test_play.cpp`
 diff --git a/docs/handoff/wip/pass_Content_wip.patch b/docs/handoff/wip/pass_Content_wip.patch
 index fa4e951..b97c3f1 100644
 --- a/docs/handoff/wip/pass_Content_wip.patch
@@ -73603,10 +73762,10 @@ index af95e13..0000000
 -+if __name__ == "__main__":
 -+    sys.exit(main())
 diff --git a/docs/quality/GAP_PLAN.md b/docs/quality/GAP_PLAN.md
-index 9c2a0b0..5f8889b 100644
+index 9c2a0b0..f515812 100644
 --- a/docs/quality/GAP_PLAN.md
 +++ b/docs/quality/GAP_PLAN.md
-@@ -397,3 +397,23 @@ technology-production §5, with the household count from Q12).
+@@ -397,3 +397,26 @@ technology-production §5, with the household count from Q12).
  | Every object a generated piece (`DIRECTOR_NOTES.md` §54) | the eight props and three solid projectiles are code-built stand-ins, marked `"standin": true` | a generated round with the owner's word |
  | Creature parts that never show a gap | the splitter's cut edges are open; a part turned far shows a hole; the specs are untested on the four real creatures | the PC's fit pictures, then caps on the cuts if the engine shows holes |
  | The kit's own tests all green | `pipeline/tests/test_cozykit.py`: 4 red since before the fx pass (the self-test's probe category exists in two profiles only; the catalogue fragment is stale); not in the gate | refresh the fragment, give the probe category to every profile, then add the file to the gate |
@@ -73629,7 +73788,10 @@ index 9c2a0b0..5f8889b 100644
 +| A dungeon heard as its own place: a clockwork bed, the house's memory in sound | the street's beds fade out inside; nothing plays in their place but her lantern and the fight | a sound generation round with the owner's word: a clockwork room tone, one per house's memory if it earns it |
 +| Niches and cracked floors that are pieces of their country (a carved tuff niche, a temple's cracked paving) | the view draws a niche's breakable and a cracked floor's slab at their boxes (`pk_prop_niche`, `pk_prop_cracked_slab`, or a piece the breakable's data names with `"asset"`); none exists yet: grey stand-in boxes | generated pieces with the owner's word (a niche cover and a slab per country, named by `tools/levels` through `"asset"`) |
 +| Kyoto's gallery gate answering Yanki Kesmesi itself | the loop has the echo-struck gong (`combat.buttons[].echo`: her echo presses it for good, never Lokum's shell); the gong is not drawn (buttons have no view yet) and III's gate is still a door by ability | `tools/levels` (content pass): the gate names `gallery_gong`; a gong piece and its view (a button part beside the plate's) |
-+| A pause screen that lists the abilities she owns | the help strip teaches the slam and the echo where a chapter's `"teach"` rows ask, while she owns them; the pause screen's full list (`play_help_lines`) is design 2's fixed verbs only | the pause list from the gear: one line per owned ability (the slam, the echo, the slow parry, the seal) |
++| A pause screen that lists the abilities she owns | the help strip teaches the slam, the echo, the slow parry and the seal where a chapter's `"teach"` rows ask (keys `slam`, `echo`, `slow`, `seal`), while she owns them; the pause screen's full list (`play_help_lines`) is design 2's fixed verbs only | the pause list from the gear: one line per owned ability (the slam, the echo, the slow parry, the seal) |
++| IV's hour gate answering 05:17 Ağır Çekim itself (stage 2b's request 1: a wheel the slow makes passable) | the slow parry slows foes, projectiles and the keeper only (the fight's world at 30 %); the moving platforms keep their own clock; IV's hour gate is a door that opens for good once she owns the ability | a rule first (the design's: what the slow reaches; a platform clock the slow divides, recorded), then the gate in the data and the bot (content pass); every record whose slow meets a moving platform is made again (a change of the fight's rules) |
++| A burner that can burn under II's warm column (stage 2b's request 4) | the loop has hazards (`combat.hazards`: I's arcade teeth, II's rock vent) and the bot passes those; II's burner grate under the column is decoration | the content pass puts a hazard under the column and teaches the bot to ride over it (II's record made again); a help line for a danger would be a new kind of line (the strip teaches verbs): the director's call |
++| Swinging platforms that read as pendulums and bells (III's bell, IV's pendulum) | the view hangs each arc platform on a rod from its pivot (`pk_prop_pendulum_rod`, a grey stand-in box until its piece exists; stage 2b's request 2) | a rod and a bob per country (a bell rope, the clock's pendulum rod) as generated pieces, named per chapter if one rod does not suit both |
 diff --git a/docs/ue_api_facts.json b/docs/ue_api_facts.json
 index 59f8be7..78e2cba 100644
 --- a/docs/ue_api_facts.json
@@ -92979,10 +93141,10 @@ index b0e5669..fff8590 100644
              bot.fight_if_needed(7.0f);
              bot.mark("off the turning gear");
 diff --git a/native/demo/draw_play.py b/native/demo/draw_play.py
-index d2ec952..71a053d 100644
+index d2ec952..3a7e0dd 100644
 --- a/native/demo/draw_play.py
 +++ b/native/demo/draw_play.py
-@@ -59,6 +59,9 @@ BOXES = {
+@@ -59,10 +59,14 @@ BOXES = {
      'pk_prop_arena_gate': ((-0.60, 0.60), (0.0, 4.50), (-0.125, 0.125)),
      'pk_prop_ground_lamp': ((-0.17, 0.17), (0.0, 0.79), (-0.17, 0.17)),
      'pk_prop_crate': ((-0.385, 0.385), (0.0, 0.76), (-0.385, 0.385)),
@@ -92992,7 +93154,12 @@ index d2ec952..71a053d 100644
      'pk_prop_weight_plate': ((-0.60, 0.60), (0.0, 0.08), (-0.60, 0.60)),
      'pk_prop_plate_door': ((-0.155, 0.155), (0.0, 2.99), (-0.62, 0.62)),
      'pk_prop_pogo_bulb': ((-0.11, 0.11), (-1.43, 0.0), (-0.10, 0.10)),
-@@ -213,7 +216,9 @@ def draw_frame(fr, probe, out_path, title):
+     'pk_prop_gear_platform': ((-1.19, 1.19), (-0.32, 0.0), (-1.19, 1.19)),
++    'pk_prop_pendulum_rod': ((-0.04, 0.04), (-1.0, 0.0), (-0.04, 0.04)),
+     'pk_fx_ember': ((-0.055, 0.055), (-0.04, 0.04), (-0.045, 0.045)),
+     'pk_fx_feather': ((-0.225, 0.225), (-0.045, 0.045), (-0.015, 0.015)),
+     'pk_fx_smoke_orb': ((-0.24, 0.24), (-0.25, 0.25), (-0.24, 0.24)),
+@@ -213,7 +217,9 @@ def draw_frame(fr, probe, out_path, title):
          a = p['asset']
          if a == 'pk_fx_slash_arc':
              continue
@@ -93478,7 +93645,7 @@ index 16b2474..b158fa4 100644
      Suite s;
      std::int32_t n = 0;
 diff --git a/native/demo/test_combat_lab.cpp b/native/demo/test_combat_lab.cpp
-index 43f7f46..7ed527c 100644
+index 43f7f46..e0e54e9 100644
 --- a/native/demo/test_combat_lab.cpp
 +++ b/native/demo/test_combat_lab.cpp
 @@ -30,6 +30,7 @@
@@ -93512,7 +93679,7 @@ index 43f7f46..7ed527c 100644
  }
  
  // ---- the help strip (the director's ruling, 2026-12-01): only what the moment teaches ----
-@@ -1499,6 +1516,387 @@ void test_view_fights(Suite& s) {
+@@ -1499,6 +1516,443 @@ void test_view_fights(Suite& s) {
      s.expect(ids && wv.glows_dropped == 0 && wv.parts_dropped == 0 && wv.lights_dropped == 0, "the lab's view: ids in their block, nothing dropped");
  }
  
@@ -93897,10 +94064,66 @@ index 43f7f46..7ed527c 100644
 +    s.expect(n == stdemo::play_max_columns && dropped == 3, "eleven columns: eight written, three counted as dropped");
 +}
 +
++// A pogo bulb's light stays in its glass while it swings (found on stage 2b's merge: the view turned the glass one way and
++// put its glow the other, up to 0.5 m apart): chapter I's committed record replayed to the first steps her bounces swing
++// the workshop's work lamps (its loft needs them: the content pass's proof), the glow at the glass the part's rotation
++// gives (1.2 m under the hang point).
++void test_bulb_glow(Suite& s) {
++    std::string probe_text;
++    std::string rec_text;
++    stdemo::Strip strip;
++    stdemo::LabCameraParams cam;
++    std::vector<std::string> m;
++    stdemo::FeelRecord r;
++    stdemo::ReplayError err;
++    const bool ok = read_file(g_data_dir + "/probe_feel.json", probe_text) && read_file(g_data_dir + "/chapter1_replay.txt", rec_text) &&
++                    stdemo::read_probe_feel(probe_text, strip, cam, m) && stdemo::parse_feel_record(rec_text, r, err);
++    s.expect(ok, "chapter I's probe and record read");
++    if (!ok) return;
++    strip.probe = "probe_feel";
++    FeelLab lab;
++    lab.init(strip, st::feel_defaults(), "");
++    stdemo::FeelReplay rp;
++    std::string why;
++    s.expect(rp.begin(r, lab, 0.0f, why), "it replays (" + why + ")");
++    stdemo::PlayView v;
++    std::int32_t seen = 0;
++    float worst = 0.0f;
++    float widest = 0.0f;
++    while (!rp.finished() && seen < 24) {
++        rp.step(lab, nullptr);
++        const st::CombatWorld& w = lab.play().world();
++        bool swinging = false;
++        for (std::int32_t i = 0; i < w.bulb_count; ++i) swinging = swinging || (w.bulbs[static_cast<std::size_t>(i)].used && w.bulbs[static_cast<std::size_t>(i)].swing_left > 0);
++        if (!swinging) continue;
++        stdemo::play_view(lab, v);
++        for (std::int32_t k = 0; k < v.part_count; ++k) {
++            const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(k)];
++            if (p.asset != "pk_prop_pogo_bulb" || std::fabs(p.roll_deg) < 2.0f) continue;
++            // the glass: (0, -1.2) turned about +Z by the part's roll (the view's q_roll: +X toward +Y)
++            const float a = p.roll_deg * 3.14159265f / 180.0f;
++            const float gx = p.pos.x + 1.2f * std::sin(a);
++            const float gy = p.pos.y - 1.2f * std::cos(a);
++            float best = 1.0e9f;
++            for (std::int32_t j = 0; j < v.glow_count; ++j) {
++                const stdemo::PlayGlow& g = v.glows[static_cast<std::size_t>(j)];
++                if (std::fabs(g.pos.y - gy) > 0.05f || std::fabs(g.size - 0.42f) > 1.0e-4f) continue;   // the bulbs' glows
++                best = st::min_of(best, std::fabs(g.pos.x - gx));
++            }
++            worst = st::max_of(worst, best);
++            widest = st::max_of(widest, std::fabs(p.roll_deg));
++            ++seen;
++        }
++    }
++    s.expect(seen >= 8 && worst < 1.0e-3f && widest > 5.0f,
++             "every swinging bulb's glow at its glass (" + st::fmt_int(seen) + " frames, swings up to " + st::fmt_fixed(static_cast<double>(widest), 1) +
++                 " degrees, the farthest glow " + st::fmt_fixed(static_cast<double>(worst), 4) + " m off)");
++}
++
  // ---- the drafts (native/demo/draw_play.py): a committed record replayed to given steps, each frame's camera, her figure,
  // the lab's world view and the fight's view written as JSON (the draft draws them in the game's frame) ----
  
-@@ -1546,7 +1944,8 @@ std::string frame_json(const FeelLab& lab, std::int32_t at) {
+@@ -1546,7 +2000,8 @@ std::string frame_json(const FeelLab& lab, std::int32_t at) {
      j += "], \"view\": {\"culled\": " + st::fmt_int(v.culled) + ", \"dropped\": " + st::fmt_int(v.dropped) + ", \"parts\": [";
      for (std::int32_t i = 0; i < v.part_count; ++i) {
          const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
@@ -93910,18 +94133,19 @@ index 43f7f46..7ed527c 100644
               quoted(stdemo::play_part_role_name(p.role)) + ", \"pos\": " + v3(p.pos) + ", \"rot\": [" + num(p.rot[0]) + ", " + num(p.rot[1]) + ", " +
               num(p.rot[2]) + ", " + num(p.rot[3]) + "], \"scale\": " + v3(p.scale) + ", \"fade\": " + num(p.fade) + ", \"flash\": " + num(p.flash) +
               ", \"tint\": [" + num(p.tint_r) + ", " + num(p.tint_g) + ", " + num(p.tint_b) + ", " + num(p.tint) + "]}";
-@@ -1678,6 +2077,9 @@ int main(int argc, char** argv) {
+@@ -1678,6 +2133,10 @@ int main(int argc, char** argv) {
          {"record_dungeon", test_record_dungeon},
          {"view_fights", test_view_fights},
          {"help_moments", test_help_moments},
 +        {"shell_view", test_shell_view},
 +        {"shell_houses_and_columns", test_shell_houses_and_columns},
 +        {"region_look", test_region_look},
++        {"bulb_glow", test_bulb_glow},
      };
      Suite s;
      std::int32_t run_count = 0;
 diff --git a/native/demo/test_play.cpp b/native/demo/test_play.cpp
-index 692fdad..8b41feb 100644
+index 692fdad..54523f7 100644
 --- a/native/demo/test_play.cpp
 +++ b/native/demo/test_play.cpp
 @@ -33,6 +33,7 @@
@@ -94027,7 +94251,7 @@ index 692fdad..8b41feb 100644
  // Ruling 23: a screen holds the fight whole (nothing of her, the foes or the clock moves), recorded as M; the forge's page
  // (U at a lit lamp) holds it by itself and reads W / S / Enter / Esc from the lab's keys; a purchase changes her numbers.
  void test_screen_and_forge(Suite& s) {
-@@ -1407,6 +1466,265 @@ void test_charm_in_a_niche(Suite& s) {
+@@ -1407,6 +1466,388 @@ void test_charm_in_a_niche(Suite& s) {
               "an unknown charm key is refused: " + (why.empty() ? std::string("(no message)") : why[0]));
  }
  
@@ -94290,10 +94514,133 @@ index 692fdad..8b41feb 100644
 +    s.expect(!load_strip(bad, refused, m), "an asset that is no id is refused");
 +}
 +
++// a part's rotation (x, y, z, w in scene axes) applied to v: v' = q v q*
++st::Vec3 turned(const std::array<float, 4>& q, st::Vec3 v) {
++    const float tx = 2.0f * (q[1] * v.z - q[2] * v.y);
++    const float ty = 2.0f * (q[2] * v.x - q[0] * v.z);
++    const float tz = 2.0f * (q[0] * v.y - q[1] * v.x);
++    return st::Vec3{v.x + q[3] * tx + (q[1] * tz - q[2] * ty), v.y + q[3] * ty + (q[2] * tx - q[0] * tz), v.z + q[3] * tz + (q[0] * ty - q[1] * tx)};
++}
++
++// Stage 2b's request 2: a swinging platform (an arc: IV's pendulum, III's bell) hangs from its pivot on a rod the view
++// draws from the pivot to the platform's middle, turned with the swing (pk_prop_pendulum_rod, a stand-in box until its
++// piece exists); a turning platform (a circle) has none.
++void test_view_rod(Suite& s) {
++    FeelLab lab;
++    make_bell_lab(lab, st::Gear{});
++    const std::int32_t swing = lab.play().geometry_index("swing_1");
++    const std::int32_t wheel = lab.play().geometry_index("wheel_1");
++    s.expect(swing >= 0 && wheel >= 0, "the swing and the wheel have their rows");
++    if (swing < 0 || wheel < 0) return;
++    lab.restart(lab.numbers(), lab.preset(), st::Vec2{111.0f, 0.0f});
++    stdemo::PlayView v;
++    auto rod_of = [&v](std::int32_t row) -> const stdemo::PlayPart* {
++        for (std::int32_t i = 0; i < v.part_count; ++i) {
++            const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
++            if (p.asset == "pk_prop_pendulum_rod" && p.owner == row) return &p;
++        }
++        return nullptr;
++    };
++    std::int32_t checked = 0;
++    float widest = 0.0f;
++    bool all_on = true;
++    for (std::int32_t k = 0; k < 8; ++k) {
++        wait(lab, 37);
++        stdemo::play_view(lab, v);
++        const st::CollisionSegment& seg = lab.play().geometry(swing).shape;
++        const st::Vec2 mid{0.5f * (seg.a.x + seg.b.x), 0.5f * (seg.a.y + seg.b.y)};
++        const stdemo::PlayPart* rod = rod_of(swing);
++        if (rod == nullptr) {
++            all_on = false;
++            continue;
++        }
++        const st::Vec3 tip = turned(rod->rot, st::Vec3{0.0f, -rod->scale.y, 0.0f});
++        const bool on = rod->id == 1000 + swing && rod->pos.x == 116.0f && rod->pos.y == 4.0f && std::fabs(rod->scale.y - 1.5f) < 1.0e-3f &&
++                        std::fabs(rod->pos.x + tip.x - mid.x) < 1.0e-3f && std::fabs(rod->pos.y + tip.y - mid.y) < 1.0e-3f;
++        all_on = all_on && on;
++        widest = st::max_of(widest, std::fabs(mid.x - 116.0f));
++        ++checked;
++    }
++    s.expect(checked == 8 && all_on && widest > 0.7f,
++             "the rod from the pivot (116, 4) to the platform's middle at every moment, 1.5 m, turned with the swing (widest " +
++                 f3(widest) + " m off the pivot's line)");
++    s.expect(rod_of(wheel) == nullptr, "a turning platform has no rod");
++    st::Vec3 lo;
++    st::Vec3 hi;
++    s.expect(stdemo::play_part_box(lab.play().data(), "pk_prop_pendulum_rod", lo, hi) && hi.y == 0.0f && lo.y == -1.0f,
++             "its stand-in box: 1 m hanging from its origin (the shell's grey box until the piece exists)");
++}
++
++// Stage 2b's request 3: the help strip's slow parry (IV) and seal (V): the teach rows' keys "slow" and "seal", their lines
++// only while she owns the ability, the seal's learned once the gate it opens let her in (the fight behind it began).
++void test_help_slow_and_seal(Suite& s) {
++    stdemo::PlayVerb v = stdemo::PlayVerb::Move;
++    s.expect(stdemo::play_verb_from_key("slow", v) && v == stdemo::PlayVerb::Slow && stdemo::play_verb_from_key("seal", v) &&
++                 v == stdemo::PlayVerb::Seal && stdemo::play_verb_key(stdemo::PlayVerb::Seal) == "seal" &&
++                 stdemo::play_verb_learn_uses[static_cast<std::size_t>(stdemo::PlayVerb::Slow)] == 2 &&
++                 stdemo::play_verb_learn_uses[static_cast<std::size_t>(stdemo::PlayVerb::Seal)] == 1,
++             "the teach rows' keys \"slow\" and \"seal\"; two slows or one gate passed and they are learned");
++    // the slow taught in the street, the seal in the dungeon up to and inside the guardian's arena, which requires it
++    std::string t = storey_probe_text(", \"requires\": \"seal\"");
++    const std::string from = " \"tower_lamp\": \"lamp_c\"}";
++    const std::size_t at = t.find(from);
++    if (at != std::string::npos) {
++        t.replace(at, from.size(), " \"teach\": [{\"verb\": \"slow\", \"x\": [0, 60]}, {\"verb\": \"seal\", \"x\": [205, 250]}],\n \"tower_lamp\": \"lamp_c\"}");
++    }
++    stdemo::PlayView view;
++    auto line = [&view](const FeelLab& lab, stdemo::PlayVerb verb) -> const stdemo::PlayHelpLine* {
++        stdemo::play_view(lab, view);
++        for (std::int32_t i = 0; i < view.hud.help_count; ++i) {
++            if (view.hud.help[static_cast<std::size_t>(i)].verb == verb) return &view.hud.help[static_cast<std::size_t>(i)];
++        }
++        return nullptr;
++    };
++    for (const bool owned : {false, true}) {
++        stdemo::Strip strip;
++        std::vector<std::string> m;
++        s.expect(load_strip(t, strip, m), "the rows and the arena's \"requires\" read" + (m.empty() ? std::string() : ": " + m[0]));
++        FeelLab lab;
++        st::Gear g;
++        if (owned) g.abilities = st::ability_bit(st::AbilityId::SlowParry) | st::ability_bit(st::AbilityId::Seal);
++        lab.set_gear(g);
++        lab.init(strip, st::feel_defaults(), "");
++        wait(lab, 2);
++        // (each line read before the next view: the pointers are into the view)
++        const stdemo::PlayHelpLine* slow = line(lab, stdemo::PlayVerb::Slow);
++        const bool slow_shown = slow != nullptr;
++        const bool slow_text = slow != nullptr && slow->why == stdemo::PlayHelpWhy::Taught && slow->keys == "Sol t\xC4\xB1k (son anda)" &&
++                               slow->tr == "a\xC4\x9F\xC4\xB1r \xC3\xA7" "ekim" && slow->en == "slow parry";
++        lab.restart(lab.numbers(), lab.preset(), st::Vec2{212.0f, 0.0f});
++        wait(lab, 2);
++        const bool slow_in_dungeon = line(lab, stdemo::PlayVerb::Slow) != nullptr;
++        const stdemo::PlayHelpLine* seal = line(lab, stdemo::PlayVerb::Seal);
++        if (!owned) {
++            s.expect(!slow_shown && seal == nullptr, "not owned: neither is taught");
++            continue;
++        }
++        s.expect(slow_shown && slow_text, "owned: the slow's line in the street (Sol tik (son anda)  agir cekim / slow parry)");
++        s.expect(!slow_in_dungeon, "the slow's row is the street's: not in the dungeon");
++        s.expect(seal != nullptr && seal->why == stdemo::PlayHelpWhy::Taught && seal->keys == "M\xC3\xBCh\xC3\xBCr" &&
++                     seal->tr == "bek\xC3\xA7ilerin kap\xC4\xB1s\xC4\xB1n\xC4\xB1 a\xC3\xA7" "ar" && seal->en == "opens the keepers' gate",
++                 "owned: the seal's line before its gate (Muhur  bekcilerin kapisini acar / opens the keepers' gate)");
++        // through the gate: the fight begins, the seal is learned and its line fades
++        bool woke = false;
++        for (std::int32_t i = 0; i < 900 && !woke; ++i) {
++            run(lab, 1, 1.0f, "");
++            woke = guardian_woke(lab);
++        }
++        s.expect(woke && lab.play().verb_uses(stdemo::PlayVerb::Seal) == 1 && lab.play().verb_learned_at(stdemo::PlayVerb::Seal) > 0u,
++                 "the gate let her in: the guardian woke, the seal learned in one (" + st::fmt_int(lab.play().verb_uses(stdemo::PlayVerb::Seal)) +
++                     " use)");
++        wait(lab, 130);
++        s.expect(line(lab, stdemo::PlayVerb::Seal) == nullptr, "learned: its line gone inside the row");
++    }
++}
++
  // Items 1 - 5: the first combat record on the tests' strip - lamp_b's checkpoint, the moth and the beetle met with the
  // staff, her light out, her wake at the lamp, a second try - played twice to the same text, its record replaying byte for
  // byte to the pinned digest in every configuration.
-@@ -1537,12 +1855,16 @@ int main(int argc, char** argv) {
+@@ -1537,12 +1978,18 @@ int main(int argc, char** argv) {
          {"breath_and_hitstop", test_breath_and_hitstop},
          {"geometry", test_geometry},
          {"interact_and_regions", test_interact_and_regions},
@@ -94307,6 +94654,8 @@ index 692fdad..8b41feb 100644
 +        {"echo_button", test_echo_button},
 +        {"help_abilities", test_help_abilities},
 +        {"view_niches_and_floors", test_view_niches_and_floors},
++        {"view_rod", test_view_rod},
++        {"help_slow_and_seal", test_help_slow_and_seal},
          {"first_record", test_first_record},
      };
      Suite s;
