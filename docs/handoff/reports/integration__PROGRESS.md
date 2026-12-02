@@ -806,3 +806,40 @@ içerik ekibinin üç isteği yapıldı. Hiçbiri henüz Unreal'da derlenmedi; L
 - The niche and the slab are grey boxes until generated pieces exist (`GAP_PLAN.md`); a data-named piece is fitted to its
   kind's box (its mesh is assumed to be made at that size, as the crate's is).
 - The pause screen's list does not show the abilities she owns (`GAP_PLAN.md`).
+
+### After content stage 2b's merge (the director's follow-up, 2026-12-02, from 02:13 UTC)
+The director committed the repair (`07050c3`) and merged content stage 2b into it (`8c82e3f`): chapters IV and V, the
+dungeons of I - III rebuilt, every chapter record made again, chapter I's replay copy refreshed. His four items: chapter
+I's stills found again on the new record; the curly apostrophe of `probe_combat_lab.json`; the content pass's new requests
+where small and safe; every check again on the merged state.
+
+**Sahip için (Türkçe):** Bölüm I'in yeni kaydında üç fotoğrafın anları yeniden bulundu (zıplama aynı, zindan artık Anı
+Muhafızı ile dövüş, bekçi düellosu); sallanan platformların çubuğu çiziliyor, yardım şeridinde ağır çekim ve mühür
+satırları var; sallanan lambanın ters yanda çizilen ışığı düzeltildi. İki istek bırakıldı (dövüşün kuralını ve kayıtları
+değiştirir).
+
+- **02:13** Read the merge (`git show --stat 8c82e3f`, `content__stage2b.md`, the requests). The gcc20 lab built in
+  `native/demo/build`; a scratch tool (the lab's loop replaying `chapter1_replay.txt` on `probe_feel`) wrote every step's
+  region, look, camera frame, bars, foes, help lines, projectiles and ridden platform, and dumped chosen frames for
+  `draw_play.py`'s drawer. The record ends at `f0aec0be1b0e640f` (the director's). Its inputs equal the old record's for
+  4005 steps (the street run and the dungeon's door at 3978); the guardian's fight is 6916 - 10166, keeper I's 11719 -
+  14192.
+- **02:20** Drafts of 18 candidates looked at: 812 stays (the same apex, the beetle ahead, the balcony in the frame);
+  7412 is now the guardian's fight on the loft (she over it at her apex, both centred); 12896 stays (keeper I's fight, a
+  strike in the air, the keeper flashing). Second choices 628; 8300 (the guardian's leap; first taken for a lamp in the
+  frame: the drawer's lit box was her sun crescent, corrected) and 6360 (the great movement's wheel); 12988, 14090 (the
+  smoke orbs). The brief and `integration__final.md` section 7.6 say so.
+- **02:24** The apostrophe: `make_probe_combat_lab.py` writes "The Clockmaker's House"; the probe written again (one
+  line). A seam's title is not hashed: the records stand.
+- **02:26** Requests 2 and 3 of stage 2b: the arc platforms' rod (`pk_prop_pendulum_rod`, `view_rod`), `PlayVerb::Slow`
+  and `Seal` (`help_slow_and_seal`). Drawn on IV's record at its pendulum (step 5226) and looked at: the rod reaches the
+  platform. Requests 1 and 4 left (`GAP_PLAN.md`: a change of the fight's rule; the content pass's data and bot).
+- **02:27** Found while measuring the work lamps: a swinging pogo bulb's glow at -sin, its glass at +sin (0.47 m apart on
+  the record); fixed, `bulb_glow` (fails with the old sign: 0.5486 m). The objects of a scratch tool built against the old
+  header crashed once (the verb count grew): rebuilt, measured again.
+- **02:30** The checks, one after another in the background (below).
+
+#### The checks on the merged state
+| check | result |
+|---|---|
+@@CHECKS@@

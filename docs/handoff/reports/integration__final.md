@@ -304,9 +304,9 @@ nothing of mine moved any digest.
 on `probe_feel`, as engineer C found them: a scratch tool wrote her place, the region and its look, the camera's 16:9
 frame, the fights' bars, the foes in the frame and the help lines for every one of the record's 14 924 steps; each
 candidate drawn as a draft with `native/demo/draw_play.py`'s frame drawer and looked at). The new record is the old run in
-the street up to the dungeon's door (the bot's inputs are the same until step 3978, where it enters), then the new
-dungeon (3978 - 10403: the guardian's fight 6916 - 10166), the street to the arena, keeper I's fight (11719 - 14192) and
-the summit lamp (14924).
+the street up to the dungeon's door (the two records' inputs, expanded step by step, are the same for the first 4005
+steps; she enters the dungeon at 3978), then the new dungeon (3978 - 10403: the guardian's fight 6916 - 10166), the
+street to the arena, keeper I's fight (11719 - 14192) and the summit lamp (14924).
 
 | still | step | what the new record shows there | second choices |
 |---|---|---|---|
