@@ -922,6 +922,11 @@ mechanical stages (lint fixes, format conversion, manifest work); never run two 
     `Core/st_combat*`, `st_foes`, `st_boss`, `st_gear`, `st_lokum`, `Data/combat.json`, `Data/gear.json`, the combat
     sandbox (`native/sandbox`), 148 tests; balance: keeper I about 71 s for a good player, the final keeper about
     120 s, a button-masher loses 478 of 480 fights. It lives in the integration copy, not yet on the branch.
+  - **Update 2 Dec, 00:15 UTC:** content stage 2a (chapters II and III with their dungeons) is MERGED (`e51fe23`, gate
+    green). The PC's phase 1 round is done (installed `0.1.0+27e869c`; her ~140 px of 900; its report waits on the PC for
+    the owner's "Evet, push et"; `DIRECTOR_NOTES.md` §72: the setup breaks the manifest and the 2K cards, C fixes it).
+    **Running:** integration C in `/home/user/wt/shell` (base `b9d5611`) and content stage 2b (IV Prag and V Kuzey on
+    plans of their own, then distinct dungeons for I-III; §72) in `/home/user/wt/content` (base `ed83443`).
   - **Update 23:30 UTC:** integration A + B and content stage 1 are MERGED (`1516cbd`; gate green on `b9d5611`, the
     lab suite green; `DIRECTOR_NOTES.md` §71). **Running:** integration C (the Unreal shell: `SunturnProbeCombat.cpp`,
     the HUD, the forge panel, keys and pad, saving, the setup's `_raw` skip, `use_enemies.py --check`, the PC brief
