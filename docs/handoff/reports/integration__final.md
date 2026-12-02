@@ -342,7 +342,15 @@ sign: 0.5486 m).
 
 | check | result |
 |---|---|
-@@CHECKS@@
+| `make -C native test` (gcc17, gcc20, clang17, clang20, asan, libcxx) | **all 6 configurations passed**: 562 tests each, 0 failed; the 50 core headers compile on their own; `lint_core.py` 96 files, 0 findings |
+| `make -C native combat-test` | 149 tests, 0 failed |
+| `make -C native/demo test JOBS=2` (gcc17, gcc20, clang17, clang20, asan) | **all configurations passed**; each: core 30 / 525, replay 7 / 275, feel lab 55 / 1010, phase B 25 / 278, body 8 / 135, wear 6 / 86, play 26 / 226 (`view_rod`, `help_slow_and_seal` new), combat lab 14 / 128 (`bulb_glow` new), 0 failures; the level tools 102 tests OK (1 skipped). **Every record at its digest:** the four lab records (`d7c27cca8c3a693b`, `49e19c47460284cd`, `3b3a1a6e86e4e6de`, `a497135f402f0e0f`), the first combat record (`c43c834bfb2b6dff`), the six combat lab records (unchanged: `12b9f61ab39320b8`, `edfb2726b63c6292`, `3843236d0bfed623`, `ec66d89d7fe848a7`, `53ecae4ea9175513`, `28f46c662a41fde6`) and chapters I - V (`f0aec0be1b0e640f`, `42db39833827db33`, `ac0a40b76fa32f3c`, `f5e97f5a8a5e494f`, `31fdb1f35b0c368f`) in every configuration; nothing re-pinned |
+| `bash native/mock_compile.sh` | 26 files, every mode PASS; `uht_lint` 0 errors, 11 warnings (the base's) |
+| `bash native/mock_compile.sh --selftest` | **112 / 112 caught**; baseline all passed |
+| the gate's mock self-test my way (a copy of the working tree without `Sunturn/SourceAssets/audio` but its `audio_manifest.json`) | **111 / 111 caught** (`retired-sound-wired` and `audio-catalogue-missing` CAUGHT; the facts-evidence case skipped without history); baseline all passed |
+| `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` | 117 tests OK |
+| `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
+| `st_sim --check-data` | 48 files checked, 0 with errors |
 
 **Files changed in this follow-up** (against `8c82e3f`):
 - changed `Sunturn/Content/Sunturn/Data/probe_combat_lab.json`
@@ -358,3 +366,6 @@ sign: 0.5486 m).
 - changed `native/demo/make_probe_combat_lab.py`
 - changed `native/demo/test_combat_lab.cpp`
 - changed `native/demo/test_play.cpp`
+
+(`docs/design/env/rework_generation_plan.json` and `.md`, written into this working copy at 02:48 UTC by the art producer
+and taken into the director's snapshot `3c1726e`, are not mine: I neither wrote nor touched them.)

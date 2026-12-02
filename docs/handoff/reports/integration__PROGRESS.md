@@ -842,4 +842,19 @@ değiştirir).
 #### The checks on the merged state
 | check | result |
 |---|---|
-@@CHECKS@@
+| `make -C native test` (six configurations) | all passed: 562 tests each, 0 failed; headers on their own; lint 96 files, 0 findings |
+| `make -C native combat-test` | 149 tests, 0 failed |
+| `make -C native/demo test JOBS=2` (five configurations) | all passed (play 26 / 226, combat lab 14 / 128); every record at its digest (chapters I - V at the content pass's new ones), none re-pinned |
+| `bash native/mock_compile.sh` | 26 files PASS in every mode; `uht_lint` 0 errors, 11 warnings (the base's) |
+| `bash native/mock_compile.sh --selftest` | 112 / 112 caught |
+| the gate's mock self-test my way (a copy without the sounds, the catalogue kept) | 111 / 111 caught (`retired-sound-wired`, `audio-catalogue-missing` CAUGHT) |
+| `pipeline/tests/test_setup.py` | 117 tests OK |
+| `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
+| `st_sim --check-data` | 48 files checked, 0 with errors |
+
+#### Left after the follow-up
+- Stage 2b's requests 1 (the slow parry reaching moving platforms: a change of the fight's rule, the records with it) and
+  4 (a burner under II's column: the content pass's data and bot) are open (`GAP_PLAN.md`).
+- The rod is a grey box until its piece exists; no chapter's data teaches the slow or the seal yet (the content pass adds
+  the rows where IV's and V's gates are).
+- Nothing Unreal-side has run; the stills' steps are the Linux replay's.
