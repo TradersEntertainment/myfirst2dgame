@@ -176,6 +176,29 @@ def check_charms(desc, chapter, gear):
     return placed
 
 
+# the owner's glyph rule for player text (REWORK ruling 36): Turkish and English Latin plus these
+TEXT_EXTRA = set('·—…“”') | set('çÇğĞıİöÖşŞüÜâÂîÎûÛ')
+
+
+def check_glyphs(chapter):
+    """The player text the builder writes (the seam houses' titles, hour tags, memories and lines; the townsperson's
+    name and words) holds no glyph outside Turkish and English Latin and · — … “ ” (stage 2b: the curly apostrophe of
+    the v1.0 tables is written as a plain one)."""
+    texts = []
+    for s in chapter.seams:
+        for k in ('title', 'hour_tag', 'memory_title', 'secret'):
+            texts.extend(s.get(k, []))
+    t = chapter.townsperson or {}
+    texts.extend(t.get('name', []))
+    for pair in t.get('before', []) + t.get('after', []):
+        texts.extend(pair)
+    for s in texts:
+        for ch in s:
+            if ord(ch) >= 128 and ch not in TEXT_EXTRA:
+                raise ValueError('player text %r holds U+%04X (ruling 36: Turkish and English Latin plus · — … “ ” only)'
+                                 % (s[:40], ord(ch)))
+
+
 def check_arenas(chapter):
     """Each arena's floor_y is the floor under it (at its enter_x and its keeper's home): integration B's start check
     wakes a keeper only while her feet are within 2.5 m of that floor."""
@@ -427,6 +450,7 @@ def build_sections(desc, data=DATA, file_text=None):
     loot = combat['loot']
     charms = check_charms(desc, chapter, load_data_json(data, 'gear.json'))
     check_arenas(chapter)
+    check_glyphs(chapter)
     owned = [
         ('about', about_text(desc)),
         ('backdrop', list_block(cards, 2)),

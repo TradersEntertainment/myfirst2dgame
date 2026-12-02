@@ -275,6 +275,9 @@ class World:
         for g in cb.get('geometry', []):
             if g['kind'] == 'bridge' and 'a' in g and state.get('bridge') and not g.get('plate') and not g.get('button'):
                 segs.append((g['a'], g['b'], 1 if g.get('one_way') else 0))
+            elif g['kind'] == 'bridge' and 'a' in g and g.get('plate') and g['plate'] in state.get('plates', set()):
+                # stage 2b: a bridge Lokum's shell holds on its plate (IV's drawbridge, V's gangway)
+                segs.append((g['a'], g['b'], 1 if g.get('one_way') else 0))
         # stage 2a: cracked floors (the loop's "floor.<id>" from the breakable's box: a solid floor until the slam breaks it)
         self.cracked = []
         for b in cb.get('breakables', []):
@@ -288,17 +291,25 @@ class World:
         self.slam = 'sun_slam' in owned
         self.platform_ends = []
         self.platform_rings = []          # stage 2a: a turning platform's sampled places, in order (cyclic for a circle)
-        for p in cb.get('platforms', []):
+        for p in (cb.get('platforms', []) if state.get('platforms', True) else []):
             path = p.get('path', 'line')
             if path == 'line':
                 t = p['travel']
-                ends = []
-                for f in (0.0, 1.0):
-                    a = [p['a'][0] + t[0] * f, p['a'][1] + t[1] * f]
-                    b = [p['b'][0] + t[0] * f, p['b'][1] + t[1] * f]
+                # stage 2b: a long travel (a hoist, a lift up a shaft) is sampled every 2 m or less, its places joined by
+                # ride edges as a turning platform's are: she may step off (or on) where it passes a ledge on the way
+                # (the model assumes she times it, as for the turning gears; the bot rides it for real)
+                n = max(1, int(math.ceil(math.hypot(t[0], t[1]) / 2.0)))
+                ring = []
+                for k in range(n + 1):
+                    f = k / n
+                    a = [round(p['a'][0] + t[0] * f, 4), round(p['a'][1] + t[1] * f, 4)]
+                    b = [round(p['b'][0] + t[0] * f, 4), round(p['b'][1] + t[1] * f, 4)]
                     segs.append((a, b, 1))
-                    ends.append((a, b))
-                self.platform_ends.append((ends[0], ends[1], p['id']))
+                    ring.append((a, b))
+                if n == 1:
+                    self.platform_ends.append((ring[0], ring[1], p['id']))
+                else:
+                    self.platform_rings.append((ring, False, p['id']))
                 continue
             cx, cy = p['centre']
             mx = 0.5 * (p['a'][0] + p['b'][0])
@@ -888,7 +899,8 @@ def check(cid, probe_path=None, data=build.DATA):
     cache = {'flights': {}, 'segs': None}
 
     def graph_for(st):
-        key = (tuple(sorted(st['doors_open'])), st['bridge'], st['ember'], tuple(sorted(st['abilities'])),
+        key = (tuple(sorted(st['doors_open'])), tuple(sorted(st.get('plates', set()))), st['bridge'], st['ember'],
+               tuple(sorted(st['abilities'])),
                tuple(sorted(st['broken'])))
         if key not in graphs:
             g = Graph(World(root, mv, st), cache=cache)
@@ -938,6 +950,7 @@ def check(cid, probe_path=None, data=build.DATA):
             if okp:
                 state = dict(state)
                 state['doors_open'] = set(state['doors_open']) | set(doors_of.get(pid, []))
+                state['plates'] = set(state.get('plates', set())) | {pid}
         elif note == 'bell':
             state = dict(state)
             state['abilities'] = set(state['abilities']) | ({bell_ability} if bell_ability else set())
@@ -1022,7 +1035,8 @@ def shut_without(root, feel, combat, sh):
     bridge, the warm columns), flights built from floors in `window` only."""
     mv = Move(feel, combat, 'optimistic')
     st = sh.get('state', {})
-    state = {'doors_open': set(st.get('doors_open', [])), 'bridge': bool(st.get('bridge', False)),
+    state = {'doors_open': set(st.get('doors_open', [])), 'plates': set(st.get('plates', [])),
+             'platforms': bool(st.get('platforms', True)), 'bridge': bool(st.get('bridge', False)),
              'ember': 'ember_dash' in st.get('abilities', []), 'abilities': set(st.get('abilities', [])),
              'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True))}
     w = World(root, mv, state)
@@ -1035,7 +1049,8 @@ def shut_without(root, feel, combat, sh):
     seen = g.reach(a, avoid_hurt=False)
     if b in seen:
         return False, 'the optimistic model gets there without it: %s' % route_text(seen, b)
-    what = ', '.join(k for k, v in (('no warm column', not state['columns']), ('no Time Bridge', not state['bridge'])) if v)
+    what = ', '.join(k for k, v in (('no warm column', not state['columns']), ('no Time Bridge', not state['bridge']),
+                                    ('no moving platform', not state['platforms']), ('no plate held', not state['plates'])) if v)
     return True, 'nothing gets there (optimistic: jump %.2f, double %.2f incl. the mantle, dash %.2f m, the springboard; %s; owned: %s)' % (
         mv.jump_apex, mv.double_apex, mv.dash_len, what or 'the world after the bell', ', '.join(sorted(state['abilities'])) or 'none')
 

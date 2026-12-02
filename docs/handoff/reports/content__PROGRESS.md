@@ -281,3 +281,19 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
 | dungeon | stack, up | stack, up | stack, up | a descent (Z), the pendulum | a loop (U), the lift and the turning lens |
 
 (Step 3 then rebuilds I - III's dungeons and breaks their shared street sequence.)
+
+## Log (stage 2b)
+
+- **00:30** Read the brief, the reports, the design (§3 - §17), the integration's data format, the code (st_play: plates
+  hold doors *and* bridges, doors by ability, line / circle / arc platforms; st_combat: the slow parry slows foes,
+  projectiles and the keeper only; st_boss: an arena entered from the east when its enter_x lies near x1; st_lokum: he
+  hides when lost and is placed behind her at her next stop). gcc20 lab tools built; the baseline chapter tests green.
+- **00:40** The two plans above written. **00:15 - 00:45 the machine restarted** (the director committed the copy as
+  `fd27af2`); work resumed from the files.
+- **00:50** Ruling 36 (engineer C, via the director): the curly apostrophe U+2019 replaced by `'` in the kept subtitles
+  of `probe_feel.json` (1), `probe_chapter2.json` (2), `probe_chapter3.json` (2), the old `probe_chapter4.json` /
+  `probe_chapter5.json` (11 / 7: seams, townsperson, subtitles; IV and V are rebuilt anyway) and the stage-1 variant
+  `native/demo/probe_chapter1_stage1.json` (1). The subtitles are kept members (the builder keeps their bytes, so the
+  edit stays); no text enters a chapter's hash: `build.py 1 / 2 / 3 --check` pass and the three records replay to
+  their pinned digests unchanged (nothing to re-pin). `probe_combat_lab.json` still has one (engineer B's file: not
+  mine to edit; noted for the integration).

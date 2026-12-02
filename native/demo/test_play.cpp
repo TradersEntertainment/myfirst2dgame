@@ -490,10 +490,12 @@ void test_chapters_seams_and_townspeople(Suite& s) {
                      "probe_feel.json: chapter I as the content pass built it (a combat chapter; house 0 opens its dungeon)");
             continue;
         }
-        if (std::string(w.file) == "probe_chapter2.json" || std::string(w.file) == "probe_chapter3.json") {
-            // the content pass's stage 2a (2026-12-01) rebuilt chapters II and III the same way: what their houses and
-            // townsperson are is checked here, where they stand by test_chapters.cpp; one of the two houses opens the
-            // chapter's memory dungeon (II: house 0, Hidir's Balloon Room; III: house 1, Shokei's Bell Room)
+        if (std::string(w.file) == "probe_chapter2.json" || std::string(w.file) == "probe_chapter3.json" ||
+            std::string(w.file) == "probe_chapter4.json" || std::string(w.file) == "probe_chapter5.json") {
+            // the content pass's stage 2a (2026-12-01) rebuilt chapters II and III the same way, and stage 2b (2026-12-02)
+            // chapters IV and V: what their houses and townsperson are is checked here, where they stand by
+            // test_chapters.cpp; one of the two houses opens the chapter's memory dungeon (II: house 0, Hidir's Balloon
+            // Room; III: house 1, Shokei's Bell Room; IV: house 1, the Clockmaker's House; V: house 1, Signe's Lens Room)
             const stdemo::PlayChapter& cn = strip.play;
             const bool one = cn.seams.size() == 2u && cn.seams[0].dungeon.empty() != cn.seams[1].dungeon.empty();
             s.expect(strip.combat && one && cn.seams[0].asset == w.asset && cn.seams[1].asset == w.asset && cn.townsperson.present &&

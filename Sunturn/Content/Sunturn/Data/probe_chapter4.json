@@ -3,7 +3,7 @@
   "demo": "feel_lab",
   "chapter": 4,
   "chapter_title": "IV · PRAG — SU VE SAAT ŞEHRİ",
-  "chapter_subtitle": "Avrupa · Zaman dikişlerini arala, dört saatin ateşini Vltava’da birleştir",
+  "chapter_subtitle": "Avrupa · Zaman dikişlerini arala, dört saatin ateşini Vltava'da birleştir",
   "chapter_title_en": "IV · PRAGUE — WATER AND CLOCKS",
   "chapter_subtitle_en": "Europe · Open the time seams, unite the fire of four clocks on the Vltava",
   "next_chapter": "probe_chapter5",
@@ -53,2007 +53,390 @@
     "key_azimuth_deg": -18
   },
   "backdrop": [
-    {
-      "asset": "bkd_ch4_far",
-      "x": 68.0,
-      "y": -34.0,
-      "z": 80.0,
-      "width": 195.0,
-      "height": 112.0,
-      "nits": 0.94
-    },
-    {
-      "asset": "bkd_ch4_west",
-      "x": 34.0,
-      "y": -7.2,
-      "z": 17.8,
-      "width": 34.0,
-      "height": 19.0,
-      "nits": 0.92,
-      "scale": [
-        1.3,
-        1.3
-      ],
-      "offset": [
-        -10.2,
-        -2.91
-      ]
-    },
-    {
-      "asset": "bkd_ch4_mid",
-      "x": 68.0,
-      "y": -7.2,
-      "z": 17.8,
-      "width": 34.0,
-      "height": 19.0,
-      "nits": 0.92,
-      "scale": [
-        1.3,
-        1.3
-      ],
-      "offset": [
-        0.0,
-        -2.91
-      ]
-    },
-    {
-      "asset": "bkd_ch4_east",
-      "x": 102.0,
-      "y": -7.2,
-      "z": 17.8,
-      "width": 34.0,
-      "height": 19.0,
-      "nits": 0.94,
-      "scale": [
-        1.3,
-        1.3
-      ],
-      "offset": [
-        10.2,
-        -2.91
-      ]
-    }
+    {"asset": "bkd_ch4_far", "x": 68, "y": -34, "z": 80, "width": 195, "height": 112, "nits": 0.94, "scale": [1.45, 1.45], "offset": [21, -40.5455]},
+    {"asset": "bkd_ch4_west", "x": 34, "y": -7.2, "z": 17.8, "width": 34, "height": 19, "nits": 0.92, "scale": [2.06, 2.06], "offset": [-15.04, -4.3584]},
+    {"asset": "bkd_ch4_mid", "x": 68, "y": -7.2, "z": 17.8, "width": 34, "height": 19, "nits": 0.92, "scale": [2.06, 2.06], "offset": [21, -4.3584]},
+    {"asset": "bkd_ch4_east", "x": 102, "y": -7.2, "z": 17.8, "width": 34, "height": 19, "nits": 0.94, "scale": [2.06, 2.06], "offset": [57.04, -4.3584]}
   ],
   "statics": [
-    {
-      "asset": "pk_prg_canal_water",
-      "pos": [
-        32.0,
-        -2.55,
-        0.6
-      ]
-    },
-    {
-      "asset": "pk_prg_canal_water",
-      "pos": [
-        48.0,
-        -2.55,
-        0.6
-      ]
-    },
-    {
-      "asset": "pk_prg_canal_water",
-      "pos": [
-        64.0,
-        -2.55,
-        0.6
-      ]
-    },
-    {
-      "asset": "pk_prg_canal_water",
-      "pos": [
-        80.0,
-        -2.55,
-        0.6
-      ]
-    },
-    {
-      "asset": "pk_prg_canal_water",
-      "pos": [
-        96.0,
-        -2.55,
-        0.6
-      ]
-    },
-    {
-      "asset": "pk_prg_canal_water",
-      "pos": [
-        110.0,
-        -2.55,
-        0.6
-      ]
-    },
-    {
-      "asset": "pk_prg_terrace_4m",
-      "pos": [
-        28.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        32.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        34.9,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        29.0,
-        -0.46,
-        1.14
-      ]
-    },
-    {
-      "asset": "pk_prg_mooring_posts",
-      "pos": [
-        36.9,
-        -0.46,
-        0.72
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        39.5,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        42.6,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        45.7,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        42.6,
-        -0.46,
-        1.14
-      ]
-    },
-    {
-      "asset": "pk_prg_mooring_posts",
-      "pos": [
-        47.9,
-        -0.46,
-        0.78
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        50.2,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        53.8,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_terrace_4m",
-      "pos": [
-        58.3,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        62.8,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_terrace_4m",
-      "pos": [
-        67.3,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        71.8,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        75.5,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        53.8,
-        -0.46,
-        1.16
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        58.6,
-        -0.46,
-        1.16
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        62.8,
-        -0.46,
-        1.16
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        67.6,
-        -0.46,
-        1.16
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        71.8,
-        -0.46,
-        1.16
-      ]
-    },
-    {
-      "asset": "pk_prg_mooring_posts",
-      "pos": [
-        77.8,
-        -0.46,
-        0.8
-      ]
-    },
-    {
-      "asset": "pk_prg_ramp_4m",
-      "pos": [
-        81.2,
-        -0.46,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_terrace_4m",
-      "pos": [
-        85.2,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        89.6,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_terrace_4m",
-      "pos": [
-        93.0,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        94.5,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        85.4,
-        0.14,
-        1.15
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        90.0,
-        0.14,
-        1.15
-      ]
-    },
-    {
-      "asset": "pk_prg_mooring_posts",
-      "pos": [
-        97.1,
-        0.14,
-        0.85
-      ]
-    },
-    {
-      "asset": "pk_prg_cliff_end",
-      "pos": [
-        99.7,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_bridge_arch",
-      "pos": [
-        103.2,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_terrace_4m",
-      "pos": [
-        106.0,
-        0.14,
-        0.0
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        101.4,
-        0.14,
-        1.16
-      ]
-    },
-    {
-      "asset": "pk_prg_balustrade",
-      "pos": [
-        105.2,
-        0.14,
-        1.16
-      ]
-    }
+    {"asset": "shape_cube", "pos": [5, -0.45, 0.8], "scale": [10, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "pk_prg_bridge_arch", "pos": [2.5, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [7.5, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [2.3497, 0, 1.16]},
+    {"asset": "pk_prg_balustrade", "pos": [7.5229, 0, 1.16]},
+    {"asset": "shape_cube", "pos": [8.1, 3.9, 1.5], "scale": [3.8, 4.3, 3], "tint": "#7E7266"},
+    {"asset": "shape_cube", "pos": [3.1, 0, 1.875], "scale": [5.8, 7.9, 0.85], "tint": "#A89482"},
+    {"asset": "shape_cube", "pos": [3.1, 7.9, 1.875], "scale": [6.1, 0.3, 1.05], "tint": "#5E4A44"},
+    {"asset": "shape_cube", "pos": [12.2, -0.45, 0.8], "scale": [4.4, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "pk_prg_terrace_4m", "pos": [12.2, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [12.3769, 0, 1.14]},
+    {"asset": "shape_cube", "pos": [23.5, -0.45, 0.8], "scale": [1, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "shape_cube", "pos": [18.7, -2.2, 2.5], "scale": [8.6, 0.6, 7], "tint": "#3E5560"},
+    {"asset": "shape_cube", "pos": [18.7, 0, 4.3], "scale": [7.4, 7.4, 1.8], "tint": "#A89482"},
+    {"asset": "shape_sphere", "pos": [18.6, -1.8, 2.6], "scale": [4.8, 4.8, 0.25], "tint": "#6A5636"},
+    {"asset": "shape_cube", "pos": [38, -0.45, 0.8], "scale": [28, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "pk_prg_bridge_arch", "pos": [26, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [30, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [34, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [38, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [42, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [46, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [50, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [26.6843, 0, 1.16]},
+    {"asset": "pk_prg_balustrade", "pos": [31.0238, 0, 1.16]},
+    {"asset": "pk_prg_balustrade", "pos": [35.8382, 0, 1.16]},
+    {"asset": "pk_prg_mooring_posts", "pos": [41.0656, 0, 0.76]},
+    {"asset": "pk_prg_mooring_posts", "pos": [45.5809, 0, 0.76]},
+    {"asset": "pk_prg_mooring_posts", "pos": [50.4718, 0, 0.76]},
+    {"asset": "shape_cube", "pos": [55, 0, 1.3], "scale": [6, 7.2, 3.4], "tint": "#8C7C6E"},
+    {"asset": "shape_cube", "pos": [47.1, 5.78, 0.65], "scale": [7.8, 0.22, 1.3], "tint": "#5E4C3E"},
+    {"asset": "shape_cube", "pos": [37.4, 10.18, 0.65], "scale": [3.6, 0.22, 1.3], "tint": "#5E4C3E"},
+    {"asset": "shape_cube", "pos": [42, 0, 4], "scale": [10, 18, 2.8], "tint": "#5A4A36"},
+    {"asset": "shape_cube", "pos": [55, 7.2, 2.6], "scale": [6, 5.4, 1.2], "tint": "#8C7C6E"},
+    {"asset": "shape_cube", "pos": [29, 0, 1.875], "scale": [9.2, 7.3, 0.85], "tint": "#A89482"},
+    {"asset": "shape_cube", "pos": [29, 7.3, 1.875], "scale": [9.5, 0.3, 1.05], "tint": "#5E4A44"},
+    {"asset": "shape_sphere", "pos": [40.4, 5.7, 2.4], "scale": [5.4, 5.4, 0.25], "tint": "#9A7A3A"},
+    {"asset": "shape_sphere", "pos": [40.4, 1.6, 2.4], "scale": [3.2, 3.2, 0.25], "tint": "#9A7A3A"},
+    {"asset": "shape_cube", "pos": [69.2, -0.45, 0.8], "scale": [1.6, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "shape_cube", "pos": [60.7, 0, 1.2], "scale": [5.4, 5.6, 2.8], "tint": "#8C7C6E"},
+    {"asset": "shape_cube", "pos": [65.9, 0, 1.2], "scale": [5, 3.8, 2.8], "tint": "#8C7C6E"},
+    {"asset": "shape_cube", "pos": [69.2, 1.68, 0.65], "scale": [1.6, 0.22, 1.3], "tint": "#5E4C3E"},
+    {"asset": "shape_cube", "pos": [72.2, -0.45, 0.8], "scale": [4.4, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "pk_prg_terrace_4m", "pos": [72.2, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [72.2434, 0, 1.14]},
+    {"asset": "shape_cube", "pos": [79, -0.45, 0.8], "scale": [6, 0.45, 2.4], "tint": "#8C7C6E"},
+    {"asset": "pk_prg_terrace_4m", "pos": [79, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [78.1752, 0, 1.14]},
+    {"asset": "shape_cube", "pos": [79.1, 0, 1.875], "scale": [5.4, 7.1, 0.85], "tint": "#A89482"},
+    {"asset": "shape_cube", "pos": [79.1, 7.1, 1.875], "scale": [5.7, 0.3, 1.05], "tint": "#5E4A44"},
+    {"asset": "shape_cube", "pos": [91.2, -0.6, 0.8], "scale": [18.4, 0.6, 2.8], "tint": "#857A6C"},
+    {"asset": "pk_prg_bridge_arch", "pos": [84.3, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [88.9, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [93.5, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [98.1, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [84.5065, 0, 1.14]},
+    {"asset": "pk_prg_balustrade", "pos": [88.8853, 0, 1.14]},
+    {"asset": "pk_prg_balustrade", "pos": [94.2875, 0, 1.14]},
+    {"asset": "pk_prg_balustrade", "pos": [98.8655, 0, 1.16]},
+    {"asset": "shape_cube", "pos": [112, -0.6, 0.8], "scale": [12, 0.6, 2.8], "tint": "#857A6C"},
+    {"asset": "pk_prg_terrace_4m", "pos": [108, 0, 0]},
+    {"asset": "pk_prg_bridge_arch", "pos": [112, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [116, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [108.4794, 0, 1.14]},
+    {"asset": "pk_prg_balustrade", "pos": [112.8929, 0, 1.14]},
+    {"asset": "shape_cube", "pos": [103.2, -8.4, 0.8], "scale": [5.6, 6.6, 3.2], "tint": "#6E665A"},
+    {"asset": "shape_cube", "pos": [91, 2.38, 0.65], "scale": [1.6, 0.22, 1.3], "tint": "#7A766C"},
+    {"asset": "shape_cube", "pos": [111, 2.38, 0.65], "scale": [1.6, 0.22, 1.3], "tint": "#7A766C"},
+    {"asset": "shape_cube", "pos": [116, 4.2, 1.5], "scale": [4, 4.8, 3], "tint": "#6E6458"},
+    {"asset": "shape_cube", "pos": [100, -4, 2.5], "scale": [36, 0.6, 7], "tint": "#3E5560"},
+    {"asset": "shape_cube", "pos": [85, 0, 1.4], "scale": [1.2, 4.2, 0.8], "tint": "#7A766C"},
+    {"asset": "shape_cube", "pos": [91, 2.6, 1], "scale": [1.2, 3, 0.8], "tint": "#7A766C"},
+    {"asset": "shape_cube", "pos": [97, 0, 1.4], "scale": [1.2, 4.2, 0.8], "tint": "#7A766C"},
+    {"asset": "shape_cube", "pos": [111, 2.6, 1], "scale": [1.2, 3, 0.8], "tint": "#7A766C"},
+    {"asset": "shape_cube", "pos": [87.5, -8.4, 1.9], "scale": [3, 7.8, 2.2], "tint": "#6E665A"},
+    {"asset": "shape_cube", "pos": [110.5, -8.4, 1.9], "scale": [3, 7.8, 2.2], "tint": "#6E665A"},
+    {"asset": "shape_cube", "pos": [116, 4.2, 1.8], "scale": [4, 9.8, 3.6], "tint": "#6E6458"},
+    {"asset": "pk_prg_terrace_4m", "pos": [120.1, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [124.3, 0, 0]},
+    {"asset": "pk_prg_cliff_end", "pos": [125.3, 0, 0]},
+    {"asset": "pk_prg_terrace_4m", "pos": [135.5, 0, 0]},
+    {"asset": "pk_prg_cliff_end", "pos": [136.1, 0, 0]},
+    {"asset": "pk_prg_balustrade", "pos": [120.6951, 0, 1.14]},
+    {"asset": "pk_prg_balustrade", "pos": [125.1054, 0, 1.14]},
+    {"asset": "shape_cube", "pos": [137.7, -0.6, 0.5], "scale": [3.4, 0.6, 2.2], "tint": "#9A8E80"},
+    {"asset": "shape_cube", "pos": [141.2, -0.6, 0.5], "scale": [3.6, 2.4, 2.2], "tint": "#9A8E80"},
+    {"asset": "shape_cube", "pos": [144.8, -0.6, 0.5], "scale": [3.6, 4.2, 2.2], "tint": "#9A8E80"},
+    {"asset": "shape_cube", "pos": [148.4, -0.6, 0.5], "scale": [3.6, 6, 2.2], "tint": "#9A8E80"},
+    {"asset": "shape_cube", "pos": [151.1, -0.6, 0.5], "scale": [1.8, 7.8, 2.2], "tint": "#9A8E80"},
+    {"asset": "shape_cube", "pos": [139.6, 0, 1.875], "scale": [6.4, 7.5, 0.85], "tint": "#A89482"},
+    {"asset": "shape_cube", "pos": [139.6, 7.5, 1.875], "scale": [6.7, 0.3, 1.05], "tint": "#5E4A44"},
+    {"asset": "shape_cube", "pos": [146.2, 3.6, 1.875], "scale": [6.8, 7.3, 0.85], "tint": "#A89482"},
+    {"asset": "shape_cube", "pos": [146.2, 10.9, 1.875], "scale": [7.1, 0.3, 1.05], "tint": "#5E4A44"},
+    {"asset": "shape_cube", "pos": [151.2, 7.2, 0.2], "scale": [1, 4.5, 1.6], "tint": "#4E3A2A"},
+    {"asset": "shape_cube", "pos": [161, 0, 1.2], "scale": [18, 7.2, 3.6], "tint": "#7E766A"},
+    {"asset": "shape_cube", "pos": [158.4, 10.18, 0.65], "scale": [1.6, 0.22, 1.3], "tint": "#6A5636"},
+    {"asset": "shape_cube", "pos": [164.4, 10.18, 0.65], "scale": [1.6, 0.22, 1.3], "tint": "#6A5636"},
+    {"asset": "shape_sphere", "pos": [158.4, 9.4, 3.6], "scale": [6, 6, 0.25], "tint": "#6A5636"},
+    {"asset": "shape_sphere", "pos": [164.4, 9.4, 3.6], "scale": [4.8, 4.8, 0.25], "tint": "#6A5636"},
+    {"asset": "shape_cube", "pos": [154, 11.7, 2], "scale": [0.6, 4.5, 4], "tint": "#6E6458"},
+    {"asset": "shape_cube", "pos": [169.4, 11.7, 2], "scale": [0.6, 4.5, 4], "tint": "#6E6458"},
+    {"asset": "shape_cube", "pos": [161.7, 7.2, 4.1], "scale": [15.4, 9, 0.6], "tint": "#5E564C"},
+    {"asset": "shape_cube", "pos": [161.7, 16.2, 2], "scale": [17.4, 1.2, 4], "tint": "#6E6458"},
+    {"asset": "shape_cube", "pos": [174, 0, 1.2], "scale": [8, 7.2, 3.6], "tint": "#7E766A"},
+    {"asset": "shape_cube", "pos": [176.5, 12.4, 0.65], "scale": [3, 0.6, 1.3], "tint": "#4E4640"},
+    {"asset": "shape_cube", "pos": [174, 7.2, 3.5], "scale": [8, 13.8, 1], "tint": "#6E6458"},
+    {"asset": "shape_cube", "pos": [178.5, 0, 1.75], "scale": [1.4, 22, 4.5], "tint": "#6E6458"},
+    {"asset": "shape_sphere", "pos": [173.6, 7.3, 1.6], "scale": [6.2, 6.2, 0.25], "tint": "#6A5636"},
+    {"asset": "shape_cube", "pos": [330, -4, 5], "scale": [72, 27, 2], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [330, 15, 1.5], "scale": [62, 1.2, 5], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [299.5, -2, 2.5], "scale": [1, 18, 7], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [360.5, -2, 2.5], "scale": [1, 18, 7], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [311, 10.15, 1], "scale": [22, 0.45, 2.8], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [328.2, 4.75, 1], "scale": [10.4, 0.45, 2.8], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [345.6, 4.75, 1], "scale": [6.4, 0.45, 2.8], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [357.6, 4.75, 1], "scale": [1.6, 0.45, 2.8], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [330, -0.4, 1.2], "scale": [60, 0.4, 3.6], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [359.3, 2.38, 0.65], "scale": [1.4, 0.22, 1.3], "tint": "#6B5230"},
+    {"asset": "shape_sphere", "pos": [308, 1.4, 3.8], "scale": [5.2, 5.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [314, 4.6, 3.8], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [330, 10, 3.8], "scale": [4.4, 4.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [338, 10, 3.8], "scale": [2.8, 2.8, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [352.4, 13.6, 3.8], "scale": [1.2, 1.2, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [344, 0.6, 3.8], "scale": [3.6, 3.6, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [303, 11.8, 3.8], "scale": [2.4, 2.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_cube", "pos": [309.6, 13.6, 0.8], "scale": [0.7, 1.4, 2.4], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [318, 0, 1.8], "scale": [1.4, 2.4, 0.4], "tint": "#2E241A"}
   ],
   "kit": {
-    "about": "Chapter 4 Prague interactive gas-lamps, bollards, and clock bells.",
+    "about": "Chapter 4 Prag: the play line's generated iron (posts with their lanterns, bollards, bells on their gallows, sign boards, door lamps) bound to the chapter's strike points, placed by tools/levels/build.py; the Memory Bell of the dungeon wears the memory rooms' bell (pk_dio_bell).",
     "covers": [],
     "ground_stand_in": [],
     "ground_bed": [],
     "pieces": [
-      {
-        "asset": "pk_bollard_a",
-        "thing": "prg_bollard_0",
-        "role": "bollard",
-        "pos": [
-          45.4,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_bollard_0.top",
-        "marks": [
-          {
-            "point": "prg_bollard_0.top",
-            "at": [
-              0.0,
-              0.561,
-              -0.07
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_b",
-        "thing": "prg_1",
-        "role": "post",
-        "pos": [
-          50.8,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_1.bar",
-        "marks": [
-          {
-            "point": "prg_1.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          },
-          {
-            "point": "prg_1.crown",
-            "at": [
-              0.004,
-              2.56,
-              -0.026
-            ]
-          },
-          {
-            "point": "prg_1.bracket",
-            "at": [
-              0.42,
-              2.1,
-              -0.016
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "prg_1",
-        "role": "lantern",
-        "pos": [
-          50.8,
-          1.94,
-          0.35
-        ],
-        "point": "prg_1.port",
-        "marks": [
-          {
-            "point": "prg_1.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_b",
-        "thing": "prg_bollard_1",
-        "role": "bollard",
-        "pos": [
-          53.6,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_bollard_1.top",
-        "marks": [
-          {
-            "point": "prg_bollard_1.top",
-            "at": [
-              0.0,
-              0.561,
-              -0.07
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_a",
-        "thing": "prg_2",
-        "role": "post",
-        "pos": [
-          56.4,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_2.bar",
-        "marks": [
-          {
-            "point": "prg_2.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          },
-          {
-            "point": "prg_2.crown",
-            "at": [
-              0.004,
-              2.56,
-              -0.026
-            ]
-          },
-          {
-            "point": "prg_2.bracket",
-            "at": [
-              0.42,
-              2.1,
-              -0.016
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "prg_2",
-        "role": "lantern",
-        "pos": [
-          56.4,
-          1.94,
-          0.35
-        ],
-        "point": "prg_2.port",
-        "marks": [
-          {
-            "point": "prg_2.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_c",
-        "thing": "prg_3",
-        "role": "post",
-        "pos": [
-          60.4,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_3.bar",
-        "marks": [
-          {
-            "point": "prg_3.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          },
-          {
-            "point": "prg_3.crown",
-            "at": [
-              0.004,
-              2.56,
-              -0.026
-            ]
-          },
-          {
-            "point": "prg_3.bracket",
-            "at": [
-              0.42,
-              2.1,
-              -0.016
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "prg_3",
-        "role": "lantern",
-        "pos": [
-          60.4,
-          1.94,
-          0.35
-        ],
-        "point": "prg_3.port",
-        "marks": [
-          {
-            "point": "prg_3.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_gallows_bell",
-        "thing": "prg_bell_1",
-        "role": "gallows",
-        "pos": [
-          63.6,
-          -0.46,
-          0.35
-        ]
-      },
-      {
-        "asset": "pk_bell",
-        "thing": "prg_bell_1",
-        "role": "bell",
-        "pos": [
-          63.0,
-          2.32,
-          0.35
-        ],
-        "point": "prg_bell_1.bell",
-        "marks": [
-          {
-            "point": "prg_bell_1.bell",
-            "at": [
-              -0.0025,
-              -0.3196,
-              -0.1202
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_plain_a",
-        "thing": "prg_4",
-        "role": "post",
-        "pos": [
-          65.4,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_4.bar",
-        "marks": [
-          {
-            "point": "prg_4.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "prg_4",
-        "role": "lantern",
-        "pos": [
-          65.4,
-          1.94,
-          0.35
-        ],
-        "point": "prg_4.port",
-        "marks": [
-          {
-            "point": "prg_4.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_c",
-        "thing": "prg_bollard_2",
-        "role": "bollard",
-        "pos": [
-          68.0,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_bollard_2.top",
-        "marks": [
-          {
-            "point": "prg_bollard_2.top",
-            "at": [
-              0.0,
-              0.561,
-              -0.07
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_b",
-        "thing": "prg_5",
-        "role": "post",
-        "pos": [
-          70.4,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_5.bar",
-        "marks": [
-          {
-            "point": "prg_5.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          },
-          {
-            "point": "prg_5.crown",
-            "at": [
-              0.004,
-              2.56,
-              -0.026
-            ]
-          },
-          {
-            "point": "prg_5.bracket",
-            "at": [
-              0.42,
-              2.1,
-              -0.016
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "prg_5",
-        "role": "lantern",
-        "pos": [
-          70.4,
-          1.94,
-          0.35
-        ],
-        "point": "prg_5.port",
-        "marks": [
-          {
-            "point": "prg_5.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_plain_b",
-        "thing": "prg_6",
-        "role": "post",
-        "pos": [
-          74.2,
-          -0.46,
-          0.35
-        ],
-        "point": "prg_6.bar",
-        "marks": [
-          {
-            "point": "prg_6.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "prg_6",
-        "role": "lantern",
-        "pos": [
-          74.2,
-          1.94,
-          0.35
-        ],
-        "point": "prg_6.port",
-        "marks": [
-          {
-            "point": "prg_6.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_a",
-        "thing": "prg_bollard_3",
-        "role": "bollard",
-        "pos": [
-          84.4,
-          0.14,
-          0.35
-        ],
-        "point": "prg_bollard_3.top",
-        "marks": [
-          {
-            "point": "prg_bollard_3.top",
-            "at": [
-              0.0,
-              0.561,
-              -0.07
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_c",
-        "thing": "prg_7",
-        "role": "post",
-        "pos": [
-          86.8,
-          0.14,
-          0.35
-        ],
-        "point": "prg_7.bar",
-        "marks": [
-          {
-            "point": "prg_7.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          },
-          {
-            "point": "prg_7.crown",
-            "at": [
-              0.004,
-              2.56,
-              -0.026
-            ]
-          },
-          {
-            "point": "prg_7.bracket",
-            "at": [
-              0.42,
-              2.1,
-              -0.016
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_a",
-        "thing": "prg_7",
-        "role": "lantern",
-        "pos": [
-          86.8,
-          2.54,
-          0.35
-        ],
-        "point": "prg_7.port",
-        "marks": [
-          {
-            "point": "prg_7.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_gallows_bell",
-        "thing": "prg_bell_2",
-        "role": "gallows",
-        "pos": [
-          90.6,
-          0.14,
-          0.35
-        ]
-      },
-      {
-        "asset": "pk_bell",
-        "thing": "prg_bell_2",
-        "role": "bell",
-        "pos": [
-          90.0,
-          2.92,
-          0.35
-        ],
-        "point": "prg_bell_2.bell",
-        "marks": [
-          {
-            "point": "prg_bell_2.bell",
-            "at": [
-              -0.0025,
-              -0.3196,
-              -0.1202
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_bollard_c",
-        "thing": "prg_bollard_4",
-        "role": "bollard",
-        "pos": [
-          94.4,
-          0.14,
-          0.35
-        ],
-        "point": "prg_bollard_4.top",
-        "marks": [
-          {
-            "point": "prg_bollard_4.top",
-            "at": [
-              0.0,
-              0.561,
-              -0.07
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_post_full_a",
-        "thing": "prg_8",
-        "role": "post",
-        "pos": [
-          102.6,
-          0.14,
-          0.35
-        ],
-        "point": "prg_8.bar",
-        "marks": [
-          {
-            "point": "prg_8.bar",
-            "at": [
-              0.028,
-              1.4,
-              -0.15
-            ]
-          },
-          {
-            "point": "prg_8.crown",
-            "at": [
-              0.004,
-              2.56,
-              -0.026
-            ]
-          },
-          {
-            "point": "prg_8.bracket",
-            "at": [
-              0.42,
-              2.1,
-              -0.016
-            ]
-          }
-        ]
-      },
-      {
-        "asset": "pk_lantern_b",
-        "thing": "prg_8",
-        "role": "lantern",
-        "pos": [
-          102.6,
-          2.54,
-          0.35
-        ],
-        "point": "prg_8.port",
-        "marks": [
-          {
-            "point": "prg_8.port",
-            "at": [
-              0.02,
-              -0.18,
-              -0.16
-            ]
-          }
-        ]
-      }
+      {"asset": "pk_post_full_c", "thing": "post_start", "role": "post", "pos": [4, 0, 0.35], "point": "post_start.bar", "marks": [{"point": "post_start.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_start.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_start.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [4, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [4, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [4, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [4, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [4, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [4, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [4.23, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [4.45, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [4.45, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_start", "role": "lantern", "pos": [4, 2.4, 0.35], "point": "post_start.port", "marks": [{"point": "post_start.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_bollard_a", "thing": "start_bollard_1", "role": "bollard", "pos": [5.6, 0, 0.35], "point": "start_bollard_1.top", "marks": [{"point": "start_bollard_1.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [5.6, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [5.6, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [5.6, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_gallows_lane_bell", "thing": "millrace_bell_1", "role": "gallows", "pos": [13.2, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [13.2, 0, 0.35], "scale": [0.1, 2.96, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [13.53, 2.9, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_bell", "thing": "millrace_bell_1", "role": "bell", "pos": [13.8, 2.73, 0.35], "point": "millrace_bell_1.bell", "marks": [{"point": "millrace_bell_1.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+      {"asset": "pk_post_full_b", "thing": "post_1", "role": "post", "pos": [28.6, 0, 0.35], "point": "post_1.bar", "marks": [{"point": "post_1.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_1.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_1.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [28.6, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [28.6, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [28.6, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [28.6, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [28.6, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [28.6, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [28.83, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [29.05, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [29.05, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_1", "role": "lantern", "pos": [28.6, 2.4, 0.35], "point": "post_1.port", "marks": [{"point": "post_1.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_post_full_a", "thing": "post_square", "role": "post", "pos": [31.4, 0, 0.35], "point": "post_square.bar", "marks": [{"point": "post_square.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_square.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_square.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [31.4, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [31.4, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [31.4, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [31.4, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [31.4, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [31.4, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [31.63, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [31.85, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [31.85, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_square", "role": "lantern", "pos": [31.4, 2.4, 0.35], "point": "post_square.port", "marks": [{"point": "post_square.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_post_plain_a", "thing": "post_minute", "role": "post", "pos": [48.8, 0, 0.35], "point": "post_minute.bar", "marks": [{"point": "post_minute.bar", "at": [-0.038, 1.4016, -0.1329]}], "stand_in": [{"asset": "shape_cylinder", "pos": [48.8, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [48.8, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [48.8, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [48.8, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_minute", "role": "lantern", "pos": [48.8, 2.4, 0.35], "point": "post_minute.port", "marks": [{"point": "post_minute.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_post_full_b", "thing": "post_gallery", "role": "post", "pos": [49.8, 6, 0.35], "point": "post_gallery.bar", "marks": [{"point": "post_gallery.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_gallery.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_gallery.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [49.8, 6, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [49.8, 7.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [49.8, 7.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [49.8, 7.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [49.8, 8.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [49.8, 8.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [50.03, 8.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [50.25, 8.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [50.25, 8.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_gallery", "role": "lantern", "pos": [49.8, 8.4, 0.35], "point": "post_gallery.port", "marks": [{"point": "post_gallery.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_post_full_a", "thing": "post_2", "role": "post", "pos": [55.6, 7.2, 0.35], "point": "post_2.bar", "marks": [{"point": "post_2.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_2.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_2.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [55.6, 7.2, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [55.6, 8.55, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [55.6, 8.55, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [55.6, 8.54, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [55.6, 9.64, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [55.6, 9.67, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [55.83, 9.26, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [56.05, 9.25, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [56.05, 9.24, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_2", "role": "lantern", "pos": [55.6, 9.6, 0.35], "point": "post_2.port", "marks": [{"point": "post_2.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_bollard_b", "thing": "square_bollard_1", "role": "bollard", "pos": [25.6, 0, 0.35], "point": "square_bollard_1.top", "marks": [{"point": "square_bollard_1.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [25.6, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [25.6, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [25.6, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_bollard_c", "thing": "square_bollard_2", "role": "bollard", "pos": [50.6, 0, 0.35], "point": "square_bollard_2.top", "marks": [{"point": "square_bollard_2.top", "at": [0.0066, 0.5613, -0.0582]}], "stand_in": [{"asset": "shape_cylinder", "pos": [50.6, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [50.6, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [50.6, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_gallows_bell", "thing": "square_bell_1", "role": "gallows", "pos": [27.2, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [27.2, 0, 0.35], "scale": [0.1, 3.01, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [26.87, 2.95, 0.35], "scale": [0.76, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_bell", "thing": "square_bell_1", "role": "bell", "pos": [26.6, 2.78, 0.35], "point": "square_bell_1.bell", "marks": [{"point": "square_bell_1.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+      {"asset": "pk_signpost_pair_1_2", "thing": "square_sign_1", "role": "sign_post", "pos": [29.8, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [29.8, 0, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [29.8, 2.6, 0.35], "scale": [1.8, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_board_sign_1", "thing": "square_sign_1_1", "role": "board", "pos": [29.05, 2.6, 0.35], "point": "square_sign_1_1.sign", "marks": [{"point": "square_sign_1_1.sign", "at": [-0.0019, -0.4634, 0.0047]}]},
+      {"asset": "pk_board_sign_2", "thing": "square_sign_1_2", "role": "board", "pos": [30.55, 2.6, 0.35], "point": "square_sign_1_2.sign", "marks": [{"point": "square_sign_1_2.sign", "at": [-0.0019, -0.6634, 0.0047]}]},
+      {"asset": "pk_post_full_c", "thing": "post_3", "role": "post", "pos": [77.4, 0, 0.35], "point": "post_3.bar", "marks": [{"point": "post_3.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_3.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_3.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [77.4, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [77.4, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [77.4, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [77.4, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [77.4, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [77.4, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [77.63, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [77.85, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [77.85, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_3", "role": "lantern", "pos": [77.4, 2.4, 0.35], "point": "post_3.port", "marks": [{"point": "post_3.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_bollard_a", "thing": "bank_bollard_1", "role": "bollard", "pos": [76.6, 0, 0.35], "point": "bank_bollard_1.top", "marks": [{"point": "bank_bollard_1.top", "at": [-0.0073, 0.561, -0.0699]}], "stand_in": [{"asset": "shape_cylinder", "pos": [76.6, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [76.6, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [76.6, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_door_lamp_a", "thing": "bank_door_lamp_1", "role": "door_lamp", "pos": [80.4, 0, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [80.4, 0, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
+      {"asset": "pk_door_lamp_b", "thing": "bank_door_lamp_2", "role": "door_lamp", "pos": [81.6, 0, 1.66], "stand_in": [{"asset": "shape_cylinder", "pos": [81.6, 0, 1.66], "scale": [0.12, 2.4, 0.12], "tint": "#CFC9BD", "shadows": false}]},
+      {"asset": "pk_post_full_b", "thing": "post_4", "role": "post", "pos": [108, 0, 0.35], "point": "post_4.bar", "marks": [{"point": "post_4.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_4.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_4.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [108, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [108, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [108, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [108, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [108, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [108, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [108.23, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [108.45, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [108.45, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_4", "role": "lantern", "pos": [108, 2.4, 0.35], "point": "post_4.port", "marks": [{"point": "post_4.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_bollard_b", "thing": "clockmaker_bollard_1", "role": "bollard", "pos": [124.2, 0, 0.35], "point": "clockmaker_bollard_1.top", "marks": [{"point": "clockmaker_bollard_1.top", "at": [0.0019, 0.561, -0.0791]}], "stand_in": [{"asset": "shape_cylinder", "pos": [124.2, 0, 0.35], "scale": [0.24, 0.54, 0.24], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [124.2, 0.54, 0.35], "scale": [0.24, 0.06, 0.24], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [124.2, 0.595, 0.35], "scale": [0.12, 0.01, 0.12], "tint": "#9A7840"}]},
+      {"asset": "pk_signpost_sign_4", "thing": "clockmaker_sign", "role": "sign_post", "pos": [125.8, 0, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [125.8, 0, 0.35], "scale": [0.1, 2.66, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [125.6, 2.6, 0.35], "scale": [0.7, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_board_sign_4", "thing": "clockmaker_sign", "role": "board", "pos": [125.4, 2.6, 0.35], "point": "clockmaker_sign.sign", "marks": [{"point": "clockmaker_sign.sign", "at": [-0.0019, -0.5634, 0.0047]}]},
+      {"asset": "pk_gallows_high_bell", "thing": "clockmaker_bell", "role": "gallows", "pos": [136.6, -0.28, 0.35], "stand_in": [{"asset": "shape_cylinder", "pos": [136.6, 0, 0.35], "scale": [0.1, 5.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [135.94, 5.42, 0.35], "scale": [1.36, 0.05, 0.05], "tint": "#CFC9BD"}]},
+      {"asset": "pk_bell", "thing": "clockmaker_bell", "role": "bell", "pos": [135.4, 5.25, 0.35], "point": "clockmaker_bell.bell", "marks": [{"point": "clockmaker_bell.bell", "at": [-0.0025, -0.3196, -0.1202]}]},
+      {"asset": "pk_post_full_a", "thing": "post_5", "role": "post", "pos": [137.2, 0, 0.35], "point": "post_5.bar", "marks": [{"point": "post_5.bar", "at": [-0.0225, 1.4145, -0.3818]}, {"point": "post_5.crown", "at": [-0.0075, 2.5619, -0.0238]}, {"point": "post_5.bracket", "at": [0.4259, 2.1304, -0.0228]}], "stand_in": [{"asset": "shape_cylinder", "pos": [137.2, 0, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [137.2, 1.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [137.2, 1.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [137.2, 1.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [137.2, 2.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [137.2, 2.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [137.43, 2.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [137.65, 2.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [137.65, 2.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_5", "role": "lantern", "pos": [137.2, 2.4, 0.35], "point": "post_5.port", "marks": [{"point": "post_5.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_post_full_c", "thing": "post_6", "role": "post", "pos": [153, 7.2, 0.35], "point": "post_6.bar", "marks": [{"point": "post_6.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_6.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_6.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [153, 7.2, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [153, 8.55, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [153, 8.55, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [153, 8.54, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [153, 9.64, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [153, 9.67, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [153.23, 9.26, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [153.45, 9.25, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [153.45, 9.24, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_a", "thing": "post_6", "role": "lantern", "pos": [153, 9.6, 0.35], "point": "post_6.port", "marks": [{"point": "post_6.port", "at": [-0.0043, -0.1631, -0.1751]}]},
+      {"asset": "pk_post_full_b", "thing": "post_tower", "role": "post", "pos": [176.8, 13, 0.35], "point": "post_tower.bar", "marks": [{"point": "post_tower.bar", "at": [0.0386, 1.4027, -0.1451]}, {"point": "post_tower.crown", "at": [-0.0044, 2.5624, -0.0272]}, {"point": "post_tower.bracket", "at": [0.4294, 2.1036, -0.0145]}], "stand_in": [{"asset": "shape_cylinder", "pos": [176.8, 13, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [176.8, 14.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [176.8, 14.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [176.8, 14.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [176.8, 15.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [176.8, 15.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [177.03, 15.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [177.25, 15.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [177.25, 15.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
+      {"asset": "pk_lantern_b", "thing": "post_tower", "role": "lantern", "pos": [176.8, 15.4, 0.35], "point": "post_tower.port", "marks": [{"point": "post_tower.port", "at": [0.0699, -0.1965, -0.1575]}]},
+      {"asset": "pk_dio_bell", "thing": "memory_bell", "role": "bell", "pos": [326, 1.88, 0.35], "point": "memory_bell", "marks": []}
     ]
   },
   "collision": {
     "plane_z": 0,
     "segments": [
-      {
-        "a": [
-          26.6,
-          -6.0
-        ],
-        "b": [
-          26.6,
-          6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          26.6,
-          -0.46
-        ],
-        "b": [
-          36.0,
-          -0.46
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          36.0,
-          -6.0
-        ],
-        "b": [
-          36.0,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          36.0,
-          -6.0
-        ],
-        "b": [
-          38.4,
-          -6.0
-        ],
-        "kind": "ground",
-        "safe": false
-      },
-      {
-        "a": [
-          36.0,
-          -8.0
-        ],
-        "b": [
-          36.0,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          38.4,
-          -8.0
-        ],
-        "b": [
-          38.4,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          38.4,
-          -6.0
-        ],
-        "b": [
-          38.4,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          38.4,
-          -0.46
-        ],
-        "b": [
-          46.8,
-          -0.46
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          46.8,
-          -6.0
-        ],
-        "b": [
-          46.8,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          46.8,
-          -6.0
-        ],
-        "b": [
-          49.1,
-          -6.0
-        ],
-        "kind": "ground",
-        "safe": false
-      },
-      {
-        "a": [
-          46.8,
-          -8.0
-        ],
-        "b": [
-          46.8,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          49.1,
-          -8.0
-        ],
-        "b": [
-          49.1,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          49.1,
-          -6.0
-        ],
-        "b": [
-          49.1,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          49.1,
-          -0.46
-        ],
-        "b": [
-          76.6,
-          -0.46
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          76.6,
-          -6.0
-        ],
-        "b": [
-          76.6,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          76.6,
-          -6.0
-        ],
-        "b": [
-          79.2,
-          -6.0
-        ],
-        "kind": "ground",
-        "safe": false
-      },
-      {
-        "a": [
-          76.6,
-          -8.0
-        ],
-        "b": [
-          76.6,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          79.2,
-          -8.0
-        ],
-        "b": [
-          79.2,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          79.2,
-          -6.0
-        ],
-        "b": [
-          79.2,
-          -0.46
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          79.2,
-          -0.46
-        ],
-        "b": [
-          83.2,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          83.2,
-          0.14
-        ],
-        "b": [
-          95.6,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          95.6,
-          -6.0
-        ],
-        "b": [
-          95.6,
-          0.14
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          95.6,
-          -6.0
-        ],
-        "b": [
-          98.6,
-          -6.0
-        ],
-        "kind": "ground",
-        "safe": false
-      },
-      {
-        "a": [
-          95.6,
-          -8.0
-        ],
-        "b": [
-          95.6,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          98.6,
-          -8.0
-        ],
-        "b": [
-          98.6,
-          -6.0
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          98.6,
-          -6.0
-        ],
-        "b": [
-          98.6,
-          0.14
-        ],
-        "kind": "wall"
-      },
-      {
-        "a": [
-          98.6,
-          0.14
-        ],
-        "b": [
-          107.2,
-          0.14
-        ],
-        "kind": "ground",
-        "safe": true
-      },
-      {
-        "a": [
-          107.2,
-          0.14
-        ],
-        "b": [
-          107.2,
-          6.0
-        ],
-        "kind": "wall"
-      }
+      {"a": [0, 0], "b": [10, 0], "kind": "ground", "safe": true},
+      {"a": [6.2, 3.9], "b": [10, 3.9], "kind": "ceiling"},
+      {"a": [6.2, 3.9], "b": [6.2, 8.2], "kind": "wall"},
+      {"a": [10, 3.9], "b": [10, 8.2], "kind": "wall"},
+      {"a": [6.2, 8.2], "b": [10, 8.2], "kind": "ground", "safe": false},
+      {"a": [0, -6], "b": [0, 16], "kind": "wall"},
+      {"a": [10, 0], "b": [14.4, 0], "kind": "ground", "safe": true},
+      {"a": [23, 0], "b": [24, 0], "kind": "ground", "safe": true},
+      {"a": [14.4, -6.6], "b": [23, -6.6], "kind": "ground", "safe": false},
+      {"a": [14.4, -6.6], "b": [14.4, 0], "kind": "wall"},
+      {"a": [23, -6.6], "b": [23, 0], "kind": "wall"},
+      {"a": [24, 0], "b": [52, 0], "kind": "ground", "safe": true},
+      {"a": [52, 7.2], "b": [58, 7.2], "kind": "ground", "safe": true},
+      {"a": [52, 0], "b": [52, 7.2], "kind": "wall"},
+      {"a": [68.4, 0], "b": [70, 0], "kind": "ground", "safe": true},
+      {"a": [58, 5.6], "b": [63.4, 5.6], "kind": "ground", "safe": true},
+      {"a": [63.4, 0], "b": [63.4, 5.6], "kind": "wall"},
+      {"a": [63.4, 3.8], "b": [68.4, 3.8], "kind": "ground", "safe": true},
+      {"a": [68.4, 0], "b": [68.4, 3.8], "kind": "wall"},
+      {"a": [58, 5.6], "b": [58, 7.2], "kind": "wall"},
+      {"a": [70, 0], "b": [74.4, 0], "kind": "ground", "safe": true},
+      {"a": [76, 0], "b": [82, 0], "kind": "ground", "safe": true},
+      {"a": [74.4, -3], "b": [74.4, 0], "kind": "wall"},
+      {"a": [76, -3], "b": [76, 0], "kind": "wall"},
+      {"a": [74.4, -3], "b": [76, -3], "kind": "ground", "safe": false},
+      {"a": [82, 0], "b": [100.4, 0], "kind": "ground", "safe": true},
+      {"a": [82, -0.6], "b": [100.4, -0.6], "kind": "ceiling"},
+      {"a": [82, -0.6], "b": [82, 0], "kind": "wall"},
+      {"a": [100.4, -0.6], "b": [100.4, 0], "kind": "wall"},
+      {"a": [106, 0], "b": [118, 0], "kind": "ground", "safe": true},
+      {"a": [106, -0.6], "b": [118, -0.6], "kind": "ceiling"},
+      {"a": [106, -0.6], "b": [106, 0], "kind": "wall"},
+      {"a": [118, -0.6], "b": [118, 0], "kind": "wall"},
+      {"a": [100.4, -1.8], "b": [106, -1.8], "kind": "ground", "safe": true},
+      {"a": [100.4, -8.4], "b": [100.4, -1.8], "kind": "wall"},
+      {"a": [106, -8.4], "b": [106, -1.8], "kind": "wall"},
+      {"a": [114, 4.2], "b": [118, 4.2], "kind": "ceiling"},
+      {"a": [114, 4.2], "b": [114, 9], "kind": "wall"},
+      {"a": [118, 4.2], "b": [118, 9], "kind": "wall"},
+      {"a": [114, 9], "b": [118, 9], "kind": "ground", "safe": false},
+      {"a": [82, -8.4], "b": [118, -8.4], "kind": "ground", "safe": false},
+      {"a": [118, 0], "b": [126.4, 0], "kind": "ground", "safe": true},
+      {"a": [126.4, -8], "b": [126.4, 0], "kind": "wall"},
+      {"a": [135, -8], "b": [135, 0], "kind": "wall"},
+      {"a": [126.4, -8], "b": [135, -8], "kind": "ground", "safe": false},
+      {"a": [135, 0], "b": [136, 0], "kind": "ground", "safe": true},
+      {"a": [136, 0], "b": [139.4, 0], "kind": "ground", "safe": true},
+      {"a": [139.4, 1.8], "b": [143, 1.8], "kind": "ground", "safe": true},
+      {"a": [139.4, 0], "b": [139.4, 1.8], "kind": "wall"},
+      {"a": [143, 3.6], "b": [146.6, 3.6], "kind": "ground", "safe": true},
+      {"a": [143, 1.8], "b": [143, 3.6], "kind": "wall"},
+      {"a": [146.6, 5.4], "b": [150.2, 5.4], "kind": "ground", "safe": true},
+      {"a": [146.6, 3.6], "b": [146.6, 5.4], "kind": "wall"},
+      {"a": [150.2, 7.2], "b": [152, 7.2], "kind": "ground", "safe": true},
+      {"a": [150.2, 5.4], "b": [150.2, 7.2], "kind": "wall"},
+      {"a": [150.8, 11.7], "b": [151.6, 11.7], "kind": "ceiling"},
+      {"a": [150.8, 11.7], "b": [150.8, 16], "kind": "wall"},
+      {"a": [151.6, 11.7], "b": [151.6, 16], "kind": "wall"},
+      {"a": [150.8, 16], "b": [151.6, 16], "kind": "ground", "safe": false},
+      {"a": [152, 7.2], "b": [170, 7.2], "kind": "ground", "safe": true},
+      {"a": [153.7, 11.7], "b": [154.3, 11.7], "kind": "ceiling"},
+      {"a": [153.7, 11.7], "b": [153.7, 16.2], "kind": "wall"},
+      {"a": [154.3, 11.7], "b": [154.3, 16.2], "kind": "wall"},
+      {"a": [169.1, 11.7], "b": [169.7, 11.7], "kind": "ceiling"},
+      {"a": [169.1, 11.7], "b": [169.1, 16.2], "kind": "wall"},
+      {"a": [169.7, 11.7], "b": [169.7, 16.2], "kind": "wall"},
+      {"a": [154.3, 16.2], "b": [169.1, 16.2], "kind": "ceiling"},
+      {"a": [170, 7.2], "b": [178, 7.2], "kind": "ground", "safe": true},
+      {"a": [178, 0], "b": [178, 22], "kind": "wall"},
+      {"a": [300, -2], "b": [300, 16], "kind": "wall"},
+      {"a": [360, -2], "b": [360, 16], "kind": "wall"},
+      {"a": [300, 15], "b": [360, 15], "kind": "ceiling"},
+      {"a": [300, 10.6], "b": [322, 10.6], "kind": "ground", "safe": true},
+      {"a": [300, 10.15], "b": [322, 10.15], "kind": "ceiling"},
+      {"a": [300, 10.15], "b": [300, 10.6], "kind": "wall"},
+      {"a": [322, 10.15], "b": [322, 10.6], "kind": "wall"},
+      {"a": [323, 5.2], "b": [333.4, 5.2], "kind": "ground", "safe": true},
+      {"a": [323, 4.75], "b": [333.4, 4.75], "kind": "ceiling"},
+      {"a": [323, 4.75], "b": [323, 5.2], "kind": "wall"},
+      {"a": [333.4, 4.75], "b": [333.4, 5.2], "kind": "wall"},
+      {"a": [342.4, 5.2], "b": [348.8, 5.2], "kind": "ground", "safe": true},
+      {"a": [342.4, 4.75], "b": [348.8, 4.75], "kind": "ceiling"},
+      {"a": [342.4, 4.75], "b": [342.4, 5.2], "kind": "wall"},
+      {"a": [348.8, 4.75], "b": [348.8, 5.2], "kind": "wall"},
+      {"a": [356.8, 5.2], "b": [358.4, 5.2], "kind": "ground", "safe": true},
+      {"a": [356.8, 4.75], "b": [358.4, 4.75], "kind": "ceiling"},
+      {"a": [356.8, 4.75], "b": [356.8, 5.2], "kind": "wall"},
+      {"a": [358.4, 4.75], "b": [358.4, 5.2], "kind": "wall"},
+      {"a": [300, 0], "b": [360, 0], "kind": "ground", "safe": true},
+      {"a": [309.25, 13.6], "b": [309.95, 13.6], "kind": "ceiling"},
+      {"a": [309.25, 13.6], "b": [309.25, 15], "kind": "wall"},
+      {"a": [309.95, 13.6], "b": [309.95, 15], "kind": "wall"}
+    ],
+    "one_way": [
+      {"a": [43.2, 6], "b": [51, 6], "safe": true},
+      {"a": [35.6, 10.4], "b": [39.2, 10.4], "safe": true},
+      {"a": [68.4, 1.9], "b": [70, 1.9], "safe": true},
+      {"a": [90.2, 2.6], "b": [91.8, 2.6], "safe": true},
+      {"a": [110.2, 2.6], "b": [111.8, 2.6], "safe": true},
+      {"a": [157.6, 10.4], "b": [159.2, 10.4], "safe": true},
+      {"a": [163.6, 10.4], "b": [165.2, 10.4], "safe": true},
+      {"a": [175, 13], "b": [178, 13], "safe": true},
+      {"a": [358.6, 2.6], "b": [360, 2.6], "safe": true}
+    ],
+    "barriers": [
+      {"id": "alleys_hour_gate", "a": [151.2, 7.2], "b": [151.2, 11.7]},
+      {"id": "works_door", "a": [309.6, 10.6], "b": [309.6, 13.6]}
     ],
     "voids": [
-      {
-        "min": [
-          36.0,
-          -6.0
-        ],
-        "max": [
-          38.4,
-          -1.85
-        ]
-      },
-      {
-        "min": [
-          46.8,
-          -6.0
-        ],
-        "max": [
-          49.1,
-          -1.85
-        ]
-      },
-      {
-        "min": [
-          76.6,
-          -6.0
-        ],
-        "max": [
-          79.2,
-          -1.85
-        ]
-      },
-      {
-        "min": [
-          95.6,
-          -6.0
-        ],
-        "max": [
-          98.6,
-          -1.75
-        ]
-      }
+      {"min": [14.4, -6.6], "max": [23, -1.6]},
+      {"min": [74.4, -3], "max": [76, -1.2]},
+      {"min": [82, -8.4], "max": [118, -3.4]},
+      {"min": [126.4, -8], "max": [135, -2]}
     ]
   },
   "strike": {
-    "about": "Chapter 4 Prague 8-beacon 4-color puzzle.",
-    "start": [
-      42.6,
-      -0.46
-    ],
+    "about": "The chapter's strike points (A9.1: st::parse_strike_point), the lamps they serve (lit, hour in minutes, kindled order, takes [from, to) minutes: A6's refusal), the living (A10.3) and the pigeon. Written by tools/levels/build.py.",
+    "start": [2.8, 0],
     "points": [
-      {
-        "id": "prg_bollard_0.top",
-        "kind": "iron",
-        "at": [
-          45.4,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "prg_1.bar",
-        "kind": "iron",
-        "at": [
-          50.8,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_1.port",
-        "kind": "port",
-        "at": [
-          50.8,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 0
-      },
-      {
-        "id": "prg_1.crown",
-        "kind": "iron",
-        "at": [
-          50.8,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_1.bracket",
-        "kind": "iron",
-        "at": [
-          51.25,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_bollard_1.top",
-        "kind": "iron",
-        "at": [
-          53.6,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "prg_2.bar",
-        "kind": "iron",
-        "at": [
-          56.4,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_2.port",
-        "kind": "port",
-        "at": [
-          56.4,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 1
-      },
-      {
-        "id": "prg_2.crown",
-        "kind": "iron",
-        "at": [
-          56.4,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_2.bracket",
-        "kind": "iron",
-        "at": [
-          56.85,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_3.bar",
-        "kind": "iron",
-        "at": [
-          60.4,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_3.port",
-        "kind": "port",
-        "at": [
-          60.4,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 2
-      },
-      {
-        "id": "prg_3.crown",
-        "kind": "iron",
-        "at": [
-          60.4,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_3.bracket",
-        "kind": "iron",
-        "at": [
-          60.85,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_bell_1.bell",
-        "kind": "bell",
-        "at": [
-          63.0,
-          2.04
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "bronze"
-      },
-      {
-        "id": "prg_4.bar",
-        "kind": "iron",
-        "at": [
-          65.4,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_4.port",
-        "kind": "port",
-        "at": [
-          65.4,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 3
-      },
-      {
-        "id": "prg_bollard_2.top",
-        "kind": "iron",
-        "at": [
-          68.0,
-          0.14
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "prg_5.bar",
-        "kind": "iron",
-        "at": [
-          70.4,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_5.port",
-        "kind": "port",
-        "at": [
-          70.4,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 4
-      },
-      {
-        "id": "prg_5.crown",
-        "kind": "iron",
-        "at": [
-          70.4,
-          2.14
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_5.bracket",
-        "kind": "iron",
-        "at": [
-          70.85,
-          1.64
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_6.bar",
-        "kind": "iron",
-        "at": [
-          74.2,
-          0.94
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_6.port",
-        "kind": "port",
-        "at": [
-          74.2,
-          1.74
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 5
-      },
-      {
-        "id": "prg_bollard_3.top",
-        "kind": "iron",
-        "at": [
-          84.4,
-          0.74
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "prg_7.bar",
-        "kind": "iron",
-        "at": [
-          86.8,
-          1.54
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_7.port",
-        "kind": "port",
-        "at": [
-          86.8,
-          2.34
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 6
-      },
-      {
-        "id": "prg_7.crown",
-        "kind": "iron",
-        "at": [
-          86.8,
-          2.74
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_7.bracket",
-        "kind": "iron",
-        "at": [
-          87.25,
-          2.24
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_bell_2.bell",
-        "kind": "bell",
-        "at": [
-          90.0,
-          2.64
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "bronze"
-      },
-      {
-        "id": "prg_bollard_4.top",
-        "kind": "iron",
-        "at": [
-          94.4,
-          0.74
-        ],
-        "sweep": true,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.1,
-        "material": "iron"
-      },
-      {
-        "id": "prg_8.bar",
-        "kind": "iron",
-        "at": [
-          102.6,
-          1.54
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_8.port",
-        "kind": "port",
-        "at": [
-          102.6,
-          2.34
-        ],
-        "sweep": true,
-        "plant": false,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "glass",
-        "lamp": 7
-      },
-      {
-        "id": "prg_8.crown",
-        "kind": "iron",
-        "at": [
-          102.6,
-          2.74
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      },
-      {
-        "id": "prg_8.bracket",
-        "kind": "iron",
-        "at": [
-          103.05,
-          2.24
-        ],
-        "sweep": false,
-        "plant": true,
-        "patch": 0.12,
-        "half_width": 0.05,
-        "material": "iron"
-      }
+      {"id": "post_start.bar", "kind": "iron", "at": [4, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_start.port", "kind": "port", "at": [4, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 0},
+      {"id": "post_start.crown", "kind": "iron", "at": [4, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_start.bracket", "kind": "iron", "at": [4.45, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "start_bollard_1.top", "kind": "iron", "at": [5.6, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "millrace_bell_1.bell", "kind": "bell", "at": [13.8, 2.45], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "post_1.bar", "kind": "iron", "at": [28.6, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_1.port", "kind": "port", "at": [28.6, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 1},
+      {"id": "post_1.crown", "kind": "iron", "at": [28.6, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_1.bracket", "kind": "iron", "at": [29.05, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_square.bar", "kind": "iron", "at": [31.4, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_square.port", "kind": "port", "at": [31.4, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 2},
+      {"id": "post_square.crown", "kind": "iron", "at": [31.4, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_square.bracket", "kind": "iron", "at": [31.85, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_minute.bar", "kind": "iron", "at": [48.8, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_minute.port", "kind": "port", "at": [48.8, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 3},
+      {"id": "post_gallery.bar", "kind": "iron", "at": [49.8, 7.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_gallery.port", "kind": "port", "at": [49.8, 8.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 4},
+      {"id": "post_gallery.crown", "kind": "iron", "at": [49.8, 8.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_gallery.bracket", "kind": "iron", "at": [50.25, 8.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_2.bar", "kind": "iron", "at": [55.6, 8.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_2.port", "kind": "port", "at": [55.6, 9.4], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 5},
+      {"id": "post_2.crown", "kind": "iron", "at": [55.6, 9.8], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_2.bracket", "kind": "iron", "at": [56.05, 9.3], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "square_bollard_1.top", "kind": "iron", "at": [25.6, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "square_bollard_2.top", "kind": "iron", "at": [50.6, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "square_bell_1.bell", "kind": "bell", "at": [26.6, 2.5], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "square_sign_1_1.sign", "kind": "sign", "at": [29.05, 2.15], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "square_sign_1_2.sign", "kind": "sign", "at": [30.55, 1.95], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_3.bar", "kind": "iron", "at": [77.4, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_3.port", "kind": "port", "at": [77.4, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 6},
+      {"id": "post_3.crown", "kind": "iron", "at": [77.4, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_3.bracket", "kind": "iron", "at": [77.85, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "bank_bollard_1.top", "kind": "iron", "at": [76.6, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "post_4.bar", "kind": "iron", "at": [108, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_4.port", "kind": "port", "at": [108, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 7},
+      {"id": "post_4.crown", "kind": "iron", "at": [108, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_4.bracket", "kind": "iron", "at": [108.45, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "clockmaker_bollard_1.top", "kind": "iron", "at": [124.2, 0.6], "sweep": true, "plant": true, "patch": 0.12, "half_width": 0.1, "material": "iron"},
+      {"id": "clockmaker_sign.sign", "kind": "sign", "at": [125.4, 2.05], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "clockmaker_bell.bell", "kind": "bell", "at": [135.4, 4.97], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"},
+      {"id": "post_5.bar", "kind": "iron", "at": [137.2, 1.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_5.port", "kind": "port", "at": [137.2, 2.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 8},
+      {"id": "post_5.crown", "kind": "iron", "at": [137.2, 2.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_5.bracket", "kind": "iron", "at": [137.65, 2.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_6.bar", "kind": "iron", "at": [153, 8.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_6.port", "kind": "port", "at": [153, 9.4], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 9},
+      {"id": "post_6.crown", "kind": "iron", "at": [153, 9.8], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_6.bracket", "kind": "iron", "at": [153.45, 9.3], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_tower.bar", "kind": "iron", "at": [176.8, 14.4], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_tower.port", "kind": "port", "at": [176.8, 15.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 10},
+      {"id": "post_tower.crown", "kind": "iron", "at": [176.8, 15.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "post_tower.bracket", "kind": "iron", "at": [177.25, 15.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
+      {"id": "memory_bell", "kind": "bell", "at": [326, 1.6], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"}
     ],
     "lamps": [
-      {
-        "id": "prg_1",
-        "flame": [
-          50.8,
-          1.74
-        ],
-        "lit": true,
-        "hour": 375,
-        "kindled": 1,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "prg_2",
-        "flame": [
-          56.4,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          300,
-          599
-        ]
-      },
-      {
-        "id": "prg_3",
-        "flame": [
-          60.4,
-          1.74
-        ],
-        "lit": true,
-        "hour": 1110,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "prg_4",
-        "flame": [
-          65.4,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          960,
-          1259
-        ]
-      },
-      {
-        "id": "prg_5",
-        "flame": [
-          70.4,
-          1.74
-        ],
-        "lit": true,
-        "hour": 270,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "prg_6",
-        "flame": [
-          74.2,
-          1.74
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          240,
-          299
-        ]
-      },
-      {
-        "id": "prg_7",
-        "flame": [
-          86.8,
-          2.34
-        ],
-        "lit": true,
-        "hour": 690,
-        "kindled": 0,
-        "takes": [
-          -1,
-          -1
-        ]
-      },
-      {
-        "id": "prg_8",
-        "flame": [
-          102.6,
-          2.34
-        ],
-        "lit": false,
-        "hour": -1,
-        "kindled": 0,
-        "takes": [
-          600,
-          959
-        ]
-      }
+      {"id": "lamp_start", "flame": [4, 2.2], "lit": true, "hour": 1116, "kindled": 1, "takes": [-1, -1]},
+      {"id": "lamp_1", "flame": [28.6, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_square", "flame": [31.4, 2.2], "lit": true, "hour": 1116, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_minute", "flame": [48.8, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [1190, 1200]},
+      {"id": "lamp_gallery", "flame": [49.8, 8.2], "lit": true, "hour": 1116, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_2", "flame": [55.6, 9.4], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_3", "flame": [77.4, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_4", "flame": [108, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_5", "flame": [137.2, 2.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_6", "flame": [153, 9.4], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]},
+      {"id": "lamp_tower", "flame": [176.8, 15.2], "lit": false, "hour": -1, "kindled": 0, "takes": [-1, -1]}
     ],
-    "living": [
-      {
-        "id": "pigeon",
-        "at": [
-          62.0,
-          -0.34
-        ],
-        "radius": 0.12
-      }
-    ],
-    "pigeon": {
-      "path": [
-        59.8,
-        64.6
-      ],
-      "speed": 0.34,
-      "pause_steps": 80
-    }
+    "living": [{"id": "pigeon", "at": [78, 0.12], "radius": 0.12}],
+    "pigeon": {"path": [78, 78.8], "speed": 0.3, "pause_steps": 90}
   },
   "lab": {
     "strip": {
-      "start": [
-        42.6,
-        -0.46
-      ],
-      "zone1": [
-        26.6,
-        49.1
-      ],
-      "zone2_x1": 79.2,
-      "zone3_x1": 107.2,
-      "gap": [
-        46.8,
-        49.1
-      ],
-      "reach": [
-        95.6,
-        98.6
-      ],
-      "gap_top_y": 0.14,
-      "gap_low_y": -0.46,
-      "camera_x": [
-        35.0,
-        100.5
-      ]
+      "start": [2.8, 0],
+      "zone1": [0, 178],
+      "zone2_x1": 178,
+      "zone3_x1": 178,
+      "camera_x": [7.3, 170.7],
+      "gate": [177.5, 13]
     },
     "camera": {
       "distance": 19.0,
@@ -2068,7 +451,8 @@
       "smooth_s": 0.28,
       "fstop": 0.85,
       "sensor_mm": 138
-    }
+    },
+    "combat": true
   },
   "texts": {
     "title": "His laboratuvarı — hareket denemesi",
@@ -2110,101 +494,152 @@
   "seams": [
     {
       "id": "seam_1",
-      "at": [
-        43.6,
-        -0.46
-      ],
+      "at": [72.6, 0],
       "z": 4.6,
       "depth_offset": 1.52,
-      "bridge": [
-        46.8,
-        49.1,
-        -0.46
-      ],
+      "bridge": [74.4, 76, 0],
       "asset": "pk_dio_prg",
-      "title": [
-        "Dört Komşunun Odası",
-        "Four Neighbours’ Room"
-      ],
-      "hour_tag": [
-        "Kış Akşamı · Anı",
-        "Winter Evening · Memory"
-      ],
-      "memory_title": [
-        "Tek Masada Dört Fincan",
-        "Four Cups at One Table"
-      ],
+      "title": ["Dört Komşunun Odası", "Four Neighbours' Room"],
+      "hour_tag": ["Kış Akşamı · Anı", "Winter Evening · Memory"],
+      "memory_title": ["Tek Masada Dört Fincan", "Four Cups at One Table"],
       "secret": [
-        "“Kanal palazzosunun Zaman Dikişi açıldı — dört komşunun kış akşamı Vltava’ya köprü oldu!”",
-        "“The palazzo’s Time Seam opens — four neighbours’ winter evening bridges to the Vltava.”"
+        "“Kanal palazzosunun Zaman Dikişi açıldı — dört komşunun kış akşamı Vltava'ya köprü oldu!”",
+        "“The palazzo's Time Seam opens — four neighbours' winter evening bridges to the Vltava.”"
       ],
       "reach": 4.1
     },
     {
       "id": "seam_2",
-      "at": [
-        92.2,
-        0.14
-      ],
+      "at": [122.4, 0],
       "z": 4.6,
       "depth_offset": 1.52,
-      "bridge": [
-        95.6,
-        98.6,
-        0.14
-      ],
+      "bridge": [126.4, 135, 0],
       "asset": "pk_dio_prg",
-      "title": [
-        "Saatçi Konağı",
-        "Clockmaker’s House"
-      ],
-      "hour_tag": [
-        "20:00 · Bahar Sözü",
-        "20:00 · Spring Promise"
-      ],
-      "memory_title": [
-        "Astronomik Dişli",
-        "Astronomical Gear"
-      ],
+      "title": ["Saatçi Konağı", "Clockmaker's House"],
+      "hour_tag": ["20:00 · Bahar Sözü", "20:00 · Spring Promise"],
+      "memory_title": ["Astronomik Dişli", "Astronomical Gear"],
       "secret": [
-        "“‘Baharda dönerim’ yazan defter sayfası parladı — dönen çarklar Saat Kulesi’ne köprü kurdu!”",
-        "“A page reading ‘I’ll be back in spring’ glows — turning gears bridge to the Clock Tower.”"
+        "“'Baharda dönerim' yazan defter sayfası parladı — dönen çarklar Saat Kulesi'ne köprü kurdu!”",
+        "“A page reading 'I'll be back in spring' glows — turning gears bridge to the Clock Tower.”"
       ],
+      "dungeon": "dungeon_4",
       "reach": 4.1
     }
   ],
   "townsperson": {
     "asset": "pk_npc_prg",
-    "x": 55,
+    "x": 79.6,
     "z": 0.85,
-    "name": [
-      "Marenka · Komşu",
-      "Marenka · the neighbour"
-    ],
+    "name": ["Marenka · Komşu", "Marenka · the neighbour"],
     "before": [
-      [
-        "Bir kış boyunca dördümüz aynı masada oturduk. Deden beşinciydi.",
-        "For one winter the four of us sat at the same table. Your grandfather made five."
-      ],
-      [
-        "“Baharda gelirim” dedi. Düğüne yetişecekti.",
-        "“I’ll come in the spring,” he said. He meant to be at the wedding."
-      ],
-      [
-        "Fincanını hâlâ saklarım. Kimse içinden içmedi.",
-        "I still keep his cup. No one has drunk from it."
-      ]
+      ["Bir kış boyunca dördümüz aynı masada oturduk. Deden beşinciydi.", "For one winter the four of us sat at the same table. Your grandfather made five."],
+      ["“Baharda gelirim” dedi. Düğüne yetişecekti.", "“I'll come in the spring,” he said. He meant to be at the wedding."],
+      ["Fincanını hâlâ saklarım. Kimse içinden içmedi.", "I still keep his cup. No one has drunk from it."]
     ],
     "after": [
-      [
-        "Eski saat yine doğru vuruyor. Dördümüz de duyduk.",
-        "The old clock strikes true again. All four of us heard it."
-      ],
-      [
-        "Fincanı doldurayım mı? Bu sefer biri içsin.",
-        "Shall I fill the cup? This time someone should drink."
-      ]
+      ["Eski saat yine doğru vuruyor. Dördümüz de duyduk.", "The old clock strikes true again. All four of us heard it."],
+      ["Fincanı doldurayım mı? Bu sefer biri içsin.", "Shall I fill the cup? This time someone should drink."]
     ],
     "talk_range": 2.2
+  },
+  "about": "Chapter IV (Prag): the chapter's own data, written by tools/levels/build.py from tools/levels/chapters/4.json (the rework's content pass: REWORK_2026_12.md 10, 11; never edit the owned members by hand: change the description and build again; tools/levels/reach.py proves it playable). The builder owns about, backdrop, statics, kit, collision, strike, regions, seams, townsperson, combat, lab.strip and lab.combat; every other member is kept byte for byte (texts, looks, look, lab.camera, the titles). backdrop: x / y = the middle of a card's lower edge, z = depth behind the lane, nits = its emit_card EmissiveStrength; scale [x, y] and offset [x, y] (ruling 4) draw the card larger about that point and move it (no edge at 19, 21 or 22 m, 16:9 and 21:9, a 10 % margin, the frame from the void floor to a double jump off the summit). statics: the chapter's own scenery ids placed by module; shape_cube statics are code-built stand-ins (DIRECTOR_NOTES 54) where no generated piece exists yet (the report's table of bare places). Chapter IV: the lamplighter's lamps carry 18:36; her foes carry 19:59 (the minute before the clock strikes eight and its figures walk); the minute lamp takes 19:50 - 20:00 (a foe's hour on a capped staff lights it). The hour gate at the top of the alleys is a door that stands until she owns 05:17 Agir Cekim (integration B's geometry ability; the content PROGRESS asks for a gate that answers the slow parry itself).",
+  "regions": [
+    {"id": "street", "x": [0, 178], "camera_x": [7.3, 170.7], "look": "street", "entry": [2.8, 0]},
+    {"id": "dungeon_4", "x": [300, 360], "camera_x": [307.3, 352.7], "look": "memory", "entry": [302.6, 10.6], "door": [318, 0], "seam": "seam_2", "bell": {"point": "memory_bell", "ability": "slow_parry", "cores": 1, "bridge": "time_bridge", "reach": 1.5, "reach_up": 3}}
+  ],
+  "combat": {
+    "seed": 14,
+    "view_half": 7.5,
+    "lokum": {"at": [1.3, 0], "lokum_hour": "18:30"},
+    "foes": [
+      {"id": "square_moth_x1", "kind": "moth", "at": [33.4, 2.6], "hour": "19:59", "pair": 1},
+      {"id": "square_moth_x2", "kind": "moth", "at": [35.6, 2.3], "hour": "19:59", "pair": 1},
+      {"id": "square_moth_x3", "kind": "moth", "at": [30, 3.4], "hour": "19:59"},
+      {"id": "square_elder_moth_x4", "kind": "moth", "at": [47.4, 7.8], "elder": true, "hour": "19:59"},
+      {"id": "square_moth_x5", "kind": "moth", "at": [45, 7.2], "hour": "19:59"},
+      {"id": "roofs_crow_x1", "kind": "crow", "at": [64, 9.6], "hour": "19:59"},
+      {"id": "roofs_moth_x2", "kind": "moth", "at": [60.6, 7.4], "hour": "19:59"},
+      {"id": "bridge_crow_x1", "kind": "crow", "at": [92, 6], "hour": "19:59"},
+      {"id": "bridge_elder_crow_x2", "kind": "crow", "at": [97, 6.4], "elder": true, "hour": "19:59"},
+      {"id": "alleys_elder_beetle_x1", "kind": "beetle", "at": [145, 3.6], "elder": true, "patrol": [143.4, 146.2], "hour": "19:59"},
+      {"id": "alleys_beetle_x2", "kind": "beetle", "at": [148.4, 5.4], "patrol": [146.9, 149.9], "hour": "19:59"},
+      {"id": "alleys_crow_x3", "kind": "crow", "at": [141, 7.6], "hour": "19:59"},
+      {"id": "alleys_elder_crow_x4", "kind": "crow", "at": [147, 10], "elder": true, "hour": "19:59"},
+      {"id": "works_beetle_x1", "kind": "beetle", "at": [315, 10.6], "patrol": [311.6, 318.6], "hour": "19:59"},
+      {"id": "works_moth_x2", "kind": "moth", "at": [313, 12.8], "hour": "19:59", "pair": 2},
+      {"id": "works_moth_x3", "kind": "moth", "at": [317, 13], "hour": "19:59", "pair": 2},
+      {"id": "works_elder_beetle_x4", "kind": "beetle", "at": [345.6, 5.2], "elder": true, "patrol": [343, 348.4], "hour": "19:59", "fragment": true},
+      {"id": "works_moth_x5", "kind": "moth", "at": [344, 7.4], "hour": "19:59"}
+    ],
+    "breakables": [
+      {"id": "start_crate_1", "kind": "crate", "at": [8, 0], "loot": 3},
+      {"id": "start_crate_2", "kind": "crate", "at": [8.9, 0], "loot": 4},
+      {"id": "square_crate_1", "kind": "crate", "at": [25, 0], "loot": 3},
+      {"id": "square_crate_2", "kind": "crate", "at": [51, 0], "loot": 4},
+      {"id": "square_crate_3", "kind": "crate", "at": [50.4, 6], "loot": 4},
+      {"id": "square_crate_4", "kind": "crate", "at": [57, 7.2], "loot": 5},
+      {"id": "square_niche", "kind": "niche", "at": [36.4, 10.4], "loot": 25, "charm": "last_breath_bell"},
+      {"id": "roofs_crate_1", "kind": "crate", "at": [61.8, 5.6], "loot": 4},
+      {"id": "roofs_niche", "kind": "niche", "at": [66, 3.8], "loot": 22},
+      {"id": "bank_crate_1", "kind": "crate", "at": [71, 0], "loot": 3},
+      {"id": "bank_crate_2", "kind": "crate", "at": [80.4, 0], "loot": 4},
+      {"id": "bridge_crate_1", "kind": "crate", "at": [83.4, 0], "loot": 3},
+      {"id": "bridge_crate_2", "kind": "crate", "at": [91, 2.6], "loot": 4},
+      {"id": "bridge_crate_3", "kind": "crate", "at": [105, -1.8], "loot": 4},
+      {"id": "bridge_crate_4", "kind": "crate", "at": [112.6, 0], "loot": 3},
+      {"id": "bridge_crate_5", "kind": "crate", "at": [116.4, 0], "loot": 4},
+      {"id": "bridge_crate_6", "kind": "crate", "at": [111, 2.6], "loot": 4},
+      {"id": "bridge_niche", "kind": "niche", "at": [102.6, -1.8], "loot": 22},
+      {"id": "clockmaker_crate_1", "kind": "crate", "at": [120.6, 0], "loot": 4},
+      {"id": "clockmaker_crate_2", "kind": "crate", "at": [125.4, 0], "loot": 3},
+      {"id": "alleys_crate_1", "kind": "crate", "at": [138.6, 0], "loot": 3},
+      {"id": "alleys_crate_2", "kind": "crate", "at": [142, 1.8], "loot": 4},
+      {"id": "alleys_crate_3", "kind": "crate", "at": [149.4, 5.4], "loot": 4},
+      {"id": "summit_crate_1", "kind": "crate", "at": [171, 7.2], "loot": 4},
+      {"id": "works_crate_1", "kind": "crate", "at": [311, 10.6], "loot": 3},
+      {"id": "works_crate_2", "kind": "crate", "at": [320.6, 10.6], "loot": 4},
+      {"id": "works_crate_3", "kind": "crate", "at": [329.6, 5.2], "loot": 4},
+      {"id": "works_crate_4", "kind": "crate", "at": [359.4, 2.6], "loot": 3},
+      {"id": "works_crate_5", "kind": "crate", "at": [322, 0], "loot": 4},
+      {"id": "works_niche", "kind": "niche", "at": [305, 0], "loot": 20}
+    ],
+    "hazards": [],
+    "bulbs": [
+      {"id": "works_bulb_1", "at": [334.8, 6.6]},
+      {"id": "works_bulb_2", "at": [336.6, 6.6]},
+      {"id": "works_bulb_3", "at": [338.4, 6.6]},
+      {"id": "works_bulb_4", "at": [340.2, 6.6]}
+    ],
+    "arena": {"keeper": "cark_ustasi", "x0": 154, "x1": 169.4, "floor_y": 7.2, "enter_x": 156.4, "home": [164, 7.2]},
+    "guardian": {"keeper": "muhafiz_prag", "x0": 333, "x1": 348.4, "floor_y": 0, "enter_x": 346, "home": [338, 0]},
+    "ground_lamps": [
+      {"id": "dg_lamp_1", "x": 304.4, "y": 10.6},
+      {"id": "dg_lamp_2", "x": 352, "y": 0}
+    ],
+    "plates": [
+      {"id": "millrace_plate", "min": [12.2, 0], "max": [13.2, 0.1]},
+      {"id": "works_plate", "min": [306.4, 10.6], "max": [307.4, 10.7]}
+    ],
+    "geometry": [
+      {"id": "millrace_bridge", "kind": "bridge", "a": [14.25, 0], "b": [23.15, 0], "plate": "millrace_plate"},
+      {"id": "alleys_hour_gate", "kind": "door", "ability": "slow_parry"},
+      {"id": "works_door", "kind": "door", "plate": "works_plate"},
+      {"id": "time_bridge", "kind": "bridge", "a": [126.25, 0], "b": [135.15, 0]}
+    ],
+    "platforms": [
+      {"id": "square_fig_low", "a": [34.4, 2], "b": [36, 2], "travel": [5, 0], "period_steps": 480, "phase_steps": 0},
+      {"id": "square_fig_high", "a": [40, 4], "b": [41.6, 4], "travel": [5, 0], "period_steps": 480, "phase_steps": 240},
+      {"id": "square_ring", "a": [39.6, 6.4], "b": [41.2, 6.4], "path": "circle", "centre": [40.4, 8.4], "period_steps": 720, "phase_steps": 0},
+      {"id": "summit_wheel", "a": [172.8, 7.8], "b": [174.4, 7.8], "path": "circle", "centre": [173.6, 10.4], "clockwise": true, "period_steps": 720, "phase_steps": 0},
+      {"id": "works_wheel", "a": [324.2, 10.6], "b": [325.8, 10.6], "path": "circle", "centre": [325, 8.6], "clockwise": true, "period_steps": 600, "phase_steps": 0},
+      {"id": "works_pendulum", "a": [347.5, 7.0986], "b": [349.1, 7.0986], "path": "arc", "centre": [352.4, 14.2], "sweep_deg": 60, "period_steps": 720, "phase_steps": 0}
+    ],
+    "tower_lamp": "lamp_tower",
+    "teach": [
+      {"verb": "lokum", "x": [8, 24]},
+      {"verb": "focus", "x": [70, 82]},
+      {"verb": "wave", "x": [84, 100]},
+      {"verb": "parry", "x": [136, 170]}
+    ]
   }
 }

@@ -1282,3 +1282,8 @@ MODULES = {
     'tower_climb': tower_climb, 'dungeon_hall': dungeon_hall, 'dungeon_gallery': dungeon_gallery,
     'dungeon_crown': dungeon_crown, 'slam_descent': slam_descent, 'echo_gallery': echo_gallery,
 }
+
+
+# stage 2b: the modules that describe a place by its parts (tools/levels/modules_b.py)
+from modules_b import MODULES_B   # noqa: E402
+MODULES.update(MODULES_B)
