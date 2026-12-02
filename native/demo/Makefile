@@ -464,6 +464,7 @@ levels:
 	@$(PY) $(REPO)/tools/levels/build.py 1 --check
 	@$(PY) $(REPO)/tools/levels/build.py 2 --check
 	@$(PY) $(REPO)/tools/levels/build.py 3 --check
+	@mkdir -p $(BUILD)
 	@$(PY) -m unittest discover -s $(REPO)/tools/levels/tests > $(BUILD)/levels_test.log 2>&1 || \
 	  (cat $(BUILD)/levels_test.log; echo "*** tools/levels' tests FAILED (python -m unittest discover -s tools/levels/tests -v)"; exit 1)
 	@tail -n 3 $(BUILD)/levels_test.log | sed 's/^/        [levels] /'
