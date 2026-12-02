@@ -155,7 +155,7 @@ asan_CXX     := $(if $(filter yes,$(CLANG_ASAN_OK)),clang++,g++)
 asan_FLAGS   := -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
 asan_LDFLAGS := -fsanitize=address,undefined
 
-.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record chapter_records chapter_records_b $(foreach c,$(CONFIGS),run-$(c))
+.PHONY: all test lint playthrough replay previews feel_playthrough probe_feel probe_lab play_record probe_combat_lab combat_lab_records feel_previews street_previews motion_sheets clean levels chapter_record chapter_records chapter_records_b balance balance_exploits balance_streets $(foreach c,$(CONFIGS),run-$(c))
 .DEFAULT_GOAL := all
 
 define CONFIG_RULES
@@ -230,6 +230,18 @@ $(BUILD)/$(1)/chapter_tests: $$($(1)_OBJ) $(BUILD)/$(1)/tools/test_chapters.o
 
 $(BUILD)/$(1)/chapter_bot: $$($(1)_OBJ) $(BUILD)/$(1)/tools/chapter_bot.o
 	@echo "  LD  [$(1)] chapter_bot"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
+
+# the balance designer's chapter check (2026-12-02): the play check's players (native/sandbox/play_check_players.h) in
+# every keeper's and guardian's own arena through the lab's loop; like test_combat_lab.o it names the core's headers by
+# their own names
+$(BUILD)/$(1)/tools/balance_chapters.o: balance_chapters.cpp
+	@mkdir -p $$(@D)
+	@echo "  CXX [$(1)] balance_chapters"
+	@$$($(1)_CXX) $$($(1)_FLAGS) $(WARN) $(INC) -I../sandbox -I$(CORE_DIR) -MMD -MP -c $$< -o $$@
+
+$(BUILD)/$(1)/balance_chapters: $$($(1)_OBJ) $(BUILD)/$(1)/tools/balance_chapters.o
+	@echo "  LD  [$(1)] balance_chapters"
 	@$$($(1)_CXX) $$($(1)_FLAGS) $$^ $$($(1)_LDFLAGS) -o $$@
 
 $(BUILD)/$(1)/feel_tool: $$($(1)_OBJ) $(BUILD)/$(1)/tools/feel_tool.o $(BUILD)/$(1)/tools/feel_tool_body.o $(BUILD)/$(1)/tools/feel_tool_feel.o $(BUILD)/$(1)/tools/feel_script.o $(BUILD)/$(1)/tools/feel_script_b.o
@@ -435,7 +447,8 @@ run-$(1): $(BUILD)/$(1)/demo_tests $(BUILD)/$(1)/demo_tool $(BUILD)/$(1)/replay_
          $(BUILD)/$(1)/tools/feel_script_b.d $(BUILD)/$(1)/tools/test_feel_b.d \
          $(BUILD)/$(1)/tools/test_body.d $(BUILD)/$(1)/tools/feel_tool_body.d $(BUILD)/$(1)/tools/test_wear.d \
          $(BUILD)/$(1)/tools/feel_tool_feel.d $(BUILD)/$(1)/tools/test_play.d $(BUILD)/$(1)/tools/test_combat_lab.d \
-         $(BUILD)/$(1)/tools/test_chapters.d $(BUILD)/$(1)/tools/chapter_bot.d
+         $(BUILD)/$(1)/tools/test_chapters.d $(BUILD)/$(1)/tools/chapter_bot.d \
+         $(BUILD)/$(1)/tools/balance_chapters.d
 endef
 
 $(foreach c,$(CONFIGS),$(eval $(call CONFIG_RULES,$(c))))
@@ -510,6 +523,18 @@ chapter_records_b: $(BUILD)/gcc20/chapter_bot
 	@$(BUILD)/gcc20/chapter_bot --data $(DATA) --probe probe_chapter4 --route chapter4_route.txt --record $(CH4_RECORD) | tail -n 1
 	@$(BUILD)/gcc20/chapter_bot --data $(DATA) --probe probe_chapter5 --route chapter5_route.txt --record $(CH5_RECORD) | tail -n 1
 	@echo "wrote native/demo/$(CH4_RECORD) and $(CH5_RECORD) (pin their digests: DIGEST_CHAPTER4 / 5 here, chapter4_digest / chapter5_digest in test_chapters.cpp)"
+
+# The balance designer's chapter check (balance_chapters.cpp; docs/handoff/reports/balance__chapters.md): every keeper and
+# guardian in its chapter's arena at the chapter's gear, through the lab's loop, seeds 1 - 8 - the play check's three
+# players (balance), the exploit probes (balance_exploits), the act-3 foe groups (balance_streets). Markdown on stdout.
+balance: $(BUILD)/gcc20/balance_chapters
+	@$(BUILD)/gcc20/balance_chapters --data $(DATA) --routes . --players core --seeds 8
+
+balance_exploits: $(BUILD)/gcc20/balance_chapters
+	@$(BUILD)/gcc20/balance_chapters --data $(DATA) --routes . --players exploits --seeds 8
+
+balance_streets: $(BUILD)/gcc20/balance_chapters
+	@$(BUILD)/gcc20/balance_chapters --data $(DATA) --routes . --no-fights --streets --seeds 8
 
 play_record: $(BUILD)/gcc20/play_tests
 	@$(BUILD)/gcc20/play_tests --data $(DATA) --record $(PLAY_RECORD) --probe-out $(PLAY_PROBE) first_record
