@@ -1,0 +1,79 @@
+{
+  "about": "The parts fits of PC round 1 (2026-12-02). The specs in pipeline/cozykit/profiles/parts keep the values as written (the PC's values broke pipeline/tests/test_parts.py), so these are the frames and params the committed parts were cut with, read from their sidecars; re-cut with: python -m cozykit.parts split <fitted GLB> <kind> --front F --up U --param k=v ...",
+  "creatures": {
+    "moth": {
+      "source": "pk_enemy_moth.glb",
+      "front_in_file": "+y",
+      "up_in_file": "-z",
+      "scale": 0.761905,
+      "params": {
+        "body_pivot_y": 0.5,
+        "wing_pivot_x": 0.55,
+        "wing_pivot_y": 0.6,
+        "wing_root": 0.08
+      }
+    },
+    "crow": {
+      "source": "pk_enemy_crow.glb",
+      "front_in_file": "+x",
+      "up_in_file": "+y",
+      "scale": 0.983607,
+      "params": {
+        "body_pivot_y": 0.5,
+        "head_half": 0.11,
+        "head_x": 0.8,
+        "neck_y": 0.55,
+        "wing_pivot_x": 0.55,
+        "wing_pivot_y": 0.6,
+        "wing_root": 0.15
+      }
+    },
+    "keeper1": {
+      "source": "pk_boss_warden.glb",
+      "front_in_file": "-z",
+      "up_in_file": "+y",
+      "scale": 1.369811,
+      "params": {
+        "arm_split": 0.12,
+        "bell_max_x": 0,
+        "bell_max_y": 0,
+        "bell_max_z": 0,
+        "bell_min_x": 1,
+        "bell_min_y": 1,
+        "bell_min_z": 1,
+        "cloak_top": 0.42,
+        "halberd_max_x": 0.85,
+        "halberd_max_y": 1,
+        "halberd_max_z": 0.205,
+        "halberd_min_x": 0.62,
+        "halberd_min_y": 0,
+        "halberd_min_z": 0,
+        "head_half": 0.12,
+        "hips_y": 0.46,
+        "middle_x": 0.5,
+        "middle_z": 0.5,
+        "neck_y": 0.8,
+        "shoulder_y": 0.7,
+        "shoulder_z": 0.14,
+        "weapon_split": 0.6
+      }
+    },
+    "beetle": {
+      "source": "pk_enemy_crab.glb",
+      "front_in_file": "-z",
+      "up_in_file": "+y",
+      "cut": false,
+      "why": "its two pincers hang under its face, below the shell's front rim; with the spec's x and z slabs no claw_root_x / claw_inner takes them without a slice of the shell (0.85-0.90 with 0.25-0.40 tried here: a shell slice, or an empty claw). A verifier's scratch copy of beetle.json with a y band on the claw regions (0.25 <= y <= 0.5), claw_root_x about 0.80 and claw_inner about 0.15 gave two whole pincers (1208 and 1205 triangles) and no shell triangle in them (.render-scratch/round1/verify2/s5_12/beetle_band_25_50.jpg on the PC); not in the repo. Round 1 first cut it with front +z (its tail); that cut was withdrawn and never pushed.",
+      "suggested": {
+        "front_in_file": "-z",
+        "up_in_file": "+y",
+        "claw_band_y": [
+          0.25,
+          0.5
+        ],
+        "claw_root_x": 0.8,
+        "claw_inner": 0.15
+      }
+    }
+  }
+}
