@@ -325,7 +325,7 @@ void read_teach(const Value& arr, std::vector<PlayTeach>& out, Diag& diag) {
 
 // echo: a button may say "echo": true (the content pass's request: Kyoto's gong, pressed by her echo); null: no such key
 void read_boxes(const Value& arr, std::string_view what, std::vector<std::string>& ids, std::vector<st::Box2>& boxes, Diag& diag,
-                std::vector<bool>* echo = nullptr) {
+                std::vector<bool>* echo) {
     if (!arr.is_array()) {
         diag.error(arr, st::cat({what, " must be an array"}));
         return;
@@ -695,7 +695,7 @@ void read_probe_play(const st::json::Value& root, st::Collision& collision, st::
             if (const Value* v = f.opt("plates")) {
                 std::vector<std::string> ids;
                 std::vector<st::Box2> boxes;
-                play_detail::read_boxes(*v, "combat.plates[]", ids, boxes, diag);
+                play_detail::read_boxes(*v, "combat.plates[]", ids, boxes, diag, nullptr);
                 for (std::size_t i = 0; i < ids.size(); ++i) {
                     st::LokumPlate p;
                     p.id = ids[i];

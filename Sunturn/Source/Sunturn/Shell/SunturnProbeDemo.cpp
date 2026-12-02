@@ -1436,17 +1436,18 @@ void FSunturnProbe::LoadFeelLab(const st::json::Value* Root, FSunturnDiagnostics
 	bDemo = true;
 	bFeelLab = true;
 
-	// The repair after the integration's review (findings 3, 9, 11): a test rig (probe "test_rig": true, the combat test
-	// chapter) writes nothing to the owner's progress file, and nor does the rest of the session; a chapter changing hands
-	// first saves a gear change still waiting; the gear is read beside the progress, before anything can write the file.
+	// The repair after the integration's review (findings 3, 9, 11): a chapter changing hands first saves a gear change
+	// still waiting (the chapter it leaves is the owner's: before a test rig can stop the writes); a test rig (probe
+	// "test_rig": true, the combat test chapter) writes nothing to the owner's progress file, and nor does the rest of the
+	// session; the gear is read beside the progress, before anything can write the file.
+	if (bFirst)
+	{
+		FlushFeelGear();
+	}
 	if (SunturnFiles::GetBool(Root, "test_rig", false) && !bFeelTestRig)
 	{
 		bFeelTestRig = true;
 		Diag.Info(TEXT("progress: a test rig (\"test_rig\": true) - nothing is written to Saved/SunturnProgress.json in this session"));
-	}
-	if (bFirst)
-	{
-		FlushFeelGear();
 	}
 	// Chapter metadata (5 countries: I Saatli, II Kapadokya, III Kyoto, IV Prag, V Kuzey)
 	if (!bProgressLoaded)
@@ -2613,7 +2614,6 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	// dark gold, region_looks.json): drawn over the street's sky as computed above, eased by the lab over 0.6 s at the door
 	// (no sun, no sky, no moon key, a warm dark haze and grade: her own light and the lamps' carry the scene); the street's
 	// backdrop cards hidden while she is inside (the camera cuts at the door) ----
-	Out.HiddenStaticAssets.Reset();
 	const stdemo::LabLook* RegionLook = stdemo::find_region_look(FeelRegionLooks, FeelLab.region_look());
 	const float RegionWeight = (RegionLook != nullptr) ? FeelLab.region_look_weight() : 0.0f;
 	if (RegionWeight > 0.0f)
@@ -2625,7 +2625,15 @@ void FSunturnProbe::DrawFeelLab(FSunturnFrame& Out)
 	}
 	if (RegionLook != nullptr && FeelLab.region_look_on() && RegionLook->has_cards && !RegionLook->cards)
 	{
-		Out.HiddenStaticAssets = FeelCardAssets;
+		// copied at the door, not every frame: the list is the chapter's own, changed only with the chapter (left from the street)
+		if (Out.HiddenStaticAssets.Num() != FeelCardAssets.Num())
+		{
+			Out.HiddenStaticAssets = FeelCardAssets;
+		}
+	}
+	else
+	{
+		Out.HiddenStaticAssets.Reset();
 	}
 
 	// ---- camera (Multi-Plane Studio-Ghibli Lens DOF + smooth dolly into parted Zaman Dikisi memory rooms!) ----

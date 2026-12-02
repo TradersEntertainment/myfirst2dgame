@@ -1944,7 +1944,8 @@ std::string frame_json(const FeelLab& lab, std::int32_t at) {
     j += "], \"view\": {\"culled\": " + st::fmt_int(v.culled) + ", \"dropped\": " + st::fmt_int(v.dropped) + ", \"parts\": [";
     for (std::int32_t i = 0; i < v.part_count; ++i) {
         const stdemo::PlayPart& p = v.parts[static_cast<std::size_t>(i)];
-        j += std::string(i > 0 ? ", " : "") + "{\"id\": " + st::fmt_int(p.id) + ", \"asset\": " + quoted(p.asset) + ", \"role\": " +
+        j += std::string(i > 0 ? ", " : "") + "{\"id\": " + st::fmt_int(p.id) + ", \"asset\": " + quoted(p.asset) +
+             (p.standin.empty() ? std::string() : ", \"standin\": " + quoted(p.standin)) + ", \"role\": " +
              quoted(stdemo::play_part_role_name(p.role)) + ", \"pos\": " + v3(p.pos) + ", \"rot\": [" + num(p.rot[0]) + ", " + num(p.rot[1]) + ", " +
              num(p.rot[2]) + ", " + num(p.rot[3]) + "], \"scale\": " + v3(p.scale) + ", \"fade\": " + num(p.fade) + ", \"flash\": " + num(p.flash) +
              ", \"tint\": [" + num(p.tint_r) + ", " + num(p.tint_g) + ", " + num(p.tint_b) + ", " + num(p.tint) + "]}";

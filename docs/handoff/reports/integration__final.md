@@ -154,3 +154,132 @@ Against the base `b9d5611` (the director's commits `16669c5` and `6cce720` hold 
 - changed `pipeline/tests/fake_unreal/unreal.py`
 - changed `pipeline/tests/test_setup.py`
 - added `tools/manifest_guard.py`
+
+---
+
+## 7. Repair after review (the repair engineer, 2026-12-02)
+
+**Sahip için (Türkçe, önce bunu okuyun):**
+1. Gözden geçirmenin bulduğu her şey onarıldı. En önemlileri: fotoğraf anahtarları artık ilk virgülden sonrasını
+   kaybetmiyor; kayıt oynatmalar ve başlık ekranını atlayan test başlangıçları kayıt dosyanızdaki donanımınızı
+   (kıvılcımlar, seviyeler, tılsımlar) artık silmiyor: bir kayıt oynatması dosyanıza hiç dokunmuyor, deneme bölümü de.
+2. Anı zindanının artık kendi ışığı var: kapıdan girince 0,6 saniyede güneş, gök ve sokağın resimleri kayboluyor, koyu
+   altın bir pus kalıyor; ışığı Lale'nin feneri ve lambalar taşıyor. Sayılar ilk tahmin: PC turunun fotoğrafına göre tek
+   bir dosyadan (`region_looks.json`) ayarlanacak.
+3. İçerik ekibinin üç isteği de yapıldı (yankının vurduğu gong, yardım şeridinde çakılma ve yankı satırları, nişler ve
+   çatlak zeminlerin çizilmesi). Hiçbiri henüz Unreal'da derlenmedi; Linux'taki bütün sınamalar yeşil.
+
+Working copy `/home/user/wt/repair` (base `d4c278f`; the director's `3f14c26` holds the work up to the second restart).
+The review was adversarial and Unreal-side, on engineer C's final state; every finding above a nit is repaired, the nits
+too. Nothing here was compiled by Unreal: the mock compile and its self-test are the shell's proof (section 7.4).
+
+### 7.1 The findings
+
+| # | finding | what was done |
+|---|---|---|
+| 1 | BLOCKER: `-SunturnReplayStills` and `-SunturnMacroHandPose` lost everything after the first comma (`FParse::Value`'s default `bShouldStopOnSeparator = true`) | both pass `false` as the fourth argument, as `ReadTriple` does (`SunturnDirector.cpp`). A new `uht_lint` check **comma-list**: an `FParse::Value` whose value the same block splits on `TEXT(",")` must pass `false`; two self-test cases drop it from each switch and are caught. The brief quotes both values too (`-SunturnReplayStills="..."`, the proved `-ExecCmds="..."` pattern: the engine keeps a quoted value whole) and asks the helper to check the log's lines per still |
+| 2 | BLOCKER: the brief replayed the four lab records, the B keys run and the B grip fallback on `probe_feel`, which `FeelReplay::begin` refuses (chapter I's 101 segments against the default strip's 55) | the brief's section 4 table, the keys run and the grip fallback name `-SunturnProbeFile=probe_lab` (as `phase1__final.md` section 6); the comment in `SunturnDirectorDemo.cpp` that still named `probe_feel` names `probe_lab` |
+| 3 | MAJOR: the gear erased from `Saved/SunturnProgress.json` (a start that skips the title wrote the file in `LoadFeelLab`'s first block before the gear was read; a replay wrote it before `LoadDemoReplay`) | (a) the director tells the probe a replay was asked for **before** the first `Probe.Load` (`SetReplayRequested`): a replay run neither reads nor writes the progress file, and writes no session record; (b) the gear is read beside the progress, before anything can write (`LoadFeelGearOnce`, called in `LoadFeelLab` right after `LoadFeelProgress`); (c) a progress write before the gear was read keeps the file's own `"gear"` (`st::gear_progress_keep`, Core, tested); (d) every write goes through one gate (`CanWriteFeelProgress`) and is logged in non-shipping builds (`progress written: <path> (<why>; gear written / kept as the file had it)`). Tests: `test_gear.cpp gear_8_4_a_write_without_the_gear_keeps_it` (a new core test: the gear kept as it was, the new text's members winning, five texts left as they are, a later gear write replacing it); a `uht_lint` check **progress-order** (in `ASunturnDirector::BeginPlay` the replay is told before `Probe.Load`; in `FSunturnProbe::LoadFeelLab` the gear is read before `RememberPlayedChapter`) with two self-test cases (the call moved after the load; the gear's read dropped), both caught |
+| 4 | MAJOR: `use_enemies.py --check` stopped `Paketle.bat oyna` for a creature not cut yet, which the brief allows | a creature none of whose parts is split is a Turkish `UYARI` line per part and a summary, exit 0; exit 2 stays for a part that was split but is not in the manifest, not under `Gen/Foes`, not on disk, and for a creature split only in part. `test_setup.py`: three tests in place of one (117 in all); `Paketle.bat`'s comment and the brief say so |
+| 5 | MAJOR: the memory dungeon drawn under the street's sun, sky, fog, grade and cards | the lab eases her region's own look (an integer step timer, 72 steps = 0.6 s each way at the door, snapped at a start, held in a hit-stop: `FeelLab::region_look`, `region_look_weight`, `region_look_on`; presentation only, no digest moves). The data: `Content/Sunturn/Data/region_looks.json` (new; one place for every dungeon), its "memory" look read with the probe look's own reader and ranges (`stdemo::read_region_looks`; `LabLook` gains `sun`, `sky_luminance`, `cards`). The shell (`DrawFeelLab`) draws it over the street's finished sky, eased (`stdemo::blend_lab_sky`: numbers in a straight line, the sun's direction switched at the half so the rig's twilight floor never lights up mid-way): no sun (its lux and disc 0, set 21 degrees under the horizon), no sky (the atmosphere's luminance factor 0), no moon key, a dark gold haze and sky light, a warmer harder grade, the exposure lower; the street's backdrop cards hidden while she is inside (the frame's new `HiddenStaticAssets`, the scenery's `SetStaticAssetsHidden` through the verified `SetVisibility`, logged); the street's sound beds fade out with the street's look. Her light, the lamps' and the fight's lights carry the scene. No new engine name. Tests: `test_combat_lab.cpp region_look` (16 checks: the file, the reader's refusals and clamps, the look applied and eased, the door's ease over the dungeon record replayed byte for byte). **Left for the PC:** every number of the look (first guesses from the design's words); whether a black sky leaves the sky light any ambience (the haze and Lumen's bounce may be all); the exposure's adaptation to a dark room |
+| 6 | MINOR: the saves backed up only in section 8 | section 0 now copies his saves (and their SHA-256) before any start; section 8 puts them back and compares |
+| 7 | MINOR: `-unattended` in the setup line against "never `-unattended`" | the proved setup line is kept; the rule now says it is about the game's starts (`-game`), not the setup's `-run=pythonscript` |
+| 8 | MINOR: plain `python` in the brief | the engine's `python.exe` (as `Paketle.bat` finds it; `py -3` if missing), full paths, for the guard and the three packaging checks |
+| 9 | MINOR: the gear saved at every spark, synchronously, retried every frame after a failure | the shell's copy of the gear follows the lab's every frame (a chapter switch carries it), the save at most every 2 s, at once at a lamp (`Checkpoint`), a forge action, the bell, a charm and a keeper beaten; the chapter's end writes it with the chapters' progress (`SaveFeelProgress`), a quit saves a change still waiting (`FlushFeelSession`), and so does a chapter switch (first thing in `LoadFeelLab`, before a test rig could stop the writes); a failed write waits 5 s, doubling to 60 s |
+| 10 | MINOR: a new dynamic material instance at every stand-in tint change | `ApplyTint` reuses the slot's own instance once the tint material's instances are on the component (`CreateDynamicMaterialInstance(Slot)` without a source returns it, as `ApplyPartLook` already does); only the first tint makes them (`PropTintInstances`) |
+| 11 | MINOR: the combat test chapter wrote the owner's chapter I progress | `probe_combat_lab.json` says `"test_rig": true` (its generator writes it); the shell reads it at the top of `LoadFeelLab` (after the chapter it leaves has saved a gear change still waiting) and then writes no progress and no gear for the rest of the session (logged once); `combat_lab_tests probe_reads` checks the rig says so and no chapter of the game does |
+| 12 | MINOR: two still questions did not match their steps | 7412 asks no help-strip question (none is due there: measured, 0 lines; the look is whole long before it, the dungeon entered at step 3978); 1302's question is about the sliding shell (measured: Lokum sliding at x 25, the beetle he flipped at 22.6), the plate is 3140's (`verify_lokum_plate` as an extra still) |
+| 13 | NITS | `CombatShadow`, `CombatBrass`, `FeelCombatBellCycle`, `bFeelCombatMeshesKnown` removed; one `FString` per asset id the view emits, made once (`CombatAssetName`, cleared at each placement); the progress file's `.tmp` is read when the main file is missing (`ReadFeelProgressText`, `LoadFeelProgress`) |
+| 14 | the director's: `gate.sh --head` left out the audio catalogue, so `retired-sound` passed silently and its self-test case was missed | `gate.sh` extracts `Sunturn/SourceAssets/audio/audio_manifest.json` with a second `git archive`; `uht_lint` reports a missing or empty catalogue as an ERROR, never a silent pass, and a new self-test case (`audio-catalogue-missing`: the lint against a tree without the catalogue) proves it red. Proved the gate's way too: a copy without the sounds, the catalogue alone kept, its self-test (section 7.4) |
+
+### 7.2 The content pass's three requests (portable, tested)
+- **An echo-struck button** (`combat.buttons[].echo: true`): read into `PlayChapter::echo_buttons`, never Lokum's world (his
+  shell cannot press it); her echo (Yanki Kesmesi, the combo's finisher) overlapping its box presses it for good; a door or
+  bridge names it as any button; `report().echo_struck` gives the shell a sound (a low bell) and a log line. Folded into the
+  chapter's hash and the digests only where present: every older probe keeps its hash. Kyoto's gate by ability is
+  unchanged (the builder's one line to change). Test `test_play.cpp echo_button` (12 checks: the finisher strikes the gong
+  and the door opens and stays open, no echo without the ability, Lokum's shell slid through the box never presses it while
+  the same box as his button is pressed, the hash tells the two apart, `"echo"` refused on a plate and when not a flag).
+- **The help strip's slam and echo**: `PlayVerb::Slam` and `Echo` (appended), the teach rows' keys `"slam"` and `"echo"`,
+  their lines `S + Boşluk (havada)  güneş çakılması · sun slam` and `Sol tık x3  yankı kesmesi · echo cut` (the request's
+  `×3` is outside the owner's glyph rule: an `x`), shown only while she owns the ability, learned after two uses. Test
+  `help_abilities` (9 checks).
+- **Niches and cracked floors drawn**: a niche's breakable as a crate is (`pk_prop_niche`, fitted to its box, flashing,
+  gone when broken), a cracked floor's slab while it stands (`pk_prop_cracked_slab`); a breakable may name its own piece
+  (`"asset"`, presentation only, never hashed; `BreakableSpawn::asset` in Core), then drawn in its place with the kind's
+  stand-in box (`PlayPart::standin`). Stand-in boxes for both (`play_part_box`, `draw_play.py`); the shell lists them among
+  its combat meshes. Test `view_niches_and_floors` (8 checks).
+
+### 7.3 What is left or weak (the repair)
+- **Nothing of the shell has run in Unreal.** The list switches rest on the engine's documented reader (`Misc/Parse.h`:
+  `bShouldStopOnSeparator`) and the mock compile; the brief checks their log lines.
+- The memory look's numbers are first guesses. Whether a black sky (the atmosphere's luminance factor 0) leaves the sky
+  light any ambience, and how the exposure adapts in a dark room, only the PC round can see (`verify_memory_dungeon`
+  asks; one file, `region_looks.json`, takes the answer). The dungeon has no sound bed of its own: the street's fade out
+  and nothing comes in (`GAP_PLAN.md`).
+- The gong (the echo button) and Lokum's buttons are not drawn by the view; Kyoto's gate is still a door by ability until
+  the builder names the gong (`GAP_PLAN.md`).
+- The niche and the slab are grey boxes until generated pieces exist (`GAP_PLAN.md`); a data-named piece is fitted to its
+  kind's box (its mesh is assumed made at that size, as the crate's is).
+- The pause screen's list does not show the abilities she owns (`GAP_PLAN.md`).
+- `uht_lint`'s two new checks guard the places of these findings (an `FParse::Value` whose block splits its value on
+  commas; two named call orders), not every possible future form of the same mistake.
+
+### 7.4 Checks (2026-12-02; `nice -n 10`, at most 2 jobs, in the background one after another, builds in my scratch folder)
+| check | result |
+|---|---|
+| `make -C native test` (gcc17, gcc20, clang17, clang20, asan, libcxx) | **all 6 configurations passed**: 562 tests each, 0 failed; the 50 core headers compile on their own; `lint_core.py` 96 files, 0 findings |
+| `make -C native combat-test` | 149 tests, 0 failed |
+| `make -C native/demo test JOBS=2` (gcc17, gcc20, clang17, clang20, asan) | **all configurations passed**; each: core 30 tests / 525 checks, replay 7 / 275, rumble page 14 tests, feel lab 55 / 1010, phase B 25 / 278, body 8 / 135, wear 6 / 86, play 24 / 221 (`echo_button`, `help_abilities`, `view_niches_and_floors` new), combat lab 13 / 125 (`region_look` new, `probe_reads` with the test rig), 0 failures; the level tools 72 tests OK (1 skipped) |
+| `bash native/mock_compile.sh` (the whole shell against the stubs from the facts) | 26 files, every mode PASS; `uht_lint` 0 errors, 11 warnings (the base's; none new). After it, three small shell edits (the gear's chapter-end moment, the flush before the rig's check, the hidden cards copied at the door): @@MOCK2@@ |
+| `bash native/mock_compile.sh --selftest` | @@SELFTEST@@ |
+| item 14, the gate's way: a copy of the tree without `Sunturn/SourceAssets/audio` but its `audio_manifest.json` (Source, Config, the project file, `native`, `tools`, the facts), its `native/mock_compile.sh --selftest` | @@GATE@@ |
+| `/opt/sunturn/venv/bin/python pipeline/tests/test_setup.py` | 117 tests OK |
+| `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
+| `st_sim --check-data` (the gate's data check: the new `region_looks.json` among the files) | @@SIM@@ |
+
+**No digest changed; nothing was re-pinned.** Every record replays byte for byte to its pinned digest in every
+configuration: the four lab records (A `d7c27cca8c3a693b`, B `49e19c47460284cd`, goal `3b3a1a6e86e4e6de`, showpiece
+`a497135f402f0e0f`; with her measures and the breath style on and off too), the first combat record (`c43c834bfb2b6dff`),
+the six combat lab records (foes `12b9f61ab39320b8`, keeper `edfb2726b63c6292`, Lokum `3843236d0bfed623`, forge
+`ec66d89d7fe848a7`, death `53ecae4ea9175513`, dungeon `28f46c662a41fde6`) and chapters I - III (`6b356f0139d8d0dc`,
+`3e63f0578093cfd9`, `9f9510c9dfcfcf56`). The echo buttons fold into a chapter's hash and digests only where a chapter has
+one (none does yet), the region look is presentation, the breakable's `"asset"` is never hashed, and `"test_rig"` is read
+by the shell only.
+
+### 7.5 Files changed or added (against the base `d4c278f`; the director's `3f14c26` holds most of it; I ran no git command that changes anything)
+- added `Sunturn/Content/Sunturn/Data/region_looks.json`
+- changed `Sunturn/Content/Sunturn/Data/probe_combat_lab.json`
+- changed `Sunturn/Paketle.bat`
+- changed `Sunturn/Source/Sunturn/Core/st_combat.cpp`
+- changed `Sunturn/Source/Sunturn/Core/st_foes.h`
+- changed `Sunturn/Source/Sunturn/Core/st_gear.cpp`
+- changed `Sunturn/Source/Sunturn/Core/st_gear.h`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_feel_lab.h`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play.h`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play_view.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/Demo/st_play_view.h`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnDirector.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnDirectorDemo.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnFrame.h`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnProbe.h`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnProbeCombat.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnProbeDemo.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnScenery.cpp`
+- changed `Sunturn/Source/Sunturn/Shell/SunturnScenery.h`
+- changed `Sunturn/SourceAssets/meshes/tripo_enemies/_tools/use_enemies.py`
+- changed `docs/handoff/briefs/rework_pc_round1.md`
+- changed `docs/handoff/reports/integration__PROGRESS.md`
+- changed `docs/handoff/reports/integration__final.md`
+- changed `docs/quality/GAP_PLAN.md`
+- changed `native/demo/draw_play.py`
+- changed `native/demo/make_probe_combat_lab.py`
+- changed `native/demo/test_combat_lab.cpp`
+- changed `native/demo/test_play.cpp`
+- changed `native/tests/test_gear.cpp`
+- changed `native/ue_stubs/selftest.sh`
+- changed `native/ue_stubs/uht_lint.py`
+- changed `pipeline/tests/test_setup.py`
+- changed `tools/ci/gate.sh`

@@ -775,8 +775,9 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 	}
 
 	// ---- 6. what she owns: the shell's copy follows the lab's at once (a chapter switch carries it); the save (never in a
-	// replay run or after a test rig) at most every 2 s, at once at a lamp, the forge, the bell, a charm, a keeper beaten and
-	// the chapter's end; after a failed write it waits (the repair after the integration's review, finding 9) ----
+	// replay run or after a test rig) at most every 2 s, at once at a lamp, the forge, the bell, a charm and a keeper beaten
+	// (the chapter's end writes it with the chapters' progress: UpdateFeelLab's SaveFeelProgress, right after this call);
+	// after a failed write it waits (the repair after the integration's review, finding 9) ----
 	if (bLive && !bReplayStarted && !bReplayLoaded)
 	{
 		const st::Gear& Now = Play.gear();
@@ -789,7 +790,7 @@ void FSunturnProbe::UpdateFeelCombat(bool bLive)
 		if (FeelGearDigest != FeelGearSavedDigest && CanWriteFeelProgress() && TimeSeconds >= FeelGearRetryAt)
 		{
 			bool bMoment = R.bell_rung >= 0 || R.charm_found >= 0 || R.forge_action == st::ForgeAction::Bought ||
-				R.forge_action == st::ForgeAction::Wore || R.forge_action == st::ForgeAction::TookOff || IsFeelChapterDone();
+				R.forge_action == st::ForgeAction::Wore || R.forge_action == st::ForgeAction::TookOff;
 			for (int32 I = 0; I < Events.count && !bMoment; ++I)
 			{
 				const st::CombatEventKind Kind = Events.items[static_cast<std::size_t>(I)].kind;

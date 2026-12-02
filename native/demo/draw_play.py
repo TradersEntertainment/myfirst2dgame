@@ -59,6 +59,9 @@ BOXES = {
     'pk_prop_arena_gate': ((-0.60, 0.60), (0.0, 4.50), (-0.125, 0.125)),
     'pk_prop_ground_lamp': ((-0.17, 0.17), (0.0, 0.79), (-0.17, 0.17)),
     'pk_prop_crate': ((-0.385, 0.385), (0.0, 0.76), (-0.385, 0.385)),
+    # the repair after the integration's review: a niche's breakable and a cracked floor's slab (st_play_view.cpp)
+    'pk_prop_niche': ((-0.50, 0.50), (0.0, 1.20), (-0.30, 0.30)),
+    'pk_prop_cracked_slab': ((-1.00, 1.00), (0.0, 0.30), (-1.00, 1.00)),
     'pk_prop_weight_plate': ((-0.60, 0.60), (0.0, 0.08), (-0.60, 0.60)),
     'pk_prop_plate_door': ((-0.155, 0.155), (0.0, 2.99), (-0.62, 0.62)),
     'pk_prop_pogo_bulb': ((-0.11, 0.11), (-1.43, 0.0), (-0.10, 0.10)),
@@ -213,7 +216,9 @@ def draw_frame(fr, probe, out_path, title):
         a = p['asset']
         if a == 'pk_fx_slash_arc':
             continue
-        box = BOXES.get(a) or (keeper_box(a) if a.startswith('pk_keeper') else ((-0.2, 0.2), (-0.2, 0.2), (-0.2, 0.2)))
+        # a piece named by the chapter's data stands in as its kind's prop (the dump's "standin")
+        box = BOXES.get(a) or BOXES.get(p.get('standin', '')) or (keeper_box(a) if a.startswith('pk_keeper') else
+                                                                ((-0.2, 0.2), (-0.2, 0.2), (-0.2, 0.2)))
         s = p['scale']
         pts = []
         for xi in box[0]:

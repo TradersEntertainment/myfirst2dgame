@@ -1,9 +1,9 @@
 # PC round 1 of the rework: the fights, the forge, Lokum's tasks and the memory dungeon in the engine
 
 From integration engineer C for the creative director, 2026-12-02; repaired after its Unreal review the same day (the
-review's findings: `docs/handoff/reports/integration__final.md`, "Repair after review"). For the helper session on the owner's PC (Windows 11,
-UE 5.8.4). Report to `docs/handoff/pc_runs/<date>/rework_round1/REPORT.md`, every still beside it; **three plain Turkish
-lines for the owner first**. Push only on the owner's word. Previous round: the rework's phase 1
+review's findings: `docs/handoff/reports/integration__final.md`, "Repair after review"). For the helper session on the
+owner's PC (Windows 11, UE 5.8.4). Report to `docs/handoff/pc_runs/<date>/rework_round1/REPORT.md`, every still beside
+it; **three plain Turkish lines for the owner first**. Push only on the owner's word. Previous round: the rework's phase 1
 (`docs/handoff/briefs/rework_pc_round_phase1.md`; its helper's notes of 2 December are folded in here: section 2).
 
 **Nothing of this build has run in the engine.** Linux: the lab's suite in five configurations, the mock compile and

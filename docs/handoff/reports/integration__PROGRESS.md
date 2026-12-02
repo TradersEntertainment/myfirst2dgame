@@ -721,3 +721,88 @@ malzemesini değiştirmiyor; PC turu yalnızca yeni parçaları içe aktarıyor 
 - The help strip, the forge's page and the HUD were laid out on the virtual 1920 x 1080 canvas by numbers, never seen.
 - Sounds: every combat cue borrows a kept sound; steps, landings, the crow, a bell's theme, a crate, the keeper's
   toll and the music have none of their own (`GAP_PLAN.md`).
+
+---
+
+## The repair after the review (the repair engineer)
+
+Owns: the review's findings 1 - 13 on engineer C's final state, the director's item 14 (the gate's audio catalogue), the
+content pass's three requests for the portable side, the PC brief's updates, `integration__final.md` section 7 and this
+section. Working copy `/home/user/wt/repair` (base `d4c278f`: phase 1, the gameplay core, integration A, B and C, chapters
+I - III rebuilt).
+
+**Sahip için (Türkçe):** Gözden geçirmenin bulgularının hepsi onarıldı; kayıt oynatmalar ve test başlangıçları artık
+kayıt dosyanızdaki donanımı silmiyor, deneme bölümü dosyanıza hiç yazmıyor, anı zindanının kendi koyu altın ışığı var,
+içerik ekibinin üç isteği yapıldı. Hiçbiri henüz Unreal'da derlenmedi; Linux'taki sınamalar yeşil.
+
+### Plan (2026-12-02, morning)
+1. Item 14 first (the director's): the gate's extract gets the audio catalogue; `uht_lint` never passes silently without it.
+2. The shell's blockers and majors: the list switches (finding 1) with a lint check and self-test cases; the progress
+   file's writes (finding 3) through one gate, the gear read before any write, a portable keep of the file's gear, a lint
+   order check and its cases; the memory dungeon's look (finding 5) as portable data and an eased weight, the shell drawing
+   it with the patterns it has.
+3. The minors and nits in the shell and the scenery; `use_enemies.py` (finding 4) with its tests.
+4. The content pass's three requests in `st_play` / `st_play_view` (and the breakable's `"asset"` in Core), tested.
+5. The brief, the reports, the checks.
+
+### Log
+- **Item 14:** `tools/ci/gate.sh` adds the catalogue to its extract (a second `git archive` of that one path);
+  `uht_lint.check_sounds` reports a catalogue it cannot read, or one without `"sounds"`, as an ERROR; a self-test case
+  `audio-catalogue-missing` (after the shell's cases: the lint against a folder without the catalogue must be red).
+- **Finding 1:** the two `FParse::Value` calls pass `false`; `uht_lint` **comma-list** (an `FParse::Value` filling an
+  FString that the rest of its block splits on `TEXT(",")` must pass `false` as its fourth argument); cases
+  `replay-stills-list-stops-at-comma`, `macro-pose-list-stops-at-comma` (checked by hand on copies first: each caught).
+- **Finding 3:** `SetReplayRequested` (the director, before `Probe.Load`), `CanWriteFeelProgress`, `LoadFeelGearOnce` (beside
+  `LoadFeelProgress`; nothing read in a replay run), `ReadFeelProgressText` (the `.tmp` when the file is missing),
+  `WriteFeelProgressText(Text, Why)` with its non-shipping log line; `SaveFeelProgress` keeps the file's gear through
+  `st::gear_progress_keep` (Core) when the gear was not read; `uht_lint` **progress-order** and cases
+  `replay-told-after-the-first-load`, `gear-not-read-before-the-first-write`.
+- **Finding 5:** `LabLook` gains `sun`, `sky_luminance`, `cards` (the probe look's tables: one reader, `read_look_object`,
+  for the street's look and a region's); `read_region_looks`, `find_region_look`, `blend_lab_sky`; `LabSkyFields` gains the
+  sun and the sky's luminance; the lab's `step_region_look` (72 integer steps each way, snapped at a start, held in a
+  hit-stop); `Content/Sunturn/Data/region_looks.json`; the shell's `SkyFieldsOf` / `SetSkyFields` (the street look's copy
+  code moved into them), the blend after the street's sky is finished, the cards hidden by asset (`HiddenStaticAssets`,
+  `USunturnScenery::SetStaticAssetsHidden`), the street's beds faded.
+- **Findings 9 - 13, 11:** the gear's save throttled and flushed (a quit, a chapter switch), the retry's back-off; the tint
+  instances reused (`PropTintInstances`); `"test_rig": true` in `make_probe_combat_lab.py` and honoured for the session;
+  the unused members gone; the asset-name cache.
+- **Finding 4:** `use_enemies.py` warns for a creature not split (exit 0), errs for a split part out of place or a creature
+  split in part (exit 2); `test_setup.py` 115 -> 117.
+- **The content pass's requests:** echo buttons (`PlayChapter::echo_buttons`, pressed by her echo after `step_combat`,
+  `report().echo_struck`, hashed and digested only where present); `PlayVerb::Slam`, `Echo`; the view's breakables
+  (niche, cracked floor, `"asset"` with `PlayPart::standin`).
+- **01:40 UTC:** the container restarted mid-work; the director committed the copy as `3f14c26`; every file was whole
+  (checked against that commit) and the scratch folder survived. Continued: `native/lint_core.py` on `Shell/Demo` flagged
+  a default argument on a continuation line as a file-scope object (`read_boxes`): the default dropped, the call passes
+  `nullptr`.
+- **The checks** (below), run one after another in the background, 2 jobs, `nice -n 10`.
+- **While they ran,** a last read of the gear's save found three small things in the shell, fixed before the self-test
+  copied the tree (its baseline compiled them, every mode, and the lint): the chapter's end was a lasting state among the
+  save's moments, so after it every gear change saved at once (now the end's own `SaveFeelProgress` writes the gear, and the
+  2 s rule holds after it); a chapter switch to the test rig marked the rig before the chapter it left could save a gear
+  change still waiting (the flush now comes first); the hidden cards' list was copied into the frame every frame inside
+  the dungeon (now once, at the door).
+
+### The checks (2026-12-02)
+| check | result |
+|---|---|
+| `make -C native test` (six configurations) | all passed: 562 tests each, 0 failed; headers on their own; lint 96 files, 0 findings |
+| `make -C native combat-test` | 149 tests, 0 failed |
+| `make -C native/demo test JOBS=2` (five configurations) | all passed (play 24 / 221, combat lab 13 / 125 with the new tests); every record at its digest, none re-pinned |
+| `bash native/mock_compile.sh` | 26 files PASS in every mode; `uht_lint` 0 errors, 11 warnings (the base's) |
+| `bash native/mock_compile.sh --selftest` | @@SELFTEST@@ |
+| item 14, the gate's way (a copy without the sounds, the catalogue kept) | @@GATE@@ |
+| `pipeline/tests/test_setup.py` | 117 tests OK |
+| `native/lint_core.py` (Core; `Shell/Demo`) | 96 files, 0 findings; 21 files, 0 findings |
+| `st_sim --check-data` | @@SIM@@ |
+
+### What is left or weak (the repair)
+- **Nothing of the shell has run in Unreal.** The memory look's numbers are first guesses; whether a black sky leaves the
+  sky light any ambience is the PC round's to see (the brief's `verify_memory_dungeon` asks). The dungeon has no sound
+  bed of its own yet (`GAP_PLAN.md`).
+- `uht_lint`'s two new checks guard the places of findings 1 and 3, not every future form of the same mistake.
+- The gong (the echo button) and Lokum's buttons are not drawn by the view; Kyoto's gate is still a door by ability until
+  the builder names the gong (`GAP_PLAN.md`).
+- The niche and the slab are grey boxes until generated pieces exist (`GAP_PLAN.md`); a data-named piece is fitted to its
+  kind's box (its mesh is assumed to be made at that size, as the crate's is).
+- The pause screen's list does not show the abilities she owns (`GAP_PLAN.md`).

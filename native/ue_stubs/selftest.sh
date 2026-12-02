@@ -52,7 +52,7 @@ mkdir -p "$WORK"
 # every other member fails (an argument too many or too few, a result of the wrong type or constness, a header left out).
 # The integration's shell (engineer C, 2026-12-01): two lint cases for the rework's rulings 32 and 36 (retired-sound-wired:
 # a retired sound wired again; player-glyph-outside-the-rule: a glyph outside the owner's rule in the player's text).
-# The repair after the integration's review (2026-12-02): comma-list (findings 1: -SunturnReplayStills and
+# The repair after the integration's review (2026-12-02): comma-list (finding 1: -SunturnReplayStills and
 # -SunturnMacroHandPose are comma lists; FParse::Value without its fourth argument false ends the value at the first comma)
 # and progress-order (finding 3: the director tells the probe a replay was asked for before the first load, and the lab's
 # load reads the gear before it can remember the chapter played; moved after the load, or dropped, each is caught).
@@ -291,6 +291,30 @@ PYEOF
 	fi
 else
 	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "SKIPPED" "commit $EV_COMMIT is not available here (no git history): not counted"
+fi
+
+# One more case on the lint's own input (the repair after the integration's review, item 14): with the audio catalogue
+# missing (tools/ci/gate.sh --head once extracted the commit without it) retired-sound must turn red, never pass silently.
+# The lint reads the real sources against a folder that has everything it reads but the catalogue.
+name="audio-catalogue-missing"
+file="Sunturn/SourceAssets/audio"
+TOTAL=$((TOTAL + 1))
+dir="$WORK/$name"
+mkdir -p "$dir/repo/docs" "$dir/repo/Sunturn"
+cp "$REPO/docs/ue_api_facts.json" "$dir/repo/docs/"
+cp -r "$REPO/Sunturn/Config" "$REPO/Sunturn/Sunturn.uproject" "$dir/repo/Sunturn/"
+"$PY" "$HERE/uht_lint.py" --src "$SRC" --repo "$dir/repo" --no-compile >"$dir/out.txt" 2>&1
+rc=$?
+want='ERROR \[retired-sound\].*the audio catalogue could not be read'
+hit="$(grep -E -m1 -- "$want" "$dir/out.txt" | cut -c1-110)"
+basehit="$(grep -E -m1 -- "$want" "$BASE/lint.txt" 2>/dev/null | cut -c1-110)"
+if [ -n "$basehit" ]; then
+	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "VACUOUS" "already in the unmodified run: $basehit"
+elif [ $rc -ne 0 ] && [ -n "$hit" ]; then
+	CAUGHT=$((CAUGHT + 1))
+	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "CAUGHT" "$hit"
+else
+	printf '%-46s %-26s %-8s %s\n' "$name" "$file" "MISSED" "rc=$rc; see $dir/out.txt"
 fi
 
 # leave the stub tree generated for the real sources again
