@@ -717,7 +717,9 @@ class Graph:
                         else:
                             x0 = x
                         X, Y, V, D = self.path(s, direction)
-                        if not self._worth(p, x0, y, X, Y):
+                        # stage 2b: near a warm column the column-less path says nothing about the flight (on an open
+                        # floor it meets nothing, so it would be skipped: Hidir's balloon room's shaft)
+                        if not near and not self._worth(p, x0, y, X, Y):
                             continue
                         res, hurts = self.flight(('f', round(x0, 3), round(y, 3), direction, s.key, sk), x0, y, s, direction, i)
                         self._take(a, res, hurts, s.label)

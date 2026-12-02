@@ -102,7 +102,7 @@ DIGEST_LAB_DUNGEON := 28f46c662a41fde6
 # Since integration B's merge (the director, 2026-12-01 23:10): made on chapter I itself (Data/probe_feel.json); the bot plays
 # from the start lamp through the street, the memory dungeon and its bell (Kor Atilmasi), the ember-dash run and the keeper
 # to the summit lamp (15366 steps). probe_chapter1_stage1.json (the chapter without the bell's data) is kept for its read test.
-DIGEST_CHAPTER1 := 6b356f0139d8d0dc
+DIGEST_CHAPTER1 := f0aec0be1b0e640f
 CH1_RECORD := chapter1_record.txt
 CH1_DATA := $(DATA)
 CH1_STEM := probe_feel
@@ -110,8 +110,8 @@ CH1_STEM := probe_feel
 # bot records (make chapter_records) start owning the abilities and the forge levels each chapter assumes (the route's
 # header: II Kor Atilmasi, staff 2, vessel 2; III and Gunes Cakilmasi, staff 3, vessel 3) and play from the start lamp
 # through the memory dungeon and its bell to the summit lamp. Pinned here and in test_chapters.cpp.
-DIGEST_CHAPTER2 := 3e63f0578093cfd9
-DIGEST_CHAPTER3 := 9f9510c9dfcfcf56
+DIGEST_CHAPTER2 := 42db39833827db33
+DIGEST_CHAPTER3 := ac0a40b76fa32f3c
 CH2_RECORD := chapter2_record.txt
 CH3_RECORD := chapter3_record.txt
 # The content pass's stage 2b (2026-12-02): chapters IV (Prag) and V (Kuzey), each from its own plan (content__PROGRESS.md);

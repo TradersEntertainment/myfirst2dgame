@@ -252,17 +252,17 @@
         ],
         "bulbs": [[38.0, 11.0], [39.8, 11.0], [41.6, 11.0]],
         "bulb_note": [39.8, 12.2, "the hanging work lamps (3 bulbs)"],
-        "ground_lamps": [{"id": "dg_lamp_2", "at": [44.8, 10.4]}],
+        "ground_lamps": [{"id": "dg_lamp_2", "at": [45.2, 10.4]}],
         "arena": {
           "role": "guardian",
           "keeper": "muhafiz_saatli",
-          "gates": [45.8, 60.4],
+          "gates": [46.2, 60.6],
           "y": 10.4,
-          "enter": 48.0,
-          "home": 53.6
+          "enter": 48.4,
+          "home": 53.8
         },
         "memory_bell": {
-          "at": [61.8, 10.4],
+          "at": [62.0, 10.4],
           "dy": 1.6,
           "ability": "ember_dash",
           "cores": 1,
@@ -270,7 +270,7 @@
           "reach": 1.5,
           "reach_up": 3.0
         },
-        "exit": [63.8, 10.4],
+        "exit": [64.0, 10.4],
         "foes": [
           {"kind": "beetle", "at": [22.0, 0.0], "patrol": [20.0, 26.0]},
           {"kind": "moth", "at": [14.0, 2.4], "pair": "bench"},
@@ -279,7 +279,7 @@
           {"kind": "moth", "at": [35.0, 11.2]}
         ],
         "niches": [{"at": [61.0, 0.0], "loot": 20, "storey": 1}],
-        "crates": [[11.0, 3, 0.0], [13.6, 4, 1.0], [24.6, 4, 3.6], [35.4, 3, 9.6], [30.6, 4, 0.0]],
+        "crates": [[11.0, 3, 0.0], [13.6, 4, 1.0], [24.6, 4, 3.6], [35.4, 3, 9.6], [30.6, 4, 0.0], [37.6, 3, 0.0]],
         "standins": [
           {
             "x": [0.4, 3.4],
@@ -296,6 +296,38 @@
             "tint": "dungeon_gallery",
             "what": "workshop the wall of shelves",
             "needs": "the wall of shelves full of clocks, each stopped at its own hour (generated)"
+          },
+          {
+            "x": [26.0, 40.0],
+            "y": [0.0, 1.2],
+            "z": [2.0, 3.0],
+            "tint": "dungeon_floor",
+            "what": "workshop the long bench of mended clocks",
+            "needs": "the long bench under the shelves: clocks waiting to be mended, a lamp, a jar of springs (generated)"
+          },
+          {
+            "x": [46.0, 58.0],
+            "y": [0.0, 2.6],
+            "z": [2.4, 3.2],
+            "tint": "dungeon_gallery",
+            "what": "workshop the clock cases under the loft",
+            "needs": "tall clock cases standing in a row under the loft, their doors open (generated)"
+          },
+          {
+            "x": [37.0, 43.8],
+            "y": [0.0, 8.6],
+            "z": [3.0, 3.6],
+            "tint": "dungeon_gallery",
+            "what": "workshop the pendulums under the work lamps",
+            "needs": "the tall clocks' pendulums hanging in a row under the work lamps, still (generated)"
+          },
+          {
+            "x": [44.0, 65.0],
+            "y": [10.4, 14.2],
+            "z": [3.6, 4.2],
+            "tint": "dungeon_gallery",
+            "what": "workshop the loft's shelves",
+            "needs": "the loft's shelves: the clocks he finished, each stopped at its own hour (generated)"
           }
         ],
         "discs": [
@@ -320,11 +352,11 @@
           ["the shelves of clocks", 24.6, 3.6, "", 1],
           ["up the great movement", 31.6, 8.8, "gear", 1],
           ["the second fight (an elder)", 32.0, 8.8, "", 1],
-          ["over the work lamps", 45.2, 10.4, "pogo", 1],
-          ["lamp dg_lamp_2 (before the guardian)", 43.7, 10.4, "", 1],
-          ["the guardian beaten", 52.9, 10.4, "guardian", 1],
-          ["the Memory Bell (rung)", 60.8, 10.4, "bell", 1],
-          ["the exit door (E: back to the house)", 63.8, 10.4, "leave", 1]
+          ["over the work lamps", 44.6, 10.4, "pogo", 1],
+          ["lamp dg_lamp_2 (before the guardian)", 44.2, 10.4, "", 1],
+          ["the guardian beaten", 53.1, 10.4, "guardian", 1],
+          ["the Memory Bell (rung)", 61.0, 10.4, "bell", 1],
+          ["the exit door (E: back to the house)", 64.0, 10.4, "leave", 1]
         ]
       }
     ]

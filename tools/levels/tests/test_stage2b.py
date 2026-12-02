@@ -327,9 +327,10 @@ class TestChapters(unittest.TestCase):
         self.assertGreater(d4['entry'][1], d4['door'][1] + 8.0, 'IV\'s dungeon is a descent')
         self.assertLess(abs(d5['entry'][0] - d5['door'][0]), 3.0, 'V\'s dungeon is a loop')
         sk = {cid: skeleton(cid) for cid in ('1', '2', '3', '4', '5')}
-        for a in ('4', '5'):
+        # step 3: II and III re-sequenced, so every pair is held to it now (I - III had shared all six)
+        for a in ('1', '2', '3', '4', '5'):
             for b in ('1', '2', '3', '4', '5'):
-                if a == b:
+                if a >= b:
                     continue
                 shared = []
                 for k in ('plate', 'up', 'townsperson', 'house'):
@@ -372,6 +373,73 @@ class TestChapters(unittest.TestCase):
             text = build.route_text(c['desc'], c['chapter'])
             self.assertIn('# abilities ' + ' '.join(WANT[cid]['assumes']), text)
             self.assertIn('# gear staff', text)
+
+
+class TestStep3(unittest.TestCase):
+    """Step 3: the dungeons of I - III each from its memory, and the five dungeons different from each other."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = {}
+        for cid in ('1', '2', '3', '4', '5'):
+            desc = build.load_desc(cid)
+            street, dungeon, chapter = build.assemble(desc)
+            cls.d[cid] = {'desc': desc, 'dungeon': dungeon, 'chapter': chapter}
+
+    def shape(self, cid):
+        """(entry, exit door, bell) relative to the dungeon's west edge."""
+        dg = self.d[cid]['dungeon']
+        x0 = dg.x0
+        e, o = dg.dungeon_entry, dg.dungeon_door
+        bell = [p for p in dg.points if p['id'] == 'memory_bell'][0]['at']
+        return (e[0] - x0, e[1]), (o[0] - x0, o[1]), (bell[0] - x0, bell[1])
+
+    def test_each_its_own_room(self):
+        for cid in ('1', '2', '3', '4', '5'):
+            self.assertEqual([m['type'] for m in self.d[cid]['desc']['dungeon']['modules']], ['dungeon_room'])
+        names = {cid: self.d[cid]['desc']['dungeon']['modules'][0]['name'] for cid in self.d}
+        self.assertEqual(names, {'1': 'workshop', '2': 'balloon', '3': 'belfry', '4': 'works', '5': 'lens'})
+
+    def test_their_shapes(self):
+        (e1, o1, b1), (e2, o2, b2), (e3, o3, b3) = self.shape('1'), self.shape('2'), self.shape('3')
+        # I: a climb from the west floor to the loft at the east end
+        self.assertGreater(o1[0] - e1[0], 50.0)
+        self.assertGreater(o1[1], e1[1] + 8.0)
+        # II: up the shaft and back: the door over the entry
+        self.assertLess(abs(o2[0] - e2[0]), 3.0)
+        self.assertGreater(o2[1], e2[1] + 8.0)
+        # III: over the arch and down: the door on the bell floor at the pit's edge, mid-room, at the entry's height
+        self.assertTrue(25.0 < o3[0] < 40.0 and abs(o3[1] - e3[1]) < 0.5)
+        # no two of the five alike: entry - door relations differ (a climb, a shaft, an arch, a descent, a loop)
+        rel = {}
+        for cid in ('1', '2', '3', '4', '5'):
+            e, o, b = self.shape(cid)
+            rel[cid] = (round((o[0] - e[0]) / 10.0), round((o[1] - e[1]) / 4.0))
+        self.assertEqual(len(set(rel.values())), 5, rel)
+
+    def test_moving_parts_and_proofs(self):
+        """Each of I - III's dungeons turns her on its own machine (I the great movement, II the winch wheel and the
+        burner's warm air, III the bell wheel and the swinging bell) and proves it needs it, and its pogo chain."""
+        want = {'1': {'circle'}, '2': {'circle'}, '3': {'circle', 'arc'}}
+        for cid, paths in want.items():
+            dg = self.d[cid]['dungeon']
+            got = {('circle' if p.get('path', 'line') == 'circle' else p.get('path', 'line')) for p in dg.platforms}
+            self.assertEqual(got, paths, cid)
+            rows = [r for r in self.d[cid]['desc']['shut'] if r['from'][0] >= dg.x0]
+            self.assertGreaterEqual(len(rows), 2, cid)
+            self.assertTrue(any(r['state'].get('bulbs') is False for r in rows), '%s: the pogo chain is the way' % cid)
+            self.assertTrue(any(r['state'].get('platforms') is False for r in rows), '%s: the machine is the way' % cid)
+        self.assertTrue(any(u['x0'] >= self.d['2']['dungeon'].x0 for u in self.d['2']['dungeon'].updrafts))
+
+
+class TestReachColumnOnOpenFloor(unittest.TestCase):
+    def test_a_column_over_an_open_floor_lifts_her(self):
+        """Step 3's fix: on an open floor the column-less path meets nothing; the flight is flown anyway near a column."""
+        w, g = world([floor(0, 40, 0.0), floor(24, 30, 6.0), wall(24, 5.55, 6.0)],
+                     updrafts=[{'x0': 20.4, 'x1': 23.6, 'top_y': 8.4, 'up_speed': 5.0, 'accel': 180.0}])
+        self.assertTrue(reaches(w, g, (16, 0), (27, 6.0)), 'the warm air lifts her to the gallery')
+        w, g = world([floor(0, 40, 0.0), floor(24, 30, 6.0), wall(24, 5.55, 6.0)])
+        self.assertFalse(reaches(w, g, (16, 0), (27, 6.0)), 'without it the gallery is out of reach')
 
 
 class TestReachChapters(unittest.TestCase):

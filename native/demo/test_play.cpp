@@ -590,10 +590,12 @@ void test_updraft_is_data(Suite& s) {
         stdemo::LabCameraParams cam;
         stdemo::read_probe_feel(text, k, cam, m);
         // the content pass (stage 2a) rebuilt chapter II and retuned its column so that it lifts her (5.0 m/s at
-        // 180 m/s^2 up to 9.4 m: the gully's crossing needs it; test_chapters.cpp measures the lift)
-        s.expect(k.play.updrafts.size() == 1u && k.play.updrafts[0].x0 == 71.3f && k.play.updrafts[0].x1 == 74.5f &&
-                     k.play.updrafts[0].top_y == 9.4f && k.play.updrafts[0].up_speed == 5.0f && k.play.updrafts[0].accel == 180.0f,
-                 "Kapadokya's column is its chapter's data (x 71.3 - 74.5, top 9.4, 5.0 m/s, 180 m/s^2)");
+        // 180 m/s^2 up to 9.4 m: the gully's crossing needs it; test_chapters.cpp measures the lift); stage 2b's step 3
+        // re-sequenced the street (the gully now after Hidir's square) and gave the balloon room its own column (8.4 m)
+        s.expect(k.play.updrafts.size() == 2u && k.play.updrafts[0].x0 == 85.3f && k.play.updrafts[0].x1 == 88.5f &&
+                     k.play.updrafts[0].top_y == 9.4f && k.play.updrafts[0].up_speed == 5.0f && k.play.updrafts[0].accel == 180.0f &&
+                     k.play.updrafts[1].x0 > 300.0f && k.play.updrafts[1].top_y == 8.4f,
+                 "Kapadokya's columns are its chapter's data (the gully x 85.3 - 88.5, top 9.4, 5.0 m/s, 180 m/s^2; the balloon room's, top 8.4)");
     }
 }
 

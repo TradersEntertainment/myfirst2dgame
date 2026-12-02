@@ -1185,10 +1185,8 @@ std::string play_route(Bot& bot, const std::vector<Waypoint>& route, const std::
             // stage 2b: board a moving platform and stand on it (IV's procession: the clock's figures)
             if (!bot.board(w.note.substr(5))) return "could not board " + w.note.substr(5);
             bot.mark("on " + w.note.substr(5));
-        } else if (w.note == "gear" && bot.platform_near(w.x, w.y, 12.0f) >= 0 &&
-                   (bot.lab.play().chapter().geometry[static_cast<std::size_t>(
-                        bot.lab.play().geometry(bot.platform_near(w.x, w.y, 12.0f)).def)].path != stdemo::PlayPath::Line ||
-                    bot.lab.play().chapter().chapter >= 4)) {
+        } else if (w.note == "gear" && bot.platform_near(w.x, w.y, 12.0f) >= 0) {
+            // a turning gear, a pendulum or (stage 2b) a lift on a line: every chapter (step 3 re-made I - III's records)
             if (!bot.ride_gear(w.x, w.y, w.label.c_str())) return "could not ride the turning gear to '" + w.label + "'";
             bot.fight_if_needed(7.0f);
             bot.mark("off the turning gear");

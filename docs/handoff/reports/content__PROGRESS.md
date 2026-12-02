@@ -192,9 +192,11 @@ skeleton in three colours"). Working copy `/home/user/wt/content` (base `ed83443
 session's `scratchpad/content2b/` only. Order: IV and V completely (plans, builder, reach, bot records in five
 configurations, drafts), then step 3 (the three earlier dungeons and the streets' shared sequence).
 
-**Sahip için (Türkçe):** (her adımda güncellenir) Bölüm IV ve V kendi planlarıyla kuruluyor: Prag yukarı tırmanan bir
-şehir (saat meydanı, taş köprü, kaleye çıkan sokaklar), Kuzey önce geniş bir geçiş (donmuş liman, buzdaki gemiler), sonra
-tek bir yükseliş (deniz feneri).
+**Sahip için (Türkçe):** (her adımda güncellenir) Bölüm IV ve V kendi planlarıyla kuruldu ve sabitlendi: Prag yukarı
+tırmanan bir şehir (saat meydanı, taş köprü, kaleye çıkan sokaklar), Kuzey önce donmuş limanda uzun bir geçiş, sonra deniz
+fenerine tek bir yükseliş. Üçüncü adımda I - III'ün anı zindanları kendi anılarından yeniden yapıldı (dedenin atölyesi,
+Hıdır'ın sıcak hava bacası, Shokei'nin çan çukuru) ve II ile III'ün sokak sırası değiştirildi; beş bölümün bot kayıtları
+yeniden alınıp sabitlendi.
 
 ## The plans (written before any module was placed)
 
@@ -361,3 +363,38 @@ rides across its well, the guardian's arena, the lens room's bell (Gündöndü M
   floor, the bell wheel up to the west beam, the swinging bell across the pit, the small bells to the east beam, the
   ringers' steps down, the guardian on the bell floor entered from the east, the bell and the door at the pit's edge).
   The parts engine gained warm columns. Sparks I 371, II 400, III 414. reach.py running.
+- **01:40** **The machine restarted again** (the director committed the copy as `68ff467` at 01:42). The files I was
+  editing are whole (the five descriptions parse, the builder's modules compile, this log ends where I left it); the
+  scratch folder survived. The second reach.py run had finished: III 152 / 152 (its three "needs it" proofs: the bell
+  wheel, the swinging bell, the small bells' pogo chain), I 146 / 147 (a lamp's waypoint off the loft's edge), II 154 /
+  155 (the warm air's ride to the east gallery, conservatively). The six other dungeon proofs hold.
+- **01:50** The three dungeons reach-proved: **I 147 / 147, II 155 / 155, III 152 / 152**, with eight new "needs it"
+  proofs (I: the great movement, the work lamps' pogo chain; II: the warm air, the winch wheel, the sandbags' pogo chain;
+  III: the bell wheel, the swinging bell, the small bells' pogo chain; reach.py's proofs can take the bulbs away now).
+  Fixes on the way: I's floor ran under its benches (pieces no one could stand on: split round them); I's loft was a
+  plain jump from the top shelf (moved 1.6 m: the work lamps are the way); II's crowns were in reach of the column's top
+  and of the gallery (the column now tops at 8.4 m, the gallery 6 m, the east crown over all of it). **reach.py fault
+  found**: a flight from an open floor was judged by its path *without* the column (it met nothing, so it was never
+  flown): near a column every flight is flown now (a unit test holds it).
+- **02:00** **The street skeleton of I - III broken** (they shared all six skeleton points; the check now holds every
+  pair): **II** - the tunnel at the valley's mouth, the steps up at once, the cave balconies, down to the dovecote square
+  and the stone door (the plate at 61), Hidir's square *before* the gully (the townsperson at 74), the chimneys, the
+  balloon room, then the church *first* (the keeper at 132) and the rock after it, the last chimney climbed from its east
+  foot to a 10 m top; **III** - the stair up at once (the first rise at 17), the verandas and the roofs, down to the
+  lantern court and the sliding gate (the plate at 79), Shokei's court (92), the bell room (102), the storehouse, the bell
+  court *first* (the keeper at 124), then the corridor of gates, the gallery and its echo gate, the pagoda. Pairs now
+  share at most two of the six points (I/II: the townsperson's and the house's x; II/IV: the first rise and the
+  townsperson; I/III, I/IV, IV/V one; the rest none). reach.py II 153 / 153, III 152 / 152. The bot's chapter gate
+  removed (every chapter rides a lift on a line). Probes written; the records next.
+- **02:15** Records re-made on the final probes (the bot played each from the start lamp through its dungeon and bell to
+  the summit lamp on the first try): **I `f0aec0be1b0e640f`** (14924 steps, 124.4 s, no death), **II `42db39833827db33`**
+  (19278 steps, 160.7 s, two deaths, both in Kizil Ruzgar's fight: the old record had one), **III `ac0a40b76fa32f3c`**
+  (17344 steps, 144.5 s, no death); pinned in the Makefile and `test_chapters.cpp`. Drafts looked at and fixed where
+  they read wrong: II's room was empty in its east third (it ends after the winch now, 54 m, with the spare baskets by
+  the wall); I's floor under the high shelves and the loft was bare (the long bench of mended clocks, the clock cases
+  under the loft, the pendulums under the work lamps, the loft's shelves); III's air over the west floor was empty (two
+  hanging bells) and its hanging bells asked for the striker's clockwork (now "a bronze bell hanging from the beams").
+  Tests moved with the content: the dungeons' storeys (0 / 2 - 8 / 8+ instead of 0 / 5 / 10), II's two columns (Python,
+  `test_chapters.cpp`, `test_play.cpp`), the summit gate's height (II's chimney tops at 10 m), the arena floor check's
+  wrong floor (the workshop's floor now lies under the loft). gcc20: chapters 15 / 190, play 20 / 179 pass.
+  `make -C native/demo test JOBS=2` started (five configurations).

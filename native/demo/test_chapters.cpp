@@ -71,12 +71,15 @@ bool read_file(const std::string& path, std::string& text) {
 // lamp through the moth square, the beetle's alley, Lokum's plate door, the stair, the balconies, the roofs (the crow gap,
 // the dash gap), the forge square, into the memory dungeon (its plate door, the first fight, the gear, the pogo chain, the
 // climb, the elder, the guardian) to the Memory Bell, where the stage-1 record stops (the bell's reward is integration B's).
-constexpr std::uint64_t chapter1_digest = 0x6b356f0139d8d0dcull;
+// Re-made in stage 2b's step 3 (2026-12-02): the workshop's own layout (the benches, the shelves of clocks, the great
+// movement's wheel, the work lamps' pogo chain, the loft with the guardian), then on to the summit lamp.
+constexpr std::uint64_t chapter1_digest = 0xf0aec0be1b0e640full;
 constexpr const char* chapter1_record = "chapter1_record.txt";
 constexpr const char* chapter1_stage1_probe = "probe_chapter1_stage1";
-// Stage 2a: chapters II and III's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER2 / DIGEST_CHAPTER3)
-constexpr std::uint64_t chapter2_digest = 0x3e63f0578093cfd9ull;
-constexpr std::uint64_t chapter3_digest = 0x9f9510c9dfcfcf56ull;
+// Stage 2a: chapters II and III's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER2 / DIGEST_CHAPTER3);
+// re-made in stage 2b's step 3: their streets re-sequenced, their dungeons their own (a shaft of warm air, a belfry)
+constexpr std::uint64_t chapter2_digest = 0x42db39833827db33ull;
+constexpr std::uint64_t chapter3_digest = 0xac0a40b76fa32f3cull;
 // Stage 2b: chapters IV and V's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER4 / DIGEST_CHAPTER5)
 constexpr std::uint64_t chapter4_digest = 0xf5e97f5a8a5e494full;
 constexpr std::uint64_t chapter5_digest = 0x31fdb1f35b0c368full;
@@ -161,7 +164,8 @@ void check_chapter(Suite& s, const std::string& file, const stdemo::Strip& strip
     s.expect(lab.play().begun() && lab.play().region() == 0 && lab.play().lokum_on() && !lab.play().chapter_end(lab.world()),
              file + ": a lab starts on it (the fight on, the street, Lokum with her, the chapter not ended)");
     st::Vec2 g;
-    s.expect(lab.gate_point(g) && g.y > 10.0f, file + ": the gate stands at the summit");
+    // (stage 2b step 3: II's last fairy chimney tops at 10 m, the other summits at 12 - 15.4 m)
+    s.expect(lab.gate_point(g) && g.y > 9.5f, file + ": the gate stands at the summit");
 }
 
 void test_chapter1(Suite& s) {
@@ -236,10 +240,12 @@ void test_chapter3(Suite& s) { test_chapter_file(s, "probe_chapter3.json", "prob
 // Kapadokya's warm column (REWORK ruling 28; stage 2a's retune): a jump from the gully's lip into it, the stick let go while
 // it lifts her, rises past the first chimney's top (5.6 m) to the column's (9.4 m); the same jump in the same chapter with
 // the column taken away peaks at the jump's own height and the void cut takes her back (the crossing needs the column).
+// Stage 2b step 3: the street re-sequenced (Hidir's square before the gully: the lip at x 80 - 85) and a second column, the
+// burner's in Hidir's balloon room (the memory dungeon), lower (8.4 m).
 float column_jump(const stdemo::Strip& strip, float& top) {
     stdemo::FeelLab lab;
     lab.init(strip, st::feel_defaults(), "");
-    lab.restart(st::feel_defaults().body, "", st::Vec2{70.4f, 0.0f});
+    lab.restart(st::feel_defaults().body, "", st::Vec2{84.4f, 0.0f});
     top = 0.0f;
     float landed_x = -1.0f;
     for (std::int32_t k = 0; k < 420; ++k) {
@@ -262,13 +268,15 @@ void test_chapter2_column(Suite& s) {
         s.expect(false, "probe_chapter2.json reads");
         return;
     }
-    s.expect(strip.play.updrafts.size() == 1u && strip.play.updrafts[0].up_speed == 5.0f && strip.play.updrafts[0].accel == 180.0f &&
+    s.expect(strip.play.updrafts.size() == 2u && strip.play.updrafts[0].up_speed == 5.0f && strip.play.updrafts[0].accel == 180.0f &&
                  strip.play.updrafts[0].top_y == 9.4f,
-             "the column's numbers: 5.0 m/s at 180 m/s^2 up to 9.4 m");
+             "the gully column's numbers: 5.0 m/s at 180 m/s^2 up to 9.4 m");
+    s.expect(strip.play.updrafts.size() == 2u && strip.play.updrafts[1].x0 > 300.0f && strip.play.updrafts[1].top_y == 8.4f,
+             "the balloon room's column (the dungeon): up to 8.4 m");
     float top = 0.0f;
     const float landed = column_jump(strip, top);
     s.expect(top > 9.0f && top < 10.4f, "a jump into the column rises to its top (9.4 m): " + st::fmt_fixed(static_cast<double>(top), 3) + " m");
-    s.expect(landed > 74.5f && landed < 77.8f, "and, the stick on again, she lands on the first chimney (x 74.5 - 77.8): x " +
+    s.expect(landed > 88.5f && landed < 91.8f, "and, the stick on again, she lands on the first chimney (x 88.5 - 91.8): x " +
                                                    st::fmt_fixed(static_cast<double>(landed), 2));
     stdemo::Strip bare = strip;
     bare.play.updrafts.clear();
