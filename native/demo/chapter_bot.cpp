@@ -759,7 +759,9 @@ struct Bot {
             bool open = !doors.empty();
             for (const std::string& d : doors) {
                 const std::int32_t gi = lab.play().geometry_index(d);
-                open = open && gi >= 0 && !lab.play().geometry(gi).there;
+                // a door is held open (not there); a bridge is held there (stage 2b: IV's drawbridge, V's gangway)
+                const bool bridge = gi >= 0 && lab.play().geometry(gi).kind == stdemo::PlayGeometryKind::Bridge;
+                open = open && gi >= 0 && (bridge ? lab.play().geometry(gi).there : !lab.play().geometry(gi).there);
             }
             if (open) return true;
             idle(10);
@@ -843,6 +845,81 @@ struct Bot {
 
     // Rides a turning gear to (tx, ty): boards it (wait, then a jump or a walk onto it, tried on copies over its whole
     // period), stays on while it carries her, and steps off when a short plan lands her at the target.
+    // Boards the platform gi (stage 2b: from a floor or from another moving platform she rides; any path): from a floor
+    // it first stands beside the lowest point of the platform's path, then tries, over a whole period, a wait and a
+    // jump or a walk toward where the platform then is, on copies; the first that ends with her standing on it is
+    // played. True when she stands on it.
+    bool board_platform(std::int32_t gi) {
+        const stdemo::PlayGeometryDef& d = lab.play().chapter().geometry[static_cast<std::size_t>(lab.play().geometry(gi).def)];
+        const std::int32_t period = st::max_of(60, d.period_steps);
+        for (std::int32_t k = 0; k < 10 && lab.body().phase != st::BodyPhase::Grounded; ++k) idle(8);
+        bool riding = false;
+        for (std::int32_t i = 0; i < lab.play().geometry_count(); ++i) {
+            if (lab.play().geometry(i).kind == stdemo::PlayGeometryKind::Platform && on_platform(i)) riding = true;
+        }
+        if (!riding) {
+            st::Vec2 low{0.0f, 1e9f};
+            for (std::int32_t t = 0; t < period; t += 4) {
+                const st::Vec2 o = stdemo::play_platform_offset(d, static_cast<std::uint32_t>(t));
+                const st::Vec2 m = (d.shape.a + d.shape.b) * 0.5f + o;
+                if (m.y < low.y || (m.y < low.y + 1e-3f && std::fabs(m.x - lab.body().pos.x) < std::fabs(low.x - lab.body().pos.x))) low = m;
+            }
+            const float side = low.x > lab.body().pos.x ? 1.0f : -1.0f;
+            if (std::fabs(low.x - lab.body().pos.x) > 2.6f && lab.body().phase == st::BodyPhase::Grounded && low.y - lab.body().pos.y < 3.0f &&
+                low.y - lab.body().pos.y > -3.0f) {
+                go_to(low.x - 1.6f * side, lab.body().pos.y, 0.5f, "beside the platform's lowest point", 40);
+            }
+        }
+        static const std::int32_t kinds[][3] = {{0, 0, 8}, {0, 0, 14}, {12, 0, 8}, {12, 0, 14}, {40, 0, 10}, {40, 0, 18},
+                                               {40, 0, 26}, {40, 20, 18}, {40, 20, 30}, {40, 0, 0}, {40, 0, 36},
+                                               {40, 24, 40}, {40, 16, 24}};
+        for (std::int32_t w = 0; w < period; w += 6) {
+            FeelLab base = copy_of(lab);
+            if (w > 0) {
+                Plan wait;
+                wait.name = "wait for the platform";
+                wait.len = w;
+                play_plan(base, wait, 0);
+            }
+            for (std::size_t kind = 0; kind < sizeof kinds / sizeof kinds[0]; ++kind) {
+                FeelLab c = copy_of(base);
+                const stdemo::PlayGeometry& g = c.play().geometry(gi);
+                const float px = 0.5f * (g.shape.a.x + g.shape.b.x);
+                const float dir = px > c.body().pos.x ? 1.0f : -1.0f;
+                Plan p;
+                p.name = "board the platform";
+                p.move = dir;
+                p.move_to = kinds[kind][2];
+                p.len = 50;
+                if (kinds[kind][0] > 0) {
+                    p.jump_at = 0;
+                    p.jump_hold = kinds[kind][0];
+                }
+                if (kinds[kind][1] > 0) p.double_at = kinds[kind][1];
+                const Outcome o = play_plan(c, p, 20);
+                if (o.hurts || o.void_cut) continue;
+                if (!(c.body().phase == st::BodyPhase::Grounded && c.body().support == c.play().geometry(gi).segment)) continue;
+                if (w > 0) idle(w);
+                play(p, 20);
+                return on_platform(gi);
+            }
+        }
+        out("  no way onto the platform from x " + f2(lab.body().pos.x) + " y " + f2(lab.body().pos.y) + "\n");
+        return false;
+    }
+
+    // Stage 2b: "ride:<id>" - board that platform and stand on it (the clock's figures one after the other).
+    bool board(const std::string& id) {
+        const std::int32_t gi = lab.play().geometry_index(id);
+        if (gi < 0) return false;
+        for (std::int32_t tries = 0; tries < 6 && !over_budget(); ++tries) {
+            if (on_platform(gi)) return true;
+            if (fight_if_needed(5.0f)) continue;
+            if (board_platform(gi)) return true;
+        }
+        return on_platform(gi);
+    }
+
     bool ride_gear(float tx, float ty, const char* what) {
         const std::int32_t gi = platform_near(tx, ty, 12.0f);
         if (gi < 0) return go_to(tx, ty, 0.35f, what);
@@ -854,6 +931,10 @@ struct Bot {
                 return true;
             }
             if (fight_if_needed(5.0f)) continue;
+            if (!on_platform(gi) && d.path == stdemo::PlayPath::Line) {
+                if (!board_platform(gi)) return false;
+                continue;
+            }
             if (!on_platform(gi)) {
                 // land first (a fight may leave her in the air), then stand on the floor beside the lowest point of its path
                 for (std::int32_t k = 0; k < 10 && lab.body().phase != st::BodyPhase::Grounded; ++k) idle(8);
@@ -1100,9 +1181,12 @@ std::string play_route(Bot& bot, const std::vector<Waypoint>& route, const std::
         } else if (starts(w.note, "slam:")) {
             if (!bot.slam_through(w.note.substr(5), w.x, w.y)) return "the slam did not break " + w.note.substr(5);
             bot.mark("slam " + w.note.substr(5));
-        } else if (w.note == "gear" && bot.platform_near(w.x, w.y, 12.0f) >= 0 &&
-                   bot.lab.play().chapter().geometry[static_cast<std::size_t>(
-                       bot.lab.play().geometry(bot.platform_near(w.x, w.y, 12.0f)).def)].path != stdemo::PlayPath::Line) {
+        } else if (starts(w.note, "ride:")) {
+            // stage 2b: board a moving platform and stand on it (IV's procession: the clock's figures)
+            if (!bot.board(w.note.substr(5))) return "could not board " + w.note.substr(5);
+            bot.mark("on " + w.note.substr(5));
+        } else if (w.note == "gear" && bot.platform_near(w.x, w.y, 12.0f) >= 0) {
+            // a turning gear, a pendulum or (stage 2b) a lift on a line: every chapter (step 3 re-made I - III's records)
             if (!bot.ride_gear(w.x, w.y, w.label.c_str())) return "could not ride the turning gear to '" + w.label + "'";
             bot.fight_if_needed(7.0f);
             bot.mark("off the turning gear");

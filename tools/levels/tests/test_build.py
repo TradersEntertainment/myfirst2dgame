@@ -88,7 +88,9 @@ class TestChapterOne(unittest.TestCase):
         self.assertTrue(any(y == 0.0 for y in ys) and any(4.0 <= y <= 6.0 for y in ys) and any(8.0 <= y <= 10.0 for y in ys),
                         'three storeys: the street, 4 - 6 m, 8 - 10 m (%s)' % ys)
         dys = sorted({p['y'] for p in self.chapter.reach_platforms if d0 <= p['x0'] <= d1})
-        self.assertTrue(len([y for y in dys if y in (0.0, 5.0, 10.0)]) == 3, 'the dungeon\'s three storeys (%s)' % dys)
+        # stage 2b step 3: the workshop is its own place (the floor, the shelves of clocks, the high shelves and the loft)
+        self.assertTrue(0.0 in dys and any(2.0 <= y < 8.0 for y in dys) and any(y >= 8.0 for y in dys),
+                        'the dungeon\'s three storeys (%s)' % dys)
 
     def test_economy(self):
         self.assertTrue(350 <= self.rep['spark_total'] <= 450, 'sparks %d (350 - 450)' % self.rep['spark_total'])
@@ -198,7 +200,8 @@ class TestChapterOne(unittest.TestCase):
                     if g['a'][1] == g['b'][1] == a['floor_y'] and g['a'][0] <= a['enter_x'] <= g['b'][0]]
             self.assertTrue(segs, '%s: a floor at its floor_y under its enter_x' % a['keeper'])
         ch = build.assemble(copy.deepcopy(self.desc))[2]
-        ch.guardian = dict(ch.guardian, floor_y=0.0)
+        # (stage 2b step 3: the workshop's floor lies under the loft's arena, so a wrong floor_y is one with no floor at all)
+        ch.guardian = dict(ch.guardian, floor_y=5.0)
         with self.assertRaises(ValueError):
             build.check_arenas(ch)
 

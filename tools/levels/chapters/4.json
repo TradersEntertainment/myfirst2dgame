@@ -1,0 +1,532 @@
+{
+  "about": "Chapter IV, Prag (the city of clocks, in the blue hour): the description tools/levels/build.py writes into Content/Sunturn/Data/probe_chapter4.json (REWORK_2026_12.md 10, 11; the content brief, stage 2b; the plan in docs/handoff/reports/content__PROGRESS.md). Module offsets are metres from the module's west edge; ys are absolute. She owns Kor Atilmasi, Gunes Cakilmasi and Yanki Kesmesi (chapters I - III) from the start. A city that climbs. Act 1 (x 0 - 58): the passage under the old houses, the mill-race whose drawbridge Lokum lowers from his plate, the clock square: the astronomical clock's figures walk along their track and carry her up the tower's face to its gallery, the dial's ring lifts her to the clock's top (Son Nefes Cani). Act 2 (58 - 136): down over the Town Hall's roofs to the river bank (the Four Neighbours' small memory room and Marenka, one of the four, at her door: the forge), the stone bridge with its statues and its fallen arch (down onto the rubble and up again), the Lesser Town's tower, the Clockmaker's House (the memory dungeon) and the moat below the castle its Time Bridge spans. Act 3 (136 - 178): the castle alleys climbing in terraces, the hour gate that turns only for 05:17 Agir Cekim, Cark Ustasi in the castle's clock hall among its stopped wheels, the great wheel up to the summit lamp.",
+  "id": "4",
+  "title": "Chapter IV (Prag)",
+  "probe": "probe_chapter4.json",
+  "seed": 4,
+  "emit_bell": true,
+  "foe_hour": "19:59",
+  "assumes": ["ember_dash", "sun_slam", "echo_cut"],
+  "record_gear": {"staff": 4, "vessel": 4, "shell": 1},
+  "dungeon_name": "the clockmaker's works",
+  "about_more": " Chapter IV: the lamplighter's lamps carry 18:36; her foes carry 19:59 (the minute before the clock strikes eight and its figures walk); the minute lamp takes 19:50 - 20:00 (a foe's hour on a capped staff lights it). The hour gate at the top of the alleys is a door that stands until she owns 05:17 Agir Cekim (integration B's geometry ability; the content PROGRESS asks for a gate that answers the slow parry itself).",
+  "kit_about": "Chapter 4 Prag: the play line's generated iron (posts with their lanterns, bollards, bells on their gallows, sign boards, door lamps) bound to the chapter's strike points, placed by tools/levels/build.py; the Memory Bell of the dungeon wears the memory rooms' bell (pk_dio_bell).",
+  "scenery": {
+    "walk": ["pk_prg_terrace_4m", "pk_prg_terrace_4m", "pk_prg_bridge_arch"],
+    "walk_step": 4.3,
+    "edge": "pk_prg_cliff_end",
+    "edge_in": 1.1,
+    "stair": "pk_prg_ramp_4m",
+    "behind": [
+      {"asset": "pk_prg_balustrade", "z": 1.14},
+      {"asset": "pk_prg_mooring_posts", "z": 0.76},
+      {"asset": "pk_prg_balustrade", "z": 1.16}
+    ],
+    "behind_step": 4.8
+  },
+  "tints": {
+    "facade": "#8C7C6E",
+    "facade_top": "#5E4A44",
+    "house": "#A89482",
+    "balcony": "#5E4C3E",
+    "stair": "#9A8E80",
+    "arcade": "#7E7266",
+    "tower": "#6E6458",
+    "tower_top": "#4E4640",
+    "arena": "#5E564C",
+    "water": "#3E5560",
+    "clock": "#5A4A36",
+    "dial": "#9A7A3A",
+    "figure": "#7A6040",
+    "wheel": "#6A5636",
+    "statue": "#7A766C",
+    "pier": "#6E665A",
+    "bridge_deck": "#857A6C",
+    "gate": "#4E3A2A",
+    "rock": "#7E766A"
+  },
+  "vocab": {
+    "slab": "the old town's paving and its kerb (generated)",
+    "block": "a house of the old town: its stone front and its roof (generated)",
+    "arch": "the passage under an old house: its vault and the house above (generated)",
+    "house_front": "an old town house front: its painted wall, windows, eaves (generated)",
+    "roof_house": "a house of the old town: its front and its tiled roof (generated)",
+    "water": "the river and the mill-race: their water and stone banks (generated)",
+    "figure": "a figure of the astronomical clock on its track: an apostle in carved wood (generated)",
+    "ledge": "a stone gallery with its balustrade and brackets (generated)",
+    "door": "the hour gate's wall (generated)",
+    "steps": "the castle alley's stone steps and the houses beside them (generated)",
+    "gate": "the castle's hour gate: oak leaves bound in iron and a clockwork lock that turns only for 05:17 Agir Cekim (generated)",
+    "back": "the castle's clock hall: its back wall with the great wheels behind (generated)",
+    "wheel": "a great wheel of the clockwork (generated)",
+    "statue": "a statue of the bridge on its plinth (generated)",
+    "seam_house_door": "the Clockmaker's House front (generated)",
+    "hall_vault": "the castle's clock hall: its vault (generated)",
+    "dg_back": "the clockmaker's works in memory, in dark gold: the going train, the escapement, the dial's back (generated)",
+    "dg_ceiling": "the works' beams and the dial's frame overhead (generated)",
+    "dg_end": "the works' end wall (generated)",
+    "dg_gallery": "a floor of the works in dark gold: plates of brass on iron frames (generated)",
+    "exit": "the clockmaker's door back to the street (generated)",
+    "machine": "the clock's frames and arbors under the floor above (generated)",
+    "gate_walls": "the castle clock hall's doors: the walls over its gates (generated)"
+  },
+  "backdrop": [
+    {"asset": "bkd_ch4_far", "x": 68.0, "y": -34.0, "z": 80.0, "width": 195.0, "height": 112.0, "nits": 0.94},
+    {"asset": "bkd_ch4_west", "x": 34.0, "y": -7.2, "z": 17.8, "width": 34.0, "height": 19.0, "nits": 0.92},
+    {"asset": "bkd_ch4_mid", "x": 68.0, "y": -7.2, "z": 17.8, "width": 34.0, "height": 19.0, "nits": 0.92},
+    {"asset": "bkd_ch4_east", "x": 102.0, "y": -7.2, "z": 17.8, "width": 34.0, "height": 19.0, "nits": 0.94}
+  ],
+  "combat": {
+    "seed": 14,
+    "view_half": 7.5,
+    "lokum_hour": "18:30",
+    "teach": [
+      {"verb": "lokum", "x": [8.0, 24.0]},
+      {"verb": "focus", "x": [70.0, 82.0]},
+      {"verb": "wave", "x": [84.0, 100.0]},
+      {"verb": "parry", "x": [136.0, 170.0]}
+    ]
+  },
+  "shut": [
+    {
+      "label": "across the mill-race without Lokum's drawbridge",
+      "from": [13.4, 0.0],
+      "to": [23.6, 0.0],
+      "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut"]},
+      "window": [4.0, 30.0]
+    },
+    {
+      "label": "the Town Hall's roof without the clock's figures",
+      "from": [44.0, 0.0],
+      "to": [55.0, 7.2],
+      "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut"], "platforms": false},
+      "window": [24.0, 62.0]
+    },
+    {
+      "label": "past the hour gate without 05:17 Agir Cekim",
+      "from": [148.4, 5.4],
+      "to": [153.0, 7.2],
+      "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut"], "bridge": true},
+      "window": [130.0, 172.0]
+    },
+    {
+      "label": "the summit without the great wheel",
+      "from": [171.0, 7.2],
+      "to": [176.0, 13.0],
+      "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut", "slow_parry"], "bridge": true, "platforms": false},
+      "window": [150.0, 178.0]
+    },
+    {
+      "label": "down from the dial room without the wheel (the drop is deeper than the body allows)",
+      "from": [321.0, 10.6],
+      "to": [326.0, 5.2],
+      "state": {
+        "abilities": ["ember_dash", "sun_slam", "echo_cut"],
+        "doors_open": ["works_door"],
+        "plates": ["works_plate"],
+        "platforms": false
+      },
+      "window": [300.0, 334.0]
+    },
+    {
+      "label": "across the works' pit without the pendulum",
+      "from": [348.0, 5.2],
+      "to": [357.6, 5.2],
+      "state": {"abilities": ["ember_dash", "sun_slam", "echo_cut"], "platforms": false},
+      "window": [340.0, 360.0]
+    }
+  ],
+  "street": {
+    "x0": 0.0,
+    "modules": [
+      {
+        "type": "set_piece",
+        "name": "start",
+        "piece": "the passage under the old houses",
+        "length": 10.0,
+        "floors": [{"x": [0.0, 10.0], "y": 0.0, "dress": true}],
+        "west_wall": [-6.0, 16.0],
+        "start": [2.8, 0.0],
+        "lokum": [1.3, 0.0],
+        "lamps": [{"id": "lamp_start", "thing": "post_start", "at": [4.0, 0.0], "lit": true, "hour": "18:36", "kindled": 1}],
+        "arches": [{"x": [6.2, 10.0], "ceiling": 3.9, "top": 8.2, "what": "start the passage under a house"}],
+        "houses": [[0.2, 6.0, 0.0, 8.2]],
+        "bollards": [[5.6, 0.0]],
+        "crates": [[8.0, 3, 0.0], [8.9, 4, 0.0]],
+        "route": [["start", 2.8, 0.0], ["lamp lamp_start", 2.9, 0.0]]
+      },
+      {
+        "type": "set_piece",
+        "name": "millrace",
+        "piece": "the mill-race and Lokum's drawbridge",
+        "length": 14.0,
+        "floors": [
+          {"x": [0.0, 4.4], "y": 0.0, "dress": true, "what": "millrace near bank"},
+          {"x": [13.0, 14.0], "y": 0.0, "what": "millrace far bank"}
+        ],
+        "water": [{"x": [4.4, 13.0], "y": -1.6, "bottom": -6.6, "walls": [[4.4, 0.0], [13.0, 0.0]], "what": "the mill-race"}],
+        "plates": [
+          {"id": "plate", "x": [2.2, 3.2], "y": 0.0, "holds": [{"bridge": {"id": "bridge", "a": [4.25, 0.0], "b": [13.15, 0.0], "label": "drawbridge (Lokum on the plate)"}}]}
+        ],
+        "discs": [
+          {"at": [8.6, 0.6], "r": 2.4, "z": 2.6, "tint": "wheel", "what": "millrace the mill's wheel", "needs": "the mill's water wheel by the race (generated)"}
+        ],
+        "standins": [
+          {"x": [5.0, 12.4], "y": [0.0, 7.4], "z": [3.4, 5.2], "tint": "house", "what": "millrace the mill", "needs": "the old mill over the race: its wall and roof (generated)"}
+        ],
+        "bells": [[3.8, 0.0, "lane"]],
+        "route": [
+          ["send the shell (Q) at the plate", 0.8, 0.0, "lokum_plate:millrace_plate", 1],
+          ["over the drawbridge", 13.6, 0.0, "bridge_held:millrace_bridge", 1]
+        ]
+      },
+      {
+        "type": "set_piece",
+        "name": "square",
+        "piece": "the clock square (the Orloj's procession)",
+        "length": 34.0,
+        "floors": [{"x": [0.0, 28.0], "y": 0.0, "dress": true, "what": "square square"}],
+        "blocks": [
+          {"x": [28.0, 34.0], "y": [0.0, 7.2], "walls": [true, false], "what": "square the Town Hall's roof", "storey": 2, "sd": {"needs": "the Old Town Hall's wing: its gothic front, the oriel, the roof walk (generated)", "z": [-0.4, 3.0]}}
+        ],
+        "platforms": [
+          {"id": "fig_low", "path": "line", "a": [10.4, 2.0], "travel": [5.0, 0.0], "period": 480, "phase": 0, "storey": 1.5},
+          {"id": "fig_high", "path": "line", "a": [16.0, 4.0], "travel": [5.0, 0.0], "period": 480, "phase": 240, "storey": 2},
+          {"id": "ring", "path": "circle", "centre": [16.4, 8.4], "r": 2.0, "period": 720, "phase": 0, "start_deg": -90.0, "storey": 3, "note": [16.4, 11.2, "the dial's ring"]}
+        ],
+        "ledges": [
+          {"x": [19.2, 27.0], "y": 6.0, "what": "square the clock tower's gallery", "storey": 2, "sd": {"needs": "the clock tower's gallery: its balustrade and brackets (generated)"}},
+          {"x": [11.6, 15.2], "y": 10.4, "what": "square the clock's top", "storey": 3, "sd": {"needs": "the clock's top: the bell chamber's floor under the dial's crown (generated)"}}
+        ],
+        "standins": [
+          {"x": [13.0, 23.0], "y": [0.0, 18.0], "z": [2.6, 5.4], "tint": "clock", "what": "square the clock tower", "needs": "the Old Town Hall's clock tower with the astronomical clock: dial, calendar, the figures' windows (generated)"},
+          {"x": [28.0, 34.0], "y": [7.2, 12.6], "z": [2.0, 3.2], "tint": "facade", "what": "square the Town Hall's gable", "needs": "the Old Town Hall's wing: its gothic front, the oriel, the roof walk (generated)"}
+        ],
+        "discs": [
+          {"at": [16.4, 8.4], "r": 2.7, "z": 2.4, "tint": "dial", "what": "square the astronomical dial", "needs": "the astronomical dial: its rings, the zodiac, the sun and moon hands (generated)"},
+          {"at": [16.4, 3.2], "r": 1.6, "z": 2.4, "tint": "dial", "what": "square the calendar dial", "needs": "the calendar dial under the clock (generated)"}
+        ],
+        "houses": [[0.4, 9.6, 0.0, 7.6]],
+        "lamps": [
+          {"id": "lamp_1", "thing": "post_1", "at": [4.6, 0.0]},
+          {"id": "lamp_square", "thing": "post_square", "at": [7.4, 0.0], "lit": true, "hour": "18:36", "kindled": 0},
+          {"id": "lamp_minute", "thing": "post_minute", "at": [24.8, 0.0], "plain": true, "takes": ["19:50", "20:00"]},
+          {"id": "lamp_gallery", "thing": "post_gallery", "at": [25.8, 6.0], "lit": true, "hour": "18:36", "kindled": 0},
+          {"id": "lamp_2", "thing": "post_2", "at": [31.6, 7.2]}
+        ],
+        "foes": [
+          {"kind": "moth", "at": [9.4, 2.6], "pair": "square"},
+          {"kind": "moth", "at": [11.6, 2.3], "pair": "square"},
+          {"kind": "moth", "at": [6.0, 3.4]},
+          {"kind": "moth", "at": [23.4, 7.8], "elder": true},
+          {"kind": "moth", "at": [21.0, 7.2]}
+        ],
+        "niches": [{"at": [12.4, 10.4], "loot": 25, "storey": 3, "charm": "last_breath_bell"}],
+        "bells": [[2.6, 0.0, "street"]],
+        "signs": [[5.8, 0.0]],
+        "bollards": [[1.6, 0.0], [26.6, 0.0]],
+        "crates": [[1.0, 3, 0.0], [27.0, 4, 0.0], [26.4, 4, 6.0], [33.0, 5, 7.2]],
+        "notes": [[15.0, 2.8, "the procession: the clock's figures"]],
+        "route": [
+          ["lamp lamp_1", 3.5, 0.0],
+          ["on the low figure", 11.2, 2.0, "ride:square_fig_low"],
+          ["on the high figure", 16.8, 4.0, "ride:square_fig_high"],
+          ["the clock tower's gallery", 25.0, 6.0],
+          ["lamp lamp_2", 30.5, 7.2]
+        ]
+      },
+      {
+        "type": "set_piece",
+        "name": "roofs",
+        "piece": "down over the Town Hall's roofs",
+        "length": 12.0,
+        "blocks": [
+          {"x": [0.0, 5.4], "y": [0.0, 5.6], "walls": [false, true], "what": "roofs roof A", "storey": 2, "sd": {"needs": "roof_house", "z": [-0.2, 2.6]}},
+          {"x": [5.4, 10.4], "y": [0.0, 3.8], "walls": [false, true], "what": "roofs roof B", "storey": 2, "sd": {"needs": "roof_house", "z": [-0.2, 2.6]}}
+        ],
+        "walls": [[0.0, 5.6, 7.2]],
+        "ledges": [{"x": [10.4, 12.0], "y": 1.9, "what": "roofs the awning", "storey": 1.5}],
+        "floors": [{"x": [10.4, 12.0], "y": 0.0, "what": "roofs the lane under the awning"}],
+        "foes": [{"kind": "crow", "at": [6.0, 9.6]}, {"kind": "moth", "at": [2.6, 7.4]}],
+        "niches": [{"at": [8.0, 3.8], "loot": 22, "storey": 2}],
+        "crates": [[3.8, 4, 5.6]],
+        "route": [["roof A", 2.6, 5.6], ["roof B", 7.6, 3.8], ["down by the awning", 11.2, 1.9]]
+      },
+      {
+        "type": "set_piece",
+        "name": "bank",
+        "piece": "the river bank: the Four Neighbours' Room and Marenka's door (the forge)",
+        "length": 12.0,
+        "floors": [
+          {"x": [0.0, 4.4], "y": 0.0, "dress": true, "what": "bank west"},
+          {"x": [6.0, 12.0], "y": 0.0, "dress": true, "what": "bank east"}
+        ],
+        "seam": {
+          "id": "seam_1",
+          "at": 2.6,
+          "y": 0.0,
+          "channel": [4.4, 6.0],
+          "z": 4.6,
+          "depth_offset": 1.52,
+          "asset": "pk_dio_prg",
+          "title": ["Dört Komşunun Odası", "Four Neighbours' Room"],
+          "hour_tag": ["Kış Akşamı · Anı", "Winter Evening · Memory"],
+          "memory_title": ["Tek Masada Dört Fincan", "Four Cups at One Table"],
+          "secret": ["“Kanal palazzosunun Zaman Dikişi açıldı — dört komşunun kış akşamı Vltava'ya köprü oldu!”", "“The palazzo's Time Seam opens — four neighbours' winter evening bridges to the Vltava.”"],
+          "reach": 4.1
+        },
+        "lamps": [{"id": "lamp_3", "thing": "post_3", "at": [7.4, 0.0]}],
+        "crates": [[1.0, 3, 0.0], [10.4, 4, 0.0]],
+        "route": [["lamp lamp_3", 6.3, 0.0], ["the townsperson", 8.6, 0.0]],
+        "door_lamps": [[10.4, 0.0, "pk_door_lamp_a"], [11.6, 0.0, "pk_door_lamp_b"]],
+        "bollards": [[6.6, 0.0]],
+        "pigeon": [8.0, 8.8, 0.0],
+        "houses": [[6.4, 11.8, 0.0, 7.4]],
+        "townsperson": {
+          "at": 9.6,
+          "asset": "pk_npc_prg",
+          "z": 0.85,
+          "name": ["Marenka · Komşu", "Marenka · the neighbour"],
+          "before": [["Bir kış boyunca dördümüz aynı masada oturduk. Deden beşinciydi.", "For one winter the four of us sat at the same table. Your grandfather made five."], ["“Baharda gelirim” dedi. Düğüne yetişecekti.", "“I'll come in the spring,” he said. He meant to be at the wedding."], ["Fincanını hâlâ saklarım. Kimse içinden içmedi.", "I still keep his cup. No one has drunk from it."]],
+          "after": [["Eski saat yine doğru vuruyor. Dördümüz de duyduk.", "The old clock strikes true again. All four of us heard it."], ["Fincanı doldurayım mı? Bu sefer biri içsin.", "Shall I fill the cup? This time someone should drink."]],
+          "talk_range": 2.2
+        }
+      },
+      {
+        "type": "set_piece",
+        "name": "bridge",
+        "piece": "the stone bridge",
+        "length": 36.0,
+        "floors": [
+          {"x": [0.0, 18.4], "y": 0.0, "under": true, "slab": 0.6, "dress": true, "what": "bridge deck west", "sd": {"tint": "bridge_deck", "needs": "the stone bridge's deck: its paving and parapet (generated)", "z": [-0.6, 2.2]}},
+          {"x": [24.0, 36.0], "y": 0.0, "under": true, "slab": 0.6, "dress": true, "what": "bridge deck east", "sd": {"tint": "bridge_deck", "needs": "the stone bridge's deck: its paving and parapet (generated)", "z": [-0.6, 2.2]}}
+        ],
+        "blocks": [
+          {"x": [18.4, 24.0], "y": [-8.4, -1.8], "what": "bridge the fallen arch's rubble", "storey": 1, "sd": {"tint": "pier", "needs": "the fallen arch's stones in the river (generated)", "z": [-0.8, 2.4]}}
+        ],
+        "water": [{"x": [0.0, 36.0], "y": -3.4, "bottom": -8.4, "what": "bridge the river"}],
+        "ledges": [
+          {"x": [8.2, 9.8], "y": 2.6, "what": "bridge a statue's plinth", "storey": 2, "sd": {"tint": "statue", "needs": "statue"}},
+          {"x": [28.2, 29.8], "y": 2.6, "what": "bridge a statue's plinth (east)", "storey": 2, "sd": {"tint": "statue", "needs": "statue"}}
+        ],
+        "standins": [
+          {"x": [2.4, 3.6], "y": [0.0, 4.2], "z": [1.0, 1.8], "tint": "statue", "what": "bridge statue 1", "needs": "statue"},
+          {"x": [8.4, 9.6], "y": [2.6, 5.6], "z": [0.6, 1.4], "tint": "statue", "what": "bridge statue 2", "needs": "statue"},
+          {"x": [14.4, 15.6], "y": [0.0, 4.2], "z": [1.0, 1.8], "tint": "statue", "what": "bridge statue 3", "needs": "statue"},
+          {"x": [28.4, 29.6], "y": [2.6, 5.6], "z": [0.6, 1.4], "tint": "statue", "what": "bridge statue 4", "needs": "statue"},
+          {"x": [4.0, 7.0], "y": [-8.4, -0.6], "z": [0.8, 3.0], "tint": "pier", "what": "bridge pier 1", "needs": "a pier of the bridge with its cutwater (generated)"},
+          {"x": [27.0, 30.0], "y": [-8.4, -0.6], "z": [0.8, 3.0], "tint": "pier", "what": "bridge pier 2", "needs": "a pier of the bridge with its cutwater (generated)"},
+          {"x": [32.0, 36.0], "y": [4.2, 14.0], "z": [0.0, 3.6], "tint": "tower", "what": "bridge the Lesser Town tower", "needs": "the Lesser Town bridge tower: its gate and its roof (generated)"}
+        ],
+        "arches": [
+          {"x": [32.0, 36.0], "ceiling": 4.2, "top": 9.0, "what": "bridge the tower's gate", "sd": {"tint": "tower", "needs": "the Lesser Town bridge tower: its gate and its roof (generated)"}}
+        ],
+        "lamps": [{"id": "lamp_4", "thing": "post_4", "at": [26.0, 0.0]}],
+        "foes": [{"kind": "crow", "at": [10.0, 6.0]}, {"kind": "crow", "at": [15.0, 6.4], "elder": true}],
+        "niches": [{"at": [20.6, -1.8], "loot": 22, "storey": 1}],
+        "crates": [[1.4, 3, 0.0], [9.0, 4, 2.6], [23.0, 4, -1.8], [30.6, 3, 0.0], [34.4, 4, 0.0], [29.0, 4, 2.6]],
+        "notes": [[21.2, 1.0, "the fallen arch (down onto the rubble, up again)"]],
+        "route": [
+          ["on the bridge", 6.0, 0.0],
+          ["down onto the fallen arch", 21.6, -1.8],
+          ["up on the far side", 25.0, 0.0],
+          ["lamp lamp_4", 24.9, 0.0],
+          ["through the bridge tower", 35.0, 0.0]
+        ]
+      },
+      {
+        "type": "seam_house",
+        "name": "clockmaker",
+        "length": 18.0,
+        "chasm": [8.4, 17.0],
+        "seam": {
+          "id": "seam_2",
+          "at": 4.4,
+          "z": 4.6,
+          "depth_offset": 1.52,
+          "asset": "pk_dio_prg",
+          "title": ["Saatçi Konağı", "Clockmaker's House"],
+          "hour_tag": ["20:00 · Bahar Sözü", "20:00 · Spring Promise"],
+          "memory_title": ["Astronomik Dişli", "Astronomical Gear"],
+          "secret": ["“'Baharda dönerim' yazan defter sayfası parladı — dönen çarklar Saat Kulesi'ne köprü kurdu!”", "“A page reading 'I'll be back in spring' glows — turning gears bridge to the Clock Tower.”"],
+          "dungeon": "dungeon_4",
+          "reach": 4.1
+        },
+        "crates": [[2.6, 4], [7.4, 3]],
+        "bollards": [6.2],
+        "signs": {"at": 7.8, "board": "pk_board_sign_4", "dx": -0.4},
+        "bell": {"at": 17.4, "kind": "high"}
+      },
+      {
+        "type": "terraces",
+        "name": "alleys",
+        "piece": "the castle alleys",
+        "length": 16.0,
+        "base": 0.0,
+        "steps": [[0.0, 3.4, 0.0], [3.4, 7.0, 1.8], [7.0, 10.6, 3.6], [10.6, 14.2, 5.4], [14.2, 16.0, 7.2]],
+        "houses": [[0.4, 6.8, 0.0, 7.8], [6.8, 13.6, 3.6, 11.2]],
+        "lamps": [{"id": "lamp_5", "thing": "post_5", "at": [1.2, 0.0]}],
+        "gates": [
+          {"id": "hour_gate", "at": 15.2, "y": 7.2, "h": 4.5, "top": 16.0, "ability": "slow_parry", "sd": {"needs": "gate"}, "label": "the hour gate (05:17 Agir Cekim)"}
+        ],
+        "foes": [
+          {"kind": "beetle", "at": [9.0, 3.6], "patrol": [7.4, 10.2], "elder": true},
+          {"kind": "beetle", "at": [12.4, 5.4], "patrol": [10.9, 13.9]},
+          {"kind": "crow", "at": [5.0, 7.6]},
+          {"kind": "crow", "at": [11.0, 10.0], "elder": true}
+        ],
+        "crates": [[2.6, 3, 0.0], [6.0, 4, 1.8], [13.4, 4, 5.4]],
+        "route": [
+          ["lamp lamp_5", 0.1, 0.0, "", 2],
+          ["up the alley", 5.2, 1.8, "", 2],
+          ["the second terrace", 8.8, 3.6, "", 2],
+          ["the third terrace", 12.4, 5.4, "", 2],
+          ["through the hour gate (05:17 Agir Cekim)", 16.6, 7.2, "door_open:alleys_hour_gate", 2]
+        ]
+      },
+      {
+        "type": "set_piece",
+        "name": "castle",
+        "piece": "the castle's clock hall (the keeper)",
+        "length": 18.0,
+        "blocks": [
+          {"x": [0.0, 18.0], "y": [0.0, 7.2], "walls": [false, false], "what": "castle the court", "storey": 1, "sd": {"needs": "the castle's court: its paving over the old walls (generated)", "tint": "rock", "z": [-0.6, 3.0]}}
+        ],
+        "lamps": [{"id": "lamp_6", "thing": "post_6", "at": [1.0, 7.2]}],
+        "arena": {
+          "role": "keeper",
+          "keeper": "cark_ustasi",
+          "gates": [2.0, 17.4],
+          "y": 7.2,
+          "enter": 4.4,
+          "home": 12.0,
+          "over": 16.2,
+          "roof": 16.2,
+          "sds": [{"x": [2.0, 17.4], "y": [7.2, 16.2], "z": [3.8, 4.4], "needs": "back", "tint": "arena", "what": "castle the clock hall's back wall"}, {"x": [1.0, 18.4], "y": [16.2, 17.4], "z": [0.0, 4.0], "needs": "hall_vault", "tint": "tower", "what": "castle the hall's vault"}]
+        },
+        "discs": [
+          {"at": [6.4, 12.4], "r": 3.0, "z": 3.6, "tint": "wheel", "what": "castle the great wheel (west)"},
+          {"at": [12.4, 11.8], "r": 2.4, "z": 3.6, "tint": "wheel", "what": "castle the great wheel (east)"}
+        ],
+        "route": [
+          ["lamp lamp_6 (before the keeper)", -0.1, 7.2, "", 2],
+          ["the keeper beaten", 9.7, 7.2, "keeper", 2],
+          ["through the east gate", 18.4, 7.2, "gates_down", 3]
+        ]
+      },
+      {
+        "type": "set_piece",
+        "name": "summit",
+        "piece": "the great wheel to the summit lamp",
+        "length": 8.0,
+        "blocks": [
+          {"x": [0.0, 8.0], "y": [0.0, 7.2], "walls": [false, false], "what": "summit the court's east end", "storey": 1, "sd": {"needs": "the castle's court: its paving over the old walls (generated)", "tint": "rock", "z": [-0.6, 3.0]}}
+        ],
+        "platforms": [
+          {"id": "wheel", "path": "circle", "centre": [3.6, 10.4], "r": 2.6, "period": 720, "phase": 0, "start_deg": -90.0, "clockwise": true, "storey": 3, "note": [3.6, 13.8, "the great wheel"]}
+        ],
+        "discs": [{"at": [3.6, 10.4], "r": 3.1, "z": 1.6, "tint": "wheel", "what": "summit the castle clock's great wheel"}],
+        "ledges": [
+          {"x": [5.0, 8.0], "y": 13.0, "slab": 0.6, "what": "summit the summit", "storey": 3, "sd": {"needs": "the castle clock tower's belfry floor and its parapet (generated)", "tint": "tower_top"}}
+        ],
+        "east_wall": [8.0, 0.0, 22.0],
+        "standins": [
+          {"x": [0.0, 8.0], "y": [7.2, 21.0], "z": [3.0, 4.0], "tint": "tower", "what": "summit the clock tower's inner wall", "needs": "the castle clock tower: its inner wall and the clock's works (generated)"},
+          {"x": [7.8, 9.2], "y": [0.0, 22.0], "z": [-0.5, 4.0], "tint": "tower", "what": "summit the tower's east wall", "needs": "the castle clock tower: its shaft and its clock face (generated)"}
+        ],
+        "lamps": [{"id": "lamp_tower", "thing": "post_tower", "at": [6.8, 13.0]}],
+        "tower_lamp": "lamp_tower",
+        "gate": [7.5, 13.0],
+        "crates": [[1.0, 4, 7.2]],
+        "route": [["the summit (the great wheel)", 6.0, 13.0, "gear", 3], ["the summit lamp (the end)", 5.7, 13.0, "end", 3]]
+      }
+    ]
+  },
+  "dungeon": {
+    "id": "dungeon_4",
+    "seam": "seam_2",
+    "x0": 300.0,
+    "length": 60.0,
+    "modules": [
+      {
+        "type": "dungeon_room",
+        "name": "works",
+        "length": 60.0,
+        "ceiling_y": 15.0,
+        "floor_y": 0.0,
+        "entry": [2.6, 10.6],
+        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 10.6]},
+        "floors": [
+          {"x": [0.0, 22.0], "y": 10.6, "under": true, "what": "works the dial room (top)", "storey": 3, "sd": {"needs": "dg_gallery", "tint": "dungeon_floor", "z": [-0.4, 2.4]}},
+          {"x": [23.0, 33.4], "y": 5.2, "under": true, "what": "works the escapement gallery (west)", "storey": 2, "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}},
+          {"x": [42.4, 48.8], "y": 5.2, "under": true, "what": "works the escapement gallery (east)", "storey": 2, "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}},
+          {"x": [56.8, 58.4], "y": 5.2, "under": true, "what": "works the striking train's head", "storey": 2, "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}},
+          {"x": [0.0, 60.0], "y": 0.0, "slab": 0.4, "what": "works the striking train (bottom)", "storey": 1, "sd": {"needs": "the works' floor: iron plates over the clock's foundation (generated)", "tint": "dungeon_floor", "z": [-0.6, 3.0]}}
+        ],
+        "ledges": [
+          {"x": [58.6, 60.0], "y": 2.6, "what": "works the striking train's step", "storey": 1.5, "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery"}}
+        ],
+        "plates": [
+          {"id": "plate", "x": [6.4, 7.4], "y": 10.6, "holds": [{"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 15.0, "sd": {"needs": "the dial room's door into the works (generated)", "tint": "dungeon_wall"}}}]}
+        ],
+        "platforms": [
+          {"id": "wheel", "path": "circle", "centre": [25.0, 8.6], "r": 2.0, "period": 600, "phase": 0, "start_deg": 90.0, "clockwise": true, "storey": 2, "note": [25.0, 11.4, "the wheel down"]},
+          {"id": "pendulum", "path": "arc", "centre": [52.4, 14.2], "r": 8.2, "period": 720, "phase": 0, "start_deg": -120.0, "sweep_deg": 60.0, "storey": 2, "note": [52.4, 8.4, "the pendulum"]}
+        ],
+        "bulbs": [[34.8, 6.6], [36.6, 6.6], [38.4, 6.6], [40.2, 6.6]],
+        "bulb_note": [37.9, 7.8, "pogo chain (4 bulbs) over the weight's shaft"],
+        "ground_lamps": [{"id": "dg_lamp_2", "at": [52.0, 0.0]}],
+        "arena": {"role": "guardian", "keeper": "muhafiz_prag", "gates": [33.0, 48.4], "y": 0.0, "enter": 46.0, "home": 38.0},
+        "memory_bell": {
+          "at": [26.0, 0.0],
+          "dy": 1.6,
+          "ability": "slow_parry",
+          "cores": 1,
+          "bridge_id": "time_bridge",
+          "reach": 1.5,
+          "reach_up": 3.0
+        },
+        "exit": [18.0, 0.0],
+        "foes": [
+          {"kind": "beetle", "at": [15.0, 10.6], "patrol": [11.6, 18.6]},
+          {"kind": "moth", "at": [13.0, 12.8], "pair": "works"},
+          {"kind": "moth", "at": [17.0, 13.0], "pair": "works"},
+          {"kind": "beetle", "at": [45.6, 5.2], "patrol": [43.0, 48.4], "elder": true, "fragment": true},
+          {"kind": "moth", "at": [44.0, 7.4]}
+        ],
+        "niches": [{"at": [5.0, 0.0], "loot": 20, "storey": 1}],
+        "crates": [[11.0, 3, 10.6], [20.6, 4, 10.6], [29.6, 4, 5.2], [59.4, 3, 2.6], [22.0, 4, 0.0]],
+        "discs": [
+          {"at": [8.0, 4.0], "r": 2.6, "z": 3.8, "what": "works great wheel 1", "needs": "dg_back"},
+          {"at": [14.0, 6.2], "r": 1.6, "z": 3.8, "what": "works wheel 2", "needs": "dg_back"},
+          {"at": [30.0, 12.2], "r": 2.2, "z": 3.8, "what": "works wheel 3", "needs": "dg_back"},
+          {"at": [38.0, 11.4], "r": 1.4, "z": 3.8, "what": "works the escapement wheel", "needs": "dg_back"},
+          {"at": [52.4, 14.2], "r": 0.6, "z": 3.8, "what": "works the pendulum's pivot", "needs": "dg_back"},
+          {"at": [44.0, 2.4], "r": 1.8, "z": 3.8, "what": "works the striking wheel", "needs": "dg_back"},
+          {"at": [3.0, 13.0], "r": 1.2, "z": 3.8, "what": "works the dial's back", "needs": "dg_back"},
+          {"at": [49.6, 10.4], "r": 2.0, "z": 3.8, "what": "works the going train's wheel", "needs": "dg_back"},
+          {"at": [55.6, 10.8], "r": 1.2, "z": 3.8, "what": "works the escapement's pallet wheel", "needs": "dg_back"},
+          {"at": [58.0, 6.8], "r": 0.9, "z": 3.8, "what": "works the striking train's fly", "needs": "dg_back"},
+          {"at": [36.0, 2.6], "r": 1.4, "z": 3.8, "what": "works the count wheel", "needs": "dg_back"}
+        ],
+        "route": [
+          ["the dungeon's entry", 2.6, 10.6, "in_dungeon", 1],
+          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 10.6, "", 1],
+          ["send the shell (Q) at the plate", 4.6, 10.6, "lokum_plate:works_plate", 1],
+          ["through the door", 10.6, 10.6, "door_open:works_door", 1],
+          ["the first fight", 15.0, 10.6, "", 1],
+          ["down the wheel", 26.0, 5.2, "gear", 1],
+          ["over the bulbs", 43.4, 5.2, "pogo", 1],
+          ["the second fight (an elder)", 45.6, 5.2, "", 1],
+          ["across on the pendulum", 57.6, 5.2, "gear", 1],
+          ["the striking train's step", 59.3, 2.6, "", 1],
+          ["down the striking train", 55.6, 0.0, "", 1],
+          ["lamp dg_lamp_2 (before the guardian)", 50.9, 0.0, "", 1],
+          ["the guardian beaten", 40.7, 0.0, "guardian", 1],
+          ["the Memory Bell (rung)", 27.0, 0.0, "bell", 1],
+          ["the exit door (E: back to the house)", 18.0, 0.0, "leave", 1]
+        ]
+      }
+    ]
+  }
+}

@@ -10,6 +10,12 @@
 // chapter assumes (II: Kor Atilmasi, staff 2, vessel 2; III: and Gunes Cakilmasi, staff 3, vessel 3). Also measured
 // here: Kapadokya's warm column lifts her (its crossing needs it), and Kyoto's gallery gate stands until Yanki Kesmesi.
 //
+// Stage 2b (2026-12-02): chapters IV (Prag, probe_chapter4.json) and V (Kuzey, probe_chapter5.json), each from its own plan
+// (docs/handoff/reports/content__PROGRESS.md); their records chapter4_record.txt and chapter5_record.txt (make -C native/demo
+// chapter_records_b), played with the gear each assumes (IV: I - III's abilities, staff 4, vessel 4; V: I - IV's, staff 5,
+// vessel 4). Also here: Prag's drawbridge held by Lokum's plate and its hour gate (05:17 Agir Cekim), the clock's figures and
+// the great wheel moving; Kuzey's gangway held by the plate, the keepers' gate and the last arena that need Gundondu Muhru.
+//
 // Chapter I (Saatli): Content/Sunturn/Data/probe_feel.json, written by tools/levels/build.py from
 // tools/levels/chapters/1.json. Its record: native/demo/chapter1_record.txt, made by native/demo/chapter_bot.cpp
 // (make -C native/demo chapter_record). Stage 1 (2026-12-01): chapter I's file carries the Memory Bell's data of
@@ -65,12 +71,18 @@ bool read_file(const std::string& path, std::string& text) {
 // lamp through the moth square, the beetle's alley, Lokum's plate door, the stair, the balconies, the roofs (the crow gap,
 // the dash gap), the forge square, into the memory dungeon (its plate door, the first fight, the gear, the pogo chain, the
 // climb, the elder, the guardian) to the Memory Bell, where the stage-1 record stops (the bell's reward is integration B's).
-constexpr std::uint64_t chapter1_digest = 0x6b356f0139d8d0dcull;
+// Re-made in stage 2b's step 3 (2026-12-02): the workshop's own layout (the benches, the shelves of clocks, the great
+// movement's wheel, the work lamps' pogo chain, the loft with the guardian), then on to the summit lamp.
+constexpr std::uint64_t chapter1_digest = 0xf0aec0be1b0e640full;
 constexpr const char* chapter1_record = "chapter1_record.txt";
 constexpr const char* chapter1_stage1_probe = "probe_chapter1_stage1";
-// Stage 2a: chapters II and III's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER2 / DIGEST_CHAPTER3)
-constexpr std::uint64_t chapter2_digest = 0x3e63f0578093cfd9ull;
-constexpr std::uint64_t chapter3_digest = 0x9f9510c9dfcfcf56ull;
+// Stage 2a: chapters II and III's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER2 / DIGEST_CHAPTER3);
+// re-made in stage 2b's step 3: their streets re-sequenced, their dungeons their own (a shaft of warm air, a belfry)
+constexpr std::uint64_t chapter2_digest = 0x42db39833827db33ull;
+constexpr std::uint64_t chapter3_digest = 0xac0a40b76fa32f3cull;
+// Stage 2b: chapters IV and V's records (pinned here and in native/demo/Makefile DIGEST_CHAPTER4 / DIGEST_CHAPTER5)
+constexpr std::uint64_t chapter4_digest = 0xf5e97f5a8a5e494full;
+constexpr std::uint64_t chapter5_digest = 0x31fdb1f35b0c368full;
 
 // What a chapter's file must say (stage 2a: the chapters differ in their townsperson, the house that opens the dungeon,
 // their cards and the ability their bell gives).
@@ -152,7 +164,8 @@ void check_chapter(Suite& s, const std::string& file, const stdemo::Strip& strip
     s.expect(lab.play().begun() && lab.play().region() == 0 && lab.play().lokum_on() && !lab.play().chapter_end(lab.world()),
              file + ": a lab starts on it (the fight on, the street, Lokum with her, the chapter not ended)");
     st::Vec2 g;
-    s.expect(lab.gate_point(g) && g.y > 10.0f, file + ": the gate stands at the summit");
+    // (stage 2b step 3: II's last fairy chimney tops at 10 m, the other summits at 12 - 15.4 m)
+    s.expect(lab.gate_point(g) && g.y > 9.5f, file + ": the gate stands at the summit");
 }
 
 void test_chapter1(Suite& s) {
@@ -227,10 +240,12 @@ void test_chapter3(Suite& s) { test_chapter_file(s, "probe_chapter3.json", "prob
 // Kapadokya's warm column (REWORK ruling 28; stage 2a's retune): a jump from the gully's lip into it, the stick let go while
 // it lifts her, rises past the first chimney's top (5.6 m) to the column's (9.4 m); the same jump in the same chapter with
 // the column taken away peaks at the jump's own height and the void cut takes her back (the crossing needs the column).
+// Stage 2b step 3: the street re-sequenced (Hidir's square before the gully: the lip at x 80 - 85) and a second column, the
+// burner's in Hidir's balloon room (the memory dungeon), lower (8.4 m).
 float column_jump(const stdemo::Strip& strip, float& top) {
     stdemo::FeelLab lab;
     lab.init(strip, st::feel_defaults(), "");
-    lab.restart(st::feel_defaults().body, "", st::Vec2{70.4f, 0.0f});
+    lab.restart(st::feel_defaults().body, "", st::Vec2{84.4f, 0.0f});
     top = 0.0f;
     float landed_x = -1.0f;
     for (std::int32_t k = 0; k < 420; ++k) {
@@ -253,13 +268,15 @@ void test_chapter2_column(Suite& s) {
         s.expect(false, "probe_chapter2.json reads");
         return;
     }
-    s.expect(strip.play.updrafts.size() == 1u && strip.play.updrafts[0].up_speed == 5.0f && strip.play.updrafts[0].accel == 180.0f &&
+    s.expect(strip.play.updrafts.size() == 2u && strip.play.updrafts[0].up_speed == 5.0f && strip.play.updrafts[0].accel == 180.0f &&
                  strip.play.updrafts[0].top_y == 9.4f,
-             "the column's numbers: 5.0 m/s at 180 m/s^2 up to 9.4 m");
+             "the gully column's numbers: 5.0 m/s at 180 m/s^2 up to 9.4 m");
+    s.expect(strip.play.updrafts.size() == 2u && strip.play.updrafts[1].x0 > 300.0f && strip.play.updrafts[1].top_y == 8.4f,
+             "the balloon room's column (the dungeon): up to 8.4 m");
     float top = 0.0f;
     const float landed = column_jump(strip, top);
     s.expect(top > 9.0f && top < 10.4f, "a jump into the column rises to its top (9.4 m): " + st::fmt_fixed(static_cast<double>(top), 3) + " m");
-    s.expect(landed > 74.5f && landed < 77.8f, "and, the stick on again, she lands on the first chimney (x 74.5 - 77.8): x " +
+    s.expect(landed > 88.5f && landed < 91.8f, "and, the stick on again, she lands on the first chimney (x 88.5 - 91.8): x " +
                                                    st::fmt_fixed(static_cast<double>(landed), 2));
     stdemo::Strip bare = strip;
     bare.play.updrafts.clear();
@@ -335,6 +352,105 @@ void test_chapter3_record(Suite& s) {
                 "chapter III");
 }
 
+// ---- stage 2b: chapters IV and V, each from its own plan ----
+
+const ChapterWant want4 = {"pk_npc_prg", "seam_2", 4u, st::AbilityId::SlowParry};
+const ChapterWant want5 = {"pk_npc_kzy", "seam_2", 4u, st::AbilityId::Seal};
+
+void test_chapter4(Suite& s) { test_chapter_file(s, "probe_chapter4.json", "probe_chapter4", want4); }
+void test_chapter5(Suite& s) { test_chapter_file(s, "probe_chapter5.json", "probe_chapter5", want5); }
+
+bool load_lab(const char* file, const char* stem, stdemo::FeelLab& lab) {
+    stdemo::Strip strip;
+    std::vector<std::string> m;
+    std::string text;
+    if (!load(g_data + "/" + file, stem, strip, m, text) || !m.empty()) return false;
+    lab.init(strip, st::feel_defaults(), "");
+    return true;
+}
+
+// Prag: the mill-race's drawbridge is there only while Lokum's shell holds its plate (stage 2b: a plate that holds a
+// bridge, where I - III's hold doors); the castle's hour gate stands until she owns 05:17 Agir Cekim; the clock's figures
+// move along their track and the castle clock's great wheel turns.
+void test_chapter4_ways(Suite& s) {
+    stdemo::FeelLab lab;
+    if (!load_lab("probe_chapter4.json", "probe_chapter4", lab)) {
+        s.expect(false, "probe_chapter4.json reads");
+        return;
+    }
+    const std::int32_t bridge = lab.play().geometry_index("millrace_bridge");
+    s.expect(bridge >= 0 && lab.play().geometry(bridge).kind == stdemo::PlayGeometryKind::Bridge && !lab.play().geometry(bridge).there,
+             "the mill-race's drawbridge is up at the start (Lokum holds it down on his plate)");
+    const std::int32_t gate = lab.play().geometry_index("alleys_hour_gate");
+    s.expect(gate >= 0 && lab.play().geometry(gate).there, "the hour gate stands at the start");
+    st::Gear g;
+    g.abilities |= st::ability_bit(st::AbilityId::EmberDash) | st::ability_bit(st::AbilityId::SunSlam) |
+                   st::ability_bit(st::AbilityId::EchoCut);
+    lab.set_gear(g);
+    lab.step(stdemo::LabInput{});
+    s.expect(gate >= 0 && lab.play().geometry(gate).there, "with chapters I - III's abilities it still stands");
+    g.abilities |= st::ability_bit(st::AbilityId::SlowParry);
+    lab.set_gear(g);
+    lab.step(stdemo::LabInput{});
+    s.expect(gate >= 0 && !lab.play().geometry(gate).there, "owning 05:17 Agir Cekim, it is open");
+    const std::int32_t fig = lab.play().geometry_index("square_fig_low");
+    const std::int32_t wheel = lab.play().geometry_index("summit_wheel");
+    s.expect(fig >= 0 && wheel >= 0, "the clock's figure and the great wheel are platforms");
+    if (fig >= 0 && wheel >= 0) {
+        const float fx = lab.play().geometry(fig).shape.a.x;
+        const float wy = lab.play().geometry(wheel).shape.a.y;
+        for (std::int32_t k = 0; k < 120; ++k) lab.step(stdemo::LabInput{});
+        s.expect(lab.play().geometry(fig).shape.a.x > fx + 1.0f && std::fabs(lab.play().geometry(fig).shape.a.y - 2.0f) < 1e-3f,
+                 "the low figure walks along its track (x " + st::fmt_fixed(static_cast<double>(lab.play().geometry(fig).shape.a.x), 2) + ")");
+        s.expect(std::fabs(lab.play().geometry(wheel).shape.a.y - wy) > 0.5f, "the great wheel turns");
+    }
+}
+
+// Kuzey: the gangway up the first ship's hull is there only while Lokum's shell holds the boathouse's plate; the
+// keepers' gate stands until she owns Gundondu Muhru, and the last keeper's arena requires it.
+void test_chapter5_ways(Suite& s) {
+    stdemo::FeelLab lab;
+    if (!load_lab("probe_chapter5.json", "probe_chapter5", lab)) {
+        s.expect(false, "probe_chapter5.json reads");
+        return;
+    }
+    const std::int32_t gangway = lab.play().geometry_index("boathouse_gangway");
+    s.expect(gangway >= 0 && lab.play().geometry(gangway).kind == stdemo::PlayGeometryKind::Bridge && !lab.play().geometry(gangway).there,
+             "the gangway is not there at the start (Lokum lowers it from his plate)");
+    if (gangway >= 0) {
+        const st::CollisionSegment& sh = lab.play().chapter().geometry[static_cast<std::size_t>(lab.play().geometry(gangway).def)].shape;
+        s.expect(sh.b.y - sh.a.y > 5.0f && (sh.b.y - sh.a.y) / (sh.b.x - sh.a.x) <= 1.0f,
+                 "it climbs the hull (5.4 m) no steeper than a floor (45 degrees)");
+    }
+    const std::int32_t gate = lab.play().geometry_index("light_keepers_gate");
+    s.expect(gate >= 0 && lab.play().geometry(gate).there, "the keepers' gate stands at the start");
+    bool requires_seal = false;
+    for (const st::ArenaDef& a : lab.play().chapter().arenas) {
+        requires_seal = requires_seal || (a.keeper == "gundondunun_golgesi" && a.requires_ability == static_cast<std::int32_t>(st::AbilityId::Seal));
+    }
+    s.expect(requires_seal, "the last keeper's arena requires Gundondu Muhru");
+    st::Gear g;
+    g.abilities |= st::ability_bit(st::AbilityId::EmberDash) | st::ability_bit(st::AbilityId::SunSlam) |
+                   st::ability_bit(st::AbilityId::EchoCut) | st::ability_bit(st::AbilityId::SlowParry);
+    lab.set_gear(g);
+    lab.step(stdemo::LabInput{});
+    s.expect(gate >= 0 && lab.play().geometry(gate).there, "with chapters I - IV's abilities it still stands");
+    g.abilities |= st::ability_bit(st::AbilityId::Seal);
+    lab.set_gear(g);
+    lab.step(stdemo::LabInput{});
+    s.expect(gate >= 0 && !lab.play().geometry(gate).there, "owning Gundondu Muhru, it is open");
+}
+
+void test_chapter4_record(Suite& s) {
+    test_record(s, "chapter4_record.txt", "probe_chapter4", chapter4_digest, {"ember_dash", "sun_slam", "echo_cut"},
+                st::AbilityId::SlowParry, "chapter IV");
+}
+
+void test_chapter5_record(Suite& s) {
+    test_record(s, "chapter5_record.txt", "probe_chapter5", chapter5_digest, {"ember_dash", "sun_slam", "echo_cut", "slow_parry"},
+                st::AbilityId::Seal, "chapter V");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -361,6 +477,12 @@ int main(int argc, char** argv) {
         {"chapter3", test_chapter3},
         {"chapter3_gate", test_chapter3_gate},
         {"chapter3_record", test_chapter3_record},
+        {"chapter4", test_chapter4},
+        {"chapter4_ways", test_chapter4_ways},
+        {"chapter4_record", test_chapter4_record},
+        {"chapter5", test_chapter5},
+        {"chapter5_ways", test_chapter5_ways},
+        {"chapter5_record", test_chapter5_record},
     };
     Suite s;
     std::int32_t n = 0;

@@ -1,0 +1,45 @@
+# Chapter V (Kuzey): the critical path (tools/levels/build.py 5 --route): x y note label; written by the builder from the same modules reach.py proves
+# gear staff 5 vessel 4 shell 1
+# abilities ember_dash sun_slam echo_cut slow_parry
+2.6 0 - start
+3.3 0 - lamp lamp_start
+12 -1.4 - the ice
+19 -0.6 - the ridge
+30.3 -1.4 - lamp lamp_1
+40 -1.4 - the far floe
+44.5 0 - lamp lamp_2
+48.6 0 lokum_plate:boathouse_plate send the shell (Q) at the plate
+62.6 5.4 bridge_held:boathouse_gangway up the gangway
+66.2 5.4 - the first ship's deck
+71.4 7 - its castle
+80.2 7.4 - the great ship's bow
+78.3 7.4 - lamp lamp_3
+92.4 5.8 - along the great ship
+108 4.4 pogo over the lantern line
+114.4 0 - down to the shore
+112.7 0 - lamp lamp_4 (the forge)
+115.8 0 - the townsperson
+129.8 0 enter:seam_2 the seam house (E: the memory dungeon)
+302.6 0 in_dungeon the dungeon's entry
+303.4 0 - lamp dg_lamp_1 (the dungeon's entry lamp)
+304.6 0 lokum_plate:lens_plate send the shell (Q) at the plate
+310.6 0 door_open:lens_door through the door
+318 0 - the first fight
+348 8.8 gear up the weight's shaft
+337 8.8 pogo over the spare lamps
+334 8.8 - the second fight (an elder)
+322.8 8.8 gear across on the turning lens
+321.3 8.8 - lamp dg_lamp_2 (before the guardian)
+312.7 8.8 guardian the guardian beaten
+304.4 8.8 bell the Memory Bell (rung)
+302.8 2.8 - down the ladder
+304 0 leave the exit door (E: back to the house)
+142 0 bridge:time_bridge over the Time Bridge
+141.5 0 - lamp lamp_5
+150.6 0 - the cliff's foot
+154.2 12 gear up the hoist
+155.3 12 door_open:light_keepers_gate through the keepers' gate (Gundondu Muhru)
+154.7 12 - lamp lamp_6 (before the keeper)
+164.1 12 keeper the keeper beaten
+172.2 12 gates_down through the east gate
+173.9 13.2 end the summit lamp (the end)

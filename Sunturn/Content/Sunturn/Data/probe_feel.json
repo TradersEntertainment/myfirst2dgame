@@ -196,32 +196,32 @@
     {"asset": "shape_cube", "pos": [175.4, 7.98, 0.65], "scale": [2.6, 0.22, 1.3], "tint": "#6C5542"},
     {"asset": "shape_cube", "pos": [171.5, 9.98, 0.65], "scale": [2.4, 0.22, 1.3], "tint": "#6C5542"},
     {"asset": "shape_cube", "pos": [176.1, 11.4, 1.05], "scale": [4.8, 0.6, 2.7], "tint": "#7A6E62"},
-    {"asset": "shape_cube", "pos": [324.5, -2, 1.5], "scale": [41, 11.55, 4.2], "tint": "#3E3222"},
-    {"asset": "shape_cube", "pos": [312.5, -4, 5], "scale": [77, 26.5, 2], "tint": "#3E3222"},
-    {"asset": "shape_cube", "pos": [312.5, 14.5, 1.5], "scale": [67, 1.2, 5], "tint": "#3E3222"},
-    {"asset": "shape_sphere", "pos": [286, 1.6, 3.7], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [293, 5, 3.7], "scale": [5.2, 5.2, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [301, 1.4, 3.7], "scale": [2.4, 2.4, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [307.5, 10.2, 3.7], "scale": [3.6, 3.6, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [314, 10.2, 3.7], "scale": [4.4, 4.4, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [321, 10.4, 3.7], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [327.5, 11.2, 3.7], "scale": [2.8, 2.8, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [333, 10.2, 3.7], "scale": [4, 4, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [339.5, 10.8, 3.7], "scale": [3.2, 3.2, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [344, 11.8, 3.7], "scale": [2.4, 2.4, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [282.5, 9.5, 3.7], "scale": [4, 4, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_sphere", "pos": [298.5, 11.1, 3.7], "scale": [3, 3, 0.25], "tint": "#8A6A2E"},
-    {"asset": "shape_cube", "pos": [279.5, -2, 2.5], "scale": [1, 17.5, 7], "tint": "#3E3222"},
-    {"asset": "shape_cube", "pos": [345.5, -2, 2.5], "scale": [1, 17.5, 7], "tint": "#3E3222"},
-    {"asset": "shape_cube", "pos": [292, -0.4, 1.2], "scale": [24, 0.4, 3.6], "tint": "#5A4628"},
-    {"asset": "shape_cube", "pos": [290, 3, 0.8], "scale": [0.7, 1.55, 2.4], "tint": "#3E3222"},
-    {"asset": "shape_cube", "pos": [298.2, 1.6, 0.8], "scale": [1.6, 0.3, 2.4], "tint": "#6B5230"},
-    {"asset": "shape_cube", "pos": [298.8, 4.55, 0.8], "scale": [1.6, 0.45, 2.4], "tint": "#5A4628"},
-    {"asset": "shape_cube", "pos": [284, 4.55, 0.8], "scale": [8, 0.45, 2.4], "tint": "#5A4628"},
-    {"asset": "shape_cube", "pos": [281.25, 6.7, 0.8], "scale": [1.9, 0.3, 2.4], "tint": "#6B5230"},
-    {"asset": "shape_cube", "pos": [314.575, 9.55, 0.8], "scale": [60.85, 0.45, 2.4], "tint": "#5A4628"},
-    {"asset": "shape_cube", "pos": [282.075, 9.7, 0.8], "scale": [4.15, 0.3, 2.4], "tint": "#6B5230"},
-    {"asset": "shape_cube", "pos": [334, 10, 1.8], "scale": [1.4, 2.4, 0.4], "tint": "#2E241A"}
+    {"asset": "shape_cube", "pos": [312.5, -4, 5], "scale": [77, 27, 2], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [312.5, 15, 1.5], "scale": [67, 1.2, 5], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [279.5, -2, 2.5], "scale": [1, 18, 7], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [345.5, -2, 2.5], "scale": [1, 18, 7], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [286, -0.4, 1.2], "scale": [12, 0.4, 3.6], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [296, -0.4, 1.2], "scale": [2, 0.4, 3.6], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [322.2, -0.4, 1.2], "scale": [45.6, 0.4, 3.6], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [334.5, 9.95, 1], "scale": [21, 0.45, 2.8], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [293.5, 0, 0.3], "scale": [3, 1, 1.4], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [298.2, 0, 0.3], "scale": [2.4, 1, 1.4], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [301.8, 2.18, 0.65], "scale": [2.4, 0.22, 1.3], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [304.6, 3.38, 0.65], "scale": [2, 0.22, 1.3], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [311.7, 8.58, 0.65], "scale": [3.4, 0.22, 1.3], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [315.1, 9.38, 0.65], "scale": [2.6, 0.22, 1.3], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [281.9, 0, 2.6], "scale": [3, 1.4, 0.8], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [308.5, 2, 3.9], "scale": [17, 10.4, 0.6], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [313, 0, 2.5], "scale": [14, 1.2, 1], "tint": "#5A4628"},
+    {"asset": "shape_cube", "pos": [332, 0, 2.8], "scale": [12, 2.6, 0.8], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [320.4, 0, 3.3], "scale": [6.8, 8.6, 0.6], "tint": "#6B5230"},
+    {"asset": "shape_cube", "pos": [334.5, 10.4, 3.9], "scale": [21, 3.8, 0.6], "tint": "#6B5230"},
+    {"asset": "shape_sphere", "pos": [308.4, 2.8, 3.2], "scale": [6.8, 6.8, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [286, 5.6, 3.8], "scale": [2.8, 2.8, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [332, 12.2, 3.8], "scale": [2.4, 2.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_sphere", "pos": [337, 1.8, 3.8], "scale": [4.4, 4.4, 0.25], "tint": "#8A6A2E"},
+    {"asset": "shape_cube", "pos": [289.6, 3, 0.8], "scale": [0.7, 2, 2.4], "tint": "#3E3222"},
+    {"asset": "shape_cube", "pos": [344, 10.4, 1.8], "scale": [1.4, 2.4, 0.4], "tint": "#2E241A"}
   ],
   "kit": {
     "about": "Chapter 1 Saatli: the play line's generated iron (posts with their lanterns, bollards, bells on their gallows, sign boards, door lamps) bound to the chapter's strike points, placed by tools/levels/build.py; the Memory Bell of the dungeon wears the memory rooms' bell (pk_dio_bell).",
@@ -272,7 +272,7 @@
       {"asset": "pk_lantern_b", "thing": "post_5", "role": "lantern", "pos": [150.5, 2.4, 0.35], "point": "post_5.port", "marks": [{"point": "post_5.port", "at": [0.0699, -0.1965, -0.1575]}]},
       {"asset": "pk_post_full_c", "thing": "post_tower", "role": "post", "pos": [176.9, 12, 0.35], "point": "post_tower.bar", "marks": [{"point": "post_tower.bar", "at": [0.0277, 1.3986, -0.1591]}, {"point": "post_tower.crown", "at": [0.0068, 2.5608, -0.0251]}, {"point": "post_tower.bracket", "at": [0.3939, 2.095, -0.0178]}], "stand_in": [{"asset": "shape_cylinder", "pos": [176.9, 12, 0.35], "scale": [0.1, 2.48, 0.1], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [176.9, 13.35, 0.35], "scale": [0.56, 0.05, 0.05], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [176.9, 13.35, 0.35], "scale": [0.16, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [176.9, 13.34, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_sphere", "pos": [176.9, 14.44, 0.35], "scale": [0.16, 0.16, 0.16], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [176.9, 14.47, 0.265], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}, {"asset": "shape_cube", "pos": [177.13, 14.06, 0.35], "scale": [0.5, 0.04, 0.04], "tint": "#CFC9BD"}, {"asset": "shape_cube", "pos": [177.35, 14.05, 0.35], "scale": [0.14, 0.1, 0.12], "tint": "#C8A050"}, {"asset": "shape_cube", "pos": [177.35, 14.04, 0.285], "scale": [0.12, 0.12, 0.01], "tint": "#9A7840"}]},
       {"asset": "pk_lantern_a", "thing": "post_tower", "role": "lantern", "pos": [176.9, 14.4, 0.35], "point": "post_tower.port", "marks": [{"point": "post_tower.port", "at": [-0.0043, -0.1631, -0.1751]}]},
-      {"asset": "pk_dio_bell", "thing": "memory_bell", "role": "bell", "pos": [328, 11.88, 0.35], "point": "memory_bell", "marks": []}
+      {"asset": "pk_dio_bell", "thing": "memory_bell", "role": "bell", "pos": [342, 12.28, 0.35], "point": "memory_bell", "marks": []}
     ]
   },
   "collision": {
@@ -339,26 +339,25 @@
       {"a": [173.7, 12], "b": [178.5, 12], "kind": "ground", "safe": true},
       {"a": [173.7, 11.4], "b": [173.7, 12], "kind": "wall"},
       {"a": [173.7, 11.4], "b": [178.5, 11.4], "kind": "ceiling"},
-      {"a": [280, 0], "b": [304, 0], "kind": "ground", "safe": true},
-      {"a": [280, -2], "b": [280, 15.5], "kind": "wall"},
-      {"a": [345, -2], "b": [345, 15.5], "kind": "wall"},
-      {"a": [280, 14.5], "b": [345, 14.5], "kind": "ceiling"},
-      {"a": [304, 0], "b": [304, 9.55], "kind": "wall"},
-      {"a": [289.65, 3], "b": [290.35, 3], "kind": "ceiling"},
-      {"a": [289.65, 3], "b": [289.65, 4.55], "kind": "wall"},
-      {"a": [290.35, 3], "b": [290.35, 4.55], "kind": "wall"},
-      {"a": [298, 5], "b": [299.6, 5], "kind": "ground", "safe": true},
-      {"a": [298, 4.55], "b": [299.6, 4.55], "kind": "ceiling"},
-      {"a": [298, 4.55], "b": [298, 5], "kind": "wall"},
-      {"a": [299.6, 4.55], "b": [299.6, 5], "kind": "wall"},
-      {"a": [280, 5], "b": [288, 5], "kind": "ground", "safe": true},
-      {"a": [280, 4.55], "b": [288, 4.55], "kind": "ceiling"},
-      {"a": [280, 4.55], "b": [280, 5], "kind": "wall"},
-      {"a": [288, 4.55], "b": [288, 5], "kind": "wall"},
-      {"a": [284.15, 10], "b": [345, 10], "kind": "ground", "safe": true},
-      {"a": [284.15, 9.55], "b": [345, 9.55], "kind": "ceiling"},
-      {"a": [284.15, 9.55], "b": [284.15, 10], "kind": "wall"},
-      {"a": [345, 9.55], "b": [345, 10], "kind": "wall"}
+      {"a": [280, -2], "b": [280, 16], "kind": "wall"},
+      {"a": [345, -2], "b": [345, 16], "kind": "wall"},
+      {"a": [280, 15], "b": [345, 15], "kind": "ceiling"},
+      {"a": [280, 0], "b": [292, 0], "kind": "ground", "safe": true},
+      {"a": [295, 0], "b": [297, 0], "kind": "ground", "safe": true},
+      {"a": [299.4, 0], "b": [345, 0], "kind": "ground", "safe": true},
+      {"a": [324, 10.4], "b": [345, 10.4], "kind": "ground", "safe": true},
+      {"a": [324, 9.95], "b": [345, 9.95], "kind": "ceiling"},
+      {"a": [324, 9.95], "b": [324, 10.4], "kind": "wall"},
+      {"a": [345, 9.95], "b": [345, 10.4], "kind": "wall"},
+      {"a": [292, 1], "b": [295, 1], "kind": "ground", "safe": true},
+      {"a": [292, 0], "b": [292, 1], "kind": "wall"},
+      {"a": [295, 0], "b": [295, 1], "kind": "wall"},
+      {"a": [297, 1], "b": [299.4, 1], "kind": "ground", "safe": true},
+      {"a": [297, 0], "b": [297, 1], "kind": "wall"},
+      {"a": [299.4, 0], "b": [299.4, 1], "kind": "wall"},
+      {"a": [289.25, 3], "b": [289.95, 3], "kind": "ceiling"},
+      {"a": [289.25, 3], "b": [289.25, 5], "kind": "wall"},
+      {"a": [289.95, 3], "b": [289.95, 5], "kind": "wall"}
     ],
     "one_way": [
       {"a": [7, 3], "b": [10.8, 3], "safe": true},
@@ -376,13 +375,14 @@
       {"a": [170.3, 6.2], "b": [172.7, 6.2], "safe": true},
       {"a": [174.1, 8.2], "b": [176.7, 8.2], "safe": true},
       {"a": [170.3, 10.2], "b": [172.7, 10.2], "safe": true},
-      {"a": [297.4, 1.9], "b": [299, 1.9], "safe": true},
-      {"a": [280.3, 7], "b": [282.2, 7], "safe": true},
-      {"a": [280, 10], "b": [284.15, 10], "safe": true}
+      {"a": [300.6, 2.4], "b": [303, 2.4], "safe": true},
+      {"a": [303.6, 3.6], "b": [305.6, 3.6], "safe": true},
+      {"a": [310, 8.8], "b": [313.4, 8.8], "safe": true},
+      {"a": [313.8, 9.6], "b": [316.4, 9.6], "safe": true}
     ],
     "barriers": [
       {"id": "door_door", "a": [46.5, 0], "b": [46.5, 3]},
-      {"id": "hall_a_door", "a": [290, 0], "b": [290, 3]}
+      {"id": "workshop_door", "a": [289.6, 0], "b": [289.6, 3]}
     ],
     "voids": [
       {"min": [69.6, -3], "max": [71.6, -1.2]},
@@ -447,7 +447,7 @@
       {"id": "post_tower.port", "kind": "port", "at": [176.9, 14.2], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "glass", "lamp": 9},
       {"id": "post_tower.crown", "kind": "iron", "at": [176.9, 14.6], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
       {"id": "post_tower.bracket", "kind": "iron", "at": [177.35, 14.1], "sweep": false, "plant": true, "patch": 0.12, "half_width": 0.05, "material": "iron"},
-      {"id": "memory_bell", "kind": "bell", "at": [328, 11.6], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"}
+      {"id": "memory_bell", "kind": "bell", "at": [342, 12], "sweep": true, "plant": false, "patch": 0.12, "half_width": 0.05, "material": "bronze"}
     ],
     "lamps": [
       {"id": "lamp_start", "flame": [6, 2.2], "lit": true, "hour": 1127, "kindled": 1, "takes": [-1, -1]},
@@ -494,7 +494,7 @@
   "chapter_title": "I · SAATLİ — DURAN SAAT",
   "chapter_subtitle": "Ege Kıyısı · Zaman dikişlerini arala, dedenin akşamını ve altı feneri uyandır",
   "chapter_title_en": "I · SAATLI — THE STOPPED CLOCK",
-  "chapter_subtitle_en": "Aegean Coast · Open the time seams, wake Grandfather’s evening and the six lamps",
+  "chapter_subtitle_en": "Aegean Coast · Open the time seams, wake Grandfather's evening and the six lamps",
   "next_chapter": "probe_chapter2",
   "seams": [
     {
@@ -549,7 +549,7 @@
   },
   "regions": [
     {"id": "street", "x": [0, 178.5], "camera_x": [7.3, 171.2], "look": "street", "entry": [3, 0]},
-    {"id": "dungeon_1", "x": [280, 345], "camera_x": [287.3, 337.7], "look": "memory", "entry": [283, 0], "door": [334, 10], "seam": "seam_1", "bell": {"point": "memory_bell", "ability": "ember_dash", "cores": 1, "bridge": "time_bridge", "reach": 1.5, "reach_up": 3}}
+    {"id": "dungeon_1", "x": [280, 345], "camera_x": [287.3, 337.7], "look": "memory", "entry": [282.6, 0], "door": [344, 10.4], "seam": "seam_1", "bell": {"point": "memory_bell", "ability": "ember_dash", "cores": 1, "bridge": "time_bridge", "reach": 1.5, "reach_up": 3}}
   ],
   "combat": {
     "seed": 11,
@@ -567,11 +567,11 @@
       {"id": "arcade_beetle", "kind": "beetle", "at": [147.5, 0], "patrol": [146.3, 149.1], "hour": "05:17"},
       {"id": "arcade_moth_1", "kind": "moth", "at": [146.9, 2.8], "hour": "05:17", "pair": 3},
       {"id": "arcade_moth_2", "kind": "moth", "at": [148.7, 2.4], "hour": "05:17", "pair": 3},
-      {"id": "hall_a_beetle", "kind": "beetle", "at": [294.5, 0], "patrol": [292, 297], "hour": "05:17"},
-      {"id": "hall_a_moth_1", "kind": "moth", "at": [293, 2.6], "hour": "05:17", "pair": 4},
-      {"id": "hall_a_moth_2", "kind": "moth", "at": [296.5, 2.4], "hour": "05:17", "pair": 4},
-      {"id": "crown_c_elder_moth", "kind": "moth", "at": [290, 12.6], "elder": true, "hour": "05:17", "fragment": true},
-      {"id": "crown_c_moth", "kind": "moth", "at": [295, 12.2], "hour": "05:17"}
+      {"id": "workshop_beetle_x1", "kind": "beetle", "at": [302, 0], "patrol": [300, 306], "hour": "05:17"},
+      {"id": "workshop_moth_x2", "kind": "moth", "at": [294, 2.4], "hour": "05:17", "pair": 4},
+      {"id": "workshop_moth_x3", "kind": "moth", "at": [298, 2.6], "hour": "05:17", "pair": 4},
+      {"id": "workshop_elder_moth_x4", "kind": "moth", "at": [312, 10.6], "elder": true, "hour": "05:17", "fragment": true},
+      {"id": "workshop_moth_x5", "kind": "moth", "at": [315, 11.2], "hour": "05:17"}
     ],
     "breakables": [
       {"id": "start_crate_1", "kind": "crate", "at": [9.6, 0], "loot": 3},
@@ -601,14 +601,13 @@
       {"id": "arcade_crate_3", "kind": "crate", "at": [136.9, 0], "loot": 4},
       {"id": "tower_crate_1", "kind": "crate", "at": [171.5, 6.2], "loot": 4},
       {"id": "tower_crate_2", "kind": "crate", "at": [175.3, 4.2], "loot": 3},
-      {"id": "hall_a_crate_1", "kind": "crate", "at": [291.6, 0], "loot": 3},
-      {"id": "hall_a_crate_2", "kind": "crate", "at": [301.6, 0], "loot": 4},
-      {"id": "hall_a_crate_3", "kind": "crate", "at": [297.2, 0], "loot": 4},
-      {"id": "gallery_b_crate_1", "kind": "crate", "at": [286.6, 5], "loot": 3},
-      {"id": "crown_c_niche", "kind": "niche", "at": [341, 10], "loot": 20},
-      {"id": "crown_c_crate_1", "kind": "crate", "at": [330.5, 10], "loot": 4},
-      {"id": "crown_c_crate_2", "kind": "crate", "at": [337.5, 10], "loot": 5},
-      {"id": "crown_c_crate_3", "kind": "crate", "at": [299, 10], "loot": 3}
+      {"id": "workshop_crate_1", "kind": "crate", "at": [291, 0], "loot": 3},
+      {"id": "workshop_crate_2", "kind": "crate", "at": [293.6, 1], "loot": 4},
+      {"id": "workshop_crate_3", "kind": "crate", "at": [304.6, 3.6], "loot": 4},
+      {"id": "workshop_crate_4", "kind": "crate", "at": [315.4, 9.6], "loot": 3},
+      {"id": "workshop_crate_5", "kind": "crate", "at": [310.6, 0], "loot": 4},
+      {"id": "workshop_crate_6", "kind": "crate", "at": [317.6, 0], "loot": 3},
+      {"id": "workshop_niche", "kind": "niche", "at": [341, 0], "loot": 20}
     ],
     "hazards": [
       {"id": "arcade_teeth_1", "min": [138.9, 0], "max": [140.1, 0.3], "pogo": false},
@@ -622,28 +621,27 @@
       {"id": "forge_bulb_2", "at": [107.4, 3.6]},
       {"id": "tower_bulb_1", "at": [173.4, 7.4]},
       {"id": "tower_bulb_2", "at": [173.4, 11.4]},
-      {"id": "gallery_b_bulb_1", "at": [290, 6.4]},
-      {"id": "gallery_b_bulb_2", "at": [292, 6.4]},
-      {"id": "gallery_b_bulb_3", "at": [294, 6.4]},
-      {"id": "gallery_b_bulb_4", "at": [296, 6.4]}
+      {"id": "workshop_bulb_1", "at": [318, 11]},
+      {"id": "workshop_bulb_2", "at": [319.8, 11]},
+      {"id": "workshop_bulb_3", "at": [321.6, 11]}
     ],
     "arena": {"keeper": "golge_bekcisi", "x0": 151.9, "x1": 167.4, "floor_y": 0, "enter_x": 154.1, "home": [162.5, 0]},
-    "guardian": {"keeper": "muhafiz_saatli", "x0": 306, "x1": 324, "floor_y": 10, "enter_x": 308.5, "home": [318, 10]},
+    "guardian": {"keeper": "muhafiz_saatli", "x0": 326.2, "x1": 340.6, "floor_y": 10.4, "enter_x": 328.4, "home": [333.8, 10.4]},
     "ground_lamps": [
-      {"id": "dg_lamp_1", "x": 285, "y": 0},
-      {"id": "dg_lamp_2", "x": 301.5, "y": 10}
+      {"id": "dg_lamp_1", "x": 284.4, "y": 0},
+      {"id": "dg_lamp_2", "x": 325.2, "y": 10.4}
     ],
     "plates": [
       {"id": "door_plate", "min": [43, 0], "max": [44, 0.1]},
-      {"id": "hall_a_plate", "min": [287, 0], "max": [288, 0.1]}
+      {"id": "workshop_plate", "min": [286.4, 0], "max": [287.4, 0.1]}
     ],
     "geometry": [
       {"id": "door_door", "kind": "door", "plate": "door_plate"},
-      {"id": "hall_a_door", "kind": "door", "plate": "hall_a_plate"},
+      {"id": "workshop_door", "kind": "door", "plate": "workshop_plate"},
       {"id": "time_bridge", "kind": "bridge", "a": [124.85, 0], "b": [133.65, 0]}
     ],
     "platforms": [
-      {"id": "hall_a_gear", "a": [300, 1.9], "b": [301.6, 1.9], "travel": [0, 3.1], "period_steps": 300, "phase_steps": 0}
+      {"id": "workshop_movement", "a": [307.6, 3.6], "b": [309.2, 3.6], "path": "circle", "centre": [308.4, 6.2], "period_steps": 720, "phase_steps": 0}
     ],
     "tower_lamp": "lamp_tower",
     "teach": [

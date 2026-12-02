@@ -290,7 +290,9 @@ class TestChapters(unittest.TestCase):
             ys = {p['y'] for p in c['chapter'].reach_platforms if x0 <= p['x0'] <= x1}
             self.assertTrue(0.0 in ys and any(4.0 <= y <= 6.0 for y in ys) and any(8.0 <= y <= 10.0 for y in ys), sorted(ys))
             dys = {p['y'] for p in c['chapter'].reach_platforms if d0 <= p['x0'] <= d1}
-            self.assertTrue({0.0, 5.0, 10.0} <= dys, 'the dungeon\'s three storeys: %s' % sorted(dys))
+            # stage 2b step 3: each dungeon its own layout (II a shaft of warm air, III an arch over the bell pit)
+            self.assertTrue(0.0 in dys and any(2.0 <= y < 8.0 for y in dys) and any(y >= 8.0 for y in dys),
+                            'the dungeon\'s three storeys: %s' % sorted(dys))
             self.assertTrue(350 <= c['rep']['spark_total'] <= 450, 'sparks %d' % c['rep']['spark_total'])
 
     def test_lamps_every_25_to_35_m(self):
@@ -356,8 +358,12 @@ class TestChapters(unittest.TestCase):
 
     def test_the_warm_column(self):
         u = self.ch['2']['root']['updrafts']
-        self.assertEqual(len(u), 1)
+        # the gully's column, and (stage 2b step 3) the burner's in Hidir's balloon room, lower: not to its crowns
+        self.assertEqual(len(u), 2)
         self.assertEqual((u[0]['up_speed'], u[0]['accel'], u[0]['top_y']), (5.0, 180.0, 9.4))
+        self.assertLess(u[0]['x1'], self.ch['2']['street'].x1)
+        self.assertGreater(u[1]['x0'], self.ch['2']['dungeon'].x0)
+        self.assertEqual((u[1]['up_speed'], u[1]['accel'], u[1]['top_y']), (5.0, 180.0, 8.4))
         self.assertNotIn('updrafts', self.ch['3']['root'])
         self.assertTrue(self.ch['2']['root']['combat']['arena'].get('updrafts'), 'Kizil Ruzgar rides its arena\'s columns')
 

@@ -491,10 +491,12 @@ void test_chapters_seams_and_townspeople(Suite& s) {
                      "probe_feel.json: chapter I as the content pass built it (a combat chapter; house 0 opens its dungeon)");
             continue;
         }
-        if (std::string(w.file) == "probe_chapter2.json" || std::string(w.file) == "probe_chapter3.json") {
-            // the content pass's stage 2a (2026-12-01) rebuilt chapters II and III the same way: what their houses and
-            // townsperson are is checked here, where they stand by test_chapters.cpp; one of the two houses opens the
-            // chapter's memory dungeon (II: house 0, Hidir's Balloon Room; III: house 1, Shokei's Bell Room)
+        if (std::string(w.file) == "probe_chapter2.json" || std::string(w.file) == "probe_chapter3.json" ||
+            std::string(w.file) == "probe_chapter4.json" || std::string(w.file) == "probe_chapter5.json") {
+            // the content pass's stage 2a (2026-12-01) rebuilt chapters II and III the same way, and stage 2b (2026-12-02)
+            // chapters IV and V: what their houses and townsperson are is checked here, where they stand by
+            // test_chapters.cpp; one of the two houses opens the chapter's memory dungeon (II: house 0, Hidir's Balloon
+            // Room; III: house 1, Shokei's Bell Room; IV: house 1, the Clockmaker's House; V: house 1, Signe's Lens Room)
             const stdemo::PlayChapter& cn = strip.play;
             const bool one = cn.seams.size() == 2u && cn.seams[0].dungeon.empty() != cn.seams[1].dungeon.empty();
             s.expect(strip.combat && one && cn.seams[0].asset == w.asset && cn.seams[1].asset == w.asset && cn.townsperson.present &&
@@ -589,10 +591,12 @@ void test_updraft_is_data(Suite& s) {
         stdemo::LabCameraParams cam;
         stdemo::read_probe_feel(text, k, cam, m);
         // the content pass (stage 2a) rebuilt chapter II and retuned its column so that it lifts her (5.0 m/s at
-        // 180 m/s^2 up to 9.4 m: the gully's crossing needs it; test_chapters.cpp measures the lift)
-        s.expect(k.play.updrafts.size() == 1u && k.play.updrafts[0].x0 == 71.3f && k.play.updrafts[0].x1 == 74.5f &&
-                     k.play.updrafts[0].top_y == 9.4f && k.play.updrafts[0].up_speed == 5.0f && k.play.updrafts[0].accel == 180.0f,
-                 "Kapadokya's column is its chapter's data (x 71.3 - 74.5, top 9.4, 5.0 m/s, 180 m/s^2)");
+        // 180 m/s^2 up to 9.4 m: the gully's crossing needs it; test_chapters.cpp measures the lift); stage 2b's step 3
+        // re-sequenced the street (the gully now after Hidir's square) and gave the balloon room its own column (8.4 m)
+        s.expect(k.play.updrafts.size() == 2u && k.play.updrafts[0].x0 == 85.3f && k.play.updrafts[0].x1 == 88.5f &&
+                     k.play.updrafts[0].top_y == 9.4f && k.play.updrafts[0].up_speed == 5.0f && k.play.updrafts[0].accel == 180.0f &&
+                     k.play.updrafts[1].x0 > 300.0f && k.play.updrafts[1].top_y == 8.4f,
+                 "Kapadokya's columns are its chapter's data (the gully x 85.3 - 88.5, top 9.4, 5.0 m/s, 180 m/s^2; the balloon room's, top 8.4)");
     }
 }
 

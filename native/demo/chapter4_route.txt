@@ -1,0 +1,49 @@
+# Chapter IV (Prag): the critical path (tools/levels/build.py 4 --route): x y note label; written by the builder from the same modules reach.py proves
+# gear staff 4 vessel 4 shell 1
+# abilities ember_dash sun_slam echo_cut
+2.8 0 - start
+2.9 0 - lamp lamp_start
+10.8 0 lokum_plate:millrace_plate send the shell (Q) at the plate
+23.6 0 bridge_held:millrace_bridge over the drawbridge
+27.5 0 - lamp lamp_1
+35.2 2 ride:square_fig_low on the low figure
+40.8 4 ride:square_fig_high on the high figure
+49 6 - the clock tower's gallery
+54.5 7.2 - lamp lamp_2
+60.6 5.6 - roof A
+65.6 3.8 - roof B
+69.2 1.9 - down by the awning
+76.3 0 - lamp lamp_3
+78.6 0 - the townsperson
+88 0 - on the bridge
+103.6 -1.8 - down onto the fallen arch
+107 0 - up on the far side
+106.9 0 - lamp lamp_4
+117 0 - through the bridge tower
+122.4 0 enter:seam_2 the seam house (E: the memory dungeon)
+302.6 10.6 in_dungeon the dungeon's entry
+303.4 10.6 - lamp dg_lamp_1 (the dungeon's entry lamp)
+304.6 10.6 lokum_plate:works_plate send the shell (Q) at the plate
+310.6 10.6 door_open:works_door through the door
+315 10.6 - the first fight
+326 5.2 gear down the wheel
+343.4 5.2 pogo over the bulbs
+345.6 5.2 - the second fight (an elder)
+357.6 5.2 gear across on the pendulum
+359.3 2.6 - the striking train's step
+355.6 0 - down the striking train
+350.9 0 - lamp dg_lamp_2 (before the guardian)
+340.7 0 guardian the guardian beaten
+327 0 bell the Memory Bell (rung)
+318 0 leave the exit door (E: back to the house)
+136 0 bridge:time_bridge over the Time Bridge
+136.1 0 - lamp lamp_5
+141.2 1.8 - up the alley
+144.8 3.6 - the second terrace
+148.4 5.4 - the third terrace
+152.6 7.2 door_open:alleys_hour_gate through the hour gate (05:17 Agir Cekim)
+151.9 7.2 - lamp lamp_6 (before the keeper)
+161.7 7.2 keeper the keeper beaten
+170.4 7.2 gates_down through the east gate
+176 13 gear the summit (the great wheel)
+175.7 13 end the summit lamp (the end)

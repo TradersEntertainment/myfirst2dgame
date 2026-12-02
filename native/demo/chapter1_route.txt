@@ -15,19 +15,19 @@
 102.9 0 - lamp lamp_3 (the forge)
 107.5 0 - the townsperson
 119.6 0 enter:seam_1 the seam house (E: the memory dungeon)
-283 0 in_dungeon the dungeon's entry
-284 0 - lamp dg_lamp_1 (the dungeon's entry lamp)
-285.2 0 lokum_plate:hall_a_plate send the shell (Q) at the plate
-291 0 door_open:hall_a_door through the door
-294.5 0 - the first fight
-300.8 5 gear up the gears
-287 5 pogo over the bulbs
-281.25 7 - climb ledge 1
-290 10 - the second fight (an elder)
-300.5 10 - lamp dg_lamp_2 (before the guardian)
-315 10 guardian the guardian beaten
-327 10 bell the Memory Bell (rung)
-334 10 leave the exit door (E: back to the house)
+282.6 0 in_dungeon the dungeon's entry
+283.4 0 - lamp dg_lamp_1 (the dungeon's entry lamp)
+284.6 0 lokum_plate:workshop_plate send the shell (Q) at the plate
+290.6 0 door_open:workshop_door through the door
+296 0 - the first fight
+304.6 3.6 - the shelves of clocks
+311.6 8.8 gear up the great movement
+312 8.8 - the second fight (an elder)
+324.6 10.4 pogo over the work lamps
+324.2 10.4 - lamp dg_lamp_2 (before the guardian)
+333.1 10.4 guardian the guardian beaten
+341 10.4 bell the Memory Bell (rung)
+344 10.4 leave the exit door (E: back to the house)
 134.5 0 bridge:time_bridge over the Time Bridge
 134.9 0 - lamp lamp_4
 146.3 0 ember through the rusted teeth (Kor Atilmasi)
