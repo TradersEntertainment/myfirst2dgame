@@ -215,4 +215,6 @@ private:
 	float ReplayCaptureFoundAt = 0.0f;
 	bool bReplayQuitPlanned = false;
 	int32 ReplayKeyWaits = 0;            // frames the keys path waited for the controller to read the levels
+	TArray<int32> ReplayStillSteps;      // -SunturnReplayStills=<step>:<name>,... (non-shipping): stills at those steps
+	TArray<FString> ReplayStillNames;    // ... copied to <name>.png
 };

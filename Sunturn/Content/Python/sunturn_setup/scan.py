@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """Find source files and decide which ones need (re)importing.
 
-SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension
+SourceAssets/meshes/**/*.glb          -> mesh, id = file name without extension (folders named "_*" or ".*" skipped)
 SourceAssets/audio/**/*.wav|*.ogg     -> sound, id = file name without extension
 SourceAssets/bodies/<id>.fbx|.glb     -> body (body stage 2): one skinned figure, its files are its routes
+
+A run of named sets (runner: run_blocking(sets=[...])) walks only SourceAssets/meshes/<set>/ for each named set, and
+no sounds and no bodies.
 
 Each file gets a SHA-1 of its bytes. Saved/SunturnImportState.json remembers the
 hash of every file that was imported successfully; a file is imported again only
@@ -53,11 +56,15 @@ def sha1_of(path):
 
 
 def _walk(root, exts):
-    """Yield absolute paths of files under root with one of exts (sorted, stable)."""
+    """Yield absolute paths of files under root with one of exts (sorted, stable). A folder whose name starts with
+    "_" or "." is never entered: a round's working folders (the git-ignored raw downloads of a generator such as
+    meshes/tripo_enemies/_raw/<task>/model.glb, whose every file is called "model"; a round's _tools and _cfg) and the
+    audio's _archive_storybook of retired sounds (docs/audio/TRIAGE.md) are not game assets (the PC's phase 1 round,
+    2026-12-01: three "mesh id 'model' appears twice" errors and one "model" imported into Gen/Meshes)."""
     if not os.path.isdir(root):
         return
     for folder, dirs, files in os.walk(root):
-        dirs.sort()
+        dirs[:] = sorted(d for d in dirs if not d.startswith(("_", ".")))
         for name in sorted(files):
             if name.startswith("."):
                 continue
@@ -82,24 +89,46 @@ def _audio_loop_table(paths, log):
     return table
 
 
-def scan_sources(paths, log):
-    """Walk SourceAssets. Returns (files, errors). Hashes every file."""
+def _mesh_roots(paths, sets, errors):
+    """The folders a scan walks for meshes: all of SourceAssets/meshes, or SourceAssets/meshes/<set>/ per named set
+    (a named set without its folder is an error line: nothing is imported for it)."""
+    if sets is None:
+        return [paths.mesh_source_dir]
+    roots = []
+    for name in sets:
+        folder = os.path.join(paths.mesh_source_dir, name)
+        if os.path.isdir(folder):
+            roots.append(folder)
+        else:
+            errors.append("set %s: no folder %s (nothing imported for it)" % (name, _rel(folder, paths.source_dir)))
+    return roots
+
+
+def scan_sources(paths, log, sets=None):
+    """Walk SourceAssets. Returns (files, errors). Hashes every file.
+
+    sets: None walks everything; a list of set folder names (a run of named sets) walks only
+    SourceAssets/meshes/<set>/ for each, and no sounds and no bodies."""
     files = []
     errors = []
     seen_mesh = {}
-    for p in _walk(paths.mesh_source_dir, config.MESH_EXTS):
-        rel = _rel(p, paths.source_dir)
-        asset_id = os.path.splitext(os.path.basename(p))[0]
-        if asset_id in seen_mesh:
-            errors.append("mesh id %r appears twice (%s and %s); second one ignored"
-                          % (asset_id, seen_mesh[asset_id], rel))
-            continue
-        if not _ID_RE.match(asset_id):
-            log.warn("mesh id %r is not lowercase [a-z0-9_]; importing anyway" % asset_id)
-        parts = rel.split("/")
-        category = parts[1] if len(parts) > 2 else ""
-        seen_mesh[asset_id] = rel
-        files.append(SourceFile("mesh", asset_id, p, rel, category))
+    for root in _mesh_roots(paths, sets, errors):
+        for p in _walk(root, config.MESH_EXTS):
+            rel = _rel(p, paths.source_dir)
+            asset_id = os.path.splitext(os.path.basename(p))[0]
+            if asset_id in seen_mesh:
+                errors.append("mesh id %r appears twice (%s and %s); second one ignored"
+                              % (asset_id, seen_mesh[asset_id], rel))
+                continue
+            if not _ID_RE.match(asset_id):
+                log.warn("mesh id %r is not lowercase [a-z0-9_]; importing anyway" % asset_id)
+            parts = rel.split("/")
+            category = parts[1] if len(parts) > 2 else ""
+            seen_mesh[asset_id] = rel
+            files.append(SourceFile("mesh", asset_id, p, rel, category))
+    if sets is not None:
+        _hash_all(files, errors)
+        return [f for f in files if f.sha1], errors
 
     loops = _audio_loop_table(paths, log)
     by_id = {}
@@ -134,15 +163,20 @@ def scan_sources(paths, log):
         by_id[asset_id] = sf
     files.extend(sorted(by_id.values(), key=lambda f: f.rel))
 
+    _hash_all(files, errors)
+    files = [f for f in files if f.sha1]
+    files.extend(scan_bodies(paths, log, errors))
+    return files, errors
+
+
+def _hash_all(files, errors):
+    """The SHA-1 of every file ("" and an error line for one that cannot be read)."""
     for f in files:
         try:
             f.sha1 = sha1_of(f.abs_path)
         except Exception as exc:
             errors.append("cannot read %s: %s" % (f.rel, exc))
             f.sha1 = ""
-    files = [f for f in files if f.sha1]
-    files.extend(scan_bodies(paths, log, errors))
-    return files, errors
 
 
 def scan_bodies(paths, log, errors):

@@ -467,6 +467,10 @@ private:
     void used(PlayVerb v);
 };
 
+// Folds one step's report into a frame's (the integration, engineer C: the shell runs one to four steps a frame and reads
+// the frame's): flags or-ed; the last E, forge action, bell, charm and region it went to; the region the frame began in.
+void play_report_merge(PlayStepReport& into, const PlayStepReport& step);
+
 // Names (the log, traces).
 std::string_view play_geometry_kind_name(PlayGeometryKind k);
 std::string_view play_interact_name(PlayInteract i);

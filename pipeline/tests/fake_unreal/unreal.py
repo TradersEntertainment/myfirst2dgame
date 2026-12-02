@@ -1210,6 +1210,16 @@ class MaterialEditingLibrary(object):   # facts: unreal.MaterialEditingLibrary V
         return True
 
     @staticmethod
+    def set_material_instance_vector_parameter_value(instance, parameter_name, value, association=None):
+        # facts: set_material_instance_vector_parameter_value VERIFIED (the integration's shell: ruling 30's emissive add)
+        if not isinstance(instance, _MaterialInstanceConstant) or not isinstance(value, LinearColor):
+            raise TypeError("set_material_instance_vector_parameter_value: bad arguments")
+        instance._vector_params = dict(getattr(instance, "_vector_params", {}))
+        instance._vector_params[str(parameter_name)] = value
+        instance._updated = False
+        return True
+
+    @staticmethod
     def update_material_instance(instance):          # facts: MaterialEditingLibrary.update_material_instance VERIFIED
         if not isinstance(instance, _MaterialInstanceConstant):
             raise TypeError("update_material_instance needs a MaterialInstanceConstant")

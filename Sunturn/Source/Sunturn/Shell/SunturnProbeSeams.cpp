@@ -3,7 +3,8 @@
 // All five countries: a seam's Time Bridge no longer rises when the seam parts; it wakes once the Memory Bell inside
 // has been rung (now, or on an earlier visit), so the memory room is the way across (UpdateFeelDioramas).
 // II Kapadokya: a warm column rises out of the second gully; airborne inside it she is lifted gently (the lab's
-//    set_updraft, live play only) and embers ride it up.
+//    set_updraft, live play only) and embers ride it up. Since the integration the columns are the chapter's data, and
+//    the shell shows every one that lifts her (content stage 2a: Kizil Ruzgar's arena has two, lit while its fight is on).
 // III Kyoto: a struck bell echoes down the street; every unlit lamp glows in the colour of the hour it takes, and
 //    blossom falls for a while.
 // IV Prag: with both seams open and both Memory Bells rung the two clockworks turn in step and the clock's bell
@@ -15,6 +16,7 @@
 #include "CoreMinimal.h"
 
 #include "Shell/SunturnLoc.h"
+#include "Shell/SunturnLog.h"
 
 #include <cmath>
 
@@ -92,6 +94,37 @@ namespace
 	const int32 LightAurora = 5302;
 	const int32 AuroraSegments = 24;
 	const int32 AuroraBands = 3;
+	// every warm column's heat glow (GlowHeat + its index) and warm light (the first LightHeat, the others LightHeatMore +
+	// their index): stdemo::play_max_columns at most
+	const int32 LightHeatMore = 5320;
+
+	// The warm columns to show: every column that lifts her now (stdemo::play_warm_columns: the chapter's, and the keeper's
+	// arena's while its fight is on), and with bWithLive, in a Kapadokya file without a column of its own, v1.0's over the
+	// second gully. Dropped: the columns past the cap (the caller logs them).
+	int32 SeamWarmColumns(const stdemo::FeelLab& Lab, bool bWithLive, std::array<stdemo::PlayColumn, stdemo::play_max_columns>& Out,
+		int32& Dropped)
+	{
+		int32 Count = stdemo::play_warm_columns(Lab, Out, Dropped);
+		if (bWithLive && Lab.strip().play.updrafts.empty())
+		{
+			if (Count < stdemo::play_max_columns)
+			{
+				stdemo::PlayColumn& Live = Out[std::size_t(Count)];
+				Live.column.x0 = UpdraftX0;
+				Live.column.x1 = UpdraftX1;
+				Live.column.top_y = UpdraftTopY;
+				Live.column.up_speed = UpdraftUpSpeed;
+				Live.column.accel = UpdraftAccel;
+				Live.arena = false;
+				++Count;
+			}
+			else
+			{
+				++Dropped;
+			}
+		}
+		return Count;
+	}
 }
 
 void FSunturnProbe::SetupFeelSeams()
@@ -99,6 +132,7 @@ void FSunturnProbe::SetupFeelSeams()
 	SeamTime = 0.0f;
 	bUpdraftWasIn = false;
 	bUpdraftWhispered = false;
+	bFeelColumnsDroppedLogged = false;
 	FeelBellEchoTime = 0.0f;
 	bBellEchoWhispered = false;
 	bPragueChimeDone = false;
@@ -147,14 +181,13 @@ void FSunturnProbe::OnFeelBellRung(float X, float Y)
 	FeelBellEchoPos = FSunturnVecS(X, Y, 0.0f);
 	if (bFresh)
 	{
-		AddFeelUiCue(TEXT("tun_incense_chime_e6"), 0.50f, 1.0f);
-		AddFeelUiCue(TEXT("tun_chime_glass_g5"), 0.42f, 0.90f);
+		AddFeelUiCue(TEXT("tun_wind_gust_1"), 0.42f, 0.90f);   // ruling 32: the incense and glass chimes are retired
 	}
 	if (!bBellEchoWhispered)
 	{
 		bBellEchoWhispered = true;
 		FeelWhisperText = TEXT("\u00C7an\u0131n yank\u0131s\u0131 soka\u011Fa yay\u0131ld\u0131 \u2014 her fener bekledi\u011Fi saatin rengiyle parl\u0131yor.");
-		FeelWhisperTextEn = TEXT("The bell\u2019s echo runs down the street \u2014 each lamp glows the colour of the hour it waits for.");
+		FeelWhisperTextEn = TEXT("The bell's echo runs down the street \u2014 each lamp glows the colour of the hour it waits for.");
 		FeelWhisperMax = 6.0f;
 		FeelWhisperTimer = 6.0f;
 	}
@@ -164,23 +197,42 @@ void FSunturnProbe::UpdateFeelSeams(float Dt)
 {
 	SeamTime += Dt;
 
-	// ---- II: the warm column (never in a replay: the lab then steps exactly as it was recorded) ----
-	const bool bUpdraft = (FeelChapter == 2) && !bReplayStarted && !bReplayLoaded && FeelUiMode == 0 && FeelDepthLayer == 0
+	// ---- II: the warm columns. Ruling 28 (the integration): a chapter that carries its columns in its data
+	// ("updrafts": stdemo::PlayChapter::updrafts; a keeper's arena's, content stage 2a: Kizil Ruzgar's two) has the lab
+	// step them, live and in a replay alike, recorded and in the digest; the shell only shows every one that lifts her
+	// now (stdemo::play_warm_columns: its gust, its whisper, its shimmer). A Kapadokya file without one keeps v1.0's live
+	// column (never in a replay: the lab then steps exactly as it was recorded).
+	const bool bDataColumn = !FeelLab.strip().play.updrafts.empty();
+	const bool bLiveColumn = (FeelChapter == 2) && !bDataColumn && !bReplayStarted && !bReplayLoaded && FeelUiMode == 0 && FeelDepthLayer == 0
 		&& !bFinaleActive && !bNpcTalkOpen;
-	FeelLab.set_updraft(bUpdraft, UpdraftX0, UpdraftX1, UpdraftTopY, UpdraftUpSpeed, UpdraftAccel);
-	if (bUpdraft)
+	FeelLab.set_updraft(bLiveColumn, UpdraftX0, UpdraftX1, UpdraftTopY, UpdraftUpSpeed, UpdraftAccel);
+	std::array<stdemo::PlayColumn, stdemo::play_max_columns> Columns;
+	int32 ColumnsDropped = 0;
+	const int32 ColumnCount = SeamWarmColumns(FeelLab, bLiveColumn, Columns, ColumnsDropped);
+	if (ColumnsDropped > 0 && !bFeelColumnsDroppedLogged)
+	{
+		bFeelColumnsDroppedLogged = true;
+		UE_LOG(LogSunturn, Warning, TEXT("seams: %d warm columns past the %d the shell shows (never a silent cap)"), ColumnsDropped,
+			stdemo::play_max_columns);
+	}
+	if (ColumnCount > 0 && FeelUiMode == 0 && FeelDepthLayer == 0 && !bFinaleActive)
 	{
 		const float Bx = FeelLab.body().pos.x;
 		const float By = FeelLab.body().pos.y;
-		const bool bIn = FeelLab.body().phase == st::BodyPhase::Airborne && Bx > UpdraftX0 && Bx < UpdraftX1 && By < UpdraftTopY;
+		bool bIn = false;
+		for (int32 I = 0; I < ColumnCount; ++I)
+		{
+			const st::ArenaUpdraft& C = Columns[std::size_t(I)].column;
+			bIn = bIn || (FeelLab.body().phase == st::BodyPhase::Airborne && Bx > C.x0 && Bx < C.x1 && By < C.top_y);
+		}
 		if (bIn && !bUpdraftWasIn)
 		{
 			AddFeelUiCue(TEXT("tun_wind_gust_2"), 0.62f, 0.78f);
-			if (!bUpdraftWhispered)
+			if (!bUpdraftWhispered && FeelChapter == 2)
 			{
 				bUpdraftWhispered = true;
-				FeelWhisperText = TEXT("Vadiden \u0131l\u0131k bir hava y\u00FCkseliyor \u2014 H\u0131d\u0131r\u2019\u0131n balonlar\u0131n\u0131 kald\u0131ran sabah r\u00FCzg\u00E2r\u0131.");
-				FeelWhisperTextEn = TEXT("Warm air rises from the valley \u2014 the morning wind that lifted H\u0131d\u0131r\u2019s balloons.");
+				FeelWhisperText = TEXT("Vadiden \u0131l\u0131k bir hava y\u00FCkseliyor \u2014 H\u0131d\u0131r'\u0131n balonlar\u0131n\u0131 kald\u0131ran sabah r\u00FCzg\u00E2r\u0131.");
+				FeelWhisperTextEn = TEXT("Warm air rises from the valley \u2014 the morning wind that lifted H\u0131d\u0131r's balloons.");
 				FeelWhisperMax = 5.5f;
 				FeelWhisperTimer = 5.5f;
 			}
@@ -221,8 +273,7 @@ void FSunturnProbe::UpdateFeelSeams(float Dt)
 			static const float StrikeAt[3] = { 0.5f, 1.7f, 2.9f };
 			while (PragueChimeStrikes < 3 && PragueChimeTime >= StrikeAt[PragueChimeStrikes])
 			{
-				AddFeelUiCue(TEXT("tun_bell_bronze_strike_1"), 0.95f, 0.72f + 0.04f * float(PragueChimeStrikes));
-				AddFeelUiCue(TEXT("tun_chime_glass_c6"), 0.34f, 0.50f);
+				AddFeelUiCue(TEXT("tun_bell_lokum_4"), 0.95f, 0.40f + 0.03f * float(PragueChimeStrikes));
 				++PragueChimeStrikes;
 			}
 		}
@@ -237,11 +288,9 @@ void FSunturnProbe::UpdateFeelSeams(float Dt)
 		{
 			bAuroraOn = true;
 			AuroraTime = bForcedSeamFx ? 6.0f : 0.0f;
-			AddFeelUiCue(TEXT("sfx_kzy_lighthouse_rumble"), 0.80f, 0.80f);
-			AddFeelUiCue(TEXT("tun_chime_glass_c6"), 0.55f, 0.75f);
-			AddFeelUiCue(TEXT("tun_lens_caught"), 0.70f, 0.90f);
-			FeelWhisperText = TEXT("Signe\u2019nin feneri yand\u0131 \u2014 kuzey \u0131\u015F\u0131klar\u0131 bat\u0131ya, Saatli\u2019ye do\u011Fru e\u011Filiyor.");
-			FeelWhisperTextEn = TEXT("Signe\u2019s lamp is lit \u2014 the northern lights bend west, toward Saatli.");
+			AddFeelUiCue(TEXT("tun_wind_gust_4"), 0.70f, 0.70f);
+			FeelWhisperText = TEXT("Signe'nin feneri yand\u0131 \u2014 kuzey \u0131\u015F\u0131klar\u0131 bat\u0131ya, Saatli'ye do\u011Fru e\u011Filiyor.");
+			FeelWhisperTextEn = TEXT("Signe's lamp is lit \u2014 the northern lights bend west, toward Saatli.");
 			FeelWhisperMax = 6.5f;
 			FeelWhisperTimer = 6.5f;
 		}
@@ -272,39 +321,52 @@ void FSunturnProbe::DrawFeelSeams(FSunturnFrame& Out)
 	const float CamX = FeelLab.camera().target.x;
 	const float CamY = FeelLab.camera().target.y;
 
-	// ---- II: embers riding the warm column, a faint heat shimmer, a low warm light in the gully ----
-	if (FeelChapter == 2 && FMath::Abs(CamX - 0.5f * (UpdraftX0 + UpdraftX1)) < 24.0f && !bFinaleActive)
+	// ---- II: embers riding each warm column, a faint heat shimmer, a low warm light at its foot ----
+	// (every column that lifts her now, read from the data: the chapter's, the keeper's arena's while its fight is on,
+	// ruling 28 and content stage 2a; in a Kapadokya file without one, v1.0's. Placed from the column's top, where her lift
+	// ends: v1.0's gully column, top 2.9 m, keeps its old picture)
+	std::array<stdemo::PlayColumn, stdemo::play_max_columns> Columns;
+	int32 ColumnsDropped = 0;
+	const int32 ColumnCount = SeamWarmColumns(FeelLab, FeelChapter == 2, Columns, ColumnsDropped);
+	for (int32 K = 0; K < ColumnCount && !bFinaleActive; ++K)
 	{
-		const float Cx = 0.5f * (UpdraftX0 + UpdraftX1);
+		const st::ArenaUpdraft& C = Columns[std::size_t(K)].column;
+		const float Cx = 0.5f * (C.x0 + C.x1);
+		if (FMath::Abs(CamX - Cx) >= 24.0f)
+		{
+			continue;
+		}
+		const float Top = C.top_y;
 		FSunturnMoteGroup& Embers = DemoMotes[0];
 		Embers.Color = FLinearColor(1.00f, 0.46f, 0.12f);
 		Embers.Intensity = 16.0f;
 		for (int32 I = 0; I < 46; ++I)
 		{
-			const float Life = 3.0f + 1.8f * SeamHash(I, 1);
-			const float Phase = std::fmod(SeamTime / Life + SeamHash(I, 2), 1.0f);
-			const float Y = -1.9f + Phase * 6.6f;
-			const float Sway = 0.20f * std::sin(SeamTime * (1.2f + SeamHash(I, 3)) + 6.2832f * SeamHash(I, 4));
-			const float X = FMath::Lerp(UpdraftX0 + 0.15f, UpdraftX1 - 0.15f, SeamHash(I, 5)) + Sway;
-			const float Z = FMath::Lerp(-0.45f, 0.85f, SeamHash(I, 6));
+			const int32 Seed = I + 97 * K;
+			const float Life = 3.0f + 1.8f * SeamHash(Seed, 1);
+			const float Phase = std::fmod(SeamTime / Life + SeamHash(Seed, 2), 1.0f);
+			const float Y = Top - 4.8f + Phase * 6.6f;
+			const float Sway = 0.20f * std::sin(SeamTime * (1.2f + SeamHash(Seed, 3)) + 6.2832f * SeamHash(Seed, 4));
+			const float X = FMath::Lerp(C.x0 + 0.15f, C.x1 - 0.15f, SeamHash(Seed, 5)) + Sway;
+			const float Z = FMath::Lerp(-0.45f, 0.85f, SeamHash(Seed, 6));
 			const float Fade = std::sin(Phase * PI);
 			Embers.Pos.Add(FSunturnVecS(X, Y, Z));
-			Embers.Size.Add((0.050f + 0.045f * SeamHash(I, 7)) * (0.35f + 0.65f * Fade));
+			Embers.Size.Add((0.050f + 0.045f * SeamHash(Seed, 7)) * (0.35f + 0.65f * Fade));
 		}
 		FSunturnGlowState Heat;
-		Heat.Id = GlowHeat;
-		Heat.Pos = FSunturnVecS(Cx, 0.9f, 0.45f);
+		Heat.Id = GlowHeat + K;
+		Heat.Pos = FSunturnVecS(Cx, Top - 2.0f, 0.45f);
 		Heat.SizeX = 2.6f;
 		Heat.SizeY = 6.0f;
 		Heat.Color = FLinearColor(1.00f, 0.52f, 0.22f);
-		Heat.Intensity = 0.42f + 0.08f * std::sin(SeamTime * 1.7f);
+		Heat.Intensity = 0.42f + 0.08f * std::sin(SeamTime * 1.7f + 1.3f * float(K));
 		DemoGlows.Add(Heat);
 
 		FSunturnLightState Warm;
-		Warm.Id = LightHeat;
-		Warm.Pos = FSunturnVecS(Cx, -1.1f, -0.2f);
+		Warm.Id = (K == 0) ? LightHeat : LightHeatMore + K;
+		Warm.Pos = FSunturnVecS(Cx, Top - 4.0f, -0.2f);
 		Warm.Color = FLinearColor(1.00f, 0.60f, 0.30f);
-		Warm.IntensityCd = 14.0f + 2.5f * std::sin(SeamTime * 2.3f);
+		Warm.IntensityCd = 14.0f + 2.5f * std::sin(SeamTime * 2.3f + 0.9f * float(K));
 		Warm.RadiusM = 6.0f;
 		Warm.SourceRadiusM = 0.8f;
 		Warm.bShadows = false;

@@ -17,6 +17,7 @@ import re
 import shutil
 import struct
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -85,6 +86,24 @@ def _cal_sidecars():
 
 CAL = _cal_sidecars()
 USING_REAL_CAL = bool(CAL)
+
+
+def _place_mesh(object_path, slots=("opaque",)):
+    """A StaticMesh another tool imported (a townsperson, a hero building): in the project, listed by the registry."""
+    mesh = unreal.StaticMesh()._place(object_path)
+    mesh._visible = True
+    mesh._dirty = False
+    mesh._bmin = (-50.0, -50.0, 0.0)
+    mesh._bmax = (50.0, 50.0, 100.0)
+    mesh.set_editor_property("static_materials", [
+        unreal.StaticMaterial(material_interface=None, material_slot_name=unreal._Name(s),
+                              imported_material_slot_name=unreal._Name(s)) for s in slots])
+    return mesh
+
+
+def _entry(object_path, slots=("opaque",)):
+    """The manifest entry another tool wrote for such a mesh."""
+    return {"path": object_path, "slots": list(slots), "bounds_cm": [-50.0, -50.0, 0.0, 50.0, 50.0, 100.0]}
 
 
 def _purge_modules():
@@ -167,6 +186,14 @@ class SetupTestBase(unittest.TestCase):
         # Parsed as strictly as the C++ shell parses it (no NaN / Infinity).
         with io.open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), encoding="utf-8") as fh:
             return strict_json_loads(fh.read())
+
+    def write_manifest(self, data=None, meshes=None, audio=None, errors=None):
+        """gen_manifest.json as another tool (or a restored copy) left it: a whole manifest, or one made of the parts."""
+        if data is None:
+            data = {"version": 1, "engine_version": "5.8.4", "generated_at": "2026-12-01T22:00:00+00:00",
+                    "meshes": meshes or {}, "audio": audio or {}, "enhancements": {}, "errors": errors or []}
+        with io.open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2)
 
     def log_text(self):
         with io.open(self.path("Saved", "Logs", "SunturnSetup.log"), encoding="utf-8") as fh:
@@ -1485,6 +1512,37 @@ class ReworkSetTests(SetupTestBase):
         # the generator's material arrives as the contract's slot (cozykit.parts renames it into the vocabulary)
         self.assertEqual(m["meshes"]["pk_foe_moth_body"]["slots"], ["opaque"])
         self.assertEqual(m["meshes"]["pk_foe_moth_wing_l"]["slots"], ["opaque"])
+        # ruling 30: every part's opaque slot gets its emissive add at import (the factor black at rest; this fake's glTF
+        # instance has no emissive picture parameter, so only the factor is set, and the line says so)
+        for aid in ids:
+            self.assertRegex(log, r"foes emissive add %s: opaque \(EmissiveFactor black\)" % aid)
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"]["pk_foe_moth_body"]["path"])
+        mi = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+        black = mi._vector_params["EmissiveFactor"]
+        self.assertEqual(black, unreal.LinearColor(0.0, 0.0, 0.0, 1.0))
+
+    def test_the_emissive_add_sets_the_white_picture_where_the_instance_has_one(self):
+        """Ruling 30, the other branch: an instance whose parent has the EmissiveTexture parameter gets the engine's white
+        square there (the shell's factor then adds light alone); a missing white square is said in the line."""
+        unreal._Texture2D()._place("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture")
+        lib = unreal.MaterialEditingLibrary
+        before = lib.get_texture_parameter_names
+        lib.get_texture_parameter_names = staticmethod(lambda material: [unreal._Name("BaseColorTexture"), unreal._Name("EmissiveTexture")])
+        try:
+            dst = self.path("SourceAssets", "meshes", "foes")
+            os.makedirs(dst)
+            _write_dummy_glb(os.path.join(dst, "pk_foe_crow_head.glb"), ["opaque", "emit_glow"])
+            m = self.run_setup()
+        finally:
+            lib.get_texture_parameter_names = before
+        log = self.log_text()
+        self.assertRegex(log, r"foes emissive add pk_foe_crow_head: opaque \(EmissiveFactor black, EmissiveTexture white\); "
+                              r"emit_glow \(an emit slot: kept\)")
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"]["pk_foe_crow_head"]["path"])
+        mats = mesh.get_editor_property("static_materials")
+        self.assertIs(mats[0].get_editor_property("material_interface")._texture_params["EmissiveTexture"],
+                      unreal.EditorAssetLibrary.load_asset("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"))
+        self.assertFalse(hasattr(mats[1].get_editor_property("material_interface"), "_vector_params"))
 
     def test_manifest_check_knows_the_new_roots(self):
         man = importlib.import_module("sunturn_setup.manifest")
@@ -1496,8 +1554,15 @@ class ReworkSetTests(SetupTestBase):
                 "audio": {}, "enhancements": {}, "errors": []}
         self.assertEqual(man.validate(good), [])
         bad = json.loads(json.dumps(good))
-        bad["meshes"]["pk_fx_ember"]["path"] = "/Game/Sunturn/Gen/Elsewhere/pk_fx_ember/pk_fx_ember.pk_fx_ember"
+        bad["meshes"]["pk_fx_ember"]["path"] = "/Game/Elsewhere/pk_fx_ember/pk_fx_ember.pk_fx_ember"      # never cooked
         self.assertEqual(len(man.validate(bad)), 1)
+        bad["meshes"]["pk_fx_ember"]["path"] = "/Game/Sunturn/Gen/Meshes/other/pk_fx_ember.pk_fx_ember"   # not its folder
+        self.assertEqual(len(man.validate(bad)), 1)
+        # a cooked home another tool made (the townspeople in Gen/TripoNpcs): the setup keeps such an entry, so it is valid
+        kept = json.loads(json.dumps(good))
+        kept["meshes"]["pk_npc_ege"] = {"path": "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/pk_npc_ege.pk_npc_ege",
+                                        "slots": ["opaque"], "bounds_cm": [0, 0, 0, 1, 1, 1]}
+        self.assertEqual(man.validate(kept), [])
 
 
 class BodyTests(SetupTestBase):
@@ -1650,6 +1715,646 @@ class BackdropCardTests(SetupTestBase):
         self.assertEqual(cards.use_imported_cards(), 1)
         back = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
         self.assertIs(back, imported)
+
+
+class UnderscoreFolderTests(SetupTestBase):
+    """The PC's phase 1 round (2026-12-01): the setup's discovery walked into the git-ignored raw Tripo folder
+    meshes/tripo_enemies/_raw/<task>/model.glb, logged three "mesh id 'model' appears twice" errors and imported one
+    "model" into Gen/Meshes. A folder whose name starts with "_" (or ".") is never entered: meshes and audio alike (the
+    audio's _archive_storybook holds the retired sounds, docs/audio/TRIAGE.md)."""
+
+    def _raw_round(self):
+        for task in ("a1b2", "c3d4", "e5f6", "g7h8"):
+            folder = self.path("SourceAssets", "meshes", "tripo_enemies", "_raw", task)
+            os.makedirs(folder)
+            _write_dummy_glb(os.path.join(folder, "model.glb"), ["tripo_material_0"])
+        tools = self.path("SourceAssets", "meshes", "tripo_enemies", "_tools")
+        os.makedirs(tools)
+        _write_dummy_glb(os.path.join(tools, "helper_preview.glb"), ["opaque"])
+        archive = self.path("SourceAssets", "audio", "_archive_storybook", "sfx")
+        os.makedirs(archive)
+        with open(os.path.join(archive, "sfx_cmn_hop.wav"), "wb") as fh:
+            fh.write(b"RIFF....WAVEfmt retired")
+
+    def test_scan_skips_underscore_folders(self):
+        self._raw_round()
+        scan = importlib.import_module("sunturn_setup.scan")
+        log = importlib.import_module("sunturn_setup.log").LOG
+        paths = self.cfg.Paths(self.project, self.path("Saved"), self.path("Saved", "Logs"))
+        files, errors = scan.scan_sources(paths, log)
+        ids = sorted(f.id for f in files)
+        self.assertEqual(errors, [])
+        self.assertNotIn("model", ids)
+        self.assertNotIn("helper_preview", ids)
+        self.assertNotIn("sfx_cmn_hop", ids)
+        self.assertEqual(sorted(f.id for f in files if f.kind == "mesh"), self.mesh_ids)
+
+    def test_setup_run_skips_underscore_folders(self):
+        self._raw_round()
+        m = self.run_setup()
+        self.assertValidManifest(m)
+        self.assertEqual(sorted(m["meshes"]), self.mesh_ids)
+        self.assertEqual(sorted(m["audio"]), self.audio_ids)
+        self.assertEqual(m["errors"], [])
+        self.assertEqual(self.summary(), (len(self.mesh_ids), len(self.audio_ids), 0))
+        log = self.log_text()
+        self.assertNotIn("appears twice", log)
+        self.assertFalse(any("/model" in p for p in SIM.assets if p.startswith("/Game/Sunturn/Gen/Meshes/")))
+
+
+class NeverDropOrMoveTests(SetupTestBase):
+    """The PC's phase 1 round (2026-12-02): its full run of the setup dropped the townspeople's entries (their files are
+    dot-files the scan skips, imported by tripo_npcs/_tools/import_tripo_npcs.py into Gen/TripoNpcs) and moved the hero
+    buildings, rooms, kits and creatures that other tools had imported into cooked folders (Gen/TripoDiorama, Gen/Kit,
+    Gen/TripoEnemies) into Gen/Meshes, which is never cooked; the PC had to restore the manifest from a copy. A run never
+    drops an entry it did not import and never moves an id that already has a cooked home, force=True included."""
+
+    HOME = "/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/StaticMeshes/pk_dio_ege_L.pk_dio_ege_L"
+
+    def _stand_in(self):
+        """The procedural stand-in of a hero building's half, in a set folder with no root of its own (Gen/Meshes)."""
+        folder = self.path("SourceAssets", "meshes", "kit_scenery")
+        os.makedirs(folder, exist_ok=True)
+        _write_dummy_glb(os.path.join(folder, "pk_dio_ege_L.glb"), ["opaque"])
+
+    def _valid(self, m):
+        self.assertEqual(importlib.import_module("sunturn_setup.manifest").validate(m), [])
+
+    def test_never_cooked_folders_are_the_ini_s(self):
+        with io.open(os.path.join(REPO, "Sunturn", "Config", "DefaultGame.ini"), encoding="utf-8") as fh:
+            ini = fh.read()
+        never = re.findall(r'^\+DirectoriesToNeverCook=\(Path="([^"]+)"\)', ini, re.M)
+        always = re.findall(r'^\+DirectoriesToAlwaysCook=\(Path="([^"]+)"\)', ini, re.M)
+        self.assertEqual(sorted(self.cfg.NEVER_COOKED_ROOTS), sorted(n for n in never if n.startswith(self.cfg.GEN_ROOT)))
+        self.assertIn(self.cfg.GEN_ROOT, always)
+        self.assertTrue(self.cfg.is_cooked_path(self.HOME))
+        self.assertTrue(self.cfg.is_cooked_path("/Game/Sunturn/Gen/Kit/pk_x/pk_x.pk_x"))
+        self.assertFalse(self.cfg.is_cooked_path("/Game/Sunturn/Gen/Meshes/pk_x/pk_x.pk_x"))
+        self.assertFalse(self.cfg.is_cooked_path("/Game/Sunturn/Gen/Exp/pk_x/pk_x.pk_x"))
+        self.assertFalse(self.cfg.is_cooked_path("/Game/Elsewhere/pk_x.pk_x"))
+
+    def test_a_cooked_home_elsewhere_is_never_moved(self):
+        self._stand_in()
+        _place_mesh(self.HOME)
+        self.write_manifest(meshes={"pk_dio_ege_L": _entry(self.HOME)})
+        for force in (False, True):
+            SIM.import_calls[:] = []
+            SIM.load_calls[:] = []
+            m = self.run_setup(force=force)
+            self._valid(m)
+            self.assertEqual(m["meshes"]["pk_dio_ege_L"], _entry(self.HOME))
+            self.assertNotIn("pk_dio_ege_L", [s for _x, s in SIM.import_calls])
+            self.assertEqual(SIM.assets_under("/Game/Sunturn/Gen/Meshes/pk_dio_ege_L"), [])
+            self.assertEqual(sorted(k for k in m["meshes"] if k != "pk_dio_ege_L"), self.mesh_ids)
+            self.assertIn("1 meshes kept where they are (a cooked home of their own, made by another tool; the setup "
+                          "neither imports nor moves them, even with force=True): pk_dio_ege_L "
+                          "(/Game/Sunturn/Gen/TripoDiorama/pk_dio_ege_L/StaticMeshes)", self.log_text())
+            self.assertNotIn(self.HOME, SIM.load_calls)     # the other tool's mesh is not loaded (no instancing pass)
+            self.assertEqual(self.summary()[2], 0)
+
+    def test_an_earlier_move_on_record_does_not_move_it_again(self):
+        """The PC's way back: the manifest put back from its copy while the import state still records the stand-in that
+        the bad run imported into Gen/Meshes (same bytes, asset there): the record's path must not win."""
+        self._stand_in()
+        first = self.run_setup()["meshes"]["pk_dio_ege_L"]["path"]     # no entry yet: the stand-in, as before
+        self.assertTrue(first.startswith("/Game/Sunturn/Gen/Meshes/pk_dio_ege_L/"))
+        _place_mesh(self.HOME)
+        m = self.manifest()
+        m["meshes"]["pk_dio_ege_L"] = _entry(self.HOME)
+        self.write_manifest(m)
+        SIM.import_calls[:] = []
+        m2 = self.run_setup()
+        self.assertEqual(m2["meshes"]["pk_dio_ege_L"], _entry(self.HOME))
+        self.assertEqual(SIM.import_calls, [])
+
+    def test_a_home_whose_asset_is_gone_is_imported_as_before(self):
+        self._stand_in()
+        self.write_manifest(meshes={"pk_dio_ege_L": _entry(self.HOME)})     # the asset is not in the project
+        m = self.run_setup()
+        self.assertTrue(m["meshes"]["pk_dio_ege_L"]["path"].startswith("/Game/Sunturn/Gen/Meshes/pk_dio_ege_L/"))
+        self.assertIn("mesh pk_dio_ege_L: its manifest entry names %s, which is not in the project; importing "
+                      "meshes/kit_scenery/pk_dio_ege_L.glb into /Game/Sunturn/Gen/Meshes/pk_dio_ege_L" % self.HOME,
+                      self.log_text())
+
+    def test_an_entry_in_a_never_cooked_folder_moves_to_its_set_root(self):
+        """Gen/Meshes is no home: a set that has a cooked root of its own (props) is imported there, as before."""
+        dst = self.path("SourceAssets", "meshes", "props")
+        os.makedirs(dst)
+        shutil.copyfile(os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "props", "pk_prop_crate.glb"),
+                        os.path.join(dst, "pk_prop_crate.glb"))
+        old = "/Game/Sunturn/Gen/Meshes/pk_prop_crate/StaticMeshes/pk_prop_crate.pk_prop_crate"
+        _place_mesh(old)
+        self.write_manifest(meshes={"pk_prop_crate": _entry(old)})
+        m = self.run_setup()
+        self.assertTrue(m["meshes"]["pk_prop_crate"]["path"].startswith("/Game/Sunturn/Gen/Props/pk_prop_crate/"))
+        self.assertIn("pk_prop_crate", [s for _x, s in SIM.import_calls])
+
+    def test_entries_without_a_source_file_are_kept(self):
+        npcs = self.path("SourceAssets", "meshes", "tripo_npcs")
+        os.makedirs(npcs)
+        _write_dummy_glb(os.path.join(npcs, ".pk_npc_ege.glb"), ["opaque"])     # a dot-file: the scan skips it
+        npc = "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/StaticMeshes/pk_npc_ege.pk_npc_ege"
+        _place_mesh(npc)
+        lost = "/Game/Sunturn/Gen/Kit/pk_lost_piece/StaticMeshes/pk_lost_piece.pk_lost_piece"     # its asset is gone
+        bell = "/Game/Sunturn/Gen/Audio/amb_old_bell.amb_old_bell"
+        sound = unreal.SoundWave()._place(bell)
+        sound._visible = True
+        self.write_manifest(meshes={"pk_npc_ege": _entry(npc), "pk_lost_piece": _entry(lost)},
+                            audio={"amb_old_bell": {"path": bell}})
+        man = importlib.import_module("sunturn_setup.manifest")
+        written = []
+        orig = man.write
+
+        def record(path, data, log, note=""):
+            written.append((note, json.loads(json.dumps(data))))
+            return orig(path, data, log, note)
+        man.write = record
+        try:
+            m = self.run_setup()
+        finally:
+            man.write = orig
+        self._valid(m)
+        self.assertEqual(m["meshes"]["pk_npc_ege"], _entry(npc))
+        self.assertEqual(m["meshes"]["pk_lost_piece"], _entry(lost))
+        self.assertEqual(m["audio"]["amb_old_bell"], {"path": bell})
+        self.assertEqual(sorted(m["meshes"]), sorted(self.mesh_ids + ["pk_lost_piece", "pk_npc_ege"]))
+        # every manifest the run wrote has them, the intermediate one too (an editor closed mid-run loses nothing)
+        self.assertTrue(any(note.startswith("intermediate") for note, _d in written))
+        for note, data in written:
+            self.assertEqual(data["meshes"]["pk_npc_ege"], _entry(npc), note)
+            self.assertEqual(data["audio"]["amb_old_bell"], {"path": bell}, note)
+        log = self.log_text()
+        self.assertRegex(log, r"INFO  2 mesh entries kept from the previous manifest with no source file in this scan "
+                              r"\(imported by another tool, or their source was removed\): pk_lost_piece, pk_npc_ege")
+        self.assertRegex(log, r"WARN  1 of those mesh entries name an asset that is not in the project \(kept all the "
+                              r"same; the game shows a stand-in for it\): pk_lost_piece")
+        self.assertRegex(log, r"INFO  1 audio entries kept from the previous manifest")
+        self.assertNotIn("dropped", log)
+        self.assertEqual(self.summary(), (len(self.mesh_ids) + 2, len(self.audio_ids) + 1, 0))
+        m2 = self.run_setup()                     # and the next start keeps them again
+        self.assertEqual(m2["meshes"]["pk_npc_ege"], _entry(npc))
+        self.assertEqual(m2["meshes"]["pk_lost_piece"], _entry(lost))
+
+
+class CardMaterialTests(SetupTestBase):
+    """The PC's phase 1 round (2026-12-02): its full run imported the 17 chapter cards bkd_ch* again (another tool had
+    brought them in, so the setup had no record of them) and replaced their 2K card materials MI_<id>_Card with the
+    importer's emit_card (an import empties the card's folder first); six cards then showed their older 1376 px
+    paintings. A card with its own MI_<id>_Card is never imported again, force=True included."""
+
+    BKD = BackdropCardTests.BKD
+
+    def _card_on_its_material(self):
+        aid = BackdropCardTests._add_card(self)
+        m = self.run_setup()
+        cards = importlib.import_module("sunturn_setup.cards")
+        self.assertEqual(cards.use_unlit_cards(), 1)
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"][aid]["path"])
+        mi = mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+        self.assertEqual(mi.get_path_name(), "/Game/Sunturn/Gen/Backdrops/%s/MI_%s_Card.MI_%s_Card" % (aid, aid, aid))
+        return aid, m["meshes"][aid], mesh, mi
+
+    def _forget_the_state(self):
+        """As on the PC: the import state has no record of the card (another tool imported it)."""
+        os.remove(self.path("Saved", "SunturnImportState.json"))
+
+    def _slot_material(self, mesh):
+        return mesh.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+
+    def test_a_card_with_its_own_material_is_never_imported_again(self):
+        aid, entry, mesh, mi = self._card_on_its_material()
+        SIM.import_calls[:] = []
+        self.assertEqual(self.run_setup()["meshes"][aid], entry)      # an ordinary start: up to date
+        self.assertEqual(SIM.import_calls, [])
+        self._forget_the_state()
+        with open(self.path("SourceAssets", "meshes", "bkd", aid + ".glb"), "ab") as fh:
+            fh.write(b"\0\0\0\0")                                     # and the file changed
+        for force, reason in ((False, "new"), (True, "forced")):
+            SIM.import_calls[:] = []
+            m = self.run_setup(force=force)
+            self.assertNotIn(aid, [s for _x, s in SIM.import_calls])
+            self.assertEqual(m["meshes"][aid], entry)
+            self.assertIs(SIM.assets.get(mi.get_path_name()), mi)      # not deleted, not made anew
+            self.assertIs(SIM.assets.get(entry["path"]), mesh)
+            self.assertIs(self._slot_material(mesh), mi)                 # still on the card
+            self.assertIn("WARN  backdrop card %s: not imported (%s) - it has its own card material %s, which an "
+                          "import would replace" % (aid, reason, mi.get_path_name()), self.log_text())
+            self.assertEqual(self.summary()[2], 0)
+        # the way to import it all the same: the material deleted first (a force delete clears the mesh's slot)
+        unreal.EditorAssetLibrary.delete_asset(mi.get_path_name())
+        mats = mesh.get_editor_property("static_materials")
+        mats[0].set_editor_property("material_interface", None)
+        mesh.set_editor_property("static_materials", mats)
+        SIM.import_calls[:] = []
+        m = self.run_setup()
+        self.assertIn(aid, [s for _x, s in SIM.import_calls])
+        self.assertEqual(m["meshes"][aid]["slots"], ["emit_card"])
+
+    def test_a_card_material_elsewhere_is_found_on_the_card(self):
+        """The PC's 2K repair was a script of its own: its MI_<id>_Card may live outside the card's folder."""
+        aid = BackdropCardTests._add_card(self)
+        m = self.run_setup()
+        mesh = unreal.EditorAssetLibrary.load_asset(m["meshes"][aid]["path"])
+        other = "/Game/Sunturn/Gen/Cards2K/MI_%s_Card.MI_%s_Card" % (aid, aid)
+        mi = unreal.MaterialInstanceConstant()._place(other)
+        mi._visible = True
+        mats = mesh.get_editor_property("static_materials")
+        mats[0].set_editor_property("material_interface", mi)
+        mesh.set_editor_property("static_materials", mats)
+        self._forget_the_state()
+        SIM.import_calls[:] = []
+        m2 = self.run_setup(force=True)
+        self.assertNotIn(aid, [s for _x, s in SIM.import_calls])
+        self.assertEqual(m2["meshes"][aid], m["meshes"][aid])
+        self.assertIs(self._slot_material(mesh), mi)
+        self.assertIn("own card material %s" % other, self.log_text())
+
+    def test_a_card_material_without_its_card_is_an_error_not_an_import(self):
+        aid, entry, mesh, mi = self._card_on_its_material()
+        unreal.EditorAssetLibrary.delete_asset(entry["path"])           # the card's mesh gone, its material there
+        self._forget_the_state()
+        SIM.import_calls[:] = []
+        m = self.run_setup()
+        self.assertNotIn(aid, [s for _x, s in SIM.import_calls])
+        self.assertIs(SIM.assets.get(mi.get_path_name()), mi)
+        self.assertNotIn(aid, m["meshes"])
+        self.assertEqual(len(m["errors"]), 1)
+        self.assertIn("backdrop card %s: it has its own card material %s but no card mesh to go with it; not imported"
+                      % (aid, mi.get_path_name()), m["errors"][0])
+
+
+class NamedSetsTests(SetupTestBase):
+    """The director's order after the PC's phase 1 round (2026-12-02): a run of named sets imports only
+    SourceAssets/meshes/<set>/ of each and merges their entries into the existing manifest; no other entry, no sound,
+    no body, no enhancement material, no other asset and no card is touched. PC round 1 imports combatfx, props, foes
+    and kit that way (sunturn_setup.run_blocking(sets=[...]))."""
+
+    MESHES = ReworkSetTests.MESHES
+    BKD = BackdropCardTests.BKD
+
+    def setUp(self):
+        SetupTestBase.setUp(self)
+        self.runner = importlib.import_module("sunturn_setup.runner")
+        self._orig_sleep = self.runner._sleep
+        self.runner._sleep = lambda _s: None
+
+    def tearDown(self):
+        self.runner._sleep = self._orig_sleep
+        SetupTestBase.tearDown(self)
+
+    def _add(self, set_name, ids):
+        ReworkSetTests._add(self, set_name, ids)
+
+    def _manifest_bytes(self):
+        with open(self.path("Content", "Sunturn", "Data", "gen_manifest.json"), "rb") as fh:
+            return fh.read()
+
+    def test_named_sets_merge_and_touch_nothing_else(self):
+        # the project as the PC has it: a full run's manifest, a card on its own material, a townsperson another tool
+        # imported, an earlier error line of a named set and one of something else
+        aid = BackdropCardTests._add_card(self)
+        self.run_setup()
+        cards = importlib.import_module("sunturn_setup.cards")
+        self.assertEqual(cards.use_unlit_cards(), 1)
+        m0 = self.manifest()
+        npc = "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/StaticMeshes/pk_npc_ege.pk_npc_ege"
+        _place_mesh(npc)
+        m0["meshes"]["pk_npc_ege"] = _entry(npc)
+        m0["errors"] = ["mesh id 'pk_fx_ember' appears twice (meshes/combatfx/pk_fx_ember.glb and "
+                        "meshes/combatfx/old/pk_fx_ember.glb); second one ignored",
+                        "audio amb_rain (audio/ambience/amb_rain.ogg): import failed (soundfactory: timed out)"]
+        self.write_manifest(m0)
+        with open(self.path("SourceAssets", "meshes", "cal", self.mesh_ids[0] + ".glb"), "ab") as fh:
+            fh.write(b"\0\0\0\0")                       # a changed file outside the sets: a full run would import it
+        self._add("combatfx", ("pk_fx_slash_arc", "pk_fx_ember"))
+        self._add("props", ("pk_prop_crate",))
+        before = dict(SIM.assets)
+        saved_before = len(SIM.saved_dirs)
+        SIM.import_calls[:] = []
+        SIM.mi_updates[:] = []
+        self.assertEqual(self.pkg.run_blocking(sets=["props", "combatfx"]), 0)
+        self.assertEqual(SIM.dialogs, 0)
+        m = self.manifest()
+        self.assertEqual(importlib.import_module("sunturn_setup.manifest").validate(m), [])
+        new = ["pk_fx_ember", "pk_fx_slash_arc", "pk_prop_crate"]
+        self.assertEqual(sorted(s for _x, s in SIM.import_calls), new)
+        for fx in new[:2]:
+            self.assertTrue(m["meshes"][fx]["path"].startswith("/Game/Sunturn/Gen/CombatFx/%s/" % fx))
+        self.assertTrue(m["meshes"]["pk_prop_crate"]["path"].startswith("/Game/Sunturn/Gen/Props/pk_prop_crate/"))
+        # every other entry and section as it was; the named set's old error line gone, the other kept
+        self.assertEqual(sorted(m["meshes"]), sorted(list(m0["meshes"]) + new))
+        for key, value in m0["meshes"].items():
+            self.assertEqual(m["meshes"][key], value, key)
+        self.assertEqual(m["audio"], m0["audio"])
+        self.assertEqual(m["enhancements"], m0["enhancements"])
+        self.assertEqual(m["errors"], [m0["errors"][1]])
+        # no other asset deleted, made anew, updated or saved; the card on its own material
+        for path, obj in before.items():
+            self.assertIs(SIM.assets.get(path), obj, path)
+        named = ("/Game/Sunturn/Gen/CombatFx/", "/Game/Sunturn/Gen/Props/")
+        self.assertEqual([p for p in SIM.mi_updates if not p.startswith(named)], [])
+        self.assertEqual(sorted(SIM.saved_dirs[saved_before:]),
+                         ["/Game/Sunturn/Gen/CombatFx/pk_fx_ember", "/Game/Sunturn/Gen/CombatFx/pk_fx_slash_arc",
+                          "/Game/Sunturn/Gen/Props/pk_prop_crate"])
+        card = unreal.EditorAssetLibrary.load_asset(m0["meshes"][aid]["path"])
+        self.assertTrue(card.get_editor_property("static_materials")[0].get_editor_property("material_interface")
+                        .get_path_name().endswith("/MI_%s_Card.MI_%s_Card" % (aid, aid)))
+        log = self.log_text()
+        self.assertIn("starting (force=False, engine 5.8.4, only the sets combatfx, props)", log)
+        self.assertIn("(only meshes/combatfx, meshes/props); 3 to import", log)
+        self.assertIn("enhancement materials not touched (a run of named sets)", log)
+        self.assertNotIn("enhancement glow", log)
+        self.assertRegex(log, r"Sunturn setup finished: %d meshes, %d sounds, 0 errors, only the sets combatfx, props: "
+                              r"3 imported, 0 already in place" % (len(m["meshes"]), len(m["audio"])))
+        self.assertRegex(log, r"SunturnSetup: blocking run done, 3 imported, 0 failed\n$")
+        self.assertEqual(self.pkg.status()["sets"], ["combatfx", "props"])
+        # again: nothing to import, the same entries
+        SIM.import_calls[:] = []
+        self.assertEqual(self.pkg.run_blocking(sets=["combatfx", "props"]), 0)
+        self.assertEqual(SIM.import_calls, [])
+        self.assertEqual(self.manifest()["meshes"], m["meshes"])
+        self.assertIn("only the sets combatfx, props: 0 imported, 3 already in place", self.log_text())
+        # a full run after it keeps the sets' entries, the townsperson and the card, and imports the changed file
+        m3 = self.run_setup()
+        self.assertEqual([s for _x, s in SIM.import_calls], [self.mesh_ids[0]])
+        for key in new + ["pk_npc_ege", aid]:
+            self.assertEqual(m3["meshes"][key], m["meshes"][key], key)
+
+    def test_the_ticked_run_takes_sets_too(self):
+        m0 = self.run_setup()
+        self._add("props", ("pk_prop_crate",))
+        SIM.import_calls[:] = []
+        self.assertTrue(self.pkg.run(sets="props"))          # one name, or names separated by commas
+        SIM.run_until_idle()
+        self.assertEqual(SIM.callback_errors, [])
+        self.assertEqual([s for _x, s in SIM.import_calls], ["pk_prop_crate"])
+        m = self.manifest()
+        self.assertTrue(m["meshes"]["pk_prop_crate"]["path"].startswith("/Game/Sunturn/Gen/Props/pk_prop_crate/"))
+        for key, value in m0["meshes"].items():
+            self.assertEqual(m["meshes"][key], value)
+        self.assertEqual(m["audio"], m0["audio"])
+
+    def test_wrong_sets_do_not_start(self):
+        self.run_setup()
+        raw = self._manifest_bytes()
+        for bad in ([], "", ["../meshes"], ["_raw"], ["Props"], ["props", "a/b"], 5):
+            self.assertEqual(self.pkg.run_blocking(sets=bad), -1, bad)
+            self.assertIn("ERROR setup not started: ", self.log_text())
+            self.assertEqual(self._manifest_bytes(), raw)
+            self.assertEqual(self.pkg.status()["phase"], "done")
+        self.assertFalse(self.pkg.run(sets=["_tools"]))
+        self.assertEqual(SIM.callbacks, {})
+        # the PC brief's form: one string of names separated by commas (PowerShell's quotes), sorted and made unique
+        self.assertEqual(self.runner.set_names("combatfx,props, foes,kit,props"), (("combatfx", "foes", "kit", "props"), ""))
+        self.assertEqual(self.runner.set_names(None), (None, ""))
+
+    def test_a_named_set_without_its_folder(self):
+        m0 = self.run_setup()
+        self._add("props", ("pk_prop_crate",))
+        self.assertEqual(self.pkg.run_blocking(sets=["foes", "props"]), 1)
+        m = self.manifest()
+        self.assertEqual(m["errors"], ["set foes: no folder meshes/foes (nothing imported for it)"])
+        self.assertIn("pk_prop_crate", m["meshes"])
+        for key, value in m0["meshes"].items():
+            self.assertEqual(m["meshes"][key], value)
+        # once the parts are there, the line goes and the parts come in
+        foes = self.path("SourceAssets", "meshes", "foes")
+        os.makedirs(foes)
+        _write_dummy_glb(os.path.join(foes, "pk_foe_moth_body.glb"), ["opaque"])
+        self.assertEqual(self.pkg.run_blocking(sets=["foes"]), 0)
+        m2 = self.manifest()
+        self.assertEqual(m2["errors"], [])
+        self.assertTrue(m2["meshes"]["pk_foe_moth_body"]["path"].startswith("/Game/Sunturn/Gen/Foes/pk_foe_moth_body/"))
+        self.assertEqual(m2["meshes"]["pk_prop_crate"], m["meshes"]["pk_prop_crate"])
+
+    def test_a_named_set_keeps_a_cooked_home_too(self):
+        """A run of named sets keeps the rules of every run: the kit set's id that another tool placed elsewhere stays."""
+        kit = self.path("SourceAssets", "meshes", "kit")
+        os.makedirs(kit)
+        _write_dummy_glb(os.path.join(kit, "pk_light_bridge.glb"), ["opaque"])
+        home = "/Game/Sunturn/Gen/TripoKit/pk_light_bridge/pk_light_bridge.pk_light_bridge"
+        _place_mesh(home)
+        self.write_manifest(meshes={"pk_light_bridge": _entry(home)})
+        self.assertEqual(self.pkg.run_blocking(sets=["kit"]), 0)
+        self.assertEqual(SIM.import_calls, [])
+        self.assertEqual(self.manifest()["meshes"], {"pk_light_bridge": _entry(home)})
+
+
+class ManifestGuardTests(unittest.TestCase):
+    """tools/manifest_guard.py, the PC round's check after a run of named sets: with the copy of gen_manifest.json taken
+    before the run, exit 0 when nothing outside the named sets changed, 2 (each change named) when something did."""
+
+    TOOL = os.path.join(REPO, "tools", "manifest_guard.py")
+
+    def setUp(self):
+        os.makedirs(SCRATCH, exist_ok=True)
+        self.tmp = tempfile.mkdtemp(prefix="guard_", dir=SCRATCH)
+        self.source = os.path.join(self.tmp, "meshes")
+        for set_name, ids in (("combatfx", ("pk_fx_ember",)), ("foes", ("pk_foe_moth_body", "pk_foe_moth_wing_l"))):
+            os.makedirs(os.path.join(self.source, set_name))
+            for aid in ids:
+                _write_dummy_glb(os.path.join(self.source, set_name, aid + ".glb"), ["opaque"])
+        os.makedirs(os.path.join(self.source, "foes", "_raw"))
+        _write_dummy_glb(os.path.join(self.source, "foes", "_raw", "model.glb"), ["opaque"])
+        self.before = {"version": 1, "engine_version": "5.8.4", "generated_at": "2026-12-02T10:00:00+00:00",
+                       "meshes": {"pk_npc_ege": _entry("/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/a.a"),
+                                  "pk_foe_moth_body": _entry("/Game/Sunturn/Gen/Foes/pk_foe_moth_body/a.a"),
+                                  "model": _entry("/Game/Sunturn/Gen/Meshes/model/a.a")},
+                       "audio": {"amb_wind": {"path": "/Game/Sunturn/Gen/Audio/amb_wind.amb_wind"}},
+                       "enhancements": {"glow": {"ok": True, "path": "/Game/Sunturn/Gen/Materials/M.M"}},
+                       "errors": ["an old line"]}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self, after, sets="combatfx,foes", before=None):
+        b = os.path.join(self.tmp, "before.json")
+        a = os.path.join(self.tmp, "after.json")
+        for path, data in ((b, self.before if before is None else before), (a, after)):
+            with io.open(path, "w", encoding="utf-8", newline="\r\n") as fh:
+                fh.write(data if isinstance(data, str) else json.dumps(data, indent=2))
+        p = subprocess.run([sys.executable, "-I", self.TOOL, "--before", b, "--after", a, "--sets", sets,
+                            "--source", self.source], capture_output=True, text=True, encoding="utf-8")
+        return p.returncode, p.stdout + p.stderr
+
+    def _after(self):
+        return json.loads(json.dumps(self.before))
+
+    def test_only_the_named_sets_changed(self):
+        after = self._after()
+        after["meshes"]["pk_fx_ember"] = _entry("/Game/Sunturn/Gen/CombatFx/pk_fx_ember/a.a")
+        after["meshes"]["pk_foe_moth_body"] = _entry("/Game/Sunturn/Gen/Foes/pk_foe_moth_body/b.b")
+        after["errors"] = []
+        after["generated_at"] = "2026-12-02T11:00:00+00:00"
+        rc, out = self._run(after)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("meshes.pk_fx_ember added", out)
+        self.assertIn("meshes.pk_foe_moth_body changed", out)
+        self.assertIn("errors: 1 line gone", out)
+        self.assertIn("TAMAM", out)
+        rc, out = self._run(self._after())
+        self.assertEqual(rc, 0, out)
+        self.assertIn("0 entries of the named sets changed", out)
+
+    def test_anything_outside_the_sets_stops_the_round(self):
+        cases = []
+        a = self._after()
+        del a["meshes"]["pk_npc_ege"]
+        cases.append((a, "meshes.pk_npc_ege removed"))
+        a = self._after()
+        a["meshes"]["pk_npc_ege"]["path"] = "/Game/Sunturn/Gen/Meshes/pk_npc_ege/a.a"
+        cases.append((a, "meshes.pk_npc_ege changed (/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/a.a -> "
+                         "/Game/Sunturn/Gen/Meshes/pk_npc_ege/a.a)"))
+        a = self._after()
+        a["meshes"]["model"]["slots"] = ["other"]           # a file under a "_" folder is not the set's
+        cases.append((a, "meshes.model changed"))
+        a = self._after()
+        a["meshes"]["pk_kit_new"] = _entry("/Game/Sunturn/Gen/Kit/pk_kit_new/a.a")
+        cases.append((a, "meshes.pk_kit_new added"))
+        a = self._after()
+        a["audio"] = {}
+        cases.append((a, "audio.amb_wind removed"))
+        a = self._after()
+        a["enhancements"]["glow"]["ok"] = False
+        cases.append((a, "enhancements.glow changed"))
+        a = self._after()
+        a["skeletal"] = {"body_r3_e": {"path": "/Game/Sunturn/Gen/Body/body_r3_e/a.a", "route": "fbx", "bones": 81}}
+        cases.append((a, "skeletal.body_r3_e added"))
+        a = self._after()
+        a["version"] = 2
+        cases.append((a, "version changed"))
+        for after, line in cases:
+            rc, out = self._run(after)
+            self.assertEqual(rc, 2, out)
+            self.assertIn(line, out)
+            self.assertIn("DUR", out)
+
+    def test_wrong_files_or_arguments(self):
+        rc, out = self._run("{ broken")
+        self.assertEqual(rc, 1, out)
+        rc, out = self._run(self._after(), sets="")
+        self.assertEqual(rc, 1, out)
+        rc, out = self._run(self._after(), sets="../x")
+        self.assertEqual(rc, 1, out)
+        p = subprocess.run([sys.executable, "-I", self.TOOL, "--check"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1)
+
+    def test_a_named_set_without_its_folder_is_said(self):
+        after = self._after()
+        rc, out = self._run(after, sets="combatfx,props")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("set props: no folder", out)
+
+    def test_after_a_real_run_of_named_sets(self):
+        """End to end with the setup against the fake: back up, run the named sets, compare."""
+        case = NamedSetsTests("test_named_sets_merge_and_touch_nothing_else")
+        case.setUp()
+        try:
+            case.run_setup()
+            npc = "/Game/Sunturn/Gen/TripoNpcs/pk_npc_ege/StaticMeshes/pk_npc_ege.pk_npc_ege"
+            _place_mesh(npc)
+            m0 = case.manifest()
+            m0["meshes"]["pk_npc_ege"] = _entry(npc)
+            case.write_manifest(m0)
+            backup = os.path.join(self.tmp, "gen_manifest_before.json")
+            shutil.copyfile(case.path("Content", "Sunturn", "Data", "gen_manifest.json"), backup)
+            case._add("props", ("pk_prop_crate", "pk_prop_barrel"))
+            self.assertEqual(case.pkg.run_blocking(sets=["props"]), 0)
+            p = subprocess.run([sys.executable, "-I", self.TOOL, "--before", backup,
+                                "--after", case.path("Content", "Sunturn", "Data", "gen_manifest.json"),
+                                "--sets", "props", "--source", case.path("SourceAssets", "meshes")],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("2 entries of the named sets changed", p.stdout)
+            # the old full run's damage, done by hand: the guard stops it
+            m = case.manifest()
+            del m["meshes"]["pk_npc_ege"]
+            case.write_manifest(m)
+            p = subprocess.run([sys.executable, "-I", self.TOOL, "--before", backup,
+                                "--after", case.path("Content", "Sunturn", "Data", "gen_manifest.json"),
+                                "--sets", "props", "--source", case.path("SourceAssets", "meshes")],
+                               capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+            self.assertIn("meshes.pk_npc_ege removed", p.stdout)
+        finally:
+            case.tearDown()
+
+
+class UseEnemiesTests(unittest.TestCase):
+    """The packaging guard for the four combat creatures' parts (the owner's order: use_enemies.py --check beside
+    use_hero_buildings.py and use_npcs.py; Paketle.bat runs it before packaging): 0 errors when every part of the moth, the
+    beetle, the crow and keeper I is in gen_manifest.json under /Game/Sunturn/Gen/Foes/<id>/ and on disk; a clear Turkish
+    line (and exit 2) when one is not."""
+
+    TOOL = os.path.join(REPO, "Sunturn", "SourceAssets", "meshes", "tripo_enemies", "_tools", "use_enemies.py")
+    PARTS = ("pk_foe_moth_body", "pk_foe_moth_wing_l", "pk_foe_moth_wing_r", "pk_foe_beetle_body", "pk_foe_beetle_claw_l",
+             "pk_foe_beetle_claw_r", "pk_foe_beetle_legs_l", "pk_foe_beetle_legs_r", "pk_foe_crow_body", "pk_foe_crow_wing_l",
+             "pk_foe_crow_wing_r", "pk_foe_crow_head", "pk_keeper1_body", "pk_keeper1_head", "pk_keeper1_arm_r",
+             "pk_keeper1_arm_l", "pk_keeper1_cloak")
+
+    def setUp(self):
+        os.makedirs(SCRATCH, exist_ok=True)
+        self.tmp = tempfile.mkdtemp(prefix="e_", dir=SCRATCH)
+        self.project = os.path.join(self.tmp, "Sunturn")
+        tools = os.path.join(self.project, "SourceAssets", "meshes", "tripo_enemies", "_tools")
+        os.makedirs(tools)
+        shutil.copyfile(self.TOOL, os.path.join(tools, "use_enemies.py"))
+        self.tool = os.path.join(tools, "use_enemies.py")
+        os.makedirs(os.path.join(self.project, "Content", "Sunturn", "Data"))
+        os.makedirs(os.path.join(self.project, "SourceAssets", "meshes", "foes"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _place(self, part, split=True, imported=True, listed=True):
+        if split:
+            with open(os.path.join(self.project, "SourceAssets", "meshes", "foes", part + ".glb"), "wb") as fh:
+                fh.write(b"glTF")
+        path = "/Game/Sunturn/Gen/Foes/%s/%s.%s" % (part, part, part)
+        if imported:
+            folder = os.path.join(self.project, "Content", "Sunturn", "Gen", "Foes", part)
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, part + ".uasset"), "wb") as fh:
+                fh.write(b"uasset")
+        return (part, {"path": path, "slots": ["opaque"], "bounds_cm": [0, 0, 0, 1, 1, 1]}) if listed else None
+
+    def _run(self, entries):
+        man = {"version": 1, "meshes": dict(e for e in entries if e is not None), "audio": {}, "enhancements": {}, "errors": []}
+        with io.open(os.path.join(self.project, "Content", "Sunturn", "Data", "gen_manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(man, fh)
+        r = subprocess.run([sys.executable, "-I", self.tool, "--check"], capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    def test_every_part_in_place(self):
+        rc, out = self._run([self._place(p) for p in self.PARTS])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("17 creature parts checked", out)
+        self.assertIn("0 errors", out)
+
+    def test_a_part_not_imported_or_not_split(self):
+        entries = [self._place(p) for p in self.PARTS[1:-1]]
+        entries.append(self._place(self.PARTS[0], listed=False))                         # split, not imported
+        entries.append(self._place(self.PARTS[-1], split=False, imported=False, listed=False))   # not split at all
+        rc, out = self._run(entries)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("HATA pk_foe_moth_body: oyunun listesinde yok: editor kurulumunu bir kez calistirin", out)
+        self.assertIn("HATA pk_keeper1_cloak: henuz parcalara bolunmedi (pk_boss_warden, tur keeper1)", out)
+        self.assertIn("2 / 17 yaratik parcasi", out)
+
+    def test_a_part_listed_elsewhere_or_not_on_disk(self):
+        entries = [self._place(p) for p in self.PARTS[2:]]
+        wrong = self._place(self.PARTS[0])
+        entries.append((wrong[0], {"path": "/Game/Sunturn/Gen/Meshes/x/x.x", "slots": [], "bounds_cm": [0, 0, 0, 1, 1, 1]}))
+        entries.append(self._place(self.PARTS[1], imported=False))
+        rc, out = self._run(entries)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("pk_foe_moth_body: yanlis yeri gosteriyor", out)
+        self.assertIn("pk_foe_moth_wing_l: parcanin dosyasi diskte yok", out)
+
+    def test_no_manifest_is_a_file_error(self):
+        r = subprocess.run([sys.executable, "-I", self.tool, "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("gen_manifest.json okunamadi", r.stdout)
 
 
 class StaticChecks(unittest.TestCase):

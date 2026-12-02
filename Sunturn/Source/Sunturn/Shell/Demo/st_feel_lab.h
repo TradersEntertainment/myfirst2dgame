@@ -204,7 +204,10 @@ constexpr float zone2_z = 0.35f;     // the iron stands just behind her plane (s
 struct LabCameraParams {
     float distance = 19.0f;        // rework 2026-12 (REWORK_2026_12.md 3, 15.4): one wide camera, always; her 0.78 figure
                                    // (1.295 m) covers about 15 % of the screen height at fov_v 25
-    float zone_distance = 21.0f;   // the arena distance (17.20); no key changes the camera any more (15.4): read, not used yet
+    float zone_distance = 21.0f;   // the arena distance (ruling 20: 21.0 m; no key changes the camera, 15.4): in a combat
+                                   // chapter while a keeper's or guardian's fight is on (CombatOut::arena_on) the camera
+                                   // eases out to it over 0.6 s and back over 1.0 s, and frames the arena (3.3: its middle
+                                   // when it fits the view, else her look clamped inside it)
     float height = 2.59f;          // camera above the framed path (aim + 0.48: today's tilt)
     float target_height = 2.11f;   // the point it looks at: puts her feet 25 % from the bottom on the ground (V / 4)
     float dead_up = 2.3f;          // 15.4: airborne, the frame holds until her feet are this far above the framed ground ...
@@ -950,6 +953,14 @@ public:
     void set_combat(bool on);
     // ---- the integration: the fight of a combat chapter (st_play.h; nothing of it runs with the switch off) ----
     const LabPlay& play() const { return play_; }
+    // The integration (engineer C, the shell): what the fight did over this frame's steps, merged (play_report_merge):
+    // update() runs one to four steps and play().report() is the last one's only, so the shell reads E's talk and room,
+    // the bell, a found charm, the save and a region change here. update() starts it afresh, and so does step() without
+    // keep_events (a replay steps one at a time). Presentation and the shell's routing only: no rule or digest reads it.
+    const PlayStepReport& play_frame_report() const { return play_frame_report_; }
+    // Every event of this frame's fight steps (the world steps only), in order (the shell's sounds; `dropped` counts what
+    // did not fit: never a silent cap).
+    const st::CombatEvents& play_frame_events() const { return play_frame_events_; }
     // combat.json and gear.json (parsed); the compiled defaults until then. Takes effect at the next restart.
     void set_play_data(const st::CombatData& data, const st::LokumTuning& lokum, const st::GearTuning& gear) {
         play_.set_data(data, lokum, gear);
@@ -1247,6 +1258,11 @@ private:
     bool pending_back_ = false;
     bool screen_open_ = false;       // set_screen (ruling 23): every step of a frame carries LabInput::screen
     LabPlay play_;                   // the integration: the fight of a combat chapter (st_play.h)
+    PlayStepReport play_frame_report_;     // engineer C: the frame's steps' reports merged (play_frame_report)
+    st::CombatEvents play_frame_events_;   // ... and their fight events (play_frame_events)
+    float arena_mix_ = 0.0f;               // engineer C: the arena camera (ruling 20), 0 the street's .. 1 the arena's
+    float arena_lo_ = 0.0f;                // ... and the arena it frames (kept while it eases back)
+    float arena_hi_ = 0.0f;
     // the fight's step in place of the body / strike / breath block of FeelLab::step (held: a screen or the forge's
     // page holds it; frozen: a hit-stop step). returned: she was placed (a door, the last lamp, her wake)
     void step_play(const LabInput& in, st::BodyEvents& ev, bool frozen, bool held, bool& returned);

@@ -58,6 +58,9 @@ private:
 		const TArray<FSunturnSlotEmission>& Emission);
 	UStaticMeshComponent* CreateProp(int32 Id, const FSunturnDynamicState& State);
 	UPointLightComponent* CreateLight(const FSunturnLightState& State);
+	// Ruling 30: a part's flash, tint and emit colour through one dynamic material instance per slot (the verified
+	// CreateDynamicMaterialInstance, SetVectorParameterValue, SetScalarParameterValue); imported meshes only.
+	void ApplyPartLook(UStaticMeshComponent* Component, const FSunturnMeshInfo& Info, const FSunturnDynamicState& State);
 
 	UPROPERTY()
 	TObjectPtr<AActor> Host;                     // the director actor (outer of every component)
@@ -88,5 +91,9 @@ private:
 	TMap<int32, FSunturnMeshInfo> PropInfo;
 	TMap<int32, FString> PropTint;
 	TMap<int32, float> PropEmissive;
+	TMap<int32, FLinearColor> PropLook;          // ruling 30: the applied flash, tint amount and emit flag (packed)
+	TMap<int32, FLinearColor> PropLookTint;      // ... the applied tint, and (below) the emit colour
+	TMap<int32, FLinearColor> PropLookGlow;
+	TSet<FString> PartLookLogged;                // one log line per asset: which slots got which parameters
 	TMap<int32, bool> LightIsSpot;
 };

@@ -18,7 +18,14 @@ use_unlit_cards gives every card a MaterialInstanceConstant MI_<id>_Card of the 
 material M_Sunturn_Card (materials.py "card": Picture x EmissiveFactor x EmissiveStrength -> emissive,
 Picture.A -> opacity mask at 0.5) with the card's imported picture as Picture, and puts it on the card's
 mesh (slot emit_card keeps its name, so the game's per-card nits still reach EmissiveStrength). Saved at
-once; a re-import of a changed card brings the importer's material back (run it again then).
+once.
+
+A CARD WITH ITS OWN MATERIAL IS NEVER IMPORTED AGAIN (the PC's phase 1 round, 2026-12-02): a card that has an
+MI_<id>_Card (made here, or by the PC's own 2K-picture repair) keeps it. An import empties the card's folder first
+and puts the importer's emit_card with the GLB's own picture back on the mesh: the round's setup did that to the 17
+chapter cards bkd_ch*, and six of them showed their older 1376 px paintings. The runner asks own_card_material()
+before it imports a card and keeps the card as it is when the answer is a material (even with force=True; the log
+says so). To import a changed card all the same: delete its MI_<id>_Card first, then run use_unlit_cards() again.
 """
 from __future__ import annotations
 
@@ -67,6 +74,46 @@ def _slot_materials(mesh):
     except Exception as exc:
         LOG.warn("static_materials of %s unreadable: %s" % (path_of(mesh), exc))
         return []
+
+
+def card_material_name(asset_id):
+    """The name of a card's own material (use_unlit_cards makes it in the card's folder): MI_<id>_Card."""
+    return "MI_%s_Card" % asset_id
+
+
+def card_materials():
+    """{card id: object path} of every card material MI_<id>_Card anywhere under BACKDROP_ROOT (one registry listing;
+    nothing is loaded)."""
+    out = {}
+    for a in assets_in(config.BACKDROP_ROOT, recursive=True, rescan=True):
+        name = a["asset_name"]
+        if a["class"] == CARD_MI_CLASS and name.startswith("MI_") and name.endswith("_Card") and len(name) > 8:
+            out.setdefault(name[3:-5], a["object_path"])
+    return out
+
+
+def own_card_material(asset_id, mesh_paths, listed=None):
+    """The object path of the card's own material MI_<id>_Card, or "" when it has none: one under BACKDROP_ROOT
+    (listed: card_materials(), passed in by a caller that asks for several cards), else one on the slots of the card's
+    mesh at any of mesh_paths (the manifest's entry, the import state's record), wherever that material lives."""
+    found = (card_materials() if listed is None else listed).get(asset_id, "")
+    if found:
+        return found
+    want = card_material_name(asset_id)
+    for mesh_path in mesh_paths:
+        mesh = load(mesh_path) if mesh_path and asset_exists(mesh_path) else None
+        for sm in _slot_materials(mesh) if mesh is not None else []:
+            mi = getp(sm, "material_interface", default=None, quiet=True)
+            path = path_of(mi) if mi is not None else ""
+            if path and path.rsplit("/", 1)[-1].split(".", 1)[0] == want:
+                return path
+    return ""
+
+
+def card_mesh(asset_id):
+    """The StaticMesh in the card's own folder (BACKDROP_ROOT/<id>/), or ""."""
+    mesh, _tex, _mis = _parts("%s/%s" % (config.BACKDROP_ROOT, asset_id))
+    return mesh
 
 
 def after_import(asset_id, folder):
@@ -135,6 +182,58 @@ def after_rework_import(asset_id, folder, set_name):
         # the generated creatures' parts carry their normal and ORM maps (cozykit.parts names them NormalGL_* and
         # ORM_* like the kit's): data, not colour
         _kit_data_textures(asset_id, tex, "foes")
+        if mesh is not None:
+            _foe_emissive_add(asset_id, mesh)
+
+
+def _foe_emissive_add(asset_id, mesh):
+    """Ruling 30 (docs/design/REWORK_2026_12.md): the hit's white-gold flash and the elders' tint reach a generated part
+    through an emissive add that every part's material gets at import, driven by the shell's dynamic material instances
+    (SunturnScenery.cpp ApplyPartLook: EmissiveFactor, EmissiveStrength, BaseColorFactor). The glTF importer's material
+    instance already has the emissive factor; on each opaque slot (an emit_* slot keeps its own light) the factor is set
+    to black, so the part shows nothing at rest, and the emissive picture, when the instance has that parameter, to the
+    engine's white square, so the factor alone adds light. One log line per part (the PC round reports it):
+
+        foes emissive add pk_foe_moth_body: opaque (EmissiveFactor black, EmissiveTexture white); ...
+    """
+    lib = unreal.MaterialEditingLibrary
+    white = load(config.FOES_EMISSIVE_WHITE)
+    parts = []
+    for sm in _slot_materials(mesh):
+        slot = to_str(getp(sm, "material_slot_name", default="", quiet=True))
+        mi = getp(sm, "material_interface", default=None, quiet=True)
+        if slot.startswith("emit_"):
+            parts.append("%s (an emit slot: kept)" % slot)
+            continue
+        if mi is None or not isinstance(mi, unreal.MaterialInstanceConstant):
+            parts.append("%s (not a material instance: no emissive add, the flash will not show)" % slot)
+            continue
+        try:
+            vectors = [to_str(n) for n in (lib.get_vector_parameter_names(mi) or [])]
+            textures = [to_str(n) for n in (lib.get_texture_parameter_names(mi) or [])]
+        except Exception as exc:
+            parts.append("%s (parameters unreadable: %s)" % (slot, exc))
+            continue
+        if config.FOES_EMISSIVE_FACTOR not in vectors:
+            parts.append("%s (no %s: the flash will not show; vectors %s)" % (slot, config.FOES_EMISSIVE_FACTOR,
+                                                                             ", ".join(vectors) or "none"))
+            continue
+        done = []
+        try:
+            lib.set_material_instance_vector_parameter_value(mi, config.FOES_EMISSIVE_FACTOR, unreal.LinearColor(0.0, 0.0, 0.0, 1.0))
+            done.append("%s black" % config.FOES_EMISSIVE_FACTOR)
+            if config.FOES_EMISSIVE_TEXTURE in textures and white is not None:
+                lib.set_material_instance_texture_parameter_value(mi, config.FOES_EMISSIVE_TEXTURE, white)
+                done.append("%s white" % config.FOES_EMISSIVE_TEXTURE)
+            elif config.FOES_EMISSIVE_TEXTURE in textures:
+                done.append("%s unchanged (%s not loadable)" % (config.FOES_EMISSIVE_TEXTURE, config.FOES_EMISSIVE_WHITE))
+            lib.update_material_instance(mi)
+            unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+        except Exception as exc:
+            parts.append("%s (failed: %s)" % (slot, exc))
+            continue
+        parts.append("%s (%s)" % (slot, ", ".join(done)))
+    LOG.info("foes emissive add %s: %s" % (asset_id, "; ".join(parts) or "no slots"))
 
 
 def _short(value):
@@ -259,7 +358,7 @@ def use_unlit_cards():
         if mesh is None or picture is None:
             LOG.error("backdrop card %s: no mesh or no picture in %s" % (aid, folder))
             continue
-        name = "MI_%s_Card" % aid
+        name = card_material_name(aid)
         mi_path = "%s/%s.%s" % (folder, name, name)
         mi = load(mi_path) if asset_exists(mi_path) else None
         if mi is None:
@@ -288,7 +387,7 @@ def use_imported_cards():
     for aid, folder in sorted(_card_folders().items()):
         mesh_path, _tex, mis = _parts(folder)
         mesh = load(mesh_path) if mesh_path else None
-        own = [p for p in mis if not p.rsplit("/", 1)[-1].startswith("MI_%s_Card." % aid)]
+        own = [p for p in mis if not p.rsplit("/", 1)[-1].startswith(card_material_name(aid) + ".")]
         mi = load(own[0]) if own else None
         if mesh is None or mi is None:
             LOG.error("backdrop card %s: the importer's material is not in %s (re-import with sunturn_setup.run(force=True))"

@@ -34,7 +34,59 @@ azar azar çalışır; editör donmaz.
    / Every finished file logs a line; when one file takes longer than 5 s, a
    `still working on …` line names it with the wall-clock seconds since it started.
 
-Re-running is always safe: unchanged files are skipped, and the manifest is rebuilt from what exists.
+Re-running is always safe: unchanged files are skipped, and the manifest is rebuilt from what exists plus every entry
+the run does not own (below).
+
+6. Adı `_` ya da `.` ile başlayan klasörlere hiç girilmez (meshes ve audio): bir turun çalışma klasörleri
+   (`meshes/tripo_enemies/_raw/<görev>/model.glb` gibi git dışı ham indirmeler, `_tools`, `_cfg`) ve seslerin
+   `_archive_storybook` emekli arşivi oyun varlığı değildir. Adı `.` ile başlayan dosyalar da atlanır (kasabalıların
+   `.pk_npc_*.glb` dosyaları kendi araçlarıyla içe aktarılır). / A folder whose name starts with `_` or `.` is never
+   entered (a round's raw downloads, `_tools`, `_cfg`, the retired sounds' `_archive_storybook`); dot-files are skipped
+   too (the PC's phase 1 round, 2026-12-01: its raw `model.glb` files gave three "appears twice" errors and a bogus id
+   `model` in Gen/Meshes).
+7. Kümeler kendi pişirilen köklerine gider / Sets go to their own cooked roots: `bkd` → `Gen/Backdrops`, `kit` →
+   `Gen/Kit`, `combatfx` → `Gen/CombatFx`, `props` → `Gen/Props`, `foes` → `Gen/Foes` (`config.SET_ROOTS`); every
+   other set → `Gen/Meshes`, which the package never cooks. A part of a creature (set `foes`) gets the **emissive add
+   of ruling 30** at import: on each opaque slot the glTF material instance's `EmissiveFactor` is set black and, when
+   the instance has `EmissiveTexture`, that picture to the engine's white square, so the shell's per-part dynamic
+   instance lights it by the factor alone (the hit's flash, the elders' tint); one log line per part:
+   `foes emissive add pk_foe_moth_body: opaque (EmissiveFactor black, EmissiveTexture white)`.
+
+## Bir koşunun asla yapmadığı / What a run never does (the PC's phase 1 round, 2026-12-02)
+Turun tam koşusu `gen_manifest.json`'u yeniden yazdı; kasabalıların kayıtlarını düşürdü, başka araçların pişirilen
+klasörlere aldığı kahraman evlerini, odaları, kitleri ve yaratıkları pişirilmeyen `Gen/Meshes`'e taşıdı ve 17 bölüm
+kartının 2K `MI_<id>_Card` malzemelerini içe aktarıcınınkiyle değiştirdi. Artık hiçbir koşu (force=True dahil):
+/ The round's full run rewrote the manifest: it dropped the townspeople, moved what other tools had put in cooked
+folders into the never-cooked `Gen/Meshes`, and replaced the 17 chapter cards' 2K materials. Now no run, force=True
+included:
+
+| kural / rule | neden oldu / what caused it | şimdi / now |
+|---|---|---|
+| **İçe aktarmadığı bir kaydı düşürmez.** / Never drops an entry it did not import. | The manifest was rebuilt only from the files the scan found; the townspeople are dot-files the scan skips (imported by `tripo_npcs/_tools/import_tripo_npcs.py` into `Gen/TripoNpcs`), so their entries fell out ("entries dropped (source file removed)"). | Every entry of the previous manifest whose id has no source file in the scan is kept as it is, in the intermediate manifests too; the log says `N mesh entries kept from the previous manifest with no source file in this scan`, and warns for any whose asset is not in the project. |
+| **Pişirilen bir evi olan id'yi taşımaz.** / Never moves an id that has a cooked home. | The destination came only from the source folder's set (`config.mesh_root_for`): a stand-in or fitted file in a set without a root of its own (`kit_scenery/pk_dio_*`, `tripo_enemies/pk_enemy_*`) was imported into `Gen/Meshes` and its entry replaced (as "new" when the import state had no record, or rebuilt from the record of an earlier run). | A mesh whose previous entry names an existing asset under `Gen` outside the never-cooked folders (`config.is_cooked_path`: not `Gen/Meshes`, not `Gen/Exp`) and outside the setup's own folder for it is neither imported nor moved: `N meshes kept where they are (...)`. An entry whose asset is gone does not hold (the file is imported as before). |
+| **Bir kartın kendi `MI_<id>_Card` malzemesini değiştirmez.** / Never replaces a card's own `MI_<id>_Card`. | An import first empties the card's folder (`importer.MeshJob.prepare`) and puts the glTF importer's `emit_card`, with the GLB's own (older, 1376 px) picture, back on the mesh; the cards had no import-state record (another tool brought them in), so the run imported them as new. | A backdrop card about to be imported that has its own card material (one named `MI_<id>_Card` under `Gen/Backdrops`, or on the card's mesh wherever it lives) is kept as it is: `WARN backdrop card <id>: not imported (<why>) - it has its own card material ...`. To import it all the same: delete that material first, then run `sunturn_setup.cards.use_unlit_cards()` again. |
+
+## Yalnız bazı kümeler / Only some sets (2026-12-02)
+Bir PC turu yeni parçaları yalnız bu kipte alır / A PC round imports new pieces this way only:
+
+```python
+import sunturn_setup; sunturn_setup.run_blocking(sets=["combatfx", "props", "foes", "kit"])
+```
+Yalnızca `SourceAssets/meshes/<küme>/` klasörleri taranır ve içe aktarılır; kayıtları mevcut manifest'e **eklenir**:
+başka hiçbir kayda, sese, gövdeye, geliştirme malzemesine, başka bir varlığa ya da karta dokunulmaz (yalnız o kümelerin
+klasörleri kaydedilir). Manifest'in `errors` listesi o kümelerle ilgili olmayan eski satırları korur. Günlüğün ilk satırı
+`... starting (force=False, engine ..., only the sets combatfx, foes, kit, props)`, özet satırı
+`Sunturn setup finished: ... , only the sets ...: N imported, M already in place (...)`. Klasörü olmayan bir küme bir hata
+satırıdır (`set foes: no folder meshes/foes`). Yanlış bir küme adı (boş, `_` ile başlayan, büyük harf, `/`) koşuyu
+başlatmaz. / Only `SourceAssets/meshes/<set>/` is scanned and imported; the entries are merged into the existing
+manifest and nothing else is touched. From PowerShell, as one argument (`''` is one quote inside PowerShell's quotes):
+
+```
+-run=pythonscript -script="import sunturn_setup; sunturn_setup.run_blocking(sets=''combatfx,props,foes,kit'')"
+```
+After it, the round's own proof: `python -I tools/manifest_guard.py --before <copy taken before> --sets
+combatfx,props,foes,kit` (exit 0: nothing outside the sets changed; 2: something did, each change named: put the copy
+back and stop).
 
 ## Yeniden çalıştırma / Re-running
 Unreal Editor → **Window → Output Log** → alttaki kutuyu **Python** yapın ve yazın:

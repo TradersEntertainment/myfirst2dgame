@@ -394,13 +394,25 @@ bool ASunturnDirector::IsReplayHolding() const
 void ASunturnDirector::NoteReplayMarks()
 {
 	const TArray<int32>& Hit = Probe.GetDemoReplayMarksHit();
-	if (Hit.Num() == 0)
-	{
-		return;
-	}
+	bool bHold = false;
 	for (const int32 Mark : Hit)
 	{
 		ReplayHoldNames.Add(FString::Printf(TEXT("replay_%02d_%s.png"), Mark, *Probe.GetDemoReplayMarkName(Mark)));
+		bHold = true;
+	}
+	// -SunturnReplayStills=<step>:<name>,... (non-shipping; the rework's PC round): a still after that many recorded
+	// steps, held and captured like a mark's, copied to <name>.png
+	for (int32 Index = 0; Index < ReplayStillSteps.Num() && Index < ReplayStillNames.Num(); ++Index)
+	{
+		if (ReplayStillSteps[Index] == Probe.GetDemoReplayNextUpdate())
+		{
+			ReplayHoldNames.Add(ReplayStillNames[Index] + TEXT(".png"));
+			bHold = true;
+		}
+	}
+	if (!bHold)
+	{
+		return;
 	}
 	ReplayShotAt = ElapsedSeconds + ReplayShotAfterSeconds;
 	ReplayHoldUntil = ElapsedSeconds + ReplayHoldSeconds;

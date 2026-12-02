@@ -923,6 +923,60 @@ void test_interact_and_regions(Suite& s) {
     s.expect(st::keeper_fight_on(lab.play().world().keeper) && lab.play().region_state(0).world.keeper.def < 0, "the dungeon's own world holds it");
 }
 
+// Engineer C (the shell): a frame runs one to four steps and play().report() is only the last one's: an E pressed in a
+// frame of two steps acts on the first, and the frame's report still says what it did (the shell opens the talk from it);
+// the frame's fight events are the steps' own, in order (two labs, one stepped step by step, one frame by frame).
+void test_frame_report(Suite& s) {
+    ProbeOpts o;
+    o.foes = false;
+    o.crate = false;
+    FeelLab lab;
+    make_lab(lab, o);
+    walk_to(lab, 57.8f);
+    const stdemo::LabFrameKeys no_keys;
+    lab.update(2.0f / 120.0f, keys(0.0f, "E", true), no_keys);
+    s.expect(!lab.play().report().talk && lab.play_frame_report().talk,
+             "E in a frame of two steps: the last step's report no longer says it, the frame's does (the talk opens)");
+    lab.update(2.0f / 120.0f, keys(0.0f, "", false), no_keys);
+    s.expect(!lab.play_frame_report().talk, "the next frame begins afresh");
+    // the fight's events over frames: a lab stepped one step at a time and one stepped four steps a frame
+    ProbeOpts f;
+    FeelLab a;
+    FeelLab b;
+    make_lab(a, f);
+    make_lab(b, f);
+    walk_to(a, 26.0f);
+    walk_to(b, 26.0f);
+    std::int32_t frames = 0;
+    std::int32_t equal = 0;
+    std::int32_t events = 0;
+    for (std::int32_t frame = 0; frame < 150; ++frame) {
+        const LabInput in = keys(frame % 10 == 0 ? 0.6f : 0.0f, (frame % 4 == 1) ? "X" : "", true);
+        st::CombatEvents mine;
+        for (std::int32_t k = 0; k < 4; ++k) {
+            LabInput si = in;
+            si.strike_pressed = in.strike_pressed && k == 0;
+            a.step(si);
+            if (a.play().report().world_step) {
+                for (std::int32_t i = 0; i < a.play().out().events.count; ++i) mine.push(a.play().out().events.items[static_cast<std::size_t>(i)]);
+            }
+        }
+        b.update(4.0f / 120.0f, in, no_keys);
+        const st::CombatEvents& theirs = b.play_frame_events();
+        bool same = theirs.count == mine.count;
+        for (std::int32_t i = 0; same && i < mine.count; ++i) {
+            const st::CombatEvent& x = mine.items[static_cast<std::size_t>(i)];
+            const st::CombatEvent& y = theirs.items[static_cast<std::size_t>(i)];
+            same = x.kind == y.kind && x.step == y.step && x.subject == y.subject;
+        }
+        ++frames;
+        equal += same ? 1 : 0;
+        events += mine.count;
+    }
+    s.expect(frames == equal && events > 0, "the frame's fight events are its four steps' own, in order (" + st::fmt_int(equal) + " / " +
+                                                st::fmt_int(frames) + " frames, " + st::fmt_int(events) + " events)");
+}
+
 // Ruling 23: a screen holds the fight whole (nothing of her, the foes or the clock moves), recorded as M; the forge's page
 // (U at a lit lamp) holds it by itself and reads W / S / Enter / Esc from the lab's keys; a purchase changes her numbers.
 void test_screen_and_forge(Suite& s) {
@@ -1537,6 +1591,7 @@ int main(int argc, char** argv) {
         {"breath_and_hitstop", test_breath_and_hitstop},
         {"geometry", test_geometry},
         {"interact_and_regions", test_interact_and_regions},
+        {"frame_report", test_frame_report},
         {"screen_and_forge", test_screen_and_forge},
         {"record_format_5", test_record_format_5},
         {"bell_rings_after_its_guardian", test_bell_rings_after_its_guardian},

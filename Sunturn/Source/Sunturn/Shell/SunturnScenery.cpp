@@ -36,6 +36,9 @@ namespace
 	// arrives as EmissiveStrength; round 5, docs/handoff/pc_runs/2026-11-27/REPORT.md R5).
 	const TCHAR* const EmissiveColorParameter = TEXT("EmissiveFactor");
 	const TCHAR* const EmissiveStrengthParameter = TEXT("EmissiveStrength");
+	// Ruling 30: the glTF material's base colour factor (a part's tint; the name is the glTF importer's, UNVERIFIED on
+	// an imported part: the PC round reports the parameters each part's slots list, logged once per asset).
+	const TCHAR* const BaseColorFactorParameter = TEXT("BaseColorFactor");
 
 	// "glass" matches "glass" and "glass_mend"; "emit_fire" matches only "emit_fire" (and "emit_fire_*").
 	bool SlotMatches(const FString& SlotName, const FString& Wanted)
@@ -281,7 +284,58 @@ UStaticMeshComponent* USunturnScenery::CreateProp(int32 Id, const FSunturnDynami
 	PropInfo.Add(Id, Ref.Info);
 	PropTint.Add(Id, FString(TEXT("<unset>")));   // forces the first tint to be applied
 	PropEmissive.Add(Id, -1.0f);                  // forces the first emissive value to be applied
+	PropLook.Add(Id, FLinearColor(0.0f, 0.0f, 0.0f, 0.0f));   // a new component: no part look applied yet
+	PropLookTint.Add(Id, FLinearColor(1.0f, 1.0f, 1.0f));
+	PropLookGlow.Add(Id, FLinearColor(1.0f, 1.0f, 1.0f));
 	return Comp;
+}
+
+void USunturnScenery::ApplyPartLook(UStaticMeshComponent* Component, const FSunturnMeshInfo& Info, const FSunturnDynamicState& State)
+{
+	if (Component == nullptr)
+	{
+		return;
+	}
+	// The hit's white-gold flash and a little of the tint's colour, added to the opaque slots' emissive (the editor
+	// setup sets a part's emissive picture to white and its factor to black at import, so the factor alone adds light);
+	// the tint also pulls the base colour factor toward it. The strengths are first guesses: the PC round tunes them.
+	const float F = FMath::Clamp(State.Flash, 0.0f, 1.0f);
+	const float T = FMath::Clamp(State.TintAmount, 0.0f, 1.0f);
+	const FLinearColor Add(2.2f * F + 0.35f * T * State.Tint.R, 1.9f * F + 0.35f * T * State.Tint.G, 1.2f * F + 0.35f * T * State.Tint.B);
+	const FLinearColor BaseFactor(FMath::Lerp(1.0f, State.Tint.R, 0.6f * T), FMath::Lerp(1.0f, State.Tint.G, 0.6f * T),
+		FMath::Lerp(1.0f, State.Tint.B, 0.6f * T));
+	int32 OpaqueSlots = 0;
+	int32 EmitSlots = 0;
+	for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
+	{
+		const bool bEmitSlot = Info.SlotNames.IsValidIndex(Slot) && Info.SlotNames[Slot].StartsWith(TEXT("emit"));
+		if (bEmitSlot && !State.bGlowColor)
+		{
+			continue;
+		}
+		// one dynamic instance per slot, made on the first call and handed back after (the component holds it)
+		UMaterialInstanceDynamic* Mid = Component->CreateDynamicMaterialInstance(Slot);
+		if (Mid == nullptr)
+		{
+			continue;
+		}
+		if (bEmitSlot)
+		{
+			Mid->SetVectorParameterValue(FName(EmissiveColorParameter), State.GlowColor);
+			++EmitSlots;
+			continue;
+		}
+		Mid->SetVectorParameterValue(FName(EmissiveColorParameter), Add);
+		Mid->SetScalarParameterValue(FName(EmissiveStrengthParameter), 1.0f);
+		Mid->SetVectorParameterValue(FName(BaseColorFactorParameter), BaseFactor);
+		++OpaqueSlots;
+	}
+	if (Diag != nullptr && !PartLookLogged.Contains(State.AssetId))
+	{
+		PartLookLogged.Add(State.AssetId);
+		Diag->Info(FString::Printf(TEXT("part look: %s: %d opaque slot(s) EmissiveFactor, EmissiveStrength, BaseColorFactor; %d emit slot(s) EmissiveFactor (slots %s; vector parameters %s)"),
+			*State.AssetId, OpaqueSlots, EmitSlots, *FString::Join(Info.SlotNames, TEXT(", ")), *FString::Join(Info.VectorParams, TEXT(", "))));
+	}
 }
 
 void USunturnScenery::ApplyDynamics(const TArray<FSunturnDynamicState>& Dynamics)
@@ -345,6 +399,30 @@ void USunturnScenery::ApplyDynamics(const TArray<FSunturnDynamicState>& Dynamics
 				}
 			}
 			*AppliedEmissive = State.Emissive;
+		}
+
+		// Ruling 30: a part's flash, tint and emit colour (imported meshes only: a stand-in shows them in its tint)
+		FLinearColor* AppliedLook = PropLook.Find(State.Id);
+		FLinearColor* AppliedLookTint = PropLookTint.Find(State.Id);
+		FLinearColor* AppliedLookGlow = PropLookGlow.Find(State.Id);
+		if (AppliedLook != nullptr && AppliedLookTint != nullptr && AppliedLookGlow != nullptr && !Info->bPlaceholder && !Info->bCenteredPivot)
+		{
+			const FLinearColor Look(State.Flash, State.TintAmount, State.bGlowColor ? 1.0f : 0.0f, 1.0f);
+			const bool bNeutral = State.Flash <= 0.0f && State.TintAmount <= 0.0f && !State.bGlowColor;
+			const bool bWasApplied = AppliedLook->A > 0.5f;
+			auto Differs = [](const FLinearColor& A, const FLinearColor& B)
+			{
+				return FMath::Abs(A.R - B.R) > 0.01f || FMath::Abs(A.G - B.G) > 0.01f || FMath::Abs(A.B - B.B) > 0.01f;
+			};
+			const bool bChanged = FMath::Abs(Look.R - AppliedLook->R) > 0.02f || FMath::Abs(Look.G - AppliedLook->G) > 0.02f ||
+				FMath::Abs(Look.B - AppliedLook->B) > 0.5f || Differs(State.Tint, *AppliedLookTint) || Differs(State.GlowColor, *AppliedLookGlow);
+			if ((bWasApplied || !bNeutral) && bChanged)
+			{
+				ApplyPartLook(Comp, *Info, State);
+				*AppliedLook = Look;
+				*AppliedLookTint = State.Tint;
+				*AppliedLookGlow = State.GlowColor;
+			}
 		}
 	}
 	// Props that the frame no longer mentions are hidden (kept for reuse).
@@ -474,6 +552,9 @@ void USunturnScenery::Clear()
 	PropInfo.Empty();
 	PropTint.Empty();
 	PropEmissive.Empty();
+	PropLook.Empty();
+	PropLookTint.Empty();
+	PropLookGlow.Empty();
 	LightIsSpot.Empty();
 	bStaticsBuilt = false;
 	StaticInstanceCount = 0;
