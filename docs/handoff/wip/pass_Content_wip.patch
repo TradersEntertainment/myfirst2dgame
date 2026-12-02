@@ -5282,17 +5282,17 @@ index 3fb79f3..edb7208 100644
    "seams": [
      {
 diff --git a/docs/handoff/reports/content__PROGRESS.md b/docs/handoff/reports/content__PROGRESS.md
-index 1908991..20bd36c 100644
+index 1908991..129ad62 100644
 --- a/docs/handoff/reports/content__PROGRESS.md
 +++ b/docs/handoff/reports/content__PROGRESS.md
-@@ -182,3 +182,169 @@ kadar oynadı, kayıtlar beş derlemede birebir oynuyor. Bölüm I'e yardım şe
+@@ -182,3 +182,182 @@ kadar oynadı, kayıtlar beş derlemede birebir oynuyor. Bölüm I'e yardım şe
  3. The view draws cracked floors (`pk_prop_cracked_slab` while not broken) and niches.
  4. The shell's shimmer for the arena's columns (`chapter().arenas[k].updrafts`), not only the chapter's.
  5. III's dungeon opens from house 1 (`seam_2`): the shell takes it from `seams[].dungeon`.
 +
 +---
 +
-+# Stage 2b — chapters IV (Prag) and V (Kuzey), each from its own plan; then the dungeons of I - III (started 2026-12-02, 00:30)
++# Stage 2b — chapters IV (Prag) and V (Kuzey), each from its own plan; then the dungeons of I - III (started 2026-12-01, about 23:55)
 +
 +Brief: the director's prompt of 2026-12-02 (stage 2b) and his verdict on stages 1 and 2a (`DIRECTOR_NOTES.md` §72: "one
 +skeleton in three colours"). Working copy `/home/user/wt/content` (base `ed83443`). The director commits. Scratch: the
@@ -5389,22 +5389,23 @@ index 1908991..20bd36c 100644
 +
 +(Step 3 then rebuilds I - III's dungeons and breaks their shared street sequence.)
 +
-+## Log (stage 2b)
++## Log (stage 2b; times corrected at 01:35 from the files' own clock - the first draft of this log ran about
++50 minutes ahead; "≈" marks a time read from the order of the files)
 +
-+- **00:30** Read the brief, the reports, the design (§3 - §17), the integration's data format, the code (st_play: plates
++- **≈ 23:55** Read the brief, the reports, the design (§3 - §17), the integration's data format, the code (st_play: plates
 +  hold doors *and* bridges, doors by ability, line / circle / arc platforms; st_combat: the slow parry slows foes,
 +  projectiles and the keeper only; st_boss: an arena entered from the east when its enter_x lies near x1; st_lokum: he
 +  hides when lost and is placed behind her at her next stop). gcc20 lab tools built; the baseline chapter tests green.
-+- **00:40** The two plans above written. **00:15 - 00:45 the machine restarted** (the director committed the copy as
-+  `fd27af2`); work resumed from the files.
-+- **00:50** Ruling 36 (engineer C, via the director): the curly apostrophe U+2019 replaced by `'` in the kept subtitles
++- **≈ 00:10** The two plans above written. **At 00:15 the machine restarted** (the director committed the copy as
++  `fd27af2` at 00:18); work resumed from the files at about 00:20.
++- **≈ 00:22** Ruling 36 (engineer C, via the director): the curly apostrophe U+2019 replaced by `'` in the kept subtitles
 +  of `probe_feel.json` (1), `probe_chapter2.json` (2), `probe_chapter3.json` (2), the old `probe_chapter4.json` /
 +  `probe_chapter5.json` (11 / 7: seams, townsperson, subtitles; IV and V are rebuilt anyway) and the stage-1 variant
 +  `native/demo/probe_chapter1_stage1.json` (1). The subtitles are kept members (the builder keeps their bytes, so the
 +  edit stays); no text enters a chapter's hash: `build.py 1 / 2 / 3 --check` pass and the three records replay to
 +  their pinned digests unchanged (nothing to re-pin). `probe_combat_lab.json` still has one (engineer B's file: not
 +  mine to edit; noted for the integration).
-+- **01:00** The builder's stage 2b part: `tools/levels/modules_b.py` (a place described by its parts: `set_piece`,
++- **≈ 00:30** The builder's stage 2b part: `tools/levels/modules_b.py` (a place described by its parts: `set_piece`,
 +  `terraces`, `ship`, `dungeon_room`; floors, blocks, ledges, slopes, water, arches, moving platforms on a line / circle /
 +  arc, Lokum's plates holding doors *or bridges*, gates by ability, lamps, kit, loot, a keeper's or guardian's arena with
 +  `requires` and walls over its gates, the Memory Bell, the dungeon's entry and exit, stand-ins, the route), registered in
@@ -5412,30 +5413,30 @@ index 1908991..20bd36c 100644
 +  ruling 36's set (`check_glyphs`). reach.py: a bridge held by a plate is there once the plate is held; a "needs it"
 +  proof may take the moving platforms away (`"platforms": false`); a long lift is sampled every 2 m (she may step off
 +  where it passes a ledge, as for the turning gears).
-+- **01:10** `chapters/4.json` (Prag) and `chapters/5.json` (Kuzey) on their plans. reach.py IV 142 / 142 at the first
++- **≈ 00:40** `chapters/4.json` (Prag) and `chapters/5.json` (Kuzey) on their plans. reach.py IV 142 / 142 at the first
 +  full run; V found my mistakes: a pocket under each ship's castle (the deck ran under it: a dead end) - `ship` now lays
 +  no deck under a castle; a slope's record at its top height (now its middle); the walk's floor under the lantern's plinth.
 +  Six "needs it" proofs (the drawbridge, the clock's figures, the hour gate, the great wheel; the gangway, the hoist, the
 +  keepers' gate) and three in the dungeons (IV's wheel down and pendulum, V's weight) all hold.
-+- **01:20** The bot (`chapter_bot.cpp`): a plate holds bridges too (it waits for the bridge to be *there*); `ride:<id>`
++- **≈ 00:45** The bot (`chapter_bot.cpp`): a plate holds bridges too (it waits for the bridge to be *there*); `ride:<id>`
 +  boards a moving platform from a floor or from another platform (the procession: the low figure, then the high one);
 +  lifts on a line are ridden like the turning gears (chapters IV on). First runs: IV stopped at the striking train (a
 +  waypoint asked for a drop the void cut forbids: the route now goes by the step), V at the shore and at my ladder (two
 +  rungs stacked one over the other: no way down; staggered now). Then **both chapters played start to summit lamp, through
 +  the dungeon and its bell, no death** (IV 13676 steps, V 19714).
-+- **01:30** Looking at the five chapters' skeleton points side by side (the plate, the first rise, the townsperson, the
++- **≈ 00:55** Looking at the five chapters' skeleton points side by side (the plate, the first rise, the townsperson, the
 +  dungeon's house, the arena, the end): IV's forge still stood where I - III's do (x 108). Marenka is one of the Four
 +  Neighbours: she now stands at their room's door on the river bank (x 79.6) with the forge's lamp; the bridge is 4 m
 +  shorter. Remaining coincidences, by the brief's structure: the dungeon's house before act 3 (x 116 - 122 in all five),
 +  the arena about x 151 - 154 (but at 0, 0, 0, 7.2 and 12 m), the summit at the end.
-+- **01:40** IV's record re-made: the bot found a camping spot - **the stopped wheels' teeth I had put in Cark Ustasi's
++- **01:04** IV's record re-made: the bot found a camping spot - **the stopped wheels' teeth I had put in Cark Ustasi's
 +  arena (two ledges 3.2 m up) were out of the keeper's reach: it waited there for ever.** A design fault a player would
 +  find too: the ledges are gone (the wheels stay on the hall's back wall). Records: **IV `f5e97f5a8a5e494f`** (13014
 +  steps, 108.5 s, no death), **V `3cb6f4c0d5c33052`** (19714 steps, 164.3 s, no death); `chapter_records_b` in the Makefile,
 +  the replays in each configuration's run, `test_chapters.cpp` (chapter4/5, their ways, their records: 15 tests, 189
 +  checks), `test_play.cpp` (IV and V as built). Keeper fights in the records (the bot plans on copies of the lab, so it is
 +  far better than a person): I 22 s, II 50 s (one death), III 45 s, IV 21 s, V 63 s.
-+- **01:50** The skeleton check (`tests/test_stage2b.py test_their_own_shapes`: the plate, the first rise, the townsperson,
++- **≈ 01:08** The skeleton check (`tests/test_stage2b.py test_their_own_shapes`: the plate, the first rise, the townsperson,
 +  the dungeon's house, the arena with its floor, the end; two chapters may share at most two of the six within 6 m) caught
 +  **V sharing four points with II and three with III** (its plate at 35, its first rise at 48.6, Signe at 104, the Lens
 +  Room at 117). V re-paced: a long, low act 1 on the ice (four floes, three leads, the fishing lantern, rust beetles on
@@ -5443,10 +5444,10 @@ index 1908991..20bd36c 100644
 +  the forge at 117 (past the fleet); the Lens Room at 130; act 3 compressed into 141 - 178 (the shelf and its sunken boat,
 +  the hoist, the keepers' gate, the walk, the lamp). V's skeleton now shares no point with any other chapter; IV shares
 +  one (its dungeon's house at 122, as I and III).
-+- **02:00** A zero-length floor (the Lens Room's chasm ended at the module's end) was ignored by the lab with a warning:
++- **01:13** A zero-length floor (the Lens Room's chasm ended at the module's end) was ignored by the lab with a warning:
 +  `build.py` now refuses a zero-length segment (`check_segments`); the chasm narrowed by 0.4 m. Records re-made and
 +  pinned: **V `31fdb1f35b0c368f`** (20913 steps, 174.3 s, no death).
-+- **02:05** Drafts looked at (`previews/levels/ch4_*`, `ch5_*`: two schematics, ten / twelve frames and a contact sheet
++- **01:18** Drafts looked at (`previews/levels/ch4_*`, `ch5_*`: two schematics, ten / twelve frames and a contact sheet
 +  each) and fixed where they read wrong: IV's pendulum frame showed the bob only where it starts (she floated): the frames
 +  now draw every moving platform's path and a pendulum's rod; the pit round the pendulum was bare wall: four more of the
 +  works' wheels; V's lantern line hung under a rope that crossed the air she bounces through: the rope is behind her plane
@@ -5454,7 +5455,19 @@ index 1908991..20bd36c 100644
 +  behind it; the hoist's ledge was the cliff's own grey: snow on it; the hoist ran up a gap that showed the sky: the
 +  cleft's rock behind it; the last arena had a 6 m wall where the open walk under the sky belongs: a low railing and the
 +  keepers' cottage behind. The bare places' table names each stand-in's module (it used the first word of its name).
-+- **02:10** `make -C native/demo test JOBS=2` started (all five configurations, the levels' Python suite).
++- **01:19** `make -C native/demo test JOBS=2` started (all five configurations, the levels' Python suite).
++- **01:28** **All five configurations green** (gcc17, gcc20, clang17, clang20, asan; the levels' Python suite 98 OK; IV
++  and V replay byte for byte to `f5e97f5a8a5e494f` / `31fdb1f35b0c368f` in each). **IV and V are done and pinned.**
++- **01:32** Step 3 begun: the three earlier dungeons drawn from their memories, each as a `dungeon_room` with its own
++  layout (the old hall / gallery / crown modules shared one plan): **I, Dedenin Atölyesi** - a diagonal climb through the
++  workshop's clutter (the floor with the workbench and the lathe, the shelves of clocks as steps, the great movement's
++  wheel turning her up to the high shelves, the hanging work lamps as the pogo chain, the loft with the guardian, the bell
++  and the door); **II, Hıdır's balloon room** - a shaft of warm air (the burner's column lifts her from the sewing floor
++  to the east gallery, the winch wheel to the east crown, the sandbags over the shaft back west, the west crown with the
++  guardian, the bell and the door over the entry); **III, Shokei's bell room** - an arch over the bell pit (the west
++  floor, the bell wheel up to the west beam, the swinging bell across the pit, the small bells to the east beam, the
++  ringers' steps down, the guardian on the bell floor entered from the east, the bell and the door at the pit's edge).
++  The parts engine gained warm columns. Sparks I 371, II 400, III 414. reach.py running.
 diff --git a/native/demo/Makefile b/native/demo/Makefile
 index 94c48ad..12367cf 100644
 --- a/native/demo/Makefile
@@ -11444,6 +11457,717 @@ index edb824d..14bec79 100644
      lines = ['| needs (a generated piece) | x ranges | storey | modules |', '|---|---|---|---|']
      for need in sorted(rows, key=lambda k: min(a for a, _ in rows[k]['spans'])):
          r = rows[need]
+diff --git a/tools/levels/chapters/1.json b/tools/levels/chapters/1.json
+index f29aba7..cfb88d2 100644
+--- a/tools/levels/chapters/1.json
++++ b/tools/levels/chapters/1.json
+@@ -15,6 +15,16 @@
+     "behind": [{"asset": "pk_ege_parapet", "z": 1.16}, {"asset": "pk_ege_planter", "z": 1.08}, {"asset": "pk_ege_planter", "z": 1.1}],
+     "behind_step": 4.4
+   },
++  "vocab": {
++    "dg_back": "the memory workshop's back wall: shelves, clock faces, gear trains in dark gold (generated)",
++    "dg_boards": "the workshop's floor boards (generated)",
++    "dg_ceiling": "the workshop's ceiling beams with the lamps hanging from them (generated)",
++    "dg_end": "the workshop's end wall (generated)",
++    "dg_gallery": "the workshop's loft or a shelf in dark gold (generated)",
++    "dg_gears": "a clock on the workshop's wall: its face, its gear train (generated)",
++    "dg_partition": "the workshop's partition over the plate door (generated)",
++    "exit": "the workshop's door back to the street (generated)"
++  },
+   "backdrop": [
+     {"asset": "bkd_ch1_far", "x": 65.0, "y": -30.0, "z": 78.0, "width": 160.0, "height": 90.0, "nits": 0.94},
+     {"asset": "bkd_ch1_west", "x": 33.0, "y": -6.9, "z": 17.8, "width": 32.0, "height": 18.0, "nits": 0.94},
+@@ -24,6 +34,12 @@
+   "combat": {"seed": 11, "view_half": 7.5, "lokum_hour": "18:30",
+              "teach": [{"verb": "parry", "x": [11.0, 29.0]}, {"verb": "dash", "x": [29.0, 38.0]}, {"verb": "parry", "x": [80.0, 89.0]},
+                        {"verb": "dash", "x": [89.0, 100.0]}, {"verb": "parry", "x": [150.0, 168.0]}]},
++  "shut": [
++    {"label": "the workshop's high shelves without the great movement", "from": [304.6, 3.6], "to": [311.6, 8.8],
++     "state": {"doors_open": ["workshop_door"], "plates": ["workshop_plate"], "platforms": false}, "window": [295.0, 330.0]},
++    {"label": "the workshop's loft without the work lamps (the pogo chain)", "from": [315.0, 9.6], "to": [326.0, 10.4],
++     "state": {"doors_open": ["workshop_door"], "plates": ["workshop_plate"], "bulbs": false}, "window": [300.0, 345.0]}
++  ],
+   "street": {
+     "x0": 0.0,
+     "modules": [
+@@ -107,25 +123,210 @@
+   "dungeon": {
+     "id": "dungeon_1", "seam": "seam_1", "x0": 280.0, "length": 65.0,
+     "modules": [
+-      {"type": "dungeon_hall", "name": "hall_a", "length": 65.0, "a_x1": 24.0, "base_top": 9.55, "entry": 3.0, "ceiling_y": 14.5,
+-       "wall_gears": [[6.0, 3.2, 1.6], [13.0, 7.6, 2.6], [21.0, 2.6, 1.2], [27.5, 12.0, 1.8], [34.0, 12.4, 2.2], [41.0, 12.0, 1.6],
+-                      [47.5, 12.6, 1.4], [53.0, 12.2, 2.0], [59.5, 12.4, 1.6], [64.0, 13.0, 1.2], [2.5, 11.5, 2.0], [18.5, 12.6, 1.5]],
+-       "lamp": {"id": "dg_lamp_1", "at": 5.0},
+-       "plate": [7.0, 8.0], "door": 10.0, "door_h": 3.0, "door_wall_top": 4.55, "send_off": 1.8,
+-       "fight": {"beetle": {"at": 14.5, "patrol": [12.0, 17.0]}, "moths": [[13.0, 2.6], [16.5, 2.4]]},
+-       "crates": [[11.6, 3], [21.6, 4], [17.2, 4]],
+-       "gears": {"ledge": [17.4, 19.0, 1.9], "lift": {"at": 20.0, "low": 1.9, "high": 5.0, "period": 300, "phase": 0}}},
+-      {"type": "dungeon_gallery", "name": "gallery_b", "length": 65.0, "by": 5.0, "cy": 10.0,
+-       "by_gear": [18.0, 19.6], "hole": [8.0, 18.0], "bulbs": 4, "bulb_y": 1.4, "west": [0.0, 8.0],
+-       "climb": [[0.3, 2.2, 7.0]],
+-       "crates": [[6.6, 3]]},
+-      {"type": "dungeon_crown", "name": "crown_c", "length": 65.0, "cy": 10.0, "floor": [4.15, 65.0],
+-       "entry_ledge": [0.0, 4.15],
+-       "fight": {"elder": [10.0, 2.6], "moth": [15.0, 2.2]},
+-       "lamp": {"id": "dg_lamp_2", "at": 21.5},
+-       "guardian": {"keeper": "muhafiz_saatli", "gates": [26.0, 44.0], "enter": 28.5, "home": 38.0},
+-       "bell": {"at": 48.0, "y": 1.6, "reach": 1.5, "reach_up": 3.0}, "ability": "ember_dash", "bell_cores": 1, "bridge_id": "time_bridge",
+-       "door": 54.0, "niche": {"at": 61.0, "loot": 20}, "crates": [[50.5, 4], [57.5, 5], [19.0, 3]]}
++      {
++        "type": "dungeon_room",
++        "name": "workshop",
++        "length": 65.0,
++        "ceiling_y": 15.0,
++        "floor_y": 0.0,
++        "entry": [2.6, 0.0],
++        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 0.0]},
++        "floors": [
++          {
++            "x": [0.0, 12.0],
++            "y": 0.0,
++            "slab": 0.4,
++            "what": "workshop the floor by the door",
++            "storey": 1,
++            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
++          },
++          {
++            "x": [15.0, 17.0],
++            "y": 0.0,
++            "slab": 0.4,
++            "what": "workshop the floor between the benches",
++            "storey": 1,
++            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
++          },
++          {
++            "x": [19.4, 65.0],
++            "y": 0.0,
++            "slab": 0.4,
++            "what": "workshop the floor",
++            "storey": 1,
++            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
++          },
++          {
++            "x": [44.0, 65.0],
++            "y": 10.4,
++            "under": true,
++            "what": "workshop the loft",
++            "storey": 3,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          }
++        ],
++        "blocks": [
++          {
++            "x": [12.0, 15.0],
++            "y": [0.0, 1.0],
++            "what": "workshop the workbench",
++            "storey": 1,
++            "sd": {
++              "needs": "grandfather's workbench: the vice, the lamp, the clocks waiting to be mended (generated)",
++              "tint": "dungeon_floor",
++              "z": [-0.4, 1.0]
++            }
++          },
++          {
++            "x": [17.0, 19.4],
++            "y": [0.0, 1.0],
++            "what": "workshop the lathe bench",
++            "storey": 1,
++            "sd": {"needs": "the watchmaker's lathe on its bench (generated)", "tint": "dungeon_floor", "z": [-0.4, 1.0]}
++          }
++        ],
++        "ledges": [
++          {
++            "x": [20.6, 23.0],
++            "y": 2.4,
++            "what": "workshop a low shelf",
++            "storey": 1.5,
++            "sd": {
++              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
++              "tint": "dungeon_gallery"
++            }
++          },
++          {
++            "x": [23.6, 25.6],
++            "y": 3.6,
++            "what": "workshop the second shelf",
++            "storey": 1.5,
++            "sd": {
++              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
++              "tint": "dungeon_gallery"
++            }
++          },
++          {
++            "x": [30.0, 33.4],
++            "y": 8.8,
++            "what": "workshop the high shelf",
++            "storey": 2.5,
++            "sd": {
++              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
++              "tint": "dungeon_gallery"
++            }
++          },
++          {
++            "x": [33.8, 36.4],
++            "y": 9.6,
++            "what": "workshop the top shelf",
++            "storey": 2.5,
++            "sd": {
++              "needs": "a shelf of clocks: mantel clocks, alarm clocks, a cuckoo with its door open (generated)",
++              "tint": "dungeon_gallery"
++            }
++          }
++        ],
++        "plates": [
++          {
++            "id": "plate",
++            "x": [6.4, 7.4],
++            "y": 0.0,
++            "holds": [
++              {"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 5.0, "sd": {"needs": "dg_partition", "tint": "dungeon_wall"}}}
++            ]
++          }
++        ],
++        "platforms": [
++          {
++            "id": "movement",
++            "path": "circle",
++            "centre": [28.4, 6.2],
++            "r": 2.6,
++            "period": 720,
++            "phase": 0,
++            "start_deg": -90.0,
++            "storey": 2,
++            "note": [28.4, 9.6, "the great movement's wheel"]
++          }
++        ],
++        "bulbs": [[38.0, 11.0], [39.8, 11.0], [41.6, 11.0]],
++        "bulb_note": [39.8, 12.2, "the hanging work lamps (3 bulbs)"],
++        "ground_lamps": [{"id": "dg_lamp_2", "at": [44.8, 10.4]}],
++        "arena": {
++          "role": "guardian",
++          "keeper": "muhafiz_saatli",
++          "gates": [45.8, 60.4],
++          "y": 10.4,
++          "enter": 48.0,
++          "home": 53.6
++        },
++        "memory_bell": {
++          "at": [61.8, 10.4],
++          "dy": 1.6,
++          "ability": "ember_dash",
++          "cores": 1,
++          "bridge_id": "time_bridge",
++          "reach": 1.5,
++          "reach_up": 3.0
++        },
++        "exit": [63.8, 10.4],
++        "foes": [
++          {"kind": "beetle", "at": [22.0, 0.0], "patrol": [20.0, 26.0]},
++          {"kind": "moth", "at": [14.0, 2.4], "pair": "bench"},
++          {"kind": "moth", "at": [18.0, 2.6], "pair": "bench"},
++          {"kind": "moth", "at": [32.0, 10.6], "elder": true, "fragment": true},
++          {"kind": "moth", "at": [35.0, 11.2]}
++        ],
++        "niches": [{"at": [61.0, 0.0], "loot": 20, "storey": 1}],
++        "crates": [[11.0, 3, 0.0], [13.6, 4, 1.0], [24.6, 4, 3.6], [35.4, 3, 9.6], [30.6, 4, 0.0]],
++        "standins": [
++          {
++            "x": [0.4, 3.4],
++            "y": [0.0, 1.4],
++            "z": [2.2, 3.0],
++            "tint": "dungeon_floor",
++            "what": "workshop the table and the stove",
++            "needs": "grandfather's table with two tea glasses on it, the stove beside it (generated)"
++          },
++          {
++            "x": [20.0, 37.0],
++            "y": [2.0, 12.4],
++            "z": [3.6, 4.2],
++            "tint": "dungeon_gallery",
++            "what": "workshop the wall of shelves",
++            "needs": "the wall of shelves full of clocks, each stopped at its own hour (generated)"
++          }
++        ],
++        "discs": [
++          {
++            "at": [28.4, 6.2],
++            "r": 3.4,
++            "z": 3.2,
++            "what": "workshop the great movement",
++            "needs": "the great movement of the tower clock grandfather kept mending, in dark gold (generated)",
++            "tint": "dungeon_gear"
++          },
++          {"at": [6.0, 7.0], "r": 1.4, "z": 3.8, "what": "workshop a clock face", "needs": "dg_gears"},
++          {"at": [52.0, 13.4], "r": 1.2, "z": 3.8, "what": "workshop a clock face", "needs": "dg_gears"},
++          {"at": [57.0, 4.0], "r": 2.2, "z": 3.8, "what": "workshop a wheel under the loft", "needs": "dg_gears"}
++        ],
++        "route": [
++          ["the dungeon's entry", 2.6, 0.0, "in_dungeon", 1],
++          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 0.0, "", 1],
++          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:workshop_plate", 1],
++          ["through the door", 10.6, 0.0, "door_open:workshop_door", 1],
++          ["the first fight", 16.0, 0.0, "", 1],
++          ["the shelves of clocks", 24.6, 3.6, "", 1],
++          ["up the great movement", 31.6, 8.8, "gear", 1],
++          ["the second fight (an elder)", 32.0, 8.8, "", 1],
++          ["over the work lamps", 45.2, 10.4, "pogo", 1],
++          ["lamp dg_lamp_2 (before the guardian)", 43.7, 10.4, "", 1],
++          ["the guardian beaten", 52.9, 10.4, "guardian", 1],
++          ["the Memory Bell (rung)", 60.8, 10.4, "bell", 1],
++          ["the exit door (E: back to the house)", 63.8, 10.4, "leave", 1]
++        ]
++      }
+     ]
+   }
+ }
+diff --git a/tools/levels/chapters/2.json b/tools/levels/chapters/2.json
+index 1855b8f..a1b7286 100644
+--- a/tools/levels/chapters/2.json
++++ b/tools/levels/chapters/2.json
+@@ -51,7 +51,9 @@
+     "dg_gallery": "the balloon room's floor or gallery in dark gold (generated)",
+     "dg_partition": "the balloon room's partition over the plate door (generated)",
+     "dg_machine": "the balloon's great burner and its clockwork under the upper gallery (generated)",
+-    "dg_door": "the balloon room's door back to the valley (generated)"
++    "dg_door": "the balloon room's door back to the valley (generated)",
++    "exit": "the balloon room's door back to the valley (generated)",
++    "dg_shaft": "the shaft of warm air over the burner: its brass ribs, the rising baskets on their ropes (generated)"
+   },
+   "backdrop": [
+     {"asset": "bkd_ch2_far", "x": 68.0, "y": -32.0, "z": 82.0, "width": 170.0, "height": 96.0, "nits": 0.94},
+@@ -67,7 +69,13 @@
+     {"label": "the first fairy chimney without the warm column", "from": [69.0, 0.0], "to": [76.0, 5.6],
+      "state": {"abilities": ["ember_dash"], "columns": false}, "window": [52.0, 100.0]},
+     {"label": "past the rock without Gunes Cakilmasi", "from": [131.0, 0.0], "to": [149.0, 0.0],
+-     "state": {"abilities": ["ember_dash"], "bridge": true}, "window": [118.0, 160.0]}
++     "state": {"abilities": ["ember_dash"], "bridge": true}, "window": [118.0, 160.0]},
++    {"label": "the balloon room's east gallery without the warm air", "from": [322.0, 0.0], "to": [334.0, 6.0],
++     "state": {"abilities": ["ember_dash"], "doors_open": ["balloon_door"], "plates": ["balloon_plate"], "columns": false}, "window": [310.0, 362.0]},
++    {"label": "the balloon room's east crown without the winch wheel", "from": [334.0, 6.0], "to": [336.0, 11.2],
++     "state": {"abilities": ["ember_dash"], "doors_open": ["balloon_door"], "plates": ["balloon_plate"], "platforms": false}, "window": [310.0, 362.0]},
++    {"label": "the balloon room's west crown without the sandbags (the pogo chain)", "from": [334.0, 11.2], "to": [318.0, 11.2],
++     "state": {"abilities": ["ember_dash"], "doors_open": ["balloon_door"], "plates": ["balloon_plate"], "bulbs": false}, "window": [300.0, 362.0]}
+   ],
+   "street": {
+     "x0": 0.0,
+@@ -160,27 +168,164 @@
+   "dungeon": {
+     "id": "dungeon_2", "seam": "seam_1", "x0": 300.0, "length": 62.0,
+     "modules": [
+-      {"type": "dungeon_hall", "name": "hall_a", "length": 62.0, "a_x1": 25.0, "base_top": 9.55, "entry": 3.0, "ceiling_y": 14.5,
+-       "wall_gears": [[5.0, 2.8, 1.4], [12.0, 7.8, 2.4], [22.4, 2.4, 1.1], [28.0, 12.2, 2.0], [35.5, 12.6, 1.6], [42.0, 12.0, 2.2],
+-                      [49.0, 12.8, 1.3], [54.5, 12.0, 1.8], [60.0, 12.6, 1.4], [3.0, 11.8, 1.8], [17.0, 12.2, 1.6], [8.5, 3.6, 0.9]],
+-       "lamp": {"id": "dg_lamp_1", "at": 5.0},
+-       "plate": [7.0, 8.0], "door": 10.0, "door_h": 3.0, "door_wall_top": 4.55, "send_off": 1.8,
+-       "fight": {"beetle": {"at": 14.5, "patrol": [12.0, 16.6]}, "moths": [[13.0, 2.6], [16.0, 2.4]]},
+-       "crates": [[11.6, 3], [23.6, 4], [16.8, 4]],
+-       "gears": {"ledge": [16.6, 18.0, 1.0],
+-                 "lift": {"at": 20.6, "low": 1.8, "high": 5.4, "path": "circle", "period": 540, "phase": 0, "waypoint": [18.0, 5.0]}}},
+-      {"type": "dungeon_gallery", "name": "gallery_b", "length": 62.0, "by": 5.0, "cy": 10.0,
+-       "by_gear": [17.0, 19.0], "hole": [8.0, 17.0], "bulbs": 4, "bulb_y": 1.4, "west": [0.0, 8.0],
+-       "turn": {"centre": [3.6, 7.75], "r": 2.55, "path": "arc", "start_deg": -90.0, "sweep_deg": -180.0, "period": 600,
+-                "phase": 0, "waypoint": [1.4, 10.0]},
+-       "crates": [[6.4, 3]]},
+-      {"type": "dungeon_crown", "name": "crown_c", "length": 62.0, "cy": 10.0, "floor": [4.15, 62.0],
+-       "entry_ledge": [0.0, 4.15],
+-       "fight": {"elder": [10.0, 2.6], "moth": [15.0, 2.2]},
+-       "lamp": {"id": "dg_lamp_2", "at": 21.5},
+-       "guardian": {"keeper": "muhafiz_kapadokya", "gates": [26.0, 44.0], "enter": 28.5, "home": 38.0},
+-       "bell": {"at": 48.0, "y": 1.6, "reach": 1.5, "reach_up": 3.0}, "ability": "sun_slam", "bell_cores": 1, "bridge_id": "time_bridge",
+-       "door": 54.0, "niche": {"at": 59.0, "loot": 20}, "crates": [[50.5, 4], [56.0, 5], [19.0, 3]]}
++      {
++        "type": "dungeon_room",
++        "name": "balloon",
++        "length": 62.0,
++        "ceiling_y": 16.0,
++        "floor_y": 0.0,
++        "entry": [2.6, 0.0],
++        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 0.0]},
++        "floors": [
++          {
++            "x": [0.0, 62.0],
++            "y": 0.0,
++            "slab": 0.4,
++            "what": "balloon the floor",
++            "storey": 1,
++            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
++          },
++          {
++            "x": [30.0, 38.0],
++            "y": 6.0,
++            "under": true,
++            "what": "balloon the east gallery",
++            "storey": 2,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          },
++          {
++            "x": [30.0, 39.8],
++            "y": 11.2,
++            "under": true,
++            "what": "balloon the east crown",
++            "storey": 3,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          },
++          {
++            "x": [0.0, 21.0],
++            "y": 11.2,
++            "under": true,
++            "what": "balloon the west crown",
++            "storey": 3,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          }
++        ],
++        "plates": [
++          {
++            "id": "plate",
++            "x": [6.4, 7.4],
++            "y": 0.0,
++            "holds": [
++              {"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 5.0, "sd": {"needs": "dg_partition", "tint": "dungeon_wall"}}}
++            ]
++          }
++        ],
++        "columns": [
++          {
++            "x": [26.4, 29.6],
++            "top_y": 8.4,
++            "up_speed": 5.0,
++            "accel": 180.0,
++            "about": "the burner's warm air in Hidir's balloon room (the memory dungeon): it lifts her from the floor to the east gallery (8.4 m: not to the crowns)"
++          }
++        ],
++        "platforms": [
++          {
++            "id": "winch",
++            "path": "circle",
++            "centre": [41.0, 8.6],
++            "r": 2.6,
++            "period": 720,
++            "phase": 0,
++            "start_deg": -90.0,
++            "storey": 2.5,
++            "note": [41.0, 11.9, "the winch wheel"]
++          }
++        ],
++        "bulbs": [[24.0, 12.6], [26.4, 12.6], [28.8, 12.6], [31.0, 12.6]],
++        "bulb_note": [27.5, 13.8, "the sandbags over the shaft (4 bulbs)"],
++        "ground_lamps": [{"id": "dg_lamp_2", "at": [20.2, 11.2]}],
++        "arena": {
++          "role": "guardian",
++          "keeper": "muhafiz_kapadokya",
++          "gates": [3.6, 19.0],
++          "y": 11.2,
++          "enter": 16.6,
++          "home": 10.0
++        },
++        "memory_bell": {
++          "at": [2.0, 11.2],
++          "dy": 1.6,
++          "ability": "sun_slam",
++          "cores": 1,
++          "bridge_id": "time_bridge",
++          "reach": 1.5,
++          "reach_up": 3.0
++        },
++        "exit": [0.9, 11.2],
++        "foes": [
++          {"kind": "beetle", "at": [16.0, 0.0], "patrol": [12.0, 20.0]},
++          {"kind": "moth", "at": [14.0, 2.4], "pair": "tables"},
++          {"kind": "moth", "at": [18.0, 2.6], "pair": "tables"},
++          {"kind": "beetle", "at": [34.0, 6.0], "patrol": [31.0, 37.6], "elder": true, "fragment": true},
++          {"kind": "moth", "at": [32.0, 8.2]}
++        ],
++        "niches": [{"at": [58.0, 0.0], "loot": 20, "storey": 1}],
++        "crates": [[11.0, 3, 0.0], [21.6, 4, 0.0], [36.8, 4, 6.0], [38.6, 3, 11.2], [44.0, 4, 0.0]],
++        "standins": [
++          {
++            "x": [26.0, 30.0],
++            "y": [0.0, 1.6],
++            "z": [1.2, 2.4],
++            "tint": "#7A3A22",
++            "what": "balloon the burner",
++            "needs": "the balloon's burner and its fuel cans, in dark gold (generated)"
++          },
++          {
++            "x": [8.0, 22.0],
++            "y": [0.0, 1.0],
++            "z": [2.0, 3.0],
++            "tint": "dungeon_floor",
++            "what": "balloon the sewing tables",
++            "needs": "the sewing tables with the nineteen patches (generated)"
++          },
++          {
++            "x": [25.8, 30.2],
++            "y": [0.0, 9.0],
++            "z": [3.0, 3.6],
++            "tint": "#6A4A2A",
++            "what": "balloon the shaft of warm air",
++            "needs": "dg_shaft"
++          }
++        ],
++        "discs": [
++          {
++            "at": [28.0, 13.8],
++            "r": 6.0,
++            "z": 4.6,
++            "what": "balloon the envelope",
++            "tint": "#8A6A3A",
++            "needs": "the balloon's envelope hanging from the beams, its ribs and its patches (generated)"
++          },
++          {"at": [41.0, 8.8], "r": 2.9, "z": 3.4, "what": "balloon the winch", "needs": "dg_gears"},
++          {"at": [50.0, 4.0], "r": 1.8, "z": 3.8, "what": "balloon the pressure dial", "needs": "dg_gears"}
++        ],
++        "route": [
++          ["the dungeon's entry", 2.6, 0.0, "in_dungeon", 1],
++          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 0.0, "", 1],
++          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:balloon_plate", 1],
++          ["through the door", 10.6, 0.0, "door_open:balloon_door", 1],
++          ["the first fight", 16.0, 0.0, "", 1],
++          ["up the warm air", 32.4, 6.0, "updraft", 1],
++          ["the second fight (an elder)", 34.0, 6.0, "", 1],
++          ["up the winch wheel", 37.6, 11.2, "gear", 1],
++          ["over the sandbags", 20.6, 11.2, "pogo", 1],
++          ["lamp dg_lamp_2 (before the guardian)", 19.1, 11.2, "", 1],
++          ["the guardian beaten", 11.3, 11.2, "guardian", 1],
++          ["the Memory Bell (rung)", 3.0, 11.2, "bell", 1],
++          ["the exit door (E: back to the house)", 0.9, 11.2, "leave", 1]
++        ]
++      }
+     ]
+   }
+ }
+diff --git a/tools/levels/chapters/3.json b/tools/levels/chapters/3.json
+index 9561795..7393555 100644
+--- a/tools/levels/chapters/3.json
++++ b/tools/levels/chapters/3.json
+@@ -55,7 +55,9 @@
+     "dg_gallery": "the bell room's floor or gallery in dark gold (generated)",
+     "dg_partition": "the bell room's partition over the plate door (generated)",
+     "dg_machine": "the great bell's clockwork under the upper gallery (generated)",
+-    "dg_door": "the bell room's door back to the temple (generated)"
++    "dg_door": "the bell room's door back to the temple (generated)",
++    "exit": "the bell room's door back to the temple (generated)",
++    "gate_walls": "the bell room's beams and frames over the guardian's gates (generated)"
+   },
+   "backdrop": [
+     {"asset": "bkd_ch3_far", "x": 66.0, "y": -40.0, "z": 74.0, "width": 195.0, "height": 115.0, "nits": 0.98}
+@@ -66,7 +68,13 @@
+   },
+   "shut": [
+     {"label": "past the gallery's gate without Yanki Kesmesi", "from": [134.5, 0.0], "to": [149.0, 0.0],
+-     "state": {"abilities": ["ember_dash", "sun_slam"], "bridge": true}, "window": [120.0, 160.0]}
++     "state": {"abilities": ["ember_dash", "sun_slam"], "bridge": true}, "window": [120.0, 160.0]},
++    {"label": "the bell room's west beam without the bell wheel", "from": [315.0, 0.0], "to": [322.8, 7.6],
++     "state": {"abilities": ["ember_dash", "sun_slam"], "doors_open": ["belfry_door"], "plates": ["belfry_plate"], "platforms": false}, "window": [300.0, 345.0]},
++    {"label": "across the bell pit without the swinging bell", "from": [322.8, 7.6], "to": [334.4, 8.0],
++     "state": {"abilities": ["ember_dash", "sun_slam"], "doors_open": ["belfry_door"], "plates": ["belfry_plate"], "platforms": false}, "window": [300.0, 345.0]},
++    {"label": "the bell room's east beam without the small bells (the pogo chain)", "from": [334.4, 8.0], "to": [348.0, 8.0],
++     "state": {"abilities": ["ember_dash", "sun_slam"], "doors_open": ["belfry_door"], "plates": ["belfry_plate"], "bulbs": false}, "window": [300.0, 360.0]}
+   ],
+   "street": {
+     "x0": 0.0,
+@@ -163,28 +171,178 @@
+   "dungeon": {
+     "id": "dungeon_3", "seam": "seam_2", "x0": 300.0, "length": 60.0,
+     "modules": [
+-      {"type": "dungeon_hall", "name": "hall_a", "length": 60.0, "a_x1": 24.5, "base_top": 9.55, "entry": 3.0, "ceiling_y": 14.5,
+-       "wall_gears": [[4.5, 3.0, 1.2], [11.0, 8.4, 2.8], [21.0, 2.8, 1.0], [27.5, 12.4, 1.6], [33.0, 12.0, 2.4], [40.5, 12.6, 1.4],
+-                      [46.0, 12.2, 2.0], [52.0, 12.6, 1.6], [57.5, 12.0, 1.2], [2.0, 11.6, 1.6], [16.0, 12.4, 1.8], [8.0, 3.4, 0.8]],
+-       "lamp": {"id": "dg_lamp_1", "at": 5.0},
+-       "plate": [7.0, 8.0], "door": 10.0, "door_h": 3.0, "door_wall_top": 4.55, "send_off": 1.8,
+-       "fight": {"beetle": {"at": 13.0, "patrol": [11.0, 15.0]}},
+-       "foes": [{"kind": "beetle", "at": [17.0, 0.0], "patrol": [15.6, 19.0]}, {"kind": "moth", "at": [15.0, 2.6]}],
+-       "crates": [[11.6, 3], [23.4, 4], [19.6, 4]],
+-       "gears": {"ledge": [16.6, 18.0, 1.0],
+-                 "lift": {"at": 20.4, "low": 1.8, "high": 5.4, "path": "arc", "sweep_deg": 180.0, "period": 480, "phase": 0,
+-                          "waypoint": [18.0, 5.0]}}},
+-      {"type": "dungeon_gallery", "name": "gallery_b", "length": 60.0, "by": 5.0, "cy": 10.0,
+-       "by_gear": [17.0, 19.0], "hole": [7.0, 17.0], "bulbs": 5, "bulb_y": 1.4, "west": [0.0, 7.0],
+-       "turn": {"centre": [3.5, 7.65], "r": 2.45, "path": "circle", "period": 600, "phase": 0, "waypoint": [1.4, 10.0]},
+-       "crates": [[5.6, 3]]},
+-      {"type": "dungeon_crown", "name": "crown_c", "length": 60.0, "cy": 10.0, "floor": [7.0, 60.0],
+-       "entry_ledge": [0.0, 7.0],
+-       "fight": {"elder": [12.0, 0.0], "elder_kind": "beetle", "elder_patrol": [9.4, 15.0], "moth": [16.0, 2.2]},
+-       "lamp": {"id": "dg_lamp_2", "at": 21.5},
+-       "guardian": {"keeper": "muhafiz_kyoto", "gates": [25.0, 43.0], "enter": 27.5, "home": 37.0},
+-       "bell": {"at": 47.0, "y": 1.6, "reach": 1.5, "reach_up": 3.0}, "ability": "echo_cut", "bell_cores": 1, "bridge_id": "time_bridge",
+-       "door": 52.5, "niche": {"at": 57.5, "loot": 20}, "crates": [[49.5, 4], [55.0, 5], [19.0, 3]]}
++      {
++        "type": "dungeon_room",
++        "name": "belfry",
++        "length": 60.0,
++        "ceiling_y": 15.0,
++        "floor_y": 0.0,
++        "entry": [2.6, 0.0],
++        "entry_lamp": {"id": "dg_lamp_1", "at": [4.4, 0.0]},
++        "floors": [
++          {
++            "x": [0.0, 22.0],
++            "y": 0.0,
++            "slab": 0.4,
++            "what": "belfry the west floor",
++            "storey": 1,
++            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
++          },
++          {
++            "x": [34.0, 60.0],
++            "y": 0.0,
++            "slab": 0.4,
++            "what": "belfry the bell floor",
++            "storey": 1,
++            "sd": {"needs": "dg_boards", "tint": "dungeon_floor", "z": [-0.6, 3.0]}
++          },
++          {
++            "x": [21.6, 24.0],
++            "y": 7.6,
++            "under": true,
++            "what": "belfry the west beam",
++            "storey": 2,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          },
++          {
++            "x": [32.4, 36.4],
++            "y": 8.0,
++            "under": true,
++            "what": "belfry the middle beam",
++            "storey": 2,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          },
++          {
++            "x": [43.8, 56.4],
++            "y": 8.0,
++            "under": true,
++            "what": "belfry the east beam",
++            "storey": 2,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          }
++        ],
++        "water": [
++          {
++            "x": [22.0, 34.0],
++            "y": -1.0,
++            "bottom": -6.0,
++            "walls": [[22.0, 0.0], [34.0, 0.0]],
++            "what": "belfry the bell pit",
++            "sd": {"needs": "the great bell's pit: its stone walls and the dark below (generated)", "tint": "dungeon_wall"}
++          }
++        ],
++        "ledges": [
++          {
++            "x": [56.6, 58.2],
++            "y": 5.4,
++            "what": "belfry the ringers' upper step",
++            "storey": 1.5,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          },
++          {
++            "x": [58.4, 60.0],
++            "y": 2.7,
++            "what": "belfry the ringers' lower step",
++            "storey": 1.5,
++            "sd": {"needs": "dg_gallery", "tint": "dungeon_gallery", "z": [-0.4, 2.4]}
++          }
++        ],
++        "plates": [
++          {
++            "id": "plate",
++            "x": [6.4, 7.4],
++            "y": 0.0,
++            "holds": [
++              {"door": {"id": "door", "at": 9.6, "h": 3.0, "top": 5.0, "sd": {"needs": "dg_partition", "tint": "dungeon_wall"}}}
++            ]
++          }
++        ],
++        "platforms": [
++          {
++            "id": "bellwheel",
++            "path": "circle",
++            "centre": [20.0, 4.6],
++            "r": 2.6,
++            "period": 720,
++            "phase": 0,
++            "start_deg": -90.0,
++            "storey": 2,
++            "note": [20.0, 7.8, "the bell wheel"]
++          },
++          {
++            "id": "swing",
++            "path": "arc",
++            "centre": [27.6, 14.2],
++            "r": 6.0,
++            "period": 720,
++            "phase": 0,
++            "start_deg": -125.0,
++            "sweep_deg": 70.0,
++            "storey": 2,
++            "note": [27.6, 7.4, "the swinging bell"]
++          }
++        ],
++        "bulbs": [[38.2, 9.6], [40.2, 9.6], [42.2, 9.6]],
++        "bulb_note": [40.2, 10.8, "the small bells (3 bulbs)"],
++        "ground_lamps": [{"id": "dg_lamp_2", "at": [57.4, 0.0]}],
++        "arena": {
++          "role": "guardian",
++          "keeper": "muhafiz_kyoto",
++          "gates": [40.6, 56.0],
++          "y": 0.0,
++          "enter": 53.6,
++          "home": 47.0,
++          "over": 7.55
++        },
++        "memory_bell": {
++          "at": [36.4, 0.0],
++          "dy": 1.6,
++          "ability": "echo_cut",
++          "cores": 1,
++          "bridge_id": "time_bridge",
++          "reach": 1.5,
++          "reach_up": 3.0
++        },
++        "exit": [34.8, 0.0],
++        "foes": [
++          {"kind": "beetle", "at": [15.0, 0.0], "patrol": [12.0, 18.0]},
++          {"kind": "beetle", "at": [19.6, 0.0], "patrol": [18.4, 21.6]},
++          {"kind": "moth", "at": [17.0, 2.6]},
++          {"kind": "beetle", "at": [34.4, 8.0], "patrol": [32.8, 36.0], "elder": true, "fragment": true},
++          {"kind": "moth", "at": [35.0, 10.0]}
++        ],
++        "niches": [{"at": [59.0, 0.0], "loot": 20, "storey": 1}],
++        "crates": [[11.0, 3, 0.0], [22.8, 4, 7.6], [45.0, 4, 8.0], [55.0, 3, 8.0], [59.2, 4, 2.7]],
++        "discs": [
++          {
++            "at": [28.0, 3.6],
++            "r": 3.0,
++            "z": 3.4,
++            "what": "belfry the great bronze bell (still)",
++            "tint": "#8A6A2E",
++            "needs": "the early bronze bell in its frame, its clockwork striker five minutes fast (generated)"
++          },
++          {"at": [20.0, 4.6], "r": 3.0, "z": 3.4, "what": "belfry the bell wheel's frame", "needs": "dg_gears"},
++          {"at": [46.0, 12.0], "r": 1.6, "z": 3.8, "what": "belfry a hanging bell", "needs": "dg_gears"},
++          {"at": [52.0, 11.6], "r": 1.2, "z": 3.8, "what": "belfry a hanging bell", "needs": "dg_gears"}
++        ],
++        "route": [
++          ["the dungeon's entry", 2.6, 0.0, "in_dungeon", 1],
++          ["lamp dg_lamp_1 (the dungeon's entry lamp)", 3.4, 0.0, "", 1],
++          ["send the shell (Q) at the plate", 4.6, 0.0, "lokum_plate:belfry_plate", 1],
++          ["through the door", 10.6, 0.0, "door_open:belfry_door", 1],
++          ["the first fight", 15.0, 0.0, "", 1],
++          ["up the bell wheel", 22.8, 7.6, "gear", 1],
++          ["across on the swinging bell", 33.4, 8.0, "gear", 1],
++          ["the second fight (an elder)", 34.4, 8.0, "", 1],
++          ["over the small bells", 45.0, 8.0, "pogo", 1],
++          ["down the ringers' steps", 59.2, 2.7, "", 1],
++          ["lamp dg_lamp_2 (before the guardian)", 56.3, 0.0, "", 1],
++          ["the guardian beaten", 48.3, 0.0, "guardian", 1],
++          ["the Memory Bell (rung)", 37.4, 0.0, "bell", 1],
++          ["the exit door (E: back to the house)", 34.8, 0.0, "leave", 1]
++        ]
++      }
+     ]
+   }
+ }
 diff --git a/tools/levels/chapters/4.json b/tools/levels/chapters/4.json
 new file mode 100644
 index 0000000..4624ed6
@@ -12559,17 +13283,17 @@ index 91389fd..c2a2ceb 100644
 +MODULES.update(MODULES_B)
 diff --git a/tools/levels/modules_b.py b/tools/levels/modules_b.py
 new file mode 100644
-index 0000000..e76bb6f
+index 0000000..54468cc
 --- /dev/null
 +++ b/tools/levels/modules_b.py
-@@ -0,0 +1,561 @@
+@@ -0,0 +1,569 @@
 +"""Stage 2b's modules (the director's verdict on stages 1 and 2a, DIRECTOR_NOTES 72: every place its own shape).
 +
 +Chapters I - III were built from one sequence of fixed set pieces. Stage 2b gives each chapter and each memory dungeon
 +its own layout, so its modules describe a place by its parts instead of choosing one of a few templates:
 +
 +  set_piece      a stretch of a chapter described by its parts (floors, blocks, ledges, slopes, water, arches, moving
-+                 platforms, Lokum's plates and what they hold, gates that open to an ability, lamps, kit, foes, crates,
++                 platforms, warm columns, Lokum's plates and what they hold, gates that open to an ability, lamps, kit, foes, crates,
 +                 niches, bulbs, a seam house, the townsperson, a keeper's or guardian's arena, the Memory Bell, the
 +                 dungeon's entry and exit, stand-ins) and by its route (the critical path's waypoints in order). The
 +                 clock square, the stone bridge, the frozen harbour, the lighthouse: each is one set piece of its own.
@@ -12800,6 +13524,14 @@ index 0000000..e76bb6f
 +            pc.reach_platforms[-1]['storey'] = e.get('storey', 2)
 +        if e.get('note'):
 +            pc.note(X(e['note'][0]), float(e['note'][1]), e['note'][2])
++
++    # ---- warm columns (ruling 28's updrafts: chapter data the lab steps; stage 2b: Hidir's balloon room's shaft) ----
++    for e in p.get('columns', []):
++        cx0, cx1, top = X(e['x'][0]), X(e['x'][1]), float(e['top_y'])
++        pc.updrafts.append({'about': e.get('about', 'a warm column (ruling 28): chapter data stepped by the lab'),
++                            'x0': r4(cx0), 'x1': r4(cx1), 'top_y': r4(top), 'up_speed': float(e['up_speed']),
++                            'accel': float(e['accel'])})
++        pc.note(0.5 * (cx0 + cx1), top + 0.5, 'warm column (to %.1f m)' % top)
 +
 +    # ---- Lokum's plates and what they hold: doors (open while held) and bridges (there while held) ----
 +    for e in p.get('plates', []):
@@ -13125,7 +13857,7 @@ index 0000000..e76bb6f
 +
 +MODULES_B = {'set_piece': set_piece, 'terraces': terraces, 'ship': ship, 'dungeon_room': dungeon_room}
 diff --git a/tools/levels/reach.py b/tools/levels/reach.py
-index 9eacf4d..ead5ee7 100644
+index 9eacf4d..eea9bd6 100644
 --- a/tools/levels/reach.py
 +++ b/tools/levels/reach.py
 @@ -275,6 +275,9 @@ class World:
@@ -13171,7 +13903,17 @@ index 9eacf4d..ead5ee7 100644
                  continue
              cx, cy = p['centre']
              mx = 0.5 * (p['a'][0] + p['b'][0])
-@@ -888,7 +899,8 @@ def check(cid, probe_path=None, data=build.DATA):
+@@ -351,7 +362,8 @@ class World:
+         self.seg_set = set((self.ax[i], self.ay[i], self.bx[i], self.by[i], int(self.kind[i])) for i in range(self.n))
+         self.voids = [(v['min'], v['max']) for v in col.get('voids', [])]
+         self.hazards = [(h['min'], h['max'], h['id']) for h in cb.get('hazards', [])]
+-        self.bulbs = [(b['at'], b.get('radius', 0.3), b['id']) for b in cb.get('bulbs', [])]
++        # stage 2b: a "needs it" proof may take the pogo's bulbs away ("bulbs": false: the chain is the way)
++        self.bulbs = [(b['at'], b.get('radius', 0.3), b['id']) for b in cb.get('bulbs', [])] if state.get('bulbs', True) else []
+         self.ember = bool(state.get('ember'))
+         self._pieces()
+ 
+@@ -888,7 +900,8 @@ def check(cid, probe_path=None, data=build.DATA):
      cache = {'flights': {}, 'segs': None}
  
      def graph_for(st):
@@ -13181,7 +13923,7 @@ index 9eacf4d..ead5ee7 100644
                 tuple(sorted(st['broken'])))
          if key not in graphs:
              g = Graph(World(root, mv, st), cache=cache)
-@@ -938,6 +950,7 @@ def check(cid, probe_path=None, data=build.DATA):
+@@ -938,6 +951,7 @@ def check(cid, probe_path=None, data=build.DATA):
              if okp:
                  state = dict(state)
                  state['doors_open'] = set(state['doors_open']) | set(doors_of.get(pid, []))
@@ -13189,7 +13931,7 @@ index 9eacf4d..ead5ee7 100644
          elif note == 'bell':
              state = dict(state)
              state['abilities'] = set(state['abilities']) | ({bell_ability} if bell_ability else set())
-@@ -1022,7 +1035,8 @@ def shut_without(root, feel, combat, sh):
+@@ -1022,9 +1036,11 @@ def shut_without(root, feel, combat, sh):
      bridge, the warm columns), flights built from floors in `window` only."""
      mv = Move(feel, combat, 'optimistic')
      st = sh.get('state', {})
@@ -13197,15 +13939,20 @@ index 9eacf4d..ead5ee7 100644
 +    state = {'doors_open': set(st.get('doors_open', [])), 'plates': set(st.get('plates', [])),
 +             'platforms': bool(st.get('platforms', True)), 'bridge': bool(st.get('bridge', False)),
               'ember': 'ember_dash' in st.get('abilities', []), 'abilities': set(st.get('abilities', [])),
-              'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True))}
+-             'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True))}
++             'broken': set(st.get('broken', [])), 'columns': bool(st.get('columns', True)),
++             'bulbs': bool(st.get('bulbs', True))}
      w = World(root, mv, state)
-@@ -1035,7 +1049,8 @@ def shut_without(root, feel, combat, sh):
+     a = w.node_at(sh['from'][0], sh['from'][1])
+     b = w.node_at(sh['to'][0], sh['to'][1])
+@@ -1035,7 +1051,9 @@ def shut_without(root, feel, combat, sh):
      seen = g.reach(a, avoid_hurt=False)
      if b in seen:
          return False, 'the optimistic model gets there without it: %s' % route_text(seen, b)
 -    what = ', '.join(k for k, v in (('no warm column', not state['columns']), ('no Time Bridge', not state['bridge'])) if v)
 +    what = ', '.join(k for k, v in (('no warm column', not state['columns']), ('no Time Bridge', not state['bridge']),
-+                                    ('no moving platform', not state['platforms']), ('no plate held', not state['plates'])) if v)
++                                    ('no moving platform', not state['platforms']), ('no plate held', not state['plates']),
++                                    ('no pogo bulb', not state['bulbs'])) if v)
      return True, 'nothing gets there (optimistic: jump %.2f, double %.2f incl. the mantle, dash %.2f m, the springboard; %s; owned: %s)' % (
          mv.jump_apex, mv.double_apex, mv.dash_len, what or 'the world after the bell', ', '.join(sorted(state['abilities'])) or 'none')
  
