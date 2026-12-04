@@ -1,6 +1,6 @@
 (() => {
   const DEFAULT_DOWNLOAD = {
-    version: "v0.2.7",
+    version: "v0.2.8",
     filename: "Gundondu-Setup.exe",
     sizeMb: 604,
     unpackedMb: 830,
@@ -19,7 +19,7 @@
       "nav.countries": "5 Ülke",
       "nav.journal": "Tuşlar",
       "nav.cta": "İndir",
-      "hero.kicker": "UNREAL ENGINE 5.8 · LUMEN GI · v0.2.7 · WINDOWS PC",
+      "hero.kicker": "UNREAL ENGINE 5.8 · LUMEN GI · v0.2.8 · WINDOWS PC",
       "hero.quote": "“Dedem kasabanın saatini kurardı.”",
       "hero.lead": "Saatli’nin saati 05:17’de durdu. Beş ülkede el boyaması kasabaların kalbindeki <strong>Zaman Dikişlerini</strong> saat büyülerinle yar, donmuş anı odalarına adım at ve her fenerin ateşini yeniden uyandır.",
       "hero.ctaDownload": "Windows İçin İndir (604 MB)",
@@ -145,7 +145,7 @@
       "nav.countries": "5 Countries",
       "nav.journal": "Controls",
       "nav.cta": "Download",
-      "hero.kicker": "UNREAL ENGINE 5.8 · LUMEN GI · v0.2.7 · WINDOWS PC",
+      "hero.kicker": "UNREAL ENGINE 5.8 · LUMEN GI · v0.2.8 · WINDOWS PC",
       "hero.quote": "“My grandfather used to wind the town clock.”",
       "hero.lead": "Saatli’s clock froze at 05:17. Across five hand-painted countries, split 3D buildings along glowing <strong>Time-Seams</strong> with clockwork magic, step inside frozen memory rooms, and rekindle every lantern’s flame.",
       "hero.ctaDownload": "Download for Windows (604 MB)",
